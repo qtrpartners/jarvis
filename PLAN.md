@@ -1,5 +1,10 @@
 # Research Platform — Project Plan
 
+> Current delivery status and later design decisions live in
+> [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md). The
+> [Marimo addition plan](docs/marimo-project-plan.md) extends the notebook roadmap
+> while retaining Jupyter. This document is the original architecture/build plan.
+
 A self-hosted research and production environment: one Docker image, elastic batch
 compute, Airflow for scheduling, notebooks for interactive work, object storage as
 the single source of truth.
