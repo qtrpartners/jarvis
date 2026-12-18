@@ -847,6 +847,11 @@ The production release should leave behind:
 
 ## 12. Research environment improvement roadmap
 
+The [Marimo survey and delivery plan](docs/marimo-project-plan.md) adds optional
+Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
+includes the current-code survey, production-template guidance, deployment and
+recovery integration, and explicit acceptance gates. Status: proposed; not started.
+
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks
 are an interactive interface, object storage contains authoritative datasets and
