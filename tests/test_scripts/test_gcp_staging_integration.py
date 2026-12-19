@@ -226,3 +226,21 @@ def test_integration_uses_an_executor_available_in_the_locked_airflow_runtime(
     env = StagingIntegration(config(tmp_path), FakeRunner())._airflow_env()
     target = ExecutorLoader.executors[env["AIRFLOW__CORE__EXECUTOR"]]
     import_module(target.rsplit(".", 1)[0])
+
+
+def test_google_provider_accepts_the_explicit_keyless_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from airflow.providers.google.cloud.hooks.cloud_run import CloudRunHook
+
+    monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path / "airflow"))
+    env = StagingIntegration(config(tmp_path), FakeRunner())._airflow_env()
+    monkeypatch.setenv(
+        "AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT", env["AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT"]
+    )
+    hook = CloudRunHook(gcp_conn_id="google_cloud_default")
+    assert hook.extras == {"project": "jarvis-stage"}
+
+    # The execution API's empty URI also selects ADC, without storing credentials.
+    monkeypatch.setenv("AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT", "google-cloud-platform://")
+    assert CloudRunHook(gcp_conn_id="google_cloud_default").extras == {}

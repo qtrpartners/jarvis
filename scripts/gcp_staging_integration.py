@@ -239,6 +239,12 @@ class StagingIntegration:
                 "AIRFLOW__LOGGING__REMOTE_LOGGING": "True",
                 "AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER": self.config.airflow_logs_uri,
                 "AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID": "google_cloud_default",
+                "AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT": json.dumps(
+                    {
+                        "conn_type": "google_cloud_platform",
+                        "extra": {"project": self.config.project},
+                    }
+                ),
                 "RP_ENV": "stage",
                 "RP_CLOUD": "gcp",
                 "RP_PROJECT_ID": self.config.project,

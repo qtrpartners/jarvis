@@ -11,6 +11,9 @@ secret and a disposable metadata database. It invokes `airflow dags test
 --use-executor` with one LocalExecutor worker, then stops the API on exit.
 Airflow 3's default in-process test mode skips normal remote task-log upload;
 the executor path is required to exercise the real GCS logging integration.
+An explicit `google_cloud_default` connection selects Application Default
+Credentials for both the execution API and workers. It contains no key or token;
+the protected workflow's integration OIDC identity supplies authentication.
 
 The workflow preserves its validation harness from the trusted workflow commit
 before checking out the released application source. This permits corrections

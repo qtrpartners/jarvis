@@ -40,6 +40,7 @@ jobs:
       actions: read
       id-token: write
     env:
+      AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: google-cloud-platform://
       GCP_STAGING_PROJECT_ID: ${{ vars.GCP_STAGING_PROJECT_ID }}
       GCP_STAGING_REGION: ${{ vars.GCP_STAGING_REGION }}
       GCP_STAGING_DATA_URI: ${{ vars.GCP_STAGING_DATA_URI }}
