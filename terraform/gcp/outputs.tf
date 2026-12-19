@@ -123,7 +123,7 @@ output "guardrails" {
       managed_by = "organization landing-zone administrators outside this module"
     }
     external_iam = {
-      principal = google_service_account.roles["deployer"].email
+      principal = "named billing administrator using google.billing provider"
       scope     = "billingAccounts/${var.billing_account_id}"
       role      = "roles/billing.costsManager"
     }
@@ -388,6 +388,7 @@ output "iam_contract" {
         google_storage_bucket_iam_member.control_logs.role,
         google_secret_manager_secret_iam_member.control_airflow_config["database"].role,
         google_secret_manager_secret_iam_member.control_airflow_config["fernet"].role,
+        google_secret_manager_secret_iam_member.control_airflow_config["jwt"].role,
         google_artifact_registry_repository_iam_member.runtime_readers["control"].role,
       ])
       job = sort([

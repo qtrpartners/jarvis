@@ -1,4 +1,8 @@
 mock_provider "google" {
+  alias = "billing"
+}
+
+mock_provider "google" {
   mock_resource "google_service_account" {
     defaults = {
       email = "mock-identity@jarvis-research-dev.iam.gserviceaccount.com"
@@ -32,6 +36,7 @@ mock_provider "google" {
   }
 }
 variables {
+  application_image            = "us-central1-docker.pkg.dev/jarvis-research-dev/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   project_id                   = "jarvis-research-dev"
   env                          = "dev"
   bucket_name                  = "jarvis-research-dev-data"

@@ -108,7 +108,19 @@ demonstrate a successful restore.
 The approved budget is alert-only. If it was created in the console, import that
 exact budget into `module.platform.google_billing_budget.environment` before the
 first full apply. Preserve the approved amount, alerts and credit treatment:
-the current module defaults include credits, whereas a gross-usage alert budget
-may explicitly exclude them. Review that difference rather than overwriting the
-existing budget or creating a duplicate. Bootstrap state and private input files
+the staging and production roots explicitly exclude credits so alerts reflect
+gross usage. Review the imported budget before applying changes or creating a
+duplicate. Bootstrap state and private input files
 remain ignored; public documentation must not contain credentials or raw state.
+
+Set `TF_VAR_application_image` to the signed application digest accepted by P4.3
+before a full apply. The initial permanent batch job uses that immutable image;
+later application releases remain owned by `ctl`. Host image references are
+separate immutable inputs.
+
+The control Compose project runs the Airflow API server, scheduler, and DAG
+processor. GCP rendering selects the provisioned hyphenated Secret Manager
+configuration keys and a shared API JWT secret without distributing plaintext
+credentials. Use the `staging-acceptance` group only for infrastructure checks:
+its opt-in WebSocket fixture emits heartbeats and no market data. Production
+rendering rejects that fixture.

@@ -145,6 +145,24 @@ resource "google_secret_manager_secret_version" "airflow_fernet_key" {
   secret_data_wo_version = 1
 }
 
+ephemeral "random_bytes" "airflow_api_jwt" {
+  length = 64
+}
+
+resource "google_secret_manager_secret" "airflow_api_jwt" {
+  secret_id = "airflow-config-jwt-secret"
+  replication {
+    auto {}
+  }
+  labels = local.common_labels
+}
+
+resource "google_secret_manager_secret_version" "airflow_api_jwt" {
+  secret                 = google_secret_manager_secret.airflow_api_jwt.id
+  secret_data_wo         = ephemeral.random_bytes.airflow_api_jwt.base64
+  secret_data_wo_version = 1
+}
+
 # Credential values are deliberately seeded out of band. Terraform owns only
 # the containers and IAM, preventing vendor values from entering state.
 resource "google_secret_manager_secret" "vendor_credentials" {

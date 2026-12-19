@@ -326,6 +326,17 @@ resource "google_service_account_iam_member" "recovery_act_as_control" {
   member             = "serviceAccount:${google_service_account.roles["recovery"].email}"
 }
 
+# Recovery validates the restored database with the control host's Docker
+# daemon. Grant sudo on this host only, rather than project-wide OS Admin Login.
+resource "google_compute_instance_iam_member" "recovery_control_admin_login" {
+  count         = var.env == "prod" ? 0 : 1
+  project       = var.project_id
+  zone          = var.zone
+  instance_name = google_compute_instance.control.name
+  role          = "roles/compute.osAdminLogin"
+  member        = "serviceAccount:${google_service_account.roles["recovery"].email}"
+}
+
 # CI can publish images, but cannot deploy infrastructure or impersonate any
 # runtime identity.
 resource "google_artifact_registry_repository_iam_member" "ci_writer" {
@@ -532,6 +543,7 @@ resource "google_secret_manager_secret_iam_member" "control_airflow_config" {
   for_each = {
     database = google_secret_manager_secret.airflow_sql_alchemy_conn.id
     fernet   = google_secret_manager_secret.airflow_fernet_key.id
+    jwt      = google_secret_manager_secret.airflow_api_jwt.id
   }
 
   secret_id = each.value

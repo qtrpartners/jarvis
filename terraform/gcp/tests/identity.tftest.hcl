@@ -1,4 +1,8 @@
 mock_provider "google" {
+  alias = "billing"
+}
+
+mock_provider "google" {
   mock_resource "google_service_account" {
     defaults = {
       email = "mock-identity@jarvis-research-dev.iam.gserviceaccount.com"
@@ -32,6 +36,7 @@ mock_provider "google" {
   }
 }
 variables {
+  application_image          = "us-central1-docker.pkg.dev/jarvis-research-dev/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   project_id                 = "jarvis-research-dev"
   env                        = "dev"
   bucket_name                = "jarvis-research-dev-data"
@@ -225,7 +230,7 @@ run "least_privilege_identity_contract" {
       google_project_iam_member.control_sql_client.role == "roles/cloudsql.client" &&
       google_storage_bucket_iam_member.control_logs.role == "roles/storage.objectAdmin" &&
       google_storage_bucket_iam_member.control_logs.bucket == google_storage_bucket.airflow_logs.name &&
-      length(google_secret_manager_secret_iam_member.control_airflow_config) == 2 &&
+      toset(keys(google_secret_manager_secret_iam_member.control_airflow_config)) == toset(["database", "fernet", "jwt"]) &&
       alltrue([
         for binding in google_secret_manager_secret_iam_member.control_airflow_config :
         binding.role == "roles/secretmanager.secretAccessor"

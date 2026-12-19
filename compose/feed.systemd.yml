@@ -1,4 +1,6 @@
 # GCP only: systemd owns recovery and enforces the project restart budget.
 services:
+  heartbeat-fixture:
+    restart: "no"
   feed:
     restart: "no"

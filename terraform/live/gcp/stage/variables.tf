@@ -147,3 +147,15 @@ variable "host_replacement_role" {
   default     = null
   nullable    = true
 }
+
+variable "application_image" {
+  type        = string
+  description = "Validated application reference pinned by digest for the initial batch job."
+}
+
+variable "deployer_service_account" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Impersonated infrastructure deployer; null uses the named bootstrap user. Billing always uses the named billing administrator's ADC."
+}

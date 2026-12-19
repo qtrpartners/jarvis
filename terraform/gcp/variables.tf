@@ -1,3 +1,22 @@
+variable "application_image" {
+  type        = string
+  description = "Validated immutable application image used for the initial permanent batch job. Later deployment changes are owned by ctl."
+  validation {
+    condition     = can(regex("^[a-z0-9-]+-docker\\.pkg\\.dev/[a-z][a-z0-9-]+/[a-z0-9._-]+/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$", var.application_image))
+    error_message = "application_image must be a complete Artifact Registry reference pinned by sha256 digest."
+  }
+}
+
+variable "budget_credit_types_treatment" {
+  type        = string
+  default     = "INCLUDE_ALL_CREDITS"
+  description = "Credit treatment for the existing approved budget. Live staging and production track gross usage."
+  validation {
+    condition     = contains(["INCLUDE_ALL_CREDITS", "EXCLUDE_ALL_CREDITS"], var.budget_credit_types_treatment)
+    error_message = "Choose an explicit supported billing credit treatment."
+  }
+}
+
 variable "project_id" {
   type        = string
   description = "GCP project id."

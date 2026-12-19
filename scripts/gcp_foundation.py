@@ -77,6 +77,8 @@ DATABASE_TARGETS = tuple(
         "google_secret_manager_secret_version.airflow_sql_alchemy_conn",
         "google_secret_manager_secret.airflow_fernet_key",
         "google_secret_manager_secret_version.airflow_fernet_key",
+        "google_secret_manager_secret.airflow_api_jwt",
+        "google_secret_manager_secret_version.airflow_api_jwt",
         "google_secret_manager_secret_iam_member.control_airflow_config",
     )
 )

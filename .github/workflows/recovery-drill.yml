@@ -28,6 +28,7 @@ jobs:
       RECOVERY_WIF_PROVIDER: ${{ vars.GCP_RECOVERY_WIF_PROVIDER }}
       RECOVERY_SERVICE_ACCOUNT: ${{ vars.GCP_RECOVERY_SERVICE_ACCOUNT }}
       RECOVERY_IMAGE: ${{ vars.GCP_RECOVERY_IMAGE }}
+      RECOVERY_NOTEBOOK_CANARY_SHA256: ${{ vars.GCP_RECOVERY_NOTEBOOK_CANARY_SHA256 }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +45,7 @@ jobs:
             RECOVERY_PROJECT_ID RECOVERY_REGION RECOVERY_ZONE
             RECOVERY_DATA_BUCKET RECOVERY_BACKUP_BUCKET RECOVERY_STATE_BUCKET
             RECOVERY_WIF_PROVIDER RECOVERY_SERVICE_ACCOUNT RECOVERY_IMAGE
+            RECOVERY_NOTEBOOK_CANARY_SHA256
           )
           for name in "${required[@]}"; do
             [[ -n "${!name:-}" ]] || { echo "missing GitHub environment variable: $name" >&2; exit 1; }
@@ -79,6 +81,7 @@ jobs:
             --state-bucket "$RECOVERY_STATE_BUCKET" \
             --state-prefix environments/stage \
             --image "$RECOVERY_IMAGE" \
+            --notebook-canary-sha256 "$RECOVERY_NOTEBOOK_CANARY_SHA256" \
             --operator "github:${GITHUB_ACTOR}" \
             --ticket "quarterly-${GITHUB_RUN_ID}" \
             --confirm-project "$RECOVERY_PROJECT_ID"

@@ -4,3 +4,5 @@ services:
     restart: "no"
   api-server:
     restart: "no"
+  dag-processor:
+    restart: "no"

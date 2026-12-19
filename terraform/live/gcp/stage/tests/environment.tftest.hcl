@@ -1,4 +1,8 @@
 mock_provider "google" {
+  alias = "billing"
+}
+
+mock_provider "google" {
   mock_resource "google_monitoring_notification_channel" {
     defaults = {
       name = "projects/jarvis-research-stage/notificationChannels/123456789"
@@ -12,6 +16,7 @@ mock_provider "google" {
   }
 }
 variables {
+  application_image          = "us-central1-docker.pkg.dev/jarvis-research-dev/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   project_id                 = "jarvis-research-stage"
   bucket_name                = "jarvis-research-stage-data"
   airflow_log_bucket_name    = "jarvis-research-stage-airflow-logs"

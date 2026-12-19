@@ -86,7 +86,7 @@ def test_gcp_systemd_is_the_bounded_compose_lifecycle_owner() -> None:
     assert "systemd_compose_file" in supervisor
     assert "restart: always" in base_compose
     assert base_compose.count("restart: unless-stopped") == 2
-    assert systemd_compose.count('restart: "no"') == 4
+    assert systemd_compose.count('restart: "no"') == 6
 
 
 def test_notebook_storage_survives_gcp_host_replacement() -> None:
@@ -135,7 +135,7 @@ def test_deployments_are_digest_pinned_and_transactional() -> None:
         Path(f"compose/{role}.yml").read_text() for role in ("control", "feed", "notebook")
     )
 
-    assert compose.count("${IMAGE_DIGEST_SUFFIX:-}") == 3
+    assert compose.count("${IMAGE_DIGEST_SUFFIX:-}") == 4
     assert "candidate-preflight" in supervisor
     assert "RP_IMAGE_CLOUD" in supervisor
     assert "image-reference" in supervisor

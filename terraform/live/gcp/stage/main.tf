@@ -18,12 +18,22 @@ terraform {
 }
 
 provider "google" {
+  impersonate_service_account = var.deployer_service_account
+  project                     = var.project_id
+  region                      = var.region
+  zone                        = var.zone
+  billing_project             = var.project_id
+  user_project_override       = true
+  default_labels              = local.guardrail_labels
+}
+
+# Billing credentials remain separate from the project deployer. Do not set
+# GOOGLE_IMPERSONATE_SERVICE_ACCOUNT globally; use deployer_service_account.
+provider "google" {
+  alias                 = "billing"
   project               = var.project_id
-  region                = var.region
-  zone                  = var.zone
   billing_project       = var.project_id
   user_project_override = true
-  default_labels        = local.guardrail_labels
 }
 
 locals {
@@ -58,7 +68,14 @@ module "network" {
 }
 
 module "platform" {
-  source = "../../../gcp"
+  providers = {
+    google         = google
+    google.billing = google.billing
+  }
+
+  application_image             = var.application_image
+  budget_credit_types_treatment = "EXCLUDE_ALL_CREDITS"
+  source                        = "../../../gcp"
 
   env                               = local.environment
   project_id                        = var.project_id

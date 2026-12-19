@@ -15,6 +15,6 @@ concurrency:
 jobs:
   validation:
     name: centralized validation
-    uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@b60d42913edbd65c1c2b2f231c24540d4684216e
+    uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@18509ae4f8f684e3e3272e6f65675c3c05994ac8
     permissions:
       contents: read

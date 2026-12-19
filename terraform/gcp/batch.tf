@@ -17,7 +17,7 @@ resource "google_cloud_run_v2_job" "research" {
 
       containers {
         # Updated by `ctl deploy`. Ignored below so Terraform does not fight it.
-        image = "${var.region}-docker.pkg.dev/${var.project_id}/research/base:latest"
+        image = var.application_image
 
         resources {
           limits = {
