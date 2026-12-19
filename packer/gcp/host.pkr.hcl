@@ -238,7 +238,7 @@ build {
       "RSYNC_VERSION=${var.rsync_version}",
       "SOURCE_IMAGE=${var.source_image}",
     ]
-    execute_command = "chmod +x '{{ .Path }}'; sudo -E bash '{{ .Path }}'"
+    execute_command = "chmod +x '{{ .Path }}'; {{ .Vars }} sudo -E bash '{{ .Path }}'"
     scripts = [
       "${path.root}/scripts/provision-host.sh",
       "${path.root}/scripts/validate-host.sh",
