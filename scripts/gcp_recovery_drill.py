@@ -91,11 +91,12 @@ class DrillConfig:
         ):
             if not env_token.search(bucket):
                 raise DrillError(f"{label} bucket must identify the {self.environment} environment")
-        image_tag = self.image.rsplit(":", 1)[-1]
-        if any(char.isspace() for char in self.image) or not re.fullmatch(
-            r"[0-9a-f]{40}", image_tag
+        if not re.fullmatch(
+            r"[a-z0-9-]+-docker\.pkg\.dev/[a-z][a-z0-9-]+/[a-z0-9._-]+/"
+            r"[a-z0-9._/-]+@sha256:[0-9a-f]{64}",
+            self.image,
         ):
-            raise DrillError("image must be pinned to a full 40-character Git SHA")
+            raise DrillError("image must be pinned to an Artifact Registry sha256 digest")
         if not self.operator.strip() or not self.ticket.strip():
             raise DrillError("operator and ticket are required for recovery evidence")
 

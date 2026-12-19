@@ -61,7 +61,27 @@ TARGETS = tuple(f"module.platform.{resource}" for resource in PLATFORM_RESOURCES
 )
 
 
-def validate_plan(plan: dict[str, Any], project: str) -> list[str]:
+DATABASE_TARGETS = tuple(
+    f"module.platform.{resource}"
+    for resource in (
+        "google_sql_database_instance.airflow",
+        "google_sql_database.airflow",
+        "google_sql_user.airflow",
+        "google_secret_manager_secret.airflow_db_password",
+        "google_secret_manager_secret_version.airflow_db_password",
+        "google_secret_manager_secret.airflow_sql_alchemy_conn",
+        "google_secret_manager_secret_version.airflow_sql_alchemy_conn",
+        "google_secret_manager_secret.airflow_fernet_key",
+        "google_secret_manager_secret_version.airflow_fernet_key",
+        "google_secret_manager_secret_iam_member.control_airflow_config",
+    )
+)
+PROFILES = {"foundation": TARGETS, "database": DATABASE_TARGETS}
+
+
+def validate_plan(
+    plan: dict[str, Any], project: str, allowed_targets: tuple[str, ...] = TARGETS
+) -> list[str]:
     """Reject unexpected resources, destruction, or a different cloud project."""
     if not project.endswith("-stage"):
         raise ValueError("foundation bootstrap is restricted to staging")
@@ -78,7 +98,7 @@ def validate_plan(plan: dict[str, Any], project: str) -> list[str]:
             continue
         address = resource["address"]
         base = address.split("[", 1)[0]
-        if base not in TARGETS or actions not in (["create"], ["update"]):
+        if base not in allowed_targets or actions not in (["create"], ["update"]):
             raise ValueError(
                 f"foundation plan contains an unauthorized change: {address} {actions}"
             )
@@ -94,11 +114,13 @@ def main() -> None:
     parser.add_argument("action", choices=("plan", "apply"))
     parser.add_argument("stack", type=Path)
     parser.add_argument("--project", required=True)
+    parser.add_argument("--phase", choices=tuple(PROFILES), default="foundation")
     args = parser.parse_args()
     if not args.project.endswith("-stage"):
         parser.error("foundation bootstrap is restricted to staging")
     stack = args.stack.resolve()
-    saved = stack / "foundation.tfplan"
+    targets = PROFILES[args.phase]
+    saved = stack / f"{args.phase}.tfplan"
     command = ["terraform", f"-chdir={stack}"]
     if args.action == "plan":
         subprocess.run(
@@ -107,14 +129,14 @@ def main() -> None:
                 "plan",
                 "-input=false",
                 "-lock-timeout=5m",
-                *(f"-target={target}" for target in TARGETS),
+                *(f"-target={target}" for target in targets),
                 f"-out={saved}",
             ],
             check=True,
         )
     plan = json.loads(subprocess.check_output([*command, "show", "-json", str(saved)]))
-    changes = validate_plan(plan, args.project)
-    print(f"Validated {len(changes)} identity, federation, storage, registry and API changes.")
+    changes = validate_plan(plan, args.project, targets)
+    print(f"Validated {len(changes)} staging {args.phase} changes.")
     if args.action == "apply":
         subprocess.run(
             [*command, "apply", "-input=false", "-lock-timeout=5m", str(saved)], check=True

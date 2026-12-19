@@ -51,7 +51,8 @@ grep -Fq "\"ops_agent_installer_sha256\": \"${OPS_AGENT_INSTALLER_SHA256}\"" /et
 # A reusable machine image must not contain builder credentials or SSH keys.
 test ! -e /root/.config/gcloud/application_default_credentials.json
 test ! -e /home/packer/.config/gcloud/application_default_credentials.json
-find /root /home -xdev -type f \( -name '*.pem' -o -name '*.p12' \) -print -quit | grep -q . && {
+forbidden=$(find /root /home -xdev -type f \( -name '*.pem' -o -name '*.p12' \) -print -quit)
+if [[ -n "$forbidden" ]]; then
   echo "credential or SSH material remains in the image" >&2
   exit 1
-}
+fi

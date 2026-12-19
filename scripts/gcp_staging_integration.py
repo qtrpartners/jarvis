@@ -275,6 +275,7 @@ class StagingIntegration:
                 "airflow",
                 "dags",
                 "test",
+                "--use-executor",
                 DAG_ID,
                 logical_date.isoformat(),
                 "--dagfile-path",

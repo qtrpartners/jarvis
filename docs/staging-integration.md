@@ -6,6 +6,12 @@ the P4.2 image. A protected GitHub runner checks out the released commit, runs
 the real `staging_integration` DAG locally, and dispatches an ephemeral Cloud
 Run Job through `CloudRunExecuteJobOperator`.
 
+The runner starts a loopback-only Airflow execution API with a per-run signing
+secret and a disposable metadata database. It invokes `airflow dags test
+--use-executor` with one LocalExecutor worker, then stops the API on exit.
+Airflow 3's default in-process test mode skips normal remote task-log upload;
+the executor path is required to exercise the real GCS logging integration.
+
 The gate proves both paths:
 
 1. A successful job writes `result.json`, then the shared job harness writes
@@ -49,7 +55,7 @@ or copy/rebuild the image in staging.
 
 ## Running and evaluating the gate
 
-A successful `release` workflow starts `staging integration` automatically.
+A successful `release` or `staging publication` workflow starts `staging integration` automatically.
 For a retained release, dispatch it manually with the numeric release workflow
 run ID. The workflow downloads the retained `gcp-release-*` artifacts and fails
 unless exactly one passing schema-v1 manifest binds this repository's `main`

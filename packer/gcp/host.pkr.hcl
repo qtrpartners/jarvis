@@ -24,6 +24,12 @@ variable "zone" {
   description = "Zone used by the temporary private builder."
 }
 
+variable "impersonate_service_account" {
+  type        = string
+  description = "Optional deployer identity shared with the gcloud IAP subprocess."
+  default     = env("GOOGLE_IMPERSONATE_SERVICE_ACCOUNT")
+}
+
 variable "subnetwork" {
   type        = string
   description = "Full self-link or project-relative path of the private build subnet."
@@ -155,11 +161,12 @@ variable "ops_agent_installer_sha256" {
 }
 
 source "googlecompute" "jarvis_host" {
-  project_id              = var.project_id
-  zone                    = var.zone
-  source_image            = var.source_image
-  source_image_project_id = ["debian-cloud"]
-  subnetwork              = var.subnetwork
+  impersonate_service_account = var.impersonate_service_account
+  project_id                  = var.project_id
+  zone                        = var.zone
+  source_image                = var.source_image
+  source_image_project_id     = ["debian-cloud"]
+  subnetwork                  = var.subnetwork
 
   image_name        = var.image_name
   image_description = "Jarvis Debian 12 host ${var.git_revision}; use this exact image name."
@@ -231,7 +238,7 @@ build {
       "RSYNC_VERSION=${var.rsync_version}",
       "SOURCE_IMAGE=${var.source_image}",
     ]
-    execute_command = "chmod +x '{{ .Path }}'; sudo -E bash '{{ .Path }}'"
+    execute_command = "chmod +x '{{ .Path }}'; {{ .Vars }} sudo -E bash '{{ .Path }}'"
     scripts = [
       "${path.root}/scripts/provision-host.sh",
       "${path.root}/scripts/validate-host.sh",

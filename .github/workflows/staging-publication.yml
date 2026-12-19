@@ -178,6 +178,25 @@ jobs:
             --output json \
             "$IMAGE@$DIGEST" > evidence/cosign-verification.json
 
+      - name: Authenticate the provenance registry client
+        env:
+          REGISTRY: ${{ steps.image.outputs.registry }}
+        run: |
+          set -euo pipefail
+          # The pinned Sigstore client reads auths in ~/.docker/config.json;
+          # it does not implement credential helpers or DOCKER_CONFIG.
+          python - <<'PYCODE'
+          import base64, json, os, subprocess
+          from pathlib import Path
+          path = Path.home() / ".docker/config.json"
+          config = json.loads(path.read_text())
+          token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
+          auth = base64.b64encode(f"oauth2accesstoken:{token}".encode()).decode()
+          config.setdefault("auths", {})[os.environ["REGISTRY"]] = {"auth": auth}
+          path.write_text(json.dumps(config))
+          path.chmod(0o600)
+          PYCODE
+
       - name: Create signed build provenance
         id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -185,6 +204,21 @@ jobs:
           subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
+
+      - name: Remove the short-lived provenance registry credential
+        if: always()
+        env:
+          REGISTRY: ${{ steps.image.outputs.registry }}
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          path = Path.home() / ".docker/config.json"
+          if path.exists():
+              config = json.loads(path.read_text())
+              config.get("auths", {}).pop(os.environ["REGISTRY"], None)
+              path.write_text(json.dumps(config))
+          PYCODE
 
       - name: Create the release evidence manifest
         shell: bash

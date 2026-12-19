@@ -1,4 +1,4 @@
-# Staging identity and storage bootstrap
+# Staging bootstrap and recovery prerequisites
 
 Use this one-time foundation step when a new staging project needs identities,
 GitHub federation, and storage before host images and workloads are available.
@@ -74,6 +74,36 @@ That acceptance still requires a trusted `main` workflow in the protected
 `staging` environment and its required human approval. Likewise, recovery and
 integration workflows are not live-ready until their image, network, host and
 metadata prerequisites are deployed.
+
+## Recovery prerequisites
+
+After publishing and validating the staging application image, provision the
+remaining recovery prerequisites in order:
+
+1. Run `scripts/gcp-live.sh stage network-plan`, inspect the saved plan for
+   changes confined to `module.network`, then run `network-apply`. This creates
+   the private subnet, restricted ingress, Cloud NAT and private service access.
+2. Follow [host images](host-images.md) to build and independently inspect an
+   exact host image. Update all initial `TF_VAR_host_images` entries to that
+   verified image self-link. Keep its package pins and build provenance.
+3. Run `scripts/gcp-live.sh stage database-plan`, review the changes, then run
+   `database-apply`. This staging-only phase permits Cloud SQL, the Airflow
+   database/user, and their Secret Manager configuration. Both plan and apply
+   reject unrelated changes, replacements and deletion. Existing network and
+   foundation dependencies must already be unchanged.
+
+Cloud SQL uses the Enterprise edition and the staging root's budget-conscious
+tier, private networking, encrypted connections, backups and PITR. Verify these
+settings against the live instance without reading secret payloads. This phase
+does not start application VMs or a permanent batch job.
+
+Set `GCP_RECOVERY_IMAGE` to the full signed application reference ending in
+`@sha256:...`, using the digest that passed staging integration. Host-image
+self-links and application-image digests identify different artifacts and both
+must be retained. Before a restore drill, also verify the deployed control host,
+database contents, backup canary and recovery permissions using the
+[recovery runbook](recovery-drills.md). Creating prerequisites alone does not
+demonstrate a successful restore.
 
 The approved budget is alert-only. If it was created in the console, import that
 exact budget into `module.platform.google_billing_budget.environment` before the
