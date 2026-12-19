@@ -101,6 +101,7 @@ docs/             setup, design, notebook, and operations guides
 - [Recovery drills](docs/recovery-drills.md)
 - [Supported build environment](docs/build-environment.md)
 - [Staging identity and storage bootstrap](docs/gcp-staging-foundation.md)
+- [End-to-end staging GitHub OIDC sign-in](docs/staging-oidc.md)
 - [GCP host-image build and replacement](docs/host-images.md)
 - [GCP service supervision and recovery drills](docs/service-supervision.md)
 - [Airflow database migration workflow](docs/database-migrations.md)

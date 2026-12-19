@@ -1,0 +1,73 @@
+name: staging OIDC sign-in
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-oidc-sign-in
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: verify keyless staging sign-in
+    if: github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_STAGING_PROJECT_ID: ${{ vars.GCP_STAGING_PROJECT_ID }}
+      GCP_STAGING_REGION: ${{ vars.GCP_STAGING_REGION }}
+      GCP_STAGING_DATA_URI: ${{ vars.GCP_STAGING_DATA_URI }}
+      GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+      GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
+    steps:
+      - name: Check out the exact main revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate trusted context and non-secret configuration
+        run: |
+          python - <<'PY'
+          import os
+          from scripts.gcp_oidc_probe import ProbeConfig
+          ProbeConfig.from_env(os.environ)
+          PY
+
+      - name: Exchange GitHub OIDC for a short-lived integration token
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ env.GCP_STAGING_PROJECT_ID }}
+          workload_identity_provider: ${{ env.GCP_STAGING_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Verify permitted reads and denied storage-prefix access
+        env:
+          GCP_OIDC_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python scripts/gcp_oidc_probe.py
+
+      - name: Retain credential-free acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-oidc-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/staging-oidc.json
+          if-no-files-found: warn
+          retention-days: 90
