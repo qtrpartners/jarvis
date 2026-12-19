@@ -397,6 +397,24 @@ resource "google_storage_bucket_iam_member" "integration_data" {
   }
 }
 
+# Object-list permission cannot be limited by the existing object-name IAM
+# condition. A managed folder permits listing only this synthetic namespace.
+resource "google_storage_managed_folder" "integration_results" {
+  count = var.env == "stage" ? 1 : 0
+
+  bucket = google_storage_bucket.data.name
+  name   = "integration/staging_probe/"
+}
+
+resource "google_storage_managed_folder_iam_member" "integration_results" {
+  count = var.env == "stage" ? 1 : 0
+
+  bucket         = google_storage_bucket.data.name
+  managed_folder = google_storage_managed_folder.integration_results[0].name
+  role           = "roles/storage.objectViewer"
+  member         = "serviceAccount:${google_service_account.roles["integration"].email}"
+}
+
 resource "google_project_iam_custom_role" "staging_integration_logs" {
   count = var.env == "stage" ? 1 : 0
 
@@ -430,6 +448,28 @@ resource "google_storage_bucket_iam_member" "integration_logs" {
 resource "google_storage_bucket_iam_member" "job_data" {
   bucket = google_storage_bucket.data.name
   role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.roles["job"].email}"
+}
+
+# gcsfs validates bucket existence before creating a simulated directory.
+# Object Admin deliberately excludes bucket metadata; grant only the read it
+# needs on the same two buckets the job already uses, without bucket listing.
+resource "google_project_iam_custom_role" "bucket_metadata_reader" {
+  project     = var.project_id
+  role_id     = "jarvisBucketMetadataReader"
+  title       = "Jarvis Bucket Metadata Reader"
+  description = "Read metadata for explicitly bound workload buckets."
+  permissions = ["storage.buckets.get"]
+}
+
+resource "google_storage_bucket_iam_member" "job_bucket_metadata" {
+  for_each = {
+    data    = google_storage_bucket.data.name
+    scratch = google_storage_bucket.scratch.name
+  }
+
+  bucket = each.value
+  role   = google_project_iam_custom_role.bucket_metadata_reader.name
   member = "serviceAccount:${google_service_account.roles["job"].email}"
 }
 

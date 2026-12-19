@@ -264,6 +264,17 @@ run "least_privilege_identity_contract" {
 
   assert {
     condition = (
+      toset(google_project_iam_custom_role.bucket_metadata_reader.permissions) == toset(["storage.buckets.get"]) &&
+      toset(keys(google_storage_bucket_iam_member.job_bucket_metadata)) == toset(["data", "scratch"]) &&
+      google_storage_bucket_iam_member.job_bucket_metadata["data"].bucket == google_storage_bucket.data.name &&
+      google_storage_bucket_iam_member.job_bucket_metadata["scratch"].bucket == google_storage_bucket.scratch.name &&
+      alltrue([for binding in google_storage_bucket_iam_member.job_bucket_metadata : binding.member == "serviceAccount:${google_service_account.roles["job"].email}" && binding.role == google_project_iam_custom_role.bucket_metadata_reader.name])
+    )
+    error_message = "The batch identity needs only bucket metadata on its existing data and scratch buckets."
+  }
+
+  assert {
+    condition = (
       google_storage_bucket_iam_member.recovery_data_canary[0].bucket == google_storage_bucket.data.name &&
       google_storage_bucket_iam_member.recovery_data_canary[0].role == "roles/storage.objectAdmin" &&
       strcontains(google_storage_bucket_iam_member.recovery_data_canary[0].condition[0].expression, "/objects/recovery-drills/") &&
@@ -488,6 +499,11 @@ run "staging_integration_identity_is_narrow" {
     condition = (
       google_storage_bucket_iam_member.integration_data[0].role == "roles/storage.objectViewer" &&
       strcontains(google_storage_bucket_iam_member.integration_data[0].condition[0].expression, "/objects/integration/staging_probe/") &&
+      google_storage_managed_folder.integration_results[0].bucket == google_storage_bucket.data.name &&
+      google_storage_managed_folder.integration_results[0].name == "integration/staging_probe/" &&
+      google_storage_managed_folder_iam_member.integration_results[0].managed_folder == google_storage_managed_folder.integration_results[0].name &&
+      google_storage_managed_folder_iam_member.integration_results[0].role == "roles/storage.objectViewer" &&
+      google_storage_managed_folder_iam_member.integration_results[0].member == "serviceAccount:${google_service_account.roles["integration"].email}" &&
       google_storage_bucket_iam_member.integration_logs[0].role == google_project_iam_custom_role.staging_integration_logs[0].name &&
       toset(google_project_iam_custom_role.staging_integration_logs[0].permissions) == toset(["storage.objects.create", "storage.objects.delete", "storage.objects.get", "storage.objects.list"]) &&
       strcontains(google_storage_bucket_iam_member.integration_logs[0].condition[0].expression, "/objects/dag_id=staging_integration/") &&

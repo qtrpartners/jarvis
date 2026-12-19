@@ -393,6 +393,8 @@ output "iam_contract" {
       job = sort([
         google_storage_bucket_iam_member.job_data.role,
         google_storage_bucket_iam_member.job_scratch.role,
+        google_storage_bucket_iam_member.job_bucket_metadata["data"].role,
+        google_storage_bucket_iam_member.job_bucket_metadata["scratch"].role,
         google_secret_manager_secret_iam_member.job_vendor_credentials.role,
         google_artifact_registry_repository_iam_member.runtime_readers["job"].role,
       ])
@@ -414,6 +416,7 @@ output "iam_contract" {
       integration = var.env == "stage" ? sort([
         google_artifact_registry_repository_iam_member.integration_reader[0].role,
         google_storage_bucket_iam_member.integration_data[0].role,
+        google_storage_managed_folder_iam_member.integration_results[0].role,
         google_storage_bucket_iam_member.integration_logs[0].role,
       ]) : []
     }
