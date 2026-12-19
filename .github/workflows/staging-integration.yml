@@ -172,8 +172,37 @@ jobs:
           IMAGE_REFERENCE: ${{ steps.release.outputs.image_reference }}
         run: |
           set -euo pipefail
+          export AIRFLOW__CORE__EXECUTOR=LocalExecutor
+          export AIRFLOW__CORE__PARALLELISM=1
+          export AIRFLOW__CORE__LOAD_EXAMPLES=False
+          export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
+          export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="sqlite:///$AIRFLOW_HOME/airflow.db"
+          export AIRFLOW__CORE__EXECUTION_API_SERVER_URL=http://127.0.0.1:8793/execution/
+          export AIRFLOW__API_AUTH__JWT_SECRET="$(uv run --frozen python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          echo "::add-mask::$AIRFLOW__API_AUTH__JWT_SECRET"
+          export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+          uv run --frozen airflow db migrate > staging-evidence/airflow-db-migrate.log 2>&1
+          uv run --frozen airflow api-server --apps execution \
+            --host 127.0.0.1 --port 8793 --workers 1 \
+            > staging-evidence/execution-api.log 2>&1 &
+          api_pid=$!
+          cleanup_api() {
+            kill "$api_pid" 2>/dev/null || true
+            wait "$api_pid" 2>/dev/null || true
+          }
+          trap cleanup_api EXIT
+          ready=false
+          for _ in $(seq 1 60); do
+            kill -0 "$api_pid" || { echo "Execution API exited" >&2; exit 1; }
+            if curl --silent --fail http://127.0.0.1:8793/execution/health >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          [[ "$ready" == true ]] || { echo "Execution API was not ready" >&2; exit 1; }
           logical_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          uv run python scripts/gcp_staging_integration.py run \
+          uv run --frozen python scripts/gcp_staging_integration.py run \
             --project "$GCP_STAGING_PROJECT_ID" \
             --region "$GCP_STAGING_REGION" \
             --data-uri "$GCP_STAGING_DATA_URI" \
