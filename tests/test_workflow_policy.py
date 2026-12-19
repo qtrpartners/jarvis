@@ -143,7 +143,9 @@ def test_staging_integration_consumes_release_evidence_without_rebuilding() -> N
         "persist-credentials: false",
         "steps.release.outputs.image_reference",
         "cosign verify",
-        "scripts/gcp_staging_integration.py run",
+        'python "$STAGING_HARNESS" run',
+        'cp scripts/gcp_staging_integration.py "$STAGING_HARNESS"',
+        "staging-evidence/harness-commit.txt",
         "retention-days: 90",
     ):
         assert required in source

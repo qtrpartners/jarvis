@@ -48,13 +48,20 @@ jobs:
       GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
       GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
       GCP_STAGING_JOB_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_JOB_SERVICE_ACCOUNT }}
+      STAGING_HARNESS: ${{ runner.temp }}/staging-harness/gcp_staging_integration.py
 
     steps:
       - name: Check out trusted resolver
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Retain the trusted validation harness
+        run: |
+          mkdir -p "$(dirname "$STAGING_HARNESS")"
+          cp scripts/gcp_staging_integration.py "$STAGING_HARNESS"
+          git rev-parse HEAD > "${STAGING_HARNESS}.commit"
 
       - name: Download retained P4.2 evidence
         id: upstream
@@ -172,6 +179,8 @@ jobs:
           IMAGE_REFERENCE: ${{ steps.release.outputs.image_reference }}
         run: |
           set -euo pipefail
+          cp "${STAGING_HARNESS}.commit" staging-evidence/harness-commit.txt
+          sha256sum "$STAGING_HARNESS" > staging-evidence/harness-sha256.txt
           export AIRFLOW__CORE__EXECUTOR=LocalExecutor
           export AIRFLOW__CORE__PARALLELISM=1
           export AIRFLOW__CORE__LOAD_EXAMPLES=False
@@ -202,7 +211,7 @@ jobs:
           done
           [[ "$ready" == true ]] || { echo "Execution API was not ready" >&2; exit 1; }
           logical_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          uv run --frozen python scripts/gcp_staging_integration.py run \
+          uv run --frozen python "$STAGING_HARNESS" run \
             --project "$GCP_STAGING_PROJECT_ID" \
             --region "$GCP_STAGING_REGION" \
             --data-uri "$GCP_STAGING_DATA_URI" \

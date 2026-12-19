@@ -1,7 +1,7 @@
 # Jarvis production functionality plan
 
-Status: active — P4.1, P4.1b, P4.2, and P4.3 complete locally; P4.1a complete with
-live organization registration and retained acceptance evidence
+Status: active — P4.1, P4.1b, and P4.3 complete locally; P4.1a and P4.2 have
+retained live acceptance evidence
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -443,6 +443,15 @@ locally validated. Live image replacement, service recovery, database migration,
 transactional rollback, configuration-drift, and notebook restore drills remain
 environment evidence.
 
+Staging prerequisite update (2026-12-19): the private VPC, Cloud NAT, private
+service peering, immutable host image
+`jarvis-host-5a85bb5b5af7-202612191641`, and private PostgreSQL 16 metadata
+instance are provisioned. The host build used deployer impersonation and IAP,
+with no public builder IP or instance service account; its temporary VM and disk
+were removed. Cloud SQL uses Enterprise `db-g1-small`, deletion protection,
+eight retained backups and seven days of PITR. These prerequisites do not
+substitute for deployed-role, database migration or restore-drill acceptance.
+
 - **P3.1 Replace mutable VM bootstrap — complete locally.** A pinned Packer build
   now creates a private, Shielded Debian 12 image with exact Docker/Compose and
   Ops Agent packages, reviewed installer checksums, OS/SSH hardening, bounded
@@ -538,9 +547,9 @@ Goal: replace the reference's mutable daily rollout with auditable releases.
 Implementation status (2026-09-18): P4.1, P4.1b, P4.2, and P4.3 are implemented and
 locally validated; P4.1a also has passing live acceptance evidence. The
 automation repository's no-bypass ruleset and policy workflow are live. The
-first GCP build-once release requires a provisioned Artifact Registry and the
-four protected OIDC publication variables; a live unauthorized-caller exercise
-also remains evidence.
+first protected staging GCP publication passed on 2026-12-19; P4.3 live
+integration and the reusable workflow's live unauthorized-caller exercise remain
+acceptance evidence.
 
 - **P4.1 Separate validation from release — complete locally.** Pull requests and
   main-branch CI run unit, architecture, DAG, Terraform, Packer, image smoke,
@@ -577,7 +586,7 @@ also remains evidence.
   Jarvis. The upstream repository enforces read-only default workflow permissions
   and a no-bypass `main` ruleset requiring pull requests, its passing policy check,
   and resolved review threads; a live denied-caller run remains evidence.
-- **P4.2 Build once — complete locally; live GCP acceptance pending.** After
+- **P4.2 Build once — live staging GCP acceptance complete.** After
   successful read-only main CI, one protected job performs exactly one GCP
   build-and-push and uses the resulting immutable digest for every later step.
   It runs all runtime smoke roles by digest, creates an SPDX SBOM, enforces the
@@ -587,8 +596,14 @@ also remains evidence.
   pinned base image, digest, SBOM, provenance bundle, signature verification,
   smoke log, and scan report; complete evidence is retained for 90 days and
   partial failure evidence for 30. AWS and Azure remain validation-only. The
-  first live run requires the external GCP project, Artifact Registry, and
-  protected OIDC variables before this item can be marked live-complete.
+  protected staging publisher uses the staging CI identity, a unique candidate
+  tag and an immutable digest without configuring production credentials.
+  [Run 50516208008, attempt 2](https://github.com/qtrpartners/jarvis/actions/runs/50516208008)
+  passed every gate for source `dfdfd15aeae0051a100572bd87f5fec6b5ecdb1b` and
+  digest `sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3`.
+  Its [signed provenance](https://github.com/qtrpartners/jarvis/attestations/83958874)
+  was independently verified against the registry digest, workflow identity and
+  source commit.
 - **P4.3 Add staging integration tests — complete locally; live GCP acceptance
   pending.** A protected workflow consumes the one retained P4.2 digest and
   signature, checks out its exact source commit, and runs the real Airflow DAG
