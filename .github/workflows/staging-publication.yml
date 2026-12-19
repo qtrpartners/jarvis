@@ -1,0 +1,235 @@
+name: staging publication
+
+# Build one protected staging candidate; integration consumes its exact digest.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-publication-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: build, test, attest, and sign GCP image
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_REF: refs/heads/main
+
+    steps:
+      - name: Check out the validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify release source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$RELEASE_SHA" ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ -z "$(git status --porcelain)" ]]
+
+      - name: Require passing CI for this exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$RELEASE_SHA" --jq '.workflow_runs | map({id,head_sha,status,conclusion,event,head_branch,html_url})' > evidence/source-ci.json
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          runs = json.loads(Path("evidence/source-ci.json").read_text())
+          assert any(r["head_sha"] == os.environ["RELEASE_SHA"] and r["status"] == "completed" and r["conclusion"] == "success" for r in runs), "Exact main commit must pass CI first"
+          PYCODE
+
+      - name: Require the GCP publication boundary
+        id: image
+        shell: bash
+        env:
+          GCP_IMAGE: ${{ vars.GCP_STAGING_IMAGE }}
+          GCP_PROJECT_ID: ${{ vars.GCP_STAGING_PROJECT_ID }}
+          GCP_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+          GCP_CI_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_CI_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          for name in GCP_IMAGE GCP_PROJECT_ID GCP_WIF_PROVIDER GCP_CI_SERVICE_ACCOUNT; do
+            [[ -n "${!name}" ]] || {
+              echo "staging environment variable ${name} is required" >&2
+              exit 1
+            }
+          done
+          [[ "$GCP_IMAGE" =~ ^[a-z0-9-]+-docker\.pkg\.dev/[a-z][a-z0-9-]{4,28}[a-z0-9]/[a-z0-9._-]+/[a-z0-9._/-]+$ ]]
+          [[ "$GCP_IMAGE" == *".pkg.dev/${GCP_PROJECT_ID}/"* ]]
+          [[ "$GCP_IMAGE" != *"@"* && "$GCP_IMAGE" != *":"* ]]
+          [[ "$GCP_PROJECT_ID" == *-stage ]]
+          [[ "$GCP_CI_SERVICE_ACCOUNT" == "research-stage-ci@$GCP_PROJECT_ID.iam.gserviceaccount.com" ]]
+          echo "image=$GCP_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "registry=${GCP_IMAGE%%/*}" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to GCP with OIDC
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ vars.GCP_STAGING_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_STAGING_CI_SERVICE_ACCOUNT }}
+
+      - name: Install Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          version: ">= 540.0.0"
+
+      - name: Log in to Artifact Registry
+        shell: bash
+        env:
+          REGISTRY: ${{ steps.image.outputs.registry }}
+        run: gcloud auth configure-docker "$REGISTRY" --quiet
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and publish the validated GCP image once
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          pull: true
+          build-args: |
+            CLOUD=gcp
+            VCS_REF=${{ env.RELEASE_SHA }}
+          tags: ${{ steps.image.outputs.image }}:${{ env.RELEASE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
+          cache-from: type=gha,scope=staging-publication-gcp
+          cache-to: type=gha,mode=max,scope=staging-publication-gcp
+          provenance: false
+          sbom: false
+
+      - name: Verify and pull the immutable build result
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          mkdir -p evidence
+          printf '%s\n' "$IMAGE@$DIGEST" > evidence/image-reference.txt
+          docker pull "$IMAGE@$DIGEST"
+
+      - name: Smoke every runtime role by digest
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          scripts/smoke-image.sh "$IMAGE@$DIGEST" gcp | tee evidence/smoke.log
+
+      - name: Generate SPDX SBOM from the tested digest
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: evidence/sbom.spdx.json
+
+      - name: Enforce the image vulnerability policy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: json
+          output: evidence/trivy.json
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        with:
+          cosign-release: v3.0.6
+
+      - name: Sign and verify the tested digest with keyless identity
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          CERTIFICATE_IDENTITY: https://github.com/${{ github.workflow_ref }}
+          OIDC_ISSUER: https://token.actions.githubusercontent.com
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$IMAGE@$DIGEST"
+          cosign verify \
+            --certificate-identity "$CERTIFICATE_IDENTITY" \
+            --certificate-oidc-issuer "$OIDC_ISSUER" \
+            --output json \
+            "$IMAGE@$DIGEST" > evidence/cosign-verification.json
+
+      - name: Create signed build provenance
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.image.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Create the release evidence manifest
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          PROVENANCE_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          ATTESTATION_URL: ${{ steps.provenance.outputs.attestation-url }}
+          CERTIFICATE_IDENTITY: https://github.com/${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          cp "$PROVENANCE_BUNDLE" evidence/provenance.sigstore.json
+          python scripts/release_evidence.py \
+            --image "$IMAGE" \
+            --digest "$DIGEST" \
+            --commit "$RELEASE_SHA" \
+            --repository "$GITHUB_REPOSITORY" \
+            --ref "$RELEASE_REF" \
+            --workflow .github/workflows/staging-publication.yml \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --lockfile uv.lock \
+            --dockerfile docker/Dockerfile \
+            --sbom evidence/sbom.spdx.json \
+            --provenance-bundle evidence/provenance.sigstore.json \
+            --signature-verification evidence/cosign-verification.json \
+            --smoke-log evidence/smoke.log \
+            --scan-report evidence/trivy.json \
+            --attestation-url "$ATTESTATION_URL" \
+            --certificate-identity "$CERTIFICATE_IDENTITY" \
+            --output evidence/release.json
+
+      - name: Retain complete P4.2 release evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gcp-release-${{ env.RELEASE_SHA }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Retain partial evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gcp-release-failure-${{ env.RELEASE_SHA }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30

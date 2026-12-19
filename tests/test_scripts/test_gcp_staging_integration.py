@@ -27,6 +27,13 @@ def write_release(root: Path, **overrides: object) -> Path:
             "repository": "qtrpartners/jarvis",
             "ref": "refs/heads/main",
             "commit": COMMIT,
+            "workflow": ".github/workflows/release.yml",
+        },
+        "attestations": {
+            "signature": {
+                "certificate_identity": "https://github.com/qtrpartners/jarvis/.github/workflows/release.yml@refs/heads/main",
+                "oidc_issuer": "https://token.actions.githubusercontent.com",
+            }
         },
         "image": {
             "cloud": "gcp",
@@ -154,3 +161,55 @@ def test_integration_proves_success_failure_logs_and_cleanup(
     assert json.loads(path.read_text())["result"] == "pass"
     assert any(command[:4] == ["gcloud", "run", "jobs", "create"] for command in runner.commands)
     assert any(command[:4] == ["gcloud", "run", "jobs", "delete"] for command in runner.commands)
+
+
+def test_untrusted_publisher_or_signer_is_rejected(tmp_path: Path) -> None:
+    path = write_release(tmp_path)
+    payload = json.loads(path.read_text())
+    payload["source"]["workflow"] = ".github/workflows/attacker.yml"
+    path.write_text(json.dumps(payload))
+    with pytest.raises(IntegrationError, match="untrusted publisher"):
+        resolve_release(tmp_path, "qtrpartners/jarvis")
+    payload["source"]["workflow"] = ".github/workflows/release.yml"
+    payload["attestations"]["signature"]["certificate_identity"] = "https://outside.example"
+    path.write_text(json.dumps(payload))
+    with pytest.raises(IntegrationError, match="signing identity"):
+        resolve_release(tmp_path, "qtrpartners/jarvis")
+
+
+def test_staging_publisher_must_match_signer_and_project(tmp_path: Path) -> None:
+    path = write_release(tmp_path)
+    payload = json.loads(path.read_text())
+    workflow = ".github/workflows/staging-publication.yml"
+    payload["source"]["workflow"] = workflow
+    identity = f"https://github.com/qtrpartners/jarvis/{workflow}@refs/heads/main"
+    payload["attestations"]["signature"]["certificate_identity"] = identity
+    path.write_text(json.dumps(payload))
+    with pytest.raises(IntegrationError, match="staging-project"):
+        resolve_release(tmp_path, "qtrpartners/jarvis")
+    for key in ("name", "reference"):
+        payload["image"][key] = payload["image"][key].replace("jarvis-prod", "jarvis-stage")
+    path.write_text(json.dumps(payload))
+    assert resolve_release(tmp_path, "qtrpartners/jarvis").certificate_identity == identity
+
+
+def test_release_must_match_actual_successful_workflow_run(tmp_path: Path) -> None:
+    path = write_release(tmp_path)
+    payload = json.loads(path.read_text())
+    payload["source"]["run_id"] = 123
+    path.write_text(json.dumps(payload))
+    upstream = {
+        "id": 123,
+        "conclusion": "success",
+        "head_branch": "main",
+        "head_sha": "c" * 40,
+        "path": ".github/workflows/release.yml",
+        "head_repository": {"full_name": "qtrpartners/jarvis"},
+    }
+    meta = tmp_path / "run.json"
+    meta.write_text(json.dumps(upstream))
+    with pytest.raises(IntegrationError, match="upstream workflow"):
+        resolve_release(tmp_path, "qtrpartners/jarvis")
+    upstream["head_sha"] = COMMIT
+    meta.write_text(json.dumps(upstream))
+    assert resolve_release(tmp_path, "qtrpartners/jarvis").commit == COMMIT

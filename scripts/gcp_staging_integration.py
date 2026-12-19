@@ -39,6 +39,7 @@ class ReleaseSubject:
     digest: str
     reference: str
     evidence_path: Path
+    certificate_identity: str
 
 
 @dataclass(frozen=True)
@@ -79,9 +80,7 @@ def _load_json(value: str, description: str) -> dict[str, Any]:
 def resolve_release(evidence_dir: Path, repository: str) -> ReleaseSubject:
     manifests = sorted(evidence_dir.rglob("release.json"))
     if len(manifests) != 1:
-        raise IntegrationError(
-            f"expected exactly one release.json, found {len(manifests)}"
-        )
+        raise IntegrationError(f"expected exactly one release.json, found {len(manifests)}")
     payload = _load_json(manifests[0].read_text(), "release evidence")
     source = payload.get("source")
     image = payload.get("image")
@@ -89,6 +88,19 @@ def resolve_release(evidence_dir: Path, repository: str) -> ReleaseSubject:
         raise IntegrationError("release evidence is not a passing schema v1 manifest")
     if not isinstance(source, dict) or not isinstance(image, dict):
         raise IntegrationError("release evidence is missing source or image metadata")
+    publisher = source.get("workflow")
+    if publisher not in {
+        ".github/workflows/release.yml",
+        ".github/workflows/staging-publication.yml",
+    }:
+        raise IntegrationError("release evidence has an untrusted publisher workflow")
+    certificate_identity = f"https://github.com/{repository}/{publisher}@refs/heads/main"
+    signature = payload.get("attestations", {}).get("signature", {})
+    if (
+        signature.get("certificate_identity") != certificate_identity
+        or signature.get("oidc_issuer") != "https://token.actions.githubusercontent.com"
+    ):
+        raise IntegrationError("release evidence has an unexpected signing identity")
     commit = source.get("commit")
     name = image.get("name")
     digest = image.get("digest")
@@ -106,11 +118,26 @@ def resolve_release(evidence_dir: Path, repository: str) -> ReleaseSubject:
         raise IntegrationError(
             "release evidence image is not an immutable Artifact Registry digest"
         )
-    return ReleaseSubject(commit, name, digest, reference, manifests[0])
+    run_metadata = evidence_dir / "run.json"
+    if run_metadata.exists():
+        upstream = _load_json(run_metadata.read_text(), "upstream workflow run")
+        if (
+            upstream.get("conclusion") != "success"
+            or upstream.get("head_branch") != "main"
+            or upstream.get("head_sha") != commit
+            or upstream.get("path") != publisher
+            or upstream.get("head_repository", {}).get("full_name") != repository
+            or upstream.get("id") != source.get("run_id")
+        ):
+            raise IntegrationError("release manifest does not match its upstream workflow run")
+    if publisher.endswith("staging-publication.yml") and not name.split("/")[1].endswith("-stage"):
+        raise IntegrationError("staging publisher must produce a staging-project image")
+    return ReleaseSubject(commit, name, digest, reference, manifests[0], certificate_identity)
 
 
 def write_github_output(path: Path, release: ReleaseSubject) -> None:
     with path.open("a") as handle:
+        handle.write(f"certificate_identity={release.certificate_identity}\n")
         handle.write(f"release_commit={release.commit}\n")
         handle.write(f"image_name={release.image}\n")
         handle.write(f"image_digest={release.digest}\n")
@@ -225,9 +252,7 @@ class StagingIntegration:
 
     def _list_remote_logs(self) -> set[str]:
         prefix = f"{self.config.airflow_logs_uri}/dag_id={DAG_ID}/"
-        result = self.runner.run(
-            self._gcloud("storage", "ls", "--recursive", prefix), check=False
-        )
+        result = self.runner.run(self._gcloud("storage", "ls", "--recursive", prefix), check=False)
         if result.returncode not in {0, 1}:
             raise IntegrationError("Airflow remote log listing failed")
         return {line.strip() for line in result.stdout.splitlines() if line.strip()}
@@ -340,9 +365,7 @@ class StagingIntegration:
         try:
             project = _load_json(
                 self.runner.run(
-                    self._gcloud(
-                        "projects", "describe", self.config.project, "--format=json"
-                    )
+                    self._gcloud("projects", "describe", self.config.project, "--format=json")
                 ).stdout,
                 "project describe",
             )
@@ -363,9 +386,7 @@ class StagingIntegration:
             success_logs = self._wait_for_new_logs(before_success)
 
             success_prefix = self.config.prefix("success")
-            payload = self._read_object(
-                f"{success_prefix}/result.json", "staging probe result"
-            )
+            payload = self._read_object(f"{success_prefix}/result.json", "staging probe result")
             marker = self._read_object(
                 f"{success_prefix}/_SUCCESS", "staging probe completion marker"
             )
@@ -378,9 +399,7 @@ class StagingIntegration:
             (self.config.evidence_dir / "failure-airflow.log").write_text(
                 failure.stdout + failure.stderr
             )
-            if failure.returncode == 0 or "DagRun failed" not in (
-                failure.stdout + failure.stderr
-            ):
+            if failure.returncode == 0 or "DagRun failed" not in (failure.stdout + failure.stderr):
                 raise IntegrationError("controlled failure did not fail the Airflow DAG loudly")
             failure_logs = self._wait_for_new_logs(before_failure)
 
