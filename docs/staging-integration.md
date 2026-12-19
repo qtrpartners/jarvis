@@ -52,6 +52,12 @@ variables:
 | `GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT` | staging `github_oidc.integration_service_account` |
 | `GCP_STAGING_JOB_SERVICE_ACCOUNT` | staging `identities.job` |
 
+The job's object grants are accompanied by `storage.buckets.get` on its data
+and scratch buckets, because gcsfs checks bucket metadata before writing.
+Integration lists synthetic output through a managed-folder viewer grant on
+`integration/staging_probe/`. Its existing object-read condition remains scoped
+to that prefix; it receives no bucket-wide object listing or research-data read.
+
 Do not configure a service-account key. The workflow requires GitHub OIDC and
 rejects a project ID that does not end in `-stage` or a runtime service account
 that is not owned by that project.
