@@ -4,6 +4,7 @@ resource "google_sql_database_instance" "airflow" {
   region           = var.region
 
   settings {
+    edition                     = "ENTERPRISE"
     tier                        = var.db_tier
     availability_type           = var.db_availability_type
     deletion_protection_enabled = var.db_deletion_protection

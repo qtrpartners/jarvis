@@ -27,8 +27,8 @@ def config(tmp_path: Path, **overrides) -> DrillConfig:
         "state_bucket": "jarvis-terraform-state",
         "state_prefix": "environments/stage",
         "image": (
-            "us-central1-docker.pkg.dev/jarvis/research/base:"
-            "0123456789abcdef0123456789abcdef01234567"
+            "us-central1-docker.pkg.dev/jarvis-research-stage/research/base@sha256:"
+            + "0123456789abcdef" * 4
         ),
         "operator": "github:operator",
         "ticket": "RECOVERY-123",
@@ -201,3 +201,11 @@ def test_notebook_restore_is_mounted_on_isolated_replacement_host(tmp_path: Path
     assert "instances delete" in cleanup[0]
     assert "disks delete" in cleanup[1]
     assert "snapshots delete" in cleanup[2]
+
+
+def test_recovery_rejects_mutable_image_tags(tmp_path: Path) -> None:
+    for tag in ("latest", "a" * 40):
+        with pytest.raises(DrillError, match="sha256 digest"):
+            config(
+                tmp_path, image=f"us-central1-docker.pkg.dev/jarvis-stage/research/base:{tag}"
+            ).validate()

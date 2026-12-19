@@ -52,8 +52,11 @@ scripts/gcp-live.sh dev network-apply
 ```
 
 Run this targeted apply only while creating a new environment. Build the image,
-confirm its exact name matches `TF_VAR_host_images`, then use the ordinary full
-plan/apply workflow. Later changes must not use targeted applies.
+confirm its exact name matches `TF_VAR_host_images`, then continue the reviewed
+environment bootstrap. Staging can create its private Airflow database first
+using the narrow [recovery-prerequisite phase](gcp-staging-foundation.md#recovery-prerequisites).
+Use the ordinary full plan/apply workflow after bootstrap. Later changes must
+not use targeted applies.
 
 ## Validate and build
 

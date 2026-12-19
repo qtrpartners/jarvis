@@ -65,7 +65,7 @@ GitHub federation reuses staging's repository ID, protected environment, and
 | `GCP_RECOVERY_STATE_BUCKET` | Versioned bootstrap state bucket |
 | `GCP_RECOVERY_WIF_PROVIDER` | Staging `github_oidc.workload_identity_provider` output |
 | `GCP_RECOVERY_SERVICE_ACCOUNT` | Staging `recovery_contract.service_account` output |
-| `GCP_RECOVERY_IMAGE` | Image repository without a tag; the workflow appends the current main SHA |
+| `GCP_RECOVERY_IMAGE` | Approved application image as `REGISTRY/IMAGE@sha256:DIGEST` |
 
 The workflow uses keyless OIDC. Do not add a service-account key or database
 password as a GitHub secret.
@@ -89,7 +89,7 @@ uv run python scripts/gcp-recovery-drill.py plan \
   --backup-bucket STAGE_BACKUP_BUCKET \
   --state-bucket STATE_BUCKET \
   --state-prefix environments/stage \
-  --image REGISTRY/IMAGE:GIT_SHA \
+  --image REGISTRY/IMAGE@sha256:DIGEST \
   --operator USER_OR_AUTOMATION \
   --ticket RECOVERY-123
 ```
@@ -106,7 +106,7 @@ uv run python scripts/gcp-recovery-drill.py run \
   --backup-bucket STAGE_BACKUP_BUCKET \
   --state-bucket STATE_BUCKET \
   --state-prefix environments/stage \
-  --image REGISTRY/IMAGE:GIT_SHA \
+  --image REGISTRY/IMAGE@sha256:DIGEST \
   --operator USER_OR_AUTOMATION \
   --ticket RECOVERY-123 \
   --confirm-project PROJECT-stage
