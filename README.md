@@ -100,6 +100,7 @@ docs/             setup, design, notebook, and operations guides
 - [Data ownership contract](docs/data-ownership.md)
 - [Recovery drills](docs/recovery-drills.md)
 - [Supported build environment](docs/build-environment.md)
+- [Staging identity and storage bootstrap](docs/gcp-staging-foundation.md)
 - [GCP host-image build and replacement](docs/host-images.md)
 - [GCP service supervision and recovery drills](docs/service-supervision.md)
 - [Airflow database migration workflow](docs/database-migrations.md)

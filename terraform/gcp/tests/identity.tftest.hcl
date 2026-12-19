@@ -496,6 +496,17 @@ run "staging_integration_identity_is_narrow" {
     )
     error_message = "Integration automation may read only probe output and manage only its Airflow logs."
   }
+
+  assert {
+    condition = (
+      length(google_artifact_registry_repository_iam_member.integration_reader) == 1 &&
+      google_artifact_registry_repository_iam_member.integration_reader[0].role == "roles/artifactregistry.reader" &&
+      google_artifact_registry_repository_iam_member.integration_reader[0].repository == google_artifact_registry_repository.images.repository_id &&
+      google_artifact_registry_repository_iam_member.integration_reader[0].member == "serviceAccount:${google_service_account.roles["integration"].email}" &&
+      contains(output.iam_contract.resource_roles.integration, "roles/artifactregistry.reader")
+    )
+    error_message = "The integration runner must verify signatures with reader access only to its image repository."
+  }
 }
 
 run "production_recovery_automation_is_disabled" {

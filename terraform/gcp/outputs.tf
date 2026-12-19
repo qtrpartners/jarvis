@@ -412,6 +412,7 @@ output "iam_contract" {
         google_storage_bucket_iam_member.recovery_evidence[0].role,
       ])
       integration = var.env == "stage" ? sort([
+        google_artifact_registry_repository_iam_member.integration_reader[0].role,
         google_storage_bucket_iam_member.integration_data[0].role,
         google_storage_bucket_iam_member.integration_logs[0].role,
       ]) : []
