@@ -1,6 +1,6 @@
 # Jarvis production functionality plan
 
-Status: active — P4.1, P4.1b, and P4.3 complete locally; P4.1a and P4.2 have
+Status: active — P4.1 and P4.1b complete locally; P4.1a, P4.2, and P4.3 have
 retained live acceptance evidence
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
@@ -547,9 +547,9 @@ Goal: replace the reference's mutable daily rollout with auditable releases.
 Implementation status (2026-09-18): P4.1, P4.1b, P4.2, and P4.3 are implemented and
 locally validated; P4.1a also has passing live acceptance evidence. The
 automation repository's no-bypass ruleset and policy workflow are live. The
-first protected staging GCP publication passed on 2026-12-19; P4.3 live
-integration and the reusable workflow's live unauthorized-caller exercise remain
-acceptance evidence.
+first protected staging GCP publication and live integration passed on
+2026-12-19. The reusable workflow's live unauthorized-caller exercise remains
+acceptance evidence. See the [staging acceptance record](docs/staging-acceptance-2026-12-19.md).
 
 - **P4.1 Separate validation from release — complete locally.** Pull requests and
   main-branch CI run unit, architecture, DAG, Terraform, Packer, image smoke,
@@ -604,8 +604,8 @@ acceptance evidence.
   Its [signed provenance](https://github.com/qtrpartners/jarvis/attestations/83958874)
   was independently verified against the registry digest, workflow identity and
   source commit.
-- **P4.3 Add staging integration tests — complete locally; live GCP acceptance
-  pending.** A protected workflow consumes the one retained P4.2 digest and
+- **P4.3 Add staging integration tests — live GCP acceptance complete.** A
+  protected workflow consumes the one retained P4.2 digest and
   signature, checks out its exact source commit, and runs the real Airflow DAG
   against a uniquely named ephemeral staging Cloud Run Job. The successful path
   writes and verifies a synthetic partition, completion marker, minimum size,
@@ -614,9 +614,13 @@ acceptance evidence.
   published, and confirms separate remote logs. A dedicated repository,
   environment, and ref-bound OIDC identity has staging-only Cloud Run,
   batch actAs, probe-read, and integration-log permissions; cleanup and
-  secret-free evidence retention are fail-closed. The first live pass requires
-  a provisioned staging project, the protected staging variables, access to the
-  P4.2 producer repository, and a successful P4.2 release artifact.
+  secret-free evidence retention are fail-closed.
+  [Run 50527512519, attempt 2](https://github.com/qtrpartners/jarvis/actions/runs/50527512519/attempts/2)
+  passed against the exact P4.2 digest above. Independent GCP readback verified
+  the result and completion marker, absence of failure output, three remote
+  Airflow logs, the explicit controlled-failure marker in Cloud Logging, two
+  Cloud Run executions, and deletion of the ephemeral job. The trusted harness
+  is recorded separately from the released DAG and dependency lockfile.
 - **P4.4 Promote with approval.** Production promotion requires the staging result,
   uses the same digest, records the operator and change, and verifies all deployed
   roles converge on that digest.
