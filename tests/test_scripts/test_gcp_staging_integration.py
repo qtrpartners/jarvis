@@ -213,3 +213,16 @@ def test_release_must_match_actual_successful_workflow_run(tmp_path: Path) -> No
     upstream["head_sha"] = COMMIT
     meta.write_text(json.dumps(upstream))
     assert resolve_release(tmp_path, "qtrpartners/jarvis").commit == COMMIT
+
+
+def test_integration_uses_an_executor_available_in_the_locked_airflow_runtime(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from importlib import import_module
+
+    from airflow.executors.executor_loader import ExecutorLoader
+
+    monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path / "airflow"))
+    env = StagingIntegration(config(tmp_path), FakeRunner())._airflow_env()
+    target = ExecutorLoader.executors[env["AIRFLOW__CORE__EXECUTOR"]]
+    import_module(target.rsplit(".", 1)[0])

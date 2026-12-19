@@ -232,7 +232,7 @@ class StagingIntegration:
             {
                 "AIRFLOW__CORE__DAGS_FOLDER": str(Path.cwd() / "dags"),
                 "AIRFLOW__CORE__LOAD_EXAMPLES": "False",
-                "AIRFLOW__CORE__EXECUTOR": "SequentialExecutor",
+                "AIRFLOW__CORE__EXECUTOR": "LocalExecutor",
                 "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN": (
                     f"sqlite:///{Path(airflow_home).resolve() / 'airflow.db'}"
                 ),
