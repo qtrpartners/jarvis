@@ -12,6 +12,13 @@ secret and a disposable metadata database. It invokes `airflow dags test
 Airflow 3's default in-process test mode skips normal remote task-log upload;
 the executor path is required to exercise the real GCS logging integration.
 
+The workflow preserves its validation harness from the trusted workflow commit
+before checking out the released application source. This permits corrections
+to the gate while retesting an existing signed digest. The DAG and dependency
+lockfile still come from the exact released commit; evidence records the
+separate harness commit and file hash. DAG-file paths are absolute so Airflow
+can register them beneath its configured bundle directory.
+
 The gate proves both paths:
 
 1. A successful job writes `result.json`, then the shared job harness writes

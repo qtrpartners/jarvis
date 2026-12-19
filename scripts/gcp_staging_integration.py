@@ -279,7 +279,7 @@ class StagingIntegration:
                 DAG_ID,
                 logical_date.isoformat(),
                 "--dagfile-path",
-                "dags/staging_integration.py",
+                str((Path.cwd() / "dags/staging_integration.py").resolve()),
                 "--conf",
                 conf,
             ],
