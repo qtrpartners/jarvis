@@ -6,7 +6,7 @@ set -euo pipefail
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 usage() {
-  echo "usage: $0 <dev|stage|prod> <validate|network-plan|network-apply|plan|apply|output>" >&2
+  echo "usage: $0 <dev|stage|prod> <validate|network-plan|network-apply|foundation-plan|foundation-apply|plan|apply|output>" >&2
   exit 2
 }
 
@@ -18,7 +18,7 @@ case "$environment" in
   *) usage ;;
 esac
 case "$action" in
-  validate | network-plan | network-apply | plan | apply | output) ;;
+  validate | network-plan | network-apply | foundation-plan | foundation-apply | plan | apply | output) ;;
   *) usage ;;
 esac
 
@@ -106,6 +106,15 @@ case "$action" in
     terraform -chdir="$stack_dir" init -backend=false -input=false
     terraform -chdir="$stack_dir" validate
     terraform -chdir="$stack_dir" test
+    ;;
+  foundation-plan | foundation-apply)
+    [[ "$environment" == "stage" ]] || {
+      echo "foundation bootstrap is restricted to staging" >&2
+      exit 1
+    }
+    init_remote
+    python3 "${repo_root}/scripts/gcp_foundation.py" "${action#foundation-}" \
+      "$stack_dir" --project "$TF_VAR_project_id"
     ;;
   network-plan)
     init_remote

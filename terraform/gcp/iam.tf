@@ -347,6 +347,18 @@ resource "google_artifact_registry_repository_iam_member" "runtime_readers" {
   member     = "serviceAccount:${google_service_account.roles[each.key].email}"
 }
 
+# The integration runner verifies signatures by digest before dispatch. It
+# needs read access even when the image is published in the same project.
+resource "google_artifact_registry_repository_iam_member" "integration_reader" {
+  count = var.env == "stage" ? 1 : 0
+
+  project    = var.project_id
+  location   = google_artifact_registry_repository.images.location
+  repository = google_artifact_registry_repository.images.repository_id
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:${google_service_account.roles["integration"].email}"
+}
+
 # --- control: execute the one batch job, write logs, reach the database -----
 resource "google_cloud_run_v2_job_iam_member" "control_executor" {
   project  = var.project_id
