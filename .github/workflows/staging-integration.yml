@@ -48,7 +48,6 @@ jobs:
       GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
       GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
       GCP_STAGING_JOB_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_JOB_SERVICE_ACCOUNT }}
-      STAGING_HARNESS: ${{ runner.temp }}/staging-harness/gcp_staging_integration.py
 
     steps:
       - name: Check out trusted resolver
@@ -59,6 +58,8 @@ jobs:
 
       - name: Retain the trusted validation harness
         run: |
+          export STAGING_HARNESS="$RUNNER_TEMP/staging-harness/gcp_staging_integration.py"
+          echo "STAGING_HARNESS=$STAGING_HARNESS" >> "$GITHUB_ENV"
           mkdir -p "$(dirname "$STAGING_HARNESS")"
           cp scripts/gcp_staging_integration.py "$STAGING_HARNESS"
           git rev-parse HEAD > "${STAGING_HARNESS}.commit"
