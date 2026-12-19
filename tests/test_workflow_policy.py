@@ -130,7 +130,7 @@ def test_staging_integration_consumes_release_evidence_without_rebuilding() -> N
 
     for required in (
         "workflow_run:",
-        'workflows: ["release"]',
+        'workflows: ["release", "staging publication"]',
         "workflow_run.conclusion == 'success'",
         "workflow_run.head_repository.full_name == github.repository",
         "workflow_dispatch:",
