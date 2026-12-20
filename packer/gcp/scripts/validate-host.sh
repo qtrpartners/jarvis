@@ -10,11 +10,15 @@ test -x /usr/local/sbin/jarvis-compose
 test -x /usr/local/sbin/jarvis-notebook-storage
 test -r /etc/systemd/system/jarvis-compose@.service
 test -r /etc/systemd/system/jarvis-notebook-storage.service
+test -r /etc/systemd/system/jarvis-compose@notebook.service.d/storage.conf
 bash -n /usr/local/sbin/jarvis-compose
 bash -n /usr/local/sbin/jarvis-notebook-storage
 command -v mkfs.ext4 >/dev/null
 systemd-analyze verify /etc/systemd/system/jarvis-compose@.service
 systemd-analyze verify /etc/systemd/system/jarvis-notebook-storage.service
+[[ "$(systemctl show --property=Wants --value jarvis-compose@control.service)" != *jarvis-notebook-storage.service* ]]
+[[ "$(systemctl show --property=Wants --value jarvis-compose@feed.service)" != *jarvis-notebook-storage.service* ]]
+[[ "$(systemctl show --property=Requires --value jarvis-compose@notebook.service)" == *jarvis-notebook-storage.service* ]]
 test "$(systemctl is-enabled jarvis-compose@control.service 2>/dev/null || true)" = "disabled"
 test "$(systemctl is-enabled jarvis-notebook-storage.service)" = "enabled"
 

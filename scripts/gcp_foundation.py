@@ -53,6 +53,7 @@ PLATFORM_RESOURCES = (
     "google_storage_bucket_iam_member.job_bucket_metadata",
     "google_storage_managed_folder.integration_results",
     "google_storage_managed_folder_iam_member.integration_results",
+    "google_storage_managed_folder_iam_member.control_integration_results",
     "google_storage_bucket_iam_member.feed_write",
     "google_storage_bucket_iam_member.notebook_read",
     "google_storage_bucket_iam_member.job_scratch",

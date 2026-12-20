@@ -223,6 +223,11 @@ build {
     destination = "/tmp/jarvis-notebook-storage.service"
   }
 
+  provisioner "file" {
+    source      = "${path.root}/files/notebook-storage.conf"
+    destination = "/tmp/notebook-storage.conf"
+  }
+
   provisioner "shell" {
     environment_vars = [
       "BUILDX_VERSION=${var.buildx_version}",

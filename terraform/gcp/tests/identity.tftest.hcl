@@ -509,6 +509,9 @@ run "staging_integration_identity_is_narrow" {
       google_storage_managed_folder_iam_member.integration_results[0].managed_folder == google_storage_managed_folder.integration_results[0].name &&
       google_storage_managed_folder_iam_member.integration_results[0].role == "roles/storage.objectViewer" &&
       google_storage_managed_folder_iam_member.integration_results[0].member == "serviceAccount:${google_service_account.roles["integration"].email}" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].member == "serviceAccount:${google_service_account.roles["control"].email}" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].managed_folder == "integration/staging_probe/" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].role == "roles/storage.objectViewer" &&
       google_storage_bucket_iam_member.integration_logs[0].role == google_project_iam_custom_role.staging_integration_logs[0].name &&
       toset(google_project_iam_custom_role.staging_integration_logs[0].permissions) == toset(["storage.objects.create", "storage.objects.delete", "storage.objects.get", "storage.objects.list"]) &&
       strcontains(google_storage_bucket_iam_member.integration_logs[0].condition[0].expression, "/objects/dag_id=staging_integration/") &&

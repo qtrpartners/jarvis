@@ -426,6 +426,17 @@ resource "google_storage_managed_folder_iam_member" "integration_results" {
   member         = "serviceAccount:${google_service_account.roles["integration"].email}"
 }
 
+# Persistent staging verifies the same synthetic DAG outputs as the integration
+# harness, without permission to list or read ordinary research datasets.
+resource "google_storage_managed_folder_iam_member" "control_integration_results" {
+  count = var.env == "stage" ? 1 : 0
+
+  bucket         = google_storage_bucket.data.name
+  managed_folder = google_storage_managed_folder.integration_results[0].name
+  role           = "roles/storage.objectViewer"
+  member         = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+
 resource "google_project_iam_custom_role" "staging_integration_logs" {
   count = var.env == "stage" ? 1 : 0
 

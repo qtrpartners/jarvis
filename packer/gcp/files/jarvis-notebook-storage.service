@@ -15,4 +15,4 @@ ProtectKernelModules=true
 ProtectKernelTunables=true
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=dev-disk-by\x2did-google\x2djarvis\x2dnotebooks.device

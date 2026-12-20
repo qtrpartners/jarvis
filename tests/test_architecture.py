@@ -104,6 +104,13 @@ def test_notebook_storage_survives_gcp_host_replacement() -> None:
     assert "JARVIS_NOTEBOOK_DEVICE" not in storage
     assert "Requires=dev-disk-by\\x2did-google\\x2djarvis\\x2dnotebooks.device" in unit
     assert "Before=jarvis-compose@notebook.service" in unit
+    assert "WantedBy=dev-disk-by" in unit
+    assert "jarvis-notebook-storage.service" not in Path(
+        "packer/gcp/files/jarvis-compose@.service"
+    ).read_text()
+    assert "Requires=jarvis-notebook-storage.service" in Path(
+        "packer/gcp/files/notebook-storage.conf"
+    ).read_text()
     assert "jarvis-notebook-storage verify" in Path("packer/gcp/files/jarvis-compose").read_text()
     assert "NOTEBOOKS_HOST_PATH" in compose
 
