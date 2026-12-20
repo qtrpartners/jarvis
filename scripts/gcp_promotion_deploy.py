@@ -62,7 +62,7 @@ def setup_ssh() -> str:
                     f"--zone={ZONE}",
                     "--tunnel-through-iap",
                     f"--ssh-key-file={key}",
-                    "--ssh-key-expiration=1h",
+                    "--ssh-key-expire-after=1h",
                     "--quiet",
                     "--command=true",
                 ),
@@ -72,8 +72,13 @@ def setup_ssh() -> str:
             if result.returncode == 0:
                 ready = True
                 break
+            if result.returncode == 2:
+                break  # Invalid CLI arguments will not improve with a retry.
             time.sleep(5)
-        require(ready, f"Production {role} SSH did not become ready")
+        require(
+            ready,
+            f"Production {role} SSH did not become ready: {result.stderr[-2000:].strip()}",
+        )
     profile = json.loads(output(cloud("compute", "os-login", "describe-profile", "--format=json")))
     accounts = profile.get("posixAccounts", [])
     require(bool(accounts), "OS Login did not return a POSIX account")
