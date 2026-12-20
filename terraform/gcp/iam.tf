@@ -145,6 +145,8 @@ resource "google_service_account_iam_member" "deployer_impersonators" {
 
 # --- operators: IAP/OS Admin Login plus start/stop, without Compute Admin ----
 resource "google_project_iam_custom_role" "instance_power_operator" {
+  depends_on = [google_project_service.required]
+
   project     = var.project_id
   role_id     = "jarvisInstancePower"
   title       = "Jarvis Instance Power Operator"
@@ -263,6 +265,8 @@ resource "google_service_account_iam_member" "integration_workload_identity" {
 }
 
 resource "google_project_iam_custom_role" "staging_integration" {
+  depends_on = [google_project_service.required]
+
   count = var.env == "stage" ? 1 : 0
 
   project     = var.project_id
@@ -394,6 +398,8 @@ resource "google_cloud_run_v2_job_iam_member" "control_viewer" {
 # Long-running operation names are siblings of jobs, so this one metadata read
 # cannot be authorized by the job-scoped executor/viewer grants.
 resource "google_project_iam_custom_role" "control_operations_reader" {
+  depends_on = [google_project_service.required]
+
   project     = var.project_id
   role_id     = "jarvisControlOperationReader"
   title       = "Jarvis control operation reader"
@@ -465,6 +471,8 @@ resource "google_storage_managed_folder_iam_member" "control_integration_results
 }
 
 resource "google_project_iam_custom_role" "staging_integration_logs" {
+  depends_on = [google_project_service.required]
+
   count = var.env == "stage" ? 1 : 0
 
   project     = var.project_id
@@ -504,6 +512,8 @@ resource "google_storage_bucket_iam_member" "job_data" {
 # Object Admin deliberately excludes bucket metadata; grant only the read it
 # needs on the same two buckets the job already uses, without bucket listing.
 resource "google_project_iam_custom_role" "bucket_metadata_reader" {
+  depends_on = [google_project_service.required]
+
   project     = var.project_id
   role_id     = "jarvisBucketMetadataReader"
   title       = "Jarvis Bucket Metadata Reader"
