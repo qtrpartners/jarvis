@@ -593,3 +593,16 @@ variable "github_ref" {
     error_message = "github_ref must be a full refs/heads/* or refs/tags/* ref."
   }
 }
+
+variable "artifact_promotion_readers" {
+  type        = set(string)
+  default     = []
+  description = "Explicit production promotion identities allowed to read the staging image repository only."
+  validation {
+    condition = alltrue([
+      for member in var.artifact_promotion_readers :
+      can(regex("^serviceAccount:research-prod-promoter@[a-z][a-z0-9-]*-prod\\.iam\\.gserviceaccount\\.com$", member))
+    ])
+    error_message = "Promotion readers must be dedicated production promoter service accounts."
+  }
+}

@@ -159,3 +159,9 @@ variable "deployer_service_account" {
   nullable    = true
   description = "Impersonated infrastructure deployer; null uses the named bootstrap user. Billing always uses the named billing administrator's ADC."
 }
+
+variable "artifact_promotion_readers" {
+  type        = set(string)
+  default     = []
+  description = "Approved production promoters with source-image read access only."
+}

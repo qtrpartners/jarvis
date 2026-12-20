@@ -65,6 +65,14 @@ PLATFORM_RESOURCES = (
 )
 TARGETS = tuple(f"module.platform.{resource}" for resource in PLATFORM_RESOURCES) + (
     "module.network.google_project_service.required",
+    "module.platform.google_service_account.promoter",
+    "module.platform.google_service_account_iam_member.promoter_workload_identity",
+    "module.platform.google_project_iam_custom_role.promotion_metadata",
+    "module.platform.google_project_iam_member.promotion_metadata",
+    "module.platform.google_project_iam_member.promoter_iap",
+    "module.platform.google_service_account_iam_member.promoter_act_as",
+    "module.platform.google_artifact_registry_repository_iam_member.promoter_writer",
+    "module.platform.google_artifact_registry_repository_iam_member.promotion_readers",
 )
 
 
