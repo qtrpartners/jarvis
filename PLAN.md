@@ -4,6 +4,11 @@
 > [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md). The
 > [Marimo addition plan](docs/marimo-project-plan.md) extends the notebook roadmap
 > while retaining Jupyter. This document is the original architecture/build plan.
+> [Persistent staging and recovery acceptance](docs/persistent-staging-acceptance-2026-12-20.md)
+> records the live service and restore results.
+> [First production acceptance](docs/production-acceptance-2026-12-20.md) and
+> [rollback acceptance](docs/production-rollback-2026-12-20.md) record completed P4.4/P4.5.
+> P4.6 release policy is next.
 
 A self-hosted research and production environment: one Docker image, elastic batch
 compute, Airflow for scheduling, notebooks for interactive work, object storage as

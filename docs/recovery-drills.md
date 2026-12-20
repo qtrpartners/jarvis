@@ -155,9 +155,13 @@ For any failed drill:
 4. Correct the backup, network, identity, or validation path and rerun manually.
 5. Require one passing rerun before closing the incident.
 
-The first live staging run is the production-readiness acceptance event. Until
-its `status` is `passed`, the recovery objectives remain provisional even though
-the automation and backup controls are installed.
+The first live staging acceptance passed in
+[run 50624746262](https://github.com/qtrpartners/jarvis/actions/runs/50624746262).
+All four restore exercises and cleanup passed; independent readback verified the
+durable evidence and resource cleanup. The requested SQL recovery point was 300
+seconds, with 536 seconds through validation. See the
+[dated acceptance record](persistent-staging-acceptance-2026-12-20.md) for evidence,
+the retained failed first attempt, and the limits of staging fixture measurements.
 
 ## References
 
