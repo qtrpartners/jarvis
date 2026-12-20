@@ -694,7 +694,7 @@ class RecoveryDrill:
                     "--tunnel-through-iap",
                     "--quiet",
                     "--command",
-                    "sudo -n -u '#50000' sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary",
+                    "sudo -n sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary",
                 )
             ).split()
             if not checksum or checksum[0] != self.config.notebook_canary_sha256:
