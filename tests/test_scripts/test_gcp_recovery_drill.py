@@ -123,6 +123,34 @@ def test_failed_preflight_skips_every_cloud_mutation(tmp_path: Path) -> None:
     assert "evidence_uri" not in evidence
 
 
+def test_replacement_validation_retries_ssh_readiness(tmp_path: Path, monkeypatch) -> None:
+    class StartingRunner:
+        calls = 0
+
+        def run(self, command):
+            self.calls += 1
+            if self.calls == 1:
+                raise DrillError("SSH is not listening yet")
+            return "ready"
+
+    monkeypatch.setattr("scripts.gcp_recovery_drill.time.sleep", lambda _: None)
+    runner = StartingRunner()
+    drill = RecoveryDrill(config(tmp_path), DRILL_ID, runner)
+    assert drill._read_ready(["gcloud", "compute", "ssh", "replacement"]) == "ready"
+    assert runner.calls == 2
+
+
+def test_replacement_readiness_failure_is_bounded(tmp_path: Path, monkeypatch) -> None:
+    class UnavailableRunner:
+        def run(self, command):
+            raise DrillError("SSH never became ready")
+
+    monkeypatch.setattr("scripts.gcp_recovery_drill.time.sleep", lambda _: None)
+    drill = RecoveryDrill(config(tmp_path), DRILL_ID, UnavailableRunner())
+    with pytest.raises(DrillError, match="did not become ready"):
+        drill._read_ready(["gcloud", "compute", "ssh", "replacement"], attempts=2)
+
+
 class NotebookRestoreRunner:
     def __init__(self) -> None:
         self.commands: list[list[str]] = []

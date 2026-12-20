@@ -106,6 +106,11 @@ For environments with deletion protection, use three separate reviewed plans:
 3. Remove `TF_VAR_host_replacement_role`; plan and apply restoration of deletion
    protection immediately.
 
+On a fresh control host, run `ctl migrate --tag EXISTING_ACCEPTED_TAG` with the
+current backup reference before `ctl deploy`. This establishes its private
+migration/runtime files and checks the existing database under the migration
+lock; an already-current schema remains current.
+
 Development uses the same role-by-role sequence even though its baseline
 deletion protection is off. Do not update all three image references in one
 apply. A host-image change is a replacement, not an in-place package update.

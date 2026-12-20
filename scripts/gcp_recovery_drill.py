@@ -169,6 +169,19 @@ class RecoveryDrill:
     def _gcloud(self, *args: str) -> list[str]:
         return ["gcloud", *args]
 
+    def _read_ready(self, command: list[str], attempts: int = 12) -> str:
+        """A RUNNING replacement VM may still be starting SSH and OS Login."""
+        for attempt in range(attempts):
+            try:
+                return self.runner.run(command)
+            except DrillError:
+                if attempt + 1 == attempts:
+                    raise DrillError(
+                        "replacement host did not become ready for validation"
+                    ) from None
+                time.sleep(5)
+        raise DrillError("readiness attempts must be positive")
+
     def _cleanup_commands(self, name: str, commands: list[list[str]]) -> None:
         if not commands:
             self.cleanup[name] = {"status": "not-required"}
@@ -655,7 +668,7 @@ class RecoveryDrill:
                 )
             )
             mount_status = parse_json(
-                self.runner.run(
+                self._read_ready(
                     self._gcloud(
                         "compute",
                         "ssh",
