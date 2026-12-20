@@ -383,6 +383,29 @@ resource "google_cloud_run_v2_job_iam_member" "control_executor" {
   member   = "serviceAccount:${google_service_account.roles["control"].email}"
 }
 
+resource "google_cloud_run_v2_job_iam_member" "control_viewer" {
+  project  = var.project_id
+  location = google_cloud_run_v2_job.research.location
+  name     = google_cloud_run_v2_job.research.name
+  role     = "roles/run.viewer"
+  member   = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+
+# Long-running operation names are siblings of jobs, so this one metadata read
+# cannot be authorized by the job-scoped executor/viewer grants.
+resource "google_project_iam_custom_role" "control_operations_reader" {
+  project     = var.project_id
+  role_id     = "jarvisControlOperationReader"
+  title       = "Jarvis control operation reader"
+  permissions = ["run.operations.get"]
+}
+
+resource "google_project_iam_member" "control_operations_reader" {
+  project = var.project_id
+  role    = google_project_iam_custom_role.control_operations_reader.name
+  member  = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+
 resource "google_project_iam_member" "control_sql_client" {
   project = var.project_id
   role    = "roles/cloudsql.client"

@@ -40,6 +40,8 @@ PLATFORM_RESOURCES = (
     "google_artifact_registry_repository_iam_member.runtime_readers",
     "google_artifact_registry_repository_iam_member.integration_reader",
     "google_project_iam_member.control_sql_client",
+    "google_project_iam_custom_role.control_operations_reader",
+    "google_project_iam_member.control_operations_reader",
     "google_storage_bucket.data",
     "google_storage_bucket.airflow_logs",
     "google_storage_bucket.scratch",

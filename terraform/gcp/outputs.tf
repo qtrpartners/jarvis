@@ -365,7 +365,7 @@ output "iam_contract" {
     }
     runtime_project_roles = {
       control = sort(concat(
-        [google_project_iam_member.control_sql_client.role],
+        [google_project_iam_member.control_sql_client.role, google_project_iam_member.control_operations_reader.role],
         tolist(local.vm_observability_roles),
       ))
       job = contains(local.bigquery_job_workloads, "job") ? [
@@ -385,6 +385,7 @@ output "iam_contract" {
     resource_roles = {
       control = sort([
         google_cloud_run_v2_job_iam_member.control_executor.role,
+        google_cloud_run_v2_job_iam_member.control_viewer.role,
         google_storage_bucket_iam_member.control_logs.role,
         google_secret_manager_secret_iam_member.control_airflow_config["database"].role,
         google_secret_manager_secret_iam_member.control_airflow_config["fernet"].role,

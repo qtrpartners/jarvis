@@ -227,6 +227,11 @@ run "least_privilege_identity_contract" {
   assert {
     condition = (
       google_cloud_run_v2_job_iam_member.control_executor.role == "roles/run.jobsExecutorWithOverrides" &&
+      google_cloud_run_v2_job_iam_member.control_viewer.role == "roles/run.viewer" &&
+      google_cloud_run_v2_job_iam_member.control_viewer.name == google_cloud_run_v2_job.research.name &&
+      toset(google_project_iam_custom_role.control_operations_reader.permissions) == toset(["run.operations.get"]) &&
+      google_project_iam_member.control_operations_reader.role == google_project_iam_custom_role.control_operations_reader.name &&
+      google_project_iam_member.control_operations_reader.member == "serviceAccount:${google_service_account.roles["control"].email}" &&
       google_project_iam_member.control_sql_client.role == "roles/cloudsql.client" &&
       google_storage_bucket_iam_member.control_logs.role == "roles/storage.objectAdmin" &&
       google_storage_bucket_iam_member.control_logs.bucket == google_storage_bucket.airflow_logs.name &&

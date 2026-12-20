@@ -10,9 +10,8 @@ ExecStart=/usr/local/sbin/jarvis-notebook-storage prepare /mnt/jarvis-notebooks
 RemainAfterExit=yes
 UMask=0027
 NoNewPrivileges=true
-ProtectKernelLogs=true
-ProtectKernelModules=true
-ProtectKernelTunables=true
+# Mount setup must run in the host mount namespace. Filesystem sandboxing
+# directives create a private namespace and hide this mount from Docker.
 
 [Install]
 WantedBy=dev-disk-by\x2did-google\x2djarvis\x2dnotebooks.device

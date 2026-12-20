@@ -105,6 +105,11 @@ def test_notebook_storage_survives_gcp_host_replacement() -> None:
     assert "Requires=dev-disk-by\\x2did-google\\x2djarvis\\x2dnotebooks.device" in unit
     assert "Before=jarvis-compose@notebook.service" in unit
     assert "WantedBy=dev-disk-by" in unit
+    assert "ProtectKernelTunables=true" not in unit
+    assert "ProtectKernelModules=true" not in unit
+    assert "mountpoint -q /mnt/jarvis-notebooks" in Path(
+        "packer/gcp/scripts/validate-host.sh"
+    ).read_text()
     assert "jarvis-notebook-storage.service" not in Path(
         "packer/gcp/files/jarvis-compose@.service"
     ).read_text()

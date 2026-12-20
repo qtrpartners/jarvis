@@ -22,6 +22,36 @@ systemd-analyze verify /etc/systemd/system/jarvis-notebook-storage.service
 test "$(systemctl is-enabled jarvis-compose@control.service 2>/dev/null || true)" = "disabled"
 test "$(systemctl is-enabled jarvis-notebook-storage.service)" = "enabled"
 
+# Exercise the actual preparation unit's sandbox with a disposable loop disk.
+# A mount that exists only in the unit's namespace must fail this image build.
+test_device=/dev/disk/by-id/google-jarvis-notebooks
+test_image=/var/tmp/jarvis-notebook-validation.img
+test_unit=/run/systemd/system/jarvis-notebook-validation.service
+test_loop=""
+cleanup_notebook_validation() {
+  systemctl stop jarvis-notebook-validation.service || true
+  if mountpoint -q /mnt/jarvis-notebooks; then
+    umount /mnt/jarvis-notebooks
+  fi
+  [[ -z "$test_loop" ]] || losetup --detach "$test_loop"
+  rm -f "$test_device" "$test_image" "$test_unit" /run/jarvis-notebook-storage.json
+  systemctl daemon-reload
+}
+[[ ! -e "$test_device" ]]
+trap cleanup_notebook_validation EXIT
+truncate -s 64M "$test_image"
+test_loop=$(losetup --find --show "$test_image")
+install -d -m 0755 /dev/disk/by-id
+ln -s "$test_loop" "$test_device"
+sed '/^Requires=dev-disk-/d; /^After=local-fs-pre.target /d; /^Before=jarvis-compose@notebook.service/d' \
+  /etc/systemd/system/jarvis-notebook-storage.service >"$test_unit"
+systemctl daemon-reload
+systemctl start jarvis-notebook-validation.service
+mountpoint -q /mnt/jarvis-notebooks
+/usr/local/sbin/jarvis-notebook-storage verify /mnt/jarvis-notebooks
+cleanup_notebook_validation
+trap - EXIT
+
 dpkg-query -W containerd.io docker-buildx-plugin docker-ce docker-ce-cli docker-compose-plugin google-cloud-ops-agent rsync >/dev/null
 test "$(dpkg-query -W -f='${Version}' containerd.io)" = "$CONTAINERD_VERSION"
 test "$(dpkg-query -W -f='${Version}' docker-buildx-plugin)" = "$BUILDX_VERSION"
