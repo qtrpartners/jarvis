@@ -326,6 +326,21 @@ resource "google_service_account_iam_member" "recovery_act_as_control" {
   member             = "serviceAccount:${google_service_account.roles["recovery"].email}"
 }
 
+# Recovery validates the restored database with the control host's Docker
+# daemon. Grant sudo on this host only, rather than project-wide OS Admin Login.
+resource "google_compute_instance_iam_member" "recovery_control_admin_login" {
+  count         = var.env == "prod" ? 0 : 1
+  project       = var.project_id
+  zone          = var.zone
+  instance_name = google_compute_instance.control.name
+  role          = "roles/compute.osAdminLogin"
+  member        = "serviceAccount:${google_service_account.roles["recovery"].email}"
+
+  lifecycle {
+    replace_triggered_by = [google_compute_instance.control.instance_id]
+  }
+}
+
 # CI can publish images, but cannot deploy infrastructure or impersonate any
 # runtime identity.
 resource "google_artifact_registry_repository_iam_member" "ci_writer" {
@@ -366,6 +381,29 @@ resource "google_cloud_run_v2_job_iam_member" "control_executor" {
   name     = google_cloud_run_v2_job.research.name
   role     = "roles/run.jobsExecutorWithOverrides"
   member   = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+
+resource "google_cloud_run_v2_job_iam_member" "control_viewer" {
+  project  = var.project_id
+  location = google_cloud_run_v2_job.research.location
+  name     = google_cloud_run_v2_job.research.name
+  role     = "roles/run.viewer"
+  member   = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+
+# Long-running operation names are siblings of jobs, so this one metadata read
+# cannot be authorized by the job-scoped executor/viewer grants.
+resource "google_project_iam_custom_role" "control_operations_reader" {
+  project     = var.project_id
+  role_id     = "jarvisControlOperationReader"
+  title       = "Jarvis control operation reader"
+  permissions = ["run.operations.get"]
+}
+
+resource "google_project_iam_member" "control_operations_reader" {
+  project = var.project_id
+  role    = google_project_iam_custom_role.control_operations_reader.name
+  member  = "serviceAccount:${google_service_account.roles["control"].email}"
 }
 
 resource "google_project_iam_member" "control_sql_client" {
@@ -413,6 +451,17 @@ resource "google_storage_managed_folder_iam_member" "integration_results" {
   managed_folder = google_storage_managed_folder.integration_results[0].name
   role           = "roles/storage.objectViewer"
   member         = "serviceAccount:${google_service_account.roles["integration"].email}"
+}
+
+# Persistent staging verifies the same synthetic DAG outputs as the integration
+# harness, without permission to list or read ordinary research datasets.
+resource "google_storage_managed_folder_iam_member" "control_integration_results" {
+  count = var.env == "stage" ? 1 : 0
+
+  bucket         = google_storage_bucket.data.name
+  managed_folder = google_storage_managed_folder.integration_results[0].name
+  role           = "roles/storage.objectViewer"
+  member         = "serviceAccount:${google_service_account.roles["control"].email}"
 }
 
 resource "google_project_iam_custom_role" "staging_integration_logs" {
@@ -532,6 +581,8 @@ resource "google_secret_manager_secret_iam_member" "control_airflow_config" {
   for_each = {
     database = google_secret_manager_secret.airflow_sql_alchemy_conn.id
     fernet   = google_secret_manager_secret.airflow_fernet_key.id
+    jwt      = google_secret_manager_secret.airflow_api_jwt.id
+    ui       = google_secret_manager_secret.airflow_ui_passwords.id
   }
 
   secret_id = each.value

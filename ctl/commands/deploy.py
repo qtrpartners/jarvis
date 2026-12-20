@@ -313,7 +313,15 @@ def _preflight_candidate(
     """Pull the exact digest and prove that its provider matches the target."""
     remote_dir = f"/opt/research/{role}"
     if cloud == "gcp":
-        sh(["ssh", host, f"sudo /usr/local/sbin/jarvis-compose candidate-preflight {role}"])
+        # Cold pulls on shared-core VMs can exceed the normal restart timeout.
+        sh(
+            [
+                "ssh",
+                host,
+                "sudo env JARVIS_START_TIMEOUT_SECONDS=900 "
+                f"/usr/local/sbin/jarvis-compose candidate-preflight {role}",
+            ]
+        )
         return
 
     compose_cmd, flags = _portable_compose(remote_dir, role, ".env.candidate-tag", candidate=True)

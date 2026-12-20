@@ -5,6 +5,19 @@
 # interrupt the feed, and a feed OOM must not be able to take down scheduling.
 # =============================================================================
 services:
+  heartbeat-fixture:
+    # Opt-in staging transport check. It emits no ticks or market data.
+    profiles: [acceptance]
+    image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
+    command: ["python", "/opt/heartbeat-fixture.py"]
+    restart: always
+    volumes:
+      - ./heartbeat-fixture.py:/opt/heartbeat-fixture.py:ro
+    read_only: true
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: {memory: 128M}
   feed:
     image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
     command: ["feed"]

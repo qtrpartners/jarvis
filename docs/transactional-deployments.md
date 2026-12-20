@@ -52,6 +52,10 @@ For each host, `deploy` performs these gates in order:
 9. write release evidence only after the probe writes and reads its scratch
    object and `_SUCCESS` marker.
 
+GCP candidate preparation permits up to 15 minutes for a cold image pull on a
+shared-core VM. The running supervisor retains its shorter restart timeout and
+health budget; this allowance applies only before candidate activation.
+
 Production control deploys cannot disable the batch update or synthetic probe.
 The probe uses the job workload identity and the environment's scratch storage;
 it neither calls a market-data vendor nor modifies durable research datasets.

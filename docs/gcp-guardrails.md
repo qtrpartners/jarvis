@@ -73,20 +73,21 @@ The initial caller and environment deployer need different scope:
 
 1. The initial administrator must be allowed to create a project-scoped budget
    on `TF_VAR_billing_account_id` and Monitoring resources in the project.
-2. After P1.4 creates `research-ENV-deployer`, a billing administrator grants
-   it `roles/billing.costsManager` on the billing account. Don't grant
-   `roles/billing.admin`; the narrower role contains the required budget
-   create/read/update/delete permissions.
-3. Apply through impersonation and confirm `guardrails.external_iam` matches the
-   external grant.
+2. Keep the `google.billing` provider on the named billing administrator's ADC.
+   That administrator needs budget permissions, such as
+   `roles/billing.costsManager`, on the account. The project deployer receives
+   no billing-account grant.
+3. Set `TF_VAR_deployer_service_account` for project-resource impersonation and
+   `GOOGLE_BACKEND_IMPERSONATE_SERVICE_ACCOUNT` for state access. Do not set
+   global `GOOGLE_IMPERSONATE_SERVICE_ACCOUNT`: it also impersonates the billing
+   provider and defeats this separation.
 4. Complete email verification for `TF_VAR_alert_email` in Cloud Monitoring.
    An unverified channel exists but can't deliver.
 5. Trigger a test notification and record acknowledgement before considering
    the environment operational.
 
-The billing-account IAM grant isn't managed by environment state. Otherwise the
-project deployer would need permission to rewrite billing-account IAM and could
-modify its own privilege.
+Billing-account IAM remains outside environment state. The environment deployer
+cannot rewrite account IAM or modify its own privilege.
 
 ## Organization policies
 
@@ -130,7 +131,7 @@ Before approving a live-root apply, capture:
 
 - `terraform output -json guardrails`;
 - the verified notification-channel status and a delivered test notification;
-- the billing-account IAM grant for the environment deployer;
+- the named administrator's billing permission and the project deployer's lack of account grants;
 - the effective organization-policy export;
 - the project labels; and
 - the reviewed budget amount for that environment.

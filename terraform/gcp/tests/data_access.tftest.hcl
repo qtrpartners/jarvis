@@ -1,4 +1,8 @@
 mock_provider "google" {
+  alias = "billing"
+}
+
+mock_provider "google" {
   mock_resource "google_service_account" {
     defaults = {
       email = "mock-identity@jarvis-research-dev.iam.gserviceaccount.com"
@@ -51,6 +55,7 @@ mock_provider "google" {
 }
 
 variables {
+  application_image            = "us-central1-docker.pkg.dev/jarvis-research-dev/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   project_id                   = "jarvis-research-dev"
   env                          = "dev"
   bucket_name                  = "jarvis-research-dev-data"
@@ -153,7 +158,7 @@ run "approved_resources_are_narrowly_bound" {
 
   assert {
     condition = (
-      toset(output.iam_contract.runtime_project_roles.control) == toset(["roles/cloudsql.client", "roles/logging.logWriter", "roles/monitoring.metricWriter"]) &&
+      toset(output.iam_contract.runtime_project_roles.control) == toset(["roles/cloudsql.client", "roles/logging.logWriter", "roles/monitoring.metricWriter", google_project_iam_custom_role.control_operations_reader.name]) &&
       toset(output.iam_contract.runtime_project_roles.feed) == toset(["roles/logging.logWriter", "roles/monitoring.metricWriter"]) &&
       length(output.iam_contract.runtime_project_roles.ci) == 0 &&
       toset(output.iam_contract.runtime_project_roles.job) == toset(["roles/bigquery.jobUser"]) &&

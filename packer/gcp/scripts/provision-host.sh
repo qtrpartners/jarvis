@@ -70,6 +70,8 @@ install -m 0755 /tmp/jarvis-compose /usr/local/sbin/jarvis-compose
 install -m 0644 /tmp/jarvis-compose@.service /etc/systemd/system/jarvis-compose@.service
 install -m 0755 /tmp/jarvis-notebook-storage /usr/local/sbin/jarvis-notebook-storage
 install -m 0644 /tmp/jarvis-notebook-storage.service /etc/systemd/system/jarvis-notebook-storage.service
+install -d -m 0755 /etc/systemd/system/jarvis-compose@notebook.service.d
+install -m 0644 /tmp/notebook-storage.conf /etc/systemd/system/jarvis-compose@notebook.service.d/storage.conf
 systemctl daemon-reload
 install -d -m 0755 /etc/docker
 cat >/etc/docker/daemon.json <<'EOF'

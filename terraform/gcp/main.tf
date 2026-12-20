@@ -2,8 +2,9 @@ terraform {
   required_version = ">= 1.13.0, < 2.0.0"
   required_providers {
     google = {
-      source  = "hashicorp/google"
-      version = "~> 8.2"
+      source                = "hashicorp/google"
+      version               = "~> 8.2"
+      configuration_aliases = [google.billing]
     }
     random = {
       source  = "hashicorp/random"

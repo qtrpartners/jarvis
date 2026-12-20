@@ -14,7 +14,7 @@ Each run performs four independent exercises:
 | Cloud SQL PITR | New `recovery-drill-*-sql` clone at five minutes before drill start | Instance is `RUNNABLE` with one private IP; from the private control VM, SQL reads Airflow migration and row metadata and `airflow db check` passes | Delete clone |
 | Object version | Unique `recovery-drills/DRILL_ID/object.txt` canary | Overwrite, copy the original generation back with a generation-match precondition, and compare SHA-256 | Delete every canary generation by exact generation number |
 | Terraform state | Copy one noncurrent `environments/stage/default.tfstate` generation to an isolated `recovery-drills/` key | Parse in memory and verify Terraform state version, lineage, serial, and resource structure; state content is not included in evidence | Delete isolated copy by exact generation number |
-| Notebook volume | On-demand snapshot of the stopped notebook data disk, a new temporary disk, and an isolated private replacement VM | Snapshot policy is attached; restored disk is `READY`, points to the expected snapshot, is not smaller than its source, and the replacement host mounts ext4 with the preserved filesystem-UUID marker | Delete replacement VM, restored disk, and drill snapshot |
+| Notebook volume | On-demand snapshot of the stopped notebook data disk, a new temporary disk, and an isolated private replacement VM | Snapshot policy is attached; restored disk is `READY`, points to the expected snapshot, is not smaller than its source, the replacement host mounts ext4 with the preserved filesystem-UUID marker, and the canary SHA-256 matches its recorded baseline | Delete replacement VM, restored disk, and drill snapshot |
 
 The Cloud SQL objective is RPO ≤ 300 seconds and RTO ≤ 7,200 seconds. A
 successful clone at the requested timestamp demonstrates that the transaction
@@ -29,6 +29,10 @@ VM to be stopped so the snapshot is filesystem-consistent. It creates a
 temporary VM from the same exact host image with no service account or external
 IP, attaches the restored disk, and reads the baked mount verifier's status over
 IAP. A disk that exists but cannot be mounted is a failed restore.
+Before stopping the source VM, create a non-secret acceptance file at
+`/mnt/jarvis-notebooks/.jarvis-recovery-canary`, record its SHA-256 independently,
+and supply it as `--notebook-canary-sha256`. The replacement host must read the
+same bytes from the restored disk. Missing or mismatched canaries fail the drill.
 
 ## Identity and access
 
@@ -38,6 +42,11 @@ Non-production environments create `research-ENV-recovery`. It receives:
 - Compute Instance Admin, OS Login, and IAP tunnel access needed to restore a
   disk, create the identity-free replacement host, and run private validation;
 - `actAs` on the control service account only;
+- OS Admin Login on the control instance only, allowing `sudo docker` for the
+  private database validator without project-wide sudo access;
+- temporary OS Admin Login on the identity-free replacement notebook VM, removed
+  with that VM, to read the fixed canary from the private notebook volume without exposing
+  the source notebook directory;
 - object administration conditioned to the data bucket's `recovery-drills/`
   prefix; and
 - create-only access to the backup bucket for immutable evidence.
@@ -66,6 +75,7 @@ GitHub federation reuses staging's repository ID, protected environment, and
 | `GCP_RECOVERY_WIF_PROVIDER` | Staging `github_oidc.workload_identity_provider` output |
 | `GCP_RECOVERY_SERVICE_ACCOUNT` | Staging `recovery_contract.service_account` output |
 | `GCP_RECOVERY_IMAGE` | Approved application image as `REGISTRY/IMAGE@sha256:DIGEST` |
+| `GCP_RECOVERY_NOTEBOOK_CANARY_SHA256` | Independently recorded SHA-256 of the notebook acceptance file |
 
 The workflow uses keyless OIDC. Do not add a service-account key or database
 password as a GitHub secret.
@@ -90,6 +100,7 @@ uv run python scripts/gcp-recovery-drill.py plan \
   --state-bucket STATE_BUCKET \
   --state-prefix environments/stage \
   --image REGISTRY/IMAGE@sha256:DIGEST \
+  --notebook-canary-sha256 RECORDED_CANARY_SHA256 \
   --operator USER_OR_AUTOMATION \
   --ticket RECOVERY-123
 ```
@@ -107,6 +118,7 @@ uv run python scripts/gcp-recovery-drill.py run \
   --state-bucket STATE_BUCKET \
   --state-prefix environments/stage \
   --image REGISTRY/IMAGE@sha256:DIGEST \
+  --notebook-canary-sha256 RECORDED_CANARY_SHA256 \
   --operator USER_OR_AUTOMATION \
   --ticket RECOVERY-123 \
   --confirm-project PROJECT-stage

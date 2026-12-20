@@ -7,6 +7,11 @@ packages, baseline kernel and SSH policy, bounded Docker logs, and
 `/etc/jarvis-host-image.json` provenance. It also contains the notebook-disk
 preparation and verification service; that service is inert on hosts without
 the exact `jarvis-notebooks` device.
+Only the notebook Compose instance requires that service. Its device-scoped
+enablement avoids blocking control and feed startup on a disk they do not have.
+The image build verifies a disposable disk mounts in the host namespace and
+remains verifiable under the supervisor's read-only filesystem sandbox. Runtime
+verification reads the filesystem and marker without rewriting setup status.
 It also contains the systemd/Compose supervisor described in the
 [service-supervision runbook](service-supervision.md); the unit is enabled only
 when a role is first deployed.
@@ -103,6 +108,11 @@ For environments with deletion protection, use three separate reviewed plans:
    manifest, Ops Agent, Docker, service deployment, health, and remote logs.
 3. Remove `TF_VAR_host_replacement_role`; plan and apply restoration of deletion
    protection immediately.
+
+On a fresh control host, run `ctl migrate --tag EXISTING_ACCEPTED_TAG` with the
+current backup reference before `ctl deploy`. This establishes its private
+migration/runtime files and checks the existing database under the migration
+lock; an already-current schema remains current.
 
 Development uses the same role-by-role sequence even though its baseline
 deletion protection is off. Do not update all three image references in one

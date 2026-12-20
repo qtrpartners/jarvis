@@ -37,12 +37,16 @@ root_parent=$(lsblk -n -o PKNAME "$root_source" 2>/dev/null | head -n 1 || true)
   exit 1
 }
 
-write_status() {
+print_status() {
   local filesystem_uuid=$1
+  printf '{"schema_version":1,"mode":"gcp-pd","device":"jarvis-notebooks","filesystem":"ext4","filesystem_uuid":"%s","mount_path":"%s","verified":true}\n' \
+    "$filesystem_uuid" "$mount_path"
+}
+
+write_status() {
   local temporary
   temporary=$(mktemp /run/jarvis-notebook-storage.XXXXXX)
-  printf '{"schema_version":1,"mode":"gcp-pd","device":"jarvis-notebooks","filesystem":"ext4","filesystem_uuid":"%s","mount_path":"%s","verified":true}\n' \
-    "$filesystem_uuid" "$mount_path" >"$temporary"
+  print_status "$1" >"$temporary"
   chmod 0444 "$temporary"
   mv "$temporary" "$status_file"
 }
@@ -74,18 +78,19 @@ verify() {
     echo "notebook volume marker does not match the filesystem" >&2
     return 1
   }
-  write_status "$filesystem_uuid"
+  verified_filesystem_uuid=$filesystem_uuid
 }
 
 if [[ "$action" == "verify" ]]; then
   verify
-  cat "$status_file"
+  print_status "$verified_filesystem_uuid"
   exit 0
 fi
 
 install -d -m 0750 -o 50000 -g 50000 "$mount_path"
 if mountpoint -q -- "$mount_path"; then
   verify
+  write_status "$verified_filesystem_uuid"
   exit 0
 fi
 if findmnt -n --source "$real_device" >/dev/null 2>&1; then
@@ -112,3 +117,4 @@ if [[ ! -e "$marker" ]]; then
   chmod 0440 "$marker"
 fi
 verify
+write_status "$verified_filesystem_uuid"

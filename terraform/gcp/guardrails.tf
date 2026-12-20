@@ -82,14 +82,15 @@ resource "google_monitoring_notification_channel" "operations_email" {
 }
 
 resource "google_billing_budget" "environment" {
+  provider        = google.billing
   billing_account = var.billing_account_id
-  display_name    = "Jarvis ${var.env} monthly budget"
+  display_name    = "Jarvis ${var.env == "stage" ? "staging" : var.env} monthly budget"
   ownership_scope = "BILLING_ACCOUNT"
 
   budget_filter {
     projects               = ["projects/${data.google_project.current.number}"]
     calendar_period        = "MONTH"
-    credit_types_treatment = "INCLUDE_ALL_CREDITS"
+    credit_types_treatment = var.budget_credit_types_treatment
   }
 
   amount {
@@ -110,6 +111,7 @@ resource "google_billing_budget" "environment" {
   all_updates_rule {
     monitoring_notification_channels = [google_monitoring_notification_channel.operations_email.name]
     disable_default_iam_recipients   = false
+    enable_project_level_recipients  = true
   }
 
   depends_on = [google_project_service.required]

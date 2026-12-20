@@ -63,6 +63,18 @@ def _gcp_outputs(environment: str = "dev") -> dict[str, object]:
     }
 
 
+def test_gcp_configuration_keys_resolve_to_the_provisioned_secret_names(tmp_path: Path) -> None:
+    from airflow.secrets import BaseSecretsBackend
+
+    values = _render(tmp_path).values
+    for key, secret in {
+        "AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY": "airflow-config-sql-alchemy-conn",
+        "AIRFLOW_FERNET_CONFIG_KEY": "airflow-config-fernet-key",
+        "AIRFLOW_API_JWT_CONFIG_KEY": "airflow-config-jwt-secret",
+    }.items():
+        assert BaseSecretsBackend.build_path("airflow-config", values[key], "-") == secret
+
+
 def _aws_outputs(environment: str = "dev", *, efs: bool = True) -> dict[str, object]:
     return {
         "environment": _output(environment),
@@ -120,6 +132,28 @@ def test_render_combines_versioned_policy_with_terraform_outputs(tmp_path: Path)
     assert rendered.values["RP_CONFIG_FINGERPRINT"] == rendered.fingerprint
     assert "AIRFLOW_DB_PASSWORD" not in rendered.values
     assert rendered.fingerprint.startswith("sha256:")
+
+
+def test_heartbeat_fixture_is_restricted_to_staging(tmp_path: Path) -> None:
+    for environment in ("dev", "stage", "prod"):
+
+        def render(environment=environment):
+            return render_configuration(
+                _gcp_outputs(environment),
+                environment=environment,
+                group="staging-acceptance",
+                overlays=[],
+                terraform_dir=tmp_path,
+                terraform_env_file=None,
+            )
+
+        if environment == "stage":
+            values = render().values
+            assert values["COMPOSE_PROFILES"] == "acceptance"
+            assert values["RP_FEED_WS_URL"] == "ws://heartbeat-fixture:8765"
+        else:
+            with raises(ConfigurationError, match="restricted to staging"):
+                render()
 
 
 def test_group_extension_can_override_portable_values_by_environment(

@@ -40,6 +40,8 @@ PLATFORM_RESOURCES = (
     "google_artifact_registry_repository_iam_member.runtime_readers",
     "google_artifact_registry_repository_iam_member.integration_reader",
     "google_project_iam_member.control_sql_client",
+    "google_project_iam_custom_role.control_operations_reader",
+    "google_project_iam_member.control_operations_reader",
     "google_storage_bucket.data",
     "google_storage_bucket.airflow_logs",
     "google_storage_bucket.scratch",
@@ -53,6 +55,7 @@ PLATFORM_RESOURCES = (
     "google_storage_bucket_iam_member.job_bucket_metadata",
     "google_storage_managed_folder.integration_results",
     "google_storage_managed_folder_iam_member.integration_results",
+    "google_storage_managed_folder_iam_member.control_integration_results",
     "google_storage_bucket_iam_member.feed_write",
     "google_storage_bucket_iam_member.notebook_read",
     "google_storage_bucket_iam_member.job_scratch",
@@ -77,6 +80,10 @@ DATABASE_TARGETS = tuple(
         "google_secret_manager_secret_version.airflow_sql_alchemy_conn",
         "google_secret_manager_secret.airflow_fernet_key",
         "google_secret_manager_secret_version.airflow_fernet_key",
+        "google_secret_manager_secret.airflow_api_jwt",
+        "google_secret_manager_secret_version.airflow_api_jwt",
+        "google_secret_manager_secret.airflow_ui_passwords",
+        "google_secret_manager_secret_version.airflow_ui_passwords",
         "google_secret_manager_secret_iam_member.control_airflow_config",
     )
 )

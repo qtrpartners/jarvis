@@ -33,6 +33,7 @@ def config(tmp_path: Path, **overrides) -> DrillConfig:
         "operator": "github:operator",
         "ticket": "RECOVERY-123",
         "evidence_dir": tmp_path,
+        "notebook_canary_sha256": "a" * 64,
     }
     values.update(overrides)
     return DrillConfig(**values)
@@ -122,6 +123,34 @@ def test_failed_preflight_skips_every_cloud_mutation(tmp_path: Path) -> None:
     assert "evidence_uri" not in evidence
 
 
+def test_replacement_validation_retries_ssh_readiness(tmp_path: Path, monkeypatch) -> None:
+    class StartingRunner:
+        calls = 0
+
+        def run(self, command):
+            self.calls += 1
+            if self.calls == 1:
+                raise DrillError("SSH is not listening yet")
+            return "ready"
+
+    monkeypatch.setattr("scripts.gcp_recovery_drill.time.sleep", lambda _: None)
+    runner = StartingRunner()
+    drill = RecoveryDrill(config(tmp_path), DRILL_ID, runner)
+    assert drill._read_ready(["gcloud", "compute", "ssh", "replacement"]) == "ready"
+    assert runner.calls == 2
+
+
+def test_replacement_readiness_failure_is_bounded(tmp_path: Path, monkeypatch) -> None:
+    class UnavailableRunner:
+        def run(self, command):
+            raise DrillError("SSH never became ready")
+
+    monkeypatch.setattr("scripts.gcp_recovery_drill.time.sleep", lambda _: None)
+    drill = RecoveryDrill(config(tmp_path), DRILL_ID, UnavailableRunner())
+    with pytest.raises(DrillError, match="did not become ready"):
+        drill._read_ready(["gcloud", "compute", "ssh", "replacement"], attempts=2)
+
+
 class NotebookRestoreRunner:
     def __init__(self) -> None:
         self.commands: list[list[str]] = []
@@ -129,6 +158,8 @@ class NotebookRestoreRunner:
     def run(self, command: list[str]) -> str:
         self.commands.append(command)
         joined = " ".join(command)
+        if "sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary" in joined:
+            return "a" * 64 + "  /mnt/jarvis-notebooks/.jarvis-recovery-canary"
         if "disks describe research-stage-notebooks" in joined:
             return json.dumps(
                 {
@@ -191,6 +222,7 @@ def test_notebook_restore_is_mounted_on_isolated_replacement_host(tmp_path: Path
     assert result["source_disk"] == "research-stage-notebooks"
     assert result["mount_verified"] is True
     assert result["filesystem_uuid"] == "1234-abcd"
+    assert result["canary_sha256"] == "a" * 64
     create = next(
         command for command in runner.commands if "instances" in command and "create" in command
     )
@@ -201,6 +233,16 @@ def test_notebook_restore_is_mounted_on_isolated_replacement_host(tmp_path: Path
     assert "instances delete" in cleanup[0]
     assert "disks delete" in cleanup[1]
     assert "snapshots delete" in cleanup[2]
+
+
+def test_notebook_checksum_mismatch_fails_and_still_cleans_up(tmp_path: Path) -> None:
+    runner = NotebookRestoreRunner()
+    drill = RecoveryDrill(config(tmp_path, notebook_canary_sha256="b" * 64), DRILL_ID, runner)
+
+    with pytest.raises(DrillError, match="canary checksum"):
+        drill.notebook_volume()
+
+    assert drill.cleanup["notebook_volume"]["status"] == "passed"
 
 
 def test_recovery_rejects_mutable_image_tags(tmp_path: Path) -> None:

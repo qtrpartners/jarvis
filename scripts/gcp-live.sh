@@ -72,6 +72,7 @@ required=(
   TF_VAR_shared_storage_buckets
   TF_VAR_shared_bigquery_datasets
   TF_VAR_host_images
+  TF_VAR_application_image
 )
 for name in "${required[@]}"; do
   value=${!name:-}
@@ -80,6 +81,11 @@ for name in "${required[@]}"; do
     exit 1
   fi
 done
+
+if [[ -n "${GOOGLE_IMPERSONATE_SERVICE_ACCOUNT:-}" ]]; then
+  echo "use TF_VAR_deployer_service_account instead of global GOOGLE_IMPERSONATE_SERVICE_ACCOUNT; billing must retain the named administrator's ADC" >&2
+  exit 1
+fi
 
 if [[ "$JARVIS_ENVIRONMENT" != "$environment" ]]; then
   echo "environment mismatch: command selected $environment but env file declares $JARVIS_ENVIRONMENT" >&2

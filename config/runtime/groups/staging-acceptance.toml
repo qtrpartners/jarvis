@@ -1,0 +1,12 @@
+schema_version = 1
+
+[metadata]
+kind = "group"
+group = "staging-acceptance"
+
+[environments.stage]
+# Infrastructure acceptance only: no vendor connection or market-data writes.
+COMPOSE_PROFILES = "acceptance"
+RP_FEED_WS_URL = "ws://heartbeat-fixture:8765"
+RP_FEED_SOURCE = "staging-heartbeat"
+RP_FEED_DATASET = "connection_checks"

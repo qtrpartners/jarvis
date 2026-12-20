@@ -81,6 +81,25 @@ resource "google_sql_database" "airflow" {
   instance = google_sql_database_instance.airflow.name
 }
 
+ephemeral "random_password" "airflow_ui" {
+  length  = 32
+  special = false
+}
+
+resource "google_secret_manager_secret" "airflow_ui_passwords" {
+  secret_id = "airflow-config-ui-passwords"
+  replication {
+    auto {}
+  }
+  labels = local.common_labels
+}
+
+resource "google_secret_manager_secret_version" "airflow_ui_passwords" {
+  secret                 = google_secret_manager_secret.airflow_ui_passwords.id
+  secret_data_wo         = jsonencode({ admin = ephemeral.random_password.airflow_ui.result })
+  secret_data_wo_version = 1
+}
+
 ephemeral "random_password" "airflow_db" {
   length  = 32
   special = false
@@ -142,6 +161,24 @@ resource "google_secret_manager_secret" "airflow_fernet_key" {
 resource "google_secret_manager_secret_version" "airflow_fernet_key" {
   secret                 = google_secret_manager_secret.airflow_fernet_key.id
   secret_data_wo         = replace(replace(ephemeral.random_bytes.airflow_fernet.base64, "+", "-"), "/", "_")
+  secret_data_wo_version = 1
+}
+
+ephemeral "random_bytes" "airflow_api_jwt" {
+  length = 64
+}
+
+resource "google_secret_manager_secret" "airflow_api_jwt" {
+  secret_id = "airflow-config-jwt-secret"
+  replication {
+    auto {}
+  }
+  labels = local.common_labels
+}
+
+resource "google_secret_manager_secret_version" "airflow_api_jwt" {
+  secret                 = google_secret_manager_secret.airflow_api_jwt.id
+  secret_data_wo         = ephemeral.random_bytes.airflow_api_jwt.base64
   secret_data_wo_version = 1
 }
 

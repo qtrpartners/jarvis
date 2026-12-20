@@ -35,6 +35,10 @@ TERRAFORM_MANAGED_KEYS = frozenset(
         "AIRFLOW_REMOTE_LOGS",
         "AIRFLOW_SECRETS_BACKEND",
         "AIRFLOW_SECRETS_KWARGS",
+        "AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY",
+        "AIRFLOW_FERNET_CONFIG_KEY",
+        "AIRFLOW_API_JWT_CONFIG_KEY",
+        "AIRFLOW_API_PASSWORDS_SECRET_ID",
         "RP_ENV",
         "RP_CLOUD",
         "RP_PROJECT_ID",
@@ -280,6 +284,10 @@ def _terraform_values(
     if provider == "gcp":
         project_id = str(_required_output(outputs, "project_id"))
         values["RP_PROJECT_ID"] = project_id
+        values["AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY"] = "sql-alchemy-conn"
+        values["AIRFLOW_FERNET_CONFIG_KEY"] = "fernet-key"
+        values["AIRFLOW_API_JWT_CONFIG_KEY"] = "jwt-secret"
+        values["AIRFLOW_API_PASSWORDS_SECRET_ID"] = "airflow-config-ui-passwords"
         values["AIRFLOW_SECRETS_KWARGS"] = json.dumps(
             {
                 "project_id": project_id,
@@ -375,6 +383,10 @@ def render_configuration(
         raw_outputs, environment, platform.get("image_name", "base")
     )
     values = {**runtime, **terraform_values}
+    if group == "staging-acceptance" and environment != "stage":
+        raise ConfigurationError("the heartbeat fixture is restricted to staging")
+    if environment != "stage" and "acceptance" in values.get("COMPOSE_PROFILES", "").split(","):
+        raise ConfigurationError("the heartbeat fixture is restricted to staging")
     if environment == "prod" and values.get("RP_FEED_WS_URL", "").endswith(".invalid/ws"):
         raise ConfigurationError("production group overlay must replace the example feed endpoint")
     missing = sorted(

@@ -1,12 +1,11 @@
 # =============================================================================
-# Control node: Airflow scheduler + API server. Orchestrates, never computes.
+# Control node: Airflow scheduler, API server, and DAG processor.
 #
 #   docker compose --env-file ../.env -f control.yml up -d
 #
 # Provider-neutral. Non-secret configuration arrives from runtime.env; secrets
 # are resolved by Airflow through the provider backend and attached identity.
-# Sized for the smallest instance each provider sells --
-# if this box needs more than 2 GB, compute is in the wrong place.
+# Size for Airflow's processes and keep compute in the batch service.
 # =============================================================================
 x-airflow-common: &airflow-common
   image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
@@ -19,17 +18,20 @@ x-airflow-common: &airflow-common
     AIRFLOW_DB_NAME: ${AIRFLOW_DB_NAME}
     # Logical config names, not secret values. The configured Airflow secrets
     # backend resolves these through the VM's attached identity.
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN_SECRET: sql_alchemy_conn
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN_SECRET: ${AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY:-sql_alchemy_conn}
 
     # --- core ----------------------------------------------------------------
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__CORE__FERNET_KEY_SECRET: fernet_key
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api-server:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET_SECRET: ${AIRFLOW_API_JWT_CONFIG_KEY:-}
+    AIRFLOW__CORE__FERNET_KEY_SECRET: ${AIRFLOW_FERNET_CONFIG_KEY:-fernet_key}
     AIRFLOW__CORE__LOAD_EXAMPLES: "False"
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
     # Dispatch tasks are IO-bound polls, so parallelism here is cheap. The real
     # concurrency limit lives in the batch service, not on this box.
-    AIRFLOW__CORE__PARALLELISM: "32"
-    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "16"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+    AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
     AIRFLOW__CORE__DEFAULT_TIMEZONE: ${RP_TIMEZONE:-UTC}
 
     # --- remote logging ------------------------------------------------------
@@ -42,6 +44,9 @@ x-airflow-common: &airflow-common
     # --- secrets -------------------------------------------------------------
     AIRFLOW__SECRETS__BACKEND: ${AIRFLOW_SECRETS_BACKEND:-}
     AIRFLOW__SECRETS__BACKEND_KWARGS: ${AIRFLOW_SECRETS_KWARGS:-}
+    # Explicit ADC connection: Airflow 3 no longer seeds a default Google connection.
+    AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: google-cloud-platform://
+    AIRFLOW_API_PASSWORDS_SECRET_ID: ${AIRFLOW_API_PASSWORDS_SECRET_ID:-}
 
     # --- scheduler -----------------------------------------------------------
     AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "30"
@@ -97,7 +102,11 @@ services:
 
   api-server:
     <<: *airflow-common
-    command: ["api-server"]
+    command: ["python", "/opt/airflow-api-bootstrap.py"]
+    volumes:
+      - ./airflow_api_bootstrap.py:/opt/airflow-api-bootstrap.py:ro
+    tmpfs:
+      - /run/jarvis-airflow:uid=50000,gid=50000,mode=0700
     # Loopback only. Reach the UI with: ssh -N -L 8080:localhost:8080 you@control
     ports:
       - "127.0.0.1:8080:8080"
@@ -109,3 +118,15 @@ services:
       timeout: 10s
       retries: 3
       start_period: 90s
+
+  dag-processor:
+    <<: *airflow-common
+    command: ["airflow", "dag-processor"]
+    depends_on:
+      - scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type DagProcessorJob --hostname $$(hostname)"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 120s

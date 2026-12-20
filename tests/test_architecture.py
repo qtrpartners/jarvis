@@ -86,7 +86,7 @@ def test_gcp_systemd_is_the_bounded_compose_lifecycle_owner() -> None:
     assert "systemd_compose_file" in supervisor
     assert "restart: always" in base_compose
     assert base_compose.count("restart: unless-stopped") == 2
-    assert systemd_compose.count('restart: "no"') == 4
+    assert systemd_compose.count('restart: "no"') == 6
 
 
 def test_notebook_storage_survives_gcp_host_replacement() -> None:
@@ -104,6 +104,18 @@ def test_notebook_storage_survives_gcp_host_replacement() -> None:
     assert "JARVIS_NOTEBOOK_DEVICE" not in storage
     assert "Requires=dev-disk-by\\x2did-google\\x2djarvis\\x2dnotebooks.device" in unit
     assert "Before=jarvis-compose@notebook.service" in unit
+    assert "WantedBy=dev-disk-by" in unit
+    assert "ProtectKernelTunables=true" not in unit
+    assert "ProtectKernelModules=true" not in unit
+    assert "mountpoint -q /mnt/jarvis-notebooks" in Path(
+        "packer/gcp/scripts/validate-host.sh"
+    ).read_text()
+    assert "jarvis-notebook-storage.service" not in Path(
+        "packer/gcp/files/jarvis-compose@.service"
+    ).read_text()
+    assert "Requires=jarvis-notebook-storage.service" in Path(
+        "packer/gcp/files/notebook-storage.conf"
+    ).read_text()
     assert "jarvis-notebook-storage verify" in Path("packer/gcp/files/jarvis-compose").read_text()
     assert "NOTEBOOKS_HOST_PATH" in compose
 
@@ -135,7 +147,7 @@ def test_deployments_are_digest_pinned_and_transactional() -> None:
         Path(f"compose/{role}.yml").read_text() for role in ("control", "feed", "notebook")
     )
 
-    assert compose.count("${IMAGE_DIGEST_SUFFIX:-}") == 3
+    assert compose.count("${IMAGE_DIGEST_SUFFIX:-}") == 4
     assert "candidate-preflight" in supervisor
     assert "RP_IMAGE_CLOUD" in supervisor
     assert "image-reference" in supervisor

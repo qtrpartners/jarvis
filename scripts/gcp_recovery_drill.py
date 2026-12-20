@@ -46,6 +46,7 @@ class DrillConfig:
     operator: str
     ticket: str
     evidence_dir: Path
+    notebook_canary_sha256: str
 
     @property
     def environment(self) -> str:
@@ -99,6 +100,8 @@ class DrillConfig:
             raise DrillError("image must be pinned to an Artifact Registry sha256 digest")
         if not self.operator.strip() or not self.ticket.strip():
             raise DrillError("operator and ticket are required for recovery evidence")
+        if not re.fullmatch(r"[0-9a-f]{64}", self.notebook_canary_sha256):
+            raise DrillError("notebook canary SHA-256 must contain 64 lowercase hex digits")
 
 
 class CommandRunner:
@@ -165,6 +168,19 @@ class RecoveryDrill:
 
     def _gcloud(self, *args: str) -> list[str]:
         return ["gcloud", *args]
+
+    def _read_ready(self, command: list[str], attempts: int = 12) -> str:
+        """A RUNNING replacement VM may still be starting SSH and OS Login."""
+        for attempt in range(attempts):
+            try:
+                return self.runner.run(command)
+            except DrillError:
+                if attempt + 1 == attempts:
+                    raise DrillError(
+                        "replacement host did not become ready for validation"
+                    ) from None
+                time.sleep(5)
+        raise DrillError("readiness attempts must be positive")
 
     def _cleanup_commands(self, name: str, commands: list[list[str]]) -> None:
         if not commands:
@@ -294,6 +310,7 @@ class RecoveryDrill:
 
             remote_command = shlex.join(
                 [
+                    "sudo",
                     "docker",
                     "run",
                     "--rm",
@@ -630,8 +647,28 @@ class RecoveryDrill:
                 )
             )
             replacement_created = True
+            # The canary lives in the notebook owner's private directory.
+            # Elevate only on this identity-free, disposable replacement host.
+            self.runner.run(
+                self._gcloud(
+                    "compute",
+                    "instances",
+                    "add-iam-policy-binding",
+                    replacement,
+                    "--project",
+                    self.config.project,
+                    "--zone",
+                    self.config.zone,
+                    "--member",
+                    f"serviceAccount:research-{self.config.environment}-recovery@{self.config.project}.iam.gserviceaccount.com",
+                    "--role",
+                    "roles/compute.osAdminLogin",
+                    "--condition=None",
+                    "--quiet",
+                )
+            )
             mount_status = parse_json(
-                self.runner.run(
+                self._read_ready(
                     self._gcloud(
                         "compute",
                         "ssh",
@@ -658,6 +695,23 @@ class RecoveryDrill:
                 or not mount_status.get("filesystem_uuid")
             ):
                 raise DrillError("replacement host did not verify the restored notebook filesystem")
+            checksum = self.runner.run(
+                self._gcloud(
+                    "compute",
+                    "ssh",
+                    replacement,
+                    "--project",
+                    self.config.project,
+                    "--zone",
+                    self.config.zone,
+                    "--tunnel-through-iap",
+                    "--quiet",
+                    "--command",
+                    "sudo -n sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary",
+                )
+            ).split()
+            if not checksum or checksum[0] != self.config.notebook_canary_sha256:
+                raise DrillError("restored notebook canary checksum does not match the baseline")
             return {
                 "status": "passed",
                 "source_disk": self.config.notebook_data_disk,
@@ -669,6 +723,7 @@ class RecoveryDrill:
                 "snapshot_policy": self.config.notebook_snapshot_policy,
                 "filesystem_uuid": mount_status["filesystem_uuid"],
                 "mount_verified": True,
+                "canary_sha256": checksum[0],
             }
         finally:
             commands = []
@@ -824,6 +879,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--image", required=True)
     parser.add_argument("--operator", required=True)
     parser.add_argument("--ticket", required=True)
+    parser.add_argument("--notebook-canary-sha256", required=True)
     parser.add_argument("--drill-id", default=None)
     parser.add_argument("--evidence-dir", type=Path, default=Path("recovery-evidence"))
     parser.add_argument("--confirm-project")
@@ -844,6 +900,7 @@ def main(argv: list[str] | None = None) -> None:
         operator=args.operator,
         ticket=args.ticket,
         evidence_dir=args.evidence_dir,
+        notebook_canary_sha256=args.notebook_canary_sha256,
     )
     drill_id = safe_drill_id(args.drill_id or new_drill_id())
     try:

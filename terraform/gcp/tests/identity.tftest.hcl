@@ -1,4 +1,8 @@
 mock_provider "google" {
+  alias = "billing"
+}
+
+mock_provider "google" {
   mock_resource "google_service_account" {
     defaults = {
       email = "mock-identity@jarvis-research-dev.iam.gserviceaccount.com"
@@ -32,6 +36,7 @@ mock_provider "google" {
   }
 }
 variables {
+  application_image          = "us-central1-docker.pkg.dev/jarvis-research-dev/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   project_id                 = "jarvis-research-dev"
   env                        = "dev"
   bucket_name                = "jarvis-research-dev-data"
@@ -222,10 +227,15 @@ run "least_privilege_identity_contract" {
   assert {
     condition = (
       google_cloud_run_v2_job_iam_member.control_executor.role == "roles/run.jobsExecutorWithOverrides" &&
+      google_cloud_run_v2_job_iam_member.control_viewer.role == "roles/run.viewer" &&
+      google_cloud_run_v2_job_iam_member.control_viewer.name == google_cloud_run_v2_job.research.name &&
+      toset(google_project_iam_custom_role.control_operations_reader.permissions) == toset(["run.operations.get"]) &&
+      google_project_iam_member.control_operations_reader.role == google_project_iam_custom_role.control_operations_reader.name &&
+      google_project_iam_member.control_operations_reader.member == "serviceAccount:${google_service_account.roles["control"].email}" &&
       google_project_iam_member.control_sql_client.role == "roles/cloudsql.client" &&
       google_storage_bucket_iam_member.control_logs.role == "roles/storage.objectAdmin" &&
       google_storage_bucket_iam_member.control_logs.bucket == google_storage_bucket.airflow_logs.name &&
-      length(google_secret_manager_secret_iam_member.control_airflow_config) == 2 &&
+      toset(keys(google_secret_manager_secret_iam_member.control_airflow_config)) == toset(["database", "fernet", "jwt", "ui"]) &&
       alltrue([
         for binding in google_secret_manager_secret_iam_member.control_airflow_config :
         binding.role == "roles/secretmanager.secretAccessor"
@@ -504,6 +514,9 @@ run "staging_integration_identity_is_narrow" {
       google_storage_managed_folder_iam_member.integration_results[0].managed_folder == google_storage_managed_folder.integration_results[0].name &&
       google_storage_managed_folder_iam_member.integration_results[0].role == "roles/storage.objectViewer" &&
       google_storage_managed_folder_iam_member.integration_results[0].member == "serviceAccount:${google_service_account.roles["integration"].email}" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].member == "serviceAccount:${google_service_account.roles["control"].email}" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].managed_folder == "integration/staging_probe/" &&
+      google_storage_managed_folder_iam_member.control_integration_results[0].role == "roles/storage.objectViewer" &&
       google_storage_bucket_iam_member.integration_logs[0].role == google_project_iam_custom_role.staging_integration_logs[0].name &&
       toset(google_project_iam_custom_role.staging_integration_logs[0].permissions) == toset(["storage.objects.create", "storage.objects.delete", "storage.objects.get", "storage.objects.list"]) &&
       strcontains(google_storage_bucket_iam_member.integration_logs[0].condition[0].expression, "/objects/dag_id=staging_integration/") &&
