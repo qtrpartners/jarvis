@@ -102,7 +102,11 @@ def test_cleanup_handles_certificate_only_login_and_deletes_only_its_key(
     keys = [{"key": "ssh-rsa unrelated-key comment"}]
     if stored:
         keys.append({"key": "ssh-rsa own-key different-comment"})
-    monkeypatch.setattr(deploy, "output", lambda args: json.dumps(keys))
+    monkeypatch.setattr(
+        deploy,
+        "output",
+        lambda args: json.dumps({"sshPublicKeys": {str(i): key for i, key in enumerate(keys)}}),
+    )
     calls = []
     monkeypatch.setattr(deploy.subprocess, "run", lambda args, **kw: calls.append(args))
     evidence = runtime / "evidence"

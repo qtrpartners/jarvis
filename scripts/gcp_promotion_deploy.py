@@ -317,7 +317,10 @@ def cleanup(evidence: Path) -> None:
     if key.exists():
         # Certificate-based federation may never persist this public key in the
         # profile. Delete only our key when present; other keys are untouched.
-        keys = json.loads(output(cloud("compute", "os-login", "ssh-keys", "list", "--format=json")))
+        profile = json.loads(
+            output(cloud("compute", "os-login", "describe-profile", "--format=json"))
+        )
+        keys = profile.get("sshPublicKeys", {}).values()
         public = key.read_text().split()[:2]
         if any(item["key"].split()[:2] == public for item in keys):
             subprocess.run(
