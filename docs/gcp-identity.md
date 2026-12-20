@@ -1,6 +1,7 @@
 # GCP identity and GitHub federation
 
-Jarvis uses seven user-managed service accounts in every GCP environment. Compute
+Jarvis uses eight user-managed service accounts in every GCP environment, with a
+separate application promoter in production. Compute
 Engine and Cloud Run workloads never use a Google-managed default service
 account, and no service-account key is created.
 
@@ -9,6 +10,8 @@ account, and no service-account key is created.
 | `research-ENV-deployer` | Terraform plans and applies | Reviewed infrastructure-admin roles; may attach the four runtime identities |
 | `research-ENV-ci` | GitHub Actions image publishing | Artifact Registry writer on the `research` repository only |
 | `research-ENV-recovery` | Non-production recovery drills | Staging/dev recovery permissions; no production trust or grants |
+| `research-ENV-integration` | Staging success/failure validation | Staging-only ephemeral batch jobs, probe output, and integration logs |
+| `research-prod-promoter` | Protected production application releases | Managed VM login/power, runtime actAs, one image repository, and the existing batch job; no infrastructure administration |
 | `research-ENV-control` | Airflow scheduler and API | Execute the one Cloud Run job with per-task overrides, Cloud SQL client, log-object administration, its database secret, image pull |
 | `research-ENV-job` | Cloud Run batch execution | Data and scratch object administration; image pull |
 | `research-ENV-feed` | Append-only feed ingestion | Object creation and image pull; no read, overwrite, or delete |
@@ -18,6 +21,28 @@ account, and no service-account key is created.
 Terraform's native policy tests assert the exact account set, workload
 attachments, project and resource roles, GitHub trust condition, and forbidden
 broad roles. They run in CI without cloud credentials.
+
+## Production application promotion
+
+The promoter is separate from the Terraform deployer, image-build CI, and runtime
+identities. Its OIDC binding uses the production pool's exact repository ID,
+owner ID, `production` environment, and main ref. The protected production job
+must receive approval before exchanging that credential.
+
+The promoter can read instance/operation metadata, use IAP on port 22, log in with
+sudo and start/stop the three managed VMs, act as the four application identities,
+write the production image repository, and update/execute the existing batch job.
+It cannot create/delete jobs, administer Cloud SQL, change IAM, enable services,
+modify networks, or apply Terraform. Host sudo is application deployment
+authority and belongs behind the production approval gate.
+
+Staging can explicitly grant a production promoter `roles/artifactregistry.reader`
+on its image repository using `artifact_promotion_readers`. This grants no staging
+data, scratch, logs, secrets, VM access, or runtime impersonation. Keep the list
+empty until the exact production identity exists and its principal is reviewed.
+The production state bucket needs a separate read-only grant for configuration
+rendering; never add the promoter to state writers or Terraform-deployer
+impersonators. These permissions do not approve an application release.
 
 ## Initial identity handoff
 
@@ -42,9 +67,11 @@ named bootstrap administrator:
 5. Add `serviceAccount:research-ENV-deployer@PROJECT_ID.iam.gserviceaccount.com`
    to the state bootstrap stack's `state_writer_principals`, review, and apply that
    change.
-6. Uncomment `GOOGLE_IMPERSONATE_SERVICE_ACCOUNT` and
-   `GOOGLE_BACKEND_IMPERSONATE_SERVICE_ACCOUNT` in `.env.live`. All subsequent
-   live-root operations use short-lived deployer credentials.
+6. Set `TF_VAR_deployer_service_account` and
+   `GOOGLE_BACKEND_IMPERSONATE_SERVICE_ACCOUNT` in `.env.live`. Routine
+   infrastructure operations use short-lived deployer credentials. Do not set
+   `GOOGLE_IMPERSONATE_SERVICE_ACCOUNT` globally: the separate billing provider
+   retains the named billing administrator's ADC for budget operations.
 
 The deployer is privileged by design. Grant impersonation only to a named group
 or emergency automation principal, review the membership independently, and do

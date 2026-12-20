@@ -569,6 +569,76 @@ run "production_recovery_automation_is_disabled" {
   }
 }
 
+run "production_promotion_has_application_permissions_only" {
+  command = apply
+  variables {
+    env                          = "prod"
+    github_environment           = "production"
+    db_availability_type         = "REGIONAL"
+    db_deletion_protection       = true
+    workload_deletion_protection = true
+  }
+  assert {
+    condition = (
+      length(google_service_account.promoter) == 1 &&
+      google_service_account.promoter[0].account_id == "research-prod-promoter" &&
+      google_service_account_iam_member.promoter_workload_identity[0].service_account_id == google_service_account.promoter[0].name &&
+      google_service_account_iam_member.promoter_workload_identity[0].role == "roles/iam.workloadIdentityUser" &&
+      strcontains(google_iam_workload_identity_pool_provider.github.attribute_condition, "assertion.environment == 'production'") &&
+      strcontains(google_iam_workload_identity_pool_provider.github.attribute_condition, "assertion.ref == 'refs/heads/main'")
+    )
+    error_message = "The application promoter must be a distinct production environment/main-bound OIDC identity."
+  }
+  assert {
+    condition = (
+      toset(google_project_iam_custom_role.promotion_metadata[0].permissions) == toset([
+        "compute.instances.get", "compute.instances.list", "compute.projects.get",
+        "compute.zoneOperations.get", "resourcemanager.projects.get",
+        "run.locations.get", "run.operations.get", "serviceusage.services.use",
+      ]) &&
+      toset(google_project_iam_custom_role.promotion_job[0].permissions) == toset([
+        "run.jobs.get", "run.jobs.update", "run.jobs.run", "run.jobs.runWithOverrides",
+        "run.executions.get", "run.executions.list",
+      ]) &&
+      google_cloud_run_v2_job_iam_member.promoter[0].name == google_cloud_run_v2_job.research.name &&
+      google_cloud_run_v2_job_iam_member.promoter[0].role == google_project_iam_custom_role.promotion_job[0].name &&
+      google_project_iam_member.promoter_iap[0].condition[0].expression == "destination.port == 22"
+    )
+    error_message = "Promotion may read infrastructure metadata and update/execute the existing job; it cannot create/delete jobs or administer infrastructure."
+  }
+  assert {
+    condition = (
+      toset(keys(google_service_account_iam_member.promoter_act_as)) == toset(["control", "feed", "notebook", "job"]) &&
+      toset(keys(google_compute_instance_iam_member.promoter_login)) == toset(["control", "feed", "notebook"]) &&
+      toset(keys(google_compute_instance_iam_member.promoter_power)) == toset(["control", "feed", "notebook"]) &&
+      alltrue([for binding in google_compute_instance_iam_member.promoter_login : binding.role == "roles/compute.osAdminLogin"]) &&
+      alltrue([for binding in google_compute_instance_iam_member.promoter_power : binding.role == google_project_iam_custom_role.instance_power_operator.name]) &&
+      google_artifact_registry_repository_iam_member.promoter_writer[0].role == "roles/artifactregistry.writer" &&
+      google_artifact_registry_repository_iam_member.promoter_writer[0].repository == google_artifact_registry_repository.images.repository_id
+    )
+    error_message = "VM login/power, actAs, and image writing must be scoped to managed application resources, excluding the Terraform and CI identities."
+  }
+}
+
+run "staging_promotion_grants_only_image_reading" {
+  command = apply
+  variables {
+    env                        = "stage"
+    artifact_promotion_readers = ["serviceAccount:research-prod-promoter@jarvis-prod.iam.gserviceaccount.com"]
+  }
+  assert {
+    condition = (
+      length(google_service_account.promoter) == 0 &&
+      length(google_project_iam_member.promotion_metadata) == 0 &&
+      length(google_service_account_iam_member.promoter_act_as) == 0 &&
+      length(google_artifact_registry_repository_iam_member.promotion_readers) == 1 &&
+      one(values(google_artifact_registry_repository_iam_member.promotion_readers)).role == "roles/artifactregistry.reader" &&
+      one(values(google_artifact_registry_repository_iam_member.promotion_readers)).repository == google_artifact_registry_repository.images.repository_id
+    )
+    error_message = "The outbound staging grant must be image-repository read only and cannot create a staging deployment principal."
+  }
+}
+
 run "mutable_host_image_reference_is_rejected" {
   command = plan
 

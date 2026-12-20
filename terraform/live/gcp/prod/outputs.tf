@@ -149,3 +149,7 @@ output "compute_networking" {
 output "private_dns_records" {
   value = { for name, record in google_dns_record_set.instances : name => record.name }
 }
+
+output "promotion_service_account" {
+  value = module.platform.promotion_service_account
+}
