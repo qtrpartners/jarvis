@@ -395,7 +395,7 @@ Goal: close the data-loss and credential gaps before deploying real workloads.
 - **P2.4 Remove secrets from deployment files — complete locally.** GCP now
   generates the database credential and Fernet key through ephemeral Terraform
   values, writes them through provider write-only fields, and grants the control
-  identity access only to Airflow's two config secrets. Vendor and feed secret
+  identity access only to Airflow's database, Fernet, API JWT, and managed API-login config secrets. Vendor and feed secret
   containers are seeded out of band and readable only by their owning job or feed
   identity. Airflow and the runtime credential loader resolve values through
   attached identity; production starts fail closed when a required reference is
@@ -404,7 +404,7 @@ Goal: close the data-loss and credential gaps before deploying real workloads.
   `.env`. Tests enforce the deployment boundary, credential contract, DAG
   override guard, and per-secret IAM mapping; the seeding and rotation runbook is
   documented.
-- **P2.5 Test restoration — complete locally; first live evidence required.** A
+- **P2.5 Test restoration — live staging accepted.** A
   quarterly staging workflow now runs isolated Cloud SQL PITR, versioned-object,
   noncurrent Terraform-state, and notebook-volume restore exercises. The runner
   refuses production projects, requires an explicit project confirmation, uses
@@ -414,9 +414,13 @@ Goal: close the data-loss and credential gaps before deploying real workloads.
   prefix-scoped data access, create-only evidence access, no production grants,
   and a daily 14-day notebook snapshot schedule that survives source-disk
   deletion. Evidence is stored immutably in the backup bucket and as a 90-day
-  workflow artifact. The automation, policy tests, and runbook are complete;
-  the provisional recovery objective becomes accepted only after the first live
-  staging evidence bundle reports `passed`.
+  workflow artifact. [Run 50624746262](https://github.com/qtrpartners/jarvis/actions/runs/50624746262)
+  passed every exercise and cleanup. The requested SQL recovery point was 300
+  seconds with 536 seconds through validation; the restored schema and canary
+  table counts matched. Independent readback verified durable evidence and
+  removal of every temporary resource. See the
+  [persistent staging and recovery record](docs/persistent-staging-acceptance-2026-12-20.md)
+  for measured results and staging-fixture limits.
 - **P2.6 Define data ownership — complete locally.** A provider-neutral TOML
   manifest now defines raw, derived, artifact, scratch, quarantine, log, and
   backup boundaries with accountable owner and steward groups, workload readers
@@ -514,7 +518,7 @@ substitute for deployed-role, database migration or restore-drill acceptance.
   rollback restores the prior runtime file with the prior image. Tests cover
   precedence, group extensions, secret/resource boundaries, reproducibility,
   and drift. A live Terraform-change and host-drift exercise remains required.
-- **P3.6 Protect notebooks — complete locally.** GCP now stores notebooks on an
+- **P3.6 Protect notebooks — GCP live restore accepted.** GCP now stores notebooks on an
   independent, encrypted persistent disk that survives VM replacement. The baked
   host service safely initializes only the exact attached device, mounts ext4 with
   restrictive options, and verifies a filesystem-UUID marker before Jupyter can
@@ -528,7 +532,8 @@ substitute for deployed-role, database migration or restore-drill acceptance.
   recorded cross-environment approval. The notebook runbook covers one-time volume
   migration, private Git synchronization with individual credentials, host
   replacement, snapshot recovery, and AWS Backup validation. Policy and unit tests
-  cover these contracts. The first live GCP replacement restore remains required;
+  cover these contracts. The live GCP replacement restore passed, including an
+  actual mount, preserved filesystem UUID, original canary checksum, and cleanup.
   AWS image baking, multi-host visibility, deny/allow, and backup-restore evidence
   remain the later provider-parity work in JPR-017 rather than blocking GCP release.
 
@@ -621,9 +626,17 @@ acceptance evidence. See the [staging acceptance record](docs/staging-acceptance
   Airflow logs, the explicit controlled-failure marker in Cloud Logging, two
   Cloud Run executions, and deletion of the ephemeral job. The trusted harness
   is recorded separately from the released DAG and dependency lockfile.
-- **P4.4 Promote with approval.** Production promotion requires the staging result,
+- **P4.4 Promote with approval — implemented; first production release pending approval.** Production promotion requires the staging result,
   uses the same digest, records the operator and change, and verifies all deployed
-  roles converge on that digest.
+  roles converge on that digest. The release App proposes only the private
+  desired-state manifest; the resolver requires approval of its exact final
+  commit, passing upstream publication/integration/recovery evidence, current
+  main CI, and a separate protected production OIDC gate. The production
+  foundation and reviewed workload plan are prepared under its own $250 budget.
+  [jarvis-live PR #1](https://github.com/qtrpartners/jarvis-live/pull/1) awaits
+  release approval. Private branch protection is unavailable on the current
+  GitHub plan; the trusted public resolver enforces the required review before
+  cloud authentication. See [the runbook](docs/production-promotion.md).
 - **P4.5 Prove rollback.** Retain known-good digests and compatible configuration;
   exercise control, feed, notebook, and batch rollback at least once per quarter.
 - **P4.6 Add release policy.** Define migration windows, dependency update cadence,
