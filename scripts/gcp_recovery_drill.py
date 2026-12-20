@@ -112,6 +112,71 @@ class CommandRunner:
             raise DrillError(f"command failed with exit {result.returncode}: {shlex.join(command)}")
         return result.stdout.strip()
 
+    def upload_file(self, path: Path, uri: str, *, project: str, if_generation_match: int) -> str:
+        """Write an exact object without CLI folder discovery or metadata reads."""
+        bucket, name = recovery_object(uri)
+        blob = storage_client(project).bucket(bucket).blob(name)
+        try:
+            blob.upload_from_filename(
+                str(path),
+                if_generation_match=if_generation_match,
+                content_type="application/json"
+                if path.suffix == ".json"
+                else "application/octet-stream",
+                timeout=60,
+            )
+        except Exception as exc:
+            raise DrillError(f"exact recovery-object upload failed: {type(exc).__name__}") from None
+        return checked_generation(blob.generation)
+
+    def copy_object(
+        self,
+        source_uri: str,
+        destination_uri: str,
+        *,
+        project: str,
+        source_generation: int,
+        if_generation_match: int,
+    ) -> str:
+        """Restore one canary version with source and destination generation checks."""
+        source_bucket, source_name = recovery_object(source_uri)
+        destination_bucket, destination_name = recovery_object(destination_uri)
+        client = storage_client(project)
+        bucket = client.bucket(source_bucket)
+        try:
+            copied = bucket.copy_blob(
+                bucket.blob(source_name, generation=source_generation),
+                client.bucket(destination_bucket),
+                new_name=destination_name,
+                source_generation=source_generation,
+                if_source_generation_match=source_generation,
+                if_generation_match=if_generation_match,
+                timeout=60,
+            )
+        except Exception as exc:
+            raise DrillError(f"exact recovery-object copy failed: {type(exc).__name__}") from None
+        return checked_generation(copied.generation)
+
+
+def storage_client(project: str):
+    from google.cloud import storage
+
+    return storage.Client(project=project)
+
+
+def recovery_object(uri: str) -> tuple[str, str]:
+    match = re.fullmatch(r"gs://([a-z0-9][a-z0-9._-]+)/recovery-drills/([a-z0-9/._-]+)", uri)
+    if match is None or any(part in {"", ".", ".."} for part in match[2].split("/")):
+        raise DrillError("exact storage writes require a recovery-drills object")
+    return match[1], "recovery-drills/" + match[2]
+
+
+def checked_generation(value: Any) -> str:
+    generation = str(value)
+    if not generation.isdigit():
+        raise DrillError("storage mutation did not return a valid generation")
+    return generation
+
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
@@ -403,23 +468,29 @@ class RecoveryDrill:
             first_path.write_bytes(first)
             second_path.write_bytes(second)
             try:
-                self.runner.run(self._gcloud("storage", "cp", str(first_path), uri))
-                generations.append(self._object_generation(uri))
-                time.sleep(1.1)  # Cloud Storage limits rapid replacement of one object.
-                self.runner.run(self._gcloud("storage", "cp", str(second_path), uri))
-                current = self._object_generation(uri)
-                generations.append(current)
-                time.sleep(1.1)
-                self.runner.run(
-                    self._gcloud(
-                        "storage",
-                        "cp",
-                        f"{uri}#{generations[0]}",
-                        uri,
-                        f"--if-generation-match={current}",
+                generations.append(
+                    self.runner.upload_file(
+                        first_path, uri, project=self.config.project, if_generation_match=0
                     )
                 )
-                generations.append(self._object_generation(uri))
+                time.sleep(1.1)  # Cloud Storage limits rapid replacement of one object.
+                current = self.runner.upload_file(
+                    second_path,
+                    uri,
+                    project=self.config.project,
+                    if_generation_match=int(generations[0]),
+                )
+                generations.append(current)
+                time.sleep(1.1)
+                generations.append(
+                    self.runner.copy_object(
+                        uri,
+                        uri,
+                        project=self.config.project,
+                        source_generation=int(generations[0]),
+                        if_generation_match=int(current),
+                    )
+                )
                 recovered = self.runner.run(self._gcloud("storage", "cat", uri)).encode()
                 if recovered != first:
                     raise DrillError("restored object content did not match its original checksum")
@@ -777,6 +848,7 @@ class RecoveryDrill:
             "drill_id": self.drill_id,
             "environment": self.config.environment,
             "project": self.config.project,
+            "image": self.config.image,
             "operator": self.config.operator,
             "ticket": self.config.ticket,
             "started_at": iso_time(started),
@@ -831,16 +903,11 @@ class RecoveryDrill:
         )
         if preflight_passed:
             try:
-                self.runner.run(
-                    self._gcloud(
-                        "storage",
-                        "cp",
-                        str(evidence_path),
-                        evidence_uri,
-                        "--if-generation-match=0",
-                    )
+                generation = self.runner.upload_file(
+                    evidence_path, evidence_uri, project=self.config.project, if_generation_match=0
                 )
                 evidence["evidence_uri"] = evidence_uri
+                evidence["evidence_generation"] = generation
             except Exception as exc:
                 evidence["status"] = "failed"
                 evidence["evidence_upload"] = {"status": "failed", "error": str(exc)}

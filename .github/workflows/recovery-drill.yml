@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          uv run python scripts/gcp-recovery-drill.py run \
+          uv run --frozen --extra gcp python scripts/gcp-recovery-drill.py run \
             --project "$RECOVERY_PROJECT_ID" \
             --region "$RECOVERY_REGION" \
             --zone "$RECOVERY_ZONE" \

@@ -6,11 +6,13 @@ from pathlib import Path
 import pytest
 
 from scripts.gcp_recovery_drill import (
+    CommandRunner,
     DrillConfig,
     DrillError,
     RecoveryDrill,
     generation_from_uri,
     plan,
+    recovery_object,
     safe_drill_id,
 )
 
@@ -251,3 +253,122 @@ def test_recovery_rejects_mutable_image_tags(tmp_path: Path) -> None:
             config(
                 tmp_path, image=f"us-central1-docker.pkg.dev/jarvis-stage/research/base:{tag}"
             ).validate()
+
+
+def test_exact_storage_upload_needs_no_list_or_read_permission(tmp_path: Path, monkeypatch) -> None:
+    import base64
+    import struct
+    from urllib.parse import parse_qs, urlsplit
+
+    import google_crc32c
+    import requests
+    from google.auth.credentials import AnonymousCredentials
+    from google.cloud import storage
+
+    content = b"recovery canary"
+    source = tmp_path / "canary.txt"
+    source.write_bytes(content)
+    calls = []
+    status = 200
+
+    class CreateOnlySession:
+        is_mtls = False
+
+        def request(self, method, url, **kwargs):
+            # Model the backup identity: it may create, but cannot GET or list.
+            assert method == "POST"
+            assert "/upload/storage/v1/b/backup/o?" in url
+            assert parse_qs(urlsplit(url).query)["ifGenerationMatch"] == ["0"]
+            assert content in kwargs["data"]
+            calls.append((method, url))
+            response = requests.Response()
+            response.status_code = status
+            response.url = url
+            response.request = requests.Request(method, url).prepare()
+            response.headers["content-type"] = "application/json"
+            response._content = json.dumps(
+                {
+                    "generation": "123",
+                    "size": str(len(content)),
+                    "crc32c": base64.b64encode(
+                        struct.pack(">I", google_crc32c.value(content))
+                    ).decode(),
+                }
+                if status == 200
+                else {"error": {"code": 412, "message": "precondition failed"}}
+            ).encode()
+            return response
+
+    client = storage.Client(
+        project="fixture-stage", credentials=AnonymousCredentials(), _http=CreateOnlySession()
+    )
+    monkeypatch.setattr("scripts.gcp_recovery_drill.storage_client", lambda _: client)
+    runner = CommandRunner()
+    assert (
+        runner.upload_file(
+            source,
+            "gs://backup/recovery-drills/test/evidence.json",
+            project="fixture-stage",
+            if_generation_match=0,
+        )
+        == "123"
+    )
+    assert len(calls) == 1
+    status = 412
+    with pytest.raises(DrillError, match="PreconditionFailed"):
+        runner.upload_file(
+            source,
+            "gs://backup/recovery-drills/test/evidence.json",
+            project="fixture-stage",
+            if_generation_match=0,
+        )
+    assert len(calls) == 2
+
+
+def test_exact_copy_preserves_source_and_destination_generation_checks(monkeypatch) -> None:
+    from urllib.parse import parse_qs, urlsplit
+
+    import requests
+    from google.auth.credentials import AnonymousCredentials
+    from google.cloud import storage
+
+    calls = []
+
+    class CopyOnlySession:
+        is_mtls = False
+
+        def request(self, method, url, **kwargs):
+            assert method == "POST" and "/copyTo/" in url
+            query = parse_qs(urlsplit(url).query)
+            assert query["sourceGeneration"] == ["100"]
+            assert query["ifSourceGenerationMatch"] == ["100"]
+            assert query["ifGenerationMatch"] == ["200"]
+            calls.append(url)
+            response = requests.Response()
+            response.status_code = 200
+            response.headers["content-type"] = "application/json"
+            response._content = b'{"generation":"300"}'
+            return response
+
+    client = storage.Client(
+        project="fixture-stage", credentials=AnonymousCredentials(), _http=CopyOnlySession()
+    )
+    monkeypatch.setattr("scripts.gcp_recovery_drill.storage_client", lambda _: client)
+    uri = "gs://canaries/recovery-drills/test/object.txt"
+    assert (
+        CommandRunner().copy_object(
+            uri, uri, project="fixture-stage", source_generation=100, if_generation_match=200
+        )
+        == "300"
+    )
+    assert len(calls) == 1
+
+
+def test_exact_writes_reject_paths_outside_the_recovery_prefix() -> None:
+    for uri in (
+        "gs://data/market/ticks",
+        "gs://data/recovery-drills/../market",
+        "gs://data/recovery-drills/x#123",
+    ):
+        with pytest.raises(DrillError, match="recovery-drills"):
+            recovery_object(uri)
