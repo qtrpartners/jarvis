@@ -28,6 +28,7 @@ test_device=/dev/disk/by-id/google-jarvis-notebooks
 test_image=/var/tmp/jarvis-notebook-validation.img
 test_unit=/run/systemd/system/jarvis-notebook-validation.service
 test_loop=""
+test_deployment=/run/jarvis-compose-validation
 cleanup_notebook_validation() {
   systemctl stop jarvis-notebook-validation.service || true
   if mountpoint -q /mnt/jarvis-notebooks; then
@@ -35,6 +36,7 @@ cleanup_notebook_validation() {
   fi
   [[ -z "$test_loop" ]] || losetup --detach "$test_loop"
   rm -f "$test_device" "$test_image" "$test_unit" /run/jarvis-notebook-storage.json
+  rm -rf "$test_deployment"
   systemctl daemon-reload
 }
 [[ ! -e "$test_device" ]]
@@ -54,6 +56,27 @@ systemd-run --quiet --wait --pipe --collect --unit=jarvis-notebook-verify-valida
   --property=RuntimeDirectory=jarvis-notebook-verify-validation \
   --property=ReadWritePaths=/run/jarvis-notebook-verify-validation \
   /usr/local/sbin/jarvis-notebook-storage verify /mnt/jarvis-notebooks
+# A new host has candidate assets but no active deployment directory.
+install -d -m 0700 "$test_deployment/notebook/compose.candidate"
+install -m 0644 /tmp/notebook.yml /tmp/notebook.systemd.yml /tmp/notebook.storage.yml \
+  "$test_deployment/notebook/compose.candidate/"
+cat >"$test_deployment/notebook/runtime.candidate.env" <<'EOF'
+IMAGE=us-central1-docker.pkg.dev/jarvis-validation-stage/research/base
+RP_ENV=stage
+RP_CLOUD=gcp
+RP_PROJECT_ID=jarvis-validation-stage
+RP_STORAGE_URI=gs://jarvis-validation-stage-data
+RP_SCRATCH_URI=gs://jarvis-validation-stage-scratch
+NOTEBOOKS_HOST_PATH=/mnt/jarvis-notebooks
+EOF
+cat >"$test_deployment/notebook/.env.candidate-tag" <<'EOF'
+IMAGE_TAG=validation
+IMAGE_DIGEST=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+IMAGE_DIGEST_SUFFIX=@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+EOF
+chmod 0600 "$test_deployment/notebook/runtime.candidate.env" "$test_deployment/notebook/.env.candidate-tag"
+JARVIS_ROOT="$test_deployment" /usr/local/sbin/jarvis-compose candidate-config notebook
+test ! -e "$test_deployment/notebook/compose"
 cleanup_notebook_validation
 trap - EXIT
 
