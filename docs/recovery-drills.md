@@ -44,6 +44,9 @@ Non-production environments create `research-ENV-recovery`. It receives:
 - `actAs` on the control service account only;
 - OS Admin Login on the control instance only, allowing `sudo docker` for the
   private database validator without project-wide sudo access;
+- temporary OS Admin Login on the identity-free replacement notebook VM, removed
+  with that VM, to read the fixed canary as notebook UID 50000 without exposing
+  the source notebook directory;
 - object administration conditioned to the data bucket's `recovery-drills/`
   prefix; and
 - create-only access to the backup bucket for immutable evidence.

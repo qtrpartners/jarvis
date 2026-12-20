@@ -7,6 +7,8 @@ packages, baseline kernel and SSH policy, bounded Docker logs, and
 `/etc/jarvis-host-image.json` provenance. It also contains the notebook-disk
 preparation and verification service; that service is inert on hosts without
 the exact `jarvis-notebooks` device.
+Only the notebook Compose instance requires that service. Its device-scoped
+enablement avoids blocking control and feed startup on a disk they do not have.
 It also contains the systemd/Compose supervisor described in the
 [service-supervision runbook](service-supervision.md); the unit is enabled only
 when a role is first deployed.

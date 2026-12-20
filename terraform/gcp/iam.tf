@@ -335,6 +335,10 @@ resource "google_compute_instance_iam_member" "recovery_control_admin_login" {
   instance_name = google_compute_instance.control.name
   role          = "roles/compute.osAdminLogin"
   member        = "serviceAccount:${google_service_account.roles["recovery"].email}"
+
+  lifecycle {
+    replace_triggered_by = [google_compute_instance.control.instance_id]
+  }
 }
 
 # CI can publish images, but cannot deploy infrastructure or impersonate any

@@ -634,6 +634,26 @@ class RecoveryDrill:
                 )
             )
             replacement_created = True
+            # The canary lives in the notebook owner's private directory.
+            # Elevate only on this identity-free, disposable replacement host.
+            self.runner.run(
+                self._gcloud(
+                    "compute",
+                    "instances",
+                    "add-iam-policy-binding",
+                    replacement,
+                    "--project",
+                    self.config.project,
+                    "--zone",
+                    self.config.zone,
+                    "--member",
+                    f"serviceAccount:research-{self.config.environment}-recovery@{self.config.project}.iam.gserviceaccount.com",
+                    "--role",
+                    "roles/compute.osAdminLogin",
+                    "--condition=None",
+                    "--quiet",
+                )
+            )
             mount_status = parse_json(
                 self.runner.run(
                     self._gcloud(
@@ -674,7 +694,7 @@ class RecoveryDrill:
                     "--tunnel-through-iap",
                     "--quiet",
                     "--command",
-                    "sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary",
+                    "sudo -n -u '#50000' sha256sum /mnt/jarvis-notebooks/.jarvis-recovery-canary",
                 )
             ).split()
             if not checksum or checksum[0] != self.config.notebook_canary_sha256:
