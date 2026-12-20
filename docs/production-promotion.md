@@ -65,12 +65,17 @@ is `research-prod-promoter`, with the application-only permissions documented in
    backup, and set `GCP_PROD_BACKUP_REFERENCE`. Dispatch the same reviewed PR with
    phase `deploy`, then approve that protected production run.
 7. The workflow re-verifies and copies the same immutable subject, renders current
-   Terraform configuration using read-only state, imports an expiring OS Login
-   key, migrates the database, and deploys control, feed, notebook, and batch with
+   Terraform configuration using read-only state, uses gcloud-managed short-lived
+   OS Login credentials for every SSH/rsync connection, migrates the database, and deploys control, feed, notebook, and batch with
    the existing `ctl` health, schema, log, release-evidence, and synthetic output
-   gates. It verifies every role and batch converges to the reviewed digest.
-8. Cleanup stops the on-demand notebook and removes the temporary OS Login key,
-   including after a failed deployment. Retain the workflow's deployment,
+   gates. Cold candidate pulls, including migration preflight, have a bounded
+   900-second allowance; control remains live until migration preflight succeeds.
+   Normal service health and migration execution deadlines retain their existing
+   values. It verifies every role and batch converges to the reviewed digest.
+8. Cleanup stops the on-demand notebook and removes its temporary OS Login key
+   when one is stored in the profile, including after a failed deployment.
+   Federated connections use temporary per-instance certificates managed by
+   gcloud; a key-only raw SSH connection cannot reuse that authentication. Retain the workflow's deployment,
    signature/provenance, diagnostics, upstream evidence, and cleanup artifact.
    Record independent GCP readback in the acceptance record.
 
@@ -100,3 +105,5 @@ image storage, traffic, restore drills, and batch execution remain variable cost
 The registry copy follows Google's [Artifact Registry copy guide](https://docs.cloud.google.com/artifact-registry/docs/docker/copy-images).
 Source attestation verification pins the repository, signing workflow, source
 commit, and ref using [GitHub CLI's verification policy](https://cli.github.com/manual/gh_attestation_verify).
+
+OS Login certificate handling follows Google's [SSH connection documentation](https://docs.cloud.google.com/compute/docs/instances/ssh).

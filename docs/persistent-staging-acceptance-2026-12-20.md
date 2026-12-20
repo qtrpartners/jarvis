@@ -83,19 +83,17 @@ canary-prefix and append-only evidence permissions. The passing retry also
 verified exact-generation cleanup. These are staging fixture measurements, not a
 production market-data freshness or production-scale recovery guarantee.
 
-## Next approval gate
+## Production promotion handoff
 
-P4.4 production release remains unapproved. Production has its own project and
-$250 monthly alert budget, a private network, dedicated identities, storage,
-read-only promotion state access, and an immutable host-image copy. The reviewed
-remaining plan has 44 creates and one update attaching the operations channel to
-the existing budget; it preserves the amount, project filter, credit treatment,
-and thresholds. It plans private application VMs, a stopped-by-default notebook
-with an independent 200 GB data disk, regional one-vCPU Cloud SQL with PITR and
-eight backups, and the permanent batch job at the exact digest above.
+P4.4 subsequently passed under the owner's delegated approval of exact
+[jarvis-live PR #1](https://github.com/qtrpartners/jarvis-live/pull/1) commit
+`7bae4abb5c4b6595e5709e60f8865de83ecc85ae`.
+[The first production acceptance record](production-acceptance-2026-12-20.md)
+retains the reviewed plan, same-digest publication, migration, all-role health,
+real batch execution, independent readback, backups, cleanup, and zero Terraform
+drift. The production heartbeat fixture also emits no market data.
 
-The release App created [jarvis-live PR #1](https://github.com/qtrpartners/jarvis-live/pull/1),
-changing only the production release manifest. Review and merge of the exact
-manifest commit and separate protected production approvals remain required.
-Follow the [production promotion runbook](production-promotion.md). P4.5 then
-requires a live rollback proof with two distinct accepted image digests.
+P4.5 subsequently passed the owner-approved distinct-digest production forward
+and rollback drill through the protected workflow. The
+[rollback acceptance record](production-rollback-2026-12-20.md) retains the
+measured result, independent verification, and cleanup. P4.6 release policy is next.
