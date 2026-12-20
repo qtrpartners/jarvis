@@ -1,0 +1,93 @@
+name: propose production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publication_run_id:
+        description: Passing protected staging publication run
+        required: true
+        type: string
+      integration_run_id:
+        description: Passing staging integration run for that publication
+        required: true
+        type: string
+      recovery_run_id:
+        description: Passing isolated staging recovery run
+        required: true
+        type: string
+      reason:
+        description: Change reason or ticket
+        required: true
+        type: string
+      operation:
+        description: Reviewed operation
+        type: choice
+        options: [promote, rollback]
+        default: promote
+      expected_current_digest:
+        description: Current production digest; empty only for the first release
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-release-proposal
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
+    runs-on: ubuntu-latest
+    environment: github-app-audit
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Mint a token restricted to promotion proposals
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ vars.JARVIS_RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.JARVIS_RELEASE_BOT_PRIVATE_KEY }}
+          owner: qtrpartners
+          repositories: jarvis-live
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Bind the proposal to passing publication, integration, and recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_APP_TOKEN: ${{ steps.app.outputs.token }}
+          PUBLICATION: ${{ inputs.publication_run_id }}
+          INTEGRATION: ${{ inputs.integration_run_id }}
+          RECOVERY: ${{ inputs.recovery_run_id }}
+          REASON: ${{ inputs.reason }}
+          OPERATION: ${{ inputs.operation }}
+          EXPECTED: ${{ inputs.expected_current_digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(proposal --publication-run-id "$PUBLICATION" --integration-run-id "$INTEGRATION" --recovery-run-id "$RECOVERY" --reason "$REASON" --operation "$OPERATION")
+          if [[ -n "$EXPECTED" ]]; then args+=(--expected-current-digest "$EXPECTED"); fi
+          python -m scripts.gcp_promotion "${args[@]}"
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          p = json.loads(Path("promotion-evidence/proposal.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(f'Production desired-state proposal: {p["url"]}\n\nReview and merge the exact commit, then dispatch production promotion with its PR number. A separate production approval is required.\n')
+          PYCODE
+      - name: Retain the proposal and verified upstream evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-proposal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: promotion-evidence/
+          if-no-files-found: error
+          retention-days: 90

@@ -52,26 +52,24 @@ def test_pull_request_workflows_are_read_only_and_credential_free() -> None:
 
 
 def test_release_requires_successful_main_ci_from_this_repository() -> None:
-    source = workflow("release.yml")
+    source = workflow("staging-publication.yml")
 
     for required in (
-        "workflow_run:",
-        'workflows: ["ci"]',
-        "types: [completed]",
-        "branches: [main]",
-        "workflow_run.conclusion == 'success'",
-        "workflow_run.event == 'push'",
-        "workflow_run.head_branch == 'main'",
-        "workflow_run.head_repository.full_name == github.repository",
-        "ref: ${{ github.event.workflow_run.head_sha }}",
+        "workflow_dispatch:",
+        "github.ref == 'refs/heads/main'",
+        "github.repository == 'qtrpartners/jarvis'",
+        "actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$RELEASE_SHA",
+        'r["head_sha"] == os.environ["RELEASE_SHA"]',
+        'r["conclusion"] == "success"',
+        "ref: ${{ github.sha }}",
         "persist-credentials: false",
-        "environment: production",
+        "environment: staging",
         "id-token: write",
     ):
         assert required in source
 
     assert "pull_request:" not in source
-    assert "workflow_dispatch:" not in source
+    assert "workflow_run:" not in source
     assert "${{ secrets." not in source
 
 
@@ -92,11 +90,11 @@ def test_centralized_validation_is_immutable_and_least_privilege() -> None:
 
 
 def test_release_cache_is_not_a_pull_request_cache() -> None:
-    assert "scope=release-gcp" in workflow("release.yml")
+    assert "scope=staging-publication-gcp" in workflow("staging-publication.yml")
 
 
 def test_release_builds_tests_and_attests_one_gcp_digest() -> None:
-    source = workflow("release.yml")
+    source = workflow("staging-publication.yml")
 
     for required in (
         "CLOUD=gcp",
@@ -130,7 +128,7 @@ def test_staging_integration_consumes_release_evidence_without_rebuilding() -> N
 
     for required in (
         "workflow_run:",
-        'workflows: ["release", "staging publication"]',
+        'workflows: ["staging publication"]',
         "workflow_run.conclusion == 'success'",
         "workflow_run.head_repository.full_name == github.repository",
         "workflow_dispatch:",
@@ -160,6 +158,48 @@ def test_staging_integration_consumes_release_evidence_without_rebuilding() -> N
         assert forbidden not in source
 
     assert source.count("environment: staging") == 1
+
+
+def test_production_requires_review_and_protected_oidc_without_rebuilding() -> None:
+    assert not (WORKFLOWS / "release.yml").exists()
+    source = workflow("production-promotion.yml")
+    resolver, deployer = source.split("\n  promote:", 1)
+    for required in (
+        "workflow_dispatch:",
+        "environment: github-app-audit",
+        "gcp_promotion reviewed",
+        "permission-contents: read",
+        "permission-pull-requests: read",
+        "Exact main commit must pass CI",
+    ):
+        assert required in resolver
+    assert "id-token: write" not in resolver
+    for required in (
+        "needs: resolve",
+        "environment: production",
+        "id-token: write",
+        "gcrane cp",
+        "--source-digest",
+        "cosign verify",
+        "gcp_promotion_deploy deploy",
+        "gcp_promotion_deploy cleanup",
+        "retention-days: 90",
+    ):
+        assert required in deployer
+    for forbidden in (
+        "${{ secrets.",
+        "GITHUB_APP_TOKEN",
+        "create-github-app-token",
+        "docker/build-push-action",
+        "docker build ",
+        "push: true",
+    ):
+        assert forbidden not in deployer
+    proposal = workflow("production-proposal.yml")
+    assert "environment: github-app-audit" in proposal
+    assert "id-token: write" not in proposal
+    assert "permission-pull-requests: write" in proposal
+    assert "environment: production" not in proposal
 
 
 def test_all_third_party_actions_are_immutable_pins() -> None:
@@ -192,7 +232,4 @@ def test_github_app_audit_uses_separate_protected_credentials() -> None:
         assert f"secrets.{app['private_key_secret']}" in source
         assert f"--principal {principal}" in source
 
-    assert (
-        "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510"
-        in source
-    )
+    assert "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510" in source
