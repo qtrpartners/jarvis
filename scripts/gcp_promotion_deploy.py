@@ -6,7 +6,6 @@ import argparse
 import json
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 import time
@@ -48,8 +47,8 @@ def ctl(args: list[str], log: Path) -> str:
 
 
 def setup_ssh() -> str:
-    # gcloud imports an expiring key into this service account's OS Login profile
-    # and records each VM's host key. No private key is sent to a host or artifact.
+    # gcloud manages short-lived OS Login credentials and records each VM host
+    # key. No private key is sent to a host or artifact.
     key = RUNTIME / "production-ssh-key"
     for role in ROLES:
         ready = False
@@ -92,47 +91,66 @@ def setup_ssh() -> str:
         len(selected) == 3 and all(x["deletionProtection"] for x in selected.values()),
         "Three protected application VMs are required",
     )
-    text = []
-    gcloud = shutil.which("gcloud")
-    if gcloud is None:
-        raise RuntimeError("gcloud is missing")
-    for role in ROLES:
-        name = f"research-prod-{role}"
-        item = selected[name]
+    # Federated credentials use per-connection OS Login certificates. Let gcloud
+    # sign and delete them rather than reusing its key without the certificate.
+    for item in selected.values():
         require(
             not any(i.get("accessConfigs") for i in item["networkInterfaces"]),
             "Application VMs must have private IPs only",
         )
-        host = f"compute.{item['id']}"
-        proxy = shlex.join(
-            [
-                gcloud,
-                "compute",
-                "start-iap-tunnel",
-                name,
-                "%p",
-                "--listen-on-stdin",
-                f"--project={PROJECT}",
-                f"--zone={ZONE}",
-                "--verbosity=error",
-            ]
-        )
-        text.append(
-            f"Host {name}\n  HostName {host}\n  HostKeyAlias {host}\n  User {username}\n"
-            f"  IdentityFile {key}\n  IdentitiesOnly yes\n  CheckHostIP no\n"
-            "  StrictHostKeyChecking yes\n"
-            f"  UserKnownHostsFile {Path.home()}/.ssh/google_compute_known_hosts\n"
-            f"  ProxyCommand {proxy}\n"
-        )
-    config = RUNTIME / "production-ssh.config"
-    config.write_text("\n".join(text))
-    config.chmod(0o600)
+    original_path = os.environ["PATH"]
     binary = RUNTIME / "bin/ssh"
     binary.parent.mkdir(parents=True, exist_ok=True)
-    binary.write_text("#!/bin/sh\nexec /usr/bin/ssh -F " + shlex.quote(str(config)) + ' "$@"\n')
+    binary.write_text(
+        "#!/bin/sh\nPATH="
+        + shlex.quote(original_path)
+        + " JARVIS_PRODUCTION_SSH_USER="
+        + shlex.quote(username)
+        + " exec "
+        + shlex.join([sys.executable, "-m", "scripts.gcp_promotion_deploy", "ssh"])
+        + ' "$@"\n'
+    )
     binary.chmod(0o700)
-    os.environ["PATH"] = str(binary.parent) + os.pathsep + os.environ["PATH"]
+    os.environ["JARVIS_PRODUCTION_SSH_USER"] = username
+    os.environ["PATH"] = str(binary.parent) + os.pathsep + original_path
     return username
+
+
+def ssh_command(arguments: list[str]) -> list[str]:
+    """Adapt ctl and rsync's SSH arguments to certificate-aware gcloud SSH."""
+    args = list(arguments)
+    username = os.environ["JARVIS_PRODUCTION_SSH_USER"]
+    tty = False
+    while args and args[0].startswith("-"):
+        option = args.pop(0)
+        if option == "-l":
+            require(bool(args) and args.pop(0) == username, "Unexpected SSH user")
+        elif option == "-t":
+            tty = True
+        else:
+            raise RuntimeError(f"Unsupported production SSH option: {option}")
+    require(bool(args), "Missing production SSH host")
+    host = args.pop(0)
+    if "@" in host:
+        user, host = host.split("@", 1)
+        require(user == username, "Unexpected SSH user")
+    require(host in {f"research-prod-{role}" for role in ROLES}, "Unexpected production SSH host")
+    require(bool(args), "A production remote command is required")
+    command = cloud(
+        "compute",
+        "ssh",
+        host,
+        f"--zone={ZONE}",
+        "--tunnel-through-iap",
+        f"--ssh-key-file={RUNTIME / 'production-ssh-key'}",
+        "--ssh-key-expire-after=1h",
+        "--strict-host-key-checking=yes",
+        "--quiet",
+        "--command=" + " ".join(args),
+    )
+    if tty:
+        command.append("--ssh-flag=-t")
+    return command
 
 
 def current_releases(filename: str) -> dict:
@@ -297,9 +315,15 @@ def cleanup(evidence: Path) -> None:
     )
     key = RUNTIME / "production-ssh-key.pub"
     if key.exists():
-        subprocess.run(
-            cloud("compute", "os-login", "ssh-keys", "remove", f"--key-file={key}"), check=True
-        )
+        # Certificate-based federation may never persist this public key in the
+        # profile. Delete only our key when present; other keys are untouched.
+        keys = json.loads(output(cloud("compute", "os-login", "ssh-keys", "list", "--format=json")))
+        public = key.read_text().split()[:2]
+        if any(item["key"].split()[:2] == public for item in keys):
+            subprocess.run(
+                cloud("compute", "os-login", "ssh-keys", "remove", f"--key-file={key}"),
+                check=True,
+            )
     evidence.mkdir(parents=True, exist_ok=True)
     (evidence / "cleanup.json").write_text(
         json.dumps(
@@ -310,6 +334,8 @@ def cleanup(evidence: Path) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "ssh":
+        raise SystemExit(subprocess.run(ssh_command(sys.argv[2:])).returncode)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("deploy", "cleanup"))
     parser.add_argument("--manifest", type=Path, default=Path("promotion-evidence/release.json"))
