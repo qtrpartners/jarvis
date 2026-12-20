@@ -17,6 +17,8 @@ resource "google_service_account_iam_member" "promoter_workload_identity" {
 }
 
 resource "google_project_iam_custom_role" "promotion_metadata" {
+  depends_on = [google_project_service.required]
+
   count   = var.env == "prod" ? 1 : 0
   project = var.project_id
   role_id = "jarvisPromotionMetadata"
@@ -100,6 +102,8 @@ resource "google_artifact_registry_repository_iam_member" "promoter_writer" {
 }
 
 resource "google_project_iam_custom_role" "promotion_job" {
+  depends_on = [google_project_service.required]
+
   count   = var.env == "prod" ? 1 : 0
   project = var.project_id
   role_id = "jarvisPromotionJob"
