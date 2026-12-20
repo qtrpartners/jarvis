@@ -230,7 +230,7 @@ run "least_privilege_identity_contract" {
       google_project_iam_member.control_sql_client.role == "roles/cloudsql.client" &&
       google_storage_bucket_iam_member.control_logs.role == "roles/storage.objectAdmin" &&
       google_storage_bucket_iam_member.control_logs.bucket == google_storage_bucket.airflow_logs.name &&
-      toset(keys(google_secret_manager_secret_iam_member.control_airflow_config)) == toset(["database", "fernet", "jwt"]) &&
+      toset(keys(google_secret_manager_secret_iam_member.control_airflow_config)) == toset(["database", "fernet", "jwt", "ui"]) &&
       alltrue([
         for binding in google_secret_manager_secret_iam_member.control_airflow_config :
         binding.role == "roles/secretmanager.secretAccessor"

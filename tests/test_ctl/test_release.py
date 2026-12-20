@@ -48,7 +48,8 @@ def test_gcp_candidate_preflight_is_owned_by_host_supervisor(
         [
             "ssh",
             "operator@control",
-            "sudo /usr/local/sbin/jarvis-compose candidate-preflight control",
+            "sudo env JARVIS_START_TIMEOUT_SECONDS=900 "
+            "/usr/local/sbin/jarvis-compose candidate-preflight control",
         ]
     ]
 

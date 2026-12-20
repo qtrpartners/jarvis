@@ -124,3 +124,9 @@ configuration keys and a shared API JWT secret without distributing plaintext
 credentials. Use the `staging-acceptance` group only for infrastructure checks:
 its opt-in WebSocket fixture emits heartbeats and no market data. Production
 rendering rejects that fixture.
+
+The API bootstrap resolves `airflow-config-ui-passwords` directly into a
+mode-0600 file on a private container tmpfs before starting Airflow. This prevents
+its default login initialization from generating and printing a password. The
+API remains bound to host loopback and is reached through authenticated IAP.
+Stage uses four local dispatch workers and one DAG parser to fit its VM budget.

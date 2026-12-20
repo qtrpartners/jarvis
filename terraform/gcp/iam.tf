@@ -544,6 +544,7 @@ resource "google_secret_manager_secret_iam_member" "control_airflow_config" {
     database = google_secret_manager_secret.airflow_sql_alchemy_conn.id
     fernet   = google_secret_manager_secret.airflow_fernet_key.id
     jwt      = google_secret_manager_secret.airflow_api_jwt.id
+    ui       = google_secret_manager_secret.airflow_ui_passwords.id
   }
 
   secret_id = each.value

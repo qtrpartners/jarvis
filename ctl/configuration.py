@@ -38,6 +38,7 @@ TERRAFORM_MANAGED_KEYS = frozenset(
         "AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY",
         "AIRFLOW_FERNET_CONFIG_KEY",
         "AIRFLOW_API_JWT_CONFIG_KEY",
+        "AIRFLOW_API_PASSWORDS_SECRET_ID",
         "RP_ENV",
         "RP_CLOUD",
         "RP_PROJECT_ID",
@@ -286,6 +287,7 @@ def _terraform_values(
         values["AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY"] = "sql-alchemy-conn"
         values["AIRFLOW_FERNET_CONFIG_KEY"] = "fernet-key"
         values["AIRFLOW_API_JWT_CONFIG_KEY"] = "jwt-secret"
+        values["AIRFLOW_API_PASSWORDS_SECRET_ID"] = "airflow-config-ui-passwords"
         values["AIRFLOW_SECRETS_KWARGS"] = json.dumps(
             {
                 "project_id": project_id,
