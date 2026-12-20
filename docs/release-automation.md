@@ -10,13 +10,16 @@ image.
 | Workflow | Trigger | Authority | Result |
 |---|---|---|---|
 | `ci.yml` | Pull request and push to `main` | Read-only repository token; no environment, secret, or OIDC permission | Calls the centralized validation workflow at an immutable revision |
-| `release.yml` | Successful completion of `ci` for a push to this repository's `main` branch | Read-only repository token, attestation authority, and OIDC inside the protected `production` environment | One tested, signed, immutable GCP image plus retained release evidence |
+| `staging-publication.yml` | Explicit dispatch after exact main CI passes | Attestation authority and staging CI OIDC inside protected `staging` | One tested, signed, immutable image plus retained release evidence |
+| `production-proposal.yml` | Explicit dispatch with passing publication, integration, and recovery runs | Short-lived App token on `jarvis-live` only; no cloud credential | A desired-state PR for human review |
+| `production-promotion.yml` | Explicit dispatch with a reviewed and merged manifest PR | Read-only App resolver, then separate protected production OIDC job | Same digest copied and signed, application convergence and cleanup evidence |
 | `recovery-drill.yml` | Schedule or explicit dispatch | Staging OIDC inside the protected `staging` environment | Isolated quarterly recovery evidence; never image publication |
 
-The release workflow checks the CI conclusion, original event, branch, and
-origin repository before its job can enter `production`. It checks out
-`workflow_run.head_sha`, disables persisted checkout credentials, verifies that
-exact 40-character commit locally, and tags the image with the same SHA.
+The publisher checks exact main CI, branch, and origin repository inside the
+protected staging job. It checks out `github.sha`, disables persisted checkout
+credentials, and verifies that exact 40-character commit locally. Production
+uses the reviewed manifest and the original digest; the automatic production
+builder `release.yml` is retired. See [production promotion](production-promotion.md).
 Validation and release use separate BuildKit cache scopes so an untrusted pull
 request cannot populate a cache consumed by a privileged build.
 
@@ -25,7 +28,7 @@ request cannot populate a cache consumed by a privileged build.
 P4.2 publishes only the GCP image. AWS and Azure stay in credential-free CI
 validation until their production release paths have equivalent identity and
 registry controls. The release job fails closed when any required GCP variable
-is absent or when `GCP_IMAGE` is not an untagged Artifact Registry repository in
+is absent or when `GCP_STAGING_IMAGE` is not an untagged Artifact Registry repository in
 the configured project.
 
 The job invokes `docker/build-push-action` exactly once. Every subsequent step
@@ -114,10 +117,11 @@ resolved conversations, and these successful reusable-workflow jobs:
 Do not make the release workflow a merge check: it intentionally runs only
 after the validated commit reaches `main`.
 
-Configure the `production` environment with:
+Configure the staging and production environments with:
 
 - deployment branches restricted to `main`;
-- required release-manager review and prevention of self-review;
+- required release-manager review (solo-operation self-review exceptions must
+  be explicitly delegated by the release manager);
 - administrator bypass disabled where the repository plan supports it; and
 - no long-lived cloud credential secrets.
 
@@ -125,15 +129,15 @@ Provider identifiers belong in protected environment variables, not secrets:
 
 | Provider | Environment variables |
 |---|---|
-| GCP | `GCP_IMAGE`, `GCP_PROJECT_ID`, `GCP_WIF_PROVIDER`, `GCP_CI_SERVICE_ACCOUNT` |
+| Staging publication | `GCP_STAGING_IMAGE`, `GCP_STAGING_PROJECT_ID`, `GCP_STAGING_WIF_PROVIDER`, `GCP_STAGING_CI_SERVICE_ACCOUNT` |
+| Production promotion | `GCP_PROD_PROJECT_ID`, `GCP_PROD_WIF_PROVIDER`, `GCP_PROD_PROMOTION_SERVICE_ACCOUNT`, `GCP_PROD_TFSTATE_BUCKET`, and deployment's `GCP_PROD_BACKUP_REFERENCE` |
 
-All four values are required. An empty value fails the release rather than
-silently producing a successful no-op. `GCP_IMAGE` must use
+Required empty values fail closed. `GCP_STAGING_IMAGE` must use
 `REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE` form without a tag or digest.
 
 Cloud trust must independently bind the token to the exact organization,
 repository, numeric repository/owner identifiers where supported, the
-`production` environment, and `refs/heads/main`. The workflow-side predicates
+selected staging or production environment, and `refs/heads/main`. The workflow-side predicates
 are defense in depth, not a replacement for cloud-side claim restrictions.
 
 ## Cross-repository GitHub Apps
@@ -199,10 +203,10 @@ After the repository settings and GCP environment variables exist:
 1. Open a pull request and confirm only `ci` runs and no environment approval or
    cloud authentication is requested.
 2. Merge a reviewed change to `main`; confirm `ci` succeeds first.
-3. Confirm `release` references the same triggering SHA and waits for the
-   `production` environment approval.
-4. Approve it as a different authorized reviewer and verify the registry tag is
-   exactly that SHA.
+3. Dispatch staging publication for that main SHA and confirm it waits for the
+   staging approval.
+4. Approve it as an authorized reviewer and verify the registry tag binds the
+   exact source SHA and publication run attempt.
 5. Verify the retained `release.json` binds that SHA to the tested registry
    digest, pinned base image, lockfile, SPDX SBOM, provenance bundle, verified
    keyless signature, smoke log, and vulnerability report.

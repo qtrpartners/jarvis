@@ -5,7 +5,7 @@ name: staging integration
 # all revalidated before any staging credential is used.
 on:
   workflow_run:
-    workflows: ["release", "staging publication"]
+    workflows: ["staging publication"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
