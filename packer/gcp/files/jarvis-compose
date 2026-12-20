@@ -11,7 +11,7 @@ start_timeout=${JARVIS_START_TIMEOUT_SECONDS:-180}
 migration_timeout=${JARVIS_MIGRATION_TIMEOUT_SECONDS:-1860}
 
 usage() {
-  echo "usage: jarvis-compose <validate|candidate-preflight|image-reference|supervise|stop|health|wait|migration-preflight|migration-current|schema-current|migrate> <control|feed|notebook> [wait-seconds]" >&2
+  echo "usage: jarvis-compose <validate|candidate-config|candidate-preflight|image-reference|supervise|stop|health|wait|migration-preflight|migration-current|schema-current|migrate> <control|feed|notebook> [wait-seconds]" >&2
   exit 2
 }
 
@@ -19,7 +19,7 @@ usage() {
 action=$1
 role=$2
 case "$action" in
-  validate | candidate-preflight | image-reference | supervise | stop | health | wait | migration-preflight | migration-current | schema-current | migrate) ;;
+  validate | candidate-config | candidate-preflight | image-reference | supervise | stop | health | wait | migration-preflight | migration-current | schema-current | migrate) ;;
   *) usage ;;
 esac
 case "$role" in
@@ -164,7 +164,7 @@ compose_with_tag() {
       if [[ -x /usr/local/sbin/jarvis-notebook-storage ]]; then
         /usr/local/sbin/jarvis-notebook-storage verify "$host_path" >/dev/null
       fi
-      args+=(-f "${role_dir}/compose/notebook.storage.yml")
+      args+=(-f "${compose_file%/*}/notebook.storage.yml")
     fi
   fi
 
@@ -278,14 +278,21 @@ run_migration_container() {
     "$compose_function" run --rm --no-deps migration "$command"
 }
 
+candidate_config() {
+  local runtime_env=$candidate_runtime_env
+  local compose_file=$candidate_compose_file
+  local systemd_compose_file=$candidate_systemd_compose_file
+  validate_layout_with_tag "$candidate_tag_env"
+  candidate_compose config --quiet
+}
+
 candidate_preflight() {
   local expected_cloud image_cloud image_reference expected_digest
   local -a images
   local runtime_env=$candidate_runtime_env
   local compose_file=$candidate_compose_file
   local systemd_compose_file=$candidate_systemd_compose_file
-  validate_layout_with_tag "$candidate_tag_env"
-  candidate_compose config --quiet
+  candidate_config
   registry_login
   compose_timeout="${start_timeout}s" candidate_compose pull
   mapfile -t images < <(candidate_compose config --images | sort -u)
@@ -317,6 +324,9 @@ case "$action" in
     ;;
   candidate-preflight)
     candidate_preflight
+    ;;
+  candidate-config)
+    candidate_config
     ;;
   image-reference)
     validate_layout

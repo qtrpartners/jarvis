@@ -228,6 +228,21 @@ build {
     destination = "/tmp/notebook-storage.conf"
   }
 
+  provisioner "file" {
+    source      = "${path.root}/../../compose/notebook.yml"
+    destination = "/tmp/notebook.yml"
+  }
+
+  provisioner "file" {
+    source      = "${path.root}/../../compose/notebook.systemd.yml"
+    destination = "/tmp/notebook.systemd.yml"
+  }
+
+  provisioner "file" {
+    source      = "${path.root}/../../compose/notebook.storage.yml"
+    destination = "/tmp/notebook.storage.yml"
+  }
+
   provisioner "shell" {
     environment_vars = [
       "BUILDX_VERSION=${var.buildx_version}",
