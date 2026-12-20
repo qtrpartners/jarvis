@@ -159,9 +159,9 @@ class CommandRunner:
 
 
 def storage_client(project: str):
-    from google.cloud import storage
+    from google.cloud.storage import Client
 
-    return storage.Client(project=project)
+    return Client(project=project)
 
 
 def recovery_object(uri: str) -> tuple[str, str]:
