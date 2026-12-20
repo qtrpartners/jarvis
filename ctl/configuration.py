@@ -385,8 +385,13 @@ def render_configuration(
     values = {**runtime, **terraform_values}
     if group == "staging-acceptance" and environment != "stage":
         raise ConfigurationError("the heartbeat fixture is restricted to staging")
-    if environment != "stage" and "acceptance" in values.get("COMPOSE_PROFILES", "").split(","):
-        raise ConfigurationError("the heartbeat fixture is restricted to staging")
+    if group == "production-validation" and environment != "prod":
+        raise ConfigurationError("the production fixture requires production-validation")
+    if "acceptance" in values.get("COMPOSE_PROFILES", "").split(",") and (
+        environment,
+        group,
+    ) not in {("stage", "staging-acceptance"), ("prod", "production-validation")}:
+        raise ConfigurationError("the heartbeat fixture requires an approved validation group")
     if environment == "prod" and values.get("RP_FEED_WS_URL", "").endswith(".invalid/ws"):
         raise ConfigurationError("production group overlay must replace the example feed endpoint")
     missing = sorted(

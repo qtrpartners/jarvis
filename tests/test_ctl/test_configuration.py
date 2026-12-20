@@ -156,6 +156,50 @@ def test_heartbeat_fixture_is_restricted_to_staging(tmp_path: Path) -> None:
                 render()
 
 
+def test_production_heartbeat_requires_its_explicit_validation_group(tmp_path: Path) -> None:
+    for environment in ("dev", "stage", "prod"):
+        if environment == "prod":
+            values = render_configuration(
+                _gcp_outputs(environment),
+                environment=environment,
+                group="production-validation",
+                overlays=[],
+                terraform_dir=tmp_path,
+                terraform_env_file=None,
+            ).values
+            assert values["RP_FEED_SOURCE"] == "production-heartbeat"
+            assert values["COMPOSE_PROFILES"] == "acceptance"
+        else:
+            with raises(ConfigurationError, match="production-validation"):
+                render_configuration(
+                    _gcp_outputs(environment),
+                    environment=environment,
+                    group="production-validation",
+                    overlays=[],
+                    terraform_dir=tmp_path,
+                    terraform_env_file=None,
+                )
+
+
+def test_acceptance_profile_cannot_be_injected_into_an_ordinary_group(tmp_path: Path) -> None:
+    overlay = tmp_path / "fixture.toml"
+    overlay.write_text(
+        'schema_version = 1\n[metadata]\nkind = "extension"\n'
+        '[runtime]\nCOMPOSE_PROFILES = "acceptance"\n'
+        'RP_FEED_WS_URL = "ws://heartbeat-fixture:8765"\n'
+    )
+    for environment in ("dev", "stage", "prod"):
+        with raises(ConfigurationError, match="approved validation group"):
+            render_configuration(
+                _gcp_outputs(environment),
+                environment=environment,
+                group="default",
+                overlays=[overlay],
+                terraform_dir=tmp_path,
+                terraform_env_file=None,
+            )
+
+
 def test_group_extension_can_override_portable_values_by_environment(
     tmp_path: Path,
 ) -> None:

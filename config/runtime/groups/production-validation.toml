@@ -1,0 +1,12 @@
+schema_version = 1
+
+[metadata]
+kind = "group"
+group = "production-validation"
+
+[environments.prod]
+# Explicitly approved infrastructure validation; no market data is emitted.
+COMPOSE_PROFILES = "acceptance"
+RP_FEED_WS_URL = "ws://heartbeat-fixture:8765"
+RP_FEED_SOURCE = "production-heartbeat"
+RP_FEED_DATASET = "connection_checks"

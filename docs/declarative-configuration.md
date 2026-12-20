@@ -1,5 +1,12 @@
 # Declarative runtime configuration
 
+The `production-validation` group enables the explicitly approved heartbeat fixture
+in production until the vendor work in Phase 5. It emits connection heartbeats only,
+with source `production-heartbeat`; it produces no market data. The group is limited
+to `prod`. Staging uses `staging-acceptance`. Other groups cannot enable the
+`acceptance` Compose profile. Selecting this configuration does not approve a
+production release: deployment still requires the protected production environment.
+
 Jarvis builds non-secret runtime configuration from two authoritative sources:
 
 1. Terraform outputs own resource identities: hosts, buckets, database address,
