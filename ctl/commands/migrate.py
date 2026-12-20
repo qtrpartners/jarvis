@@ -57,7 +57,10 @@ def _run_migration(host: str, cloud: str, remote_dir: str) -> None:
                 [
                     "ssh",
                     host,
-                    "sudo /usr/local/sbin/jarvis-compose migration-preflight control",
+                    # Match candidate preflight: cold image extraction can exceed
+                    # the normal service restart timeout while control stays live.
+                    "sudo env JARVIS_START_TIMEOUT_SECONDS=900 "
+                    "/usr/local/sbin/jarvis-compose migration-preflight control",
                 ]
             )
             sh(["ssh", host, "sudo systemctl stop jarvis-compose@control.service"])
