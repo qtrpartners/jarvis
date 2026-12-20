@@ -9,6 +9,9 @@ preparation and verification service; that service is inert on hosts without
 the exact `jarvis-notebooks` device.
 Only the notebook Compose instance requires that service. Its device-scoped
 enablement avoids blocking control and feed startup on a disk they do not have.
+The image build verifies a disposable disk mounts in the host namespace and
+remains verifiable under the supervisor's read-only filesystem sandbox. Runtime
+verification reads the filesystem and marker without rewriting setup status.
 It also contains the systemd/Compose supervisor described in the
 [service-supervision runbook](service-supervision.md); the unit is enabled only
 when a role is first deployed.

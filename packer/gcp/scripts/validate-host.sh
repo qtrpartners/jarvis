@@ -49,6 +49,11 @@ systemctl daemon-reload
 systemctl start jarvis-notebook-validation.service
 mountpoint -q /mnt/jarvis-notebooks
 /usr/local/sbin/jarvis-notebook-storage verify /mnt/jarvis-notebooks
+systemd-run --quiet --wait --pipe --collect --unit=jarvis-notebook-verify-validation \
+  --property=ProtectSystem=strict \
+  --property=RuntimeDirectory=jarvis-notebook-verify-validation \
+  --property=ReadWritePaths=/run/jarvis-notebook-verify-validation \
+  /usr/local/sbin/jarvis-notebook-storage verify /mnt/jarvis-notebooks
 cleanup_notebook_validation
 trap - EXIT
 
