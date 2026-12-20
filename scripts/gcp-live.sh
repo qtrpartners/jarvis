@@ -114,13 +114,13 @@ case "$action" in
     terraform -chdir="$stack_dir" test
     ;;
   foundation-plan | foundation-apply | database-plan | database-apply)
-    [[ "$environment" == "stage" ]] || {
-      echo "foundation bootstrap is restricted to staging" >&2
+    [[ "$environment" == "stage" || ( "$environment" == "prod" && "$action" == foundation-* ) ]] || {
+      echo "database bootstrap is restricted to staging; production permits foundation only" >&2
       exit 1
     }
     init_remote
     python3 "${repo_root}/scripts/gcp_foundation.py" "${action##*-}" \
-      "$stack_dir" --project "$TF_VAR_project_id" --phase "${action%-*}"
+      "$stack_dir" --project "$TF_VAR_project_id" --phase "${action%-*}" --environment "$environment"
     ;;
   network-plan)
     init_remote

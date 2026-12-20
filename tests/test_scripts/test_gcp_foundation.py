@@ -63,3 +63,34 @@ def test_database_phase_allows_sql_but_rejects_vm_and_job_creation() -> None:
     ):
         with pytest.raises(ValueError, match="unauthorized"):
             validate_plan(plan(address, ["create"]), "jarvis-stage", DATABASE_TARGETS)
+
+
+def test_production_foundation_requires_explicit_environment_and_matching_project() -> None:
+    address = 'module.platform.google_service_account.roles["job"]'
+    candidate = plan(address, ["create"], "jarvis-prod")
+    candidate["variables"]["project_id"]["value"] = "jarvis-prod"
+    assert validate_plan(candidate, "jarvis-prod", environment="prod") == [address]
+    with pytest.raises(ValueError, match="restricted"):
+        validate_plan(candidate, "jarvis-prod")
+    with pytest.raises(ValueError, match="foundation resources only"):
+        validate_plan(candidate, "jarvis-prod", DATABASE_TARGETS, environment="prod")
+    candidate["resource_changes"][0]["change"]["after"]["project"] = "jarvis-stage"
+    with pytest.raises(ValueError, match="another project"):
+        validate_plan(candidate, "jarvis-prod", environment="prod")
+
+
+@pytest.mark.parametrize(
+    ("address", "actions"),
+    [
+        ("module.platform.google_compute_instance.notebook", ["create"]),
+        ("module.platform.google_sql_database_instance.airflow", ["create"]),
+        ("module.platform.google_storage_bucket.data", ["delete", "create"]),
+    ],
+)
+def test_production_foundation_rejects_workloads_and_storage_destruction(
+    address: str, actions: list[str]
+) -> None:
+    candidate = plan(address, actions, "jarvis-prod")
+    candidate["variables"]["project_id"]["value"] = "jarvis-prod"
+    with pytest.raises(ValueError, match="unauthorized"):
+        validate_plan(candidate, "jarvis-prod", environment="prod")

@@ -1,4 +1,4 @@
-"""One-time staging bootstrap using the existing live-root resource addresses.
+"""One-time environment bootstrap using the existing live-root resource addresses.
 
 The saved plan is checked before both apply and presentation. Target selection
 alone is insufficient: Terraform may include transitive workload dependencies.
@@ -91,15 +91,21 @@ PROFILES = {"foundation": TARGETS, "database": DATABASE_TARGETS}
 
 
 def validate_plan(
-    plan: dict[str, Any], project: str, allowed_targets: tuple[str, ...] = TARGETS
+    plan: dict[str, Any],
+    project: str,
+    allowed_targets: tuple[str, ...] = TARGETS,
+    *,
+    environment: str = "stage",
 ) -> list[str]:
     """Reject unexpected resources, destruction, or a different cloud project."""
-    if not project.endswith("-stage"):
-        raise ValueError("foundation bootstrap is restricted to staging")
+    if environment not in {"stage", "prod"} or not project.endswith(f"-{environment}"):
+        raise ValueError("foundation bootstrap is restricted to the selected stage/prod project")
+    if environment == "prod" and allowed_targets != TARGETS:
+        raise ValueError("production bootstrap permits foundation resources only")
     if plan.get("errored"):
         raise ValueError("Terraform reported a plan error")
     if plan.get("variables", {}).get("project_id", {}).get("value") != project:
-        raise ValueError("saved plan does not match the requested staging project")
+        raise ValueError("saved plan does not match the requested environment project")
     changes = []
     for resource in plan.get("resource_changes", []):
         if resource.get("mode") == "data":
@@ -126,9 +132,12 @@ def main() -> None:
     parser.add_argument("stack", type=Path)
     parser.add_argument("--project", required=True)
     parser.add_argument("--phase", choices=tuple(PROFILES), default="foundation")
+    parser.add_argument("--environment", choices=("stage", "prod"), default="stage")
     args = parser.parse_args()
-    if not args.project.endswith("-stage"):
-        parser.error("foundation bootstrap is restricted to staging")
+    if not args.project.endswith(f"-{args.environment}"):
+        parser.error("project suffix must match the selected environment")
+    if args.environment == "prod" and args.phase != "foundation":
+        parser.error("production bootstrap permits foundation resources only")
     stack = args.stack.resolve()
     targets = PROFILES[args.phase]
     saved = stack / f"{args.phase}.tfplan"
@@ -146,8 +155,8 @@ def main() -> None:
             check=True,
         )
     plan = json.loads(subprocess.check_output([*command, "show", "-json", str(saved)]))
-    changes = validate_plan(plan, args.project, targets)
-    print(f"Validated {len(changes)} staging {args.phase} changes.")
+    changes = validate_plan(plan, args.project, targets, environment=args.environment)
+    print(f"Validated {len(changes)} {args.environment} {args.phase} changes.")
     if args.action == "apply":
         subprocess.run(
             [*command, "apply", "-input=false", "-lock-timeout=5m", str(saved)], check=True
