@@ -1,0 +1,32 @@
+logging:
+  receivers:
+    jarvis_containers:
+      type: files
+      include_paths: [/var/lib/docker/containers/*/*-json.log]
+    jarvis_host:
+      type: files
+      include_paths: [/var/log/jarvis/platform-metrics.jsonl]
+  processors:
+    docker_envelope:
+      type: parse_json
+    docker_body:
+      type: parse_json
+      field: log
+      time_key: timestamp
+      time_format: "%Y-%m-%dT%H:%M:%S.%LZ"
+    metric_json:
+      type: parse_json
+      time_key: timestamp
+      time_format: "%Y-%m-%dT%H:%M:%S.%LZ"
+    metrics_only:
+      type: exclude_logs
+      match_any: ['NOT jsonPayload.msg = "platform.metric"']
+  service:
+    pipelines:
+      jarvis_container_metrics:
+        receivers: [jarvis_containers]
+        processors: [docker_envelope, docker_body, metrics_only]
+      jarvis_host_metrics:
+        receivers: [jarvis_host]
+        processors: [metric_json, metrics_only]
+# Default syslog and host CPU/memory/disk metric pipelines remain enabled.

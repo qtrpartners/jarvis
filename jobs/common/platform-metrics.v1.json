@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "namespace": "jarvis_v1",
+  "label_values": {
+    "job": [
+      "pull_ohlcv",
+      "build_pnl",
+      "run_var",
+      "research",
+      "staging_probe",
+      "other"
+    ],
+    "state": [
+      "started",
+      "succeeded",
+      "failed",
+      "published",
+      "cached",
+      "rejected",
+      "admitted",
+      "complete",
+      "timeout",
+      "cancelled"
+    ],
+    "resource_class": [
+      "small",
+      "medium",
+      "large-memory",
+      "unknown"
+    ],
+    "consumer": [
+      "primary",
+      "infrastructure_fixture",
+      "other"
+    ],
+    "dag": [
+      "hourly_ohlcv",
+      "daily_pnl",
+      "nightly_risk",
+      "staging_integration",
+      "other"
+    ],
+    "component": [
+      "airflow",
+      "api",
+      "queue",
+      "host",
+      "feed",
+      "exporter"
+    ],
+    "role": [
+      "control",
+      "feed",
+      "notebook"
+    ],
+    "service": [
+      "scheduler",
+      "api-server",
+      "dag-processor",
+      "metrics",
+      "feed",
+      "jupyter",
+      "heartbeat-fixture",
+      "other"
+    ]
+  },
+  "metrics": {
+    "job_attempts": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [
+        "job",
+        "state",
+        "resource_class"
+      ],
+      "description": "Harness attempt starts and terminal outcomes; not scheduled obligation counts."
+    },
+    "job_duration_seconds": {
+      "kind": "distribution",
+      "unit": "s",
+      "labels": [
+        "job",
+        "state",
+        "resource_class"
+      ],
+      "description": "Harness wall duration through validated publication or failure."
+    },
+    "resource_attempts": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [
+        "job",
+        "state",
+        "resource_class"
+      ],
+      "description": "Admission and supervisor outcomes, including timeout and cancellation."
+    },
+    "publication_events": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [
+        "job",
+        "state"
+      ],
+      "description": "Whole-output publication after validation, cached verification, or marker-write failure."
+    },
+    "publication_bytes": {
+      "kind": "distribution",
+      "unit": "By",
+      "labels": [
+        "job"
+      ],
+      "description": "Bytes in a validated published artifact inventory."
+    },
+    "feed_connected": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Last poll completed against the approved database.",
+      "max_value": 1
+    },
+    "feed_checkpoint": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Durably committed sequence after successful apply."
+    },
+    "feed_frontier": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Latest sealed source sequence."
+    },
+    "feed_backlog_rows": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Sealed frontier minus committed checkpoint."
+    },
+    "feed_frontier_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Source frontier heartbeat age; not trade age."
+    },
+    "feed_event_lag_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Age of last source event; does not establish freshness while idle."
+    },
+    "feed_poll_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Complete database poll and checkpoint transaction duration."
+    },
+    "feed_lag_available": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Source exposes explicit publication timestamps and clocks are usable.",
+      "max_value": 1
+    },
+    "feed_publication_lag_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Worst publication-to-commit age in the applied batch."
+    },
+    "feed_pending_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Publication age of oldest pending sequence."
+    },
+    "feed_gaps": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [
+        "consumer"
+      ],
+      "description": "Detected sequence/retention gaps; does not count repaired gaps."
+    },
+    "collector_up": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "component"
+      ],
+      "description": "One indicates a completed valid observation; missing samples are unknown.",
+      "max_value": 1
+    },
+    "scheduler_heartbeat_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [],
+      "description": "Age of latest running SchedulerJob heartbeat."
+    },
+    "airflow_queue_tasks": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "dag"
+      ],
+      "description": "Queued task-instance count per declared DAG."
+    },
+    "airflow_queue_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [
+        "dag"
+      ],
+      "description": "Oldest queued task age; zero only for an observed empty queue."
+    },
+    "control_probe_seconds": {
+      "kind": "distribution",
+      "unit": "s",
+      "labels": [],
+      "description": "Private Airflow health probe elapsed time."
+    },
+    "control_up": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [],
+      "description": "API and metadata/scheduler checks passed within five seconds.",
+      "max_value": 1
+    },
+    "host_role_up": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "role"
+      ],
+      "description": "Compose role process/health status from immutable host supervisor.",
+      "max_value": 1
+    },
+    "container_running": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "role",
+        "service"
+      ],
+      "description": "Container process is running.",
+      "max_value": 1
+    },
+    "container_health_available": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "role",
+        "service"
+      ],
+      "description": "Container has a defined health check and observable status.",
+      "max_value": 1
+    },
+    "container_up": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "role",
+        "service"
+      ],
+      "description": "Defined container health check is healthy; absent when unavailable.",
+      "max_value": 1
+    },
+    "metric_export_errors": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [],
+      "description": "Rejected or failed instrumentation; contents and exceptions are not exported."
+    }
+  }
+}

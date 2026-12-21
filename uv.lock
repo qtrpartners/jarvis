@@ -5428,6 +5428,7 @@ dev = [
 gcp = [
     { name = "apache-airflow-providers-google" },
     { name = "gcsfs" },
+    { name = "google-cloud-monitoring" },
     { name = "google-cloud-secret-manager" },
     { name = "google-cloud-storage" },
 ]
@@ -5447,6 +5448,7 @@ requires-dist = [
     { name = "fsspec", specifier = ">=2024.6.0" },
     { name = "gcsfs", marker = "extra == 'gcp'", specifier = ">=2024.6.0" },
     { name = "ggstyle", git = "https://github.com/joshuamyers22/ggstyle.git?rev=d19e333cdf101179f19f8221b36ef7b77d11f884" },
+    { name = "google-cloud-monitoring", marker = "extra == 'gcp'", specifier = ">=2.24,<3" },
     { name = "google-cloud-secret-manager", marker = "extra == 'gcp'", specifier = ">=2.20" },
     { name = "google-cloud-storage", marker = "extra == 'gcp'", specifier = ">=2.17" },
     { name = "httpx", specifier = ">=0.27" },

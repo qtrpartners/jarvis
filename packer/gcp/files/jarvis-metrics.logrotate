@@ -1,0 +1,10 @@
+/var/log/jarvis/platform-metrics.jsonl {
+    daily
+    maxsize 10M
+    rotate 7
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0600 root root
+}

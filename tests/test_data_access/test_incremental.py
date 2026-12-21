@@ -192,6 +192,60 @@ def test_restart_resumes_without_reapplying(incremental):
         replacement.close()
 
 
+def test_publication_lag_requires_explicit_source_availability(incremental):
+    consumer, store, _, append, _ = incremental
+    append(1)
+    ordinary = consumer.poll_once(NOW)
+    assert ordinary["publication_lag_seconds"] is None
+    assert ordinary["pending_age_seconds"] is None
+
+
+def test_explicit_publication_to_commit_and_pending_age(incremental):
+    consumer, store, _, append, _ = incremental
+    for sequence in range(1, 4):
+        append(sequence)
+    # This fixture's source explicitly defines updated_at as publication availability.
+    configured = IncrementalConsumer(
+        consumer.client,
+        store,
+        consumer.config.model_copy(update={"availability_time_column": "updated_at"}),
+    )
+    result = configured.poll_once(NOW + timedelta(seconds=10))
+    assert result["checkpoint"] == 2 and result["backlog_rows"] == 1
+    assert 10 <= result["publication_lag_seconds"] < 15
+    assert 10 <= result["pending_age_seconds"] < 15
+    configured.poll_once(NOW + timedelta(seconds=10))
+    idle = configured.poll_once(NOW + timedelta(seconds=11))
+    assert idle["publication_lag_seconds"] == idle["pending_age_seconds"] == 0
+
+
+def test_future_publication_clock_stays_unobservable(incremental):
+    consumer, store, _, append, _ = incremental
+    append(1)
+    configured = IncrementalConsumer(
+        consumer.client,
+        store,
+        consumer.config.model_copy(update={"availability_time_column": "updated_at"}),
+    )
+    result = configured.poll_once(NOW - timedelta(seconds=1))
+    assert result["publication_lag_seconds"] is None
+    assert result["pending_age_seconds"] is None
+
+
+def test_pending_probe_failure_cannot_follow_a_checkpoint_commit(incremental):
+    consumer, store, _, append, _ = incremental
+    for sequence in (1, 2, 4):
+        append(sequence)
+    configured = IncrementalConsumer(
+        consumer.client,
+        store,
+        consumer.config.model_copy(update={"availability_time_column": "updated_at"}),
+    )
+    with pytest.raises(GapError):
+        configured.poll_once(NOW)
+    assert checkpoint(store) == 0
+
+
 def test_precommit_failure_rolls_back_rows_receipts_and_checkpoint(incremental, monkeypatch):
     consumer, store, _, append, _ = incremental
     append(1)

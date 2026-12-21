@@ -140,6 +140,12 @@ prioritize reliability work; exhausted budgets or zero-budget guardrail misses p
 discretionary changes. Live metric export and alert delivery are later P6.2/P6.3
 gates, not established by the offline scorecard.
 
+P6.2 now implements [platform metric export](platform-metrics.md): job/consumer
+events, the read-only control observer, host/container observations and GCP
+descriptors/native capacity queries. Replace the host through the immutable image
+path, apply reviewed descriptors and verify actual ingestion before claiming live
+coverage. Missing or unavailable quota/health observations remain unknown.
+
 - Check scheduler/API health and remote Airflow log delivery.
 - Run a synthetic batch job and verify its output and success marker.
 - Monitor feed lag, reconnects, flush failures, and dropped records.

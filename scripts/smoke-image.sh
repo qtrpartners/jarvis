@@ -106,12 +106,18 @@ if ! wait_for scheduler docker exec "$scheduler" sh -c \
 fi
 
 docker run -d --name "$api" --network "$network" \
+  --network-alias api-server \
   "${common_env[@]}" "$image" api-server >/dev/null
 if ! wait_for "Airflow API" docker exec "$api" \
   curl -fsS http://127.0.0.1:8080/api/v2/monitor/health; then
   docker logs "$api" >&2
   exit 1
 fi
+
+# Observe the real scheduler heartbeat and queue using read-only metadata SQL,
+# plus the private API health endpoint. Metrics never require market-data access.
+docker run --rm --network "$network" \
+  "${common_env[@]}" "$image" python -m jobs.common.platform_probe --once >/dev/null
 
 docker run -d --name "$notebook" --network "$network" "$image" jupyter >/dev/null
 if ! wait_for Jupyter docker exec "$notebook" \

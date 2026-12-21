@@ -32,6 +32,7 @@ source /etc/os-release
 apt-get update
 apt-get install -y --no-install-recommends \
   ca-certificates \
+  logrotate \
   curl \
   "rsync=${RSYNC_VERSION}"
 apt-mark hold rsync
@@ -72,6 +73,15 @@ install -m 0755 /tmp/jarvis-notebook-storage /usr/local/sbin/jarvis-notebook-sto
 install -m 0644 /tmp/jarvis-notebook-storage.service /etc/systemd/system/jarvis-notebook-storage.service
 install -d -m 0755 /etc/systemd/system/jarvis-compose@notebook.service.d
 install -m 0644 /tmp/notebook-storage.conf /etc/systemd/system/jarvis-compose@notebook.service.d/storage.conf
+install -d -m 0755 /usr/local/lib/jarvis
+install -m 0644 /tmp/jarvis-metrics.py /usr/local/lib/jarvis/metrics.py
+install -m 0644 /tmp/platform-metrics.v1.json /usr/local/lib/jarvis/platform-metrics.v1.json
+install -m 0755 /tmp/jarvis-platform-metrics.py /usr/local/sbin/jarvis-platform-metrics
+install -m 0644 /tmp/jarvis-platform-metrics.service /etc/systemd/system/jarvis-platform-metrics.service
+install -m 0644 /tmp/jarvis-platform-metrics.timer /etc/systemd/system/jarvis-platform-metrics.timer
+install -m 0644 /tmp/ops-agent-metrics.yaml /etc/google-cloud-ops-agent/config.yaml
+install -m 0644 /tmp/jarvis-metrics.logrotate /etc/logrotate.d/jarvis-metrics
+install -d -m 0700 /var/log/jarvis
 systemctl daemon-reload
 install -d -m 0755 /etc/docker
 cat >/etc/docker/daemon.json <<'EOF'
@@ -111,7 +121,7 @@ sshd -t
 # jobs from silently changing a running machine underneath Terraform.
 systemctl disable --now apt-daily.timer apt-daily-upgrade.timer
 systemctl mask apt-daily.service apt-daily-upgrade.service
-systemctl enable docker.service google-cloud-ops-agent.service jarvis-notebook-storage.service
+systemctl enable docker.service google-cloud-ops-agent.service jarvis-notebook-storage.service jarvis-platform-metrics.timer
 systemctl restart docker.service google-cloud-ops-agent.service
 
 docker_installed=$(dpkg-query -W -f='${Version}' docker-ce)

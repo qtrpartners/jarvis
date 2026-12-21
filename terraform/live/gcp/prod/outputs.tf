@@ -159,3 +159,5 @@ output "research_job_name" { value = module.platform.research_job_name }
 output "research_runtime_identity" { value = module.platform.research_runtime_identity }
 
 output "research_log_view" { value = module.platform.research_log_view }
+
+output "platform_metrics" { value = module.platform.platform_metrics }

@@ -141,3 +141,12 @@ services:
       timeout: 20s
       retries: 3
       start_period: 120s
+
+  metrics:
+    <<: *airflow-common
+    command: ["python", "-m", "jobs.common.platform_probe"]
+    depends_on:
+      - api-server
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256M}

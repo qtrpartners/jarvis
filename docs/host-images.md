@@ -1,5 +1,9 @@
 # GCP host images
 
+The P6.2 recipe also bakes the host/container metric timer, private rotated log
+and Ops Agent metric pipeline. Follow [metric delivery qualification](platform-metrics.md)
+after replacement; Packer validation alone does not establish live ingestion.
+
 Jarvis control, feed, and notebook VMs boot from reviewed, immutable Compute
 Engine images. Runtime startup scripts do not install packages. The image
 contains Debian 12, exact Docker, Compose, rsync, and Google Cloud Ops Agent

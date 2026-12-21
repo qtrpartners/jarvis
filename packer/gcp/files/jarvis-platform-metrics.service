@@ -1,0 +1,17 @@
+[Unit]
+Description=Observe Jarvis host and container health
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/jarvis-platform-metrics
+TimeoutStartSec=40
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+LogsDirectory=jarvis
+LogsDirectoryMode=0700
+StandardOutput=append:/var/log/jarvis/platform-metrics.jsonl
+StandardError=journal

@@ -93,6 +93,10 @@ docker buildx version
 docker compose version
 systemctl is-enabled docker.service
 systemctl is-active --quiet docker.service
+python3 -m py_compile /usr/local/lib/jarvis/metrics.py /usr/local/sbin/jarvis-platform-metrics
+systemctl is-enabled jarvis-platform-metrics.timer
+systemd-analyze verify /etc/systemd/system/jarvis-platform-metrics.service /etc/systemd/system/jarvis-platform-metrics.timer
+grep -Fq "jarvis_container_metrics" /etc/google-cloud-ops-agent/config.yaml
 systemctl is-enabled google-cloud-ops-agent.service
 systemctl is-active --quiet google-cloud-ops-agent.service
 

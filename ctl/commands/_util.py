@@ -57,6 +57,7 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_DERIVED_INPUT_PLAN_URI",
         "RP_VAR_LOOKBACK_DAYS",
         "RP_INCREMENTAL_CONFIG",
+        "RP_METRICS_CONSUMER",
         "RP_FEED_STATE_HOST_PATH",
         "RP_SCRATCH_URI",
         "RP_CLOUD",

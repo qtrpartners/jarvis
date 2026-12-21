@@ -22,6 +22,7 @@ from pydantic import ValidationError, model_validator
 
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.data_access.models import ConfigurationError, DataAccessError, Model, Source
+from jobs.common.metrics import bounded, emit
 
 CATALOG = json.loads(Path(__file__).with_name("resource-classes.v1.json").read_text())
 CATALOG_DIGEST = hashlib.sha256(json.dumps(CATALOG, sort_keys=True).encode()).hexdigest()
@@ -273,10 +274,18 @@ def main(argv: list[str] | None = None) -> int:
         labels = cost_labels(name)
         started = time.monotonic()
         attempt = admission.acquire(name, labels)
+        emit(
+            "resource_attempts",
+            1,
+            job=bounded("job", args.module or ""),
+            state="admitted",
+            resource_class=name,
+        )
         os.environ["RP_RESOURCE_CLASS"] = name
         os.environ["RP_RESOURCE_ATTEMPT"] = attempt
         print("RESOURCE_ATTEMPT " + json.dumps({"id": attempt, **labels}), flush=True)
         status = "failed"
+        result = None
         try:
             if args.module == "research":
                 from jobs.common.research.models import ResearchRequest
@@ -306,8 +315,22 @@ def main(argv: list[str] | None = None) -> int:
             status = "complete" if result == 0 else "timeout" if result == 124 else "failed"
             return result
         finally:
+            emit(
+                "resource_attempts",
+                1,
+                job=bounded("job", args.module or ""),
+                state="cancelled" if status == "failed" and result in (143, -15) else status,
+                resource_class=name,
+            )
             admission.finish(attempt, status)
     except (ResourceError, DataAccessError):
+        emit(
+            "resource_attempts",
+            1,
+            job=bounded("job", args.module or ""),
+            state="rejected",
+            resource_class=bounded("resource_class", os.environ.get("RP_RESOURCE_CLASS", "")),
+        )
         print(
             "resource policy rejected execution; check admission configuration and quotas",
             file=sys.stderr,
