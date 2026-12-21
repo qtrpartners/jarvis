@@ -18,6 +18,7 @@ locals {
       { title = "Control failure observations", source = "signal", metric = "control_failed", aligner = "ALIGN_SUM", period = "60s" },
     ]
     runtime = [
+      { title = "Synthetic failure observations (independent of business SLIs)", source = "signal", metric = "canary_failed", aligner = "ALIGN_SUM", period = "60s" },
       { title = "Job attempts by state/class; not scheduled SLI denominator", source = "log", metric = "job_attempts", aligner = "ALIGN_SUM", period = "60s" },
       { title = "Job duration p99", source = "log", metric = "job_duration_seconds", aligner = "ALIGN_PERCENTILE_99", period = "60s" },
       { title = "Oldest queued task age p99", source = "log", metric = "airflow_queue_age_seconds", aligner = "ALIGN_PERCENTILE_99", period = "60s" },

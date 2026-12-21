@@ -163,3 +163,5 @@ output "research_log_view" { value = module.platform.research_log_view }
 output "platform_metrics" { value = module.platform.platform_metrics }
 
 output "platform_alerting" { value = module.platform.platform_alerting }
+
+output "synthetic_canaries" { value = module.platform.synthetic_canaries }

@@ -58,6 +58,10 @@ def check(contract: dict, policies=None, channels=None) -> dict:
         (name, set(contract["warning_channels"]))
         for name in contract.get("capacity_policies", {}).values()
     ]
+    expected += [
+        (name, set(contract["warning_channels"]))
+        for name in contract.get("canary_missing_policies", {}).values()
+    ]
     for name, recipients in expected:
         if not re.fullmatch(rf"projects/{re.escape(project)}/alertPolicies/[0-9]+", name):
             raise ValueError("policy belongs to another project or has invalid identity")

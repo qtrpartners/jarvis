@@ -899,8 +899,15 @@ Goal: make failures detectable and recovery routine.
   **Paging destination selection and live routing tests are deferred at the user's
   request.** No live delivery or production compliance is claimed. See
   [dashboards and alerts](docs/dashboards-alerts.md).
-- **P6.4 Add synthetic canaries.** Continuously exercise object read/write, a tiny
-  scheduled batch job, remote logs, secret access, and notebook tunnel readiness.
+- **P6.4 Add synthetic canaries — complete locally, 2026-12-21.** A paused-by-default
+  15-minute GCP DAG exercises a dedicated bounded batch worker, isolated synthetic
+  scratch object read/write/readback/cleanup, dedicated test-secret access,
+  current-run remote log retrieval and an operator-provisioned notebook forward.
+  Separate bounded result metrics, failure warnings and never-created/missing
+  series policies preserve unknown coverage without business SLI contamination.
+  See [synthetic canaries](docs/synthetic-canaries.md). Cloud rollout, tunnel
+  provisioning, scheduling activation and live qualification remain environment
+  gates; critical paging/routing tests stay deferred per user instruction.
 - **P6.5 Write runbooks.** Include scheduler down, database unavailable, failed or
   stuck batch job, missing partition, market-data database outage, consumer gap,
   storage permission regression, secret rotation, quota exhaustion, rollback, and each restore path.

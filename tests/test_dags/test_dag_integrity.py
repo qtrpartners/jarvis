@@ -35,7 +35,10 @@ def test_no_import_errors(dagbag: DagBag):
 def test_every_dag_has_owner_retries_and_tags(dagbag: DagBag):
     for dag_id, dag in dagbag.dags.items():
         assert dag.tags, f"{dag_id} has no tags"
-        assert dag.default_args.get("retries", 0) >= 1, f"{dag_id} has no retries"
+        if dag_id == "platform_canaries":
+            assert dag.default_args["retries"] == 0  # One synthetic obligation, no retry masking.
+        else:
+            assert dag.default_args.get("retries", 0) >= 1, f"{dag_id} has no retries"
         assert dag.default_args.get("owner"), f"{dag_id} has no owner"
 
 
@@ -48,6 +51,13 @@ def test_catchup_is_disabled_everywhere(dagbag: DagBag):
 def test_every_dispatch_is_followed_by_a_verify(dagbag: DagBag):
     """The rule the whole remote-dispatch design rests on."""
     for dag_id, dag in dagbag.dags.items():
+        if dag_id == "platform_canaries":
+            # This task dispatches, waits and verifies the current remote execution together.
+            assert dag.task_ids == ["verify_canaries"]
+            task = dag.get_task("verify_canaries")
+            assert task.retries == 0 and task.execution_timeout.total_seconds() == 360
+            assert dag.is_paused_upon_creation and dag.max_active_runs == 1
+            continue
         verifies = [t for t in dag.tasks if t.task_id.startswith("verify")]
         assert verifies, f"{dag_id} dispatches work but never verifies output"
         for task in verifies:
