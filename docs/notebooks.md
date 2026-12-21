@@ -33,12 +33,22 @@ Clone the notebook repository into `/data/notebooks` on each machine. Push
 before switching machines and pull before starting elsewhere. Avoid concurrent
 editing because `.ipynb` files produce difficult Git conflicts.
 
-Use an individual GitHub identity with access only to the private
+**Selected future integration, 2026-12-20:** [ADR 0003](adr/0003-external-research-github-broker.md)
+chooses an external credential broker for research GitHub operations. The
+[delivery plan](git-github-broker-plan.md) keeps GitHub credentials outside the
+notebook VM and uses an independently authenticated human host client for exact
+approved operations. Initial publication creates a branch/commit/draft PR from a
+reviewed snapshot; it does not provide transparent notebook `git push/pull`.
+Local Git status/diff/commit need no credential. The broker is not implemented;
+the manual workflow below describes the existing operator-managed path, not a
+credential placement to embed in the new notebook integration.
+
+For the existing manual workflow, use an individual GitHub identity with access only to the private
 `research-notebooks` repository. Authenticate interactively from the user's
 session with GitHub CLI or an individual SSH agent/key; do not put a PAT, deploy
 key, GitHub App key, or shared SSH private key in the image, Terraform, Compose,
 runtime configuration, or notebook volume. On a shared host, use an OS keychain
-and log out when the session ends. Production services never clone this
+and log out when the session ends. Production compute services never clone this
 repository and have no GitHub credential.
 
 Before changing machines:

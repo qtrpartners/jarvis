@@ -140,8 +140,18 @@ GitHub Packages is a private PyPI service. See the
 | Promotion automation | Separate `jarvis-release-bot` GitHub App | `contents:write` and `pull_requests:write` only on `jarvis-live`; creates PRs but cannot approve, merge, or bypass rulesets |
 | GitHub Actions to GCP | GitHub OIDC federation to an environment-specific GCP deployer service account | Trust condition binds organization, repository, branch or protected environment, and audience; no JSON service-account key |
 | Production VM/container | Cloud workload identity | Pulls images/config from cloud services; holds no GitHub token and does not clone production source |
-| Human notebook user | Individual GitHub SSH/HTTPS credential when private notebook sync is needed | Access to `research-notebooks` only; credentials stay in the user's session/keychain, not the notebook image |
+| Human notebook user — selected integration, not implemented | Independently authenticated host client requests operations from an external credential broker | Research-only GitHub App; no GitHub credential/agent socket in notebooks; exact-action approval and repository/path restrictions. See [ADR 0003](docs/adr/0003-external-research-github-broker.md). |
 | Emergency script | Expiring fine-grained PAT only when App/CLI is unsuitable | Named owner, selected repositories, minimum permissions, expiry, audit issue, and immediate revocation after use |
+
+**Owner decision, 2026-12-20:** research GitHub functionality will use the
+[external broker delivery plan](docs/git-github-broker-plan.md), JPR-035–039.
+Credentials remain in an independently deployed broker identity outside the
+notebook VM. The initial host client publishes approved source snapshots to
+broker-owned branches/draft PRs; local Git remains credential-free. No generic
+token vending, authenticated API proxy, notebook SSH-agent mount or implicit
+push/pull support is selected. Browser integration requires independent human
+authentication and exact-operation approval. Existing production App scopes and
+artifact-driven deployment remain unchanged; broker implementation is pending.
 
 GitHub documents that deploy keys remain valid for anyone holding the private key even
 after that person leaves the organization, reinforcing why production machines should
@@ -697,7 +707,12 @@ Goal: replace examples with validated business workloads.
 - **P5.8 Establish the research workflow.** Deliver the Tier 1 research-environment
   improvements in section 12: reviewable notebooks, a standard project template,
   reproducible run manifests, notebook-to-batch promotion, dataset discovery, and
-  explicit point-in-time safeguards.
+  explicit point-in-time safeguards. Optional native Marimo support remains
+  planned under JPR-024–030; Mos Eisley authoring, isolated validation and
+  revision-checked publication add JPR-031–034 in the
+  [Marimo integration plan](docs/marimo-project-plan.md#7-mos-eisley-authoring-and-publication-integration).
+  The joint agent fixture must pass before claiming Mos can write notebooks in
+  Jarvis; existing Jupyter and production acceptance do not qualify this extension.
 
 Exit gate:
 
@@ -851,6 +866,30 @@ Create the first work items in this order:
     shared job harness; verify an end-to-end input-to-result lineage graph.
 23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
+24. `JPR-024`–`JPR-030` — deliver optional native Marimo runtime, editor service,
+    configuration, authenticated readiness, CI, research template and GCP pilot
+    alongside Jupyter. See the [ordered delivery backlog](docs/marimo-project-plan.md#4-ordered-implementation-backlog).
+25. `JPR-031` — agree the synthetic native notebook/shared-transform fixture and
+    pinned Jarvis-compatible validation runtime with Mos MJI-001–003.
+26. `JPR-032` — define private checkout/mount and UID ownership, clean candidate
+    staging/cache locations, new-file handling and revision-checked publication;
+    coordinate with Mos MJI-004 without weakening existing ambient-file checks.
+27. `JPR-033` — qualify Mos edit → isolated checks → reviewed publication → watched
+    browser → explicit execution, including concurrent-save and failure cases;
+    close jointly with Mos MJI-005.
+28. `JPR-034` — extend the GCP pilot, installed-route evidence, host restore and
+    compatible source/runtime rollback to agent-authored notebooks; close jointly
+    with Mos MJI-006. JPR-024–034 are planned, not implemented.
+29. `JPR-035` — freeze external research broker hosting, human authentication and
+    exact-action approval, dedicated App/secret custody, schema and resource limits.
+30. `JPR-036` — implement bounded broker reads and human host client; deny notebook
+    identities and keep credentials exclusively in the broker.
+31. `JPR-037` — publish approved snapshots as broker-owned branches/commits/draft
+    PRs with durable operation IDs and uncertain-write reconciliation.
+32. `JPR-038` — add Jarvis host commands and optional Mos adapter; extend the shared
+    notebook fixture to PR/check operations without notebook credential exposure.
+33. `JPR-039` — qualify protected broker deployment, scoped live fixture, monitoring,
+    key rotation, revocation and recovery. See [broker plan](docs/git-github-broker-plan.md).
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -897,9 +936,19 @@ The production release should leave behind:
 ## 12. Research environment improvement roadmap
 
 The [Marimo survey and delivery plan](docs/marimo-project-plan.md) adds optional
-Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
+Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-034. It
 includes the current-code survey, production-template guidance, deployment and
-recovery integration, and explicit acceptance gates. Status: proposed; not started.
+recovery integration, Mos Eisley authoring/publication and explicit joint acceptance
+gates. Status: proposed; not started. Mos owns its notebook-capable coding profile,
+isolated worker, protected checks and review/integration; Jarvis owns the locked
+runtime, private durable workspace, watched editor and operational lifecycle.
+Neither project's component completion proves the end-to-end workflow.
+
+Research GitHub publication additionally uses the owner-selected
+[external credential broker](docs/git-github-broker-plan.md), JPR-035–039.
+JPR-031–034 can complete local notebook editing independently; publishing to
+GitHub requires the separate broker acceptance gate. Local Git commits and
+GitHub publication have separate identities and authorization outcomes.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks
@@ -914,11 +963,15 @@ team and workload needs.
 
 ### Tier 1 — Reproducible individual research
 
-1. **Adopt a reproducible notebook standard.** Pair maintained notebooks with
+1. **Adopt a reproducible notebook standard.** Pair maintained Jupyter notebooks with
    reviewable `py:percent` or Markdown source using
    [Jupytext](https://jupytext.org/using/paired-notebooks/). Strip incidental output,
    validate metadata, and require designated notebooks to execute from a clean kernel.
-   Scratch notebooks remain permitted but cannot be published as evidence.
+   Native Marimo `.py` notebooks use their own cell/dataflow checks and bounded
+   clean execution rather than Jupytext pairing. For Mos-authored changes, require
+   the shared JPR-031–034 acceptance slice, including revision-checked publication
+   and browser watch with explicit stale-cell execution. Scratch notebooks remain
+   permitted but cannot be published as evidence.
 2. **Emit research run manifests.** Record the Git commit, image digest, dependency
    lock hash, parameters, random seeds, immutable input identifiers and checksums,
    timestamps, resource profile, actor/project identity, metrics, and output URIs.

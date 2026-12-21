@@ -3,7 +3,13 @@
 > Current delivery status and later design decisions live in
 > [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md). The
 > [Marimo addition plan](docs/marimo-project-plan.md) extends the notebook roadmap
-> while retaining Jupyter. This document is the original architecture/build plan.
+> while retaining Jupyter; its [Mos Eisley integration](docs/marimo-project-plan.md#7-mos-eisley-authoring-and-publication-integration)
+> adds native notebook authoring, isolated validation, revision-checked publication
+> and joint browser/runtime acceptance under JPR-031–034. These additions are
+> planned, not implemented. This document is the original architecture/build plan.
+> The [external research GitHub broker](docs/git-github-broker-plan.md), selected
+> 2026-12-20, adds credential-isolated GitHub operations under JPR-035–039;
+> implementation remains pending.
 > [Persistent staging and recovery acceptance](docs/persistent-staging-acceptance-2026-12-20.md)
 > records the live service and restore results.
 > [First production acceptance](docs/production-acceptance-2026-12-20.md) and

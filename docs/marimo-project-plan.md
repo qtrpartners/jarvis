@@ -8,6 +8,18 @@ named before their milestone starts. Estimates below are sequencing guidance,
 not commitments. This document adds scope to P5.8 and Tier 1 of
 [the production plan](../PRODUCTION_PLAN.md); it does not declare those complete.
 
+**Mos Eisley integration extension, 2026-12-20:** [section 7](#7-mos-eisley-authoring-and-publication-integration)
+adds JPR-031–034 and shared acceptance with Mos's MJI-001–006. This extension is
+planned; neither marimo service delivery nor agent authoring is implemented.
+Source recheck used Jarvis `f60a51221a88234d0a863cd54c97006ab8a6430c` and Mos
+`64c02a82fe7bfefdb1afda84a14e5a9df23d5747`. The observations below are the dated
+December 18 baseline; later [staging/recovery](persistent-staging-acceptance-2026-12-20.md)
+and [production/rollback](production-rollback-2026-12-20.md) records supersede
+those historical operational observations for their exact Jupyter scope, not
+for the proposed marimo service.
+The [Mos/Jarvis integration survey](mos-marimo-integration-survey-2026-12-20.md)
+records the source-policy experiment and the cross-project gaps behind section 7.
+
 ## 1. Survey of plan and implemented code
 
 The original [PLAN.md](../PLAN.md) establishes one image, portable jobs,
@@ -195,7 +207,132 @@ into the launcher without verifying the installed CLI.
 - [Security model](https://docs.marimo.io/security/): edit/run trust differences and authentication.
 - [Jupyter migration](https://docs.marimo.io/guides/coming_from/jupyter/): migration limitations and format differences.
 - [Exporting](https://docs.marimo.io/guides/exporting/): supported export workflows.
+- [External file watching](https://docs.marimo.io/guides/editor_features/watching/):
+  external saves, stale cells and optional autorun behavior.
+- [Reactivity](https://docs.marimo.io/guides/reactivity/): cell dependencies,
+  unique global definitions and mutation limitations.
+- [Coding agents](https://docs.marimo.io/guides/generate_with_ai/) and
+  [experimental MCP](https://docs.marimo.io/guides/editor_features/mcp/): optional
+  runtime inspection; version-specific capability and authentication qualification.
 
 Public run-mode applications, multi-user isolation, AWS/Azure live qualification,
 and notebook-to-batch convenience controls remain separate work. Revisit them
 only with a named user requirement and an owned acceptance plan.
+
+## 7. Mos Eisley authoring and publication integration
+
+Status: planned; not started. The researcher requests an edit through Mos, which
+validates a candidate in isolation and publishes approved native source to the
+private research checkout mounted into Jarvis. Jarvis watches that exact saved
+file; the researcher explicitly runs stale cells and obtains the asserted result.
+The companion [Mos main plan §33](https://github.com/joshuamyers22/mos-eisley/blob/main/docs/mos-eisley-plan.md#33-marimo-notebook-authoring-in-jarvis)
+and [delivery plan](https://github.com/joshuamyers22/mos-eisley/blob/main/docs/MARIMO_JARVIS_PROJECT_PLAN.md)
+define MJI-001–006. Both plan additions must land for the cross-project references.
+
+### Ownership and necessary Mos changes
+
+Mos's current `pure_python_v1` source validator rejects imports, top-level app
+initialization and decorators required by native marimo notebooks. Its Git broker
+also rejects ambient ignored/untracked files. A validator-only survey experiment
+confirmed the source-policy rejection; this is not merely missing prompt guidance.
+Mos owns a separately admitted notebook profile, brief/patch/worker validation,
+actual delivered guidance, selected API/subscription route integration, protected
+tests, independent implementation review, creator integration decision, spending
+and invocation ceilings, and one-use publication/recovery. Existing pure-source
+restrictions remain intact. Mos must qualify the new worker rather than reuse
+old pure-Python evidence as notebook qualification.
+
+Jarvis owns the pinned runtime, optional editor service, verified durable storage,
+host/container path and UID 50000 access, authentication, health, supervision,
+release and recovery. The private research project owns notebook source, importable
+domain functions, synthetic fixtures and approved results. Editor service delivery
+alone does not make Mos capable of authoring the notebook.
+
+### Workspace and execution contract
+
+**Selected GitHub boundary, 2026-12-20:** [ADR 0003](adr/0003-external-research-github-broker.md)
+and [JPR-035–039](git-github-broker-plan.md) choose an external research credential
+broker. Notebook editing/local Git need no GitHub credential. Publication to GitHub
+is a separate exact-content approved operation through a human host client;
+no token, agent socket or reusable broker-write session is exposed to kernels or
+Mos. The first slice creates a broker-owned branch/commit/draft PR, not transparent
+notebook push/pull. JPR-031–034 remain local notebook acceptance; JPR-038 extends
+the fixture with GitHub publication. Broker implementation is pending.
+
+- Use native `.py` source under `notebooks/marimo/` in the private research repo,
+  separate from Jupyter/Jupytext formats. Do not publish research to Jarvis's
+  ignored platform `notebooks/` directory or have production clone the private repo.
+- Prefer Mos on the notebook host with explicit access to the declared private
+  checkout mounted at `/data/notebooks`. Remote Mos requires a reviewed sync or
+  publication step; a local workspace flag supplies no remote filesystem access.
+  Verify actual host/container path mapping and UID/GID ownership with save/readback.
+  Provider clients and credentials need not be added to Jarvis's shared image.
+- Keep candidate source clean in isolated staging; place caches, environments and
+  generated artifacts outside that source tree. Agree the publication boundary
+  with Mos rather than disabling ambient-file protection to accommodate caches.
+  Support explicit new-file ownership and fail on a destination collision.
+- Use expected live revision/content hashes at publication, with one writer per
+  notebook initially. Intervening browser saves block publication. Never overwrite
+  or silently merge uncommitted browser work. Cancellation and lost acknowledgement
+  retain known applied identity/uncertainty without automatically repeating writes.
+- Serve native notebooks with `marimo edit --watch`, qualifying exact flags in
+  JPR-024. External saves should mark cells stale initially; keep execution an
+  explicit researcher action. Test browser save/reopen and external reload together.
+  Autorun is a separate reviewed setting because reactive cells may perform writes
+  or submit jobs. Existing health/readiness probes must never execute user notebooks.
+- Ship a known-good native template and concise authoring guidance: valid cell
+  structure, unique globals, acyclic dependencies, consistent inputs/returns,
+  underscore-local variables and cross-cell mutation limits. Keep shared domain
+  functions in importable modules, use existing storage helpers and explicit dates.
+- Validate in a pinned Jarvis-compatible worker with the declared research package
+  and synthetic local data. Use notebook diagnostics (`marimo check --strict` after
+  CLI qualification), protected domain tests and bounded clean headless execution
+  with asserted values. HTML export adds a presentation check, not a correctness
+  oracle. No cloud credentials/network are needed in the initial worker. Record
+  lock/image identity and enforce declared resource/output/time ceilings.
+
+### Additional ordered backlog
+
+All entries are **not started**. Accountable roles require named assignees before
+implementation. JPR-024–030 retain their original service-delivery scope; these
+rows add agent integration rather than renumbering or completing those milestones.
+
+| ID / dependency | Deliverable | Acceptance evidence | Owner / target |
+|---|---|---|---|
+| JPR-031 / 024,025; Mos MJI-001 | Publish the synthetic native notebook/shared-transform fixture and pinned runtime contract used by Mos's new profile and worker. | Frozen dependency compatibility; deterministic input checksum/result; notebook checks and clean execution; absent dependencies and wrong results fail. Shared contract includes explicit resource limits and no credential/network requirement. | Runtime maintainer + Mos execution maintainer / local skeleton |
+| JPR-032 / 026,029,031; Mos MJI-002,003 | Define private research checkout mapping, clean candidate staging, cache locations, UID/GID access and revision-checked publication; document local-host and explicit remote-sync options. | New-file and existing-cell publication; stale/concurrent browser saves and collisions refused; actual mounted-file readback; wrong permissions, missing mounts and ambient-file contamination fail safely. Mos MJI-004 validates cancellation/uncertainty and both-store no replay. | Workspace maintainer + Mos VCS maintainer / integration |
+| JPR-033 / 027,028,032; Mos MJI-004 | Qualify watched browser workflow and the shared MJI-005 acceptance slice. | Mos edits cell plus shared transform; reviewed result reaches exact mounted file; browser reflects source, explicit execution yields asserted table/chart; save/reopen/restart and Jupyter regression pass; reactive reruns do not duplicate side effects. | Both maintainers + research owner / joint fixture |
+| JPR-034 / 030,033; Mos MJI-005 | Extend GCP pilot, installed-route evidence, restore and rollback to agent-authored native source. | MJI-006 binds source/lock/worker/service identities, configuration fingerprint, host image and fixture checksum; source survives replacement/restore; rollback restores compatible source/runtime/service configuration; incompatible profile/version refuses. | Release maintainer + operator / joint pilot |
+
+The runtime skeleton and Mos profile spike may proceed independently with one
+shared fixture. JPR-033 depends on Mos MJI-004 and closes jointly with MJI-005;
+JPR-034 closes jointly with MJI-006. These are paired acceptance gates, not circular
+implementation prerequisites. Basic editor delivery need not wait for optional
+pairing, MCP, tracking/catalog or notebook-to-batch convenience APIs.
+
+### Joint exit and failure evidence
+
+Use one synthetic dataset, native notebook, shared pure transform and deterministic
+table/chart result. Mos must change both source components, validate in clean
+staging, review and publish, then show matching source and values in the watched
+browser. Negative checks include duplicate globals, cycles, missing dependencies,
+failed assertions, stale/concurrent edits, ownership/mount failures, cancellation
+and lost publication acknowledgements. A running editor alone does not pass.
+
+Retain source revision/content identity, dependency-lock hash, worker/service image
+digests, fixture checksum, bounded execution outcomes and applied publication
+status. Pilot evidence adds configuration fingerprint and host-image identity.
+Keep private notebook contents/outputs, tokens and credentials out of public
+evidence. These synthetic checks establish this functional slice only.
+
+File-based authoring requires no browser automation. Evaluate marimo pairing or
+experimental MCP later only if runtime variable/error/UI inspection is required.
+Mos then owns a scoped tool adapter and data-egress policy; Jarvis owns endpoint
+authentication/access. Qualify tool allowlists, execution limits, version support,
+cancellation and recovery separately. Existing generic data-MCP support is not a
+marimo adapter, and current documentation is not proof of installed compatibility.
+
+Planning verification is limited to consistent ownership, milestone dependencies,
+links/anchors and documentation diff checks. No runtime or cloud acceptance is
+claimed by this plan update. Next action: assign owners, freeze JPR-024/MJI-001,
+and implement the shared synthetic runtime/profile skeleton.
