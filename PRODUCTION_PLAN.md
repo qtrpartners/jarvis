@@ -908,9 +908,16 @@ Goal: make failures detectable and recovery routine.
   See [synthetic canaries](docs/synthetic-canaries.md). Cloud rollout, tunnel
   provisioning, scheduling activation and live qualification remain environment
   gates; critical paging/routing tests stay deferred per user instruction.
-- **P6.5 Write runbooks.** Include scheduler down, database unavailable, failed or
-  stuck batch job, missing partition, market-data database outage, consumer gap,
-  storage permission regression, secret rotation, quota exhaustion, rollback, and each restore path.
+- **P6.5 Write runbooks — complete locally, 2026-12-21.** A shared
+  [incident-response entry point](docs/operational-runbooks.md) routes every
+  catalog alert and all 14 service objectives to owned diagnosis, containment,
+  recovery, stop conditions and closure evidence. Procedures cover scheduler,
+  metadata/source databases, batch/partition failures, consumer gaps, permissions,
+  credentials, quota/cost, rollback and metadata/artifact/state/notebook/host
+  recovery. A private [incident record](docs/incident-record.md) preserves clocks,
+  approvals, loss/unknowns, cleanup and handoff. Objective/alert runbook references
+  and the packaged policy are synchronized. No live drill, production restore,
+  notification or provider-parity qualification is claimed; P6.6 is next.
 - **P6.6 Run failure drills.** Test consumer termination around checkpoint commits,
   control node loss, database failover/restore, batch timeout, malformed database
   results, revoked IAM, and unavailable dependency services.

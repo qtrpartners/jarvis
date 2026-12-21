@@ -1,5 +1,8 @@
 # Reproducible research workflow
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P5.8 is implemented locally. Maintained notebooks preview the same Python function
 that a detached batch worker executes from a committed project image. Every raw or
 derived market-data input comes through the governed cloud/local database plugin.

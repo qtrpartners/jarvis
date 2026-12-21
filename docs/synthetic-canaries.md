@@ -1,5 +1,8 @@
 # Synthetic canaries
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P6.4 implements an opt-in GCP recurring DAG, `platform_canaries`, every 15 minutes.
 It starts paused, has no catchup or retries, permits one active run, and has a
 seven-minute run deadline (six-minute task deadline). Activation and live

@@ -1,5 +1,8 @@
 # Dashboards and alerts
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P6.3 provides versioned GCP dashboard and alert definitions, operational evidence
 export, and a read-only routing preflight. Critical channel selection and live
 routing tests are **deferred at the user's request**. New platform policies and

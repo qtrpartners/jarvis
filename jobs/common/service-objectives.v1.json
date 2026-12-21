@@ -63,7 +63,7 @@
         "nightly_risk"
       ],
       "owner": "data_product_owner",
-      "runbook": "docs/data-contracts.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "continuous"
     },
     "scheduled_completion": {
@@ -75,7 +75,7 @@
         "nightly_risk"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/backfills.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "continuous",
       "threshold_seconds": 21600
     },
@@ -89,7 +89,7 @@
         "research"
       ],
       "owner": "data_product_owner",
-      "runbook": "docs/data-contracts.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event"
     },
     "feed_freshness": {
@@ -99,7 +99,7 @@
         "primary"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/incremental-consumption.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "continuous",
       "threshold_seconds": 120
     },
@@ -110,7 +110,7 @@
         "primary"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/incremental-consumption.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 120
     },
@@ -121,7 +121,7 @@
         "primary"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/incremental-consumption.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 1800
     },
@@ -132,7 +132,7 @@
         "control"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/service-supervision.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "continuous",
       "threshold_seconds": 60
     },
@@ -143,7 +143,7 @@
         "airflow_metadata"
       ],
       "owner": "recovery_operator",
-      "runbook": "docs/recovery-drills.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 7200
     },
@@ -154,7 +154,7 @@
         "airflow_metadata"
       ],
       "owner": "recovery_operator",
-      "runbook": "docs/cloud-sql.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 300
     },
@@ -165,7 +165,7 @@
         "published_artifacts"
       ],
       "owner": "recovery_operator",
-      "runbook": "docs/recovery-drills.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 7200
     },
@@ -176,7 +176,7 @@
         "platform"
       ],
       "owner": "release_owner",
-      "runbook": "docs/transactional-deployments.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 900
     },
@@ -187,7 +187,7 @@
         "platform"
       ],
       "owner": "platform_on_call",
-      "runbook": "docs/service-objectives.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event",
       "threshold_seconds": 600
     },
@@ -198,7 +198,7 @@
         "research"
       ],
       "owner": "research_owner",
-      "runbook": "docs/research-workflow.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event"
     },
     "remote_compute_attribution": {
@@ -208,7 +208,7 @@
         "research"
       ],
       "owner": "research_owner",
-      "runbook": "docs/resource-classes.md",
+      "runbook": "docs/operational-runbooks.md",
       "measurement_mode": "event"
     }
   }

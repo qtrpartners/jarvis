@@ -1,5 +1,8 @@
 # Airflow database migrations
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 Airflow metadata migrations are an explicit release step. Schedulers and API
 servers only wait for the database to reach the image's migration head; they
 never modify schema during boot. The candidate image is the sole source of

@@ -1,5 +1,8 @@
 # Backfill exercises and recovery
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P5.7 is complete locally for the declared database-backed P&L/risk models. A
 repeatable drill runs real OHLCV export, P&L and risk job processes over a bounded
 calendar window, kills workers, retries from durable input plans, forces reruns

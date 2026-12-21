@@ -1,5 +1,8 @@
 # Service objectives and error budgets
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P6.1 defines the initial operating policy. These are engineering targets for the
 GCP production service, not a claim that the new database/research paths have
 already met them. The versioned source is
