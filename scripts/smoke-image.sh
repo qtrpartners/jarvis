@@ -128,7 +128,7 @@ docker run -d --name "$feed" --network "$network" \
   'from jobs.common.data_access.fixture import smoke; smoke()' >/dev/null
 if ! wait_for "database feed checkpoint" docker exec "$feed" python -c '
 import sqlite3
-with sqlite3.connect("/data/feed-state/state.sqlite") as db:
+with sqlite3.connect("file:/data/feed-state/state.sqlite?mode=ro", uri=True) as db:
     assert db.execute("SELECT sequence FROM feed_checkpoint WHERE consumer=?", ("infrastructure_fixture",)).fetchone() == (0,)
 '; then
   docker logs "$feed" >&2
