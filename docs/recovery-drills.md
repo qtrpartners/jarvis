@@ -7,6 +7,12 @@ the staging project. The runner refuses projects that do not end in `-dev` or
 
 ## Recovery contract
 
+Use the [P6.1 policy](service-objectives.md) to report incident-to-service recovery,
+zero acknowledged-publication loss and release restrictions. The component drill
+clocks below retain their existing meanings; do not relabel clone/validation
+duration as full incident-to-cutover RTO. A missed deadline is a failed event even
+if the exercise eventually succeeds.
+
 Each run performs four independent exercises:
 
 | Exercise | Isolated target | Validation | Cleanup |

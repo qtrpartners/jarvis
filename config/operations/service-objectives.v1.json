@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "policy_id": "service-objectives-v1",
+  "status": "engineering_targets_live_measurement_pending",
+  "window_days": 30,
+  "timezone": "UTC",
+  "environments": [
+    "prod"
+  ],
+  "review_owner": "platform_owner",
+  "review_interval_days": 7,
+  "freeze_consumed_bps": 5000,
+  "resume_minimum_healthy_hours": 24,
+  "schedules": {
+    "hourly_ohlcv": {
+      "hour": 1,
+      "minute": 30,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "freshness_grace_seconds": 3600
+    },
+    "daily_pnl": {
+      "hour": 3,
+      "minute": 0,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "freshness_grace_seconds": 3600
+    },
+    "nightly_risk": {
+      "hour": 5,
+      "minute": 0,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "freshness_grace_seconds": 7200
+    }
+  },
+  "objectives": {
+    "scheduled_freshness": {
+      "target_bps": 9900,
+      "unit": "scheduled_partition",
+      "streams": [
+        "hourly_ohlcv",
+        "daily_pnl",
+        "nightly_risk"
+      ],
+      "owner": "data_product_owner",
+      "runbook": "docs/data-contracts.md",
+      "measurement_mode": "continuous"
+    },
+    "scheduled_completion": {
+      "target_bps": 9900,
+      "unit": "scheduled_partition",
+      "streams": [
+        "hourly_ohlcv",
+        "daily_pnl",
+        "nightly_risk"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/backfills.md",
+      "measurement_mode": "continuous",
+      "threshold_seconds": 21600
+    },
+    "publication_integrity": {
+      "target_bps": 10000,
+      "unit": "success_claim",
+      "streams": [
+        "pull_ohlcv",
+        "build_pnl",
+        "run_var",
+        "research"
+      ],
+      "owner": "data_product_owner",
+      "runbook": "docs/data-contracts.md",
+      "measurement_mode": "event"
+    },
+    "feed_freshness": {
+      "target_bps": 9900,
+      "unit": "minute",
+      "streams": [
+        "primary"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/incremental-consumption.md",
+      "measurement_mode": "continuous",
+      "threshold_seconds": 120
+    },
+    "feed_detection": {
+      "target_bps": 10000,
+      "unit": "incident",
+      "streams": [
+        "primary"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/incremental-consumption.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 120
+    },
+    "feed_gap_recovery": {
+      "target_bps": 9900,
+      "unit": "gap",
+      "streams": [
+        "primary"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/incremental-consumption.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 1800
+    },
+    "control_availability": {
+      "target_bps": 9950,
+      "unit": "minute",
+      "streams": [
+        "control"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/service-supervision.md",
+      "measurement_mode": "continuous",
+      "threshold_seconds": 60
+    },
+    "metadata_recovery": {
+      "target_bps": 10000,
+      "unit": "recovery",
+      "streams": [
+        "airflow_metadata"
+      ],
+      "owner": "recovery_operator",
+      "runbook": "docs/recovery-drills.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 7200
+    },
+    "metadata_rpo": {
+      "target_bps": 10000,
+      "unit": "recovery",
+      "streams": [
+        "airflow_metadata"
+      ],
+      "owner": "recovery_operator",
+      "runbook": "docs/cloud-sql.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 300
+    },
+    "published_data_recovery": {
+      "target_bps": 10000,
+      "unit": "recovery",
+      "streams": [
+        "published_artifacts"
+      ],
+      "owner": "recovery_operator",
+      "runbook": "docs/recovery-drills.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 7200
+    },
+    "rollback_recovery": {
+      "target_bps": 10000,
+      "unit": "rollback",
+      "streams": [
+        "platform"
+      ],
+      "owner": "release_owner",
+      "runbook": "docs/transactional-deployments.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 900
+    },
+    "critical_alert_acknowledgement": {
+      "target_bps": 10000,
+      "unit": "page",
+      "streams": [
+        "platform"
+      ],
+      "owner": "platform_on_call",
+      "runbook": "docs/service-objectives.md",
+      "measurement_mode": "event",
+      "threshold_seconds": 600
+    },
+    "research_provenance": {
+      "target_bps": 10000,
+      "unit": "success_claim",
+      "streams": [
+        "research"
+      ],
+      "owner": "research_owner",
+      "runbook": "docs/research-workflow.md",
+      "measurement_mode": "event"
+    },
+    "remote_compute_attribution": {
+      "target_bps": 10000,
+      "unit": "allocation",
+      "streams": [
+        "research"
+      ],
+      "owner": "research_owner",
+      "runbook": "docs/resource-classes.md",
+      "measurement_mode": "event"
+    }
+  }
+}

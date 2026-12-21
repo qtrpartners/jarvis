@@ -863,9 +863,18 @@ Exit gate:
 
 Goal: make failures detectable and recovery routine.
 
-- **P6.1 Set service objectives.** Define targets for scheduled-data freshness,
-  successful job completion, feed lag/gap recovery, control-plane availability, and
-  recovery time. Error budgets should drive reliability work.
+- **P6.1 Set service objectives — complete locally, 2026-12-21.** A versioned
+  policy defines per-stream 30-day UTC targets: 99% scheduled freshness and
+  completion, 99% database-consumer freshness/gap recovery, 99.5% control
+  availability, 2-minute detection, 5-minute metadata RPO, 2-hour recovery,
+  15-minute rollback and 10-minute critical-page acknowledgement. Zero-budget
+  publication, provenance and attribution guards remain independent. Documented
+  deadlines follow DAG timetable releases, including weekday risk intervals.
+  The offline budget reviewer validates complete schedule/minute denominators,
+  fractional budgets, unknown/missing evidence and release restrictions; it cannot
+  authorize deployments. See [service objectives](docs/service-objectives.md) and
+  [policy v1](config/operations/service-objectives.v1.json). Live measurement,
+  dashboards, tested routing and the 30-day operating review remain P6.2–P6.7 gates.
 - **P6.2 Export platform metrics.** Capture structured-log metrics for job state and
   duration, Airflow scheduler heartbeat and queue age, database-consumer connection,
   checkpoints, lag and gaps, object publication, Cloud SQL capacity, VM/container
@@ -929,21 +938,36 @@ Exit gate:
 
 ## 8. Initial service objectives and recovery targets
 
-These are starting targets to validate during staging, not promises made without data.
+These are engineering targets, not measured service-level claims. The
+[versioned service-objective policy](config/operations/service-objectives.v1.json)
+and [measurement/error-budget contract](docs/service-objectives.md) define exact
+scope, deadlines, clocks, unknown-data handling, owners and release decisions.
+P6.1 is complete locally; live measurement and acceptance remain later Phase 6 work.
 
 | Concern | Initial target |
 |---|---|
-| Scheduled datasets | 99% of daily partitions published by their documented deadline over 30 days |
+| Scheduled datasets | 99% per DAG over 30 days: UTC timetable release + 1 hour for OHLCV/P&L, + 2 hours for weekday risk |
+| Scheduled job completion | 99% per DAG with verified publication within 6 hours of release; queueing/retries count |
 | Batch correctness | zero successful Airflow tasks with a missing/invalid completion marker |
+| Feed freshness | 99% per consumer minute: verified source frontier, completed polls and publication-to-checkpoint lag ≤ 120 seconds |
 | Feed detection | disconnect or sustained lag detected within 2 minutes |
 | Feed recovery | detected gap reconciled within 30 minutes when the upstream market-data database is available |
+| Control availability | 99.5% of continuous UTC minute probes pass API, metadata SQL and scheduler-heartbeat checks |
 | Airflow metadata RPO | 5 minutes or better through PITR |
-| Airflow metadata RTO | 2 hours, validated by restore exercise |
+| Airflow metadata RTO | 2 hours from observed loss through validated cutover and functioning scheduling; PITR clone timing alone is component evidence |
 | Object data RPO | no acknowledged published partition lost; recovery through versioning or source replay |
+| Published data recovery | restore and validate required inventory/manifests/reads within 2 hours of detected loss/corruption |
 | Deployment rollback | prior compatible digest restored within 15 minutes |
-| Critical alert delivery | test notification acknowledged within the agreed on-call window |
+| Critical alert acknowledgement | 10 minutes; escalate to platform owner/backup at that bound; live delivery testing remains P6.3 |
 | Research reproducibility | 100% of designated published results carry a valid run manifest and immutable input references |
 | Interactive cost attribution | 100% of remote notebook and research-batch compute is labelled to a user, project, environment, and resource class |
+
+At 50% budget consumption, restrict the affected path to reliability work. At
+exhaustion, any zero-budget miss, unknown coverage or stale review, pause
+discretionary changes until the documented remediation/exception requirements are
+met. Fractional event budgets are not rounded up; a single miss in a 30-release
+daily stream exhausts its 99% budget. Incidents, corrections and maintenance never
+reset the original deadline or hide a missed obligation.
 
 ## 9. Critical path and first implementation backlog
 
