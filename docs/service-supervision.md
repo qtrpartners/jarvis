@@ -106,3 +106,9 @@ device before Jupyter, and the supervisor revalidates its ext4 UUID marker and
 mount options. On AWS, `ctl deploy` requires the active EFS mount and its
 TLS/IAM/access-point fstab contract. Follow the
 [notebook recovery runbook](notebooks.md) for migration and replacement drills.
+
+The feed now exposes a Compose health check based on its last successful database
+poll. Configure its source and durable state store using
+[incremental consumption](incremental-consumption.md); process liveness does not
+prove data freshness. The feed shutdown allowance is 180 seconds, and checkpoint
+transactions remain crash safe if that deadline expires.

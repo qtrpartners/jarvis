@@ -1,18 +1,26 @@
 # =============================================================================
-# Feed node: the long-running websocket consumer.
+# Feed node: the checkpointed database change-log consumer.
 #
 # On its own instance on purpose. An Airflow restart must not be able to
 # interrupt the feed, and a feed OOM must not be able to take down scheduling.
 # =============================================================================
 services:
   heartbeat-fixture:
-    # Opt-in staging transport check. It emits no ticks or market data.
+    # Opt-in empty database publisher. It emits no ticks or market data.
     profiles: [acceptance]
     image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
     command: ["python", "/opt/heartbeat-fixture.py"]
     restart: always
     volumes:
       - ./heartbeat-fixture.py:/opt/heartbeat-fixture.py:ro
+      - feed-fixture:/data/feed-fixture
+    environment:
+      RP_FIXTURE_DB: /data/feed-fixture/source.sqlite
+    healthcheck:
+      test: [CMD, python, /opt/heartbeat-fixture.py, --health]
+      interval: 2s
+      timeout: 5s
+      retries: 10
     read_only: true
     cap_drop: [ALL]
     deploy:
@@ -22,7 +30,11 @@ services:
     image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
     command: ["feed"]
     restart: always
-    stop_grace_period: 30s   # long enough for the SIGTERM handler to flush
+    stop_grace_period: 180s  # bounded source scans and atomic checkpoint commit
+    depends_on:
+      heartbeat-fixture:
+        condition: service_healthy
+        required: false
     environment:
       RP_ENV: ${RP_ENV}
       RP_CONFIG_FINGERPRINT: ${RP_CONFIG_FINGERPRINT:-}
@@ -33,15 +45,25 @@ services:
       RP_RESOURCE_GROUP: ${RP_RESOURCE_GROUP:-}
       RP_AZURE_KEY_VAULT_URI: ${RP_AZURE_KEY_VAULT_URI:-}
       RP_AZURE_MANAGED_IDENTITY_CLIENT_ID: ${RP_AZURE_MANAGED_IDENTITY_CLIENT_ID:-}
-      RP_FEED_CREDENTIAL_SECRET_ID: ${RP_FEED_CREDENTIAL_SECRET_ID:-}
-      RP_FEED_WS_URL: ${RP_FEED_WS_URL}
-      RP_FEED_SOURCE: ${RP_FEED_SOURCE}
-      RP_FEED_DATASET: ${RP_FEED_DATASET}
-      RP_FEED_FLUSH_SECONDS: ${RP_FEED_FLUSH_SECONDS:-60}
-      RP_FEED_FLUSH_ROWS: ${RP_FEED_FLUSH_ROWS:-10000}
+      RP_DATA_ACCESS_CONFIG: ${RP_DATA_ACCESS_CONFIG:-}
+      RP_DATA_QUARANTINE_CONFIG: ${RP_DATA_QUARANTINE_CONFIG:-}
+      RP_INCREMENTAL_CONFIG: ${RP_INCREMENTAL_CONFIG:-}
+    volumes:
+      - ${RP_FEED_STATE_HOST_PATH:-feed-state}:/data/feed-state
+      - feed-fixture:/data/feed-fixture:ro
+    healthcheck:
+      test: [CMD, python, -m, jobs.feed, --health]
+      interval: 15s
+      timeout: 15s
+      start_period: 45s
+      retries: 3
     deploy:
       resources:
         limits: {memory: 2G}
     logging:
       driver: json-file
       options: {max-size: "50m", max-file: "5"}
+
+volumes:
+  feed-state:
+  feed-fixture:

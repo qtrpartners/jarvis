@@ -5,6 +5,11 @@ code is never evaluated by a job that can request a cloud identity, enter a
 GitHub environment, read a repository secret, log in to a registry, or push an
 image.
 
+Release timing, dependency cadence, vulnerability deadlines, and emergency
+procedures are defined in [release-policy.md](release-policy.md). Those operator
+obligations complement the automated boundaries below; record evidence with
+[release-record.md](release-record.md).
+
 ## Workflow contract
 
 | Workflow | Trigger | Authority | Result |

@@ -11,6 +11,7 @@ locals {
   roles = {
     control  = "Airflow scheduler and API server"
     job      = "Batch job execution"
+    research = "Governed research batch; no market-data writes"
     feed     = "Websocket feed consumer"
     notebook = "Interactive research"
   }
@@ -40,11 +41,11 @@ resource "aws_iam_role" "roles" {
   for_each           = local.roles
   name               = "${local.name_prefix}-${each.key}"
   description        = each.value
-  assume_role_policy = each.key == "job" ? data.aws_iam_policy_document.ecs_assume.json : data.aws_iam_policy_document.ec2_assume.json
+  assume_role_policy = contains(["job", "research"], each.key) ? data.aws_iam_policy_document.ecs_assume.json : data.aws_iam_policy_document.ec2_assume.json
 }
 
 resource "aws_iam_instance_profile" "roles" {
-  for_each = { for k, v in local.roles : k => v if k != "job" }
+  for_each = { for k, v in local.roles : k => v if !contains(["job", "research"], k) }
   name     = "${local.name_prefix}-${each.key}"
   role     = aws_iam_role.roles[each.key].name
 }
@@ -124,7 +125,7 @@ resource "aws_iam_role_policy" "feed_data" {
 
 resource "aws_iam_role_policy" "notebook_data" {
   role   = aws_iam_role.roles["notebook"].id
-  policy = data.aws_iam_policy_document.data_readonly.json
+  policy = data.aws_iam_policy_document.notebook_data_deny.json
 }
 
 data "aws_iam_policy_document" "scratch_readwrite" {
@@ -184,7 +185,7 @@ resource "aws_iam_role_policy" "control_batch" {
 
 # SSM Session Manager instead of open SSH -- the AWS analogue of IAP.
 resource "aws_iam_role_policy_attachment" "ssm" {
-  for_each   = { for k, v in local.roles : k => v if k != "job" }
+  for_each   = { for k, v in local.roles : k => v if !contains(["job", "research"], k) }
   role       = aws_iam_role.roles[each.key].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
@@ -198,4 +199,13 @@ resource "aws_iam_role" "task_execution" {
 resource "aws_iam_role_policy_attachment" "task_execution" {
   role       = aws_iam_role.task_execution.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+# Explicitly block legacy market-file reads, even if another policy grants them.
+data "aws_iam_policy_document" "notebook_data_deny" {
+  statement {
+    effect    = "Deny"
+    actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket"]
+    resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
+  }
 }

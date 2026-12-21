@@ -25,6 +25,7 @@ from airflow.sdk import task
 
 from dags._providers import DISPATCHERS
 from jobs.common.cloud import Cloud, infer_cloud
+from jobs.common.resources import select_class
 
 CLOUD = (
     Cloud(os.environ["RP_CLOUD"])
@@ -54,9 +55,7 @@ def dispatch(
     *,
     args: list[str] | None = None,
     env: dict[str, str] | None = None,
-    cpu: str = "2",
-    memory: str = "4Gi",
-    timeout_seconds: int = 3600,
+    resource_class: str | None = None,
 ) -> BaseOperator:
     """Run ``jobs.<module>`` in a batch container sized for this task.
 
@@ -77,7 +76,27 @@ def dispatch(
             "set RP_STORAGE_URI to a gs://, s3:// or abfs:// URI"
         ) from None
 
-    return dispatcher(task_id, container_args, env, cpu, memory, timeout_seconds)
+    selected = select_class(module, resource_class)
+    task_env = dict(env or {})
+    if "RP_RESOURCE_CLASS" in task_env and task_env["RP_RESOURCE_CLASS"] != selected:
+        raise ValueError("resource class override conflicts with dispatch policy")
+    task_env["RP_RESOURCE_CLASS"] = selected
+    for key in (
+        "RP_RESOURCE_CONFIG",
+        "RP_COST_PROJECT",
+        "RP_COST_OWNER",
+        "RP_DATA_ACCESS_CONFIG",
+        "RP_DATA_QUARANTINE_CONFIG",
+        "RP_DERIVED_POLICY",
+        "RP_DERIVED_MODE",
+        "RP_DERIVED_KNOWN_AT",
+        "RP_DERIVED_INPUT_PLAN",
+        "RP_DERIVED_INPUT_PLAN_URI",
+        "RP_VAR_LOOKBACK_DAYS",
+    ):
+        if os.environ.get(key):
+            task_env.setdefault(key, os.environ[key])
+    return dispatcher(task_id, container_args, task_env, selected)
 
 
 @task(task_id="verify_output")

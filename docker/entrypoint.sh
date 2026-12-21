@@ -71,19 +71,24 @@ case "${1:-}" in
     ;;
 
   jupyter)
+    export RP_ANALYSIS_MODE=governed
+    # An unconfigured notebook can edit code, but no market-data query is allowed.
+    if [ -n "${RP_ANALYSIS_CONFIG:-}" ]; then
+      python -m jobs.common.analysis validate
+    fi
     exec jupyter lab --config=/etc/jupyter/jupyter_server_config.py
     ;;
 
   feed)
-    exec python -m jobs.common.runtime_secrets exec --role feed -- python -m jobs.feed
+    shift
+    exec python -m jobs.common.runtime_secrets exec --role feed -- python -m jobs.feed "$@"
     ;;
 
   job)
     shift
     [ $# -ge 1 ] || { echo "[entrypoint] usage: job <module> [args...]" >&2; exit 2; }
     module="$1"; shift
-    exec python -m jobs.common.runtime_secrets exec --role job -- \
-      python -m "jobs.${module}" "$@"
+    exec python -m jobs.common.resources exec "$module" "$@"
     ;;
 
   *)

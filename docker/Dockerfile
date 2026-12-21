@@ -62,7 +62,7 @@ RUN uv sync --frozen --no-install-package ray --extra "${CLOUD}" \
 # checks this against the target's RP_CLOUD before restarting anything.
 ENV RP_IMAGE_CLOUD=${CLOUD}
 
-RUN mkdir -p ${AIRFLOW_HOME}/logs ${AIRFLOW_HOME}/plugins /data/notebooks \
+RUN mkdir -p ${AIRFLOW_HOME}/logs ${AIRFLOW_HOME}/plugins /data/notebooks /data/feed-state /data/feed-fixture \
     && useradd --create-home --uid 50000 app \
     && chown -R app:app ${AIRFLOW_HOME} /data /app
 
@@ -70,6 +70,6 @@ USER app
 WORKDIR /app
 
 # tini reaps zombies and forwards signals -- the feed role depends on a clean
-# SIGTERM to flush its buffer, and jupyter spawns kernels it must reap.
+# SIGTERM at checkpoint boundaries, and jupyter spawns kernels it must reap.
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["bash"]

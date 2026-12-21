@@ -39,9 +39,16 @@ functionality using its current security and architecture constraints.
 3. **Use separate GCP projects for `dev`, `stage`, and `prod`.** This replaces the
    reference's hard-coded scratch/strategy/production project lists with auditable
    environment boundaries.
-4. **Object storage remains the source of truth.** BigQuery may be added as an
-   optional serving and analysis layer; it must not become an undocumented second
-   source of truth.
+4. **All market data enters through a database connection.** Raw and derived
+   market data consumed by jobs, DAGs, feeds, notebooks, backfills, and research
+   tools must come through an approved cloud or local database connection. Direct
+   vendor API, SDK, websocket, or file-download ingestion is outside Jarvis's
+   market-data boundary. Upstream systems own vendor acquisition and database
+   population. Object storage retains artifacts, logs, backups, and reproducible
+   snapshots; it is not an alternative market-data input path. A database may use
+   object-backed tables internally. Database engines, schemas, connection settings,
+   and any derived-data write-back contract remain implementation decisions.
+   Market-data databases are separate from the Airflow metadata database.
 5. **Promote one image digest.** Build once, test in `dev` and `stage`, then promote
    the same digest to `prod`. Human-friendly tags are pointers, not deployment
    identities.
@@ -99,7 +106,7 @@ Responsibilities and access boundaries:
 | Repository | Contents | Production relationship | Default human access |
 |---|---|---|---|
 | `jarvis` | Platform runtime, provider adapters, CLI, reusable Terraform modules | Produces versioned Python artifacts and a signed base-image digest | Platform maintainers write; broader engineering read |
-| `jarvis-workloads` | Proprietary jobs, DAGs, vendor adapters, schemas, golden fixtures | Pins a Jarvis release/base digest and produces the final deployable image | Data engineering write; platform and release teams read/review |
+| `jarvis-workloads` | Proprietary jobs, DAGs, database adapters, schemas, golden fixtures | Pins a Jarvis release/base digest and produces the final deployable image | Data engineering write; platform and release teams read/review |
 | `jarvis-live` | `dev/stage/prod` Terraform roots, non-secret configuration, approved image digests | Sole Git source of desired deployed versions; never stores Terraform state or secrets | Release managers write; platform read; tightly limited admin |
 | `jarvis-automation` | Credential-free reusable validation workflows and organization-owned actions | Supplies full-SHA-pinned CI building blocks to allowlisted repositories; never owns release authority | Platform/security write; public read required for public callers |
 | `research-notebooks` | Private notebooks and research utilities | May consume released artifacts; production must never clone or import it | Researchers write; no production bot access by default |
@@ -246,9 +253,10 @@ Jarvis is production-ready on GCP only when all of the following are true:
 - **Observable:** scheduler health, job failures and duration, data freshness, feed
   lag and gaps, storage growth, database saturation, quota use, and cost have
   dashboards and actionable alerts.
-- **Correct:** real data adapters have contract tests, schema checks, deterministic
-  partitions, lineage metadata, and safe reruns; a successful task proves that its
-  expected data exists and is plausible.
+- **Correct:** cloud/local database adapters have contract tests, schema checks,
+  deterministic partitions, lineage metadata, and safe reruns; all raw and derived market-data
+  inputs use database connections, with no direct vendor fallback. A successful
+  task proves that its expected data exists and is plausible.
 - **Operable:** routine deploy, rollback, backfill, secret rotation, restore, and
   incident procedures are executable runbooks rather than tribal knowledge.
 - **Capacity-tested:** representative small and large jobs complete inside their
@@ -656,8 +664,16 @@ acceptance evidence. See the [staging acceptance record](docs/staging-acceptance
   scope and the earlier stalled-request queue delay are explicit in the
   [rollback acceptance record](docs/production-rollback-2026-12-20.md).
   Retain known-good digests/configuration and repeat the drill at least quarterly.
-- **P4.6 Add release policy.** Define migration windows, dependency update cadence,
-  emergency patch rules, and maximum time allowed for critical vulnerability fixes.
+- **P4.6 Add release policy — complete locally, 2026-12-20.** The
+  [release policy](docs/release-policy.md) defines UTC maintenance/migration
+  windows, notice and recovery reserves, monthly dependency review, emergency
+  patch procedures retaining existing approval/gates, and vulnerability deadlines
+  (critical containment within 24 hours and remediation within 72 hours of
+  discovery). The [release record](docs/release-record.md) captures owners,
+  approvals, evidence and closeout; security and operational runbooks link to it.
+  Timing and deadlines are operator obligations, not new automated enforcement.
+  Publication/review and the first completed policy-based release record remain
+  operational follow-through; this documentation does not claim a new live drill.
 
 Exit gate:
 
@@ -672,42 +688,176 @@ Exit gate:
 
 Goal: replace examples with validated business workloads.
 
-- **P5.1 Implement the chosen OHLCV vendor.** Specify authentication, symbols,
-  calendars, timestamps, schema, pagination, retries, rate limits, corrections, and
-  historical backfill behavior. Add recorded contract tests and malformed-response
-  tests.
-- **P5.2 Harden the live feed.** Add vendor subscription/authentication, sequence and
-  gap detection, durable local spooling before upload, reconnect resubscription,
-  backfill reconciliation, malformed-message quarantine, and lag metrics.
-- **P5.3 Define data contracts.** Version schemas; validate nulls, uniqueness, ranges,
-  partition completeness, checksums, source timestamps, ingestion timestamps, and
-  lineage. Quarantine invalid input without publishing a success marker.
-- **P5.4 Validate derived jobs.** Give P&L and VaR explicit point-in-time input
-  contracts, golden fixtures, numerical tolerances, deterministic outputs, and
-  correction/replay procedures.
-- **P5.5 Introduce named resource classes.** Define and benchmark `small`, `medium`,
-  `large-memory`, and any approved accelerator class. Enforce maximum duration,
-  concurrency, quota, and cost labels.
-- **P5.6 Add governed analysis access.** Expose Parquet cleanly to notebooks and,
-  if required, create BigQuery external or curated tables with reconciliation back to
-  object-storage partitions.
-- **P5.7 Exercise backfills.** Run a representative multi-day backfill, interruption,
-  retry, forced rerun, and downstream rebuild without duplicates or silent partial
-  output.
-- **P5.8 Establish the research workflow.** Deliver the Tier 1 research-environment
-  improvements in section 12: reviewable notebooks, a standard project template,
-  reproducible run manifests, notebook-to-batch promotion, dataset discovery, and
-  explicit point-in-time safeguards.
+- **P5.1 Implement a generic cloud/local data-access plugin interface — complete
+  locally, 2026-12-20.** Provide
+  one versioned interface for market data and other datasets, with interchangeable
+  adapters for approved cloud and local database sources. Jobs, notebooks,
+  backfills, and research code use logical dataset names and portable requests;
+  provider selection, connection details, and physical table/view mappings live
+  in configuration. Switching an equivalent source requires configuration changes
+  rather than changes to consuming code. Source selection is independent of the
+  compute provider: local compute may query a cloud database and cloud compute may
+  query any approved, reachable database. Preserve the database-only boundary for
+  all raw and derived market-data inputs; plugins cannot introduce direct vendor
+  access or vendor fallback.
+
+  Implementation: `jobs/common/data_access/` provides the version-one protocol,
+  explicit registry, portable requests, Arrow batches, mapped schemas, safe
+  provenance, read-only SQLite/PostgreSQL adapters, source-specific secret
+  resolution, bounded connections/reads, cancellation and typed failures. Example
+  OHLCV, P&L and VaR inputs use the interface; notebooks and DAG dispatch carry
+  `RP_DATA_ACCESS_CONFIG`. The shared real-database conformance suite and the
+  credential-free CI service job cover both engines. See
+  [the usage and capability guide](docs/data-access.md). PostgreSQL protocol
+  qualification uses an isolated local server; a managed-cloud endpoint, TLS and
+  attached-identity secret retrieval still require environment acceptance. This
+  does not claim provider production parity or a new cloud deployment.
+
+  Required deliverables and acceptance:
+
+  - Define a typed, versioned plugin protocol and explicit registration/loading
+    mechanism. Keep provider SDKs, SQL dialects, authentication, and physical
+    schema mapping inside adapters; do not branch on providers in consumers.
+  - Define common dataset discovery/schema inspection, projection, typed filters,
+    symbol and date/time-range selection, ordering, bounded batch iteration, and
+    result schema/metadata contracts. Normalize types, units, nulls, time zones,
+    calendars, identifiers, and correction/as-of semantics so equivalent queries
+    have equivalent meaning across sources. Version dataset mappings explicitly.
+  - Declare adapter capabilities for snapshots, point-in-time reads, incremental
+    polling/CDC, and any separately approved writes. Validate required capabilities
+    before execution; fail clearly when a source cannot satisfy the request.
+    Never silently weaken consistency, drop filters, substitute current data for
+    historical data, or switch sources. Keep writes outside the baseline read
+    contract until ownership and transaction/idempotency semantics are approved.
+  - Resolve connection/authentication profiles through existing configuration and
+    runtime-secret boundaries. Support least-privilege cloud workload identity
+    where available and approved local authentication without exposing credentials
+    in query metadata, logs, configuration artifacts, or run manifests.
+  - Standardize connection lifecycle, pooling limits, parameterized queries,
+    pagination/chunking, timeouts, cancellation, bounded retries, and typed errors.
+    Emit safe source/dataset, query/mapping revision, snapshot/as-of/watermark,
+    schema and timing metadata sufficient for lineage and reproducibility.
+  - Deliver at least one local and one cloud database adapter. Run the same
+    conformance suite against both with equivalent seeded datasets: unchanged
+    consumer code must produce equivalent schemas, rows, ordering and provenance
+    semantics. Test malformed results, corrections/as-of boundaries, missing
+    capabilities, permission/connection failures, retry/cancellation cleanup, and
+    absence of vendor fallback. Document supported capabilities and limitations;
+    only passing adapters are labelled supported. Engine choices remain open.
+- **P5.2 Harden incremental database consumption — complete locally, 2026-12-20.**
+  The feed now polls a sealed database change log through the P5.1 interface.
+  SQLite/PostgreSQL state stores atomically commit materialized entity versions,
+  deduplication receipts and checkpoints; immutable-range reconciliation, source
+  epochs, gap/retention detection, correction/tombstone handling and quarantine
+  prevent silent acknowledgement of invalid or missing data. The daemon emits
+  lag/backlog/freshness/retry metrics, uses bounded reconnects and a freshness
+  health check, and replaces vendor websocket acquisition. The shared real-DB
+  tests cover restart, precommit failure, lost commit acknowledgement and killed
+  processes. Validation profiles now exercise an empty database publisher.
+  See [the source contract and recovery runbook](docs/incremental-consumption.md).
+  Native CDC is not claimed; upstream CDC may populate the sealed-log contract.
+  Managed-cloud identity/network, durable state restore, actual source sealing,
+  representative load and live replacement acceptance remain environment work;
+  earlier websocket heartbeat evidence does not qualify the changed feed.
+- **P5.3 Define data contracts — complete locally, 2026-12-20.** Versioned raw/
+  derived contracts enforce types, nulls, unique keys, numeric ranges, column
+  relationships and source/ingestion timestamps. Full partition reads verify a
+  database publication manifest, exact count, canonical checksum, timestamp bounds,
+  contract hash and retained snapshot identity in one read transaction. Historical
+  snapshot reads and bounded windows require explicit publications, including
+  declared empty days. Rejections create private database quarantine receipts;
+  filtered/unfinished/failed reads cannot authorize `_SUCCESS`. The harness retains
+  verified input lineage and output-object checksums, and checks cached artifacts
+  before skipping them. See [data contracts and publication](docs/data-contracts.md)
+  and the example raw/derived schemas in `config/data-contracts/`. SQLite and real
+  PostgreSQL conformance cover corruption, snapshot isolation, retained revisions,
+  quarantine failures and publication bypasses. Real source-owner approval,
+  immutable-history controls, permissions/retention and cloud acceptance remain
+  deployment work; example schemas do not establish P&L/VaR domain correctness.
+- **P5.4 Validate derived jobs — complete locally, 2026-12-20.** P&L now has an
+  explicit frozen-position, single-currency linear price model with positive
+  instrument multipliers and fresh marks. Risk measures observed historical
+  book P&L with an inverted-CDF VaR and fractional-tail ES; it does not claim
+  current-book revaluation. Database publication/ingestion cutoffs, pinned input
+  plans, immutable artifact archives and explicit restatement/replay procedures
+  prevent silent use of later corrections. Golden fixtures, independent numerical
+  oracles and SQLite/real PostgreSQL tests cover tolerance, units, point-in-time
+  boundaries and byte-identical replay. See [derived-job validation](docs/derived-jobs.md)
+  for policy, v2 contract migration, single-writer requirements and model limits.
+  Actual book/source/risk-owner approval, representative volume and cloud
+  retention/restore acceptance remain deployment work.
+- **P5.5 Introduce named resource classes — complete locally, 2026-12-20.**
+  A versioned catalog defines `small`, `medium` and `large-memory`, with no
+  approved accelerator class. DAGs/manual runs use named allocations; GCP has
+  separate native definitions, AWS/ACI receive native sizing, and local Docker
+  enforces CPU/memory limits. A shared SQLite/local or PostgreSQL/cloud ledger
+  enforces class concurrency, aggregate capacity and daily maximum-envelope
+  reservations across retries. The process supervisor enforces deadlines and
+  kills descendants; native provider timeouts and cost attribution supplement it.
+  Constrained container benchmarks retain matching numerical checksums and
+  source/runtime identities. Real database contention tests and GCP mock-provider
+  tests cover the controls. See [resource classes](docs/resource-classes.md) for
+  policy, ledger migration, benchmark limits and rollout. Infrastructure apply,
+  shared production ledger/credentials, representative cloud load/cost and
+  recovery qualification remain deployment work.
+- **P5.6 Add governed analysis access — complete locally, 2026-12-20.**
+  Jupyter and research scripts use the P5.1 query interface with environment-bound
+  approved database profiles, dataset grants, bounded parameterized reads and
+  append-only query receipts. Profile/plugin substitutions and audit outages fail
+  closed; raw and derived publication lineage is retained. Native PostgreSQL
+  tests prove SELECT-only market access and INSERT-only audit permissions. A
+  clean-kernel notebook and research script reproduce the same synthetic database
+  result. Notebook market-file IAM grants are removed/denied; approved-endpoint
+  egress defaults to deny on GCP, AWS and Azure. CI checks maintained examples for
+  alternate input routes. See [governed analysis](docs/analysis-access.md) for
+  setup, trusted-kernel limits and rollout. Source roles/credentials, effective
+  live IAM/network restrictions, native database auditing and audit restore
+  acceptance remain deployment work; this does not introduce multi-user tenancy.
+- **P5.7 Exercise backfills — complete locally, 2026-12-20.** A repeatable
+  synthetic drill runs five dates, 200 instruments and 60-observation risk windows
+  through real SQLite/PostgreSQL job processes. SIGKILL at output-write and archive
+  boundaries, retry from durable input plans, completed-day skips, byte-identical
+  forced reruns, corrected database publication/downstream risk rebuild, original
+  snapshot replay and duplicate-object rejection are exercised. The harness now
+  checks exact output inventories; unpublished retries recover only recognized
+  temporary objects and matching partial archives, preserving published archives
+  and complete objects. See [backfill recovery and evidence](docs/backfills.md).
+  Single-writer serialization remains required. Live source/volume, native cloud
+  interruption, restored-state acceptance and the 30-day proving period remain
+  environment work; this local drill does not bypass or qualify cloud quotas.
+- **P5.8 Establish the research workflow — complete locally, 2026-12-21.**
+  `ctl research init/check/build/run/status/logs/cancel/result/catalog/reproduce`
+  and the Python API provide paired, stripped notebooks, clean-kernel tests,
+  committed project images and harness-published schema-v1 manifests. Approved
+  database publications, historical universes, UTC cutoffs, adjustment metadata,
+  source/mapping identities, finite metrics and runtime inventories are checked.
+  A detached Docker result was recovered and reproduced after deleting the
+  submitting workspace and receipt, with identical metrics, code, runtime and
+  database pins. Separate research identities/artifact storage and native cloud
+  lifecycle adapters have SDK/mock infrastructure checks. AWS also has a pinned
+  EFS-helper AMI recipe, team/environment roots, monitoring and a qualification
+  tool for multi-host sharing, native denial and restore proof. See
+  [workflow, evidence and rollout gates](docs/research-workflow.md).
+  Live cloud execution/IAM/network qualification, building/booting the AWS AMI,
+  multi-host EFS/alarm/backup-restore acceptance and the 30-day Phase 5 gate remain
+  deployment work. V1 requires harmonized UTC calendars; exchange-calendar
+  transformations and corporate-action calculations remain approved source
+  contracts. Optional Marimo, MLflow and OpenLineage remain later work.
 
 Exit gate:
 
-- at least one real ingestion-to-derived-data workflow runs on schedule for 30 days;
+- at least one real database-to-derived-data workflow runs on schedule for 30 days;
+- local and cloud database adapters pass the shared plugin conformance suite
+  and equivalent-source switching requires no consumer-code changes;
+- raw and derived market-data reads use the plugin and approved connections,
+  including notebook and backfill paths; unavailable databases fail explicitly
+  without contacting a vendor;
 - freshness and correctness objectives are met and measured; and
-- replaying any day is deterministic or produces a documented vendor-correction
-  delta; and
+- replaying any day is deterministic or produces a documented upstream-database
+  correction delta; and
 - a clean research project can reproduce a designated result from its code revision,
-  environment digest, parameters, and immutable input snapshot without relying on
-  notebook-local state.
+  environment digest, parameters, and immutable database input snapshot without
+  relying on notebook-local state.
 
 ### Phase 6 — Observability, reliability, and operations
 
@@ -717,19 +867,20 @@ Goal: make failures detectable and recovery routine.
   successful job completion, feed lag/gap recovery, control-plane availability, and
   recovery time. Error budgets should drive reliability work.
 - **P6.2 Export platform metrics.** Capture structured-log metrics for job state and
-  duration, Airflow scheduler heartbeat and queue age, feed connection/lag/gaps,
-  object publication, Cloud SQL capacity, VM/container health, and Cloud Run quotas.
+  duration, Airflow scheduler heartbeat and queue age, database-consumer connection,
+  checkpoints, lag and gaps, object publication, Cloud SQL capacity, VM/container
+  health, and Cloud Run quotas.
 - **P6.3 Build dashboards and alerts.** Cover the service objectives plus unexpected
   cost, storage growth, backup failure, expiring credentials, dependency age, and
   deployment drift. Choose the paging destination and test routing.
 - **P6.4 Add synthetic canaries.** Continuously exercise object read/write, a tiny
   scheduled batch job, remote logs, secret access, and notebook tunnel readiness.
 - **P6.5 Write runbooks.** Include scheduler down, database unavailable, failed or
-  stuck batch job, missing partition, vendor outage, feed gap, storage permission
-  regression, secret rotation, quota exhaustion, rollback, and each restore path.
-- **P6.6 Run failure drills.** Test feed termination during buffered writes, control
-  node loss, database failover/restore, batch timeout, malformed vendor data, revoked
-  IAM, and unavailable dependency services.
+  stuck batch job, missing partition, market-data database outage, consumer gap,
+  storage permission regression, secret rotation, quota exhaustion, rollback, and each restore path.
+- **P6.6 Run failure drills.** Test consumer termination around checkpoint commits,
+  control node loss, database failover/restore, batch timeout, malformed database
+  results, revoked IAM, and unavailable dependency services.
 - **P6.7 Establish operating cadence.** Weekly health/cost review, monthly dependency
   and access review, quarterly restore/rollback drill, and annual threat-model and
   capacity review.
@@ -770,7 +921,7 @@ Exit gate:
 | Storage | local atomicity/idempotency tests | cloud lifecycle and version recovery | sampled recovery and retention audit |
 | Database | migration compatibility | backup restore and application smoke | scheduled PITR drill |
 | Batch | dispatcher contract | success, failure, timeout, retry, large-memory test | SLO, quota, cost, and rollback evidence |
-| Feed | parser and state-machine tests | disconnect, malformed data, spool replay | gap alert and reconciliation drill |
+| Database consumer | query/result and checkpoint state-machine tests | disconnect, malformed results, checkpoint replay, no vendor fallback | lag/gap alert and reconciliation drill |
 | Hosts | image build and policy scan | replacement, reboot, disk restore | rolling replacement and incident exercise |
 | Notebook storage | mount/ownership configuration tests | EFS TLS/IAM allow/deny, multi-host visibility, backup restore | missing-mount fail-closed test and quarterly recovery drill |
 | Research reproducibility | notebook execution, template, and manifest schema tests | reproduce a fixture through notebook and batch paths | sampled published-result reproduction and provenance audit |
@@ -785,7 +936,7 @@ These are starting targets to validate during staging, not promises made without
 | Scheduled datasets | 99% of daily partitions published by their documented deadline over 30 days |
 | Batch correctness | zero successful Airflow tasks with a missing/invalid completion marker |
 | Feed detection | disconnect or sustained lag detected within 2 minutes |
-| Feed recovery | detected gap reconciled within 30 minutes when the vendor API is available |
+| Feed recovery | detected gap reconciled within 30 minutes when the upstream market-data database is available |
 | Airflow metadata RPO | 5 minutes or better through PITR |
 | Airflow metadata RTO | 2 hours, validated by restore exercise |
 | Object data RPO | no acknowledged published partition lost; recovery through versioning or source replay |
@@ -805,7 +956,7 @@ reproducible build
   -> runtime secrets + recoverable storage/database
   -> replaceable hosts + transactional deploy
   -> staged digest promotion
-  -> real adapters and data contracts
+  -> generic cloud/local data-access plugins and dataset contracts
   -> reproducible research workflow + dataset discovery
   -> observability + 30-day production proving period
 ```
@@ -833,18 +984,25 @@ Create the first work items in this order:
 14. `JPR-014` — implement staged digest promotion, health gates, and rollback.
 15. `JPR-015` — centralize stable CI components in `jarvis-automation` with restricted
     caller access and immutable workflow pins.
-16. `JPR-016` — select the real market-data vendor and approve its data contract.
+16. `JPR-016` — define the generic data-access plugin protocol, portable query/
+    result contracts, capability discovery, dataset mappings, and connection/
+    authentication profiles; deliver local and cloud database adapters passing
+    the same conformance suite with unchanged consumer code. All raw and derived
+    market data remains database-backed; vendor acquisition stays upstream.
 17. `JPR-017` — bake and validate `amazon-efs-utils` in the AWS notebook machine
     image; test multi-host sharing, cross-environment denial/allow, missing-mount
-    failure, and EFS backup recovery.
+    failure, and EFS backup recovery. **Implementation complete locally:** pinned
+    AMI recipe, helper inventory, monitoring and qualification tooling. Live AMI,
+    sharing/denial and restore acceptance remain the AWS rollout gate.
 18. `JPR-018` — add Jupytext, notebook hygiene checks, and a standard research-project
     template with `src`, `notebooks`, `tests`, `reports`, ownership, and data-contract
-    scaffolding.
+    scaffolding. **Complete locally under P5.8.**
 19. `JPR-019` — define run-manifest schema v1 and emit it from the shared job harness;
     capture code, image, lock, parameters, seeds, input snapshots, hardware, and
-    output references.
+    output references. **Complete locally under P5.8.**
 20. `JPR-020` — add notebook-to-batch submission, status, log, cancellation, and
     result retrieval without requiring the browser session to remain alive.
+    **Complete locally under P5.8; native cloud acceptance pending.**
 21. `JPR-021` — deploy an authenticated MLflow tracking service with a dedicated
     metadata database, object-storage artifacts, backup policy, and retention rules.
 22. `JPR-022` — introduce a dataset catalog and OpenLineage events for Airflow and the
@@ -864,15 +1022,15 @@ storage, secret, and recovery foundations.
 | Cross-repo reader is compromised | Read-only App, selected repositories, no secrets repository, token generated per job, and provenance records every consumed SHA |
 | Promotion bot can self-deploy | Bot opens PR only; rulesets, CODEOWNERS, protected environment, and human approval prevent merge or deployment bypass |
 | Shared workflow leaks private implementation through logs | Restrict allowed callers, prohibit outside-collaborator callers unless reviewed, minimize outputs, and test log redaction |
-| Vendor behavior remains undefined | Select vendor early; require sandbox, recorded responses, rate-limit and correction semantics |
-| Feed loses buffered data on process/host failure | Durable spool, acknowledgement boundary, sequence tracking, and reconciliation |
+| Database data/availability contract remains undefined | Approve schemas, access, query limits, consistency, freshness, correction and recovery semantics; test no vendor fallback |
+| Database consumer loses or duplicates data on process/host failure | Durable checkpoints, idempotent processing, commit boundaries, ordering, and reconciliation |
 | Airflow metadata credential leaks through `.env` | Runtime secret fetch with attached identity; scan hosts and deployment artifacts |
 | SSH deployment partially updates roles | Digest manifest, health-gated role convergence, status command, and rollback |
 | Startup scripts drift or package repositories change | Versioned machine images and replacement-based upgrades |
 | Infrastructure plans are technically valid but unaffordable | Budgets, cost labels, quotas, representative load tests, and monthly cost review |
 | Data reruns silently differ | Source checksums, schema versions, lineage, deterministic transforms, and correction manifests |
 | Notebook output cannot be reproduced | Reviewable text pairing, clean execution tests, immutable run manifests, and published-result sampling |
-| Shared notebook storage causes overwrite or data leakage | Per-team roots, individual identity where needed, no concurrent `.ipynb` editing, and object storage as source of truth |
+| Shared notebook storage causes overwrite or data leakage | Per-team roots, individual identity where needed, no concurrent `.ipynb` editing, and approved databases for market-data inputs |
 | Interactive research consumes unbounded resources | Named profiles, idle shutdown, duration/concurrency limits, project labels, and budget alerts |
 | Production label is applied to untested providers | Capability matrix backed by provider-specific integration and recovery evidence |
 
@@ -903,9 +1061,10 @@ recovery integration, and explicit acceptance gates. Status: proposed; not start
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks
-are an interactive interface, object storage contains authoritative datasets and
-artifacts, batch services perform durable computation, and run manifests connect the
-code, environment, inputs, parameters, and outputs.
+are an interactive interface, approved cloud or local databases supply all raw and
+derived market-data inputs, object storage retains artifacts and reproducible
+snapshots, batch services perform durable computation, and run manifests connect
+code, environment, database/query/snapshot identity, parameters, and outputs.
 
 This is a capability backlog, not a requirement to deploy every listed service. Tier 1
 extends the production critical path. Tier 2 should follow after the underlying data,
@@ -933,7 +1092,8 @@ team and workload needs.
 5. **Catalog datasets and immutable snapshots.** Make dataset description, owner,
    schema, partitions, freshness, source, licensing restrictions, quality state, and
    snapshot identifiers searchable. Every published result references an immutable
-   snapshot or a documented point-in-time query.
+   database snapshot or a documented point-in-time database query. Consumers access
+   market data through the approved connection even when tables are object-backed.
 6. **Build point-in-time research safeguards.** Standardize market calendars, time
    zones, correction versions, `as_of` semantics, universe membership, and corporate
    actions. Add automated checks for future information, survivorship bias, and
@@ -984,7 +1144,9 @@ Tier 1 exit criteria:
     revision, image digest, author, reviewer, and generation time.
 15. **Add content-addressed result caching.** Hash code, parameters, environment, and
     input snapshots so identical deterministic jobs can reuse verified output. Allow
-    explicit cache bypass for vendor corrections and nondeterministic research.
+    explicit cache bypass for upstream database corrections and nondeterministic
+    research. Reused raw or derived market data must still be served through an
+    approved database connection.
 16. **Define research retention states.** Classify work as scratch, active, published,
     or regulated. Expire abandoned scratch artifacts automatically while retaining
     published manifests and all referenced evidence for the approved period.

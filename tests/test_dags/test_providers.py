@@ -47,3 +47,65 @@ def test_batch_overrides_allow_non_secret_configuration():
     assert _env_pairs({"RP_VAR_LOOKBACK_DAYS": "500"}) == [
         {"name": "RP_VAR_LOOKBACK_DAYS", "value": "500"}
     ]
+
+
+@pytest.mark.parametrize("cloud", [Cloud.GCP, Cloud.AWS, Cloud.AZURE])
+def test_class_shape_deadline_and_labels_reach_provider(cloud, monkeypatch):
+    import sys
+    from types import ModuleType
+
+    from jobs.common.resources import resource_class
+
+    captured = {}
+
+    def operator(**kwargs):
+        captured.update(kwargs)
+        return kwargs
+
+    paths = {
+        Cloud.GCP: (
+            "airflow.providers.google.cloud.operators.cloud_run",
+            "CloudRunExecuteJobOperator",
+        ),
+        Cloud.AWS: ("airflow.providers.amazon.aws.operators.batch", "BatchOperator"),
+        Cloud.AZURE: (
+            "airflow.providers.microsoft.azure.operators.container_instances",
+            "AzureContainerInstancesOperator",
+        ),
+    }
+    path, symbol = paths[cloud]
+    fake = ModuleType(path)
+    setattr(fake, symbol, operator)
+    monkeypatch.setitem(sys.modules, path, fake)
+    for key, value in {
+        "RP_ENV": "dev",
+        "RP_PROJECT_ID": "test",
+        "RP_REGION": "region",
+        "RP_BATCH_JOB_QUEUE": "queue",
+        "RP_STORAGE_URI": "abfs://data",
+        "RP_SCRATCH_URI": "abfs://scratch",
+        "RP_RESOURCE_GROUP": "group",
+        "RP_IMAGE": "registry/image",
+        "RP_IMAGE_TAG": "tag",
+        "RP_AZURE_JOB_IDENTITY_ID": "identity",
+        "RP_AZURE_ACI_SUBNET_ID": "subnet",
+    }.items():
+        monkeypatch.setenv(key, value)
+    for name in ("small", "medium", "large-memory"):
+        shape = resource_class(name)
+        DISPATCHERS[cloud]("job", ["job", "build_pnl"], {"RP_RESOURCE_CLASS": name}, name)
+        assert captured["execution_timeout"].total_seconds() == shape["timeout_seconds"] + 600
+        if cloud == Cloud.GCP:
+            assert captured["job_name"].endswith(name if name != "medium" else "research-job")
+            assert captured["overrides"]["timeout"] == f"{shape['timeout_seconds'] + 30}s"
+        elif cloud == Cloud.AWS:
+            assert captured["container_overrides"]["resourceRequirements"] == [
+                {"type": "VCPU", "value": str(shape["cpu"])},
+                {"type": "MEMORY", "value": str(shape["memory_gib"] * 1024)},
+            ]
+            assert captured["submit_job_timeout"] == shape["timeout_seconds"] + 30
+            assert captured["tags"]["resource_class"] == name
+        else:
+            assert captured["cpu"] == shape["cpu"]
+            assert captured["memory_in_gb"] == shape["memory_gib"]
+            assert captured["tags"]["resource_class"] == name

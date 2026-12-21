@@ -18,3 +18,37 @@ jobs:
     uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@18509ae4f8f684e3e3272e6f65675c3c05994ac8
     permissions:
       contents: read
+
+  data-access:
+    name: database plugin conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+        env:
+          POSTGRES_DB: jarvis_test
+          POSTGRES_PASSWORD: jarvis-test-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jarvis_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.12.5
+          python-version: '3.12'
+      - name: Install the frozen runtime
+        run: uv sync --frozen --extra dev --extra gcp
+      - name: Check maintained analysis input paths
+        run: uv run --frozen python -m scripts.check_analysis_access examples/analysis
+      - name: Run real SQLite and PostgreSQL conformance
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: uv run --frozen pytest -q tests/test_data_access tests/test_jobs/test_derived.py tests/test_jobs/test_resources.py tests/test_research

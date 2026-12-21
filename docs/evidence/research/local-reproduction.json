@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "qualified_at": "2026-12-21T20:25:55.127817+00:00",
+  "scope": "local_synthetic_sqlite_detached_docker",
+  "base_image": "sha256:1beb058460321dd8db394d146eb2874b5cf50f6ea54ee7bebbed8d015bab0bf5",
+  "project_image": "sha256:34a7efc0f7ebf92c44f8784e0e8adbd73adcfe7d8e023d41efad5ba6d6f635e0",
+  "code_commit": "ed68aad6c63e8e788670f31ad7217b5eb1ba8cfe",
+  "code_tree_hash": "e636fd333de69ccd411b22f5bfeeaca607ec46fa848de135630fe7133af6bfd9",
+  "dependency_lock_hash": "b695dd4644d435a04e78af3a07b50f3e7787a4e64fcf3167cb179fb322b4b808",
+  "runtime_hash": "d64f9ed68950e39b6c140cd55dd449710e6b6ef6f5421ea10ab6b58e2f8ffeaf",
+  "inputs": [
+    {
+      "role": "universe",
+      "universe_role": null,
+      "dataset": "universe",
+      "partition": "2026-12-19",
+      "known_at": "2026-12-20T00:00:00Z",
+      "snapshot_id": "synthetic_v1",
+      "checksum": "0523b229a63a316e62188ce5f59265223b1b38cecad192b07f7153d23b5d6bd3",
+      "contract_hash": "e5372dd4fbd875172caf5efe3b8dafabde6abc3be35fa894b804a8e4c18fabe7",
+      "mapping_hash": "94d9a1c284af7e28f48fe71aa2f6a8ba41d20ac20fb4c8318b9bd808cda4e722",
+      "source_revision": "synthetic_v1",
+      "published_at": "2026-12-19T23:30:00Z",
+      "documentation": {
+        "description": "Synthetic CI fixture",
+        "owner": "synthetic_owner",
+        "license": "synthetic_fixture_only",
+        "quality": "validated",
+        "calendar": "UTC_calendar",
+        "adjustments": "not_applicable"
+      }
+    },
+    {
+      "role": "prices",
+      "universe_role": null,
+      "dataset": "prices",
+      "partition": "2026-12-20",
+      "known_at": "2026-12-20T23:59:59.999999Z",
+      "snapshot_id": "synthetic_v1",
+      "checksum": "0f31476bac316ce6f6300ecd073b36c7ce70d1b91a8b03289d4db179362bd313",
+      "contract_hash": "6725de43cacdb7f42c1e76bcdf3641e5091ee7127fc5b0cf034c1163c47e7eb0",
+      "mapping_hash": "0a0bad73599507393f79b6e4b23b530b679b7b58c4d37ae9ab2b7f1b121589ae",
+      "source_revision": "synthetic_v1",
+      "published_at": "2026-12-20T23:30:00Z",
+      "documentation": {
+        "description": "Synthetic CI fixture",
+        "owner": "synthetic_owner",
+        "license": "synthetic_fixture_only",
+        "quality": "validated",
+        "calendar": "UTC_calendar",
+        "adjustments": "unadjusted"
+      }
+    }
+  ],
+  "metrics": {
+    "mean_close": 11.5,
+    "instrument_count": 2.0,
+    "seed_draw": 0.8450747927979015
+  },
+  "result_sha256": "d6a3ede955fabbe6b90e4e2b5cb91e49b8b7c3f4abbb381de9b4904de75c2eb1",
+  "manifest_sha256": "39a358dea485934c3089370ac5de6f62d12753d33bb578011fa2ab9139bcc340",
+  "reproduced_manifest_sha256": "b6b05552898ebc93a383eb254fd76dd694b3d23c292b786e718f14e11aab0f4a",
+  "clean_notebook_executed": true,
+  "submitter_exited": true,
+  "workspace_and_receipt_removed": true,
+  "reproduction_metrics_and_runtime_equal": true,
+  "cloud_qualification": "pending",
+  "retention": "synthetic temporary databases and artifacts removed after verification; local image retained"
+}

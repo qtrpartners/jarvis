@@ -120,13 +120,20 @@ if ! wait_for Jupyter docker exec "$notebook" \
   exit 1
 fi
 
+# Exercise the real polling role with an empty sealed SQLite source and state.
+# Fixture files are copied into the image in the same way as the source package.
 docker run -d --name "$feed" --network "$network" \
   --env RP_ENV=dev \
-  --env RP_LOCAL_ROOT=/tmp/research-data \
-  --env RP_FEED_WS_URL=ws://127.0.0.1:9 \
-  "$image" feed >/dev/null
-sleep 3
-[[ "$(docker inspect --format '{{.State.Running}}' "$feed")" == "true" ]]
+  --entrypoint python "$image" -c \
+  'from jobs.common.data_access.fixture import smoke; smoke()' >/dev/null
+if ! wait_for "database feed checkpoint" docker exec "$feed" python -c '
+import sqlite3
+with sqlite3.connect("/data/feed-state/state.sqlite") as db:
+    assert db.execute("SELECT sequence FROM feed_checkpoint WHERE consumer=?", ("infrastructure_fixture",)).fetchone() == (0,)
+'; then
+  docker logs "$feed" >&2
+  exit 1
+fi
 
 docker run --rm "$image" job pull_ohlcv --help >/dev/null
 docker run --rm \

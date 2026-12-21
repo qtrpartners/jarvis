@@ -153,3 +153,9 @@ output "private_dns_records" {
 output "promotion_service_account" {
   value = module.platform.promotion_service_account
 }
+
+output "research_storage_uri" { value = module.platform.research_storage_uri }
+output "research_job_name" { value = module.platform.research_job_name }
+output "research_runtime_identity" { value = module.platform.research_runtime_identity }
+
+output "research_log_view" { value = module.platform.research_log_view }

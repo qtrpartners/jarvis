@@ -11,6 +11,7 @@ locals {
   identities = {
     control  = "Airflow scheduler and API server"
     job      = "Batch job execution"
+    research = "Governed research batch; no market-data writes"
     feed     = "Websocket feed consumer"
     notebook = "Interactive research"
   }
@@ -39,6 +40,7 @@ resource "azurerm_role_assignment" "feed_data" {
 }
 
 resource "azurerm_role_assignment" "notebook_data" {
+  count                = 0 # No alternate market-data file access for analysis.
   scope                = azurerm_storage_container.data.id
   role_definition_name = "Storage Blob Data Reader"
   principal_id         = azurerm_user_assigned_identity.roles["notebook"].principal_id

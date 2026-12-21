@@ -71,7 +71,7 @@ access_semantics = "Read and write approved durable-data prefixes and scratch."
 display_name = "Interactive notebook workload"
 kind = "workload"
 identity_contract = "storage_contract.data.workload_access.notebook"
-access_semantics = "Read durable research data and read or write scratch."
+access_semantics = "Read market data through governed database profiles; no durable market-file access. Read or write scratch reports."
 
 [actors.recovery]
 display_name = "Non-production recovery automation"
@@ -88,7 +88,7 @@ owner_group = "source_data"
 steward_group = "data_governance"
 classification = "restricted"
 writers = ["feed", "job"]
-readers = ["job", "notebook"]
+readers = ["job"]
 
 [classes.retention]
 policy = "retain-current"
@@ -111,7 +111,7 @@ owner_group = "research"
 steward_group = "platform"
 classification = "internal"
 writers = ["job"]
-readers = ["job", "notebook"]
+readers = ["job"]
 
 [classes.retention]
 policy = "retain-until-approved"
@@ -133,7 +133,7 @@ owner_group = "research"
 steward_group = "data_governance"
 classification = "internal"
 writers = ["job"]
-readers = ["job", "notebook"]
+readers = ["job"]
 
 [classes.retention]
 policy = "release-controlled"
@@ -177,7 +177,7 @@ owner_group = "data_governance"
 steward_group = "source_data"
 classification = "restricted"
 writers = ["feed", "job"]
-readers = ["job", "notebook"]
+readers = ["job"]
 
 [classes.retention]
 policy = "review-and-disposition"

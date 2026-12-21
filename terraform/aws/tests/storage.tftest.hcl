@@ -42,6 +42,7 @@ mock_provider "aws" {
 mock_provider "random" {}
 
 variables {
+  notebook_ami_id             = "ami-1234567890abcdef0"
   bucket_name                 = "jarvis-research-prod-data"
   airflow_log_bucket_name     = "jarvis-research-prod-airflow-logs"
   scratch_bucket_name         = "jarvis-research-prod-scratch"
@@ -173,7 +174,7 @@ run "stack_owned_notebook_efs_is_encrypted_scoped_and_backed_up" {
       aws_efs_file_system.notebooks[0].encrypted &&
       aws_efs_backup_policy.notebooks[0].backup_policy[0].status == "ENABLED" &&
       aws_efs_access_point.notebooks[0].posix_user[0].uid == 50000 &&
-      aws_efs_access_point.notebooks[0].root_directory[0].path == "/notebooks" &&
+      aws_efs_access_point.notebooks[0].root_directory[0].path == "/teams/${var.env}/research" &&
       output.notebook_efs.transport_encryption_required &&
       output.notebook_efs.iam_authorization_required &&
       output.notebook_efs.backup_managed_by_this_stack &&
@@ -218,4 +219,63 @@ run "shared_notebook_efs_records_approval" {
     )
     error_message = "Shared EFS must retain approval and its TLS/IAM mount contract."
   }
+}
+
+run "governed_analysis_defaults" {
+  command = apply
+  assert {
+    condition = (
+      length(aws_security_group.notebook.egress) == 0 &&
+      alltrue([for rule in data.aws_iam_policy_document.notebook_data_deny.statement : rule.effect == "Deny"])
+    )
+    error_message = "Notebook defaults must revoke outbound routes and explicitly deny market-file access."
+  }
+}
+
+run "governed_analysis_approved_endpoint" {
+  command = apply
+  variables {
+    notebook_egress = [{ cidr = "10.1.2.3/32", protocol = "tcp", port = 5432 }]
+  }
+  assert {
+    condition = (
+      length(aws_security_group.notebook.egress) == 1 &&
+      one(aws_security_group.notebook.egress).from_port == 5432 &&
+      toset(one(aws_security_group.notebook.egress).cidr_blocks) == toset(["10.1.2.3/32"])
+    )
+    error_message = "Notebook egress must match the approved database endpoint."
+  }
+}
+
+run "governed_analysis_world_route_rejected" {
+  command = plan
+  variables {
+    notebook_egress = [{ cidr = "0.0.0.0/0", protocol = "tcp", port = 443 }]
+  }
+  expect_failures = [var.notebook_egress]
+}
+
+run "research_target_is_separate_and_bounded" {
+  command = apply
+  variables {
+    research_artifact_name       = "jarvis-dev-research-reports"
+    research_application_image   = "example.dkr.ecr.us-east-1.amazonaws.com/research@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    research_runtime_environment = { RP_ANALYSIS_CONFIG = "reviewed-analysis", RP_RESOURCE_CONFIG = "reviewed-budget" }
+    enable_notebook_efs          = true
+  }
+  assert {
+    condition = (aws_s3_bucket_versioning.research[0].versioning_configuration[0].status == "Enabled" &&
+      aws_batch_job_definition.research_analysis[0].retry_strategy[0].attempts == 1 &&
+      jsondecode(aws_batch_job_definition.research_analysis[0].container_properties).jobRoleArn == aws_iam_role.roles["research"].arn &&
+      aws_instance.notebook.ami == var.notebook_ami_id &&
+      length(aws_cloudwatch_metric_alarm.notebook_efs_throughput) == 1 &&
+      length(aws_iam_role_policy.research_execute) == 1
+    )
+    error_message = "Research needs separate storage/identity, immutable host image, metrics and bounded retries."
+  }
+}
+run "research_artifact_boundary_collision_rejected" {
+  command = plan
+  variables { research_artifact_name = "jarvis-research-prod-data" }
+  expect_failures = [aws_s3_bucket.research]
 }

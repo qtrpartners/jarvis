@@ -1,0 +1,459 @@
+{
+  "$defs": {
+    "BuildContract": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "project": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "entrypoint": {
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "code_tree_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Code Tree Hash",
+          "type": "string"
+        },
+        "dependency_lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dependency Lock Hash",
+          "type": "string"
+        },
+        "source_files": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Source Files",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project",
+        "entrypoint",
+        "code_commit",
+        "code_tree_hash",
+        "dependency_lock_hash",
+        "source_files"
+      ],
+      "title": "BuildContract",
+      "type": "object"
+    },
+    "CatalogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "validated",
+            "provisional",
+            "quarantined"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "adjustments": {
+          "enum": [
+            "unadjusted",
+            "point_in_time_adjusted",
+            "not_applicable"
+          ],
+          "title": "Adjustments",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "owner",
+        "license",
+        "quality",
+        "calendar",
+        "adjustments"
+      ],
+      "title": "CatalogEntry",
+      "type": "object"
+    },
+    "InputPin": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "universe_role": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Universe Role"
+        },
+        "dataset": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "partition": {
+          "format": "date",
+          "title": "Partition",
+          "type": "string"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "contract_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contract Hash",
+          "type": "string"
+        },
+        "mapping_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Hash",
+          "type": "string"
+        },
+        "source_revision": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "published_at": {
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "documentation": {
+          "$ref": "#/$defs/CatalogEntry"
+        }
+      },
+      "required": [
+        "role",
+        "dataset",
+        "partition",
+        "known_at",
+        "snapshot_id",
+        "checksum",
+        "contract_hash",
+        "mapping_hash",
+        "source_revision",
+        "published_at",
+        "documentation"
+      ],
+      "title": "InputPin",
+      "type": "object"
+    },
+    "OutputReference": {
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Uri",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "minimum": 1,
+          "title": "Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "uri",
+        "sha256",
+        "bytes"
+      ],
+      "title": "OutputReference",
+      "type": "object"
+    },
+    "ResearchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "actor": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Actor",
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "dev",
+            "stage",
+            "prod"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "run_date": {
+          "format": "date",
+          "title": "Run Date",
+          "type": "string"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "as_known",
+            "restatement"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "resource_class": {
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "code_tree_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Code Tree Hash",
+          "type": "string"
+        },
+        "dependency_lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dependency Lock Hash",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "image_reference": {
+          "title": "Image Reference",
+          "type": "string"
+        },
+        "expected_runtime_hash": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Runtime Hash"
+        },
+        "entrypoint": {
+          "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "seed": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "universe_role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Universe Role",
+          "type": "string"
+        },
+        "corporate_actions_role": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Corporate Actions Role"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputPin"
+          },
+          "maxItems": 3662,
+          "minItems": 2,
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "project",
+        "actor",
+        "environment",
+        "run_date",
+        "known_at",
+        "mode",
+        "resource_class",
+        "code_commit",
+        "code_tree_hash",
+        "dependency_lock_hash",
+        "image_digest",
+        "image_reference",
+        "entrypoint",
+        "parameters",
+        "seed",
+        "universe_role",
+        "inputs"
+      ],
+      "title": "ResearchRequest",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "request": {
+      "$ref": "#/$defs/ResearchRequest"
+    },
+    "code": {
+      "$ref": "#/$defs/BuildContract"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "runtime": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Runtime",
+      "type": "object"
+    },
+    "runtime_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Runtime Hash",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/InputPin"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "outputs": {
+      "items": {
+        "$ref": "#/$defs/OutputReference"
+      },
+      "minItems": 1,
+      "title": "Outputs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "request",
+    "code",
+    "started_at",
+    "completed_at",
+    "runtime",
+    "runtime_hash",
+    "inputs",
+    "metrics",
+    "outputs"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

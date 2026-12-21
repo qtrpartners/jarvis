@@ -40,12 +40,33 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "AIRFLOW_API_PASSWORDS_SECRET_ID",
         "RP_ENV",
         "RP_STORAGE_URI",
+        "RP_RESEARCH_RESOURCE_CONFIG",
+        "RP_RESEARCH_STORAGE_URI",
+        "RP_RESEARCH_JOB_NAME",
+        "RP_RESEARCH_LOG_GROUP",
+        "RP_RESEARCH_LOG_VIEW",
+        "RP_AZURE_RESEARCH_IDENTITY_ID",
+        "RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID",
+        "RP_ANALYSIS_CONFIG",
+        "RP_DATA_ACCESS_CONFIG",
+        "RP_DATA_QUARANTINE_CONFIG",
+        "RP_DERIVED_POLICY",
+        "RP_DERIVED_KNOWN_AT",
+        "RP_DERIVED_MODE",
+        "RP_DERIVED_INPUT_PLAN",
+        "RP_DERIVED_INPUT_PLAN_URI",
+        "RP_VAR_LOOKBACK_DAYS",
+        "RP_INCREMENTAL_CONFIG",
+        "RP_FEED_STATE_HOST_PATH",
         "RP_SCRATCH_URI",
         "RP_CLOUD",
         "RP_PROJECT_ID",
         "RP_REGION",
         "RP_BATCH_JOB_NAME",
         "RP_BATCH_JOB_QUEUE",
+        "RP_RESOURCE_CONFIG",
+        "RP_COST_PROJECT",
+        "RP_COST_OWNER",
         "RP_RESOURCE_GROUP",
         "RP_SUBSCRIPTION_ID",
         "RP_AZURE_ACI_SUBNET_ID",
@@ -180,6 +201,51 @@ def deployment_env(env: dict[str, str]) -> dict[str, str]:
             fg=typer.colors.RED,
         )
         raise typer.Exit(1)
+    if selected.get("RP_ANALYSIS_CONFIG"):
+        from jobs.common.analysis import AnalysisPolicy
+
+        AnalysisPolicy.from_env(selected)
+    if selected.get("RP_DATA_ACCESS_CONFIG"):
+        from jobs.common.data_access import ConfigurationError, DataClient
+
+        try:
+            DataClient.from_env(selected)
+        except ConfigurationError:
+            typer.secho("invalid non-secret data-access mapping", fg=typer.colors.RED)
+            raise typer.Exit(1) from None
+    if selected.get("RP_DATA_QUARANTINE_CONFIG"):
+        from pydantic import ValidationError
+
+        from jobs.common.data_access.contracts import QuarantineConfig
+
+        try:
+            QuarantineConfig.model_validate_json(selected["RP_DATA_QUARANTINE_CONFIG"])
+        except ValidationError:
+            typer.secho("invalid non-secret quarantine mapping", fg=typer.colors.RED)
+            raise typer.Exit(1) from None
+    if selected.get("RP_DERIVED_INPUT_PLAN"):
+        from jobs.common.derived import read_replay_plan
+
+        read_replay_plan({"RP_DERIVED_INPUT_PLAN": selected["RP_DERIVED_INPUT_PLAN"]})
+    if selected.get("RP_DERIVED_INPUT_PLAN") and selected.get("RP_DERIVED_INPUT_PLAN_URI"):
+        raise ValueError("choose one derived replay plan source")
+    if selected.get("RP_RESOURCE_CONFIG"):
+        from jobs.common.resources import AdmissionConfig
+
+        AdmissionConfig.from_env(selected)
+    if selected.get("RP_DERIVED_POLICY"):
+        from jobs.common.derived import DerivedPolicy
+
+        DerivedPolicy.from_env(selected)
+    if selected.get("RP_INCREMENTAL_CONFIG"):
+        from jobs.common.data_access import ConfigurationError
+        from jobs.common.data_access.incremental import IncrementalConfig
+
+        try:
+            IncrementalConfig.from_env(selected)
+        except ConfigurationError:
+            typer.secho("invalid incremental consumer mapping", fg=typer.colors.RED)
+            raise typer.Exit(1) from None
     return selected
 
 

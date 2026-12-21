@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "policy_id": "calendar_usd_v1",
+  "currency": "USD",
+  "valuation_time_utc": "23:59:59.999999",
+  "positions_cutoff_utc": "00:00:00",
+  "max_mark_age_seconds": 3600,
+  "min_observations": 60,
+  "max_history_rows": 1000000,
+  "confidence_levels": [
+    "0.95",
+    "0.99"
+  ]
+}

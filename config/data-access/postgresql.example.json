@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "market": {
+      "plugin": "postgresql",
+      "host": "market-db.example.invalid",
+      "database": "market",
+      "user": "jarvis_reader",
+      "sslmode": "verify-full",
+      "sslrootcert": "/etc/ssl/certs/market-db-ca.pem",
+      "secret_provider": "gcp",
+      "secret_project_id": "market-data-project",
+      "secret_id": "jarvis-market-reader"
+    }
+  },
+  "datasets": {
+    "ohlcv_hourly": {
+      "source": "market",
+      "table": "ohlcv_hourly",
+      "revision": "v1",
+      "kind": "raw",
+      "time_column": "ts",
+      "symbol_column": "symbol",
+      "contract": {
+        "schema_version": 1,
+        "contract_id": "ohlcv_hourly",
+        "version": 1,
+        "kind": "raw",
+        "owner": "source_data",
+        "columns": {
+          "symbol": {
+            "dtype": "string",
+            "nullable": false,
+            "unit": "unspecified",
+            "minimum": null,
+            "maximum": null
+          },
+          "ts": {
+            "dtype": "timestamp",
+            "nullable": false,
+            "unit": "unspecified",
+            "minimum": null,
+            "maximum": null
+          },
+          "open": {
+            "dtype": "float64",
+            "nullable": false,
+            "unit": "USD",
+            "minimum": null,
+            "maximum": null
+          },
+          "high": {
+            "dtype": "float64",
+            "nullable": false,
+            "unit": "USD",
+            "minimum": null,
+            "maximum": null
+          },
+          "low": {
+            "dtype": "float64",
+            "nullable": false,
+            "unit": "USD",
+            "minimum": null,
+            "maximum": null
+          },
+          "close": {
+            "dtype": "float64",
+            "nullable": false,
+            "unit": "USD",
+            "minimum": null,
+            "maximum": null
+          },
+          "volume": {
+            "dtype": "int64",
+            "nullable": false,
+            "unit": "shares",
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "ingested_at": {
+            "dtype": "timestamp",
+            "nullable": false,
+            "unit": "unspecified",
+            "minimum": null,
+            "maximum": null
+          },
+          "snapshot_id": {
+            "dtype": "string",
+            "nullable": false,
+            "unit": "unspecified",
+            "minimum": null,
+            "maximum": null
+          }
+        },
+        "order_by": [
+          "symbol",
+          "ts"
+        ],
+        "unique_keys": [
+          [
+            "symbol",
+            "ts"
+          ]
+        ],
+        "partition_column": "ts",
+        "snapshot_column": "snapshot_id",
+        "source_timestamp": "ts",
+        "ingestion_timestamp": "ingested_at",
+        "manifest_dataset": "publications",
+        "min_rows": 0,
+        "max_rows": 1000000,
+        "max_future_seconds": 30.0,
+        "comparisons": [
+          {
+            "left": "low",
+            "op": "le",
+            "right": "open"
+          },
+          {
+            "left": "low",
+            "op": "le",
+            "right": "close"
+          },
+          {
+            "left": "low",
+            "op": "le",
+            "right": "high"
+          },
+          {
+            "left": "open",
+            "op": "le",
+            "right": "high"
+          },
+          {
+            "left": "close",
+            "op": "le",
+            "right": "high"
+          }
+        ]
+      },
+      "order_by": [
+        "symbol",
+        "ts"
+      ],
+      "columns": {
+        "symbol": {
+          "physical": "symbol",
+          "dtype": "string",
+          "nullable": false,
+          "unit": "unspecified"
+        },
+        "ts": {
+          "physical": "ts",
+          "dtype": "timestamp",
+          "nullable": false,
+          "unit": "unspecified"
+        },
+        "open": {
+          "physical": "open",
+          "dtype": "float64",
+          "nullable": false,
+          "unit": "USD"
+        },
+        "high": {
+          "physical": "high",
+          "dtype": "float64",
+          "nullable": false,
+          "unit": "USD"
+        },
+        "low": {
+          "physical": "low",
+          "dtype": "float64",
+          "nullable": false,
+          "unit": "USD"
+        },
+        "close": {
+          "physical": "close",
+          "dtype": "float64",
+          "nullable": false,
+          "unit": "USD"
+        },
+        "volume": {
+          "physical": "volume",
+          "dtype": "int64",
+          "nullable": false,
+          "unit": "shares"
+        },
+        "ingested_at": {
+          "physical": "ingested_at",
+          "dtype": "timestamp",
+          "nullable": false,
+          "unit": "unspecified"
+        },
+        "snapshot_id": {
+          "physical": "snapshot_id",
+          "dtype": "string",
+          "nullable": false,
+          "unit": "unspecified"
+        }
+      }
+    },
+    "publications": {
+      "source": "market",
+      "table": "dataset_publications",
+      "revision": "v1",
+      "kind": "operational",
+      "order_by": [
+        "dataset",
+        "partition",
+        "snapshot_id"
+      ],
+      "columns": {
+        "dataset": {
+          "physical": "dataset",
+          "dtype": "string",
+          "nullable": false
+        },
+        "contract_id": {
+          "physical": "contract_id",
+          "dtype": "string",
+          "nullable": false
+        },
+        "contract_version": {
+          "physical": "contract_version",
+          "dtype": "int64",
+          "nullable": false
+        },
+        "contract_hash": {
+          "physical": "contract_hash",
+          "dtype": "string",
+          "nullable": false
+        },
+        "partition": {
+          "physical": "partition",
+          "dtype": "date",
+          "nullable": false
+        },
+        "snapshot_id": {
+          "physical": "snapshot_id",
+          "dtype": "string",
+          "nullable": false
+        },
+        "is_current": {
+          "physical": "is_current",
+          "dtype": "bool",
+          "nullable": false
+        },
+        "status": {
+          "physical": "status",
+          "dtype": "string",
+          "nullable": false
+        },
+        "row_count": {
+          "physical": "row_count",
+          "dtype": "int64",
+          "nullable": false
+        },
+        "checksum": {
+          "physical": "checksum",
+          "dtype": "string",
+          "nullable": false
+        },
+        "source_revision": {
+          "physical": "source_revision",
+          "dtype": "string",
+          "nullable": false
+        },
+        "published_at": {
+          "physical": "published_at",
+          "dtype": "timestamp",
+          "nullable": false
+        },
+        "source_min": {
+          "physical": "source_min",
+          "dtype": "timestamp",
+          "nullable": true
+        },
+        "source_max": {
+          "physical": "source_max",
+          "dtype": "timestamp",
+          "nullable": true
+        },
+        "ingestion_min": {
+          "physical": "ingestion_min",
+          "dtype": "timestamp",
+          "nullable": true
+        },
+        "ingestion_max": {
+          "physical": "ingestion_max",
+          "dtype": "timestamp",
+          "nullable": true
+        }
+      }
+    }
+  }
+}

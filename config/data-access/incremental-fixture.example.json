@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "feed_database": {
+      "plugin": "sqlite",
+      "path": "/data/feed-fixture/source.sqlite"
+    }
+  },
+  "datasets": {
+    "changes": {
+      "source": "feed_database",
+      "kind": "operational",
+      "table": "changes",
+      "revision": "v1",
+      "order_by": [
+        "sequence"
+      ],
+      "columns": {
+        "sequence": {
+          "physical": "sequence",
+          "dtype": "int64"
+        },
+        "entity": {
+          "physical": "entity",
+          "dtype": "string"
+        },
+        "revision": {
+          "physical": "revision",
+          "dtype": "int64"
+        },
+        "operation": {
+          "physical": "operation",
+          "dtype": "string"
+        },
+        "updated_at": {
+          "physical": "updated_at",
+          "dtype": "timestamp"
+        },
+        "price": {
+          "physical": "price",
+          "dtype": "float64",
+          "nullable": true
+        }
+      }
+    },
+    "frontier": {
+      "source": "feed_database",
+      "kind": "operational",
+      "table": "frontier",
+      "revision": "v1",
+      "order_by": [
+        "complete_through"
+      ],
+      "columns": {
+        "complete_through": {
+          "physical": "complete_through",
+          "dtype": "int64"
+        },
+        "first_sequence": {
+          "physical": "first_sequence",
+          "dtype": "int64"
+        },
+        "epoch": {
+          "physical": "epoch",
+          "dtype": "string"
+        },
+        "published_at": {
+          "physical": "published_at",
+          "dtype": "timestamp"
+        }
+      }
+    }
+  }
+}

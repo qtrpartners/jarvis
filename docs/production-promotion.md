@@ -88,6 +88,10 @@ production CI never receives billing administration.
 
 ## Subsequent releases and rollback
 
+Apply the windows, notice, recovery reserve, emergency timing rules, and evidence
+requirements in [the release policy](release-policy.md). Complete a
+[release record](release-record.md) for each production change.
+
 Every proposal identifies the expected current digest. The deployment refuses an
 unexpected active version. A rollback proposal uses `operation=rollback`, selects
 a previously accepted publication/integration pair, and names a distinct current

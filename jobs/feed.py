@@ -1,180 +1,98 @@
-"""Long-running websocket consumer.
-
-Deliberately not an Airflow task. This process is expected to run forever, and
-the failure mode that matters is a connection that dies quietly while the
-supervisor still reports healthy -- which is exactly what happens when you try
-to make a scheduler own a daemon.
-
-Guarantees:
-  * reconnects with exponential backoff and jitter, indefinitely
-  * flushes buffered rows on a timer, on a row count, and on SIGTERM
-  * a heartbeat log even when no messages arrive, so silence is distinguishable
-    from a dead socket
-"""
+"""Long-running database consumer with durable transactional checkpoints."""
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
-import json
+import argparse
 import random
 import signal
-import time
-from datetime import UTC, datetime
+import threading
 
-import pandas as pd
-import websockets
-
-from jobs.common import storage
-from jobs.common.config import get_settings
+from jobs.common.data_access import ConnectionError, DataAccessError, DataClient, QueryTimeout
+from jobs.common.data_access.incremental import (
+    GapError,
+    IncrementalConfig,
+    IncrementalConsumer,
+    StateStore,
+)
 from jobs.common.logging import get_logger
-from jobs.common.runtime_secrets import credential_headers
 
 log = get_logger("jobs.feed")
 
-HEARTBEAT_SECONDS = 30
 
-
-class Buffer:
-    """In-memory batch, flushed to a timestamped parquet part file."""
-
-    def __init__(self, source: str, dataset: str) -> None:
-        self._rows: list[dict] = []
-        self._source = source
-        self._dataset = dataset
-        self._last_flush = time.monotonic()
-
-    def __len__(self) -> int:
-        return len(self._rows)
-
-    def add(self, row: dict) -> None:
-        self._rows.append(row)
-
-    @property
-    def seconds_since_flush(self) -> float:
-        return time.monotonic() - self._last_flush
-
-    def flush(self) -> int:
-        self._last_flush = time.monotonic()
-        if not self._rows:
-            return 0
-        rows, self._rows = self._rows, []
-        frame = pd.DataFrame(rows)
-        now = datetime.now(UTC)
-        prefix = storage.raw_prefix(self._source, self._dataset, now.date())
-        # Part name carries the wall-clock time, so concurrent restarts cannot
-        # overwrite each other's data.
-        name = f"part-{now.strftime('%H%M%S%f')}.parquet"
-        uri = storage.write_parquet(frame, prefix, filename=name)
-        log.info("feed.flushed", extra={"rows": len(rows), "uri": uri})
-        return len(rows)
-
-
-def parse_message(raw: str | bytes) -> dict | None:
-    """Vendor-specific. Return None to drop a message (heartbeats, acks)."""
-    payload = json.loads(raw)
-    if payload.get("type") != "tick":
-        return None
-    return {
-        "ts": pd.to_datetime(payload["timestamp"], utc=True),
-        "symbol": payload["symbol"],
-        "price": float(payload["price"]),
-        "size": float(payload.get("size", 0.0)),
-        "received_at": datetime.now(UTC),
-    }
-
-
-async def _flusher(buffer: Buffer, stop: asyncio.Event) -> None:
-    settings = get_settings()
-    while not stop.is_set():
-        with contextlib.suppress(TimeoutError):
-            await asyncio.wait_for(stop.wait(), timeout=5.0)
-        if buffer.seconds_since_flush >= settings.feed_flush_seconds:
-            buffer.flush()
-
-
-async def _consume(buffer: Buffer, stop: asyncio.Event) -> None:
-    settings = get_settings()
-    backoff = 1.0
-    last_heartbeat = time.monotonic()
-
+def serve(consumer: IncrementalConsumer, stop: threading.Event, *, once: bool = False) -> int:
+    failures = 0
     while not stop.is_set():
         try:
-            async with websockets.connect(
-                settings.feed_ws_url,
-                additional_headers=credential_headers("RP_FEED_CREDENTIAL"),
-                ping_interval=20,
-                ping_timeout=20,
-            ) as socket:
-                log.info("feed.connected", extra={"url": settings.feed_ws_url})
-                backoff = 1.0  # only reset after a *successful* connect
-
-                while not stop.is_set():
-                    try:
-                        raw = await asyncio.wait_for(socket.recv(), timeout=HEARTBEAT_SECONDS)
-                    except TimeoutError:
-                        # No data is not the same as no connection. Say so.
-                        log.info("feed.idle", extra={"buffered": len(buffer)})
-                        last_heartbeat = time.monotonic()
-                        continue
-
-                    row = parse_message(raw)
-                    if row is not None:
-                        buffer.add(row)
-
-                    if len(buffer) >= settings.feed_flush_rows:
-                        buffer.flush()
-
-                    if time.monotonic() - last_heartbeat > HEARTBEAT_SECONDS:
-                        log.info("feed.alive", extra={"buffered": len(buffer)})
-                        last_heartbeat = time.monotonic()
-
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            # Never lose what is already buffered to a reconnect.
-            buffer.flush()
-            sleep_for = min(backoff, settings.feed_max_backoff_seconds)
-            sleep_for *= 0.5 + random.random()  # jitter: avoid synchronised retries
+            result = consumer.poll_once()
+            log.info("feed.poll_completed", extra=result)
+            failures = 0
+            if once:
+                return 0
+            stop.wait(consumer.config.poll_seconds)
+        except (ConnectionError, QueryTimeout) as error:
+            failures += 1
+            delay = min(2 ** min(failures - 1, 10), consumer.config.max_backoff_seconds)
+            delay *= 0.5 + 0.5 * random.random()
             log.warning(
-                "feed.disconnected",
-                extra={"error": repr(exc), "retry_in": round(sleep_for, 2)},
+                "feed.source_unavailable",
+                extra={
+                    "error_code": type(error).__name__,
+                    "consecutive_failures": failures,
+                    "retry_in_seconds": delay,
+                },
             )
-            with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(stop.wait(), timeout=sleep_for)
-            backoff = min(backoff * 2, settings.feed_max_backoff_seconds)
-
-
-async def amain() -> None:
-    settings = get_settings()
-    if not settings.feed_ws_url:
-        raise RuntimeError("RP_FEED_WS_URL is not set")
-
-    buffer = Buffer(settings.feed_source, settings.feed_dataset)
-    stop = asyncio.Event()
-
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        loop.add_signal_handler(sig, stop.set)
-
-    log.info("feed.starting", extra={"source": settings.feed_source})
-    consumer = asyncio.create_task(_consume(buffer, stop))
-    flusher = asyncio.create_task(_flusher(buffer, stop))
-
-    await stop.wait()
-    log.info("feed.stopping", extra={"buffered": len(buffer)})
-
-    for task in (consumer, flusher):
-        task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await task
-
-    buffer.flush()  # the point of the SIGTERM handler
+            if failures >= consumer.config.max_failures or once:
+                return 1
+            stop.wait(delay)
+        except DataAccessError as error:
+            log.error(
+                "feed.contract_failed",
+                extra={
+                    "error_code": type(error).__name__,
+                    "consumer": consumer.config.consumer,
+                    "gap_count": int(isinstance(error, GapError)),
+                },
+            )
+            return 2
     log.info("feed.stopped")
+    return 0
 
 
 def main() -> None:
-    asyncio.run(amain())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--once", action="store_true", help="Consume one bounded sealed range.")
+    parser.add_argument(
+        "--initialize", action="store_true", help="Explicitly bootstrap state schema."
+    )
+    parser.add_argument(
+        "--health", action="store_true", help="Check last successful poll freshness."
+    )
+    args = parser.parse_args()
+    store = None
+    try:
+        config = IncrementalConfig.from_env()
+        store = StateStore(config.state)
+        if args.health:
+            raise SystemExit(
+                0
+                if store.healthy(
+                    config.consumer, config.max_frontier_age_seconds + config.poll_seconds
+                )
+                else 1
+            )
+        if args.initialize:
+            store.initialize()
+        consumer = IncrementalConsumer(DataClient.from_env(), store, config)
+        stop = threading.Event()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(sig, lambda *_: stop.set())
+        raise SystemExit(serve(consumer, stop, once=args.once))
+    except DataAccessError as error:
+        log.error("feed.start_failed", extra={"error_code": type(error).__name__})
+        raise SystemExit(2) from None
+    finally:
+        if store is not None:
+            store.close()
 
 
 if __name__ == "__main__":

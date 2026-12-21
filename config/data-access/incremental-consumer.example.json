@@ -1,0 +1,13 @@
+{
+  "consumer": "infrastructure_fixture",
+  "dataset": "changes",
+  "frontier_dataset": "frontier",
+  "state": {
+    "plugin": "sqlite",
+    "path": "/data/feed-state/state.sqlite"
+  },
+  "key_columns": [
+    "entity"
+  ],
+  "initialize": true
+}

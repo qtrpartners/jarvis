@@ -27,7 +27,7 @@ resource "aws_batch_compute_environment" "fargate" {
 
   compute_resources {
     type               = "FARGATE"
-    max_vcpus          = 64
+    max_vcpus          = 8
     subnets            = var.private_subnet_ids
     security_group_ids = [aws_security_group.batch.id]
   }
@@ -60,14 +60,14 @@ resource "aws_batch_job_definition" "research" {
   }
 
   timeout {
-    attempt_duration_seconds = 3600
+    attempt_duration_seconds = 3630
   }
 
   container_properties = jsonencode({
     image = "${aws_ecr_repository.images.repository_url}:latest"
     resourceRequirements = [
       { type = "VCPU", value = "2" },
-      { type = "MEMORY", value = "4096" },
+      { type = "MEMORY", value = "8192" },
     ]
     jobRoleArn       = aws_iam_role.roles["job"].arn
     executionRoleArn = aws_iam_role.task_execution.arn

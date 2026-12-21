@@ -39,12 +39,19 @@ resource "aws_security_group" "notebook" {
   description = "Notebook host egress; administrative access is through SSM"
   vpc_id      = var.vpc_id
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = var.workload_egress_cidr_blocks
-  }
+  # Explicit [] revokes legacy allow-all rules when the approved list is empty.
+  egress = [for rule in var.notebook_egress : {
+    description      = "Approved analysis endpoint"
+    from_port        = rule.port
+    to_port          = rule.port
+    protocol         = rule.protocol
+    cidr_blocks      = [rule.cidr]
+    ipv6_cidr_blocks = []
+    prefix_list_ids  = []
+    security_groups  = []
+    self             = false
+  }]
+
 }
 
 resource "aws_instance" "control" {
@@ -90,12 +97,11 @@ resource "aws_instance" "feed" {
 }
 
 resource "aws_instance" "notebook" {
-  ami                    = data.aws_ami.debian.id
+  ami                    = var.notebook_ami_id
   instance_type          = var.notebook_instance_type
   subnet_id              = var.private_subnet_ids[0]
   vpc_security_group_ids = [aws_security_group.notebook.id]
   iam_instance_profile   = aws_iam_instance_profile.roles["notebook"].name
-  user_data              = local.user_data
 
   metadata_options {
     http_endpoint = "enabled"

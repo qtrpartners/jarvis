@@ -176,3 +176,30 @@ Also test host rebuilds and rollback to a known-good image SHA. Compute nodes
 should be disposable; required research data belongs in durable storage.
 
 See [ADVERSARIAL_REVIEW.md](../ADVERSARIAL_REVIEW.md) for current limitations.
+
+For the database feed, use [incremental consumption](incremental-consumption.md)
+for checkpoint storage, source frontier contracts, quarantine, health, shutdown
+and restore. Earlier websocket transport checks do not qualify this new path.
+
+For P&L/risk model policy, pinned database inputs, correction restatements,
+legacy migration and immutable replay archives, use [derived-job validation](derived-jobs.md).
+Serialize writers per job/date and qualify source/model ownership before promotion.
+
+Batch sizing and execution limits now use [named resource classes](resource-classes.md).
+Initialize and protect the shared admission ledger before deploying the updated
+job entrypoint; both DAGs and manual runs must use the same environment ledger.
+
+Notebook and maintained research inputs now use [governed analysis access](analysis-access.md).
+Provision separate environment reader and append-only audit identities, approved
+endpoint egress and the reviewed analysis policy before enabling market queries.
+
+For multi-day replay, interruption/retry, forced reruns and database-backed downstream
+rebuilds, follow [backfill recovery](backfills.md). Restore the single-writer
+condition before recovering candidates; keep published archives immutable.
+
+For maintained research, use the [reproducible workflow](research-workflow.md):
+committed project images, approved database pins, detached execution and durable
+manifest/result recovery. Cloud research has a separate runtime identity and
+artifact root. AWS working-storage AMI, sharing/denial, alarm delivery and backup
+restore checks are explicit rollout gates; local fixture evidence does not satisfy
+them.

@@ -129,3 +129,45 @@ variable "soft_delete_retention_days" {
     error_message = "soft_delete_retention_days must be a whole number from 1 through 365."
   }
 }
+
+variable "notebook_egress" {
+  description = "Approved IPv4 database/service endpoints only; empty denies notebook egress. Never allow vendor/public proxy endpoints."
+  type        = list(object({ cidr = string, protocol = string, port = number }))
+  default     = []
+  validation {
+    condition = length(var.notebook_egress) <= 64 && alltrue([
+      for rule in var.notebook_egress :
+      can(cidrhost(rule.cidr, 0)) && !strcontains(rule.cidr, ":") &&
+      try(tonumber(split("/", rule.cidr)[1]) >= 24, false) &&
+      contains(["tcp", "udp"], rule.protocol) &&
+      rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port
+    ])
+    error_message = "Use at most 64 explicit IPv4 /24-or-narrower endpoints with TCP/UDP ports; world routes are forbidden."
+  }
+}
+
+variable "research_artifact_name" {
+  type        = string
+  default     = null
+  description = "Dedicated durable research report bucket/container; null keeps remote research disabled."
+}
+variable "research_application_image" {
+  type        = string
+  default     = null
+  description = "Reviewed immutable project image; independent of the platform production image."
+  validation {
+    condition     = var.research_application_image == null || can(regex("@sha256:[0-9a-f]{64}$", var.research_application_image))
+    error_message = "Research project images must be pinned by digest."
+  }
+}
+variable "research_runtime_environment" {
+  type        = map(string)
+  default     = {}
+  description = "Reviewed non-secret analysis, quarantine and resource profiles for the research worker."
+  validation {
+    condition = alltrue([for key in keys(var.research_runtime_environment) : contains([
+      "RP_ANALYSIS_CONFIG", "RP_RESOURCE_CONFIG", "RP_DATA_QUARANTINE_CONFIG"
+    ], key)])
+    error_message = "Only non-secret reader/audit/admission profile configuration is permitted."
+  }
+}

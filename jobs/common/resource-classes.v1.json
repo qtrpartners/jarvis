@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "revision": "resources-v1",
+  "max_cpu": 8,
+  "max_memory_gib": 32,
+  "daily_cpu_seconds": 172800,
+  "daily_memory_gib_seconds": 691200,
+  "classes": {
+    "small": {
+      "cpu": 1,
+      "memory_gib": 2,
+      "timeout_seconds": 1800,
+      "concurrency": 4
+    },
+    "medium": {
+      "cpu": 2,
+      "memory_gib": 8,
+      "timeout_seconds": 3600,
+      "concurrency": 2
+    },
+    "large-memory": {
+      "cpu": 8,
+      "memory_gib": 32,
+      "timeout_seconds": 7200,
+      "concurrency": 1
+    }
+  },
+  "jobs": {
+    "pull_ohlcv": "small",
+    "build_pnl": "medium",
+    "run_var": "large-memory",
+    "staging_probe": "small"
+  }
+}

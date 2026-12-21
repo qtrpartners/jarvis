@@ -236,11 +236,10 @@ variable "shared_storage_buckets" {
       for config in values(var.shared_storage_buckets) : [
         for workload, access in config.workload_access :
         (workload == "job" && contains(["reader", "writer"], access)) ||
-        (workload == "feed" && access == "creator") ||
-        (workload == "notebook" && access == "reader")
+        (workload == "feed" && access == "creator")
       ]
     ]))
-    error_message = "Storage grants allow job reader/writer, feed creator, and notebook reader only."
+    error_message = "Storage grants allow job reader/writer and feed creator; analysis uses database profiles."
   }
 }
 
@@ -307,11 +306,10 @@ variable "shared_bigquery_datasets" {
     condition = alltrue(flatten([
       for config in values(var.shared_bigquery_datasets) : [
         for workload, access in config.workload_access :
-        (workload == "job" && contains(["reader", "writer"], access)) ||
-        (workload == "notebook" && access == "reader")
+        (workload == "job" && contains(["reader", "writer"], access))
       ]
     ]))
-    error_message = "BigQuery grants allow job reader/writer and notebook reader only."
+    error_message = "BigQuery grants allow job reader/writer; notebook BigQuery access needs a governed adapter."
   }
 }
 
@@ -604,5 +602,47 @@ variable "artifact_promotion_readers" {
       can(regex("^serviceAccount:research-prod-promoter@[a-z][a-z0-9-]*-prod\\.iam\\.gserviceaccount\\.com$", member))
     ])
     error_message = "Promotion readers must be dedicated production promoter service accounts."
+  }
+}
+
+variable "notebook_egress" {
+  description = "Approved IPv4 database/service endpoints only; empty denies notebook egress. Never allow vendor/public proxy endpoints."
+  type        = list(object({ cidr = string, protocol = string, port = number }))
+  default     = []
+  validation {
+    condition = length(var.notebook_egress) <= 64 && alltrue([
+      for rule in var.notebook_egress :
+      can(cidrhost(rule.cidr, 0)) && !strcontains(rule.cidr, ":") &&
+      try(tonumber(split("/", rule.cidr)[1]) >= 24, false) &&
+      contains(["tcp", "udp"], rule.protocol) &&
+      rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port
+    ])
+    error_message = "Use at most 64 explicit IPv4 /24-or-narrower endpoints with TCP/UDP ports; world routes are forbidden."
+  }
+}
+
+variable "research_artifact_name" {
+  type        = string
+  default     = null
+  description = "Dedicated durable research report bucket/container; null keeps remote research disabled."
+}
+variable "research_application_image" {
+  type        = string
+  default     = null
+  description = "Reviewed immutable project image; independent of the platform production image."
+  validation {
+    condition     = var.research_application_image == null || can(regex("@sha256:[0-9a-f]{64}$", var.research_application_image))
+    error_message = "Research project images must be pinned by digest."
+  }
+}
+variable "research_runtime_environment" {
+  type        = map(string)
+  default     = {}
+  description = "Reviewed non-secret analysis, quarantine and resource profiles for the research worker."
+  validation {
+    condition = alltrue([for key in keys(var.research_runtime_environment) : contains([
+      "RP_ANALYSIS_CONFIG", "RP_RESOURCE_CONFIG", "RP_DATA_QUARANTINE_CONFIG"
+    ], key)])
+    error_message = "Only non-secret reader/audit/admission profile configuration is permitted."
   }
 }

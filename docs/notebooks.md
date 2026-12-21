@@ -148,7 +148,7 @@ The stack creates:
 - an encrypted Regional EFS file system with automatic backups;
 - one mount target per Availability Zone represented by `private_subnet_ids`;
 - a security group accepting NFS only from authorized notebook security groups;
-- an access point rooted at `/notebooks`, enforcing UID/GID `50000`; and
+- an access point rooted at `/teams/ENV/TEAM`, enforcing UID/GID `50000`; and
 - file-system and instance-role policies requiring the access point and encrypted
   transport.
 
@@ -185,6 +185,11 @@ Use a versioned machine image with a current `amazon-efs-utils` package. The
 notebook instance role receives the EFS client permissions and AWS-managed policy
 needed by the mount helper, but Terraform deliberately does not compile host
 packages during instance boot.
+
+P5.8 supplies the pinned [AWS AMI recipe](../packer/aws/notebook.pkr.hcl) and
+requires an explicit `notebook_ami_id`. See [research workflow](research-workflow.md)
+for build prerequisites, EFS monitoring, team-root migration and the explicit
+multi-host/backup-restore qualification procedure. Those live checks remain pending.
 
 Read the `notebook_efs` Terraform output, then configure the host:
 
@@ -239,3 +244,11 @@ mount helper for access-point mounts. See the AWS documentation for
 [security-group rules](https://docs.aws.amazon.com/efs/latest/ug/network-access.html),
 [access-point mounts](https://docs.aws.amazon.com/efs/latest/ug/mounting-access-points.html),
 and [cross-VPC access](https://docs.aws.amazon.com/efs/latest/ug/mount-fs-different-vpc.html).
+
+## Governed market-data access
+
+Use [approved database profiles and query receipts](analysis-access.md) for raw and
+derived market-data inputs. Jupyter starts in governed mode; an unconfigured
+session can edit code but cannot query market data. Notebook source settings are
+separate from batch settings. Review the IAM removals, read-only database roles,
+audit writer and default-deny outbound endpoint policy before rollout.

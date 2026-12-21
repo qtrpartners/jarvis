@@ -139,6 +139,76 @@ def _string_value(key: str, value: Any, path: Path) -> str:
         raise ConfigurationError(f"{path}: {key} must be a scalar value")
     if "\n" in rendered or "\r" in rendered:
         raise ConfigurationError(f"{path}: {key} must be a single-line value")
+    if key == "RP_ANALYSIS_CONFIG":
+        from jobs.common.analysis import AnalysisPolicy
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+
+        try:
+            policy = AnalysisPolicy.model_validate_json(rendered)
+        except (ValueError, DataConfigurationError):
+            raise ConfigurationError("invalid non-secret analysis policy") from None
+        if policy.environment not in {"dev", "stage", "prod"}:
+            raise ConfigurationError("invalid analysis environment")
+    if key == "RP_DATA_ACCESS_CONFIG":
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+        from jobs.common.data_access import DataClient
+
+        try:
+            DataClient.from_env({"RP_DATA_ACCESS_CONFIG": rendered})
+        except DataConfigurationError:
+            raise ConfigurationError("invalid non-secret data-access mapping") from None
+    if key == "RP_DERIVED_INPUT_PLAN":
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+        from jobs.common.derived import read_replay_plan
+
+        try:
+            read_replay_plan({key: rendered})
+        except DataConfigurationError:
+            raise ConfigurationError("invalid non-secret derived input plan") from None
+    if key == "RP_RESOURCE_CONFIG":
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+        from jobs.common.resources import AdmissionConfig
+
+        try:
+            AdmissionConfig.from_env({"RP_RESOURCE_CONFIG": rendered})
+        except DataConfigurationError:
+            raise ConfigurationError("invalid resource admission configuration") from None
+    if key == "RP_DERIVED_POLICY":
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+        from jobs.common.derived import DerivedPolicy
+
+        try:
+            DerivedPolicy.from_env({key: rendered})
+        except DataConfigurationError:
+            raise ConfigurationError("invalid derived numerical policy") from None
+    if key == "RP_DERIVED_MODE" and rendered not in {"as_known", "restatement"}:
+        raise ConfigurationError("invalid derived mode")
+    if key == "RP_DERIVED_KNOWN_AT":
+        from datetime import datetime
+
+        try:
+            cutoff = datetime.fromisoformat(rendered)
+            if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+                raise ValueError
+        except ValueError:
+            raise ConfigurationError("derived cutoff must be timezone aware") from None
+    if key == "RP_DATA_QUARANTINE_CONFIG":
+        from pydantic import ValidationError
+
+        from jobs.common.data_access.contracts import QuarantineConfig
+
+        try:
+            QuarantineConfig.model_validate_json(rendered)
+        except ValidationError:
+            raise ConfigurationError("invalid non-secret quarantine mapping") from None
+    if key == "RP_INCREMENTAL_CONFIG":
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+        from jobs.common.data_access.incremental import IncrementalConfig
+
+        try:
+            IncrementalConfig.from_env({"RP_INCREMENTAL_CONFIG": rendered})
+        except DataConfigurationError:
+            raise ConfigurationError("invalid incremental consumer mapping") from None
     return rendered
 
 
@@ -383,6 +453,35 @@ def render_configuration(
         raw_outputs, environment, platform.get("image_name", "base")
     )
     values = {**runtime, **terraform_values}
+    optional_research = {
+        "research_storage_uri": "RP_RESEARCH_STORAGE_URI",
+        "research_job_name": "RP_RESEARCH_JOB_NAME",
+        "research_log_view": "RP_RESEARCH_LOG_VIEW",
+        "research_log_group": "RP_RESEARCH_LOG_GROUP",
+    }
+    for output_name, key in optional_research.items():
+        output = raw_outputs.get(output_name, {})
+        if output.get("value"):
+            values[key] = str(output["value"])
+    if values.get("RP_CLOUD") == "azure" and raw_outputs.get("research_runtime_identity", {}).get(
+        "value"
+    ):
+        values["RP_AZURE_RESEARCH_IDENTITY_ID"] = str(
+            raw_outputs["research_runtime_identity"]["value"]
+        )
+        if raw_outputs.get("research_runtime_client_id", {}).get("value"):
+            values["RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID"] = str(
+                raw_outputs["research_runtime_client_id"]["value"]
+            )
+
+    if values.get("RP_ANALYSIS_CONFIG"):
+        from jobs.common.analysis import AnalysisPolicy
+        from jobs.common.data_access import ConfigurationError as DataConfigurationError
+
+        try:
+            AnalysisPolicy.from_env(values)
+        except DataConfigurationError:
+            raise ConfigurationError("analysis policy does not match target environment") from None
     if group == "staging-acceptance" and environment != "stage":
         raise ConfigurationError("the heartbeat fixture is restricted to staging")
     if group == "production-validation" and environment != "prod":
@@ -392,8 +491,12 @@ def render_configuration(
         group,
     ) not in {("stage", "staging-acceptance"), ("prod", "production-validation")}:
         raise ConfigurationError("the heartbeat fixture requires an approved validation group")
-    if environment == "prod" and values.get("RP_FEED_WS_URL", "").endswith(".invalid/ws"):
-        raise ConfigurationError("production group overlay must replace the example feed endpoint")
+    if environment == "prod" and not (
+        values.get("RP_DATA_ACCESS_CONFIG") and values.get("RP_INCREMENTAL_CONFIG")
+    ):
+        raise ConfigurationError(
+            "production requires database source and incremental consumer mappings"
+        )
     missing = sorted(
         key
         for key in (
@@ -405,9 +508,6 @@ def render_configuration(
             "RP_STORAGE_URI",
             "RP_SCRATCH_URI",
             "RP_REGION",
-            "RP_FEED_WS_URL",
-            "RP_FEED_SOURCE",
-            "RP_FEED_DATASET",
         )
         if not values.get(key)
     )

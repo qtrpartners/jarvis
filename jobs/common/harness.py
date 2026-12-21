@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import traceback
@@ -27,6 +28,8 @@ from typing import Any
 
 from jobs.common import storage
 from jobs.common.config import Settings, get_settings
+from jobs.common.data_access import DataAccessError
+from jobs.common.data_access.contracts import validation_session
 from jobs.common.logging import get_logger
 
 RESULT_PREFIX = "JOB_RESULT "
@@ -47,6 +50,9 @@ class JobResult:
     output_prefix: str
     rows: int
     metadata: dict[str, Any] = field(default_factory=dict)
+    archive_prefix: str | None = None
+    expected_artifacts: tuple[str, ...] | None = None
+    run_manifest: dict[str, Any] | None = None
 
 
 JobFn = Callable[[JobContext], JobResult]
@@ -87,6 +93,9 @@ def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     settings = get_settings()
+    if settings.env == "prod" and not os.environ.get("RP_RESOURCE_ATTEMPT"):
+        log.error("job.resource_admission_required", extra={"job": name})
+        return 1
     run_id = args.run_id or f"manual__{int(time.time())}"
     ctx = JobContext(
         name=name,
@@ -109,12 +118,70 @@ def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
     started = time.monotonic()
 
     try:
-        result = run(ctx)
+        with validation_session() as reads:
+            result = run(ctx)
+        ctx.extra["output_prefix"] = result.output_prefix
+        if any(
+            not evidence.get("completed")
+            or not evidence.get("contract_validation", {}).get("verified")
+            for evidence in reads
+        ):
+            raise DataAccessError("job inputs lack complete contract verification")
+        if result.metadata.get("skipped"):
+            previous = storage.read_json(f"{result.output_prefix}/{storage.SUCCESS_MARKER}")
+            storage.require_artifacts(
+                storage.artifact_manifest(result.output_prefix), result.expected_artifacts
+            )
+            if previous.get("publication_schema_version") != 1 or (
+                storage.artifact_manifest(result.output_prefix) != previous.get("artifacts")
+            ):
+                raise DataAccessError(
+                    "cached artifact evidence is missing or changed; rerun explicitly"
+                )
+            print(
+                RESULT_PREFIX + json.dumps(asdict(result) | {"bytes": previous["bytes"]}),
+                flush=True,
+            )
+            return 0
+        if result.run_manifest is not None:
+            from jobs.common.research.models import RunManifest
+
+            manifest = RunManifest.model_validate(result.run_manifest)
+            for output in manifest.outputs:
+                if not output.uri.startswith(result.output_prefix.rstrip("/") + "/"):
+                    raise DataAccessError("research output escapes the run prefix")
+                path = output.uri.removeprefix(result.output_prefix.rstrip("/") + "/")
+                matches = [
+                    item
+                    for item in storage.artifact_manifest(result.output_prefix)
+                    if item["path"] == path
+                ]
+                if len(matches) != 1 or (matches[0]["sha256"], matches[0]["bytes"]) != (
+                    output.sha256,
+                    output.bytes,
+                ):
+                    raise DataAccessError("research output does not resolve to recorded bytes")
+            storage.write_json(
+                result.output_prefix + "/run-manifest.json", manifest.model_dump(mode="json")
+            )
+        artifacts = storage.artifact_manifest(result.output_prefix)
+        storage.require_artifacts(artifacts, result.expected_artifacts)
+        if result.archive_prefix and storage.artifact_manifest(result.archive_prefix) != artifacts:
+            raise DataAccessError("derived archive does not match the candidate output")
+    except DataAccessError as error:
+        prefix = ctx.extra.get("output_prefix")
+        if prefix:
+            storage.clear_success(prefix)
+        log.error("job.input_rejected", extra={"job": name, "error_code": type(error).__name__})
+        return 1
     except Exception:
+        prefix = ctx.extra.get("output_prefix")
+        if prefix:
+            storage.clear_success(prefix)
         log.error("job.failed", extra={"job": name, "trace": traceback.format_exc()})
         return 1
 
-    written = storage.size_bytes(result.output_prefix)
+    written = sum(entry["bytes"] for entry in artifacts)
     if written < settings.min_output_bytes:
         # The failure mode this exists to catch: an upstream API returns an
         # empty body, the job writes a zero-row parquet, every downstream task
@@ -125,21 +192,47 @@ def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
         )
         return 1
 
+    resource = {}
+    if os.environ.get("RP_RESOURCE_CLASS"):
+        from jobs.common.resources import cost_labels
+
+        resource = {
+            "resource": cost_labels(os.environ["RP_RESOURCE_CLASS"]),
+            "resource_attempt": os.environ.get("RP_RESOURCE_ATTEMPT"),
+        }
     metadata = {
+        **resource,
         "job": name,
         "run_date": ctx.run_date.isoformat(),
         "run_id": run_id,
         "rows": result.rows,
         "bytes": written,
-        "completed_at": datetime.now().astimezone().isoformat(),
         **result.metadata,
+        "completed_at": datetime.now().astimezone().isoformat(),
+        "publication_schema_version": 1,
+        "inputs": reads,
+        "artifacts": artifacts,
+        "expected_artifacts": result.expected_artifacts,
+        "recovered_temporary_objects": ctx.extra.get("recovered_temporary_objects", 0),
     }
+    if result.archive_prefix and not storage.is_complete(result.archive_prefix):
+        storage.mark_success(result.archive_prefix, metadata)
     storage.mark_success(result.output_prefix, metadata)
 
     elapsed = time.monotonic() - started
-    log.info("job.done", extra={**metadata, "seconds": round(elapsed, 2)})
+    log.info(
+        "job.done",
+        extra={"job": name, "rows": result.rows, "bytes": written, "seconds": round(elapsed, 2)},
+    )
     # Parsed by the dispatching DAG; keep the format stable.
-    print(RESULT_PREFIX + json.dumps(asdict(result) | {"bytes": written}), flush=True)
+    print(
+        RESULT_PREFIX
+        + json.dumps(
+            {key: value for key, value in asdict(result).items() if key != "run_manifest"}
+            | {"bytes": written}
+        ),
+        flush=True,
+    )
     return 0
 
 
@@ -150,8 +243,11 @@ def entrypoint(name: str, run: JobFn) -> None:
 
 def skip_if_complete(ctx: JobContext, prefix: str) -> bool:
     """True when this partition is already done and the run is not forced."""
+    ctx.extra["output_prefix"] = prefix
     if ctx.force:
         storage.clear_success(prefix)
+    if not storage.is_complete(prefix):
+        ctx.extra["recovered_temporary_objects"] = storage.recover_temporary_objects(prefix)
         return False
     if storage.is_complete(prefix):
         get_logger(f"jobs.{ctx.name}").info(

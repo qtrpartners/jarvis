@@ -55,7 +55,7 @@ output "storage_contract" {
       workload_access = {
         job      = "writer"
         feed     = "writer"
-        notebook = "reader"
+        notebook = "database-only"
       }
     }
     airflow_logs = {

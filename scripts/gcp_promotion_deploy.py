@@ -255,16 +255,21 @@ def deploy(manifest: Path, evidence: Path) -> None:
         "All roles must converge on the reviewed digest",
     )
     ctl(["doctor", "all"], evidence / "doctor.log")
-    job = json.loads(
-        output(
-            cloud("run", "jobs", "describe", "research-job", f"--region={REGION}", "--format=json")
+    from jobs.common.resources import CATALOG, cloud_job_name
+
+    batch_images = {}
+    for class_name in CATALOG["classes"]:
+        name = cloud_job_name("research-job", class_name)
+        job = json.loads(
+            output(cloud("run", "jobs", "describe", name, f"--region={REGION}", "--format=json"))
         )
-    )
-    image = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]["image"]
-    require(
-        image.endswith("@" + m["image"]["digest"]) and image.startswith(TARGET_IMAGE + ":"),
-        "Permanent batch image differs from the reviewed digest",
-    )
+        image = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]["image"]
+        require(
+            image.endswith("@" + m["image"]["digest"]) and image.startswith(TARGET_IMAGE + ":"),
+            f"Batch class {class_name} image differs from the reviewed digest",
+        )
+        batch_images[class_name] = image
+    image = batch_images["medium"]
     duration = (datetime.now(UTC) - started).total_seconds()
     if m["operation"] == "rollback":
         require(duration <= 900, "Rollback exceeded the 15 minute objective")
@@ -282,6 +287,7 @@ def deploy(manifest: Path, evidence: Path) -> None:
         "duration_seconds": duration,
         "roles": status["roles"],
         "batch_image": image,
+        "batch_images": batch_images,
         "configuration_group": m["group"],
         "market_data": False,
         "completed_at": datetime.now(UTC).isoformat(),

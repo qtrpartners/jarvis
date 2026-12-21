@@ -174,7 +174,7 @@ output "data_access_contract" {
       for workload, binding in google_project_iam_member.shared_bigquery_job_user :
       workload => binding.member
     }
-    prohibited_principals = ["control", "ci", "deployer", "operators"]
+    prohibited_principals = ["control", "ci", "deployer", "operators", "notebook"]
     policy_owner          = "source data owner approves; Jarvis Terraform manages only declared member grants"
   }
 }
@@ -218,12 +218,12 @@ output "storage_contract" {
       workload_access = {
         job      = "writer"
         feed     = "creator"
-        notebook = "reader"
+        notebook = "database-only"
       }
       workload_roles = {
         job      = google_storage_bucket_iam_member.job_data.role
         feed     = google_storage_bucket_iam_member.feed_write.role
-        notebook = google_storage_bucket_iam_member.notebook_read.role
+        notebook = null
       }
     }
     airflow_logs = {
@@ -406,7 +406,6 @@ output "iam_contract" {
         google_artifact_registry_repository_iam_member.runtime_readers["feed"].role,
       ])
       notebook = sort([
-        google_storage_bucket_iam_member.notebook_read.role,
         google_storage_bucket_iam_member.notebook_scratch.role,
         google_artifact_registry_repository_iam_member.runtime_readers["notebook"].role,
       ])

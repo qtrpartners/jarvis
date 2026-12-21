@@ -1,11 +1,31 @@
-"""Run a job -- locally, or as a one-off batch execution."""
+"""Run a governed batch attempt locally or on a cloud batch service."""
 
 from __future__ import annotations
 
+import json
+import os
+import shlex
+from pathlib import Path
+
 import typer
 
-from ctl.commands._util import ENV_FILE, detect_cloud, eprint, load_env, resolve_tag, sh
+from ctl.commands._util import (
+    deployment_env,
+    deployment_env_file,
+    detect_cloud,
+    eprint,
+    load_env,
+    resolve_tag,
+    sh,
+)
 from ctl.release import resolve_digest
+from jobs.common.resources import (
+    AdmissionConfig,
+    cloud_job_name,
+    cost_labels,
+    resource_class,
+    select_class,
+)
 
 
 def run(
@@ -14,34 +34,55 @@ def run(
     remote: bool = typer.Option(False, help="Execute on the batch service instead of locally."),
     force: bool = typer.Option(False, help="Recompute even if the partition is complete."),
     tag: str | None = typer.Option(None, help="Image tag. Defaults to the short git SHA."),
+    resource: str | None = typer.Option(
+        None, "--resource-class", help="Reviewed named sizing class."
+    ),
 ) -> None:
-    """Run one job. The same command works before and after a DAG exists for it."""
+    """One resource policy covers manual runs and scheduled jobs."""
     env = load_env()
+    name = select_class(module, resource)
+    shape, labels = resource_class(name), cost_labels(name, env)
+    config = AdmissionConfig.from_env(env)
     args = ["job", module, "--date", date] + (["--force"] if force else [])
-
+    overrides = {
+        key: value
+        for key, value in deployment_env(env).items()
+        if key.startswith(("RP_DATA_", "RP_DERIVED_", "RP_VAR_", "RP_RESOURCE_", "RP_COST_"))
+    }
+    overrides["RP_RESOURCE_CLASS"] = name
+    duration = shape["timeout_seconds"] + 30
     if remote:
         cloud = detect_cloud(env)
         job = env.get("RP_BATCH_JOB_NAME", "research-job")
+        if config.state.plugin != "postgresql":
+            raise ValueError("remote runs require shared PostgreSQL admission")
         if cloud == "gcp":
+            separator = "~"
+            if any(separator in value for value in overrides.values()):
+                raise ValueError("runtime configuration cannot contain the gcloud delimiter '~'")
             sh(
                 [
                     "gcloud",
                     "run",
                     "jobs",
                     "execute",
-                    job,
+                    cloud_job_name(job, name),
                     "--region",
                     env["RP_REGION"],
                     "--project",
                     env["RP_PROJECT_ID"],
                     "--args",
                     ",".join(args),
+                    "--tasks",
+                    "1",
+                    "--task-timeout",
+                    f"{duration}s",
+                    "--update-env-vars",
+                    "^~^" + "~".join(f"{k}={v}" for k, v in overrides.items()),
                     "--wait",
                 ]
             )
         elif cloud == "aws":
-            import json
-
             sh(
                 [
                     "aws",
@@ -56,12 +97,27 @@ def run(
                     "--region",
                     env["RP_REGION"],
                     "--container-overrides",
-                    json.dumps({"command": args}),
+                    json.dumps(
+                        {
+                            "command": args,
+                            "environment": [{"name": k, "value": v} for k, v in overrides.items()],
+                            "resourceRequirements": [
+                                {"type": "VCPU", "value": str(shape["cpu"])},
+                                {"type": "MEMORY", "value": str(shape["memory_gib"] * 1024)},
+                            ],
+                        }
+                    ),
+                    "--timeout",
+                    json.dumps({"attemptDurationSeconds": duration}),
+                    "--retry-strategy",
+                    '{"attempts":1}',
+                    "--tags",
+                    json.dumps(labels),
                 ]
             )
         elif cloud == "azure":
-            resolved_tag = resolve_tag(tag, allow_dirty=True)
-            release = resolve_digest(env, resolved_tag)
+            release = resolve_digest(env, resolve_tag(tag, allow_dirty=True))
+            values = deployment_env(env) | overrides
             sh(
                 [
                     "az",
@@ -70,21 +126,65 @@ def run(
                     "--resource-group",
                     env["RP_RESOURCE_GROUP"],
                     "--name",
-                    f"rp-{module}-{date.replace('-', '')}",
+                    f"rp-{module.replace('_', '-')}-{date.replace('-', '')}",
                     "--image",
                     release.reference(env["IMAGE"]),
                     "--restart-policy",
                     "Never",
+                    "--cpu",
+                    str(shape["cpu"]),
+                    "--memory",
+                    str(shape["memory_gib"]),
+                    "--subnet",
+                    env["RP_AZURE_ACI_SUBNET_ID"],
+                    "--assign-identity",
+                    env["RP_AZURE_JOB_IDENTITY_ID"],
+                    "--acr-identity",
+                    env["RP_AZURE_JOB_IDENTITY_ID"],
+                    "--environment-variables",
+                    *[f"{k}={v}" for k, v in values.items()],
+                    "--tags",
+                    *[f"{k}={v}" for k, v in labels.items()],
                     "--command-line",
-                    " ".join(args),
+                    shlex.join(args),
                 ]
             )
         else:
-            eprint(f"cannot run remotely on cloud={cloud!r}")
+            raise ValueError(f"cannot run remotely on cloud={cloud!r}")
         return
 
     resolved = resolve_tag(tag, allow_dirty=True)
-    eprint(f"running jobs.{module} for {date} locally on {resolved}")
-    sh(
-        ["docker", "run", "--rm", "--env-file", str(ENV_FILE), f"{env['IMAGE']}:{resolved}", *args],
-    )
+    mounts = []
+    if config.state.plugin == "sqlite":
+        parent = Path(config.state.path or "").parent
+        if not parent.is_absolute() or parent == Path("/"):
+            raise ValueError("local admission database needs a private absolute directory")
+        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        mounts = ["--mount", f"type=bind,source={parent},target={parent}"]
+    eprint(f"running jobs.{module} for {date} locally on {resolved} ({name})")
+    with deployment_env_file(env) as runtime:
+        sh(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--cpus",
+                str(shape["cpu"]),
+                "--memory",
+                f"{shape['memory_gib']}g",
+                "--memory-swap",
+                f"{shape['memory_gib']}g",
+                "--stop-timeout",
+                "30",
+                "--user",
+                f"{os.getuid()}:{os.getgid()}",
+                *mounts,
+                "--env-file",
+                str(runtime),
+                "--env",
+                f"RP_RESOURCE_CLASS={name}",
+                *[part for k, v in labels.items() for part in ("--label", f"{k}={v}")],
+                f"{env['IMAGE']}:{resolved}",
+                *args,
+            ]
+        )

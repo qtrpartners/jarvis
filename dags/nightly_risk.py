@@ -36,9 +36,7 @@ with DAG(
         "run_var",
         "run_var",
         env={"RP_VAR_LOOKBACK_DAYS": "500"},
-        cpu="8",
-        memory="32Gi",
-        timeout_seconds=7200,
+        resource_class="large-memory",
     )
 
     check = verify.override(task_id="verify_var")(

@@ -66,7 +66,7 @@ run "least_privilege_identity_contract" {
   command = apply
 
   assert {
-    condition     = toset(keys(google_service_account.roles)) == toset(["deployer", "ci", "recovery", "integration", "control", "job", "feed", "notebook"])
+    condition     = toset(keys(google_service_account.roles)) == toset(["deployer", "ci", "recovery", "integration", "control", "job", "feed", "notebook", "research"])
     error_message = "Every automation and runtime role must have a separate user-managed service account."
   }
 
@@ -116,7 +116,7 @@ run "least_privilege_identity_contract" {
 
   assert {
     condition = (
-      length(google_service_account_iam_member.deployer_act_as) == 4 &&
+      length(google_service_account_iam_member.deployer_act_as) == 5 &&
       alltrue([
         for name, binding in google_service_account_iam_member.deployer_act_as :
         binding.role == "roles/iam.serviceAccountUser" &&
@@ -262,8 +262,7 @@ run "least_privilege_identity_contract" {
       google_storage_bucket_iam_member.job_data.bucket == google_storage_bucket.data.name &&
       google_storage_bucket_iam_member.feed_write.role == "roles/storage.objectCreator" &&
       google_storage_bucket_iam_member.feed_write.bucket == google_storage_bucket.data.name &&
-      google_storage_bucket_iam_member.notebook_read.role == "roles/storage.objectViewer" &&
-      google_storage_bucket_iam_member.notebook_read.bucket == google_storage_bucket.data.name &&
+      length(google_storage_bucket_iam_member.notebook_read) == 0 &&
       google_storage_bucket_iam_member.job_scratch.role == "roles/storage.objectAdmin" &&
       google_storage_bucket_iam_member.job_scratch.bucket == google_storage_bucket.scratch.name &&
       google_storage_bucket_iam_member.notebook_scratch.role == "roles/storage.objectAdmin" &&
@@ -680,4 +679,83 @@ run "host_replacement_unlocks_only_one_role" {
     )
     error_message = "A host replacement may disable deletion protection only for its selected VM role."
   }
+}
+
+run "named_resource_class_contract" {
+  command = apply
+
+  assert {
+    condition = (
+      google_cloud_run_v2_job.research.name == "research-job" &&
+      google_cloud_run_v2_job.research.template[0].template[0].containers[0].resources[0].limits.memory == "8Gi" &&
+      google_cloud_run_v2_job.research.template[0].template[0].timeout == "3630s" &&
+      toset(keys(google_cloud_run_v2_job.resource_class)) == toset(["small", "large-memory"]) &&
+      alltrue([for name, job in google_cloud_run_v2_job.resource_class :
+        job.name == "research-job-${name}" &&
+        job.labels.resource_class == name &&
+        job.labels.resource_policy == "resources-v1" &&
+        job.labels.cost_owner == "research" &&
+        job.template[0].task_count == 1 && job.template[0].parallelism == 1 &&
+        job.template[0].template[0].max_retries == 0 &&
+        job.template[0].template[0].containers[0].resources[0].limits.cpu == tostring(local.resource_catalog.classes[name].cpu) &&
+        job.template[0].template[0].containers[0].resources[0].limits.memory == "${local.resource_catalog.classes[name].memory_gib}Gi" &&
+        google_cloud_run_v2_job_iam_member.class_executor[name].name == job.name &&
+        google_cloud_run_v2_job_iam_member.class_viewer[name].name == job.name
+      ])
+    )
+    error_message = "Every class needs a sized, labelled, bounded definition and scoped execution/read grants."
+  }
+}
+
+run "governed_analysis_egress" {
+  command = apply
+  variables {
+    notebook_egress = [{ cidr = "10.1.2.3/32", protocol = "tcp", port = 5432 }]
+  }
+  assert {
+    condition = (
+      length(google_storage_bucket_iam_member.notebook_read) == 0 &&
+      length(google_compute_firewall.notebook_egress_deny) == 2 &&
+      alltrue([for rule in google_compute_firewall.notebook_egress_deny :
+        rule.direction == "EGRESS" && rule.priority == 200 &&
+        rule.target_service_accounts == toset([google_service_account.roles["notebook"].email])
+      ]) &&
+      google_compute_firewall.notebook_egress_allow["0"].priority == 100 &&
+      google_compute_firewall.notebook_egress_allow["0"].destination_ranges == toset(["10.1.2.3/32"])
+    )
+    error_message = "Notebook egress must allow only explicit endpoints, with IPv4/IPv6 deny rules and no market-file grant."
+  }
+}
+
+run "world_route_for_analysis_is_rejected" {
+  command = plan
+  variables {
+    notebook_egress = [{ cidr = "0.0.0.0/0", protocol = "tcp", port = 443 }]
+  }
+  expect_failures = [var.notebook_egress]
+}
+
+run "research_target_uses_separate_identity_and_storage" {
+  command = apply
+  variables {
+    research_artifact_name       = "jarvis-dev-research-reports"
+    research_application_image   = "us-central1-docker.pkg.dev/example/research/alpha@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    research_runtime_environment = { RP_ANALYSIS_CONFIG = "reviewed-analysis", RP_RESOURCE_CONFIG = "reviewed-budget" }
+  }
+  assert {
+    condition = (length(google_cloud_run_v2_job.research_analysis) == 3 &&
+      google_cloud_run_v2_job.research_analysis["large-memory"].template[0].template[0].containers[0].resources[0].limits.memory == "32Gi" &&
+      google_storage_bucket.research[0].versioning[0].enabled &&
+      google_logging_log_view_iam_member.research_reader[0].role == "roles/logging.viewAccessor"
+    )
+    error_message = "Research must use durable separate storage, bounded classes and scoped logs."
+  }
+}
+run "research_unreviewed_target_rejected" {
+  command = plan
+  variables {
+    research_artifact_name     = "jarvis-dev-research-reports"
+    research_application_image = "us-central1-docker.pkg.dev/example/research/alpha@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+  expect_failures = [google_cloud_run_v2_job.research_analysis]
 }
