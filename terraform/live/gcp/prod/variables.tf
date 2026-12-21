@@ -188,3 +188,20 @@ variable "research_runtime_environment" {
   type    = map(string)
   default = {}
 }
+
+variable "platform_alerts_enabled" {
+  type    = bool
+  default = false
+}
+variable "critical_notification_channels" {
+  type    = list(string)
+  default = []
+}
+variable "enable_alert_route_drill" {
+  type    = bool
+  default = false
+}
+variable "storage_growth_warning_bytes" {
+  type    = number
+  default = 107374182400
+}

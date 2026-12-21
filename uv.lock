@@ -2472,6 +2472,22 @@ wheels = [
 ]
 
 [[package]]
+name = "google-cloud-monitoring-dashboards"
+version = "2.22.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-core", extra = ["grpc"] },
+    { name = "google-auth" },
+    { name = "grpcio" },
+    { name = "proto-plus" },
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bf/f7/1fd4636d60e782b9c34b3de0837239b1d1e70aa67a9461ba0e61387ab65e/google_cloud_monitoring_dashboards-2.22.0.tar.gz", hash = "sha256:3243f1df5f1798913d75277151e70c5f868ef182f8e4761c96071903566f21a3", size = 115959, upload-time = "2026-06-22T23:21:54.148Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/84/bbfa46cf0753770705ff841c902791bc2d9ee364dc9be566b90cbd6d4bfc/google_cloud_monitoring_dashboards-2.22.0-py3-none-any.whl", hash = "sha256:e176edefa41063d7366fad88d4351c642ada826bda4f07e79299c8b75687608b", size = 141761, upload-time = "2026-06-22T23:19:43.096Z" },
+]
+
+[[package]]
 name = "google-cloud-orchestration-airflow"
 version = "1.22.0"
 source = { registry = "https://pypi.org/simple" }
@@ -5429,6 +5445,7 @@ gcp = [
     { name = "apache-airflow-providers-google" },
     { name = "gcsfs" },
     { name = "google-cloud-monitoring" },
+    { name = "google-cloud-monitoring-dashboards" },
     { name = "google-cloud-secret-manager" },
     { name = "google-cloud-storage" },
 ]
@@ -5449,6 +5466,7 @@ requires-dist = [
     { name = "gcsfs", marker = "extra == 'gcp'", specifier = ">=2024.6.0" },
     { name = "ggstyle", git = "https://github.com/joshuamyers22/ggstyle.git?rev=d19e333cdf101179f19f8221b36ef7b77d11f884" },
     { name = "google-cloud-monitoring", marker = "extra == 'gcp'", specifier = ">=2.24,<3" },
+    { name = "google-cloud-monitoring-dashboards", marker = "extra == 'gcp'", specifier = ">=2,<3" },
     { name = "google-cloud-secret-manager", marker = "extra == 'gcp'", specifier = ">=2.20" },
     { name = "google-cloud-storage", marker = "extra == 'gcp'", specifier = ">=2.17" },
     { name = "httpx", specifier = ">=0.27" },

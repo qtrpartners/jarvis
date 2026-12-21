@@ -646,3 +646,34 @@ variable "research_runtime_environment" {
     error_message = "Only non-secret reader/audit/admission profile configuration is permitted."
   }
 }
+
+variable "platform_alerts_enabled" {
+  type        = bool
+  default     = false
+  description = "Activate reviewed P6.3 policies after metric/evidence coverage and routing qualification."
+}
+variable "critical_notification_channels" {
+  type        = list(string)
+  default     = []
+  description = "Existing verified Cloud Monitoring paging channel IDs. No implicit email fallback."
+  validation {
+    condition = length(var.critical_notification_channels) <= 8 && length(toset(var.critical_notification_channels)) == length(var.critical_notification_channels) && alltrue([
+      for channel in var.critical_notification_channels : can(regex("^projects/${var.project_id}/notificationChannels/[0-9]+$", channel))
+    ])
+    error_message = "Use at most eight distinct existing notification-channel IDs in this project."
+  }
+}
+variable "enable_alert_route_drill" {
+  type        = bool
+  default     = false
+  description = "Explicit non-production routing-only log alert; never contributes to SLO metrics."
+}
+variable "storage_growth_warning_bytes" {
+  type        = number
+  default     = 107374182400
+  description = "Reviewed seven-day platform-bucket growth warning; default 100 GiB."
+  validation {
+    condition     = var.storage_growth_warning_bytes > 0
+    error_message = "Storage growth threshold must be positive."
+  }
+}

@@ -128,6 +128,9 @@ def main() -> int:
         finally:
             if engine is not None:
                 engine.dispose()
+        from jobs.common.alert_observer import observe_file
+
+        observe_file()
         if args.once:
             return 0 if ok else 1
         stop.wait(max(0, 60 - (time.monotonic() - started)))

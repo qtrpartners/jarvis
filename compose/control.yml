@@ -74,6 +74,7 @@ x-airflow-common: &airflow-common
     RP_BATCH_JOB_QUEUE: ${RP_BATCH_JOB_QUEUE:-}
     RP_ALERT_EMAILS: ${RP_ALERT_EMAILS:-}
     RP_TIMEZONE: ${RP_TIMEZONE:-UTC}
+    RP_ALERT_EVIDENCE_FILE: ${RP_ALERT_EVIDENCE_FILE:-/data/operations/alert-evidence.json}
     RP_IMAGE: ${IMAGE}
     RP_IMAGE_TAG: ${IMAGE_TAG}
     RP_IMAGE_DIGEST: ${IMAGE_DIGEST:-}
@@ -145,8 +146,13 @@ services:
   metrics:
     <<: *airflow-common
     command: ["python", "-m", "jobs.common.platform_probe"]
+    volumes:
+      - ${RP_OPERATIONAL_EVIDENCE_HOST_PATH:-operations-evidence}:/data/operations:ro
     depends_on:
       - api-server
     deploy:
       resources:
         limits: {cpus: "0.5", memory: 256M}
+
+volumes:
+  operations-evidence:

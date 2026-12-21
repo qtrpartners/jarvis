@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "control_failed": {
+      "metric": "control_up",
+      "test": "jsonPayload.value=0",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "scheduler_stale": {
+      "metric": "scheduler_heartbeat_age_seconds",
+      "test": "jsonPayload.value>60",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "queue_old": {
+      "metric": "airflow_queue_age_seconds",
+      "test": "jsonPayload.value>900",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "dag"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "job_failed": {
+      "metric": "job_attempts",
+      "test": "jsonPayload.dimensions.state=\"failed\"",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "job",
+        "resource_class"
+      ],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "worker_timeout": {
+      "metric": "resource_attempts",
+      "test": "jsonPayload.dimensions.state=\"timeout\"",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "job",
+        "resource_class"
+      ],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "publication_failed": {
+      "metric": "publication_events",
+      "test": "jsonPayload.dimensions.state=\"failed\"",
+      "severity": "critical",
+      "owner": "data_product_owner",
+      "dimensions": [
+        "job"
+      ],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "feed_disconnected": {
+      "metric": "feed_connected",
+      "test": "jsonPayload.value=0",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "consumer"
+      ],
+      "scope": "feed",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "feed_lag_unknown": {
+      "metric": "feed_lag_available",
+      "test": "jsonPayload.value=0",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "consumer"
+      ],
+      "scope": "feed",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "feed_lagged": {
+      "metric": "feed_publication_lag_seconds",
+      "test": "jsonPayload.value>120",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "consumer"
+      ],
+      "scope": "feed",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "feed_pending": {
+      "metric": "feed_pending_age_seconds",
+      "test": "jsonPayload.value>120",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "consumer"
+      ],
+      "scope": "feed",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "feed_gap": {
+      "metric": "feed_gaps",
+      "test": "jsonPayload.value=1",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "consumer"
+      ],
+      "scope": "feed",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "collector_failed": {
+      "metric": "collector_up",
+      "test": "jsonPayload.value=0",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "component"
+      ],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "container_failed": {
+      "metric": "container_up",
+      "test": "jsonPayload.value=0 AND jsonPayload.dimensions.role=(\"control\" OR \"feed\")",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "role",
+        "service"
+      ],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "metric_rejected": {
+      "metric": "metric_export_errors",
+      "test": "jsonPayload.value=1",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [],
+      "scope": "any",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "runtime"
+    },
+    "slo_budget_half": {
+      "metric": "slo_budget_consumed_ratio",
+      "test": "jsonPayload.value>=0.5 AND jsonPayload.value<1",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "objective",
+        "stream"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "all_slos"
+    },
+    "slo_budget_exhausted": {
+      "metric": "slo_budget_consumed_ratio",
+      "test": "jsonPayload.value>=1",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "objective",
+        "stream"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "all_slos"
+    },
+    "slo_unknown": {
+      "metric": "slo_evidence_known",
+      "test": "jsonPayload.value=0",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "objective",
+        "stream"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "all_slos"
+    },
+    "slo_guardrail_breach": {
+      "metric": "slo_guardrail_breaches",
+      "test": "jsonPayload.value=1",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "objective",
+        "stream"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "all_slos"
+    },
+    "ops_unknown": {
+      "metric": "ops_guardrail_known",
+      "test": "jsonPayload.value=0",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "check"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "operating_controls"
+    },
+    "ops_warning": {
+      "metric": "ops_guardrail_severity",
+      "test": "jsonPayload.value=1",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "check"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "operating_controls"
+    },
+    "ops_critical": {
+      "metric": "ops_guardrail_severity",
+      "test": "jsonPayload.value=2",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "check"
+      ],
+      "scope": "control",
+      "runbook": "docs/dashboards-alerts.md",
+      "coverage": "operating_controls"
+    },
+    "host_failed": {
+      "metric": "host_role_up",
+      "test": "jsonPayload.value=0 AND jsonPayload.dimensions.role=(\"control\" OR \"feed\")",
+      "severity": "critical",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "role"
+      ],
+      "scope": "any",
+      "runbook": "docs/service-supervision.md",
+      "coverage": "runtime"
+    }
+  },
+  "missing_sources": {
+    "control": {
+      "metric": "control_up",
+      "role": "control",
+      "labels": {},
+      "minutes": 2
+    },
+    "feed": {
+      "metric": "feed_connected",
+      "role": "feed",
+      "labels": {
+        "consumer": "primary"
+      },
+      "minutes": 2
+    },
+    "host_control": {
+      "metric": "host_role_up",
+      "role": "control",
+      "labels": {
+        "role": "control"
+      },
+      "minutes": 2
+    },
+    "host_feed": {
+      "metric": "host_role_up",
+      "role": "feed",
+      "labels": {
+        "role": "feed"
+      },
+      "minutes": 2
+    },
+    "evidence_observer": {
+      "metric": "collector_up",
+      "role": "control",
+      "labels": {
+        "component": "alerts"
+      },
+      "minutes": 2
+    }
+  }
+}

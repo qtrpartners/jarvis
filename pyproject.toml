@@ -44,6 +44,7 @@ gcp = [
   "google-cloud-storage>=2.17",
   "google-cloud-secret-manager>=2.20",
   "google-cloud-monitoring>=2.24,<3",
+  "google-cloud-monitoring-dashboards>=2,<3",
 ]
 aws = [
   "apache-airflow-providers-amazon>=9.0.0",

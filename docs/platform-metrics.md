@@ -4,7 +4,8 @@ P6.2 adds structured metric events to the job/consumer paths, a read-only Airflo
 observer, host/container health observations, GCP log-based descriptors and a
 native capacity/quota query inventory. This is implemented and qualified locally;
 the updated image, host AMI and Terraform configuration have not been deployed.
-Dashboards, paging destinations and tested notification delivery remain P6.3.
+The [P6.3 dashboards and alert policies](dashboards-alerts.md) are implemented locally.
+Critical paging selection and live delivery tests are deferred at the user's request.
 
 The versioned source is
 [`platform-metrics.v1.json`](../jobs/common/platform-metrics.v1.json). The installed
