@@ -6,7 +6,7 @@ locals {
     sql_connections = "metric.type=\"cloudsql.googleapis.com/database/postgresql/num_backends\" AND resource.type=\"cloudsql_database\" AND resource.labels.database_id=\"${var.project_id}:${google_sql_database_instance.airflow.name}\""
     run_quota_usage = "metric.type=\"serviceruntime.googleapis.com/quota/allocation/usage\" AND resource.type=\"consumer_quota\" AND resource.labels.service=\"run.googleapis.com\" AND resource.labels.location=\"${var.region}\" AND resource.labels.project_id=\"${var.project_id}\""
     run_quota_limit = "metric.type=\"serviceruntime.googleapis.com/quota/limit\" AND resource.type=\"consumer_quota\" AND resource.labels.service=\"run.googleapis.com\" AND resource.labels.location=\"${var.region}\" AND resource.labels.project_id=\"${var.project_id}\""
-    bucket_bytes    = "metric.type=\"storage.googleapis.com/storage/total_bytes\" AND resource.type=\"gcs_bucket\" AND resource.labels.project_id=\"${var.project_id}\" AND resource.labels.bucket_name=(${join(" OR ", [for name in local.managed_metric_buckets : jsonencode(name)])})"
+    bucket_bytes    = "metric.type=\"storage.googleapis.com/storage/total_bytes\" AND resource.type=\"gcs_bucket\" AND resource.labels.project_id=\"${var.project_id}\" AND (${join(" OR ", [for name in local.managed_metric_buckets : "resource.labels.bucket_name=${jsonencode(name)}"])})"
   }
   dashboard_panels = {
     reliability = [

@@ -130,3 +130,14 @@ After apply, verify the configured values with:
 scripts/gcp-live.sh prod output
 terraform -chdir=terraform/gcp test
 ```
+
+## Managed log-view policy changes
+
+The deployer uses Logs Configuration Writer for descriptors and log-view
+configuration. Google documents `logging.views.setIamPolicy` separately from
+that role in the [Logging permission catalog](https://docs.cloud.google.com/iam/docs/roles-permissions/logging).
+Jarvis adds a custom role containing only that mutation permission, conditioned
+to the exact `jarvis-canary` and `jarvis-research` views in its project. Runtime
+workloads keep view-scoped read grants; no general Logging Admin role is added.
+The canary runtime account separately grants serviceAccountUser only to the
+platform deployer so it can create/update the dedicated job definition.

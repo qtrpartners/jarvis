@@ -883,3 +883,17 @@ run "live_monitoring_api_contracts" {
     error_message = "Live monitoring requires closed range selectors, the seven-day query minimum evaluation interval, and scoped deployer actAs on the canary identity."
   }
 }
+
+run "managed_log_view_policy_and_bucket_filter_contract" {
+  command = apply
+  assert {
+    condition = (
+      google_project_iam_custom_role.deployer_log_view_policy.permissions == toset(["logging.views.setIamPolicy"]) &&
+      strcontains(google_project_iam_member.deployer_log_view_policy.condition[0].expression, "/views/jarvis-canary") &&
+      strcontains(google_project_iam_member.deployer_log_view_policy.condition[0].expression, "/views/jarvis-research") &&
+      !strcontains(local.dashboard_native_filters.bucket_bytes, "bucket_name=(") &&
+      length(regexall("resource.labels.bucket_name=", local.dashboard_native_filters.bucket_bytes)) == 4
+    )
+    error_message = "View policy mutation must stay on managed views; Monitoring bucket filters need full OR comparisons, unlike Logging filter shorthand."
+  }
+}

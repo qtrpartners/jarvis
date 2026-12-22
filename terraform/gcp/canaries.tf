@@ -96,12 +96,13 @@ resource "google_logging_log_view" "canary" {
   filter   = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"${google_cloud_run_v2_job.canary.name}\""
 }
 resource "google_logging_log_view_iam_member" "canary" {
-  parent   = google_logging_log_view.canary.parent
-  location = "global"
-  bucket   = "_Default"
-  name     = google_logging_log_view.canary.name
-  role     = "roles/logging.viewAccessor"
-  member   = "serviceAccount:${google_service_account.roles["control"].email}"
+  parent     = google_logging_log_view.canary.parent
+  location   = "global"
+  bucket     = "_Default"
+  name       = google_logging_log_view.canary.name
+  role       = "roles/logging.viewAccessor"
+  member     = "serviceAccount:${google_service_account.roles["control"].email}"
+  depends_on = [google_project_iam_member.deployer_log_view_policy]
 }
 output "synthetic_canaries" {
   value = {
