@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "policy_id": "operating-cadence-v1",
+  "status": "defined_live_reviews_pending",
+  "effective_at": "2026-12-22T00:00:00Z",
+  "timezone": "UTC",
+  "accountable_maintainer": "joshuamyers22",
+  "calendar_behavior": "fixed_utc_no_holiday_shift",
+  "evidence_retention_minimum_days": 90,
+  "roster_status": "named_responders_and_backup_acceptance_required",
+  "notification_behavior": "calendar_artifact_only_no_external_events_or_notifications_created",
+  "routines": {
+    "daily_health": {
+      "title": "Daily health and coverage",
+      "owner_role": "platform_on_call",
+      "first_due_at": "2026-12-22T18:00:00Z",
+      "calendar_rrule": "FREQ=DAILY",
+      "calendar_review_minutes": 30,
+      "runbook": "docs/operating-cadence.md#daily-health",
+      "execution": "manual",
+      "required_evidence": [
+        "fresh per-stream scorecard and unknowns",
+        "database consumer/control/canary observations",
+        "backup status and incident handoffs"
+      ],
+      "last_completed_at": null
+    },
+    "security_workday": {
+      "title": "Working-day security intake",
+      "owner_role": "release_owner",
+      "first_due_at": "2026-12-22T17:30:00Z",
+      "calendar_rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+      "calendar_review_minutes": 30,
+      "runbook": "docs/operating-cadence.md#security-intake",
+      "execution": "manual",
+      "required_evidence": [
+        "advisory/finding intake",
+        "UTC discovery and remediation deadlines",
+        "verified deployed fix or containment references"
+      ],
+      "last_completed_at": null
+    },
+    "weekly_health_cost": {
+      "title": "Weekly health and cost review",
+      "owner_role": "platform_owner",
+      "first_due_at": "2026-12-28T17:00:00Z",
+      "calendar_rrule": "FREQ=WEEKLY;BYDAY=MO",
+      "calendar_review_minutes": 60,
+      "runbook": "docs/operating-cadence.md#weekly-health-and-cost",
+      "execution": "manual",
+      "required_evidence": [
+        "all 14 objectives and per-stream budget decisions",
+        "actual/forecast cost and quota/storage headroom",
+        "incidents, live gate register and action follow-up"
+      ],
+      "last_completed_at": null
+    },
+    "monthly_dependencies": {
+      "title": "Monthly dependency review",
+      "owner_role": "release_owner",
+      "first_due_at": "2027-01-07T17:00:00Z",
+      "calendar_rrule": "FREQ=MONTHLY;BYMONTHDAY=7",
+      "calendar_review_minutes": 60,
+      "runbook": "docs/operating-cadence.md#monthly-dependencies",
+      "execution": "dependabot_proposals_manual_review",
+      "required_evidence": [
+        "complete dependency/host/tool inventory",
+        "accepted/deferred updates with owner and next date",
+        "exact replacement artifact security/staging evidence"
+      ],
+      "last_completed_at": null
+    },
+    "monthly_access": {
+      "title": "Monthly access review",
+      "owner_role": "platform_owner",
+      "first_due_at": "2027-01-07T18:00:00Z",
+      "calendar_rrule": "FREQ=MONTHLY;BYMONTHDAY=7",
+      "calendar_review_minutes": 60,
+      "runbook": "docs/operating-cadence.md#monthly-access",
+      "execution": "manual",
+      "required_evidence": [
+        "current identities and accepted role roster",
+        "effective database/cloud/secret/network/audit grants",
+        "approved removals, expiry and denial checks"
+      ],
+      "last_completed_at": null
+    },
+    "quarterly_recovery_rollback": {
+      "title": "Quarterly restore and rollback review",
+      "owner_role": "recovery_operator",
+      "first_due_at": "2027-01-21T18:00:00Z",
+      "calendar_rrule": "FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=21",
+      "calendar_review_minutes": 60,
+      "runbook": "docs/operating-cadence.md#quarterly-restore-and-rollback",
+      "execution": "staging_restore_workflow_plus_manual_rollback",
+      "required_evidence": [
+        "all four staging restore components and cleanup",
+        "distinct compatible-digest rollback and measured validation",
+        "P6.6 native fault matrix and unresolved acceptance gaps"
+      ],
+      "last_completed_at": null
+    },
+    "annual_threat_capacity": {
+      "title": "Annual threat model and capacity review",
+      "owner_role": "platform_owner",
+      "first_due_at": "2027-01-31T18:00:00Z",
+      "calendar_rrule": "FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=31",
+      "calendar_review_minutes": 120,
+      "runbook": "docs/operating-cadence.md#annual-threat-model-and-capacity",
+      "execution": "manual",
+      "required_evidence": [
+        "versioned trust/data-flow/threat review",
+        "measured workload/growth/quota/retention/recovery forecast",
+        "reviewed capacity/security decisions and funded actions"
+      ],
+      "last_completed_at": null
+    }
+  },
+  "event_reviews": {
+    "triggers": [
+      "after_incident",
+      "after_release",
+      "after_material_architecture_or_source_change"
+    ],
+    "owner_role": "platform_owner",
+    "runbook": "docs/operating-cadence.md#event-driven-review"
+  },
+  "phase6_acceptance": {
+    "status": "blocked_live_qualification_pending",
+    "window_start": null,
+    "window_end": null,
+    "production_authorization": false,
+    "runbook": "docs/operating-cadence.md#thirty-day-operating-acceptance",
+    "gates": [
+      {
+        "id": "source_model_identity_network",
+        "owner_role": "data_product_owner",
+        "state": "pending"
+      },
+      {
+        "id": "deployed_metrics_and_queries",
+        "owner_role": "platform_owner",
+        "state": "pending"
+      },
+      {
+        "id": "critical_routes_receipt_ack",
+        "owner_role": "platform_on_call",
+        "state": "deferred_per_user"
+      },
+      {
+        "id": "scheduled_canaries_and_tunnel",
+        "owner_role": "platform_on_call",
+        "state": "pending"
+      },
+      {
+        "id": "native_fault_restore_cutover",
+        "owner_role": "recovery_operator",
+        "state": "pending"
+      },
+      {
+        "id": "named_roster_and_private_ledger",
+        "owner_role": "platform_owner",
+        "state": "pending"
+      },
+      {
+        "id": "thirty_day_live_review",
+        "owner_role": "platform_owner",
+        "state": "not_started"
+      }
+    ]
+  }
+}

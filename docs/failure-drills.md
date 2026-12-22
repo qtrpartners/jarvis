@@ -125,6 +125,6 @@ and unknowns. Local component timings do not start or stop a production recovery
 clock. A failure at its deadline remains a failed event after eventual recovery.
 Record rollback/abort decisions and every temporary access/resource disposition.
 Retain evidence for at least 90 days and longer where the release/recovery policy
-requires. P6.7 establishes the recurring operating cadence; it must track remaining
-live qualification, ownership and incidents rather than treating local green as
-Phase 6 production acceptance.
+requires. [P6.7 operating cadence](operating-cadence.md) tracks remaining live qualification,
+ownership and incidents through the private gate register and review deadlines.
+Local green is not Phase 6 production acceptance.

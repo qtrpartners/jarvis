@@ -1,0 +1,102 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Jarvis//Operating Cadence v1//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:jarvis-daily_health@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20261222T173000Z
+DTEND:20261222T180000Z
+RRULE:FREQ=DAILY
+SUMMARY:Jarvis - Daily health and coverage
+DESCRIPTION:Owner role: platform_on_call. Review and evidence deadline at e
+ vent end. Map to an accepted named operator and backup. Policy and runbook
+ : docs/operating-cadence.md. No production change or notification authoriz
+ ed.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-security_workday@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20261222T170000Z
+DTEND:20261222T173000Z
+RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR
+SUMMARY:Jarvis - Working-day security intake
+DESCRIPTION:Owner role: release_owner. Review and evidence deadline at even
+ t end. Map to an accepted named operator and backup. Policy and runbook: d
+ ocs/operating-cadence.md. No production change or notification authorized.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-weekly_health_cost@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20261228T160000Z
+DTEND:20261228T170000Z
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:Jarvis - Weekly health and cost review
+DESCRIPTION:Owner role: platform_owner. Review and evidence deadline at eve
+ nt end. Map to an accepted named operator and backup. Policy and runbook:
+  docs/operating-cadence.md. No production change or notification authorize
+ d.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-monthly_dependencies@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20270107T160000Z
+DTEND:20270107T170000Z
+RRULE:FREQ=MONTHLY;BYMONTHDAY=7
+SUMMARY:Jarvis - Monthly dependency review
+DESCRIPTION:Owner role: release_owner. Review and evidence deadline at even
+ t end. Map to an accepted named operator and backup. Policy and runbook: d
+ ocs/operating-cadence.md. No production change or notification authorized.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-monthly_access@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20270107T170000Z
+DTEND:20270107T180000Z
+RRULE:FREQ=MONTHLY;BYMONTHDAY=7
+SUMMARY:Jarvis - Monthly access review
+DESCRIPTION:Owner role: platform_owner. Review and evidence deadline at eve
+ nt end. Map to an accepted named operator and backup. Policy and runbook:
+  docs/operating-cadence.md. No production change or notification authorize
+ d.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-quarterly_recovery_rollback@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20270121T170000Z
+DTEND:20270121T180000Z
+RRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=21
+SUMMARY:Jarvis - Quarterly restore and rollback review
+DESCRIPTION:Owner role: recovery_operator. Review and evidence deadline at
+  event end. Map to an accepted named operator and backup. Policy and runbo
+ ok: docs/operating-cadence.md. No production change or notification author
+ ized.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+UID:jarvis-annual_threat_capacity@operations.invalid
+DTSTAMP:20261222T000000Z
+DTSTART:20270131T160000Z
+DTEND:20270131T180000Z
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=31
+SUMMARY:Jarvis - Annual threat model and capacity review
+DESCRIPTION:Owner role: platform_owner. Review and evidence deadline at eve
+ nt end. Map to an accepted named operator and backup. Policy and runbook:
+  docs/operating-cadence.md. No production change or notification authorize
+ d.
+TRANSP:TRANSPARENT
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR

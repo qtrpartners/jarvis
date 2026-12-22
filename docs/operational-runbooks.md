@@ -554,6 +554,14 @@ owner approval and the policy's minimum 24 healthy hours after correction; elaps
 time alone cannot cure a zero-budget breach. Record any exception under the
 service-objective/release policy, including owner, expiry and scope.
 
+## Operating review handoff
+
+Carry incidents, misses, unknowns and recovery follow-up into the
+[P6.7 cadence](operating-cadence.md) and [private review record](operating-review-record.md).
+A scheduled review never delays tighter acknowledgement/security deadlines.
+Unassigned review ownership or incomplete evidence stays pending/overdue; do not
+turn an untested route or a local drill into production acceptance.
+
 ## Close and hand off
 
 The incident owner confirms recovery against the applicable section and records

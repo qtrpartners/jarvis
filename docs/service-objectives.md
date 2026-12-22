@@ -194,6 +194,15 @@ platform on-call/backup, data product owner, recovery operator, release owner an
 research owner to actual responders and verify delivery/acknowledgement. An
 unassigned role is an incomplete operational gate.
 
+## Operating review cadence
+
+Use [P6.7 operating cadence](operating-cadence.md) for daily inspection, weekly
+health/cost decisions, monthly dependency/access reviews, quarterly recovery and
+annual threat/capacity review. The [private record](operating-review-record.md)
+preserves current per-stream evidence and the exact 30-day acceptance window.
+The seven-day policy review interval does not replace daily inspection or
+incident/release review. No completed live review or alert receipt is prefilled.
+
 ## Offline review and evidence
 
 The offline reviewer accepts reviewed aggregate counts and evidence references;

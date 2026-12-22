@@ -917,7 +917,8 @@ Goal: make failures detectable and recovery routine.
   recovery. A private [incident record](docs/incident-record.md) preserves clocks,
   approvals, loss/unknowns, cleanup and handoff. Objective/alert runbook references
   and the packaged policy are synchronized. No live drill, production restore,
-  notification or provider-parity qualification is claimed; P6.6 is next.
+  notification or provider-parity qualification is claimed; fault qualification
+  is tracked by P6.6.
 - **P6.6 Run failure drills — local exercise implementation complete, 2026-12-21.**
   An isolated runner owns disposable PostgreSQL/Airflow fixtures and records ten
   fault/recovery scenarios: pre/post-commit kill, acknowledgement loss, malformed
@@ -928,10 +929,19 @@ Goal: make failures detectable and recovery routine.
   Whole cloud VM loss, managed HA/PITR cutover, cloud IAM and private dependency
   faults remain explicit staging qualification gates; process/SQL drills do not
   substitute for them. Critical paging/live routing remain deferred per user
-  instruction. P6.7 operating cadence is next; Phase 6 live acceptance remains open.
-- **P6.7 Establish operating cadence.** Weekly health/cost review, monthly dependency
-  and access review, quarterly restore/rollback drill, and annual threat-model and
-  capacity review.
+  instruction. P6.7 defines the operating cadence; Phase 6 live acceptance remains open.
+- **P6.7 Establish operating cadence — policy and calendar complete locally,
+  2026-12-21.** The [operating cadence](docs/operating-cadence.md), versioned
+  [contract](config/operations/operating-cadence.v1.json) and importable UTC
+  [calendar](config/operations/operating-cadence.ics) define daily health/security,
+  weekly health/cost, monthly dependency/access, quarterly restore/rollback and
+  annual threat/capacity reviews. Accepted owner/backup mapping, evidence,
+  escalation, action tracking and retention use a private
+  [review record](docs/operating-review-record.md). Existing Dependabot and staging
+  recovery automation remain separate from manual sign-off. No external calendar
+  events/notifications or completed reviews are invented. The 30-day live review
+  is not started; critical paging stays deferred and Phase 6 live gates remain
+  open. Close those gates before advancing Phase 7 production-provider parity.
 
 Exit gate:
 
