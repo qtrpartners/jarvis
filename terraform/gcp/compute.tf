@@ -90,6 +90,10 @@ resource "google_compute_instance" "notebook" {
   # Started on demand. Terraform manages its existence, not its power state.
   desired_status = "TERMINATED"
 
+  lifecycle {
+    ignore_changes = [desired_status]
+  }
+
   boot_disk {
     initialize_params {
       image = var.host_images.notebook
