@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "scope": "p6.6_local_synthetic_only",
+  "started_at": "2026-12-22T00:54:24.122108+00:00",
+  "finished_at": "2026-12-22T00:56:24.196666+00:00",
+  "runtime_image": "jarvis-p64:qualification",
+  "runtime_image_id": "sha256:0d7e47d4476b84c89d8cf70127dd418d9150ece777dfccb016738aeea025a4df",
+  "source_commit": "c5a13bfeecbcb20f2467b76498531fd489d9d999",
+  "qualified_source_sha256": {
+    "scripts/exercise_failure_drills.py": "79d167d6ee43bf8f0c492cebfbc4225250b967ebe2e67b5ebe765b2f192bd0fe",
+    "scripts/smoke-image.sh": "78d7ba7c22766ce357af3f2dfafb9a9ad0ec88c556e494c3e7e3738fbf598b0e",
+    "tests/test_data_access/test_incremental.py": "dd031ed4489cae9847f5be9ed047f48b2b635fc12abd5a9f526deba70e596886",
+    "tests/test_jobs/test_resources.py": "f22c1ff02ebb6daf40062a5a168cf48624a73ae5f63659f385a9c41aee143c88",
+    "jobs/common/data_access/incremental.py": "9002b39bac1f46c2d4d0e09fed0d53eef0008c15944755ef391f44c5595dea55",
+    "jobs/common/resources.py": "4051ba50a0ba08d978f05815911e725859f205153ec7448b80b6d3d5c836999d",
+    "jobs/common/platform_probe.py": "b0f9de8af7c129ee67c24956f55a81bf327fdff11dccd3c7e2af813a605e8d9b"
+  },
+  "failed_stage": null,
+  "scenarios": [
+    {
+      "scenario": "consumer_precommit_kill",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 2,
+      "elapsed_seconds": 1.5075944580021314
+    },
+    {
+      "scenario": "consumer_postcommit_kill",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 2,
+      "elapsed_seconds": 1.3350913749891333
+    },
+    {
+      "scenario": "consumer_ack_loss",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 2,
+      "elapsed_seconds": 0.6662432080192957
+    },
+    {
+      "scenario": "malformed_database_result",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 2,
+      "elapsed_seconds": 0.6288998329837341
+    },
+    {
+      "scenario": "database_permission_revoked",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 1,
+      "elapsed_seconds": 0.7047535000019707
+    },
+    {
+      "scenario": "database_unavailable",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 1,
+      "elapsed_seconds": 2.7538099999947008
+    },
+    {
+      "scenario": "batch_timeout_descendants",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 1,
+      "elapsed_seconds": 0.8704282499966212
+    },
+    {
+      "scenario": "batch_cancel",
+      "passed": true,
+      "scope": "local_fixture",
+      "passed_cases": 1,
+      "elapsed_seconds": 0.6203766660182737
+    },
+    {
+      "scenario": "control_process_loss",
+      "passed": true,
+      "elapsed_seconds": 40,
+      "scope": "local_disposable_airflow_postgresql"
+    },
+    {
+      "scenario": "metadata_logical_restore",
+      "passed": true,
+      "acknowledged_markers_recovered": 1,
+      "elapsed_seconds": 20,
+      "scope": "local_disposable_airflow_postgresql"
+    }
+  ],
+  "fixture_database_removed": true,
+  "passed": true,
+  "failure_kind": null,
+  "cloud_failover_iam_paging_qualification": "pending",
+  "production_authorization": false
+}

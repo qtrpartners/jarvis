@@ -113,6 +113,7 @@ docs/             setup, design, notebook, and operations guides
 - [Dashboards, alert policies and deferred paging gates](docs/dashboards-alerts.md)
 - [Recurring synthetic canaries and activation](docs/synthetic-canaries.md)
 - [Operational incident runbooks](docs/operational-runbooks.md) and [private incident record template](docs/incident-record.md)
+- [Isolated failure drills and live qualification matrix](docs/failure-drills.md)
 - [Governed notebook and research data access](docs/analysis-access.md)
 - [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
 - [Derived-job models, validation and replay](docs/derived-jobs.md)

@@ -583,3 +583,119 @@ def test_daemon_sigterm_preserves_committed_checkpoint(incremental):
             process.kill()
         process.communicate(timeout=5)
     assert checkpoint(store) == 1 and len(store.receipts("ticks", 1, 1)) == 1
+
+
+def test_killed_process_after_commit_resumes_without_duplicate(incremental):
+    """SIGKILL after durable commit, before the worker receives acknowledgement."""
+    consumer, store, _, append, auth = incremental
+    append(1)
+    script = """
+import os, time
+from datetime import datetime
+from jobs.common.data_access import DataClient
+from jobs.common.data_access.incremental import IncrementalConfig, IncrementalConsumer, StateStore
+config = IncrementalConfig.model_validate_json(os.environ['RP_INCREMENTAL_CONFIG'])
+store = StateStore(config.state)
+connection = store.connection
+class KillPoint:
+    def __getattr__(self, name):
+        return getattr(connection, name)
+    def commit(self):
+        connection.commit()
+        print('AFTER_COMMIT', flush=True)
+        time.sleep(60)
+apply = store.apply
+def intercepted(*args):
+    store.connection = KillPoint()
+    return apply(*args)
+store.apply = intercepted
+IncrementalConsumer(DataClient.from_env(), store, config).poll_once(
+    datetime.fromisoformat('2026-12-20T12:00:00+00:00'))
+"""
+    env = {
+        **os.environ,
+        **auth,
+        "RP_DATA_ACCESS_CONFIG": consumer.client.config.model_dump_json(),
+        "RP_INCREMENTAL_CONFIG": consumer.config.model_dump_json(),
+    }
+    process = subprocess.Popen(
+        [sys.executable, "-c", script],
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            assert selector.select(timeout=10), "worker did not reach postcommit fault point"
+            assert process.stdout.readline().strip() == "AFTER_COMMIT"
+        process.kill()
+        assert process.wait(timeout=5) != 0
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=5)
+    assert checkpoint(store) == 1 and len(records(store)) == 1
+    assert consumer.poll_once(NOW)["applied"] == 0
+    assert len(records(store)) == 1
+
+
+def test_native_permission_revocation_preserves_checkpoint_and_recovers(incremental):
+    from jobs.common.data_access import DataAccessError
+
+    consumer, store, execute, append, auth = incremental
+    if consumer.config.state.plugin != "postgresql":
+        pytest.skip("native PostgreSQL permission drill")
+    # Fixture database only; the drill runner creates and destroys this server.
+    execute(
+        "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='drill_reader') "
+        "THEN CREATE ROLE drill_reader LOGIN PASSWORD 'jarvis-test-only' "
+        "NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS; END IF; END $$"
+    )
+    execute("GRANT USAGE ON SCHEMA public TO drill_reader")
+    execute("GRANT SELECT ON incremental_changes,incremental_frontier TO drill_reader")
+    append(1)
+    data = consumer.client.config.model_dump()
+    data["sources"]["source"]["user"] = "drill_reader"
+    reader = IncrementalConsumer(
+        DataClient(AccessConfig.model_validate(data), env=auth), store, consumer.config
+    )
+    assert reader.poll_once(NOW)["applied"] == 1
+    execute("REVOKE SELECT ON incremental_changes FROM drill_reader")
+    append(2, revision=2)
+    with pytest.raises(DataAccessError):
+        reader.poll_once(NOW)
+    assert checkpoint(store) == 1 and len(records(store)) == 1
+    execute("GRANT SELECT ON incremental_changes TO drill_reader")
+    # Commit the source-owner repair before the independent consumer connection.
+    append(3, revision=3)
+    assert reader.poll_once(NOW)["checkpoint"] == 3
+    assert len(records(store)) == 1
+
+
+def test_real_unavailable_database_endpoint_does_not_acknowledge(incremental):
+    import socket
+
+    from jobs.common.data_access import DataAccessError
+
+    consumer, store, _, append, auth = incremental
+    if consumer.config.state.plugin != "postgresql":
+        pytest.skip("native PostgreSQL connectivity drill")
+    append(1)
+    assert consumer.poll_once(NOW)["checkpoint"] == 1
+    append(2, revision=2)
+    # A bound, non-listening loopback socket gives a real connection refusal;
+    # retaining the binding prevents another service from acquiring this port.
+    with socket.socket() as unavailable:
+        unavailable.bind(("127.0.0.1", 0))
+        data = consumer.client.config.model_dump()
+        data["sources"]["source"]["port"] = unavailable.getsockname()[1]
+        data["sources"]["source"]["connect_timeout_seconds"] = 1
+        outage = IncrementalConsumer(
+            DataClient(AccessConfig.model_validate(data), env=auth), store, consumer.config
+        )
+        with pytest.raises(DataAccessError):
+            outage.poll_once(NOW)
+    assert checkpoint(store) == 1 and len(records(store)) == 1
+    assert consumer.poll_once(NOW)["checkpoint"] == 2

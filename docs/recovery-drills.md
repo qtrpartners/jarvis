@@ -3,6 +3,10 @@
 For incident triage, ownership, stop conditions and recovery acceptance, use the
 [operational runbooks](operational-runbooks.md).
 
+For the P6.6 local process/database exercises and outstanding native-cloud
+qualification, use [failure drills](failure-drills.md). They complement the
+component restore exercises below.
+
 P2.5 turns backup configuration into a quarterly, evidenced restore exercise.
 The supported production path is GCP-first, and every automated drill runs in
 the staging project. The runner refuses projects that do not end in `-dev` or

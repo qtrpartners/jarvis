@@ -918,9 +918,17 @@ Goal: make failures detectable and recovery routine.
   approvals, loss/unknowns, cleanup and handoff. Objective/alert runbook references
   and the packaged policy are synchronized. No live drill, production restore,
   notification or provider-parity qualification is claimed; P6.6 is next.
-- **P6.6 Run failure drills.** Test consumer termination around checkpoint commits,
-  control node loss, database failover/restore, batch timeout, malformed database
-  results, revoked IAM, and unavailable dependency services.
+- **P6.6 Run failure drills — local exercise implementation complete, 2026-12-21.**
+  An isolated runner owns disposable PostgreSQL/Airflow fixtures and records ten
+  fault/recovery scenarios: pre/post-commit kill, acknowledgement loss, malformed
+  results, native database grant revocation/connectivity loss, batch timeout and
+  cancellation, scheduler process loss and metadata logical restore. It requires
+  native PostgreSQL coverage, bounded waits, exact fixture cleanup and aggregate
+  evidence with source/image identities. See [failure drills](docs/failure-drills.md).
+  Whole cloud VM loss, managed HA/PITR cutover, cloud IAM and private dependency
+  faults remain explicit staging qualification gates; process/SQL drills do not
+  substitute for them. Critical paging/live routing remain deferred per user
+  instruction. P6.7 operating cadence is next; Phase 6 live acceptance remains open.
 - **P6.7 Establish operating cadence.** Weekly health/cost review, monthly dependency
   and access review, quarterly restore/rollback drill, and annual threat-model and
   capacity review.
