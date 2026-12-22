@@ -132,6 +132,14 @@ start/stop, and actAs on the three VM service accounts.
 
 ## Routine checks
 
+Use the [service-objective and error-budget policy](service-objectives.md) for
+dataset deadlines, continuous consumer/control health, recovery clocks and release
+restrictions. Review complete per-stream counts daily and after incidents/releases;
+retain a weekly operating record. Unknown coverage is not healthy. At 50% spent,
+prioritize reliability work; exhausted budgets or zero-budget guardrail misses pause
+discretionary changes. Live metric export and alert delivery are later P6.2/P6.3
+gates, not established by the offline scorecard.
+
 - Check scheduler/API health and remote Airflow log delivery.
 - Run a synthetic batch job and verify its output and success marker.
 - Monitor feed lag, reconnects, flush failures, and dropped records.

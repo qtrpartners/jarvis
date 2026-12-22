@@ -24,6 +24,11 @@ two-hour regional recovery target cannot be met from backups.
 
 ## Recovery objectives
 
+The [P6.1 service-objective policy](service-objectives.md) retains the five-minute
+metadata RPO and defines incident-to-validated-cutover RTO as two hours. The PITR
+benchmark below measures a component of that interval; clone/validation timing
+alone does not establish end-to-end scheduling recovery or an operating SLO.
+
 The initial production objectives are:
 
 - RPO: five minutes or better through point-in-time recovery.

@@ -108,6 +108,7 @@ docs/             setup, design, notebook, and operations guides
 - [Data contracts, snapshots and publication gates](docs/data-contracts.md)
 - [Backfill exercises and recovery](docs/backfills.md)
 - [Reproducible research workflow](docs/research-workflow.md)
+- [Service objectives and error-budget policy](docs/service-objectives.md)
 - [Governed notebook and research data access](docs/analysis-access.md)
 - [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
 - [Derived-job models, validation and replay](docs/derived-jobs.md)

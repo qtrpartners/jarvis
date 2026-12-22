@@ -24,7 +24,9 @@
 > P5.7 backfill exercises are complete locally; see
 > [recovery procedures and evidence](docs/backfills.md).
 > P5.8 reproducible research workflow is complete locally; see
-> [workflow and rollout gates](docs/research-workflow.md). P6.1 service objectives is next.
+> [workflow and rollout gates](docs/research-workflow.md).
+> P6.1 service objectives and offline error-budget review are complete locally; see
+> [the operating policy](docs/service-objectives.md). P6.2 platform metrics is next.
 > Market-data boundary update (2026-12-20): all raw and derived market data must
 > come through an approved cloud or local database connection. The current
 > production plan supersedes this original document's direct-vendor/feed and
