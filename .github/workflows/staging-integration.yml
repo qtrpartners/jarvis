@@ -49,6 +49,7 @@ jobs:
       GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
       GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
       GCP_STAGING_JOB_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_JOB_SERVICE_ACCOUNT }}
+      GCP_STAGING_RESOURCE_ADMISSION: ${{ vars.GCP_STAGING_RESOURCE_ADMISSION }}
 
     steps:
       - name: Check out trusted resolver
@@ -130,6 +131,7 @@ jobs:
             GCP_STAGING_SCRATCH_URI GCP_STAGING_AIRFLOW_LOGS_URI
             GCP_STAGING_WIF_PROVIDER GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT
             GCP_STAGING_JOB_SERVICE_ACCOUNT
+            GCP_STAGING_RESOURCE_ADMISSION
           )
           for name in "${required[@]}"; do
             [[ -n "${!name:-}" ]] || {
@@ -223,6 +225,7 @@ jobs:
             --source-commit "${{ steps.release.outputs.release_commit }}" \
             --release-run-id "${{ steps.upstream.outputs.release_run_id }}" \
             --job-service-account "$GCP_STAGING_JOB_SERVICE_ACCOUNT" \
+            --admission-config "$GCP_STAGING_RESOURCE_ADMISSION" \
             --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --logical-date "$logical_date" \
             --evidence-dir staging-evidence

@@ -195,6 +195,18 @@ variable "research_runtime_environment" {
   default = {}
 }
 
+variable "resource_admission" {
+  type = object({
+    profile      = string
+    network      = string
+    subnetwork   = string
+    network_tags = list(string)
+    ca_secret    = string
+    ca_version   = string
+  })
+  default = null
+}
+
 variable "platform_alerts_enabled" {
   type    = bool
   default = false

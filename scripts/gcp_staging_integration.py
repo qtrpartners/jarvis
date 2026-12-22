@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import shlex
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
@@ -158,6 +160,7 @@ class IntegrationConfig:
     run_id: str
     logical_date: datetime
     evidence_dir: Path
+    admission: dict[str, Any]
 
     def validate(self) -> None:
         if not PROJECT_PATTERN.fullmatch(self.project):
@@ -189,6 +192,58 @@ class IntegrationConfig:
             raise IntegrationError("run ID must be 8-63 lowercase letters, digits, or hyphens")
         if self.logical_date.tzinfo is None:
             raise IntegrationError("logical date must include a timezone")
+        self.validate_admission()
+
+    def validate_admission(self) -> None:
+        """Reject unsafe/missing attachment before creating any cloud resource."""
+        from jobs.common.data_access.models import ConfigurationError
+        from jobs.common.resources import AdmissionConfig
+
+        try:
+            attachment = self.admission
+            if set(attachment) != {
+                "profile",
+                "network",
+                "subnetwork",
+                "network_tags",
+                "ca_secret",
+                "ca_version",
+            }:
+                raise ValueError
+            policy = AdmissionConfig.from_env(
+                {"RP_RESOURCE_CONFIG": attachment["profile"], "RP_ENV": "stage", "RP_CLOUD": "gcp"}
+            )
+            source = policy.state
+            if (
+                policy.initialize
+                or source.sslmode != "verify-full"
+                or source.sslrootcert != "/etc/jarvis/admission/server-ca.pem"
+                or source.secret_provider != "gcp"
+                or source.secret_project_id != self.project
+                or source.database == "airflow"
+                or not re.fullmatch(r"[A-Za-z0-9.-]+", source.host or "")
+                or not re.fullmatch(
+                    rf"projects/{re.escape(self.project)}/secrets/[^/]+/versions/[1-9][0-9]*",
+                    source.secret_id or "",
+                )
+                or not re.fullmatch(
+                    rf"projects/{re.escape(self.project)}/secrets/[^/]+", attachment["ca_secret"]
+                )
+                or not re.fullmatch(r"[1-9][0-9]*", attachment["ca_version"])
+                or not isinstance(attachment["network_tags"], list)
+                or not attachment["network_tags"]
+                or any(
+                    not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", value)
+                    for value in [
+                        attachment["network"],
+                        attachment["subnetwork"],
+                        *attachment["network_tags"],
+                    ]
+                )
+            ):
+                raise ValueError
+        except (ValueError, TypeError, KeyError, ConfigurationError):
+            raise IntegrationError("invalid or missing governed admission attachment") from None
 
     @property
     def job_name(self) -> str:
@@ -294,49 +349,69 @@ class StagingIntegration:
         )
 
     def _create_job(self) -> None:
-        values = ",".join(
-            (
-                "RP_ENV=stage",
-                "RP_CLOUD=gcp",
-                f"RP_PROJECT_ID={self.config.project}",
-                f"RP_REGION={self.config.region}",
-                f"RP_STORAGE_URI={self.config.data_uri}",
-                f"RP_SCRATCH_URI={self.config.scratch_uri}",
+        attachment = self.config.admission
+        values = {
+            "RP_ENV": "stage",
+            "RP_CLOUD": "gcp",
+            "RP_PROJECT_ID": self.config.project,
+            "RP_REGION": self.config.region,
+            "RP_STORAGE_URI": self.config.data_uri,
+            "RP_SCRATCH_URI": self.config.scratch_uri,
+            "RP_RESOURCE_CONFIG": attachment["profile"],
+            "RP_RESOURCE_CLASS": "small",
+            "RP_COST_PROJECT": "jarvis",
+            "RP_COST_OWNER": "research",
+        }
+        # JSON is a YAML subset and preserves commas/quoting in the profile.
+        # Do not put database configuration through gcloud's comma-delimited flag.
+        with tempfile.TemporaryDirectory(prefix="jarvis-integration-env-") as folder:
+            env_file = Path(folder) / "environment.json"
+            env_file.write_text(json.dumps(values))
+            env_file.chmod(0o600)
+            self.runner.run(
+                self._gcloud(
+                    "run",
+                    "jobs",
+                    "create",
+                    self.config.job_name,
+                    "--project",
+                    self.config.project,
+                    "--region",
+                    self.config.region,
+                    "--image",
+                    self.config.image_reference,
+                    "--service-account",
+                    self.config.job_service_account,
+                    "--network",
+                    attachment["network"],
+                    "--subnet",
+                    attachment["subnetwork"],
+                    "--network-tags",
+                    ",".join(attachment["network_tags"]),
+                    "--set-secrets",
+                    "/etc/jarvis/admission/server-ca.pem="
+                    + attachment["ca_secret"].rsplit("/", 1)[-1]
+                    + ":"
+                    + attachment["ca_version"],
+                    "--tasks",
+                    "1",
+                    "--max-retries",
+                    "0",
+                    "--task-timeout",
+                    "1830s",
+                    "--cpu",
+                    "1",
+                    "--memory",
+                    "2Gi",
+                    "--labels",
+                    "resource_class=small,resource_policy=resources-v1,cost_project=jarvis,cost_owner=research",
+                    "--env-vars-file",
+                    str(env_file),
+                    "--args",
+                    "job,staging_probe,--date,2000-01-01,--run-id,bootstrap",
+                    "--quiet",
+                )
             )
-        )
-        self.runner.run(
-            self._gcloud(
-                "run",
-                "jobs",
-                "create",
-                self.config.job_name,
-                "--project",
-                self.config.project,
-                "--region",
-                self.config.region,
-                "--image",
-                self.config.image_reference,
-                "--service-account",
-                self.config.job_service_account,
-                "--tasks",
-                "1",
-                "--max-retries",
-                "0",
-                "--task-timeout",
-                "1830s",
-                "--cpu",
-                "1",
-                "--memory",
-                "2Gi",
-                "--labels",
-                "resource_class=small,resource_policy=resources-v1,cost_project=jarvis,cost_owner=research",
-                "--set-env-vars",
-                values,
-                "--args",
-                "job,staging_probe,--date,2000-01-01,--run-id,bootstrap",
-                "--quiet",
-            )
-        )
 
     def _delete_job(self) -> dict[str, str]:
         result = self.runner.run(
@@ -372,6 +447,10 @@ class StagingIntegration:
             "release_run_id": self.config.release_run_id,
             "ephemeral_job": self.config.job_name,
             "result": "failed",
+            "admission_profile_sha256": hashlib.sha256(
+                self.config.admission["profile"].encode()
+            ).hexdigest(),
+            "admission_ca_version": self.config.admission["ca_version"],
         }
         error: Exception | None = None
         created = False
@@ -492,6 +571,7 @@ def parse_args() -> argparse.Namespace:
     run.add_argument("--run-id", required=True)
     run.add_argument("--logical-date", type=_logical_date, required=True)
     run.add_argument("--evidence-dir", type=Path, default=Path("staging-evidence"))
+    run.add_argument("--admission-config", required=True)
     return parser.parse_args()
 
 
@@ -517,6 +597,7 @@ def main() -> int:
             run_id=args.run_id,
             logical_date=args.logical_date,
             evidence_dir=args.evidence_dir,
+            admission=_load_json(args.admission_config, "resource admission attachment"),
         )
         evidence, path = StagingIntegration(config, CommandRunner()).run()
         print(json.dumps({"result": evidence["result"], "evidence": str(path)}))

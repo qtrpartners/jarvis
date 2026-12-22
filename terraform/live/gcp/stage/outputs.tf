@@ -161,3 +161,5 @@ output "platform_metrics" { value = module.platform.platform_metrics }
 output "platform_alerting" { value = module.platform.platform_alerting }
 
 output "synthetic_canaries" { value = module.platform.synthetic_canaries }
+
+output "resource_admission_profile" { value = module.platform.resource_admission_profile }

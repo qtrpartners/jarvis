@@ -707,6 +707,55 @@ run "named_resource_class_contract" {
   }
 }
 
+run "shared_admission_reaches_every_resource_class" {
+  command = apply
+  variables {
+    resource_admission = {
+      profile = jsonencode({ initialize = false, state = {
+        plugin          = "postgresql", host = "admission.example.invalid", database = "admission", user = "writer",
+        sslmode         = "verify-full", sslrootcert = "/etc/jarvis/admission/server-ca.pem",
+        secret_provider = "gcp", secret_project_id = "jarvis-research-dev",
+        secret_id       = "projects/jarvis-research-dev/secrets/admission-runtime/versions/2"
+      } })
+      network      = "research-dev-vpc"
+      subnetwork   = "research-dev-admission"
+      network_tags = ["admission"]
+      ca_secret    = "projects/jarvis-research-dev/secrets/admission-ca"
+      ca_version   = "3"
+    }
+  }
+  assert {
+    condition = alltrue([for job in concat([google_cloud_run_v2_job.research], values(google_cloud_run_v2_job.resource_class)) :
+      job.template[0].template[0].vpc_access[0].egress == "PRIVATE_RANGES_ONLY" &&
+      job.template[0].template[0].vpc_access[0].network_interfaces[0].subnetwork == "research-dev-admission" &&
+      job.template[0].template[0].volumes[0].secret[0].items[0].version == "3" &&
+      job.template[0].template[0].containers[0].volume_mounts[0].mount_path == "/etc/jarvis/admission" &&
+      one([for item in job.template[0].template[0].containers[0].env : item.value if item.name == "RP_RESOURCE_CONFIG"]) == var.resource_admission.profile
+    ])
+    error_message = "Every class must use one reviewed profile, the private route and pinned CA mount."
+  }
+}
+
+run "unversioned_admission_credentials_are_rejected" {
+  command = plan
+  variables {
+    resource_admission = {
+      profile = jsonencode({ state = {
+        plugin          = "postgresql", host = "admission.example.invalid", database = "admission", user = "writer",
+        sslmode         = "verify-full", sslrootcert = "/etc/jarvis/admission/server-ca.pem",
+        secret_provider = "gcp", secret_project_id = "jarvis-research-dev",
+        secret_id       = "projects/jarvis-research-dev/secrets/admission-runtime/versions/latest"
+      } })
+      network      = "research-dev-vpc"
+      subnetwork   = "research-dev-admission"
+      network_tags = ["admission"]
+      ca_secret    = "projects/jarvis-research-dev/secrets/admission-ca"
+      ca_version   = "3"
+    }
+  }
+  expect_failures = [var.resource_admission]
+}
+
 run "governed_analysis_egress" {
   command = apply
   variables {

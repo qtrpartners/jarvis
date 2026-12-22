@@ -74,6 +74,7 @@ module "platform" {
   }
 
   application_image             = var.application_image
+  resource_admission            = var.resource_admission
   artifact_promotion_readers    = var.artifact_promotion_readers
   budget_credit_types_treatment = "EXCLUDE_ALL_CREDITS"
   source                        = "../../../gcp"
