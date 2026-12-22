@@ -19,12 +19,12 @@ rollback descriptions are no longer an adequate account of the implementation.
 | Area | Implemented evidence | Remaining acceptance boundary |
 |---|---|---|
 | Shared runtime | `pyproject.toml`, `uv.lock`, `docker/Dockerfile`, `docker/entrypoint.sh`; Python 3.12, scientific stack, Jupyter, Airflow, provider extras; non-root UID 50000 | Marimo is absent from manifest, lock, entrypoint, and smoke suite. The Dockerfile is still single-stage; template build hardening is a separate task. |
-| Portable computation | `jobs/common/harness.py`, `storage.py`, `cloud.py`; `dags/_common.py`, `_providers.py`; `tests/test_jobs/`, `tests/test_dags/` | OHLCV/vendor and feed production work, point-in-time contracts, validated derived results, and the 30-day proving period remain Phase 5 work. Example P&L/VaR implementations are not evidence of domain acceptance. |
+| Portable computation | `jobs/common/harness.py`, `storage.py`, `cloud.py`; `dags/_common.py`, `_providers.py`; `tests/test_jobs/`, `tests/test_dags/` | Database-backed market-data and incremental-consumer production work, point-in-time contracts, validated derived results, and the 30-day proving period remain Phase 5 work. Example P&L/VaR implementations are not evidence of domain acceptance. |
 | Notebook services | `compose/notebook.yml`, `docker/jupyter/jupyter_server_config.py`, `scripts/smoke-image.sh` | One Jupyter service, host loopback port 8888, root `/data/notebooks`; no Marimo editor, tests, or workflow. Jupyter disables token/password and relies on host loopback and SSH/IAP. |
 | Durable workspace | `compose/notebook.storage.yml`, `terraform/gcp/compute.tf`, `terraform/aws/notebook_efs.tf`, `packer/gcp/files/jarvis-notebook-storage`, `docs/notebooks.md` | GCP disk/snapshots and optional AWS EFS are implemented. Live replacement/restore evidence and AWS host-image/EFS acceptance remain distinct from configuration presence. |
 | Deployment/configuration | `ctl/configuration.py`, `ctl/commands/deploy.py`, `ctl/release.py`, `packer/gcp/files/jarvis-compose`; configuration, release, deployment and supervisor tests | Notebook is a host role; Jupyter is a service. Compose overlay selection must be shared by deployment, supervisor, shell and logs. Supervisor currently accepts running containers with no Docker healthcheck, so process liveness alone cannot qualify Marimo readiness. |
 | Release and recovery | `.github/workflows/ci.yml`, `release.yml`, `staging-integration.yml`, `recovery-drill.yml`, `scripts/release_evidence.py`, `gcp_staging_integration.py`, `gcp_recovery_drill.py` | Latest baseline CI succeeded. Recent staging runs were skipped; latest listed recovery run failed. Neither demonstrates a successful live acceptance exercise. |
-| Research roadmap | Production-plan P5.8, JPR-018 through JPR-023, section 12 | Jupytext/project generation, run manifests, notebook-to-batch API, tracking and catalog are planned; Marimo must not depend on pretending those are available. |
+| Research roadmap | Production-plan P5.8, JPR-018 through JPR-023, section 12 | P5.8 now implements Jupytext/project generation, manifests, notebook-to-batch API, catalog discovery and UTC point-in-time guards locally. Live cloud acceptance, tracking and OpenLineage remain pending. Marimo integration is still proposed. |
 
 GitHub observations, retrieved on the survey date:
 
@@ -45,7 +45,13 @@ A single researcher can continue using Jupyter `.ipynb` notebooks and optionally
 edit native Marimo `.py` notebooks on the same Jarvis notebook host. Both import
 the same maintained Python functions and access storage through existing helpers.
 A disposable example in each interface must produce the same deterministic
-result from a synthetic Parquet fixture in a clean locked environment.
+result from a synthetic local database fixture in a clean locked environment.
+All raw and derived market data must use an approved cloud or local database
+connection, including notebook examples and batch promotion. Direct vendor calls
+and direct market-data file reads cannot serve as alternate input paths. The
+P5.1 plugin interface supplies portable queries/results and configuration-selected
+cloud/local database adapters; engine and dataset choices remain open. Jupyter,
+Marimo, and batch consumers use the same interface without provider-specific code.
 
 Proposed architecture:
 

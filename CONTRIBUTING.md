@@ -55,3 +55,10 @@ that pin.
 Keep pull requests focused. Explain the problem, approach, operational or
 security effects, migrations, compatibility implications, and verification.
 Report security issues using [SECURITY.md](SECURITY.md), not a public issue.
+
+## Release changes
+
+Follow [the release policy](docs/release-policy.md) for monthly dependency review,
+maintenance/migration windows, emergency patches, vulnerability deadlines, and
+production approval. Attach a completed [release record](docs/release-record.md)
+to each production change using private storage when its evidence is restricted.

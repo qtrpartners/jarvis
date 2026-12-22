@@ -1,0 +1,69 @@
+{
+  "attempts": 30,
+  "checks": {
+    "completed_days_unchanged": true,
+    "consumer_source_writes": 0,
+    "correction_pnl_delta": -100,
+    "downstream_database_rebuild": true,
+    "duplicate_object_rejected": true,
+    "existing_archive_objects_preserved": true,
+    "final_partitions": 15,
+    "forced_rerun_byte_identity": true,
+    "multi_day": true,
+    "original_snapshot_replay": true,
+    "partial_archive_resume": true,
+    "sigkill_temporary_retry": true
+  },
+  "completed_at": "2026-12-21T02:27:45.562276+00:00",
+  "engine": "sqlite",
+  "final_artifact_digests": {
+    "build_pnl/2026-12-16": "d86d262a65e80c77f7509b8965fb78e361781f5a6d8a8cfd335650df6d9f31a6",
+    "build_pnl/2026-12-17": "85ef4be2a9dc9b9c6a58b94132a1e1c09436fea889c2bbe623b500407594ee90",
+    "build_pnl/2026-12-18": "684d2631637c7171cd587209b0e56a4c58dade8250faac70bf740d5891096a16",
+    "build_pnl/2026-12-19": "bf0fc8647c93488b3b6fc8815706adc0b31ec29b130cdd5ae3281091245226a9",
+    "build_pnl/2026-12-20": "45d809f88d5b9dd82b46e2f3393547be49af1e30b0ccd74afcfc8728ecc1f749",
+    "pull_ohlcv/2026-12-16": "52bad00f0294f44acea18e0834bbdfa58b3d853fc8aa143f6ce50fdc01f804b4",
+    "pull_ohlcv/2026-12-17": "200057ce75d5a2cf0b84f2bf902d1c4231fe013ee5158f6a52ffc8fb11b083ff",
+    "pull_ohlcv/2026-12-18": "0130d03db7e635c98a38a1a0a31ce96d8a5070a6c14a973d01bbbeddd6c6805a",
+    "pull_ohlcv/2026-12-19": "367d639e60125766767fce27905082f537c116c7b316303fb1ab706f251f34f2",
+    "pull_ohlcv/2026-12-20": "67c49bb84fdadbb84a62ac678ee04cc6e8bbc7a1aaac33f049a672ae797133ee",
+    "run_var/2026-12-16": "f24c8ac2a9c9ebee20a6b6181e7f8f5c182823b91421d1524aacad3123ad8219",
+    "run_var/2026-12-17": "fd516e14a329e205bfa0ce1035ae17ad08a2171e8891ae8734c56f8dded16d67",
+    "run_var/2026-12-18": "b754b834a3aeeea14dad19462b69e5c60ab73d1344cce55cda3e076ada0e03d8",
+    "run_var/2026-12-19": "a484ea7a22045dfdc9f6c9da3c9120d5dc906a5a2d7f1552cda937f5eeb67edd",
+    "run_var/2026-12-20": "d217639a2e254546ab3ecc622c45781e1ba00e1a3a65d96384b50ed2f6ccec95"
+  },
+  "python": "3.12.14",
+  "qualification": "synthetic local process/database drill; cloud and live-source acceptance pending",
+  "result": "pass",
+  "schema_version": 1,
+  "source_rows_after_correction": {
+    "daily_pnl": 13000,
+    "ohlcv_hourly": 28800,
+    "positions": 1000,
+    "publications": 76
+  },
+  "source_rows_before": {
+    "daily_pnl": 12800,
+    "ohlcv_hourly": 24000,
+    "positions": 1000,
+    "publications": 74
+  },
+  "sources": {
+    "jobs/build_pnl.py": "79c3fd6f340dd5e9ad4ceb84549bfde537925c57cbfc5194c3d6dff11d8cbe5e",
+    "jobs/common/derived.py": "f1e885dc4b0e8ac7f14a90daa7609c1432407bbb9f0c3288e4222d0ac09d1fb8",
+    "jobs/common/harness.py": "66d9fbc1c5f42005332ee4d9ecf8909d8e2a1ce659b2b5cfd50c20e47adc13e0",
+    "jobs/common/storage.py": "7b21a316791a32e78391f4734d15b059811a06108a7381c846f28c2a67814c77",
+    "jobs/pull_ohlcv.py": "71caa19487e879d44a0a6c2d8c2356d68887542ab285f7e669c058d944022245",
+    "jobs/run_var.py": "ace0387ca465136cff36b73a0b14a3a4c7b34b1b2f7fa937250a8e8340a15fce",
+    "scripts/exercise_backfills.py": "6a914304cd623f1e47db6164456a6afececcdb515e56c6ca8c7624f1c0fe2d17",
+    "uv.lock": "ebb4a81bcbc484d7b035e6308f3dfd515763a33bf8e258696eca48b3e4dcee3a"
+  },
+  "window": {
+    "days": 5,
+    "end_inclusive": "2026-12-20",
+    "risk_observations": 60,
+    "start": "2026-12-16",
+    "symbols": 200
+  }
+}

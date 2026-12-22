@@ -24,9 +24,7 @@ with DAG(
             "RP_STAGING_PROBE_ID": "{{ dag_run.conf['probe_id'] }}",
             "RP_STAGING_PROBE_MODE": "{{ dag_run.conf['mode'] }}",
         },
-        cpu="1",
-        memory="1Gi",
-        timeout_seconds=600,
+        resource_class="small",
     )
     # A retry would turn the deliberate failure probe into several executions
     # and obscure the one-to-one acceptance evidence.

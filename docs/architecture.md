@@ -10,7 +10,7 @@ replaced; object storage and the Airflow metadata database carry state.
 | Control node | Always on | Airflow scheduler and API server; dispatches and polls |
 | Managed PostgreSQL | Always on | Airflow metadata only |
 | Batch runner | Per job | Executes compute-intensive job modules |
-| Feed node | Always on | Runs a long-lived websocket consumer |
+| Feed node | Always on | Polls sealed database changes and commits consumer state |
 | Notebook node | On demand | Interactive research in the production image |
 | Data object storage | Durable | Raw/derived data, artifacts, and completion markers |
 | Log object storage | Operational | Airflow remote task logs |
@@ -94,3 +94,17 @@ Architecture and DAG tests protect these boundaries.
 Jarvis assumes private cloud networking, attached workload identities, and
 operator-controlled tunnels. It does not implement public ingress, multi-user
 notebook isolation, or an application-level authorization layer.
+
+## Market-data access boundary
+
+The generic [data-access plugins](data-access.md) supply raw and derived market
+inputs through approved local/cloud database connections, independently of the
+compute provider. Object storage retains durable output artifacts and recovery
+snapshots; consumers do not bypass the database contract by reading those files.
+The feed polls a sealed database change log with transactional SQLite/PostgreSQL
+state; see [the source and recovery contract](incremental-consumption.md). Airflow metadata remains a
+separate operational database. P5.3 publication contracts and P5.4 derived models
+supply pinned point-in-time validation; database write-back remains separate work.
+Notebooks and research scripts use [governed analysis](analysis-access.md): approved
+profiles, grants and query receipts, with native reader roles and notebook
+IAM/egress restrictions. These controls do not introduce multi-user kernel isolation.

@@ -1,24 +1,6 @@
-"""Staging-only WebSocket heartbeat transport fixture; never emits market data."""
+"""Compatibility entrypoint for the empty database acceptance fixture."""
 
-import asyncio
-
-from websockets.asyncio.server import serve
-from websockets.exceptions import ConnectionClosed
-
-
-async def heartbeat(socket):
-    try:
-        while True:
-            await socket.send('{"type":"heartbeat"}')
-            await asyncio.sleep(1)
-    except ConnectionClosed:
-        pass
-
-
-async def main():
-    async with serve(heartbeat, "0.0.0.0", 8765):
-        await asyncio.Future()
-
+from jobs.common.data_access.fixture import main
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

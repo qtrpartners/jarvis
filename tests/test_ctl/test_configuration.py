@@ -281,7 +281,7 @@ AIRFLOW_DB_PASSWORD = "must-not-render"
 
 
 def test_production_rejects_placeholder_group_configuration(tmp_path: Path) -> None:
-    with raises(ConfigurationError, match="example feed endpoint"):
+    with raises(ConfigurationError, match="production requires database"):
         _render(tmp_path, environment="prod")
 
 

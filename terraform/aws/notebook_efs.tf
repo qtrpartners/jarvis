@@ -92,7 +92,7 @@ resource "aws_efs_access_point" "notebooks" {
   }
 
   root_directory {
-    path = "/notebooks"
+    path = "/teams/${var.env}/${var.notebook_team}"
     creation_info {
       owner_uid   = 50000
       owner_gid   = 50000

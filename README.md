@@ -2,7 +2,7 @@
 
 Jarvis is a self-hosted research and batch-computing platform built around one
 container image. The same Python environment runs Jupyter sessions, scheduled
-Airflow workflows, streaming feeds, and elastic batch jobs on Google Cloud,
+Airflow workflows, incremental database feeds, and elastic batch jobs on Google Cloud,
 AWS, or Azure.
 
 > [!IMPORTANT]
@@ -70,9 +70,12 @@ docker run --rm --env-file .env research-platform:dev \
   job pull_ohlcv --date 2026-08-11
 ```
 
-The bundled OHLCV adapter targets a placeholder API shape. Replace
-`jobs/pull_ohlcv.py::_fetch_bars` before expecting real market data. See
-[Getting started](docs/getting-started.md) for the complete walkthrough.
+Market-data jobs require `RP_DATA_ACCESS_CONFIG` with approved logical dataset
+mappings, versioned contracts and database publication manifests. The generic plugin API supports SQLite and PostgreSQL; equivalent
+sources switch through configuration without changing consumer queries. Raw and
+derived market-data inputs come through database connections; vendor acquisition
+belongs upstream. See [data access](docs/data-access.md) for configuration,
+credentials, examples and adapter qualification limits.
 
 ## Repository map
 
@@ -95,10 +98,20 @@ docs/             setup, design, notebook, and operations guides
 - [Notebook storage and cross-machine workflows](docs/notebooks.md)
 - [Deployment and operations](docs/operations.md)
 - [CI and release trust boundary](docs/release-automation.md)
+- [Release policy and maintenance windows](docs/release-policy.md)
+- [Release evidence record](docs/release-record.md)
 - [Staging image publication and live batch validation](docs/staging-publication.md)
 - [Runtime secrets](docs/runtime-secrets.md)
 - [Declarative runtime configuration](docs/declarative-configuration.md)
 - [Data ownership contract](docs/data-ownership.md)
+- [Cloud/local data-access plugins](docs/data-access.md)
+- [Data contracts, snapshots and publication gates](docs/data-contracts.md)
+- [Backfill exercises and recovery](docs/backfills.md)
+- [Reproducible research workflow](docs/research-workflow.md)
+- [Governed notebook and research data access](docs/analysis-access.md)
+- [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
+- [Derived-job models, validation and replay](docs/derived-jobs.md)
+- [Incremental database consumption and recovery](docs/incremental-consumption.md)
 - [Recovery drills](docs/recovery-drills.md)
 - [Supported build environment](docs/build-environment.md)
 - [Staging identity and storage bootstrap](docs/gcp-staging-foundation.md)
@@ -120,7 +133,8 @@ docs/             setup, design, notebook, and operations guides
 2. Provider branching is confined to `jobs/common/cloud.py` and
    `dags/_providers.py`.
 3. Jobs write data before their success marker.
-4. Research data and artifacts live in object storage; compute is disposable.
+4. Raw and derived market-data inputs use database plugins; object storage holds
+   durable artifacts and backups. Compute is disposable.
 5. Deployed services use the same immutable image tag.
 
 Tests enforce the first three invariants.

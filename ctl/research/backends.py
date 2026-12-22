@@ -1,0 +1,425 @@
+"""Provider lifecycle adapters for versioned research images; no market-data I/O."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from jobs.common.analysis import AnalysisPolicy
+from jobs.common.research.models import ResearchError, ResearchRequest
+from jobs.common.resources import AdmissionConfig, cloud_job_name, cost_labels, resource_class
+
+
+def command(args: list[str]) -> str:
+    result = subprocess.run(args, capture_output=True, text=True, check=False, timeout=120)
+    if result.returncode:
+        if args[:2] == ["docker", "build"]:
+            raise ResearchError("research image build failed:\n" + result.stderr[-4000:])
+        raise ResearchError("research backend command failed; inspect provider/container logs")
+    return result.stdout.strip()
+
+
+def environment(request: ResearchRequest, config: dict[str, str]) -> dict[str, str]:
+    keys = (
+        "RP_ENV",
+        "RP_CLOUD",
+        "RP_STORAGE_URI",
+        "RP_SCRATCH_URI",
+        "RP_LOCAL_ROOT",
+        "RP_ANALYSIS_CONFIG",
+        "RP_DATA_QUARANTINE_CONFIG",
+        "RP_RESOURCE_CONFIG",
+        "RP_COST_PROJECT",
+        "RP_COST_OWNER",
+        "RP_PROJECT_ID",
+        "RP_REGION",
+        "RP_AZURE_KEY_VAULT_URI",
+        "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID",
+    )
+    values = {key: config[key] for key in keys if config.get(key)}
+    if config.get("RP_RESEARCH_RESOURCE_CONFIG"):
+        values["RP_RESOURCE_CONFIG"] = config["RP_RESEARCH_RESOURCE_CONFIG"]
+    policy = AnalysisPolicy.from_env(values)
+    AdmissionConfig.from_env(values)
+    if (policy.environment, policy.project, policy.principal) != (
+        request.environment,
+        request.project,
+        request.actor,
+    ):
+        raise ResearchError("submission identity differs from governed analysis profile")
+    if config.get("RP_RESEARCH_STORAGE_URI"):
+        values["RP_STORAGE_URI"] = config["RP_RESEARCH_STORAGE_URI"]
+    values |= {
+        "RP_COST_OWNER": request.actor.lower(),
+        "RP_COST_PROJECT": request.project.lower(),
+        "RP_RESEARCH_REQUEST": request.model_dump_json(),
+        "RP_RESOURCE_CLASS": request.resource_class,
+        "RP_IMAGE_DIGEST": request.image_digest,
+        "RP_ANALYSIS_MODE": "governed",
+    }
+    return values
+
+
+def arguments(request: ResearchRequest) -> list[str]:
+    return ["job", "research", "--date", request.run_date.isoformat(), "--run-id", request.run_id]
+
+
+class Local:
+    def __init__(self, config: dict[str, str]):
+        self.config = config
+
+    def submit(self, request: ResearchRequest, image: str) -> str:
+        values = environment(request, self.config)
+        identity = json.loads(command(["docker", "image", "inspect", image]))[0]["Id"]
+        if identity != request.image_digest:
+            raise ResearchError("local image differs from its immutable ID")
+        root = Path(values["RP_LOCAL_ROOT"]).resolve()
+        if root == Path("/") or root == Path.home():
+            raise ResearchError("research outputs need a dedicated private directory")
+        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        mounts = {str(root): False}
+        policy = AnalysisPolicy.from_env(values)
+        for source in policy.data.sources.values():
+            if source.plugin == "sqlite":
+                mounts[str(Path(source.path or "").resolve())] = True
+        for source in (policy.audit, AdmissionConfig.from_env(values).state):
+            if source.plugin == "sqlite":
+                parent = Path(source.path or "").parent
+                parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                if str(parent) in mounts and mounts[str(parent)]:
+                    raise ResearchError("reader and writer mounts overlap")
+                mounts[str(parent)] = False
+        # Do not widen a read-only database file through an ancestor writer mount.
+        for file, readonly in mounts.items():
+            if readonly and any(
+                not ro and Path(file).is_relative_to(parent)
+                for parent, ro in mounts.items()
+                if parent != file
+            ):
+                raise ResearchError("database reader file lies inside a writable mount")
+        shape = resource_class(request.resource_class)
+        args = [
+            "docker",
+            "run",
+            "--detach",
+            "--name",
+            "research-" + request.run_id,
+            "--cpus",
+            str(shape["cpu"]),
+            "--memory",
+            f"{shape['memory_gib']}g",
+            "--memory-swap",
+            f"{shape['memory_gib']}g",
+            "--read-only",
+            "--tmpfs",
+            "/tmp:rw,nosuid,nodev,size=128m",
+            "--user",
+            f"{os.getuid()}:{os.getgid()}",
+            "--network",
+            self.config.get("RP_RESEARCH_DOCKER_NETWORK", "none"),
+        ]
+        for path, readonly in mounts.items():
+            args += [
+                "--mount",
+                f"type=bind,source={path},target={path}" + (",readonly" if readonly else ""),
+            ]
+        for key, value in values.items():
+            args += ["--env", f"{key}={value}"]
+        for key, value in cost_labels(request.resource_class, values).items():
+            args += ["--label", f"{key}={value}"]
+        command([*args, image, *arguments(request)])
+        return "research-" + request.run_id
+
+    def status(self, identifier: str) -> str:
+        state = json.loads(command(["docker", "inspect", identifier]))[0]["State"]
+        if state["Running"]:
+            return "running"
+        if state["Status"] in {"created", "restarting"}:
+            return "pending"
+        return (
+            "succeeded"
+            if state["ExitCode"] == 0
+            else "cancelled"
+            if state["ExitCode"] in (137, 143)
+            else "failed"
+        )
+
+    def logs(self, identifier: str) -> str:
+        result = subprocess.run(
+            ["docker", "logs", "--tail", "100", identifier],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode:
+            raise ResearchError("container logs unavailable")
+        return result.stdout + result.stderr
+
+    def cancel(self, identifier: str) -> None:
+        command(["docker", "stop", "--time", "30", identifier])
+
+
+class GCP:
+    def __init__(self, config: dict[str, str]):
+        from google.cloud import run_v2
+
+        self.config, self.jobs, self.executions = (
+            config,
+            run_v2.JobsClient(),
+            run_v2.ExecutionsClient(),
+        )
+
+    def submit(self, request: ResearchRequest, image: str) -> str:
+        name = (
+            f"projects/{self.config['RP_PROJECT_ID']}/locations/{self.config['RP_REGION']}/jobs/"
+            + cloud_job_name(self.config["RP_RESEARCH_JOB_NAME"], request.resource_class)
+        )
+        job = self.jobs.get_job(name=name, timeout=30)
+        if job.template.template.containers[0].image != image:
+            raise ResearchError("research target is not deployed with the requested image")
+        limits = job.template.template.containers[0].resources.limits
+        shape = resource_class(request.resource_class)
+        if (
+            limits.get("cpu") != str(shape["cpu"])
+            or limits.get("memory") != f"{shape['memory_gib']}Gi"
+        ):
+            raise ResearchError("research job definition has incorrect resource sizing")
+        effective = dict(self.config)
+        server = {item.name: item.value for item in job.template.template.containers[0].env}
+        if server.get("RP_RESOURCE_CONFIG"):
+            effective["RP_RESOURCE_CONFIG"] = server["RP_RESOURCE_CONFIG"]
+        operation = self.jobs.run_job(
+            request={
+                "name": name,
+                "overrides": {
+                    "container_overrides": [
+                        {
+                            "args": arguments(request),
+                            "env": [
+                                {"name": key, "value": value}
+                                for key, value in environment(request, effective).items()
+                            ],
+                        }
+                    ],
+                    "task_count": 1,
+                    "timeout": f"{shape['timeout_seconds'] + 30}s",
+                },
+            },
+            timeout=30,
+        )
+        execution = operation.metadata.name
+        if not execution or not execution.startswith(name + "/executions/"):
+            raise ResearchError(
+                "submission has no resolved execution ID; inspect provider operation"
+            )
+        return execution
+
+    def status(self, identifier: str) -> str:
+        execution = self.executions.get_execution(name=identifier, timeout=30)
+        if execution.cancelled_count:
+            return "cancelled"
+        if execution.completion_time:
+            return (
+                "succeeded"
+                if execution.succeeded_count and not execution.failed_count
+                else "failed"
+            )
+        return "running"
+
+    def logs(self, identifier: str) -> str:
+        from google.cloud import logging_v2
+
+        project = self.config["RP_PROJECT_ID"]
+        entries = logging_v2.Client(project=project).list_entries(
+            resource_names=[self.config["RP_RESEARCH_LOG_VIEW"]],
+            filter_=(
+                'resource.type="cloud_run_job" AND '
+                f'labels."run.googleapis.com/execution_name"="{identifier.rsplit("/", 1)[-1]}"'
+            ),
+            max_results=100,
+            order_by=logging_v2.DESCENDING,
+        )
+        return "\n".join(str(entry.payload) for entry in entries)
+
+    def cancel(self, identifier: str) -> None:
+        self.executions.cancel_execution(name=identifier, timeout=30)
+
+
+class AWS:
+    def __init__(self, config: dict[str, str]):
+        import boto3
+
+        self.config = config
+        self.client = boto3.client("batch", region_name=config["RP_REGION"])
+
+    def submit(self, request: ResearchRequest, image: str) -> str:
+        definitions = self.client.describe_job_definitions(
+            jobDefinitionName=self.config["RP_RESEARCH_JOB_NAME"], status="ACTIVE"
+        )["jobDefinitions"]
+        if not definitions:
+            raise ResearchError("no active research Batch definition")
+        definition = max(definitions, key=lambda value: value["revision"])
+        if definition["containerProperties"]["image"] != image:
+            raise ResearchError("research Batch definition differs from requested image")
+        shape = resource_class(request.resource_class)
+        effective = dict(self.config)
+        server = {
+            item["name"]: item["value"]
+            for item in definition["containerProperties"].get("environment", [])
+        }
+        if server.get("RP_RESOURCE_CONFIG"):
+            effective["RP_RESOURCE_CONFIG"] = server["RP_RESOURCE_CONFIG"]
+        result = self.client.submit_job(
+            jobName="research-" + request.run_id,
+            jobDefinition=definition["jobDefinitionArn"],
+            jobQueue=self.config["RP_BATCH_JOB_QUEUE"],
+            containerOverrides={
+                "command": arguments(request),
+                "environment": [
+                    {"name": key, "value": value}
+                    for key, value in environment(request, effective).items()
+                ],
+                "resourceRequirements": [
+                    {"type": "VCPU", "value": str(shape["cpu"])},
+                    {"type": "MEMORY", "value": str(shape["memory_gib"] * 1024)},
+                ],
+            },
+            timeout={"attemptDurationSeconds": shape["timeout_seconds"] + 30},
+            retryStrategy={"attempts": 1},
+            tags=cost_labels(request.resource_class, environment(request, effective))
+            | {"component": "research-analysis"},
+        )
+        return result["jobId"]
+
+    def describe(self, identifier: str) -> dict:
+        jobs = self.client.describe_jobs(jobs=[identifier])["jobs"]
+        if len(jobs) != 1:
+            raise ResearchError("research Batch job not found")
+        return jobs[0]
+
+    def status(self, identifier: str) -> str:
+        job = self.describe(identifier)
+        status = job["status"]
+        if status == "FAILED" and "research user cancellation" in job.get("statusReason", ""):
+            return "cancelled"
+        return {"SUCCEEDED": "succeeded", "FAILED": "failed", "RUNNING": "running"}.get(
+            status, "pending"
+        )
+
+    def logs(self, identifier: str) -> str:
+        import boto3
+
+        stream = self.describe(identifier).get("container", {}).get("logStreamName")
+        if not stream:
+            return ""
+        logs = boto3.client("logs", region_name=self.config["RP_REGION"])
+        return "\n".join(
+            item["message"]
+            for item in logs.get_log_events(
+                logGroupName=self.config["RP_RESEARCH_LOG_GROUP"],
+                logStreamName=stream,
+                limit=100,
+                startFromHead=False,
+            )["events"]
+        )
+
+    def cancel(self, identifier: str) -> None:
+        if self.describe(identifier)["status"] in {"STARTING", "RUNNING"}:
+            self.client.terminate_job(jobId=identifier, reason="research user cancellation")
+        else:
+            self.client.cancel_job(jobId=identifier, reason="research user cancellation")
+
+
+class Azure:
+    def __init__(self, config: dict[str, str]):
+        from azure.identity import DefaultAzureCredential
+        from azure.mgmt.containerinstance import ContainerInstanceManagementClient
+
+        self.config = config
+        self.client = ContainerInstanceManagementClient(
+            DefaultAzureCredential(), config["RP_SUBSCRIPTION_ID"]
+        )
+
+    def submit(self, request: ResearchRequest, image: str) -> str:
+        from azure.mgmt.containerinstance import models
+
+        shape = resource_class(request.resource_class)
+        name = "research-" + request.run_id
+        identity = self.config["RP_AZURE_RESEARCH_IDENTITY_ID"]
+        effective = dict(self.config)
+        effective.pop("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID", None)
+        if self.config.get("RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID"):
+            effective["RP_AZURE_MANAGED_IDENTITY_CLIENT_ID"] = self.config[
+                "RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID"
+            ]
+        group = models.ContainerGroup(
+            location=self.config["RP_REGION"],
+            os_type="Linux",
+            restart_policy="Never",
+            containers=[
+                models.Container(
+                    name="research",
+                    image=image,
+                    command=arguments(request),
+                    resources=models.ResourceRequirements(
+                        requests=models.ResourceRequests(
+                            cpu=shape["cpu"], memory_in_gb=shape["memory_gib"]
+                        )
+                    ),
+                    environment_variables=[
+                        models.EnvironmentVariable(name=key, value=value)
+                        for key, value in environment(request, effective).items()
+                    ],
+                )
+            ],
+            identity=models.ContainerGroupIdentity(
+                type="UserAssigned",
+                user_assigned_identities={identity: models.UserAssignedIdentities()},
+            ),
+            subnet_ids=[models.ContainerGroupSubnetId(id=self.config["RP_AZURE_ACI_SUBNET_ID"])],
+            image_registry_credentials=[
+                models.ImageRegistryCredential(server=image.split("/")[0], identity=identity)
+            ],
+            tags=cost_labels(request.resource_class, environment(request, self.config)),
+        )
+        self.client.container_groups.begin_create_or_update(
+            self.config["RP_RESOURCE_GROUP"], name, group
+        )
+        return name
+
+    def status(self, identifier: str) -> str:
+        group = self.client.container_groups.get(self.config["RP_RESOURCE_GROUP"], identifier)
+        if group.instance_view and group.instance_view.state == "Stopped":
+            return "cancelled"
+        if group.provisioning_state == "Failed":
+            return "failed"
+        state = (
+            group.containers[0].instance_view.current_state
+            if group.containers[0].instance_view
+            else None
+        )
+        if state and state.state == "Terminated":
+            return "succeeded" if state.exit_code == 0 else "failed"
+        return "running"
+
+    def logs(self, identifier: str) -> str:
+        return (
+            self.client.containers.list_logs(
+                self.config["RP_RESOURCE_GROUP"], identifier, "research", tail=100
+            ).content
+            or ""
+        )
+
+    def cancel(self, identifier: str) -> None:
+        self.client.container_groups.stop(self.config["RP_RESOURCE_GROUP"], identifier)
+
+
+def backend(name: str, config: dict[str, str]) -> Any:
+    try:
+        cls = {"local": Local, "gcp": GCP, "aws": AWS, "azure": Azure}[name]
+    except KeyError:
+        raise ResearchError("unsupported research backend") from None
+    return cls(config)

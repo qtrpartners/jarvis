@@ -8,7 +8,27 @@
 > records the live service and restore results.
 > [First production acceptance](docs/production-acceptance-2026-12-20.md) and
 > [rollback acceptance](docs/production-rollback-2026-12-20.md) record completed P4.4/P4.5.
-> P4.6 release policy is next.
+> P4.6 release policy is documented locally in [the release policy](docs/release-policy.md).
+> P5.1 generic cloud/local data-access plugins are implemented locally; see
+> [the guide](docs/data-access.md) for environment qualification limits.
+> P5.2 incremental database consumption is implemented locally; see
+> [the source and recovery contract](docs/incremental-consumption.md).
+> P5.3 data contracts and publication gates are implemented locally; see
+> [the contract guide](docs/data-contracts.md).
+> P5.4 derived-job validation is implemented locally; see
+> [models and correction/replay](docs/derived-jobs.md).
+> P5.5 named resource classes are implemented locally; see
+> [allocation and admission policy](docs/resource-classes.md).
+> P5.6 governed analysis access is implemented locally; see
+> [approved profiles and query receipts](docs/analysis-access.md).
+> P5.7 backfill exercises are complete locally; see
+> [recovery procedures and evidence](docs/backfills.md).
+> P5.8 reproducible research workflow is complete locally; see
+> [workflow and rollout gates](docs/research-workflow.md). P6.1 service objectives is next.
+> Market-data boundary update (2026-12-20): all raw and derived market data must
+> come through an approved cloud or local database connection. The current
+> production plan supersedes this original document's direct-vendor/feed and
+> object-storage input assumptions; vendor acquisition belongs upstream.
 
 A self-hosted research and production environment: one Docker image, elastic batch
 compute, Airflow for scheduling, notebooks for interactive work, object storage as

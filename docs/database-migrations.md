@@ -38,6 +38,10 @@ must match it byte-for-byte and removes it only after activation succeeds.
 
 ## Release procedure
 
+Apply the windows, notice, recovery reserve, emergency timing rules, and evidence
+requirements in [the release policy](release-policy.md). Complete a
+[release record](release-record.md) for each production change.
+
 Build and publish one application tag before starting; `ctl` resolves and pins
 its immutable registry digest. Confirm a successful backup and usable PITR
 window, and record its provider identifier or change-ticket evidence. Production

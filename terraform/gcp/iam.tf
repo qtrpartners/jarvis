@@ -7,6 +7,7 @@ locals {
   runtime_service_accounts = {
     control  = "Airflow scheduler and API server"
     job      = "Batch job execution"
+    research = "Governed research batch; no market-data writes"
     feed     = "Websocket feed consumer"
     notebook = "Interactive research"
   }
@@ -541,6 +542,7 @@ resource "google_storage_bucket_iam_member" "feed_write" {
 
 # --- notebook: read-only until P2 provisions a separate scratch boundary ----
 resource "google_storage_bucket_iam_member" "notebook_read" {
+  count  = 0 # Governed analysis consumes market rows through database profiles.
   bucket = google_storage_bucket.data.name
   role   = "roles/storage.objectViewer"
   member = "serviceAccount:${google_service_account.roles["notebook"].email}"
@@ -610,4 +612,22 @@ resource "google_secret_manager_secret_iam_member" "feed_credentials" {
   secret_id = google_secret_manager_secret.feed_credentials.id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.roles["feed"].email}"
+}
+
+# The existing medium definition retains its grants and state address.
+resource "google_cloud_run_v2_job_iam_member" "class_executor" {
+  for_each = google_cloud_run_v2_job.resource_class
+  project  = var.project_id
+  location = each.value.location
+  name     = each.value.name
+  role     = "roles/run.jobsExecutorWithOverrides"
+  member   = "serviceAccount:${google_service_account.roles["control"].email}"
+}
+resource "google_cloud_run_v2_job_iam_member" "class_viewer" {
+  for_each = google_cloud_run_v2_job.resource_class
+  project  = var.project_id
+  location = each.value.location
+  name     = each.value.name
+  role     = "roles/run.viewer"
+  member   = "serviceAccount:${google_service_account.roles["control"].email}"
 }

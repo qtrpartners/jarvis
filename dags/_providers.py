@@ -18,8 +18,8 @@ from datetime import timedelta
 from airflow.models import BaseOperator
 
 from jobs.common.cloud import Cloud
+from jobs.common.resources import cloud_job_name, cost_labels, resource_class
 
-CPU_MEMORY_DEFAULT = ("2", "4Gi")
 SECRET_VALUE_KEYS = frozenset(
     {
         "AIRFLOW_DB_PASSWORD",
@@ -45,28 +45,28 @@ def dispatch_gcp(
     task_id: str,
     args: list[str],
     env: dict[str, str] | None,
-    cpu: str,
-    memory: str,
-    timeout_seconds: int,
+    class_name: str,
 ) -> BaseOperator:
     from airflow.providers.google.cloud.operators.cloud_run import (
         CloudRunExecuteJobOperator,
     )
 
+    shape = resource_class(class_name)
     return CloudRunExecuteJobOperator(
         task_id=task_id,
         project_id=os.environ["RP_PROJECT_ID"],
         region=os.environ["RP_REGION"],
-        job_name=os.environ.get("RP_BATCH_JOB_NAME", "research-job"),
+        job_name=cloud_job_name(os.environ.get("RP_BATCH_JOB_NAME", "research-job"), class_name),
         overrides={
             "container_overrides": [{"args": args, "env": _env_pairs(env)}],
             "task_count": 1,
-            "timeout": f"{timeout_seconds}s",
+            "timeout": f"{shape['timeout_seconds'] + 30}s",
         },
         # Synchronous: holds a slot until the execution finishes and fails if
         # the job fails. Neither mode checks whether output was produced --
         # that is what the verify task is for.
         deferrable=False,
+        execution_timeout=timedelta(seconds=shape["timeout_seconds"] + 600),
     )
 
 
@@ -89,25 +89,24 @@ def dispatch_aws(
     task_id: str,
     args: list[str],
     env: dict[str, str] | None,
-    cpu: str,
-    memory: str,
-    timeout_seconds: int,
+    class_name: str,
 ) -> BaseOperator:
     from airflow.providers.amazon.aws.operators.batch import BatchOperator
 
+    shape = resource_class(class_name)
     return BatchOperator(
         task_id=task_id,
         job_name=f"{os.environ.get('RP_BATCH_JOB_NAME', 'research-job')}-{task_id}",
         job_definition=os.environ.get("RP_BATCH_JOB_NAME", "research-job"),
         job_queue=os.environ["RP_BATCH_JOB_QUEUE"],
         region_name=os.environ.get("RP_REGION") or None,
-        overrides={
+        container_overrides={
             "command": args,
             "environment": _env_pairs(env),
             # Fargate sizing: vCPU as a string, memory as integer MiB.
             "resourceRequirements": [
-                {"type": "VCPU", "value": str(cpu)},
-                {"type": "MEMORY", "value": str(_memory_mib(memory))},
+                {"type": "VCPU", "value": str(shape["cpu"])},
+                {"type": "MEMORY", "value": str(shape["memory_gib"] * 1024)},
             ],
         },
         # Airflow owns retries; two retry layers is one too many.
@@ -115,7 +114,10 @@ def dispatch_aws(
         # AWS Batch calls this attemptDurationSeconds.
         parameters={},
         waiters=None,
-        max_retries=0,
+        max_retries=4200,
+        submit_job_timeout=shape["timeout_seconds"] + 30,
+        execution_timeout=timedelta(seconds=shape["timeout_seconds"] + 600),
+        tags=cost_labels(class_name),
         status_retries=10,
     )
 
@@ -127,18 +129,18 @@ def dispatch_azure(
     task_id: str,
     args: list[str],
     env: dict[str, str] | None,
-    cpu: str,
-    memory: str,
-    timeout_seconds: int,
+    class_name: str,
 ) -> BaseOperator:
     from airflow.providers.microsoft.azure.operators.container_instances import (
         AzureContainerInstancesOperator,
     )
 
+    _env_pairs(env)  # Apply the same secret-value restriction on every provider.
     digest = os.environ.get("RP_IMAGE_DIGEST", "")
     digest_suffix = f"@{digest}" if digest else ""
     image = f"{os.environ['RP_IMAGE']}:{os.environ['RP_IMAGE_TAG']}{digest_suffix}"
-    memory_gb = _memory_mib(memory) / 1024
+    shape = resource_class(class_name)
+    memory_gb = shape["memory_gib"]
 
     base_env = {
         "RP_ENV": os.environ.get("RP_ENV", "prod"),
@@ -162,15 +164,17 @@ def dispatch_azure(
         registry_conn_id="azure_registry_default",
         resource_group=os.environ["RP_RESOURCE_GROUP"],
         # ACI names must be unique per run, lowercase, and DNS-safe.
-        name=f"rp-{task_id}-{{{{ ts_nodash | lower }}}}",
+        name=f"rp-{task_id}-{{{{ ti.try_number }}}}-{{{{ ts_nodash | lower }}}}",
         image=image,
         region=os.environ["RP_REGION"],
         environment_variables=base_env,
         command=args,
-        cpu=float(cpu),
+        cpu=float(shape["cpu"]),
         memory_in_gb=memory_gb,
-        fail_if_exists=False,
-        execution_timeout=timedelta(seconds=timeout_seconds),
+        fail_if_exists=True,
+        remove_on_error=True,
+        tags=cost_labels(class_name),
+        execution_timeout=timedelta(seconds=shape["timeout_seconds"] + 600),
         subnet_ids=[{"id": os.environ["RP_AZURE_ACI_SUBNET_ID"]}],
         identity={
             "type": "UserAssigned",

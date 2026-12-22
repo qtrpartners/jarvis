@@ -86,7 +86,7 @@ resource "google_compute_instance_iam_member" "promoter_power" {
 }
 
 resource "google_service_account_iam_member" "promoter_act_as" {
-  for_each           = var.env == "prod" ? local.runtime_service_accounts : {}
+  for_each           = var.env == "prod" ? { for name, role in local.runtime_service_accounts : name => role if name != "research" } : {}
   service_account_id = google_service_account.roles[each.key].name
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${google_service_account.promoter[0].email}"
@@ -142,4 +142,13 @@ resource "google_artifact_registry_repository_iam_member" "promotion_readers" {
 
 output "promotion_service_account" {
   value = var.env == "prod" ? google_service_account.promoter[0].email : null
+}
+
+resource "google_cloud_run_v2_job_iam_member" "class_promoter" {
+  for_each = var.env == "prod" ? google_cloud_run_v2_job.resource_class : {}
+  project  = var.project_id
+  location = each.value.location
+  name     = each.value.name
+  role     = google_project_iam_custom_role.promotion_job[0].name
+  member   = "serviceAccount:${google_service_account.promoter[0].email}"
 }

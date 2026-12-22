@@ -1,4 +1,9 @@
 mock_provider "azurerm" {
+  mock_resource "azurerm_network_security_group" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/research-prod/providers/Microsoft.Network/networkSecurityGroups/analysis"
+    }
+  }
   mock_data "azurerm_client_config" {
     defaults = {
       tenant_id       = "11111111-1111-1111-1111-111111111111"
@@ -137,7 +142,7 @@ run "storage_boundaries_are_private_and_distinct" {
       azurerm_role_assignment.control_logs.scope == azurerm_storage_container.logs.id &&
       azurerm_role_assignment.job_data.scope == azurerm_storage_container.data.id &&
       azurerm_role_assignment.feed_data.scope == azurerm_storage_container.data.id &&
-      azurerm_role_assignment.notebook_data.scope == azurerm_storage_container.data.id &&
+      length(azurerm_role_assignment.notebook_data) == 0 &&
       azurerm_role_assignment.job_scratch.scope == azurerm_storage_container.scratch.id &&
       azurerm_role_assignment.notebook_scratch.scope == azurerm_storage_container.scratch.id &&
       azurerm_role_assignment.control_aci.role_definition_name == "Azure Container Instances Contributor Role" &&
@@ -191,4 +196,42 @@ run "duplicate_storage_boundaries_are_rejected" {
   }
 
   expect_failures = [azurerm_storage_container.data]
+}
+
+run "governed_analysis_defaults" {
+  command = plan
+  assert {
+    condition = (
+      length(azurerm_role_assignment.notebook_data) == 0 &&
+      anytrue([for rule in azurerm_network_security_group.analysis.security_rule :
+        rule.direction == "Outbound" && rule.access == "Deny" && rule.priority == 200 && rule.destination_address_prefix == "*"
+      ])
+    )
+    error_message = "Notebook NIC must have default-deny egress and no market-file role."
+  }
+}
+
+run "governed_analysis_world_route_rejected" {
+  command = plan
+  variables {
+    notebook_egress = [{ cidr = "0.0.0.0/0", protocol = "tcp", port = 443 }]
+  }
+  expect_failures = [var.notebook_egress]
+}
+
+run "research_reports_are_private_and_separate" {
+  command = plan
+  variables { research_artifact_name = "research-reports" }
+  assert {
+    condition = (azurerm_storage_container.research[0].container_access_type == "private" &&
+      azurerm_role_assignment.research_artifacts[0].role_definition_name == "Storage Blob Data Contributor" &&
+      azurerm_role_assignment.research_reports[0].role_definition_name == "Storage Blob Data Reader"
+    )
+    error_message = "Research workers and notebooks need separate writer/reader storage grants."
+  }
+}
+run "research_artifact_boundary_collision_rejected" {
+  command = plan
+  variables { research_artifact_name = "research" }
+  expect_failures = [azurerm_storage_container.research]
 }

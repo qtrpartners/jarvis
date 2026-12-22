@@ -40,18 +40,18 @@ These are logical identities mapped to provider-specific service accounts or rol
 | `control` — Airflow control workload | `workload` | `storage_contract.airflow_logs.workload_access.control` | Read and write only the Airflow log boundary. |
 | `feed` — Feed ingestion workload | `workload` | `storage_contract.data.workload_access.feed` | Create ingestion objects; use immutable names where the provider cannot enforce create-only access. |
 | `job` — Batch job workload | `workload` | `storage_contract.data.workload_access.job` | Read and write approved durable-data prefixes and scratch. |
-| `notebook` — Interactive notebook workload | `workload` | `storage_contract.data.workload_access.notebook` | Read durable research data and read or write scratch. |
+| `notebook` — Interactive notebook workload | `workload` | `storage_contract.data.workload_access.notebook` | Read market data through governed database profiles; no durable market-file access. Read or write scratch reports. |
 | `recovery` — Non-production recovery automation | `automation` | `recovery_contract` | Create immutable evidence in non-production; disabled in production. |
 
 ## Ownership matrix
 
 | Class | Boundary | Owner / steward | Writers | Readers | Retention | Recovery |
 |---|---|---|---|---|---|---|
-| `raw` | `data:raw/` | `source_data` / `data_governance` | `feed`, `job` | `job`, `notebook` | Never automatically delete current raw objects; transition them to a colder tier after 90 days. | Required: Restore a prior object generation or replay the immutable source. |
-| `derived` | `data:derived/` | `research` / `platform` | `job` | `job`, `notebook` | Retain current outputs until the research owner approves removal; keep superseded versions for at least 30 days. | Required: Restore a prior version when available, otherwise reproduce it from raw data and pinned code. |
-| `artifact` | `data:artifacts/` | `research` / `data_governance` | `job` | `job`, `notebook` | Retain released artifacts until the research owner approves supersession or withdrawal. | Required: Restore the released generation or rebuild it from pinned inputs and code. |
+| `raw` | `data:raw/` | `source_data` / `data_governance` | `feed`, `job` | `job` | Never automatically delete current raw objects; transition them to a colder tier after 90 days. | Required: Restore a prior object generation or replay the immutable source. |
+| `derived` | `data:derived/` | `research` / `platform` | `job` | `job` | Retain current outputs until the research owner approves removal; keep superseded versions for at least 30 days. | Required: Restore a prior version when available, otherwise reproduce it from raw data and pinned code. |
+| `artifact` | `data:artifacts/` | `research` / `data_governance` | `job` | `job` | Retain released artifacts until the research owner approves supersession or withdrawal. | Required: Restore the released generation or rebuild it from pinned inputs and code. |
 | `scratch` | `scratch:<entire location>` | `platform` / `research` | `job`, `notebook` | `job`, `notebook` | Delete objects automatically after 14 days; scratch is never a system of record. | Best effort: Recreate from durable inputs; no restore guarantee applies. |
-| `quarantine` | `data:quarantine/` | `data_governance` / `source_data` | `feed`, `job` | `job`, `notebook` | Review within 30 days, then promote, retain under an approved exception, or delete through a reviewed change. | Required: Recover a reviewed generation while an investigation is open; otherwise replay the source. |
+| `quarantine` | `data:quarantine/` | `data_governance` / `source_data` | `feed`, `job` | `job` | Review within 30 days, then promote, retain under an approved exception, or delete through a reviewed change. | Required: Recover a reviewed generation while an investigation is open; otherwise replay the source. |
 | `logs` | `airflow_logs:<entire location>` | `platform` / `data_governance` | `control` | `control` | Delete task logs automatically after 90 days. | Best effort: Rerun the task when possible; preserve incident evidence separately when required. |
 | `backup` | `backup:<entire location>` | `platform` / `data_governance` | `recovery` | None | No automatic deletion; retention changes require recovery-policy approval. | Required: Preserve immutable drill evidence and validate restoration through the quarterly staging exercise. |
 
@@ -61,7 +61,7 @@ These are logical identities mapped to provider-specific service accounts or rol
 
 - Classification: `restricted`
 - Accountable owner: `source_data`; operational steward: `data_governance`
-- Writers: `feed`, `job`; readers: `job`, `notebook`
+- Writers: `feed`, `job`; readers: `job`
 - Retention policy: `retain-current` — Never automatically delete current raw objects; transition them to a colder tier after 90 days.
 - Recovery method: `object-versioning-and-source-replay` — Restore a prior object generation or replay the immutable source.
 - Recovery validation: `quarterly`
@@ -70,7 +70,7 @@ These are logical identities mapped to provider-specific service accounts or rol
 
 - Classification: `internal`
 - Accountable owner: `research`; operational steward: `platform`
-- Writers: `job`; readers: `job`, `notebook`
+- Writers: `job`; readers: `job`
 - Retention policy: `retain-until-approved` — Retain current outputs until the research owner approves removal; keep superseded versions for at least 30 days.
 - Recovery method: `object-versioning-or-recompute` — Restore a prior version when available, otherwise reproduce it from raw data and pinned code.
 - Recovery validation: `quarterly-sample`
@@ -79,7 +79,7 @@ These are logical identities mapped to provider-specific service accounts or rol
 
 - Classification: `internal`
 - Accountable owner: `research`; operational steward: `data_governance`
-- Writers: `job`; readers: `job`, `notebook`
+- Writers: `job`; readers: `job`
 - Retention policy: `release-controlled` — Retain released artifacts until the research owner approves supersession or withdrawal.
 - Recovery method: `object-versioning-and-rebuild` — Restore the released generation or rebuild it from pinned inputs and code.
 - Recovery validation: `quarterly-sample`
@@ -97,7 +97,7 @@ These are logical identities mapped to provider-specific service accounts or rol
 
 - Classification: `restricted`
 - Accountable owner: `data_governance`; operational steward: `source_data`
-- Writers: `feed`, `job`; readers: `job`, `notebook`
+- Writers: `feed`, `job`; readers: `job`
 - Retention policy: `review-and-disposition` — Review within 30 days, then promote, retain under an approved exception, or delete through a reviewed change.
 - Recovery method: `object-versioning-or-source-replay` — Recover a reviewed generation while an investigation is open; otherwise replay the source.
 - Recovery validation: `quarterly-sample`

@@ -9,6 +9,7 @@ from __future__ import annotations
 import typer
 
 from ctl.commands import build, configuration, deploy, logs, migrate, release, run, shell
+from ctl.research.cli import app as research_app
 
 app = typer.Typer(
     name="ctl",
@@ -29,6 +30,7 @@ app.add_typer(configuration.app, name="config")
 app.command("logs")(logs.logs)
 app.command("shell")(shell.shell)
 app.command("run")(run.run)
+app.add_typer(research_app, name="research")
 
 
 def main() -> None:

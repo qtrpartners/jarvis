@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "resource_class": "large-memory",
+  "catalog_digest": "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a",
+  "workload": {
+    "positions": 2000,
+    "marks": 48000,
+    "history_rows": 60000,
+    "observations": 500
+  },
+  "wall_seconds": 0.375758,
+  "cpu_seconds": 0.371101,
+  "process_peak_rss_bytes": 170422272,
+  "cpu_limit": 8,
+  "memory_limit_bytes": 34359738368,
+  "result_digest": "4069f68bd88f18ca18e6d7b66711cdc03fd2e09b8bf70ca3cf1dc97fa45455a6",
+  "python": "3.12.14",
+  "architecture": "aarch64",
+  "image": "sha256:d50b849dbf350556ed400eafd7fbf1ee9bcbf96a09e5b4efab49257f35f05f75",
+  "sources": {
+    "jobs/common/derived.py": "60d63402c0551e104306fc9763d5cc32e006de830a5ae4438ac9ae54b2384980",
+    "jobs/common/resources.py": "c1f415b0ea96c13fa276182bd65cf4e23d16a986f40cc1c4b6743e4c5ca17269",
+    "benchmark_resources.py": "5b5f78d94e67097ee88e707d651c07f0f3a96970bb97b74e456fe4170c3dae6d"
+  },
+  "completed_at": "2026-12-21T01:45:26.288711+00:00",
+  "qualification": "local constrained synthetic smoke; cloud acceptance pending"
+}

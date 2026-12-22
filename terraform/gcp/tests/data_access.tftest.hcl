@@ -90,9 +90,8 @@ variables {
       approval_id        = "DATA-123"
       review_on          = "2026-12-31"
       workload_access = {
-        job      = "writer"
-        feed     = "creator"
-        notebook = "reader"
+        job  = "writer"
+        feed = "creator"
       }
     }
   }
@@ -107,8 +106,7 @@ variables {
       approval_id        = "DATA-124"
       review_on          = "2026-12-31"
       workload_access = {
-        job      = "writer"
-        notebook = "reader"
+        job = "writer"
       }
     }
   }
@@ -119,26 +117,24 @@ run "approved_resources_are_narrowly_bound" {
 
   assert {
     condition = (
-      length(google_storage_bucket_iam_member.shared_data) == 3 &&
+      length(google_storage_bucket_iam_member.shared_data) == 2 &&
       google_storage_bucket_iam_member.shared_data["shared-research-data/job"].role == "roles/storage.objectUser" &&
-      google_storage_bucket_iam_member.shared_data["shared-research-data/feed"].role == "roles/storage.objectCreator" &&
-      google_storage_bucket_iam_member.shared_data["shared-research-data/notebook"].role == "roles/storage.objectViewer"
+      google_storage_bucket_iam_member.shared_data["shared-research-data/feed"].role == "roles/storage.objectCreator"
     )
-    error_message = "Storage access must use the approved job, feed, and notebook roles only."
+    error_message = "Storage grants must not provide a notebook market-file path."
   }
 
   assert {
     condition = (
-      length(google_bigquery_dataset_iam_member.shared_data) == 2 &&
-      google_bigquery_dataset_iam_member.shared_data["market/job"].role == "roles/bigquery.dataEditor" &&
-      google_bigquery_dataset_iam_member.shared_data["market/notebook"].role == "roles/bigquery.dataViewer"
+      length(google_bigquery_dataset_iam_member.shared_data) == 1 &&
+      google_bigquery_dataset_iam_member.shared_data["market/job"].role == "roles/bigquery.dataEditor"
     )
     error_message = "BigQuery access must use dataset-scoped reader and writer roles only."
   }
 
   assert {
     condition = (
-      toset(keys(google_project_iam_member.shared_bigquery_job_user)) == toset(["job", "notebook"]) &&
+      toset(keys(google_project_iam_member.shared_bigquery_job_user)) == toset(["job"]) &&
       alltrue([for binding in google_project_iam_member.shared_bigquery_job_user :
         binding.project == "jarvis-research-dev" && binding.role == "roles/bigquery.jobUser"
       ])
@@ -151,7 +147,7 @@ run "approved_resources_are_narrowly_bound" {
       !output.data_access_contract.default_deny &&
       output.data_access_contract.storage["shared-research-data"].approval_id == "DATA-123" &&
       output.data_access_contract.bigquery["market"].approval_id == "DATA-124" &&
-      toset(output.data_access_contract.prohibited_principals) == toset(["control", "ci", "deployer", "operators"])
+      toset(output.data_access_contract.prohibited_principals) == toset(["control", "ci", "deployer", "operators", "notebook"])
     )
     error_message = "The output contract must retain approval evidence and prohibited principals."
   }
@@ -162,7 +158,7 @@ run "approved_resources_are_narrowly_bound" {
       toset(output.iam_contract.runtime_project_roles.feed) == toset(["roles/logging.logWriter", "roles/monitoring.metricWriter"]) &&
       length(output.iam_contract.runtime_project_roles.ci) == 0 &&
       toset(output.iam_contract.runtime_project_roles.job) == toset(["roles/bigquery.jobUser"]) &&
-      toset(output.iam_contract.runtime_project_roles.notebook) == toset(["roles/bigquery.jobUser", "roles/logging.logWriter", "roles/monitoring.metricWriter"])
+      toset(output.iam_contract.runtime_project_roles.notebook) == toset(["roles/logging.logWriter", "roles/monitoring.metricWriter"])
     )
     error_message = "Cross-project declarations must not expand control, feed, or CI project permissions."
   }

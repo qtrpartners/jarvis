@@ -187,3 +187,29 @@ def test_runtime_environment_file_is_private_and_ephemeral() -> None:
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
     assert not path.exists()
+
+
+def test_gcp_deployment_updates_every_resource_class_to_one_digest(monkeypatch: MonkeyPatch):
+    from ctl.release import Release
+
+    calls = []
+    monkeypatch.setattr(deploy, "sh", lambda command: calls.append(command))
+    release = Release("candidate", "sha256:" + "a" * 64)
+    deploy._update_batch_image(
+        {
+            "RP_CLOUD": "gcp",
+            "IMAGE": "registry/image",
+            "RP_REGION": "region",
+            "RP_PROJECT_ID": "project",
+        },
+        release,
+    )
+    assert {command[4] for command in calls} == {
+        "research-job",
+        "research-job-small",
+        "research-job-large-memory",
+    }
+    assert all(
+        command[command.index("--image") + 1] == release.reference("registry/image")
+        for command in calls
+    )

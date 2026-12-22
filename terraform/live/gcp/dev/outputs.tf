@@ -149,3 +149,9 @@ output "compute_networking" {
 output "private_dns_records" {
   value = { for name, record in google_dns_record_set.instances : name => record.name }
 }
+
+output "research_storage_uri" { value = module.platform.research_storage_uri }
+output "research_job_name" { value = module.platform.research_job_name }
+output "research_runtime_identity" { value = module.platform.research_runtime_identity }
+
+output "research_log_view" { value = module.platform.research_log_view }

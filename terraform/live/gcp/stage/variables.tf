@@ -165,3 +165,32 @@ variable "artifact_promotion_readers" {
   default     = []
   description = "Approved production promoters with source-image read access only."
 }
+
+variable "notebook_egress" {
+  description = "Approved IPv4 database/service endpoints only; empty denies notebook egress. Never allow vendor/public proxy endpoints."
+  type        = list(object({ cidr = string, protocol = string, port = number }))
+  default     = []
+  validation {
+    condition = length(var.notebook_egress) <= 64 && alltrue([
+      for rule in var.notebook_egress :
+      can(cidrhost(rule.cidr, 0)) && !strcontains(rule.cidr, ":") &&
+      try(tonumber(split("/", rule.cidr)[1]) >= 24, false) &&
+      contains(["tcp", "udp"], rule.protocol) &&
+      rule.port >= 1 && rule.port <= 65535 && floor(rule.port) == rule.port
+    ])
+    error_message = "Use at most 64 explicit IPv4 /24-or-narrower endpoints with TCP/UDP ports; world routes are forbidden."
+  }
+}
+
+variable "research_artifact_name" {
+  type    = string
+  default = null
+}
+variable "research_application_image" {
+  type    = string
+  default = null
+}
+variable "research_runtime_environment" {
+  type    = map(string)
+  default = {}
+}

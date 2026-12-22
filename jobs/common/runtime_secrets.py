@@ -32,6 +32,18 @@ def resolved_environment(
         raise RuntimeError(f"unsupported runtime role: {role}") from None
 
     child = dict(env)
+    if role == "job" and env.get("RP_ANALYSIS_MODE") == "governed":
+        from jobs.common.analysis import AnalysisPolicy
+
+        AnalysisPolicy.from_env(env)
+        return child
+    if role in {"job", "feed"} and env.get("RP_DATA_ACCESS_CONFIG"):
+        # Database adapters resolve their own explicit source-secret provider;
+        # compute placement does not select the data source's credentials.
+        from jobs.common.data_access import DataClient
+
+        DataClient.from_env(env)
+        return child
     reference = env.get(reference_key, "")
     if not reference:
         if env.get("RP_ENV") == "prod":

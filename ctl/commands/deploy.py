@@ -199,21 +199,24 @@ def _update_batch_image(env: dict[str, str], release: Release) -> None:
     image_reference = release.reference(image)
 
     if cloud == "gcp":
-        sh(
-            [
-                "gcloud",
-                "run",
-                "jobs",
-                "update",
-                env.get("RP_BATCH_JOB_NAME", "research-job"),
-                "--image",
-                image_reference,
-                "--region",
-                env["RP_REGION"],
-                "--project",
-                env["RP_PROJECT_ID"],
-            ]
-        )
+        from jobs.common.resources import CATALOG, cloud_job_name
+
+        for class_name in CATALOG["classes"]:
+            sh(
+                [
+                    "gcloud",
+                    "run",
+                    "jobs",
+                    "update",
+                    cloud_job_name(env.get("RP_BATCH_JOB_NAME", "research-job"), class_name),
+                    "--image",
+                    image_reference,
+                    "--region",
+                    env["RP_REGION"],
+                    "--project",
+                    env["RP_PROJECT_ID"],
+                ]
+            )
     elif cloud == "aws":
         name = env.get("RP_BATCH_JOB_NAME", "research-job")
         current = json.loads(

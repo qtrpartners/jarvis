@@ -15,6 +15,7 @@ Two rules this module exists to enforce:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from contextlib import suppress
@@ -67,10 +68,7 @@ def integration_prefix(probe: str, run_date: date, probe_id: str) -> str:
     """Unique staging-integration partition for one synthetic probe run."""
     safe_probe = _component(probe, "probe")
     safe_probe_id = _component(probe_id, "probe_id")
-    return (
-        f"{_root()}/integration/{safe_probe}/dt={run_date.isoformat()}"
-        f"/probe_id={safe_probe_id}"
-    )
+    return f"{_root()}/integration/{safe_probe}/dt={run_date.isoformat()}/probe_id={safe_probe_id}"
 
 
 def dataset_glob(kind: str, *parts: str) -> str:
@@ -88,6 +86,15 @@ def dataset_glob(kind: str, *parts: str) -> str:
 
 
 def _fs_and_path(uri: str) -> tuple[Any, str]:
+    from posixpath import normpath
+    from urllib.parse import unquote, urlsplit
+
+    from jobs.common.analysis import AnalysisDenied, active
+
+    if active() and {"raw", "derived"}.intersection(
+        normpath(unquote(urlsplit(uri).path)).split("/")
+    ):
+        raise AnalysisDenied("analysis market-data files cannot replace database inputs")
     fs, path = fsspec.core.url_to_fs(uri)
     return fs, path
 
@@ -169,6 +176,10 @@ def write_parquet(df: pd.DataFrame, prefix: str, filename: str = "part-000.parqu
 
 
 def read_parquet(uri_or_glob: str, **kwargs: Any) -> pd.DataFrame:
+    from jobs.common.analysis import AnalysisDenied, active
+
+    if active():
+        raise AnalysisDenied("analysis market-data inputs require approved database queries")
     fs, path = _fs_and_path(uri_or_glob)
     matches = sorted(fs.glob(path)) if any(c in path for c in "*?[") else [path]
     if not matches:
@@ -197,3 +208,93 @@ def is_complete(prefix: str) -> bool:
 def clear_success(prefix: str) -> None:
     """Make a partition invisible before a forced replacement begins."""
     remove(f"{prefix.rstrip('/')}/{SUCCESS_MARKER}")
+
+
+def artifact_manifest(prefix: str) -> list[dict[str, Any]]:
+    """Content identities for complete artifact objects, excluding the success marker."""
+    fs, path = _fs_and_path(prefix)
+    root = path.rstrip("/") + "/"
+    if not fs.exists(path):
+        return []
+    entries = []
+    for item in sorted(fs.find(path)):
+        if item == root + SUCCESS_MARKER:
+            continue
+        if ".tmp-" in item:
+            raise RuntimeError("cannot publish an artifact with unfinished temporary objects")
+        digest = hashlib.sha256()
+        size = 0
+        with fs.open(item, "rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                digest.update(chunk)
+                size += len(chunk)
+        entries.append(
+            {"path": item.removeprefix(root), "bytes": size, "sha256": digest.hexdigest()}
+        )
+    return entries
+
+
+def recover_temporary_objects(prefix: str) -> int:
+    """Remove only our interrupted writes from an unpublished, single-writer prefix.
+
+    Callers must drain other writers first. Published content is never repaired.
+    """
+    if is_complete(prefix):
+        raise RuntimeError("cannot recover temporary objects from a published prefix")
+    fs, path = _fs_and_path(prefix)
+    if not fs.exists(path):
+        return 0
+    removed = 0
+    for item in fs.find(path):
+        if re.search(r"\.tmp-[0-9a-f]{32}$", item):
+            fs.rm(item)
+            removed += 1
+    return removed
+
+
+def require_artifacts(entries: list[dict[str, Any]], expected: tuple[str, ...] | None) -> None:
+    if expected is not None and {entry["path"] for entry in entries} != set(expected):
+        raise RuntimeError("artifact paths differ from the job's declared output contract")
+
+
+def copy_artifacts(source: str, destination: str) -> None:
+    """Resume a deterministic archive without replacing an existing complete object.
+
+    Only missing objects are copied. Changed/extra objects and published archive
+    damage fail closed. Serialized writers are an operating precondition.
+    """
+    expected = artifact_manifest(source)
+    if is_complete(destination):
+        if artifact_manifest(destination) != expected:
+            raise RuntimeError("published archive differs from deterministic candidate")
+        return
+    recover_temporary_objects(destination)
+    actual = artifact_manifest(destination)
+    by_path = {entry["path"]: entry for entry in expected}
+    if any(by_path.get(entry["path"]) != entry for entry in actual):
+        raise RuntimeError("unfinished archive has changed or unexpected objects")
+    existing = {entry["path"] for entry in actual}
+    for entry in expected:
+        if entry["path"] in existing:
+            continue
+        source_uri = source.rstrip("/") + "/" + entry["path"]
+        target_uri = destination.rstrip("/") + "/" + entry["path"]
+        source_fs, source_path = _fs_and_path(source_uri)
+        target_fs, target_path = _fs_and_path(target_uri)
+        target_fs.makedirs(target_path.rsplit("/", 1)[0], exist_ok=True)
+        with source_fs.open(source_path, "rb") as stream:
+            _atomic_write(target_fs, target_path, stream.read())
+    if artifact_manifest(destination) != expected:
+        raise RuntimeError("archive staging did not reproduce the complete candidate")
+
+
+def read_bounded_json(uri: str, maximum: int = 4_000_000) -> dict[str, Any]:
+    fs, path = _fs_and_path(uri)
+    with fs.open(path, "rb") as stream:
+        raw = stream.read(maximum + 1)
+    if len(raw) > maximum:
+        raise ValueError("metadata exceeds its byte ceiling")
+    result = json.loads(raw)
+    if not isinstance(result, dict):
+        raise ValueError("metadata must be an object")
+    return result

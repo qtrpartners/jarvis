@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "contract_id": "positions",
+  "version": 2,
+  "kind": "raw",
+  "owner": "source_data",
+  "columns": {
+    "symbol": {
+      "dtype": "string",
+      "nullable": false,
+      "unit": "unspecified",
+      "minimum": null,
+      "maximum": null
+    },
+    "dt": {
+      "dtype": "date",
+      "nullable": false,
+      "unit": "unspecified",
+      "minimum": null,
+      "maximum": null
+    },
+    "quantity": {
+      "dtype": "float64",
+      "nullable": false,
+      "unit": "position_units",
+      "minimum": null,
+      "maximum": null
+    },
+    "prev_mark": {
+      "dtype": "float64",
+      "nullable": false,
+      "unit": "USD",
+      "minimum": null,
+      "maximum": null
+    },
+    "source_ts": {
+      "dtype": "timestamp",
+      "nullable": false,
+      "unit": "unspecified",
+      "minimum": null,
+      "maximum": null
+    },
+    "ingested_at": {
+      "dtype": "timestamp",
+      "nullable": false,
+      "unit": "unspecified",
+      "minimum": null,
+      "maximum": null
+    },
+    "snapshot_id": {
+      "dtype": "string",
+      "nullable": false,
+      "unit": "unspecified",
+      "minimum": null,
+      "maximum": null
+    },
+    "multiplier": {
+      "dtype": "float64",
+      "nullable": false,
+      "unit": "dimensionless",
+      "minimum": 0
+    }
+  },
+  "order_by": [
+    "dt",
+    "symbol"
+  ],
+  "unique_keys": [
+    [
+      "dt",
+      "symbol"
+    ]
+  ],
+  "partition_column": "dt",
+  "snapshot_column": "snapshot_id",
+  "source_timestamp": "source_ts",
+  "ingestion_timestamp": "ingested_at",
+  "manifest_dataset": "publications",
+  "min_rows": 0,
+  "max_rows": 1000000,
+  "max_future_seconds": 30.0,
+  "comparisons": []
+}

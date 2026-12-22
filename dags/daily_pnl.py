@@ -36,9 +36,7 @@ with DAG(
     build = dispatch(
         "build_pnl",
         "build_pnl",
-        cpu="2",
-        memory="8Gi",
-        timeout_seconds=3600,
+        resource_class="medium",
     )
 
     check = verify.override(task_id="verify_pnl")(

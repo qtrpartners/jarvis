@@ -97,6 +97,10 @@ module "platform" {
   shared_bigquery_datasets          = var.shared_bigquery_datasets
   github_environment                = "development"
   github_ref                        = "refs/heads/main"
+  research_artifact_name            = var.research_artifact_name
+  research_application_image        = var.research_application_image
+  research_runtime_environment      = var.research_runtime_environment
+  notebook_egress                   = var.notebook_egress
   network_self_link                 = module.network.network_self_link
   subnetwork_self_link              = module.network.subnetwork_self_link
   db_tier                           = var.db_tier

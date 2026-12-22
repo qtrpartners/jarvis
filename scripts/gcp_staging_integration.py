@@ -192,7 +192,7 @@ class IntegrationConfig:
 
     @property
     def job_name(self) -> str:
-        return f"jarvis-p43-{self.run_id}"[:63].rstrip("-")
+        return f"jarvis-p43-{self.run_id}"[:57].rstrip("-") + "-small"
 
     def probe_id(self, mode: str) -> str:
         return f"p43-{self.run_id}-{mode}"[:63].rstrip("-")
@@ -251,7 +251,7 @@ class StagingIntegration:
                 "RP_REGION": self.config.region,
                 "RP_STORAGE_URI": self.config.data_uri,
                 "RP_SCRATCH_URI": self.config.scratch_uri,
-                "RP_BATCH_JOB_NAME": self.config.job_name,
+                "RP_BATCH_JOB_NAME": self.config.job_name.removesuffix("-small"),
             }
         )
         return env
@@ -323,7 +323,13 @@ class StagingIntegration:
                 "--max-retries",
                 "0",
                 "--task-timeout",
-                "600s",
+                "1830s",
+                "--cpu",
+                "1",
+                "--memory",
+                "2Gi",
+                "--labels",
+                "resource_class=small,resource_policy=resources-v1,cost_project=jarvis,cost_owner=research",
                 "--set-env-vars",
                 values,
                 "--args",
