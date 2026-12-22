@@ -889,9 +889,16 @@ Goal: make failures detectable and recovery routine.
   validation pass. Host/image rollout, cloud ingestion/quota availability and
   delivery qualification remain environment work. Dashboards, routing and the
   30-day review remain later Phase 6 gates; AWS/Azure sinks remain parity work.
-- **P6.3 Build dashboards and alerts.** Cover the service objectives plus unexpected
-  cost, storage growth, backup failure, expiring credentials, dependency age, and
-  deployment drift. Choose the paging destination and test routing.
+- **P6.3 Build dashboards and alerts — complete locally, 2026-12-21.** Three
+  scoped GCP boards and versioned warning/critical policies cover runtime faults,
+  missing sources, all 14 per-stream service objectives, cost/quota, storage growth,
+  backup, credential expiry, dependency review and deployment drift. A strict
+  read-only evidence observer preserves unknown coverage; source collection and
+  cloud rollout remain environment work. Routing preflight checks metadata only.
+  New policies default disabled; critical activation requires explicit channels.
+  **Paging destination selection and live routing tests are deferred at the user's
+  request.** No live delivery or production compliance is claimed. See
+  [dashboards and alerts](docs/dashboards-alerts.md).
 - **P6.4 Add synthetic canaries.** Continuously exercise object read/write, a tiny
   scheduled batch job, remote logs, secret access, and notebook tunnel readiness.
 - **P6.5 Write runbooks.** Include scheduler down, database unavailable, failed or

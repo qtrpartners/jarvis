@@ -46,7 +46,8 @@
       "queue",
       "host",
       "feed",
-      "exporter"
+      "exporter",
+      "alerts"
     ],
     "role": [
       "control",
@@ -62,6 +63,42 @@
       "jupyter",
       "heartbeat-fixture",
       "other"
+    ],
+    "objective": [
+      "scheduled_freshness",
+      "scheduled_completion",
+      "publication_integrity",
+      "feed_freshness",
+      "feed_detection",
+      "feed_gap_recovery",
+      "control_availability",
+      "metadata_recovery",
+      "metadata_rpo",
+      "published_data_recovery",
+      "rollback_recovery",
+      "critical_alert_acknowledgement",
+      "research_provenance",
+      "remote_compute_attribution"
+    ],
+    "stream": [
+      "hourly_ohlcv",
+      "daily_pnl",
+      "nightly_risk",
+      "pull_ohlcv",
+      "build_pnl",
+      "run_var",
+      "research",
+      "primary",
+      "control",
+      "airflow_metadata",
+      "published_artifacts",
+      "platform"
+    ],
+    "check": [
+      "backup",
+      "credentials",
+      "dependencies",
+      "deployment"
     ]
   },
   "metrics": {
@@ -290,6 +327,70 @@
       "unit": "1",
       "labels": [],
       "description": "Rejected or failed instrumentation; contents and exceptions are not exported."
+    },
+    "slo_budget_consumed_ratio": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "objective",
+        "stream"
+      ],
+      "description": "Reviewed per-stream budget consumed; no inferred counts or pooling."
+    },
+    "slo_evidence_known": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "objective",
+        "stream"
+      ],
+      "description": "Valid current reviewed population; no-events is coverage, not compliance.",
+      "max_value": 1
+    },
+    "slo_guardrail_breaches": {
+      "kind": "counter",
+      "unit": "1",
+      "labels": [
+        "objective",
+        "stream"
+      ],
+      "description": "Observed zero-budget breach in a reviewed report; not deduplicated incidents."
+    },
+    "ops_guardrail_known": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "check"
+      ],
+      "description": "Fresh source facts are complete for the named operational check.",
+      "max_value": 1
+    },
+    "ops_guardrail_severity": {
+      "kind": "gauge",
+      "unit": "1",
+      "labels": [
+        "check"
+      ],
+      "description": "0 within policy; 1 warning; 2 critical. Absent when unknown.",
+      "max_value": 2
+    },
+    "ops_credential_remaining_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [],
+      "description": "Minimum known external credential lifetime; keyless-only inventories omit this."
+    },
+    "ops_dependency_review_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [],
+      "description": "Age of an explicitly evidenced dependency review; never inferred from file mtime."
+    },
+    "ops_backup_age_seconds": {
+      "kind": "gauge",
+      "unit": "s",
+      "labels": [],
+      "description": "Age of latest completed successful metadata backup; does not prove restore."
     }
   }
 }

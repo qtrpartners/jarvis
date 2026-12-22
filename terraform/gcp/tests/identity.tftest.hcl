@@ -775,3 +775,71 @@ run "platform_metrics_contract_is_bounded_and_queryable" {
     error_message = "Metric exports require bounded labels, accurate sample types, environment scope and native capacity/quota queries."
   }
 }
+
+run "platform_alerts_default_to_deferred" {
+  command = apply
+  assert {
+    condition = (
+      length(google_monitoring_dashboard.platform) == 3 &&
+      output.platform_alerting.critical_paging == "deferred_unbound" &&
+      !google_monitoring_alert_policy.platform_route_drill.enabled &&
+      alltrue([for policy in google_monitoring_alert_policy.platform_fault : !policy.enabled]) &&
+      alltrue([for policy in google_monitoring_alert_policy.platform_missing : !policy.enabled]) &&
+      strcontains(google_logging_metric.alert_signal["ops_critical"].filter, "jsonPayload.dimensions.check=(") &&
+      strcontains(google_monitoring_alert_policy.platform_missing["control"].conditions[0].condition_prometheus_query_language[0].query, "absent_over_time") &&
+      strcontains(google_monitoring_alert_policy.platform_missing["control"].conditions[0].condition_prometheus_query_language[0].query, "increase(") &&
+      length(jsondecode(google_monitoring_dashboard.platform["runtime"].dashboard_json).mosaicLayout.tiles) == 13
+    )
+    error_message = "Dashboards must preserve coverage and unknowns; paging remains disabled and explicitly unbound by default."
+  }
+}
+
+run "platform_routes_are_explicit" {
+  command = apply
+  variables {
+    platform_alerts_enabled        = true
+    enable_alert_route_drill       = true
+    critical_notification_channels = ["projects/jarvis-research-dev/notificationChannels/987"]
+  }
+  assert {
+    condition = (
+      google_monitoring_alert_policy.platform_route_drill.enabled &&
+      alltrue([for name, policy in google_monitoring_alert_policy.platform_fault :
+        policy.enabled && toset(policy.notification_channels) == toset(
+          local.platform_alert_catalog.rules[name].severity == "critical" ?
+          ["projects/jarvis-research-dev/notificationChannels/987"] :
+        [google_monitoring_notification_channel.operations_email.name])
+      ]) &&
+      alltrue([for policy in google_monitoring_alert_policy.platform_missing :
+      toset(policy.notification_channels) == toset(["projects/jarvis-research-dev/notificationChannels/987"])]) &&
+      !strcontains(google_monitoring_alert_policy.platform_route_drill.conditions[0].condition_matched_log[0].filter, "platform.metric")
+    )
+    error_message = "Critical routes must use only explicit channel IDs; drills must remain outside service metrics."
+  }
+}
+
+run "platform_activation_without_paging_rejected" {
+  command = plan
+  variables { platform_alerts_enabled = true }
+  expect_failures = [google_monitoring_alert_policy.platform_fault, google_monitoring_alert_policy.platform_missing]
+}
+
+run "production_routing_drill_rejected" {
+  command = plan
+  variables {
+    env                            = "prod"
+    db_availability_type           = "REGIONAL"
+    platform_alerts_enabled        = true
+    enable_alert_route_drill       = true
+    critical_notification_channels = ["projects/jarvis-research-dev/notificationChannels/987"]
+  }
+  expect_failures = [google_monitoring_alert_policy.platform_route_drill]
+}
+
+run "cross_project_paging_rejected" {
+  command = plan
+  variables {
+    critical_notification_channels = ["projects/other-project/notificationChannels/987"]
+  }
+  expect_failures = [var.critical_notification_channels]
+}

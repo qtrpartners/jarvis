@@ -99,6 +99,10 @@ module "platform" {
   shared_bigquery_datasets          = var.shared_bigquery_datasets
   github_environment                = "staging"
   github_ref                        = "refs/heads/main"
+  platform_alerts_enabled           = var.platform_alerts_enabled
+  critical_notification_channels    = var.critical_notification_channels
+  enable_alert_route_drill          = var.enable_alert_route_drill
+  storage_growth_warning_bytes      = var.storage_growth_warning_bytes
   research_artifact_name            = var.research_artifact_name
   research_application_image        = var.research_application_image
   research_runtime_environment      = var.research_runtime_environment
