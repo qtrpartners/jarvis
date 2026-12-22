@@ -44,11 +44,19 @@ source "amazon-ebs" "host" {
   communicator                = "ssh"
   ssh_interface               = "session_manager"
   ssh_username                = "ec2-user"
+  ssh_clear_authorized_keys   = true
   iam_instance_profile        = var.instance_profile
   ami_name                    = "jarvis-host-${substr(var.source_commit, 0, 12)}-{{timestamp}}"
   encrypt_boot                = true
   imds_support                = "v2.0"
   metadata_options { http_tokens = "required" }
+  launch_block_device_mappings {
+    device_name           = "/dev/xvda"
+    volume_size           = 20
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
   tags = { Application = "jarvis", Environment = "stage", SourceCommit = var.source_commit }
 }
 build {
