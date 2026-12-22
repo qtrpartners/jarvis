@@ -1,5 +1,8 @@
 # Notebook storage and cross-machine workflows
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 Making the Jarvis repository public does **not** synchronize notebooks.
 Repository visibility and notebook persistence are separate concerns.
 
@@ -24,8 +27,9 @@ start Jupyter if the declared filesystem is absent or mounted incorrectly.
 
 ## Recommended model
 
-- Store datasets, generated artifacts, and shareable results in the configured
-  cloud object store.
+- Obtain raw and derived market-data inputs through approved database profiles.
+- Store generated artifacts and shareable results in the configured artifact
+  store; an artifact export cannot replace a market-data database input.
 - Store notebook source in a separate private Git repository when it may contain
   proprietary research, sensitive queries, internal paths, or metadata.
 

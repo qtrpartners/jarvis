@@ -1,5 +1,8 @@
 # Cloud SQL production policy
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 Jarvis uses one private Cloud SQL for PostgreSQL 16 instance for Airflow
 metadata. Terraform's `database_policy` output is the reviewable contract for
 its availability, recovery, maintenance, and observability controls.

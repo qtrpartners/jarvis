@@ -1,5 +1,8 @@
 # Transactional deployments and rollback
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 Jarvis deploys an application release as a Git tag plus its registry-resolved
 `sha256` manifest digest. The tag is retained for humans; Compose, Cloud Run,
 and AWS Batch receive the exact `repository:tag@sha256:...` reference. A moved

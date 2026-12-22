@@ -1,6 +1,10 @@
 # Deployment and operations
 
 This describes the operational contract, not a substitute for a provider review.
+For incidents, start with the [operational runbooks](operational-runbooks.md) and
+[private incident record](incident-record.md). They route scheduler, database,
+consumer, batch, credential, quota, rollback and restore responses with explicit
+owners and recovery evidence.
 
 ## Provisioning
 
@@ -137,8 +141,11 @@ dataset deadlines, continuous consumer/control health, recovery clocks and relea
 restrictions. Review complete per-stream counts daily and after incidents/releases;
 retain a weekly operating record. Unknown coverage is not healthy. At 50% spent,
 prioritize reliability work; exhausted budgets or zero-budget guardrail misses pause
-discretionary changes. Live metric export and alert delivery are later P6.2/P6.3
-gates, not established by the offline scorecard.
+discretionary changes. [Metric export](platform-metrics.md),
+[dashboards/alerts](dashboards-alerts.md) and [synthetic canaries](synthetic-canaries.md)
+are implemented locally. Environment rollout and live qualification remain gates;
+critical paging selection and live routing tests are deferred at the user's
+request. The offline scorecard cannot establish delivery.
 
 P6.2 now implements [platform metric export](platform-metrics.md): job/consumer
 events, the read-only control observer, host/container observations and GCP
@@ -147,8 +154,10 @@ path, apply reviewed descriptors and verify actual ingestion before claiming liv
 coverage. Missing or unavailable quota/health observations remain unknown.
 
 - Check scheduler/API health and remote Airflow log delivery.
-- Run a synthetic batch job and verify its output and success marker.
-- Monitor feed lag, reconnects, flush failures, and dropped records.
+- Inspect scheduled P6.4 synthetic results and their cleanup/remote receipt;
+  use the separate marked release probe for deployment acceptance.
+- Monitor database consumer checkpoint/frontier, publication/pending lag, backlog,
+  quarantine/gaps and last successful poll; never skip a range to restore health.
 - Monitor database backups, restores, capacity, and connections.
 - Monitor object growth, lifecycle rules, batch failures, quotas, and cost.
 - Treat budget and quota notifications as incidents: acknowledge delivery,

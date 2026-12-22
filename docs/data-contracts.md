@@ -1,5 +1,8 @@
 # Data contracts and verified publication
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P5.3 adds explicit raw/derived schemas, whole-result validation, database
 publication manifests, private quarantine and job publication gates. All market
 data continues to enter through the [database plugin](data-access.md). No manifest

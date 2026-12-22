@@ -1,5 +1,8 @@
 # GCP service supervision
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 The GCP host image installs one systemd template,
 `jarvis-compose@.service`, for the `control`, `feed`, and `notebook` Compose
 projects. `ctl deploy` enables the selected instance on its first deployment;

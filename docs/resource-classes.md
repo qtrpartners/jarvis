@@ -1,5 +1,8 @@
 # Named batch resource classes
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P5.5 is implemented locally. The shared versioned
 [catalog](../jobs/common/resource-classes.v1.json) is packaged with the runtime and
 read by Terraform, DAG dispatch, `ctl run` and the in-container supervisor.

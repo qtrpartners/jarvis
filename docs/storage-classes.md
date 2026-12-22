@@ -1,9 +1,22 @@
 # Storage classes and access boundaries
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P2.1 separates durable data, Airflow logs, temporary scratch space, and backup
 artifacts. The existing data bucket/container remains the canonical data
 location, so adopting this contract does not rename or replace research data.
 The other three locations are new.
+
+## Current market-data boundary
+
+The P2 physical-storage baseline below is retained for existing exports and
+recovery. Current raw/derived market inputs come only through approved databases;
+notebook market-file reads are denied under [governed analysis](analysis-access.md).
+The later IAM contract removes notebook market-data object grants. P6.4 grants
+control and its dedicated synthetic worker access only under scratch `canaries/`;
+this scoped exception is not general scratch access. Review current Terraform
+and database ownership contracts alongside this historical baseline.
 
 ## Contract
 

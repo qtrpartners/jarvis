@@ -1,5 +1,8 @@
 # Incremental database consumption
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P6.2 adds [bounded consumer metrics](platform-metrics.md), including optional
 source-owned `availability_time_column` measurements. Absent availability metadata
 keeps publication lag unknown and preserves the prior checkpoint fingerprint;

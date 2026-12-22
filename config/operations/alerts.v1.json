@@ -8,7 +8,7 @@
       "owner": "platform_on_call",
       "dimensions": [],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "scheduler_stale": {
@@ -18,7 +18,7 @@
       "owner": "platform_on_call",
       "dimensions": [],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "queue_old": {
@@ -30,7 +30,7 @@
         "dag"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "job_failed": {
@@ -43,7 +43,7 @@
         "resource_class"
       ],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "worker_timeout": {
@@ -56,7 +56,7 @@
         "resource_class"
       ],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "publication_failed": {
@@ -68,7 +68,7 @@
         "job"
       ],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "feed_disconnected": {
@@ -80,7 +80,7 @@
         "consumer"
       ],
       "scope": "feed",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "feed_lag_unknown": {
@@ -92,7 +92,7 @@
         "consumer"
       ],
       "scope": "feed",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "feed_lagged": {
@@ -104,7 +104,7 @@
         "consumer"
       ],
       "scope": "feed",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "feed_pending": {
@@ -116,7 +116,7 @@
         "consumer"
       ],
       "scope": "feed",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "feed_gap": {
@@ -128,7 +128,7 @@
         "consumer"
       ],
       "scope": "feed",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "collector_failed": {
@@ -140,7 +140,7 @@
         "component"
       ],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "container_failed": {
@@ -153,7 +153,7 @@
         "service"
       ],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "metric_rejected": {
@@ -163,7 +163,7 @@
       "owner": "platform_on_call",
       "dimensions": [],
       "scope": "any",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "slo_budget_half": {
@@ -176,7 +176,7 @@
         "stream"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "all_slos"
     },
     "slo_budget_exhausted": {
@@ -189,7 +189,7 @@
         "stream"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "all_slos"
     },
     "slo_unknown": {
@@ -202,7 +202,7 @@
         "stream"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "all_slos"
     },
     "slo_guardrail_breach": {
@@ -215,7 +215,7 @@
         "stream"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "all_slos"
     },
     "ops_unknown": {
@@ -227,7 +227,7 @@
         "check"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "operating_controls"
     },
     "ops_warning": {
@@ -239,7 +239,7 @@
         "check"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "operating_controls"
     },
     "ops_critical": {
@@ -251,7 +251,7 @@
         "check"
       ],
       "scope": "control",
-      "runbook": "docs/dashboards-alerts.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "operating_controls"
     },
     "host_failed": {
@@ -263,7 +263,7 @@
         "role"
       ],
       "scope": "any",
-      "runbook": "docs/service-supervision.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "runtime"
     },
     "canary_failed": {
@@ -275,7 +275,7 @@
         "canary"
       ],
       "scope": "synthetic",
-      "runbook": "docs/synthetic-canaries.md",
+      "runbook": "docs/operational-runbooks.md",
       "coverage": "synthetic"
     }
   },

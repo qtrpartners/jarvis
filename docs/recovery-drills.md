@@ -1,5 +1,8 @@
 # Recovery drills
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 P2.5 turns backup configuration into a quarterly, evidenced restore exercise.
 The supported production path is GCP-first, and every automated drill runs in
 the staging project. The runner refuses projects that do not end in `-dev` or

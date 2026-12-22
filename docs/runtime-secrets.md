@@ -1,13 +1,20 @@
 # Runtime secrets
 
+For incident triage, ownership, stop conditions and recovery acceptance, use the
+[operational runbooks](operational-runbooks.md).
+
 Production deployment files contain secret identifiers only. Secret values are
 resolved after a workload starts, using its attached service account. No service
 account key or application credential file is copied to a host.
 
 ## GCP contract
 
-Terraform creates four Secret Manager containers and grants access at the
-individual-secret boundary:
+The original metadata and legacy transport containers below remain in the
+runtime-secret output. Control also consumes `airflow-config-jwt-secret` and
+`airflow-config-ui-passwords`; Terraform provisions a separate metadata DB
+password container. P6.4 adds its own public synthetic test-sentinel secret.
+Access is granted at the individual-secret boundary. The output table below is
+not a complete inventory of approved external database secrets:
 
 | Secret | Consumer | Retrieval path |
 |---|---|---|
@@ -18,20 +25,29 @@ individual-secret boundary:
 
 The database URL, database password, and Fernet key are generated ephemerally
 during apply and written through provider write-only fields. Terraform state
-contains neither value. Vendor and feed secret containers intentionally have no
-version after apply; an operator seeds them without passing their values through
-Terraform.
+contains neither value. Legacy vendor/feed containers intentionally have no
+version after apply. Current database-only market workloads do not require these
+legacy headers to be seeded; their approved database secrets are provisioned by
+the source owner outside Terraform values.
 
-The vendor and feed values use one narrow JSON format:
+Current market-data jobs/feed use the approved database profiles in
+[data access](data-access.md), and governed analysis uses its separate reader/audit
+profiles. Their source/state/admission/audit password secrets use password-only
+JSON and the source profile's explicit secret provider/location. They bypass
+legacy vendor-header bootstrap; never rotate a vendor token as a substitute for
+restoring a database connection. No market-data job may fall back to a vendor.
+
+The retained legacy vendor/feed transport credential format is:
 
 ```json
 {"headers":{"Authorization":"Bearer REDACTED"}}
 ```
 
-At process start, the loader fetches that JSON and places it only in the child
-process environment. HTTP and websocket clients parse the `headers` object. The
-loader never prints the reference or value and fails closed in production if its
-required reference is absent.
+The legacy loader can materialize that JSON only for a legacy transport context;
+it is not the database credential format or the supported market-data path.
+For database scans, the adapter resolves password-only JSON at each new scan.
+No direct database IAM-token/refresh implementation is provided. Keep values out
+of deployment configuration and use the owning source's rotation procedure.
 
 ## Seed or rotate workload credentials
 
