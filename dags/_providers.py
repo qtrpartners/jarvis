@@ -111,6 +111,8 @@ def dispatch_aws(
         },
         # Airflow owns retries; two retry layers is one too many.
         retry_strategy={"attempts": 1},
+        wait_for_completion=True,
+        deferrable=False,
         # AWS Batch calls this attemptDurationSeconds.
         parameters={},
         waiters=None,

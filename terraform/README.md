@@ -23,6 +23,12 @@ Three modules are more lines and less complexity.
 
 AWS and Azure remain directly deployable provider roots:
 
+Both providers are experimental; see the
+[capability matrix](../docs/provider-capabilities.md). AWS now requires an explicit
+environment, digest-pinned application image and shared PostgreSQL admission
+profile. Read the [AWS migration guide](aws/README.md) before planning an existing
+environment. Provider roots do not imply native production qualification.
+
 ```bash
 cd terraform/aws     # or azure
 terraform init -backend-config="bucket=my-tfstate"

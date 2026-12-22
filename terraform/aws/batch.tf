@@ -2,10 +2,30 @@
 # The batch runner: Fargate, scales to zero. Every DAG task overrides command
 # and resources at submit time, so one job definition serves every job.
 #
-# Note the immutability difference from GCP: a Batch job definition cannot be
-# updated in place. `ctl deploy` registers a new revision and the operator
-# resolves the latest, so the tag still travels with the deploy.
+# AWS definitions are immutable revisions. Keep the Terraform image pin aligned
+# with a ctl promotion before applying configuration changes; see provider parity.
 # =============================================================================
+
+locals {
+  batch_resource_catalog = jsondecode(file("${path.module}/../../jobs/common/resource-classes.v1.json"))
+  resource_admission_profile = jsonencode({
+    initialize = false
+    state = {
+      plugin                  = "postgresql"
+      host                    = var.resource_admission.host
+      port                    = var.resource_admission.port
+      database                = var.resource_admission.database
+      user                    = var.resource_admission.user
+      sslmode                 = "verify-full"
+      sslrootcert             = var.resource_admission.sslrootcert
+      secret_provider         = "aws"
+      secret_region           = var.region
+      secret_id               = var.resource_admission.secret_arn
+      connect_timeout_seconds = var.resource_admission.connect_timeout_seconds
+      connect_attempts        = var.resource_admission.connect_attempts
+    }
+  })
+}
 
 resource "aws_security_group" "batch" {
   name        = "${local.name_prefix}-batch"
@@ -27,7 +47,7 @@ resource "aws_batch_compute_environment" "fargate" {
 
   compute_resources {
     type               = "FARGATE"
-    max_vcpus          = 8
+    max_vcpus          = local.batch_resource_catalog.max_cpu
     subnets            = var.private_subnet_ids
     security_group_ids = [aws_security_group.batch.id]
   }
@@ -60,14 +80,18 @@ resource "aws_batch_job_definition" "research" {
   }
 
   timeout {
-    attempt_duration_seconds = 3630
+    attempt_duration_seconds = local.batch_resource_catalog.classes.medium.timeout_seconds + 30
   }
 
   container_properties = jsonencode({
-    image = "${aws_ecr_repository.images.repository_url}:latest"
+    image = var.application_image
+    runtimePlatform = {
+      operatingSystemFamily = "LINUX"
+      cpuArchitecture       = var.application_cpu_architecture
+    }
     resourceRequirements = [
-      { type = "VCPU", value = "2" },
-      { type = "MEMORY", value = "8192" },
+      { type = "VCPU", value = tostring(local.batch_resource_catalog.classes.medium.cpu) },
+      { type = "MEMORY", value = tostring(local.batch_resource_catalog.classes.medium.memory_gib * 1024) },
     ]
     jobRoleArn       = aws_iam_role.roles["job"].arn
     executionRoleArn = aws_iam_role.task_execution.arn
@@ -80,6 +104,8 @@ resource "aws_batch_job_definition" "research" {
       { name = "RP_STORAGE_URI", value = "s3://${aws_s3_bucket.data.bucket}" },
       { name = "RP_SCRATCH_URI", value = "s3://${aws_s3_bucket.storage["scratch"].bucket}" },
       { name = "RP_CLOUD", value = "aws" },
+      { name = "RP_RESOURCE_CLASS", value = "medium" },
+      { name = "RP_RESOURCE_CONFIG", value = local.resource_admission_profile },
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -92,7 +118,51 @@ resource "aws_batch_job_definition" "research" {
   })
 
   lifecycle {
-    # ctl deploy registers new revisions; do not fight it.
-    ignore_changes = [container_properties]
+    # Ignoring the whole JSON string would also hide ledger/identity drift.
+    precondition {
+      condition     = startswith(var.application_image, "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.${data.aws_partition.current.dns_suffix}/")
+      error_message = "The application image must come from the reviewed account and region."
+    }
+    precondition {
+      condition = (
+        startswith(var.resource_admission.secret_arn, "arn:${data.aws_partition.current.partition}:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:") &&
+        (var.resource_admission.secret_kms_key_arn == null || try(startswith(var.resource_admission.secret_kms_key_arn, "arn:${data.aws_partition.current.partition}:kms:${var.region}:${data.aws_caller_identity.current.account_id}:key/"), false))
+      )
+      error_message = "Admission secret and optional KMS key must belong to this environment's account and region."
+    }
   }
+}
+
+data "aws_iam_policy_document" "job_admission" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [var.resource_admission.secret_arn]
+  }
+  dynamic "statement" {
+    for_each = var.resource_admission.secret_kms_key_arn == null ? [] : [var.resource_admission.secret_kms_key_arn]
+    content {
+      actions   = ["kms:Decrypt"]
+      resources = [statement.value]
+      condition {
+        test     = "StringEquals"
+        variable = "kms:ViaService"
+        values   = ["secretsmanager.${var.region}.${data.aws_partition.current.dns_suffix}"]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "kms:EncryptionContext:SecretARN"
+        values   = [var.resource_admission.secret_arn]
+      }
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "job_admission" {
+  role   = aws_iam_role.roles["job"].id
+  policy = data.aws_iam_policy_document.job_admission.json
+}
+
+output "resource_admission_profile" {
+  description = "Non-secret shared-ledger profile consumed by ctl config render and every resource-class dispatch."
+  value       = local.resource_admission_profile
 }

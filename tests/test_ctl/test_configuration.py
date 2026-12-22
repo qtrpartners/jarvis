@@ -280,6 +280,38 @@ def test_aws_efs_identity_is_rendered_but_mount_policy_stays_in_terraform(
     assert rendered.values["RP_NOTEBOOK_STORAGE_ACCESS_POINT_ID"] == "fsap-0123456789abcdef0"
 
 
+def test_aws_shared_admission_profile_reaches_controller_configuration(tmp_path: Path) -> None:
+    outputs = _aws_outputs("stage")
+    profile = json.dumps(
+        {
+            "initialize": False,
+            "state": {
+                "plugin": "postgresql",
+                "host": "admission.example.invalid",
+                "database": "admission",
+                "user": "jarvis_writer",
+                "sslmode": "verify-full",
+                "sslrootcert": "/etc/jarvis/admission/server-ca.pem",
+                "secret_provider": "aws",
+                "secret_region": "us-east-1",
+                "secret_id": (
+                    "arn:aws:secretsmanager:us-east-1:123456789012:secret:admission-ABC123"
+                ),
+            },
+        }
+    )
+    outputs["resource_admission_profile"] = _output(profile)
+    rendered = render_configuration(
+        outputs,
+        environment="stage",
+        group="default",
+        overlays=[],
+        terraform_dir=tmp_path,
+        terraform_env_file=None,
+    )
+    assert rendered.values["RP_RESOURCE_CONFIG"] == profile
+
+
 def test_production_aws_requires_durable_notebook_storage(tmp_path: Path) -> None:
     with raises(ConfigurationError, match="enable_notebook_efs"):
         render_configuration(

@@ -148,6 +148,12 @@ Tests enforce the first three invariants.
 
 ## Production readiness
 
+Phase 7 has started with AWS worker and image-revision contract tests. The
+[provider capability matrix](docs/provider-capabilities.md) records current
+qualification: GCP has staging evidence with open acceptance gates; AWS and Azure
+remain experimental. See the [AWS runtime guide](terraform/aws/README.md) for the
+required image and shared-ledger configuration.
+
 Before production use, address [the readiness findings](ADVERSARIAL_REVIEW.md):
 
 - implement and validate the market-data and feed adapters;

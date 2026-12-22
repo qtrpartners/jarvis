@@ -42,6 +42,15 @@ mock_provider "aws" {
 mock_provider "random" {}
 
 variables {
+  env               = "prod"
+  application_image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  resource_admission = {
+    host        = "admission.example.invalid"
+    database    = "admission"
+    user        = "jarvis_writer"
+    secret_arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:stage-admission-ABC123"
+    sslrootcert = "/etc/jarvis/admission/server-ca.pem"
+  }
   notebook_ami_id             = "ami-1234567890abcdef0"
   bucket_name                 = "jarvis-research-prod-data"
   airflow_log_bucket_name     = "jarvis-research-prod-airflow-logs"
@@ -50,6 +59,109 @@ variables {
   vpc_id                      = "vpc-12345678"
   private_subnet_ids          = ["subnet-12345678"]
   workload_egress_cidr_blocks = ["10.0.0.0/8"]
+}
+
+run "batch_preserves_shared_admission_and_execution_contract" {
+  command = apply
+
+  assert {
+    condition = (
+      jsondecode(aws_batch_job_definition.research.container_properties).image == var.application_image &&
+      jsondecode(aws_batch_job_definition.research.container_properties).runtimePlatform.cpuArchitecture == "X86_64" &&
+      jsondecode(aws_batch_job_definition.research.container_properties).networkConfiguration.assignPublicIp == "DISABLED" &&
+      jsondecode(aws_batch_job_definition.research.container_properties).resourceRequirements == [
+        { type = "VCPU", value = "2" }, { type = "MEMORY", value = "8192" }
+      ] &&
+      aws_batch_job_definition.research.timeout[0].attempt_duration_seconds == 3630 &&
+      aws_batch_job_definition.research.retry_strategy[0].attempts == 1 &&
+      aws_batch_compute_environment.fargate.compute_resources[0].max_vcpus == 8
+    )
+    error_message = "AWS worker must use the accepted image, private networking and catalog execution envelope."
+  }
+  assert {
+    condition = (
+      jsondecode(output.resource_admission_profile).initialize == false &&
+      jsondecode(output.resource_admission_profile).state.plugin == "postgresql" &&
+      jsondecode(output.resource_admission_profile).state.sslmode == "verify-full" &&
+      jsondecode(output.resource_admission_profile).state.sslrootcert == var.resource_admission.sslrootcert &&
+      jsondecode(output.resource_admission_profile).state.secret_id == var.resource_admission.secret_arn &&
+      jsondecode(output.resource_admission_profile).state.secret_region == var.region &&
+      one([for entry in jsondecode(aws_batch_job_definition.research.container_properties).environment : entry.value if entry.name == "RP_RESOURCE_CONFIG"]) == output.resource_admission_profile &&
+      aws_iam_role_policy.job_admission.role == aws_iam_role.roles["job"].id &&
+      data.aws_iam_policy_document.job_admission.statement[0].actions == toset(["secretsmanager:GetSecretValue"]) &&
+      data.aws_iam_policy_document.job_admission.statement[0].resources == toset([var.resource_admission.secret_arn])
+    )
+    error_message = "The controller and worker must share a verified PostgreSQL profile with only the exact job secret permission."
+  }
+}
+
+run "customer_key_access_is_bound_to_the_ledger_secret" {
+  command = apply
+  variables {
+    resource_admission = {
+      host               = "admission.example.invalid"
+      database           = "admission"
+      user               = "jarvis_writer"
+      secret_arn         = "arn:aws:secretsmanager:us-east-1:123456789012:secret:stage-admission-ABC123"
+      sslrootcert        = "/etc/jarvis/admission/server-ca.pem"
+      secret_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/11111111-1111-1111-1111-111111111111"
+    }
+  }
+  assert {
+    condition = (
+      data.aws_iam_policy_document.job_admission.statement[1].actions == toset(["kms:Decrypt"]) &&
+      data.aws_iam_policy_document.job_admission.statement[1].resources == toset([var.resource_admission.secret_kms_key_arn]) &&
+      { for item in data.aws_iam_policy_document.job_admission.statement[1].condition : item.variable => one(item.values) } == {
+        "kms:ViaService"                  = "secretsmanager.us-east-1.amazonaws.com"
+        "kms:EncryptionContext:SecretARN" = var.resource_admission.secret_arn
+      }
+    )
+    error_message = "Optional KMS decrypt must be scoped to Secrets Manager and the one ledger secret."
+  }
+}
+
+run "mutable_worker_image_is_rejected" {
+  command = plan
+  variables {
+    application_image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/research/base:latest"
+  }
+  expect_failures = [var.application_image]
+}
+
+run "worker_image_from_another_region_is_rejected" {
+  command = plan
+  variables {
+    application_image = "123456789012.dkr.ecr.us-west-2.amazonaws.com/research/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+  expect_failures = [aws_batch_job_definition.research]
+}
+
+run "ledger_secret_from_another_account_is_rejected" {
+  command = plan
+  variables {
+    resource_admission = {
+      host        = "admission.example.invalid"
+      database    = "admission"
+      user        = "jarvis_writer"
+      secret_arn  = "arn:aws:secretsmanager:us-east-1:999999999999:secret:admission-ABC123"
+      sslrootcert = "/etc/jarvis/admission/server-ca.pem"
+    }
+  }
+  expect_failures = [aws_batch_job_definition.research]
+}
+
+run "relative_ca_path_is_rejected" {
+  command = plan
+  variables {
+    resource_admission = {
+      host        = "admission.example.invalid"
+      database    = "admission"
+      user        = "jarvis_writer"
+      secret_arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:admission-ABC123"
+      sslrootcert = "../server-ca.pem"
+    }
+  }
+  expect_failures = [var.resource_admission]
 }
 
 run "storage_boundaries_are_private_and_distinct" {

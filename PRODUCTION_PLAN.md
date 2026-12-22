@@ -941,7 +941,9 @@ Goal: make failures detectable and recovery routine.
   recovery automation remain separate from manual sign-off. No external calendar
   events/notifications or completed reviews are invented. The 30-day live review
   is not started; critical paging stays deferred and Phase 6 live gates remain
-  open. Close those gates before advancing Phase 7 production-provider parity.
+  open. On 2026-12-22 the owner authorized Phase 7 engineering in parallel with
+  those gates. This sequencing decision does not close Phase 6 acceptance or
+  qualify another provider for production.
 
 Exit gate:
 
@@ -950,22 +952,60 @@ Exit gate:
 - the platform completes a 30-day operating review with no unknown critical blind
   spot.
 
-### Phase 7 — Provider parity after GCP production
+### Phase 7 — Provider parity
 
 Goal: preserve portability with evidence rather than interface-only scaffolding.
 
-- Run the same storage, identity, dispatch, output-verification, secrets, logging,
-  promotion, rollback, and recovery contract tests on AWS.
-- Replace Azure ACI dispatch with Container Apps Jobs before calling Azure production
-  ready, unless an ACI load and reliability test justifies retaining it.
-- Add provider-specific live environment roots, budgets, monitoring, backup tests,
-  and release workflows.
-- Publish an explicit capability matrix. A provider is `experimental`, `staging`, or
-  `production`; code presence alone does not qualify it as production.
+**Started 2026-12-22 by owner instruction.** Engineering proceeds while Phase 6's
+approved market-data source, critical paging, backup coverage and 30-day operating
+acceptance remain open. No live AWS credentials/profile are configured in the
+working environment. The [capability matrix](docs/provider-capabilities.md)
+separates local implementation from native qualification; AWS and Azure remain
+`experimental`.
+
+- **P7.1 AWS worker and image-revision contracts — complete locally, 2026-12-22.**
+  Normal Batch jobs require a digest-pinned ECR image and a non-secret shared
+  PostgreSQL admission profile with `verify-full` TLS. The same profile is exposed
+  to configuration rendering and all three resource classes; the worker receives
+  access to the exact ledger secret and optional scoped KMS key. Image updates
+  preserve supported registration settings and reject unsupported definitions.
+  Actual locked Airflow operator/hook tests exercise AWS SDK submit and terminal
+  success/failure responses for every class; Terraform mocks cover image/profile
+  boundaries and policy scope. These are offline tests, not an AWS execution,
+  quota, image-architecture, CA-delivery or IAM acceptance receipt. See the
+  [AWS runtime guide](terraform/aws/README.md).
+- **P7.2 AWS staging foundation and native contracts — next.** Prepare explicit
+  bootstrap/live environment roots with reviewed remote state, account/role/region,
+  private endpoints, budgets, restricted dispatch IAM, immutable compatible host
+  AMIs, signed application image and CA delivery. Provision a separately governed
+  admission ledger and least-privilege writer; qualify storage, identity allow/deny,
+  secrets, dispatch, output verification and native log delivery. Run successful,
+  failed, timed-out, retried and large-memory workloads through the controller and
+  verify shared concurrency/quota accounting. Use database-backed synthetic inputs;
+  all raw and derived market data still require approved cloud/local database access.
+- **P7.3 AWS operations and release qualification.** Add provider-native metrics,
+  dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,
+  image verification, serialized revision selection, promotion and timed rollback;
+  managed SQL/PITR, object, Terraform-state, notebook/EFS and admission-ledger
+  restore/reconciliation exercises. A native release must select an exact accepted
+  revision, with Terraform and deployment agreeing on its image/configuration.
+  Record observed timings, cost, cleanup and owner acceptance privately.
+- **P7.4 Azure job-service and runtime parity.** Replace ACI dispatch with Container
+  Apps Jobs before calling Azure production ready, unless native load/reliability
+  evidence justifies retaining ACI. Add explicit live roots, private networking,
+  shared admission, identity, storage and the same runtime contract tests.
+- **P7.5 Azure operations and independent provider acceptance.** Add budgets,
+  monitoring, backup tests and release/rollback workflows; complete the same native
+  qualification and operating acceptance as AWS/GCP. Keep the capability matrix
+  current with environment, commit/image, evidence references and unresolved gates.
 
 Exit gate:
 
-- each production-labelled provider independently passes the definition in section 5.
+- each production-labelled provider independently passes the definition in section 5;
+- native evidence covers storage, identity, dispatch, output verification, secrets,
+  logging, promotion, rollback and recovery; and
+- an explicit provider maturity decision records accepted ownership, operating
+  coverage and unresolved limitations. Local tests alone cannot change maturity.
 
 ## 7. Verification matrix
 

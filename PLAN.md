@@ -28,7 +28,10 @@
 > P6.1 service objectives and offline error-budget review are complete locally; see
 > [the operating policy](docs/service-objectives.md).
 > P6.2 platform metrics are implemented locally; see
-> [export and delivery qualification](docs/platform-metrics.md). P6.3 dashboards and alerts is next.
+> [export and delivery qualification](docs/platform-metrics.md).
+> Phase 7 has started with locally validated AWS worker/release contracts; native
+> AWS staging qualification is next. Phase 6 live acceptance remains open. See the
+> [provider capability matrix](docs/provider-capabilities.md) and current production plan.
 > Market-data boundary update (2026-12-20): all raw and derived market data must
 > come through an approved cloud or local database connection. The current
 > production plan supersedes this original document's direct-vendor/feed and
