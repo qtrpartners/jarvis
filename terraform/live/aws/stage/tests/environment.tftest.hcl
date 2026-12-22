@@ -56,4 +56,3 @@ run "environment_wires_private_workers_to_one_ledger" {
     error_message = "Environment roots must bind their workers, ledger and image to the same private environment."
   }
 }
-

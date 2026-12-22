@@ -27,4 +27,3 @@ module "environment" {
   env           = "dev"
   configuration = var.configuration
 }
-

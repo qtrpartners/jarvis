@@ -27,4 +27,3 @@ module "environment" {
   env           = "stage"
   configuration = var.configuration
 }
-

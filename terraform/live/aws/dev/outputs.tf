@@ -23,4 +23,3 @@ output "runtime_secret_contract" { value = module.environment.platform.runtime_s
 output "metadata_initialization_contract" { value = module.environment.platform.metadata_initialization_contract }
 output "admission_initialization_contract" { value = module.environment.admission_initialization_contract }
 output "network_contract" { value = module.environment.network_contract }
-
