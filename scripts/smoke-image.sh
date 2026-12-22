@@ -4,13 +4,19 @@
 
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-  echo "usage: $0 <image> <gcp|aws|azure>" >&2
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+  echo "usage: $0 <image> <gcp|aws|azure> [--failure-drills]" >&2
   exit 2
 fi
 
 image=$1
 cloud=$2
+if [[ $# -eq 3 && $3 != --failure-drills ]]; then
+  echo "unsupported smoke mode" >&2
+  exit 2
+fi
+failure_drills=${3:-}
+
 case "$cloud" in
   gcp)
     storage_uri=gs://jarvis-smoke
@@ -27,7 +33,11 @@ case "$cloud" in
     ;;
 esac
 
-run_suffix="${cloud}-$$"
+run_suffix=${JARVIS_SMOKE_SUFFIX:-${cloud}-$$}
+if [[ ! $run_suffix =~ ^[a-z0-9-]{1,40}$ ]]; then
+  echo "invalid isolated smoke suffix" >&2
+  exit 2
+fi
 network="jarvis-smoke-${run_suffix}"
 database="jarvis-smoke-db-${run_suffix}"
 scheduler="jarvis-smoke-scheduler-${run_suffix}"
@@ -40,7 +50,7 @@ fernet_key=$(docker run --rm --entrypoint python "$image" -c \
   'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
 
 cleanup() {
-  docker rm -f "$feed" "$notebook" "$api" "$scheduler" "$database" >/dev/null 2>&1 || true
+  docker rm -f -v "$feed" "$notebook" "$api" "$scheduler" "$database" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -118,6 +128,47 @@ fi
 # plus the private API health endpoint. Metrics never require market-data access.
 docker run --rm --network "$network" \
   "${common_env[@]}" "$image" python -m jobs.common.platform_probe --once >/dev/null
+
+# Optional destructive drills target ONLY the disposable containers created above.
+if [[ $failure_drills == --failure-drills ]]; then
+  probe_control() {
+    docker run --rm --network "$network" "${common_env[@]}" "$image" \
+      python -m jobs.common.platform_probe --once >/dev/null
+  }
+  control_is_down() { ! probe_control; }
+  drill_start=$SECONDS
+  docker kill "$scheduler" >/dev/null
+  wait_for "negative control probe after scheduler loss" control_is_down
+  docker start "$scheduler" >/dev/null
+  wait_for "scheduler recovery" probe_control
+  echo "JARVIS_FAILURE_DRILL={\"scenario\":\"control_process_loss\",\"passed\":true,\"elapsed_seconds\":$((SECONDS-drill_start))}"
+
+  drill_start=$SECONDS
+  # Quiesce both metadata writers before taking the logical recovery point.
+  docker stop "$scheduler" "$api" >/dev/null
+  docker exec "$database" psql -U airflow -d airflow -v ON_ERROR_STOP=1 -c \
+    "CREATE TABLE jarvis_drill_ack (id integer PRIMARY KEY); INSERT INTO jarvis_drill_ack VALUES (1)" >/dev/null
+  docker exec "$database" pg_dump -U airflow -d airflow -Fc -f /tmp/jarvis-drill.dump
+  docker stop "$database" >/dev/null
+  outage_probe=$(docker run --rm --network "$network" "${common_env[@]}" "$image" \
+    python -m jobs.common.platform_probe --once || true)
+  if ! printf '%s\n' "$outage_probe" | grep -Eq '"metric":"collector_up","value":0,.*"component":"airflow"'; then
+    echo "metadata outage did not produce explicit unknown/failed database evidence" >&2
+    exit 1
+  fi
+  docker start "$database" >/dev/null
+  wait_for "restarted PostgreSQL" docker exec "$database" pg_isready -U airflow -d airflow
+  # Deliberately remove and restore only this synthetic smoke database.
+  docker exec "$database" dropdb -U airflow airflow
+  docker exec "$database" createdb -U airflow airflow
+  docker exec "$database" pg_restore -U airflow -d airflow --exit-on-error /tmp/jarvis-drill.dump
+  marker=$(docker exec "$database" psql -U airflow -d airflow -Atc "SELECT count(*) FROM jarvis_drill_ack WHERE id=1")
+  [[ $marker == 1 ]]
+  docker start "$scheduler" "$api" >/dev/null
+  wait_for "restored metadata and functioning control" probe_control
+  docker exec "$scheduler" airflow db check >/dev/null
+  echo "JARVIS_FAILURE_DRILL={\"scenario\":\"metadata_logical_restore\",\"passed\":true,\"acknowledged_markers_recovered\":1,\"elapsed_seconds\":$((SECONDS-drill_start))}"
+fi
 
 docker run -d --name "$notebook" --network "$network" "$image" jupyter >/dev/null
 if ! wait_for Jupyter docker exec "$notebook" \

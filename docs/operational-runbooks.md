@@ -4,7 +4,8 @@ P6.5 is documentation-complete locally. These procedures describe the GCP-first
 operating contract; they do not execute recovery, grant access, establish staffed
 on-call coverage or prove production recovery times. AWS/Azure use the same
 incident discipline but require their own qualified commands and restore paths.
-P6.6 owns the next failure drills. Critical paging selection and live routing
+P6.6 [failure drills](failure-drills.md) provide isolated local exercises and the
+remaining live qualification matrix. Critical paging selection and live routing
 tests remain deferred at the user's request. A configured dashboard, a passing
 local test or an unattended email is not an acknowledgement.
 
