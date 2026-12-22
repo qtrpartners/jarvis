@@ -136,6 +136,11 @@ start/stop, and actAs on the three VM service accounts.
 
 ## Routine checks
 
+The [operating cadence](operating-cadence.md) defines dated review deadlines,
+accepted ownership/backup, evidence, overdue handling and the 30-day acceptance
+gate. Use the [private review record](operating-review-record.md); the importable
+calendar creates no external reminders or proof of completed work.
+
 Use the [service-objective and error-budget policy](service-objectives.md) for
 dataset deadlines, continuous consumer/control health, recovery clocks and release
 restrictions. Review complete per-stream counts daily and after incidents/releases;

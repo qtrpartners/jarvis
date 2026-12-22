@@ -68,6 +68,15 @@ schemas; stop control and use database recovery for incompatible schemas. The
 15-minute application rollback objective does not replace the database restore
 budget. An emergency may change timing and notice, not compatibility requirements.
 
+## Operating review integration
+
+[P6.7 operating cadence](operating-cadence.md) schedules the existing dependency,
+security, access, recovery and annual reviews and records evidence/overdue work
+in the [private review record](operating-review-record.md). Its calendar is an
+importable artifact, not deployment approval or proof of human acknowledgement.
+The deadlines, protected approvals, emergency response and exception requirements
+on this page retain precedence over routine meeting dates.
+
 ## Dependency update cadence
 
 | Scope | Cadence and required handling |

@@ -143,6 +143,14 @@ strand temporary resources. The job has a three-hour ceiling, uploads a 90-day
 GitHub artifact, and writes the authoritative evidence to the staging backup
 bucket.
 
+## Operating review integration
+
+The [quarterly P6.7 review](operating-cadence.md#quarterly-restore-and-rollback)
+checks the actual scheduled/manual restore evidence and cleanup by day 21 of
+January/April/July/October. It also requires the separately approved distinct-
+digest rollback exercise; this workflow does not run application rollback or
+close the native fault/30-day acceptance gates automatically.
+
 ## Evidence and incident handling
 
 Local evidence is written under ignored `recovery-evidence/`; the durable copy

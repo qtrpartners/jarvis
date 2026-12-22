@@ -1,0 +1,2 @@
+# Calendar checkouts retain the CRLF line endings required by RFC 5545.
+*.ics text eol=crlf
