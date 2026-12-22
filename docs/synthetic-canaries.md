@@ -70,6 +70,8 @@ it is test data, never an authentication credential. No real secret is needed.
    capabilities. SSH credentials remain on the operator machine. Provision the
    host directory/socket permissions before enabling this profile; monitor both
    operator SSH legs and remove the profile/socket when retiring the forward.
+   The adapter health check tests its listener; backend readiness is a separate
+   canary result, so a notebook outage does not restart the whole control stack.
 
    A default-deny notebook can opt into `notebook_private_platform_access` with
    the explicit `199.36.153.4/30` TCP/443 allowance. It creates private records

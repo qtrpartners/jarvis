@@ -1,4 +1,5 @@
 import json
+import socket
 import socketserver
 import tempfile
 import threading
@@ -69,6 +70,8 @@ def test_unavailable_or_invalid_backend_never_establishes_readiness(tunnel, fail
     port, backend, path = tunnel
     if failure == "missing_forward":
         path.unlink()
+        with socket.create_connection(("127.0.0.1", port), timeout=3):
+            pass  # Transport stays alive; notebook readiness must still fail.
     elif failure == "redirect":
         backend.status = 302
     elif failure == "oversized":

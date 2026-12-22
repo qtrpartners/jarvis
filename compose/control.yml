@@ -175,11 +175,13 @@ services:
         source: /run/jarvis-canary
         target: /run/jarvis-canary
         read_only: true
-        bind: {create_host_path: false}
+        # An empty directory permits control startup while an operator is offline.
+        # The adapter remains read-only and reports backend failure until provisioned.
+        bind: {create_host_path: true}
     depends_on:
       - scheduler
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import os,urllib.request; urllib.request.urlopen(\"http://127.0.0.1:\"+os.environ[\"RP_CANARY_NOTEBOOK_TUNNEL_PORT\"]+\"/api/status\",timeout=5).close()'"]
+      test: ["CMD-SHELL", "python -c 'import os,socket; socket.create_connection((\"127.0.0.1\",int(os.environ[\"RP_CANARY_NOTEBOOK_TUNNEL_PORT\"])),timeout=5).close()'"]
       interval: 60s
       timeout: 10s
       retries: 3

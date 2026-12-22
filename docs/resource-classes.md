@@ -170,6 +170,18 @@ rows. Do not clear the ledger or change the revision during active attempts.
 Rollback also needs compatible ledger policy and definitions; inspect partial
 class-image updates if a deployment or rollback command itself fails.
 
+An isolated restored ledger must reconcile acknowledged post-backup receipts
+before it can qualify for resumption. `jobs.common.resource_recovery.reconcile_receipts`
+accepts a verified isolated PostgreSQL connection, the exact catalog digest and
+trusted terminal receipts captured after work is drained. It retains every
+restored row, inserts missing full envelopes once, can finish a matching old
+lease, and rejects conflicting identities, terminal statuses or policy revisions.
+Transactions roll back on conflict; replay is idempotent, and totals cannot fall
+below acknowledged charges. This is an administrative restore operation, not a
+job-admission path or an automatic live-ledger repair. The operator must verify
+the destination, receipt provenance and quiescence before calling it. Never
+point work at an earlier ledger to reset quota, erase attempts or refund failure.
+
 Manual example: `ctl run run_var --date 2026-12-20 --resource-class large-memory
 --remote`. New job modules need an explicit class or a reviewed catalog mapping.
 A manual class selection changes the allocation, never the class's limits.
