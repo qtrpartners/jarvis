@@ -788,7 +788,7 @@ run "platform_alerts_default_to_deferred" {
       strcontains(google_logging_metric.alert_signal["ops_critical"].filter, "jsonPayload.dimensions.check=(") &&
       strcontains(google_monitoring_alert_policy.platform_missing["control"].conditions[0].condition_prometheus_query_language[0].query, "absent_over_time") &&
       strcontains(google_monitoring_alert_policy.platform_missing["control"].conditions[0].condition_prometheus_query_language[0].query, "increase(") &&
-      length(jsondecode(google_monitoring_dashboard.platform["runtime"].dashboard_json).mosaicLayout.tiles) == 13
+      length(jsondecode(google_monitoring_dashboard.platform["runtime"].dashboard_json).mosaicLayout.tiles) == 14
     )
     error_message = "Dashboards must preserve coverage and unknowns; paging remains disabled and explicitly unbound by default."
   }
@@ -842,4 +842,28 @@ run "cross_project_paging_rejected" {
     critical_notification_channels = ["projects/other-project/notificationChannels/987"]
   }
   expect_failures = [var.critical_notification_channels]
+}
+
+run "synthetic_canaries_are_isolated_and_bounded" {
+  command = apply
+  assert {
+    condition = (
+      google_service_account.canary.account_id == "jarvis-dev-canary" &&
+      google_cloud_run_v2_job.canary.template[0].template[0].max_retries == 0 &&
+      google_cloud_run_v2_job.canary.template[0].template[0].timeout == "90s" &&
+      google_cloud_run_v2_job.canary.template[0].task_count == 1 &&
+      google_cloud_run_v2_job.canary.template[0].template[0].containers[0].command == tolist(["python", "-m", "jobs.synthetic_canary"]) &&
+      alltrue([for grant in google_storage_bucket_iam_member.canary :
+        grant.bucket == google_storage_bucket.scratch.name &&
+      strcontains(grant.condition[0].expression, "/objects/canaries/")]) &&
+      google_secret_manager_secret_iam_member.canary.secret_id == google_secret_manager_secret.canary.id &&
+      google_secret_manager_secret_version.canary.secret_data == "jarvis-synthetic-canary-v1" &&
+      strcontains(google_logging_log_view.canary.filter, "resource.labels.job_name=") &&
+      length(google_monitoring_alert_policy.canary_missing) == 5 &&
+      alltrue([for policy in google_monitoring_alert_policy.canary_missing : !policy.enabled]) &&
+      strcontains(google_logging_metric.platform["canary_result"].filter, "resource.type=\"global\"") &&
+      output.synthetic_canaries.initially_paused && !output.synthetic_canaries.live_qualified
+    )
+    error_message = "Canaries need isolated scratch/secret/log grants, a bounded worker, scoped observations and explicit live qualification."
+  }
 }

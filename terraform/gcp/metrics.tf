@@ -33,7 +33,7 @@ resource "google_logging_metric" "platform" {
   name        = "jarvis_v1/${each.key}"
   description = each.value.description
   filter = join(" AND ", concat([
-    "resource.type=(\"gce_instance\" OR \"cloud_run_job\")",
+    each.key == "canary_result" ? "resource.type=\"global\"" : "resource.type=(\"gce_instance\" OR \"cloud_run_job\")",
     "jsonPayload.msg=\"platform.metric\"",
     "jsonPayload.schema_version=1",
     "jsonPayload.metric=\"${each.key}\"",

@@ -126,6 +126,12 @@ if ! wait_for Jupyter docker exec "$notebook" \
   exit 1
 fi
 
+# Verify the synthetic readiness parser against real private Jupyter status.
+docker exec "$notebook" python -c '
+from jobs.common.canaries import notebook_ready
+assert notebook_ready(8888), "synthetic notebook status check failed"
+'
+
 # Exercise the real polling role with an empty sealed SQLite source and state.
 # Fixture files are copied into the image in the same way as the source package.
 docker run -d --name "$feed" --network "$network" \

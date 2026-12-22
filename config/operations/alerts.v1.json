@@ -265,6 +265,18 @@
       "scope": "any",
       "runbook": "docs/service-supervision.md",
       "coverage": "runtime"
+    },
+    "canary_failed": {
+      "metric": "canary_result",
+      "test": "jsonPayload.value=0",
+      "severity": "warning",
+      "owner": "platform_on_call",
+      "dimensions": [
+        "canary"
+      ],
+      "scope": "synthetic",
+      "runbook": "docs/synthetic-canaries.md",
+      "coverage": "synthetic"
     }
   },
   "missing_sources": {

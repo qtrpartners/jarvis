@@ -99,6 +99,13 @@
       "credentials",
       "dependencies",
       "deployment"
+    ],
+    "canary": [
+      "object_io",
+      "secret_access",
+      "batch",
+      "remote_logs",
+      "notebook_tunnel"
     ]
   },
   "metrics": {
@@ -391,6 +398,15 @@
       "unit": "s",
       "labels": [],
       "description": "Age of latest completed successful metadata backup; does not prove restore."
+    },
+    "canary_result": {
+      "kind": "gauge",
+      "unit": "1",
+      "max_value": 1,
+      "labels": [
+        "canary"
+      ],
+      "description": "Synthetic observation only; missing is unknown, independent of business SLIs."
     }
   }
 }

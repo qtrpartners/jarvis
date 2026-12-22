@@ -2,9 +2,10 @@ locals {
   platform_alert_catalog = jsondecode(file("${path.module}/../../config/operations/alerts.v1.json"))
   platform_slo_policy    = jsondecode(file("${path.module}/../../config/operations/service-objectives.v1.json"))
   alert_source_filters = {
-    control = "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${google_compute_instance.control.instance_id}\""
-    feed    = "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${google_compute_instance.feed.instance_id}\""
-    any     = "resource.type=(\"gce_instance\" OR \"cloud_run_job\")"
+    synthetic = "resource.type=\"global\""
+    control   = "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${google_compute_instance.control.instance_id}\""
+    feed      = "resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${google_compute_instance.feed.instance_id}\""
+    any       = "resource.type=(\"gce_instance\" OR \"cloud_run_job\")"
   }
   alert_project_filter = "resource.labels.project_id=\"${var.project_id}\""
   metric_scope_filter  = "${local.alert_project_filter} AND metric.labels.environment=\"${var.env}\""
@@ -53,7 +54,7 @@ resource "google_monitoring_alert_policy" "platform_fault" {
   user_labels           = merge(local.common_labels, { alert_id = each.key, owner = each.value.owner })
   notification_channels = each.value.severity == "critical" ? var.critical_notification_channels : [google_monitoring_notification_channel.operations_email.name]
   dynamic "conditions" {
-    for_each = each.value.scope == "any" ? toset(["gce_instance", "cloud_run_job"]) : toset(["gce_instance"])
+    for_each = each.value.scope == "any" ? toset(["gce_instance", "cloud_run_job"]) : toset([each.value.scope == "synthetic" ? "global" : "gce_instance"])
     content {
       display_name = "${each.key}: fault observed on ${conditions.value}"
       condition_threshold {
@@ -175,20 +176,21 @@ resource "google_monitoring_alert_policy" "platform_route_drill" {
 
 output "platform_alerting" {
   value = {
-    schema_version        = 1
-    project_id            = var.project_id
-    environment           = var.env
-    enabled               = var.platform_alerts_enabled
-    critical_channels     = var.critical_notification_channels
-    warning_channels      = [google_monitoring_notification_channel.operations_email.name]
-    critical_paging       = length(var.critical_notification_channels) == 0 ? "deferred_unbound" : "configured_delivery_unverified"
-    dashboards            = { for name, board in google_monitoring_dashboard.platform : name => board.id }
-    policies              = { for name, policy in google_monitoring_alert_policy.platform_fault : name => { name = policy.name, severity = local.platform_alert_catalog.rules[name].severity } }
-    missing_policies      = { for name, policy in google_monitoring_alert_policy.platform_missing : name => policy.name }
-    route_drill_policy    = google_monitoring_alert_policy.platform_route_drill.name
-    cost_budget           = google_billing_budget.environment.id
-    existing_quota_alerts = [google_monitoring_alert_policy.quota_utilization.name, google_monitoring_alert_policy.quota_exceeded.name]
-    storage_growth_policy = google_monitoring_alert_policy.platform_storage_growth.name
-    capacity_policies     = { for name, policy in google_monitoring_alert_policy.platform_capacity : name => policy.name }
+    schema_version          = 1
+    project_id              = var.project_id
+    environment             = var.env
+    enabled                 = var.platform_alerts_enabled
+    critical_channels       = var.critical_notification_channels
+    warning_channels        = [google_monitoring_notification_channel.operations_email.name]
+    critical_paging         = length(var.critical_notification_channels) == 0 ? "deferred_unbound" : "configured_delivery_unverified"
+    dashboards              = { for name, board in google_monitoring_dashboard.platform : name => board.id }
+    policies                = { for name, policy in google_monitoring_alert_policy.platform_fault : name => { name = policy.name, severity = local.platform_alert_catalog.rules[name].severity } }
+    missing_policies        = { for name, policy in google_monitoring_alert_policy.platform_missing : name => policy.name }
+    route_drill_policy      = google_monitoring_alert_policy.platform_route_drill.name
+    cost_budget             = google_billing_budget.environment.id
+    existing_quota_alerts   = [google_monitoring_alert_policy.quota_utilization.name, google_monitoring_alert_policy.quota_exceeded.name]
+    storage_growth_policy   = google_monitoring_alert_policy.platform_storage_growth.name
+    canary_missing_policies = { for name, policy in google_monitoring_alert_policy.canary_missing : name => policy.name }
+    capacity_policies       = { for name, policy in google_monitoring_alert_policy.platform_capacity : name => policy.name }
   }
 }
