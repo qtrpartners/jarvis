@@ -207,6 +207,11 @@ variable "resource_admission" {
   default = null
 }
 
+variable "notebook_private_platform_access" {
+  type    = bool
+  default = false
+}
+
 variable "platform_alerts_enabled" {
   type    = bool
   default = false

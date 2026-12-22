@@ -3,6 +3,8 @@
 import ast
 from pathlib import Path
 
+import yaml
+
 
 def test_jobs_do_not_depend_on_control_cli() -> None:
     for path in Path("jobs").rglob("*.py"):
@@ -65,9 +67,6 @@ def test_gcp_systemd_is_the_bounded_compose_lifecycle_owner() -> None:
     base_compose = "\n".join(
         Path(f"compose/{role}.yml").read_text() for role in ("control", "feed", "notebook")
     )
-    systemd_compose = "\n".join(
-        Path(f"compose/{role}.systemd.yml").read_text() for role in ("control", "feed", "notebook")
-    )
 
     assert "WantedBy=multi-user.target" in unit
     assert "Restart=on-failure" in unit
@@ -85,8 +84,12 @@ def test_gcp_systemd_is_the_bounded_compose_lifecycle_owner() -> None:
     assert "label=com.docker.compose.project=jarvis-${role}" in supervisor
     assert "systemd_compose_file" in supervisor
     assert "restart: always" in base_compose
-    assert base_compose.count("restart: unless-stopped") == 2
-    assert systemd_compose.count('restart: "no"') == 6
+    for role in ("control", "feed", "notebook"):
+        services = yaml.safe_load(Path(f"compose/{role}.yml").read_text())["services"]
+        overrides = yaml.safe_load(Path(f"compose/{role}.systemd.yml").read_text())["services"]
+        persistent = set(services) - {"migration"}
+        assert persistent.issubset(overrides), (role, persistent - set(overrides))
+        assert all(overrides[name]["restart"] == "no" for name in persistent)
 
 
 def test_notebook_storage_survives_gcp_host_replacement() -> None:
@@ -107,15 +110,18 @@ def test_notebook_storage_survives_gcp_host_replacement() -> None:
     assert "WantedBy=dev-disk-by" in unit
     assert "ProtectKernelTunables=true" not in unit
     assert "ProtectKernelModules=true" not in unit
-    assert "mountpoint -q /mnt/jarvis-notebooks" in Path(
-        "packer/gcp/scripts/validate-host.sh"
-    ).read_text()
-    assert "jarvis-notebook-storage.service" not in Path(
-        "packer/gcp/files/jarvis-compose@.service"
-    ).read_text()
-    assert "Requires=jarvis-notebook-storage.service" in Path(
-        "packer/gcp/files/notebook-storage.conf"
-    ).read_text()
+    assert (
+        "mountpoint -q /mnt/jarvis-notebooks"
+        in Path("packer/gcp/scripts/validate-host.sh").read_text()
+    )
+    assert (
+        "jarvis-notebook-storage.service"
+        not in Path("packer/gcp/files/jarvis-compose@.service").read_text()
+    )
+    assert (
+        "Requires=jarvis-notebook-storage.service"
+        in Path("packer/gcp/files/notebook-storage.conf").read_text()
+    )
     assert "jarvis-notebook-storage verify" in Path("packer/gcp/files/jarvis-compose").read_text()
     assert "NOTEBOOKS_HOST_PATH" in compose
 
@@ -143,11 +149,12 @@ def test_database_migration_has_one_explicit_owner() -> None:
 def test_deployments_are_digest_pinned_and_transactional() -> None:
     deploy = Path("ctl/commands/deploy.py").read_text()
     supervisor = Path("packer/gcp/files/jarvis-compose").read_text()
-    compose = "\n".join(
-        Path(f"compose/{role}.yml").read_text() for role in ("control", "feed", "notebook")
-    )
-
-    assert compose.count("${IMAGE_DIGEST_SUFFIX:-}") == 4
+    for role in ("control", "feed", "notebook"):
+        services = yaml.safe_load(Path(f"compose/{role}.yml").read_text())["services"]
+        assert all(
+            service["image"] == "${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}"
+            for service in services.values()
+        )
     assert "candidate-preflight" in supervisor
     assert "RP_IMAGE_CLOUD" in supervisor
     assert "image-reference" in supervisor

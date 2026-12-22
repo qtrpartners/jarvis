@@ -6,3 +6,7 @@ services:
     restart: "no"
   dag-processor:
     restart: "no"
+  metrics:
+    restart: "no"
+  notebook-status:
+    restart: "no"
