@@ -17,9 +17,50 @@ resource "google_cloud_run_v2_job" "research" {
       max_retries     = 0 # Airflow owns retries; two retry layers is one too many.
       timeout         = "${local.resource_catalog.classes.medium.timeout_seconds + 30}s"
 
+      dynamic "vpc_access" {
+        for_each = var.resource_admission == null ? [] : [var.resource_admission]
+        content {
+          egress = "PRIVATE_RANGES_ONLY"
+          network_interfaces {
+            network    = vpc_access.value.network
+            subnetwork = vpc_access.value.subnetwork
+            tags       = vpc_access.value.network_tags
+          }
+        }
+      }
+      dynamic "volumes" {
+        for_each = var.resource_admission == null ? [] : [var.resource_admission]
+        content {
+          name = "admission-ca"
+          secret {
+            secret = volumes.value.ca_secret
+            items {
+              version = volumes.value.ca_version
+              path    = "server-ca.pem"
+              mode    = 292 # 0444; public CA bundle, mounted read-only.
+            }
+          }
+        }
+      }
+
       containers {
         # Updated by `ctl deploy`. Ignored below so Terraform does not fight it.
         image = var.application_image
+
+        dynamic "env" {
+          for_each = var.resource_admission == null ? [] : [var.resource_admission]
+          content {
+            name  = "RP_RESOURCE_CONFIG"
+            value = env.value.profile
+          }
+        }
+        dynamic "volume_mounts" {
+          for_each = var.resource_admission == null ? [] : [var.resource_admission]
+          content {
+            name       = "admission-ca"
+            mount_path = "/etc/jarvis/admission"
+          }
+        }
 
         resources {
           limits = {
@@ -86,9 +127,50 @@ resource "google_cloud_run_v2_job" "resource_class" {
       max_retries     = 0 # Airflow owns retries; two retry layers is one too many.
       timeout         = "${each.value.timeout_seconds + 30}s"
 
+      dynamic "vpc_access" {
+        for_each = var.resource_admission == null ? [] : [var.resource_admission]
+        content {
+          egress = "PRIVATE_RANGES_ONLY"
+          network_interfaces {
+            network    = vpc_access.value.network
+            subnetwork = vpc_access.value.subnetwork
+            tags       = vpc_access.value.network_tags
+          }
+        }
+      }
+      dynamic "volumes" {
+        for_each = var.resource_admission == null ? [] : [var.resource_admission]
+        content {
+          name = "admission-ca"
+          secret {
+            secret = volumes.value.ca_secret
+            items {
+              version = volumes.value.ca_version
+              path    = "server-ca.pem"
+              mode    = 292 # 0444; public CA bundle, mounted read-only.
+            }
+          }
+        }
+      }
+
       containers {
         # Updated by `ctl deploy`. Ignored below so Terraform does not fight it.
         image = var.application_image
+
+        dynamic "env" {
+          for_each = var.resource_admission == null ? [] : [var.resource_admission]
+          content {
+            name  = "RP_RESOURCE_CONFIG"
+            value = env.value.profile
+          }
+        }
+        dynamic "volume_mounts" {
+          for_each = var.resource_admission == null ? [] : [var.resource_admission]
+          content {
+            name       = "admission-ca"
+            mount_path = "/etc/jarvis/admission"
+          }
+        }
 
         resources {
           limits = {

@@ -453,6 +453,13 @@ def render_configuration(
         raw_outputs, environment, platform.get("image_name", "base")
     )
     values = {**runtime, **terraform_values}
+    admission_profile = raw_outputs.get("resource_admission_profile", {})
+    if admission_profile.get("value"):
+        if admission_profile.get("sensitive"):
+            raise ConfigurationError("admission profile output must contain only secret references")
+        values["RP_RESOURCE_CONFIG"] = _string_value(
+            "RP_RESOURCE_CONFIG", admission_profile["value"], terraform_dir
+        )
     optional_research = {
         "research_storage_uri": "RP_RESEARCH_STORAGE_URI",
         "research_job_name": "RP_RESEARCH_JOB_NAME",

@@ -119,6 +119,44 @@ def _render(
     )
 
 
+def test_admission_profile_is_rendered_from_reviewed_terraform_output(tmp_path: Path) -> None:
+    outputs = _gcp_outputs()
+    profile = json.dumps(
+        {
+            "state": {
+                "plugin": "postgresql",
+                "host": "admission.example.invalid",
+                "database": "admission",
+                "user": "writer",
+                "sslmode": "verify-full",
+                "secret_provider": "gcp",
+                "secret_project_id": "research-dev",
+                "secret_id": "projects/research-dev/secrets/admission/versions/1",
+            }
+        }
+    )
+    outputs["resource_admission_profile"] = _output(profile)
+    rendered = render_configuration(
+        outputs,
+        environment="dev",
+        group="default",
+        overlays=[],
+        terraform_dir=tmp_path,
+        terraform_env_file=None,
+    )
+    assert rendered.values["RP_RESOURCE_CONFIG"] == profile
+    outputs["resource_admission_profile"] = _output(profile, sensitive=True)
+    with raises(ConfigurationError, match="sensitive"):
+        render_configuration(
+            outputs,
+            environment="dev",
+            group="default",
+            overlays=[],
+            terraform_dir=tmp_path,
+            terraform_env_file=None,
+        )
+
+
 def test_render_combines_versioned_policy_with_terraform_outputs(tmp_path: Path) -> None:
     rendered = _render(tmp_path)
 

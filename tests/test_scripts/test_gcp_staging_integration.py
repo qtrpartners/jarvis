@@ -63,6 +63,29 @@ def config(tmp_path: Path) -> IntegrationConfig:
         run_id="12345678-1",
         logical_date=datetime(2026, 9, 18, 1, 2, 3, tzinfo=UTC),
         evidence_dir=tmp_path / "evidence",
+        admission={
+            "profile": json.dumps(
+                {
+                    "state": {
+                        "plugin": "postgresql",
+                        "host": "admission.example.invalid",
+                        "database": "admission",
+                        "user": "jarvis_admission_writer",
+                        "sslmode": "verify-full",
+                        "sslrootcert": "/etc/jarvis/admission/server-ca.pem",
+                        "secret_provider": "gcp",
+                        "secret_project_id": "jarvis-stage",
+                        "secret_id": "projects/jarvis-stage/secrets/admission-runtime/versions/2",
+                    },
+                    "initialize": False,
+                }
+            ),
+            "network": "stage-vpc",
+            "subnetwork": "stage-admission-jobs",
+            "network_tags": ["stage-admission"],
+            "ca_secret": "projects/jarvis-stage/secrets/admission-ca",
+            "ca_version": "3",
+        },
     )
 
 
@@ -70,6 +93,7 @@ class FakeRunner:
     def __init__(self) -> None:
         self.commands: list[list[str]] = []
         self.log_calls = 0
+        self.job_environment: dict[str, str] = {}
 
     def run(
         self,
@@ -79,6 +103,10 @@ class FakeRunner:
         check: bool = True,
     ) -> CommandResult:
         self.commands.append(command)
+        if command[:4] == ["gcloud", "run", "jobs", "create"]:
+            self.job_environment = json.loads(
+                Path(command[command.index("--env-vars-file") + 1]).read_text()
+            )
         joined = " ".join(command)
         if command[:3] == ["gcloud", "projects", "describe"]:
             return CommandResult(0, '{"projectId":"jarvis-stage"}', "")
@@ -161,6 +189,46 @@ def test_integration_proves_success_failure_logs_and_cleanup(
     assert json.loads(path.read_text())["result"] == "pass"
     assert any(command[:4] == ["gcloud", "run", "jobs", "create"] for command in runner.commands)
     assert any(command[:4] == ["gcloud", "run", "jobs", "delete"] for command in runner.commands)
+    create = next(c for c in runner.commands if c[:4] == ["gcloud", "run", "jobs", "create"])
+    assert create[create.index("--network") + 1] == "stage-vpc"
+    assert create[create.index("--subnet") + 1] == "stage-admission-jobs"
+    assert create[create.index("--network-tags") + 1] == "stage-admission"
+    assert create[create.index("--set-secrets") + 1] == (
+        "/etc/jarvis/admission/server-ca.pem=admission-ca:3"
+    )
+    assert runner.job_environment["RP_RESOURCE_CONFIG"] == config(tmp_path).admission["profile"]
+    assert runner.job_environment["RP_RESOURCE_CLASS"] == "small"
+    assert not Path(create[create.index("--env-vars-file") + 1]).exists()
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["missing", "initialize", "plaintext", "inline", "latest", "other-project", "missing-network"],
+)
+def test_unsafe_admission_is_rejected_before_cloud_mutation(tmp_path: Path, mutation: str) -> None:
+    cfg = config(tmp_path)
+    attachment = cfg.admission
+    profile = json.loads(attachment["profile"])
+    if mutation == "missing":
+        attachment.clear()
+    elif mutation == "initialize":
+        profile["initialize"] = True
+    elif mutation == "plaintext":
+        profile["state"]["sslmode"] = "disable"
+    elif mutation == "inline":
+        profile["state"]["password"] = "synthetic-forbidden-value"
+    elif mutation == "latest":
+        attachment["ca_version"] = "latest"
+    elif mutation == "other-project":
+        profile["state"]["secret_project_id"] = "unapproved-project"
+    else:
+        attachment["network_tags"] = []
+    if mutation != "missing":
+        attachment["profile"] = json.dumps(profile)
+    runner = FakeRunner()
+    with pytest.raises(IntegrationError, match="governed admission"):
+        StagingIntegration(cfg, runner)
+    assert not runner.commands
 
 
 def test_untrusted_publisher_or_signer_is_rejected(tmp_path: Path) -> None:

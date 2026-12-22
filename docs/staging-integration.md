@@ -51,6 +51,29 @@ variables:
 | `GCP_STAGING_WIF_PROVIDER` | staging `github_oidc.workload_identity_provider` |
 | `GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT` | staging `github_oidc.integration_service_account` |
 | `GCP_STAGING_JOB_SERVICE_ACCOUNT` | staging `identities.job` |
+| `GCP_STAGING_RESOURCE_ADMISSION` | reviewed JSON attachment with `profile`, `network`, `subnetwork`, `network_tags`, `ca_secret` and numeric `ca_version` |
+
+Provision and bootstrap a separate operational PostgreSQL admission database
+before running this gate. Set `resource_admission` on the staging Terraform root
+to the same attachment. Every small, medium and large-memory job then receives
+the same `RP_RESOURCE_CONFIG`, Direct VPC route and read-only CA mount. The
+renderer carries the Terraform profile into the generated runtime configuration;
+later `ctl deploy` image updates preserve the Terraform-owned attachment.
+
+The profile must use `verify-full`, `/etc/jarvis/admission/server-ca.pem`,
+`initialize=false`, and a numeric same-project credential secret version. The
+CA secret mount also pins a numeric version. Bootstrap/migration credentials
+remain separate from the execution writer, which must not own the schema or
+delete history. Give the integration principal attachment permission only on
+the reviewed subnet; it needs no secret access or SQL administration.
+
+The trusted harness validates this configuration before creating a job. It
+uses a temporary JSON environment file to preserve embedded JSON punctuation,
+removes that file after creation, and records the profile hash and CA version
+in evidence. Missing configuration, inline credentials, initialization flags,
+unversioned secrets and weaker TLS fail closed. A bounded connection timeout
+can accommodate Direct VPC cold starts; provider deadlines still apply. This
+ledger tracks job capacity and is independent of market-data source approval.
 
 The job's object grants are accompanied by `storage.buckets.get` on its data
 and scratch buckets, because gcsfs checks bucket metadata before writing.
