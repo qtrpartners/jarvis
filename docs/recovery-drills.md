@@ -93,6 +93,14 @@ GitHub federation reuses staging's repository ID, protected environment, and
 The workflow uses keyless OIDC. Do not add a service-account key or database
 password as a GitHub secret.
 
+The private SQL validator obtains a short-lived Artifact Registry token from the
+control VM's attached identity. It uses a separate mode-0700 Docker configuration
+under `/run` and removes it when validation exits, including login or container
+failure. It does not depend on root's Docker cache or reuse the Compose
+supervisor's private configuration. Tokens pass to Docker on standard input;
+CI credentials are never forwarded to the host. The existing control identity
+needs read access to the pinned image's repository.
+
 ## Plan and execute
 
 Inspect the Terraform contract first:
