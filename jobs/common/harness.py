@@ -31,6 +31,7 @@ from jobs.common.config import Settings, get_settings
 from jobs.common.data_access import DataAccessError
 from jobs.common.data_access.contracts import validation_session
 from jobs.common.logging import get_logger
+from jobs.common.metrics import bounded, emit
 
 RESULT_PREFIX = "JOB_RESULT "
 
@@ -87,10 +88,25 @@ def build_parser(name: str) -> argparse.ArgumentParser:
 
 
 def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
-    """Entry point shared by every job module."""
+    """Measure attempts independently of business state and publication validity."""
+    args = build_parser(name).parse_args(argv)
+    labels = {
+        "job": bounded("job", name),
+        "resource_class": bounded("resource_class", os.environ.get("RP_RESOURCE_CLASS", "")),
+    }
+    started, state = time.monotonic(), "failed"
+    emit("job_attempts", 1, **labels, state="started")
+    try:
+        code = _execute(name, run, args)
+        state = "succeeded" if code == 0 else "failed"
+        return code
+    finally:
+        emit("job_attempts", 1, **labels, state=state)
+        emit("job_duration_seconds", time.monotonic() - started, **labels, state=state)
+
+
+def _execute(name: str, run: JobFn, args: argparse.Namespace) -> int:
     log = get_logger(f"jobs.{name}")
-    parser = build_parser(name)
-    args = parser.parse_args(argv)
 
     settings = get_settings()
     if settings.env == "prod" and not os.environ.get("RP_RESOURCE_ATTEMPT"):
@@ -138,6 +154,7 @@ def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
                 raise DataAccessError(
                     "cached artifact evidence is missing or changed; rerun explicitly"
                 )
+            emit("publication_events", 1, job=bounded("job", name), state="cached")
             print(
                 RESULT_PREFIX + json.dumps(asdict(result) | {"bytes": previous["bytes"]}),
                 flush=True,
@@ -215,9 +232,15 @@ def main(name: str, run: JobFn, argv: list[str] | None = None) -> int:
         "expected_artifacts": result.expected_artifacts,
         "recovered_temporary_objects": ctx.extra.get("recovered_temporary_objects", 0),
     }
-    if result.archive_prefix and not storage.is_complete(result.archive_prefix):
-        storage.mark_success(result.archive_prefix, metadata)
-    storage.mark_success(result.output_prefix, metadata)
+    try:
+        if result.archive_prefix and not storage.is_complete(result.archive_prefix):
+            storage.mark_success(result.archive_prefix, metadata)
+        storage.mark_success(result.output_prefix, metadata)
+    except Exception:
+        emit("publication_events", 1, job=bounded("job", name), state="failed")
+        raise
+    emit("publication_events", 1, job=bounded("job", name), state="published")
+    emit("publication_bytes", written, job=bounded("job", name))
 
     elapsed = time.monotonic() - started
     log.info(

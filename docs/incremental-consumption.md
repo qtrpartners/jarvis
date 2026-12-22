@@ -1,5 +1,10 @@
 # Incremental database consumption
 
+P6.2 adds [bounded consumer metrics](platform-metrics.md), including optional
+source-owned `availability_time_column` measurements. Absent availability metadata
+keeps publication lag unknown and preserves the prior checkpoint fingerprint;
+enabling a new mapped column requires the normal reviewed identity transition.
+
 P5.2 replaces the vendor websocket feed with a database polling service. The
 consumer reads through the [P5.1 plugin API](data-access.md); database provider
 and placement remain independent of compute placement. No vendor subscription,

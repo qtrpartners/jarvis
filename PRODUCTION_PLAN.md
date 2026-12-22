@@ -875,10 +875,20 @@ Goal: make failures detectable and recovery routine.
   authorize deployments. See [service objectives](docs/service-objectives.md) and
   [policy v1](config/operations/service-objectives.v1.json). Live measurement,
   dashboards, tested routing and the 30-day operating review remain P6.2–P6.7 gates.
-- **P6.2 Export platform metrics.** Capture structured-log metrics for job state and
-  duration, Airflow scheduler heartbeat and queue age, database-consumer connection,
-  checkpoints, lag and gaps, object publication, Cloud SQL capacity, VM/container
-  health, and Cloud Run quotas.
+- **P6.2 Export platform metrics — complete locally, 2026-12-21.** A bounded,
+  versioned stdout catalog instruments job/admission outcomes, duration, verified
+  publication and database-consumer connection/checkpoint/backlog/gap signals.
+  Optional source-owned availability timestamps measure publication-to-commit and
+  pending age without inferring missing lag or advancing checkpoints before the
+  pending read is validated. A read-only control observer exports scheduler/queue
+  state and private API/metadata health. The GCP host recipe bakes a host/container
+  timer, private rotated log and Ops Agent pipeline. GCP descriptors export
+  counters/sampled distributions, with scoped native Cloud SQL/VM/Cloud Run quota
+  inventory and a bounded delivery verifier. See [metric export](docs/platform-metrics.md).
+  Local tests, real Airflow/consumer Docker smoke, GCP mock contracts and Packer
+  validation pass. Host/image rollout, cloud ingestion/quota availability and
+  delivery qualification remain environment work. Dashboards, routing and the
+  30-day review remain later Phase 6 gates; AWS/Azure sinks remain parity work.
 - **P6.3 Build dashboards and alerts.** Cover the service objectives plus unexpected
   cost, storage growth, backup failure, expiring credentials, dependency age, and
   deployment drift. Choose the paging destination and test routing.

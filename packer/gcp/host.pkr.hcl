@@ -204,6 +204,34 @@ build {
   sources = ["source.googlecompute.jarvis_host"]
 
   provisioner "file" {
+    source      = "${path.root}/files/jarvis-platform-metrics.py"
+    destination = "/tmp/jarvis-platform-metrics.py"
+  }
+  provisioner "file" {
+    source      = "${path.root}/files/jarvis-platform-metrics.service"
+    destination = "/tmp/jarvis-platform-metrics.service"
+  }
+  provisioner "file" {
+    source      = "${path.root}/files/jarvis-platform-metrics.timer"
+    destination = "/tmp/jarvis-platform-metrics.timer"
+  }
+  provisioner "file" {
+    source      = "${path.root}/files/ops-agent-metrics.yaml"
+    destination = "/tmp/ops-agent-metrics.yaml"
+  }
+  provisioner "file" {
+    source      = "${path.root}/files/jarvis-metrics.logrotate"
+    destination = "/tmp/jarvis-metrics.logrotate"
+  }
+  provisioner "file" {
+    source      = "${path.root}/../../jobs/common/metrics.py"
+    destination = "/tmp/jarvis-metrics.py"
+  }
+  provisioner "file" {
+    source      = "${path.root}/../../jobs/common/platform-metrics.v1.json"
+    destination = "/tmp/platform-metrics.v1.json"
+  }
+  provisioner "file" {
     source      = "${path.root}/files/jarvis-compose"
     destination = "/tmp/jarvis-compose"
   }

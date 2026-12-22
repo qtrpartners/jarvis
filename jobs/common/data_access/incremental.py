@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +56,7 @@ class IncrementalConfig(Model):
     revision_column: Name = "revision"
     operation_column: Name = "operation"
     event_time_column: Name = "updated_at"
+    availability_time_column: Name | None = None
     batch_rows: int = Field(default=1000, ge=1, le=10000)
     reconcile_rows: int = Field(default=100, ge=0, le=10000)
     poll_seconds: float = Field(default=5, ge=0.1, le=3600, allow_inf_nan=False)
@@ -364,6 +365,12 @@ class IncrementalConsumer:
                 for name, kind in required.items()
             ):
                 raise ConfigurationError("incremental source control schema is invalid")
+        if config.availability_time_column:
+            column = changes.columns.get(config.availability_time_column)
+            if column is None or column.dtype != "timestamp" or column.nullable:
+                raise ConfigurationError(
+                    "publication availability needs a non-null timestamp column"
+                )
         if changes.source != frontier.source or any(
             key not in changes.columns or changes.columns[key].nullable
             for key in config.key_columns
@@ -383,10 +390,12 @@ class IncrementalConsumer:
                         "revision_column",
                         "operation_column",
                         "event_time_column",
+                        "availability_time_column",
                         "key_columns",
                         "dataset",
                         "frontier_dataset",
-                    }
+                    },
+                    exclude_none=True,
                 ),
             }
         )
@@ -461,6 +470,11 @@ class IncrementalConsumer:
                         raise IncrementalError("sealed history changed; corrections must append")
             end = min(high, checkpoint + config.batch_rows)
             rows = self._range(checkpoint + 1, end) if end > checkpoint else []
+            pending = (
+                self._range(end + 1, end + 1)
+                if config.availability_time_column and end < high
+                else []
+            )
             counts = self.store.apply(config, self.fingerprint, epoch, checkpoint, rows, now)
         except (ResultError, QueryError):
             self.store.quarantine(config.consumer, checkpoint + 1, "invalid_source_schema")
@@ -470,7 +484,23 @@ class IncrementalConsumer:
             if rows
             else (datetime.fromisoformat(previous[3]) if previous and previous[3] else None)
         )
+        # Availability is a source-owned commit timestamp, never inferred from event time.
+        lag, pending_age = None, None
+        if config.availability_time_column:
+            committed_at = now + timedelta(seconds=time.monotonic() - started)
+            stamps = [row[config.availability_time_column] for row in rows]
+            pending_stamps = [row[config.availability_time_column] for row in pending]
+            if (
+                all(stamp <= committed_at for stamp in [*stamps, *pending_stamps])
+                and boundary["published_at"] <= committed_at
+            ):
+                lag = max([(committed_at - stamp).total_seconds() for stamp in stamps], default=0)
+                pending_age = (
+                    (committed_at - pending_stamps[0]).total_seconds() if pending_stamps else 0
+                )
         return {
+            "publication_lag_seconds": lag,
+            "pending_age_seconds": pending_age,
             "consumer": config.consumer,
             "checkpoint": end,
             "frontier": high,

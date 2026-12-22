@@ -11,8 +11,10 @@ The policy follows the production template's
 [observability guidance](https://github.com/joshuamyers22/production-project-template/blob/main/docs/OBSERVABILITY_AND_IMPROVEMENT.md):
 start with user outcomes, retain query identity and coverage limitations, and
 choose reliability work from measured impact. P6.2 exports the missing signals;
-P6.3 implements dashboards and alert delivery. This policy does not imply either
-of those later items is deployed.
+P6.3 implements dashboards and alert delivery. P6.2's
+[metric-export implementation](platform-metrics.md) is now available locally;
+host/image rollout and cloud delivery qualification remain pending. This policy
+does not imply live metric coverage or alert delivery.
 
 ## Measurement contract
 

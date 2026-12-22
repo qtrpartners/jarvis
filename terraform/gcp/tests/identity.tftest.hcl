@@ -759,3 +759,19 @@ run "research_unreviewed_target_rejected" {
   }
   expect_failures = [google_cloud_run_v2_job.research_analysis]
 }
+
+run "platform_metrics_contract_is_bounded_and_queryable" {
+  command = apply
+  assert {
+    condition = (
+      length(google_logging_metric.platform) == length(local.platform_metric_catalog.metrics) &&
+      google_logging_metric.platform["job_attempts"].metric_descriptor[0].value_type == "INT64" &&
+      google_logging_metric.platform["scheduler_heartbeat_age_seconds"].metric_descriptor[0].value_type == "DISTRIBUTION" &&
+      strcontains(google_logging_metric.platform["job_attempts"].filter, "jsonPayload.environment=\"dev\"") &&
+      !contains(keys(google_logging_metric.platform["job_attempts"].label_extractors), "run_id") &&
+      output.platform_metrics.native.run_quota_limit.lookback_seconds == 172800 &&
+      strcontains(output.platform_metrics.native.vm_cpu_control.filter, "resource.labels.instance_id")
+    )
+    error_message = "Metric exports require bounded labels, accurate sample types, environment scope and native capacity/quota queries."
+  }
+}
