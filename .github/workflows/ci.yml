@@ -53,7 +53,6 @@ jobs:
     permissions:
       contents: read
     env:
-      TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/jarvis-aws-provider-cache
       AWS_EC2_METADATA_DISABLED: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,6 +63,8 @@ jobs:
           terraform_version: '1.13.3'
           terraform_wrapper: false
       - name: Validate bootstrap, child modules and explicit environments
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/jarvis-aws-provider-cache
         shell: bash
         run: |
           set -euo pipefail
