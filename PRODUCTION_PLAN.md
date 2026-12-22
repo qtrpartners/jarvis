@@ -958,8 +958,8 @@ Goal: preserve portability with evidence rather than interface-only scaffolding.
 
 **Started 2026-12-22 by owner instruction.** Engineering proceeds while Phase 6's
 approved market-data source, critical paging, backup coverage and 30-day operating
-acceptance remain open. No live AWS credentials/profile are configured in the
-working environment. The [capability matrix](docs/provider-capabilities.md)
+acceptance remain open. Initial P7.1 validation used no AWS profile; account setup
+and native qualification are P7.2 work. The [capability matrix](docs/provider-capabilities.md)
 separates local implementation from native qualification; AWS and Azure remain
 `experimental`.
 
