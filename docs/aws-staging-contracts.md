@@ -5,6 +5,24 @@ native acceptance. Local SDK fixtures, Terraform mocks, role tests on disposable
 PostgreSQL, host-recipe validation and image smoke tests are preparation evidence.
 AWS remains experimental until actual native results and ownership are accepted.
 
+## Protected image publication
+
+The manual `aws-staging-publication.yml` workflow runs only from this repository's
+main branch after CI passes for that exact commit. It uses the protected
+`aws-staging` environment and its scoped OIDC publisher role. Before an approved
+publication, set `AWS_STAGING_ACCOUNT_ID`, `AWS_STAGING_REGION`,
+`AWS_STAGING_IMAGE` and `AWS_STAGING_PUBLISH_ROLE` as non-secret environment
+variables. The workflow requires the exact regional `jarvis-stage/base` ECR
+repository and `jarvis/stage/jarvis-stage-publisher` role for that account.
+
+It builds one Linux x86_64 AWS image, smokes every runtime role by digest, enforces
+the vulnerability policy, then signs and attests that digest. The release manifest
+records `image.cloud=aws` and requires AWS smoke success; GCP smoke output cannot
+qualify an AWS release. Keep the release artifact and verify the exact publisher
+workflow identity and provenance before consuming the candidate. A publication
+does not deploy the platform or qualify native contracts; AWS acceptance still
+requires the gates below. Existing GCP workflows retain their own boundaries.
+
 ## Execution and evidence
 
 Record an approved window, operator, account/region, source commit, signed image

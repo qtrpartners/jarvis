@@ -1,4 +1,4 @@
-"""Create a secret-free evidence manifest for one immutable GCP image build."""
+"""Create a secret-free evidence manifest for one immutable provider image build."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
 IMAGE_PATTERN = re.compile(r"^[a-z0-9][a-z0-9.-]*/[A-Za-z0-9_./-]+$")
 BASE_PATTERN = re.compile(r"^FROM\s+\S+@(sha256:[0-9a-f]{64})\s*$", re.MULTILINE)
-EXPECTED_SMOKE_RESULT = "all Jarvis roles passed for gcp"
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 
 
@@ -103,13 +102,21 @@ def build_evidence(
     scan_report: Path,
     attestation_url: str,
     certificate_identity: str,
+    cloud: str = "gcp",
 ) -> dict[str, Any]:
+    if cloud not in {"gcp", "aws"}:
+        raise EvidenceError("release evidence cloud must be gcp or aws")
     if not COMMIT_PATTERN.fullmatch(commit):
         raise EvidenceError("release commit must be a full lowercase Git SHA")
     if not DIGEST_PATTERN.fullmatch(digest):
         raise EvidenceError("image digest must be a full lowercase sha256 digest")
     if not IMAGE_PATTERN.fullmatch(image) or "@" in image or ":" in image:
         raise EvidenceError("image must be an untagged fully qualified repository name")
+    if cloud == "aws" and not re.fullmatch(
+        r"[0-9]{12}\.dkr\.ecr\.[a-z]{2}(?:-[a-z]+)+-[0-9]\.amazonaws\.com/[a-z0-9][a-z0-9._/-]*",
+        image,
+    ):
+        raise EvidenceError("AWS release image must identify its regional ECR repository")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise EvidenceError("repository must use owner/name form")
     if ref != "refs/heads/main":
@@ -141,8 +148,8 @@ def build_evidence(
     _validate_scan(scan_payload)
 
     smoke = smoke_log.read_text() if smoke_log.is_file() else ""
-    if EXPECTED_SMOKE_RESULT not in smoke.splitlines():
-        raise EvidenceError("five-role GCP smoke test did not report success")
+    if f"all Jarvis roles passed for {cloud}" not in smoke.splitlines():
+        raise EvidenceError(f"runtime-role {cloud} smoke test did not report success")
 
     return {
         "schema_version": 1,
@@ -157,7 +164,7 @@ def build_evidence(
             "run_attempt": int(run_attempt),
         },
         "image": {
-            "cloud": "gcp",
+            "cloud": cloud,
             "name": image,
             "digest": digest,
             "reference": f"{image}@{digest}",
@@ -170,9 +177,7 @@ def build_evidence(
         "attestations": {
             "provenance": {
                 "url": attestation_url,
-                "bundle": _artifact(
-                    provenance_bundle, "application/vnd.dev.sigstore.bundle+json"
-                ),
+                "bundle": _artifact(provenance_bundle, "application/vnd.dev.sigstore.bundle+json"),
             },
             "sbom": _artifact(sbom, "application/spdx+json"),
             "signature": {
@@ -207,6 +212,7 @@ def build_evidence(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cloud", choices=("gcp", "aws"), default="gcp")
     parser.add_argument("--image", required=True)
     parser.add_argument("--digest", required=True)
     parser.add_argument("--commit", required=True)
@@ -232,6 +238,7 @@ def main() -> int:
     args = parse_args()
     try:
         evidence = build_evidence(
+            cloud=args.cloud,
             image=args.image,
             digest=args.digest,
             commit=args.commit,

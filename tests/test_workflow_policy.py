@@ -123,6 +123,40 @@ def test_release_builds_tests_and_attests_one_gcp_digest() -> None:
     assert source.count("docker/build-push-action@") == 1
 
 
+def test_aws_publication_has_its_own_protected_identity_and_digest_evidence() -> None:
+    source = workflow("aws-staging-publication.yml")
+    for required in (
+        "workflow_dispatch:",
+        "github.ref == 'refs/heads/main'",
+        "github.repository == 'qtrpartners/jarvis'",
+        "environment: aws-staging",
+        "actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$RELEASE_SHA",
+        'r["head_sha"] == os.environ["RELEASE_SHA"]',
+        'r["conclusion"] == "success"',
+        "persist-credentials: false",
+        "role-to-assume: ${{ vars.AWS_STAGING_PUBLISH_ROLE }}",
+        "allowed-account-ids: ${{ vars.AWS_STAGING_ACCOUNT_ID }}",
+        '"$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/jarvis-stage/base"',
+        '"arn:aws:iam::$AWS_ACCOUNT_ID:role/jarvis/stage/jarvis-stage-publisher"',
+        "role-duration-seconds: 3600",
+        "platforms: linux/amd64",
+        "CLOUD=aws",
+        "scope=staging-publication-aws",
+        'scripts/smoke-image.sh "$IMAGE@$DIGEST" aws',
+        "cosign sign --yes",
+        "--certificate-identity",
+        "push-to-registry: true",
+        "--cloud aws",
+        "--workflow .github/workflows/aws-staging-publication.yml",
+        'docker logout "$REGISTRY"',
+        "name: aws-release-",
+    ):
+        assert required in source
+    for forbidden in ("pull_request:", "workflow_run:", "${{ secrets.", "CLOUD=gcp"):
+        assert forbidden not in source
+    assert source.count("docker/build-push-action@") == 1
+
+
 def test_staging_integration_consumes_release_evidence_without_rebuilding() -> None:
     source = workflow("staging-integration.yml")
 

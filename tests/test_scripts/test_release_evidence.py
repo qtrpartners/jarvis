@@ -54,8 +54,7 @@ def build(tmp_path: Path, **overrides: object) -> dict[str, object]:
         "run_attempt": "1",
         "attestation_url": "https://github.com/qtrpartners/jarvis/attestations/42",
         "certificate_identity": (
-            "https://github.com/qtrpartners/jarvis/.github/workflows/"
-            "release.yml@refs/heads/main"
+            "https://github.com/qtrpartners/jarvis/.github/workflows/release.yml@refs/heads/main"
         ),
         **files,
     }
@@ -94,17 +93,34 @@ def test_build_evidence_rejects_failed_smoke_test(tmp_path: Path) -> None:
         build(tmp_path, **files)
 
 
+def test_aws_evidence_requires_aws_smoke_and_ecr(tmp_path: Path) -> None:
+    files = evidence_files(tmp_path)
+    image = "232235993699.dkr.ecr.us-east-1.amazonaws.com/jarvis-stage/base"
+    with pytest.raises(EvidenceError, match="aws smoke test"):
+        build(tmp_path, cloud="aws", image=image, **files)
+
+    files["smoke_log"].write_text("all Jarvis roles passed for aws\n")
+    evidence = build(tmp_path, cloud="aws", image=image, **files)
+    assert evidence["image"]["cloud"] == "aws"
+    assert evidence["image"]["reference"] == f"{image}@{DIGEST}"
+    with pytest.raises(EvidenceError, match="regional ECR"):
+        build(tmp_path, cloud="aws", **files)
+    with pytest.raises(EvidenceError, match="gcp smoke test"):
+        build(tmp_path, **files)
+
+
+def test_release_evidence_rejects_unknown_cloud(tmp_path: Path) -> None:
+    with pytest.raises(EvidenceError, match="cloud must"):
+        build(tmp_path, cloud="unknown")
+
+
 def test_build_evidence_rejects_blocked_vulnerability(tmp_path: Path) -> None:
     files = evidence_files(tmp_path)
     files["scan_report"].write_text(
         json.dumps(
             {
                 "Results": [
-                    {
-                        "Vulnerabilities": [
-                            {"VulnerabilityID": "CVE-2099-1", "Severity": "CRITICAL"}
-                        ]
-                    }
+                    {"Vulnerabilities": [{"VulnerabilityID": "CVE-2099-1", "Severity": "CRITICAL"}]}
                 ]
             }
         )
