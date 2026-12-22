@@ -46,6 +46,19 @@ notebook="jarvis-smoke-notebook-${run_suffix}"
 feed="jarvis-smoke-feed-${run_suffix}"
 
 docker image inspect "$image" >/dev/null
+if [[ $cloud == aws ]]; then
+  docker run --rm --entrypoint python "$image" -c '
+import hashlib, json, ssl
+from pathlib import Path
+root = Path("/etc/jarvis/trust")
+manifest = json.loads((root / "aws-rds-us-east-1.json").read_text())
+bundle = root / manifest["filename"]
+assert hashlib.sha256(bundle.read_bytes()).hexdigest() == manifest["sha256"]
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+context.load_verify_locations(str(bundle))
+assert context.cert_store_stats()["x509_ca"] >= 3
+'
+fi
 fernet_key=$(docker run --rm --entrypoint python "$image" -c \
   'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
 

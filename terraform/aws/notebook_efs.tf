@@ -8,7 +8,7 @@
 data "aws_partition" "current" {}
 
 data "aws_subnet" "private" {
-  for_each = toset(var.private_subnet_ids)
+  for_each = var.enable_notebook_efs && length(var.private_subnet_availability_zones) == 0 ? { for index, id in var.private_subnet_ids : tostring(index) => id } : {}
   id       = each.value
 }
 
@@ -16,9 +16,9 @@ locals {
   create_notebook_efs = var.enable_notebook_efs && var.notebook_efs_file_system_id == null
 
   private_subnets_grouped_by_az = {
-    for id, subnet in data.aws_subnet.private : subnet.availability_zone => id...
+    for _, subnet in data.aws_subnet.private : subnet.availability_zone => subnet.id...
   }
-  efs_mount_subnet_by_az = {
+  efs_mount_subnet_by_az = length(var.private_subnet_availability_zones) > 0 ? zipmap(var.private_subnet_availability_zones, var.private_subnet_ids) : {
     for az, ids in local.private_subnets_grouped_by_az : az => sort(ids)[0]
   }
 
@@ -109,20 +109,17 @@ resource "aws_security_group" "notebook_efs" {
   description = "NFS from authorized notebook hosts only"
   vpc_id      = var.vpc_id
 
-  ingress {
-    description     = "NFS from this environment notebook host"
-    from_port       = 2049
-    to_port         = 2049
-    protocol        = "tcp"
-    security_groups = [aws_security_group.notebook.id]
-  }
+  egress = []
+}
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_vpc_security_group_ingress_rule" "notebook_efs_primary" {
+  count                        = local.create_notebook_efs ? 1 : 0
+  security_group_id            = aws_security_group.notebook_efs[0].id
+  referenced_security_group_id = aws_security_group.notebook.id
+  ip_protocol                  = "tcp"
+  from_port                    = 2049
+  to_port                      = 2049
+  description                  = "NFS from this environment notebook host"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "notebook_efs_additional_clients" {

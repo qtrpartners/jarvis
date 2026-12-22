@@ -1,0 +1,26 @@
+output "environment" { value = module.environment.platform.environment }
+output "data_access_profile" { value = module.environment.platform.data_access_profile }
+output "provider" { value = module.environment.platform.provider }
+output "configuration" { value = module.environment.platform.configuration }
+output "storage_uri" { value = module.environment.platform.storage_uri }
+output "scratch_uri" { value = module.environment.platform.scratch_uri }
+output "backup_uri" { value = module.environment.platform.backup_uri }
+output "airflow_logs_uri" { value = module.environment.platform.airflow_logs_uri }
+output "storage_locations" { value = module.environment.platform.storage_locations }
+output "storage_contract" { value = module.environment.platform.storage_contract }
+output "storage_lifecycle_policy" { value = module.environment.platform.storage_lifecycle_policy }
+output "registry" { value = module.environment.platform.registry }
+output "image_repository" { value = module.environment.platform.image_repository }
+output "batch_job_name" { value = module.environment.platform.batch_job_name }
+output "batch_job_queue" { value = module.environment.platform.batch_job_queue }
+output "db_host" { value = module.environment.platform.db_host }
+output "identities" { value = module.environment.platform.identities }
+output "instances" { value = module.environment.platform.instances }
+output "airflow_secrets_backend" { value = module.environment.platform.airflow_secrets_backend }
+output "notebook_efs" { value = module.environment.platform.notebook_efs }
+output "resource_admission_profile" { value = module.environment.platform.resource_admission_profile }
+output "runtime_secret_contract" { value = module.environment.platform.runtime_secret_contract }
+output "metadata_initialization_contract" { value = module.environment.platform.metadata_initialization_contract }
+output "admission_initialization_contract" { value = module.environment.admission_initialization_contract }
+output "network_contract" { value = module.environment.network_contract }
+

@@ -53,6 +53,7 @@ output "storage_contract" {
       versioning = aws_s3_bucket_versioning.data.versioning_configuration[0].status == "Enabled"
       encrypted  = true
       workload_access = {
+        control  = "synthetic-output-verifier"
         job      = "writer"
         feed     = "writer"
         notebook = "database-only"
@@ -85,12 +86,17 @@ output "storage_contract" {
 }
 
 output "registry" {
-  value = aws_ecr_repository.images.repository_url
+  value = local.image_repository_url
 }
 
 output "image_repository" {
-  value = aws_ecr_repository.images.repository_url
+  value = local.image_repository_url
 }
+
+output "worker_security_group_ids" {
+  value = [aws_security_group.control.id, aws_security_group.batch.id]
+}
+output "data_access_profile" { value = var.data_access_profile }
 
 output "batch_job_name" {
   value = aws_batch_job_definition.research.name

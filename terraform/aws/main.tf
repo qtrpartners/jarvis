@@ -4,22 +4,13 @@ terraform {
     aws    = { source = "hashicorp/aws", version = "~> 5.0" }
     random = { source = "hashicorp/random", version = "~> 3.6" }
   }
-  # Bucket supplied at init time:
-  #   terraform init -backend-config="bucket=my-tfstate" -backend-config="key=research/terraform.tfstate"
-  backend "s3" {}
-}
-
-provider "aws" {
-  region = var.region
-  default_tags {
-    tags = local.common_tags
-  }
 }
 
 data "aws_caller_identity" "current" {}
 
 locals {
-  name_prefix = "research-${var.env}"
+  name_prefix          = coalesce(var.name_prefix, "research-${var.env}")
+  image_repository_url = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.${data.aws_partition.current.dns_suffix}/${var.image_repository_name}"
   common_tags = {
     Environment = var.env
     Component   = "research-platform"
@@ -28,7 +19,8 @@ locals {
 }
 
 resource "aws_ecr_repository" "images" {
-  name                 = "research/base"
+  count                = var.manage_image_repository ? 1 : 0
+  name                 = var.image_repository_name
   image_tag_mutability = "IMMUTABLE"
   image_scanning_configuration {
     scan_on_push = true
@@ -36,7 +28,8 @@ resource "aws_ecr_repository" "images" {
 }
 
 resource "aws_ecr_lifecycle_policy" "images" {
-  repository = aws_ecr_repository.images.name
+  count      = var.manage_image_repository ? 1 : 0
+  repository = aws_ecr_repository.images[0].name
   policy = jsonencode({
     rules = [{
       rulePriority = 1
@@ -45,4 +38,13 @@ resource "aws_ecr_lifecycle_policy" "images" {
       action       = { type = "expire" }
     }]
   })
+}
+
+moved {
+  from = aws_ecr_repository.images
+  to   = aws_ecr_repository.images[0]
+}
+moved {
+  from = aws_ecr_lifecycle_policy.images
+  to   = aws_ecr_lifecycle_policy.images[0]
 }

@@ -1,0 +1,282 @@
+"""Explicit staging SQL bootstrap; credential values stay in memory/Secrets Manager."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import secrets
+import uuid
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, quote, unquote, urlsplit
+
+from psycopg import sql
+
+from jobs.common.data_access.incremental import StateStore
+from jobs.common.data_access.models import Source
+from jobs.common.resources import Admission, AdmissionConfig
+
+
+def grant_runtime(connection: Any, kind: str, database: str, writer: str, password: str) -> None:
+    """Grant a migration writer or a ledger writer without quota-refund privileges."""
+    # Let libpq prepare the standard server verifier so credential DDL does not
+    # contain the plaintext password. Database audit output still stays private.
+    verifier = connection.pgconn.encrypt_password(
+        password.encode(), writer.encode(), b"scram-sha-256"
+    ).decode()
+    if not connection.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (writer,)).fetchone():
+        connection.execute(sql.SQL("CREATE ROLE {}").format(sql.Identifier(writer)))
+    connection.execute(
+        sql.SQL(
+            "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION "
+            "NOBYPASSRLS NOINHERIT PASSWORD {}"
+        ).format(sql.Identifier(writer), sql.Literal(verifier))
+    )
+    connection.execute(
+        sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(database))
+    )
+    connection.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    connection.execute(
+        sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+            sql.Identifier(database), sql.Identifier(writer)
+        )
+    )
+    connection.execute(sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(sql.Identifier(writer)))
+    if kind == "admission":
+        for table, privileges in [
+            ("resource_scope", "SELECT,INSERT,UPDATE"),
+            ("resource_attempt", "SELECT,INSERT,UPDATE(status)"),
+        ]:
+            connection.execute(
+                sql.SQL("GRANT {} ON TABLE public.{} TO {}").format(
+                    sql.SQL(privileges), sql.Identifier(table), sql.Identifier(writer)
+                )
+            )
+    elif kind == "metadata":
+        connection.execute(
+            sql.SQL("GRANT CREATE ON SCHEMA public TO {}").format(sql.Identifier(writer))
+        )
+    else:
+        raise ValueError("unsupported SQL bootstrap kind")
+    memberships = connection.execute(
+        "SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member "
+        "WHERE r.rolname=%s",
+        (writer,),
+    ).fetchone()[0]
+    if memberships:
+        raise RuntimeError("runtime writer must not have inherited or assumable roles")
+    if kind == "admission":
+        denied = connection.execute(
+            "SELECT has_table_privilege(%s,'public.resource_attempt','DELETE'), "
+            "has_column_privilege(%s,'public.resource_attempt','cpu_seconds','UPDATE'), "
+            "has_column_privilege(%s,'public.resource_attempt','memory_seconds','UPDATE'), "
+            "has_schema_privilege(%s,'public','CREATE')",
+            (writer, writer, writer, writer),
+        ).fetchone()
+        if any(denied):
+            raise RuntimeError("admission writer has schema or quota-refund privileges")
+
+
+def _value(client: Any, arn: str, stage: str) -> dict[str, Any] | None:
+    try:
+        return client.get_secret_value(SecretId=arn, VersionStage=stage)
+    except Exception as error:
+        if (
+            getattr(error, "response", {}).get("Error", {}).get("Code")
+            == "ResourceNotFoundException"
+        ):
+            return None
+        raise
+
+
+def _stage(client: Any, arn: str, initial: str) -> tuple[str, str, bool]:
+    for stage in ("AWSCURRENT", "AWSPENDING"):
+        result = _value(client, arn, stage)
+        if result:
+            return result["SecretString"], result["VersionId"], stage == "AWSPENDING"
+    token = str(uuid.uuid4())
+    client.put_secret_value(
+        SecretId=arn, ClientRequestToken=token, SecretString=initial, VersionStages=["AWSPENDING"]
+    )
+    return initial, token, True
+
+
+def initialize(contract: dict[str, Any], kind: str, account: str, session: Any) -> dict[str, Any]:
+    if not re.fullmatch(r"[0-9]{12}", account) or kind not in {"admission", "metadata"}:
+        raise ValueError("invalid staging SQL scope")
+    database = "admission" if kind == "admission" else "airflow"
+    writer = "admission_writer" if kind == "admission" else "airflow"
+    identifier = f"jarvis-stage-{database}"
+    region = contract["region"]
+    prefix = f"arn:aws:secretsmanager:{region}:{account}:secret:"
+    if (
+        contract["database"] != database
+        or contract["writer"] != writer
+        or contract["owner"] != f"{database}_owner"
+        or contract["sslmode"] != "verify-full"
+        or not contract["sslrootcert"].startswith("/")
+        or ".." in contract["sslrootcert"]
+        or not contract["host"].startswith(identifier + ".")
+        or not contract["host"].endswith(f".{region}.rds.amazonaws.com")
+        or not contract["master_secret_arn"].startswith(prefix)
+    ):
+        raise ValueError("SQL contract is outside the dedicated staging boundary")
+    identity = session.client("sts", region_name=region).get_caller_identity()
+    if identity["Account"] != account or identity["Arn"].endswith(":root"):
+        raise ValueError("SQL initialization requires the accepted non-root account operator")
+    instance = session.client("rds", region_name=region).describe_db_instances(
+        DBInstanceIdentifier=identifier
+    )["DBInstances"][0]
+    if (
+        instance["Endpoint"]["Address"] != contract["host"]
+        or instance["Endpoint"]["Port"] != 5432
+        or instance["DBName"] != database
+        or instance["PubliclyAccessible"]
+        or not instance["StorageEncrypted"]
+        or instance["DBInstanceStatus"] != "available"
+        or instance["MasterUserSecret"]["SecretArn"] != contract["master_secret_arn"]
+        or instance["MasterUsername"] != contract["owner"]
+    ):
+        raise ValueError("native database does not match the reviewed SQL contract")
+    client = session.client("secretsmanager", region_name=region)
+    master = json.loads(
+        client.get_secret_value(SecretId=contract["master_secret_arn"])["SecretString"]
+    )
+    if master["username"] != contract["owner"] or not isinstance(master["password"], str):
+        raise ValueError("unexpected managed owner credential")
+    targets = (
+        {"password": contract["writer_secret_arn"]}
+        if kind == "admission"
+        else contract["runtime_secrets"]
+    )
+    expected = (
+        {"password"}
+        if kind == "admission"
+        else {"sql_alchemy_conn", "fernet_key", "jwt_secret", "ui_passwords"}
+    )
+    if set(targets) != expected or any(
+        not re.fullmatch(
+            re.escape(
+                prefix
+                + "jarvis-stage/"
+                + ("admission-writer" if kind == "admission" else f"airflow-config/{name}")
+            )
+            + r"-[A-Za-z0-9]{6}",
+            arn,
+        )
+        for name, arn in targets.items()
+    ):
+        raise ValueError("runtime secret targets are outside staging")
+    password = secrets.token_urlsafe(32)
+    initial = (
+        json.dumps({"password": password})
+        if kind == "admission"
+        else f"postgresql+psycopg2://airflow:{password}@{contract['host']}:5432/airflow"
+        f"?sslmode=verify-full&sslrootcert={quote(contract['sslrootcert'], safe='')}"
+    )
+    key = "password" if kind == "admission" else "sql_alchemy_conn"
+    value, version, pending = _stage(client, targets[key], initial)
+    if kind == "admission":
+        credential = json.loads(value)
+        if set(credential) != {"password"}:
+            raise ValueError("unexpected writer credential")
+        password = credential["password"]
+    else:
+        parsed = urlsplit(value)
+        query = parse_qs(parsed.query)
+        if (
+            parsed.scheme != "postgresql+psycopg2"
+            or parsed.hostname != contract["host"]
+            or parsed.username != writer
+            or parsed.path != "/airflow"
+            or parsed.port != 5432
+            or query.get("sslmode") != ["verify-full"]
+            or query.get("sslrootcert") != [contract["sslrootcert"]]
+        ):
+            raise ValueError("unexpected metadata connection target")
+        password = unquote(parsed.password or "")
+    if not isinstance(password, str) or not password:
+        raise ValueError("missing runtime credential")
+    source = Source(
+        plugin="postgresql",
+        host=contract["host"],
+        database=database,
+        user=contract["owner"],
+        sslmode="verify-full",
+        sslrootcert=contract["sslrootcert"],
+        credential_env="JARVIS_SQL_OWNER",
+    )
+    owner_env = {
+        "RP_ENV": "stage",
+        "JARVIS_SQL_OWNER": json.dumps({"password": master["password"]}),
+    }
+    store = StateStore(source, owner_env)
+    try:
+        if kind == "admission":
+            ledger = Admission(AdmissionConfig(state=source), owner_env)
+            try:
+                ledger.initialize()
+            finally:
+                ledger.close()
+        grant_runtime(store.connection, kind, database, writer, password)
+        store.connection.commit()
+    finally:
+        store.close()
+    if pending:
+        client.update_secret_version_stage(
+            SecretId=targets[key], VersionStage="AWSCURRENT", MoveToVersionId=version
+        )
+    if kind == "metadata":
+        initial_values = {
+            "fernet_key": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode(),
+            "jwt_secret": secrets.token_urlsafe(48),
+            "ui_passwords": json.dumps({"admin": secrets.token_urlsafe(32)}),
+        }
+        for name, initial_value in initial_values.items():
+            _, version, pending = _stage(client, targets[name], initial_value)
+            if pending:
+                client.update_secret_version_stage(
+                    SecretId=targets[name], VersionStage="AWSCURRENT", MoveToVersionId=version
+                )
+    return {
+        "schema_version": 1,
+        "environment": "stage",
+        "account_id": account,
+        "kind": kind,
+        "database_identifier": identifier,
+        "writer": writer,
+        "result": "pass",
+        "credential_values_recorded": False,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contract", type=Path, required=True)
+    parser.add_argument("--kind", choices=["admission", "metadata"], required=True)
+    parser.add_argument("--account-id", required=True)
+    parser.add_argument("--profile")
+    parser.add_argument("--receipt", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        import boto3
+
+        result = initialize(
+            json.loads(args.contract.read_text()),
+            args.kind,
+            args.account_id,
+            boto3.Session(profile_name=args.profile),
+        )
+        fd = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as stream:
+            json.dump(result, stream, sort_keys=True)
+    except Exception as error:
+        # SDK/database exception strings may contain credential-bearing context.
+        raise SystemExit(f"AWS_SQL_INITIALIZATION_FAILED:{type(error).__name__}") from None
+
+
+if __name__ == "__main__":
+    main()

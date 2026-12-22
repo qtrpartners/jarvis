@@ -19,6 +19,17 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+        env:
+          POSTGRES_DB: jarvis_test
+          POSTGRES_PASSWORD: jarvis-test-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jarvis_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +43,45 @@ jobs:
       - name: Validate the actual AWS operator, SDK and image revision schema
         env:
           AWS_EC2_METADATA_DISABLED: 'true'
-        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_ctl/test_aws_sql.py tests/test_ctl/test_configuration.py tests/test_jobs/test_provider_probe.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
+
+  aws-foundation:
+    name: AWS foundation Terraform contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/jarvis-aws-provider-cache
+      AWS_EC2_METADATA_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: '1.13.3'
+          terraform_wrapper: false
+      - name: Validate bootstrap, child modules and explicit environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          terraform fmt -check -recursive terraform
+          for aws_module in bootstrap/aws aws/network aws/admission aws/environment live/aws/network live/aws/dev live/aws/stage live/aws/prod; do
+            terraform -chdir="terraform/$aws_module" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="terraform/$aws_module" validate
+            terraform -chdir="terraform/$aws_module" test
+          done
+      - uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789 # v3.4.0
+        with:
+          version: '1.16.0'
+      - name: Validate the pinned offline AWS host recipe
+        run: |
+          packer fmt -check -recursive packer/aws
+          packer validate -syntax-only packer/aws/host/host.pkr.hcl
+          bash -n packer/aws/host/install-host.sh
 
   validation:
     name: centralized validation

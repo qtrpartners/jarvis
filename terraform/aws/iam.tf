@@ -118,6 +118,51 @@ resource "aws_iam_role_policy" "control_logs" {
   policy = data.aws_iam_policy_document.control_logs.json
 }
 
+data "aws_iam_policy_document" "control_verification" {
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.data.arn}/integration/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.data.arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["integration", "integration/*"]
+    }
+  }
+  statement {
+    actions   = ["s3:GetBucketLocation"]
+    resources = [aws_s3_bucket.data.arn]
+  }
+  statement {
+    actions   = ["kms:Decrypt"]
+    resources = [aws_kms_key.storage["data"].arn]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["s3.${var.region}.${data.aws_partition.current.dns_suffix}"]
+    }
+  }
+}
+resource "aws_iam_role_policy" "control_verification" {
+  role   = aws_iam_role.roles["control"].id
+  policy = data.aws_iam_policy_document.control_verification.json
+}
+data "aws_iam_policy_document" "database_sources" {
+  for_each = var.data_access_secret_arns_by_role
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = each.value
+  }
+}
+resource "aws_iam_role_policy" "database_sources" {
+  for_each = var.data_access_secret_arns_by_role
+  role     = aws_iam_role.roles[each.key].id
+  policy   = data.aws_iam_policy_document.database_sources[each.key].json
+}
+
 resource "aws_iam_role_policy" "feed_data" {
   role   = aws_iam_role.roles["feed"].id
   policy = data.aws_iam_policy_document.data_writeonly.json
@@ -160,22 +205,65 @@ resource "aws_iam_role_policy" "notebook_scratch" {
 
 data "aws_iam_policy_document" "control_batch" {
   statement {
-    actions = [
-      "batch:SubmitJob",
-      "batch:DescribeJobs",
-      "batch:TerminateJob",
-      "batch:DescribeJobDefinitions",
-    ]
-    resources = ["*"]
+    actions   = ["batch:SubmitJob"]
+    resources = [aws_batch_job_queue.research.arn, "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}:*", "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/environment"
+      values   = [var.env]
+    }
+  }
+  statement {
+    actions   = ["batch:TagResource"]
+    resources = ["arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/environment"
+      values   = [var.env]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/environment"
+      values   = [var.env]
+    }
+  }
+  statement {
+    actions   = ["batch:DescribeJobs", "batch:DescribeJobDefinitions"]
+    resources = ["*"] # Read-only metadata APIs do not support resource-level IAM.
+  }
+  statement {
+    actions   = ["batch:CancelJob", "batch:TerminateJob"]
+    resources = ["arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/environment"
+      values   = [var.env]
+    }
   }
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
-    resources = [aws_secretsmanager_secret.airflow_db_password.arn]
+    resources = [for secret in aws_secretsmanager_secret.airflow_config : secret.arn]
   }
   statement {
     actions   = ["logs:GetLogEvents", "logs:DescribeLogStreams"]
+    resources = [aws_cloudwatch_log_group.batch.arn, "${aws_cloudwatch_log_group.batch.arn}:log-stream:*"]
+  }
+}
+
+data "aws_iam_policy_document" "host_image_pull" {
+  statement {
+    actions   = ["ecr:GetAuthorizationToken"]
     resources = ["*"]
   }
+  statement {
+    actions   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+    resources = ["arn:${data.aws_partition.current.partition}:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${var.image_repository_name}"]
+  }
+}
+resource "aws_iam_role_policy" "host_image_pull" {
+  for_each = toset(["control", "feed", "notebook"])
+  role     = aws_iam_role.roles[each.value].id
+  policy   = data.aws_iam_policy_document.host_image_pull.json
 }
 
 resource "aws_iam_role_policy" "control_batch" {
@@ -196,9 +284,31 @@ resource "aws_iam_role" "task_execution" {
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
 }
 
-resource "aws_iam_role_policy_attachment" "task_execution" {
-  role       = aws_iam_role.task_execution.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+locals {
+  research_repository_name = var.research_application_image == null ? null : try(regex(
+    "^${data.aws_caller_identity.current.account_id}\\.dkr\\.ecr\\.${var.region}\\.${replace(data.aws_partition.current.dns_suffix, ".", "\\.")}/([a-z0-9][a-z0-9._/-]+)(:[A-Za-z0-9_.-]+)?@sha256:[0-9a-f]{64}$", var.research_application_image
+  )[0], null)
+}
+data "aws_iam_policy_document" "task_execution" {
+  statement {
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+  statement {
+    actions = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+    resources = concat(
+      ["arn:${data.aws_partition.current.partition}:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${var.image_repository_name}"],
+      local.research_repository_name == null ? [] : ["arn:${data.aws_partition.current.partition}:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${local.research_repository_name}"]
+    )
+  }
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.batch.arn}:log-stream:*", "${aws_cloudwatch_log_group.research.arn}:log-stream:*"]
+  }
+}
+resource "aws_iam_role_policy" "task_execution" {
+  role   = aws_iam_role.task_execution.id
+  policy = data.aws_iam_policy_document.task_execution.json
 }
 
 # Explicitly block legacy market-file reads, even if another policy grants them.

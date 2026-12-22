@@ -16,15 +16,15 @@ Terraform module alone does not qualify a provider.
 | Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | no Phase 7 native qualification receipt | no Phase 7 native qualification receipt |
 | Batch service | Cloud Run Jobs, three named classes | Fargate Batch, one definition with per-class overrides | ACI; Container Apps Jobs replacement/qualification pending |
 | Runtime contract tests | local contracts and native staged success/failure | actual locked Airflow operator/hook with SDK fixtures: all three classes, timeout envelope, retries, tags, shared profile, terminal success/failure | local dispatcher fixtures; native reliability and service migration pending |
-| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | required verified PostgreSQL profile and exact secret permission; native database/network/CA tests pending | runtime supports shared profiles; provider provisioning/qualification pending |
+| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS module, owner initializer, verified profile and exact secret permission; native database/network/CA tests pending | runtime supports shared profiles; provider provisioning/qualification pending |
 | Data access | generic cloud/local database plugins; real source/model approval open | same generic database plugins; native source access pending | same generic database plugins; native source access pending |
-| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | Terraform storage/IAM mocks; native allow/deny and restore pending; control Batch permissions still need restriction | Terraform storage/identity mocks; native allow/deny and restore pending |
-| Hosts and image | pinned qualified staging host and signed application digest | worker requires ECR digest and explicit architecture; control/feed still select latest ARM64 AMI and bootstrap packages; host/image architecture qualification pending | host and image qualification pending |
+| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | Terraform storage/IAM mocks; submission, tagging and cancellation constrained to environment resources/tags; native allow/deny and restore pending | Terraform storage/identity mocks; native allow/deny and restore pending |
+| Hosts and image | pinned qualified staging host and signed application digest | ECR digest and account-owned exact AMIs; pinned offline x86_64 host recipe; native image/host qualification pending | host and image qualification pending |
 | Secrets | attached identity and versioned private staging references | attached worker role, exact ledger secret ARN and optional KMS conditions; native rotation/key-policy/CA delivery pending | attached identity/key-vault implementation; native qualification pending |
 | Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | native metrics, dashboards, alerts and scheduled canaries pending | native metrics, dashboards, alerts and scheduled canaries pending |
 | Releases | GCP staging publication, signed image and recovery workflows | image-only revision preservation tested; exact accepted-revision selection, OIDC and native promotion/rollback pending | native publication/promotion/rollback pending |
 | Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | native SQL/PITR, object, state, notebook/EFS and ledger recovery pending | native SQL, object, state, notebook and ledger recovery pending |
-| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | legacy provider root; explicit bootstrap/live roots, budgets and native guardrails pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
+| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | explicit bootstrap/live roots, protected state, private endpoints and budget monitor implemented; native qualification pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
 
 All raw and derived market inputs must come through an approved cloud or local
 database connection. Provider parity introduces no vendor API or market-file input
@@ -60,9 +60,16 @@ online. It is bounded staging evidence. Previously recorded release and componen
 recovery receipts do not imply full production acceptance.
 
 AWS P7.1 uses SDK fixtures and Terraform mocks with no native provisioning. Normal
-worker profiles require the CA file already present in the accepted image. The
+worker profiles require a CA file in the accepted image. P7.2 now bundles a pinned
+public us-east-1 RDS CA and defines a signed-image/host qualification gate. The
 optional research worker retains a separate reviewed runtime profile and identity;
 its native admission and data entitlements are part of P7.2 qualification. The
 latest active AWS definition is still selected by name during legacy deployment;
 an exact revision and serialized release/configuration ownership remain P7.3 work.
 See the [AWS migration guide](../terraform/aws/README.md).
+
+P7.2 remains active. Its manual DAGs and initializer are preparation tooling;
+successful native execution, role/TLS negatives, a database-backed synthetic
+source, shared quota/concurrency/outage checks and final cleanup must be recorded
+before acceptance. MFA is deferred and AWS work remains preparation only until
+the owner approves a concrete paid rollout scope.

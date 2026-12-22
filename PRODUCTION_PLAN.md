@@ -974,11 +974,19 @@ separates local implementation from native qualification; AWS and Azure remain
   boundaries and policy scope. These are offline tests, not an AWS execution,
   quota, image-architecture, CA-delivery or IAM acceptance receipt. See the
   [AWS runtime guide](terraform/aws/README.md).
-- **P7.2 AWS staging foundation and native contracts — next.** Prepare explicit
-  bootstrap/live environment roots with reviewed remote state, account/role/region,
-  private endpoints, budgets, restricted dispatch IAM, immutable compatible host
-  AMIs, signed application image and CA delivery. Provision a separately governed
-  admission ledger and least-privilege writer; qualify storage, identity allow/deny,
+- **P7.2 AWS staging foundation and native contracts — active; foundation and
+  contract preparation implemented locally, native acceptance open.** Explicit
+  [bootstrap](terraform/bootstrap/aws/README.md) and
+  [live dev/stage/prod roots](terraform/live/aws/README.md) define protected state,
+  account/region guards, private endpoints, budget visibility, restricted dispatch
+  IAM, exact host/image pins and CA delivery. A dedicated protected PostgreSQL
+  admission module and owner initializer separate runtime DML from administrative
+  credentials; a pinned offline host recipe and six manual controller-driven
+  contract DAGs are available. [Native cases and evidence](docs/aws-staging-contracts.md)
+  remain unqualified until actual execution. The owner deferred MFA and retained
+  preparation-only AWS scope; prepare a priced, saved bootstrap plan for explicit
+  approval before creating resources. Then build/qualify compatible signed images
+  and hosts, provision the shared ledger and qualify storage, identity allow/deny,
   secrets, dispatch, output verification and native log delivery. Run successful,
   failed, timed-out, retried and large-memory workloads through the controller and
   verify shared concurrency/quota accounting. Use database-backed synthetic inputs;

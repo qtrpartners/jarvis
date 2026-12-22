@@ -38,6 +38,15 @@ resource "aws_security_group" "batch" {
     protocol    = "-1"
     cidr_blocks = var.workload_egress_cidr_blocks
   }
+  dynamic "egress" {
+    for_each = toset(var.storage_gateway_prefix_list_ids)
+    content {
+      from_port       = 443
+      to_port         = 443
+      protocol        = "tcp"
+      prefix_list_ids = [egress.value]
+    }
+  }
 }
 
 resource "aws_batch_compute_environment" "fargate" {
@@ -54,7 +63,7 @@ resource "aws_batch_compute_environment" "fargate" {
 }
 
 resource "aws_batch_job_queue" "research" {
-  name     = "research-queue"
+  name     = var.batch_job_queue
   state    = "ENABLED"
   priority = 1
 
@@ -70,7 +79,7 @@ resource "aws_cloudwatch_log_group" "batch" {
 }
 
 resource "aws_batch_job_definition" "research" {
-  name                  = "research-job"
+  name                  = var.batch_job_name
   type                  = "container"
   platform_capabilities = ["FARGATE"]
 
@@ -106,6 +115,7 @@ resource "aws_batch_job_definition" "research" {
       { name = "RP_CLOUD", value = "aws" },
       { name = "RP_RESOURCE_CLASS", value = "medium" },
       { name = "RP_RESOURCE_CONFIG", value = local.resource_admission_profile },
+      { name = "RP_DATA_ACCESS_CONFIG", value = var.data_access_profile },
     ]
     logConfiguration = {
       logDriver = "awslogs"

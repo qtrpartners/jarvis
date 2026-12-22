@@ -31,6 +31,8 @@ notebooks/
 *.tfvars
 *.tfvars.json
 backend.hcl
+/terraform/bootstrap/aws/backend_override.tf
+aws-host-build-manifest.json
 *.tfplan
 crash.log
 crash.*.log

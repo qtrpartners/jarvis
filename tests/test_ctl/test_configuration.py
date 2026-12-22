@@ -5,7 +5,7 @@ import stat
 from pathlib import Path
 
 import typer
-from pytest import MonkeyPatch, raises
+from pytest import MonkeyPatch, importorskip, raises
 
 from ctl import configuration as configuration_module
 from ctl.commands import _util
@@ -310,6 +310,78 @@ def test_aws_shared_admission_profile_reaches_controller_configuration(tmp_path:
         terraform_env_file=None,
     )
     assert rendered.values["RP_RESOURCE_CONFIG"] == profile
+
+
+def test_aws_control_resolves_config_keys_under_the_environment_secret_prefix(tmp_path: Path):
+    SecretsManagerBackend = importorskip(
+        "airflow.providers.amazon.aws.secrets.secrets_manager"
+    ).SecretsManagerBackend
+
+    outputs = _aws_outputs("stage")
+    outputs["runtime_secret_contract"] = _output(
+        {
+            "airflow_config_prefix": "jarvis-stage/airflow-config",
+            "airflow_ui_passwords": {"secret_id": "private-ui-secret-reference"},
+        }
+    )
+    values = render_configuration(
+        outputs,
+        environment="stage",
+        group="default",
+        overlays=[],
+        terraform_dir=tmp_path,
+        terraform_env_file=None,
+    ).values
+    backend = SecretsManagerBackend(**json.loads(values["AIRFLOW_SECRETS_KWARGS"]))
+    for config_key, expected in [
+        ("AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY", "sql_alchemy_conn"),
+        ("AIRFLOW_FERNET_CONFIG_KEY", "fernet_key"),
+        ("AIRFLOW_API_JWT_CONFIG_KEY", "jwt_secret"),
+    ]:
+        assert backend.build_path(backend.config_prefix, values[config_key], backend.sep) == (
+            f"jarvis-stage/airflow-config/{expected}"
+        )
+    assert values["AIRFLOW_API_PASSWORDS_SECRET_ID"] == "private-ui-secret-reference"
+
+
+def test_database_profile_rendering_preserves_sources_and_rejects_secret_values(tmp_path: Path):
+    outputs = _aws_outputs("stage")
+    profile = json.dumps(
+        {
+            "schema_version": 1,
+            "sources": {"fixture": {"plugin": "sqlite", "path": "/data/source.sqlite"}},
+            "datasets": {
+                "probe": {
+                    "source": "fixture",
+                    "table": "probe",
+                    "revision": "v1",
+                    "kind": "operational",
+                    "order_by": ["id"],
+                    "columns": {"id": {"physical": "id", "dtype": "int64"}},
+                }
+            },
+        }
+    )
+    outputs["data_access_profile"] = _output(profile)
+
+    def render():
+        return render_configuration(
+            outputs,
+            environment="stage",
+            group="default",
+            overlays=[],
+            terraform_dir=tmp_path,
+            terraform_env_file=None,
+        )
+
+    assert render().values["RP_DATA_ACCESS_CONFIG"] == profile
+    outputs["data_access_profile"] = _output(profile, sensitive=True)
+    with raises(ConfigurationError, match="sensitive"):
+        render()
+    outputs["data_access_profile"] = _output('{"password":"private-not-for-output"}')
+    with raises(ConfigurationError) as error:
+        render()
+    assert "private-not-for-output" not in str(error.value)
 
 
 def test_production_aws_requires_durable_notebook_storage(tmp_path: Path) -> None:

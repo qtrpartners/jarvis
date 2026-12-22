@@ -9,7 +9,7 @@ from dags._common import DEFAULT_ARGS, LOCAL_TZ, dispatch, verify
 
 with DAG(
     dag_id="staging_integration",
-    description="Exercise one Cloud Run Job and verify its marked partition",
+    description="Exercise one provider batch job and verify its marked partition",
     start_date=pendulum.datetime(2026, 1, 1, tz=LOCAL_TZ),
     schedule=None,
     catchup=False,
