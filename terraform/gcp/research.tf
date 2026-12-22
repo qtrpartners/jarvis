@@ -101,13 +101,14 @@ resource "google_logging_log_view" "research" {
   filter   = "resource.type=\"cloud_run_job\" AND resource.labels.job_name =~ \"^research-analysis(-small|-large-memory)?$\""
 }
 resource "google_logging_log_view_iam_member" "research_reader" {
-  count    = length(google_logging_log_view.research)
-  parent   = google_logging_log_view.research[0].parent
-  location = google_logging_log_view.research[0].location
-  bucket   = google_logging_log_view.research[0].bucket
-  name     = google_logging_log_view.research[0].name
-  role     = "roles/logging.viewAccessor"
-  member   = "serviceAccount:${google_service_account.roles["notebook"].email}"
+  count      = length(google_logging_log_view.research)
+  parent     = google_logging_log_view.research[0].parent
+  location   = google_logging_log_view.research[0].location
+  bucket     = google_logging_log_view.research[0].bucket
+  name       = google_logging_log_view.research[0].name
+  role       = "roles/logging.viewAccessor"
+  member     = "serviceAccount:${google_service_account.roles["notebook"].email}"
+  depends_on = [google_project_iam_member.deployer_log_view_policy]
 }
 output "research_log_view" {
   value = length(google_logging_log_view.research) == 0 ? null : "projects/${var.project_id}/locations/global/buckets/_Default/views/jarvis-research"

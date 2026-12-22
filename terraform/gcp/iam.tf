@@ -632,3 +632,22 @@ resource "google_cloud_run_v2_job_iam_member" "class_viewer" {
   role     = "roles/run.viewer"
   member   = "serviceAccount:${google_service_account.roles["control"].email}"
 }
+
+# Configuration Writer includes getIamPolicy but not setIamPolicy on log views.
+# Keep mutation authority on only the two managed workload views.
+resource "google_project_iam_custom_role" "deployer_log_view_policy" {
+  project     = var.project_id
+  role_id     = "jarvisManagedLogViewPolicyWriter"
+  title       = "Managed Jarvis log view policy writer"
+  permissions = ["logging.views.setIamPolicy"]
+  depends_on  = [google_project_service.required]
+}
+resource "google_project_iam_member" "deployer_log_view_policy" {
+  project = var.project_id
+  role    = google_project_iam_custom_role.deployer_log_view_policy.name
+  member  = "serviceAccount:${google_service_account.roles["deployer"].email}"
+  condition {
+    title      = "managed-jarvis-log-views-only"
+    expression = "resource.name == \"projects/${var.project_id}/locations/global/buckets/_Default/views/jarvis-canary\" || resource.name == \"projects/${var.project_id}/locations/global/buckets/_Default/views/jarvis-research\""
+  }
+}

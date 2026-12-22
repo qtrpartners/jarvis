@@ -37,6 +37,12 @@ resource "google_storage_bucket_iam_member" "canary" {
     expression = "resource.name.startsWith(\"projects/_/buckets/${google_storage_bucket.scratch.name}/objects/canaries/\")"
   }
 }
+resource "google_service_account_iam_member" "canary_deployer_act_as" {
+  service_account_id = google_service_account.canary.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.roles["deployer"].email}"
+}
+
 resource "google_cloud_run_v2_job" "canary" {
   project  = var.project_id
   name     = "jarvis-${var.env}-canary"
@@ -66,7 +72,7 @@ resource "google_cloud_run_v2_job" "canary" {
       }
     }
   }
-  depends_on = [google_project_service.required]
+  depends_on = [google_project_service.required, google_service_account_iam_member.canary_deployer_act_as]
 }
 resource "google_cloud_run_v2_job_iam_member" "canary_execute" {
   project  = var.project_id
@@ -90,12 +96,13 @@ resource "google_logging_log_view" "canary" {
   filter   = "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"${google_cloud_run_v2_job.canary.name}\""
 }
 resource "google_logging_log_view_iam_member" "canary" {
-  parent   = google_logging_log_view.canary.parent
-  location = "global"
-  bucket   = "_Default"
-  name     = google_logging_log_view.canary.name
-  role     = "roles/logging.viewAccessor"
-  member   = "serviceAccount:${google_service_account.roles["control"].email}"
+  parent     = google_logging_log_view.canary.parent
+  location   = "global"
+  bucket     = "_Default"
+  name       = google_logging_log_view.canary.name
+  role       = "roles/logging.viewAccessor"
+  member     = "serviceAccount:${google_service_account.roles["control"].email}"
+  depends_on = [google_project_iam_member.deployer_log_view_policy]
 }
 output "synthetic_canaries" {
   value = {

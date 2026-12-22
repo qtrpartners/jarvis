@@ -41,7 +41,7 @@ resource "google_logging_metric" "alert_signal" {
       }
     }
   }
-  depends_on = [google_project_service.required]
+  depends_on = [google_project_service.required, google_project_iam_member.deployer["roles/logging.configWriter"]]
 }
 
 resource "google_monitoring_alert_policy" "platform_fault" {
@@ -101,8 +101,8 @@ resource "google_monitoring_alert_policy" "platform_missing" {
     display_name = "Expected ${each.key} observations stopped or never existed"
     condition_prometheus_query_language {
       query = join(" or ", [
-        "(sum(increase({\"logging.googleapis.com/user/jarvis_v1/${each.value.metric}_count\",monitored_resource=\"gce_instance\",project_id=\"${var.project_id}\",instance_id=\"${local.platform_vm_ids[each.value.role]}\",environment=\"${var.env}\"${join("", [for label, value in each.value.labels : ",${label}=\"${value}\""])}[${each.value.minutes}m])) <= 0)",
-        "absent_over_time({\"logging.googleapis.com/user/jarvis_v1/${each.value.metric}_count\",monitored_resource=\"gce_instance\",project_id=\"${var.project_id}\",instance_id=\"${local.platform_vm_ids[each.value.role]}\",environment=\"${var.env}\"${join("", [for label, value in each.value.labels : ",${label}=\"${value}\""])}[${each.value.minutes}m])"
+        "(sum(increase({\"logging.googleapis.com/user/jarvis_v1/${each.value.metric}_count\",monitored_resource=\"gce_instance\",project_id=\"${var.project_id}\",instance_id=\"${local.platform_vm_ids[each.value.role]}\",environment=\"${var.env}\"${join("", [for label, value in each.value.labels : ",${label}=\"${value}\""])}}[${each.value.minutes}m])) <= 0)",
+        "absent_over_time({\"logging.googleapis.com/user/jarvis_v1/${each.value.metric}_count\",monitored_resource=\"gce_instance\",project_id=\"${var.project_id}\",instance_id=\"${local.platform_vm_ids[each.value.role]}\",environment=\"${var.env}\"${join("", [for label, value in each.value.labels : ",${label}=\"${value}\""])}}[${each.value.minutes}m])"
       ])
       duration                  = "0s"
       evaluation_interval       = "30s"
@@ -134,7 +134,7 @@ resource "google_monitoring_alert_policy" "platform_storage_growth" {
     condition_prometheus_query_language {
       query                     = local.growth_query
       duration                  = "0s"
-      evaluation_interval       = "60s"
+      evaluation_interval       = "300s"
       disable_metric_validation = true
     }
   }

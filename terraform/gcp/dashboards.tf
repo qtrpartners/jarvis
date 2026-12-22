@@ -6,7 +6,7 @@ locals {
     sql_connections = "metric.type=\"cloudsql.googleapis.com/database/postgresql/num_backends\" AND resource.type=\"cloudsql_database\" AND resource.labels.database_id=\"${var.project_id}:${google_sql_database_instance.airflow.name}\""
     run_quota_usage = "metric.type=\"serviceruntime.googleapis.com/quota/allocation/usage\" AND resource.type=\"consumer_quota\" AND resource.labels.service=\"run.googleapis.com\" AND resource.labels.location=\"${var.region}\" AND resource.labels.project_id=\"${var.project_id}\""
     run_quota_limit = "metric.type=\"serviceruntime.googleapis.com/quota/limit\" AND resource.type=\"consumer_quota\" AND resource.labels.service=\"run.googleapis.com\" AND resource.labels.location=\"${var.region}\" AND resource.labels.project_id=\"${var.project_id}\""
-    bucket_bytes    = "metric.type=\"storage.googleapis.com/storage/total_bytes\" AND resource.type=\"gcs_bucket\" AND resource.labels.project_id=\"${var.project_id}\" AND resource.labels.bucket_name=(${join(" OR ", [for name in local.managed_metric_buckets : jsonencode(name)])})"
+    bucket_bytes    = "metric.type=\"storage.googleapis.com/storage/total_bytes\" AND resource.type=\"gcs_bucket\" AND resource.labels.project_id=\"${var.project_id}\" AND (${join(" OR ", [for name in local.managed_metric_buckets : "resource.labels.bucket_name=${jsonencode(name)}"])})"
   }
   dashboard_panels = {
     reliability = [
@@ -65,7 +65,7 @@ resource "google_monitoring_dashboard" "platform" {
     displayName = "Jarvis ${var.env}: ${replace(each.key, "_", " ")}"
     mosaicLayout = {
       columns = 12
-      tiles = concat([{ xPos = 0, yPos = 0, width = 12, height = 4, widget = { title = "Scope, coverage and routing", text = { format = "MARKDOWN", content = <<-EOT
+      tiles = concat([{ width = 12, height = 4, widget = { title = "Scope, coverage and routing", text = { format = "MARKDOWN", style = {}, content = <<-EOT
         Engineering targets and observation counters, not a production compliance claim.
         Missing data is UNKNOWN. Event-based no-events is not recovery evidence.
         Histograms/percentiles are estimates; exact SLO budgets come from reviewed per-stream reports.
@@ -76,10 +76,10 @@ resource "google_monitoring_dashboard" "platform" {
         [Quota policies](https://console.cloud.google.com/monitoring/alerting?project=${var.project_id})
         All 14 P6.1 objectives (freshness, completion, integrity, feed detection/recovery, control availability, recovery/RPO/rollback, acknowledgement, provenance and attribution) retain independent owner/runbook and evidence requirements.
       EOT
-        } } }], [for index, panel in each.value : {
-        xPos   = (index % 2) * 6, yPos = 4 + floor(index / 2) * 4, width = 6, height = 4,
+        } } }], [for index, panel in each.value : merge({
+        yPos   = 4 + floor(index / 2) * 4, width = 6, height = 4,
         widget = { title = panel.title, xyChart = { dataSets = [local.dashboard_data_sets[each.key][index]], yAxis = { label = "Observed value / count", scale = "LINEAR" } } }
-      }])
+      }, index % 2 == 0 ? {} : { xPos = 6 })])
     }
   })
   depends_on = [google_logging_metric.platform, google_logging_metric.alert_signal]
