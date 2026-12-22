@@ -736,6 +736,32 @@ run "shared_admission_reaches_every_resource_class" {
   }
 }
 
+run "notebook_private_platform_hosts_are_exact_and_egress_is_restricted" {
+  command = apply
+  variables {
+    notebook_private_platform_access = true
+    notebook_egress                  = [{ cidr = "199.36.153.4/30", protocol = "tcp", port = 443 }]
+  }
+  assert {
+    condition = (
+      length(google_dns_managed_zone.notebook_platform) == 5 &&
+      alltrue([for hostname, zone in google_dns_managed_zone.notebook_platform :
+        zone.dns_name == "${hostname}." && !contains([".", "googleapis.com.", "pkg.dev."], zone.dns_name)
+      ]) &&
+      alltrue([for record in google_dns_record_set.notebook_platform :
+        toset(record.rrdatas) == toset(["199.36.153.4", "199.36.153.5", "199.36.153.6", "199.36.153.7"])
+      ])
+    )
+    error_message = "Notebook platform routing must use exact service names and restricted Google VIPs."
+  }
+}
+
+run "notebook_platform_dns_requires_reviewed_egress" {
+  command = plan
+  variables { notebook_private_platform_access = true }
+  expect_failures = [var.notebook_private_platform_access]
+}
+
 run "unversioned_admission_credentials_are_rejected" {
   command = plan
   variables {

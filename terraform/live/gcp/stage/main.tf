@@ -73,11 +73,12 @@ module "platform" {
     google.billing = google.billing
   }
 
-  application_image             = var.application_image
-  resource_admission            = var.resource_admission
-  artifact_promotion_readers    = var.artifact_promotion_readers
-  budget_credit_types_treatment = "EXCLUDE_ALL_CREDITS"
-  source                        = "../../../gcp"
+  application_image                = var.application_image
+  resource_admission               = var.resource_admission
+  notebook_private_platform_access = var.notebook_private_platform_access
+  artifact_promotion_readers       = var.artifact_promotion_readers
+  budget_credit_types_treatment    = "EXCLUDE_ALL_CREDITS"
+  source                           = "../../../gcp"
 
   env                               = local.environment
   project_id                        = var.project_id

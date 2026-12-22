@@ -156,5 +156,37 @@ services:
       resources:
         limits: {cpus: "0.5", memory: 256M}
 
+  notebook-status:
+    image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
+    command: ["python", "/opt/canary_notebook_forward.py"]
+    profiles: ["canary-tunnel"]
+    restart: unless-stopped
+    user: "50000:50000"
+    network_mode: service:scheduler
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      RP_CANARY_NOTEBOOK_TUNNEL_PORT: ${RP_CANARY_NOTEBOOK_TUNNEL_PORT:-0}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./canary_notebook_forward.py:/opt/canary_notebook_forward.py:ro
+      - type: bind
+        source: /run/jarvis-canary
+        target: /run/jarvis-canary
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      - scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import os,urllib.request; urllib.request.urlopen(\"http://127.0.0.1:\"+os.environ[\"RP_CANARY_NOTEBOOK_TUNNEL_PORT\"]+\"/api/status\",timeout=5).close()'"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "0.1", memory: 64M}
+
 volumes:
   operations-evidence:

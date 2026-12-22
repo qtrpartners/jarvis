@@ -60,6 +60,24 @@ it is test data, never an authentication credential. No real secret is needed.
    it does not establish SSH, test fresh SSH authentication or notebook kernels.
    Missing/unconfigured forward fails. Intentionally stopped notebooks require
    operator disposition; synthetic warnings do not redefine P6.3 availability.
+
+   The optional `canary-tunnel` Compose profile provides a status-only adapter in
+   the scheduler network namespace. It connects to an operator-owned SSH Unix
+   forward at `/run/jarvis-canary/notebook.sock` and exposes only `/api/status` on
+   loopback at `RP_CANARY_NOTEBOOK_TUNNEL_PORT`. Other notebook API paths,
+   redirects, missing sockets and oversized responses fail. The socket directory
+   is mounted read-only, and the adapter runs as UID/GID 50000 with no extra
+   capabilities. SSH credentials remain on the operator machine. Provision the
+   host directory/socket permissions before enabling this profile; monitor both
+   operator SSH legs and remove the profile/socket when retiring the forward.
+
+   A default-deny notebook can opt into `notebook_private_platform_access` with
+   the explicit `199.36.153.4/30` TCP/443 allowance. It creates private records
+   only for the regional Docker registry, Storage, Logging, Monitoring and Secret
+   Manager hosts. Other egress remains denied. Review these exact DNS names and
+   the VPC-wide effect before applying; source/database access remains separately
+   governed. Starting a stopped notebook adds VM runtime cost for the duration
+   of recurring canary qualification.
 4. Unpause `platform_canaries` in staging and inspect the first full run. Validate
    actual object/secret/IAM/remote-log behavior, elapsed timing and Jupyter response.
    Stop the forward and revoke a test permission in a controlled exercise to
