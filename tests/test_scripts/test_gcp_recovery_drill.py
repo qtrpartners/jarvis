@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
+import shlex
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,6 +14,7 @@ from scripts.gcp_recovery_drill import (
     DrillConfig,
     DrillError,
     RecoveryDrill,
+    database_validation_command,
     generation_from_uri,
     plan,
     recovery_object,
@@ -17,6 +22,104 @@ from scripts.gcp_recovery_drill import (
 )
 
 DRILL_ID = "20260917t120000z-abcdef12"
+
+
+@pytest.mark.parametrize("failure", ["none", "login", "run", "metadata"])
+def test_database_validator_uses_private_temporary_host_auth(tmp_path: Path, failure: str) -> None:
+    """Exercise the remote shell with synthetic metadata and Docker processes."""
+    binary = tmp_path / "bin"
+    binary.mkdir()
+    programs = {
+        "mktemp": """import os,pathlib,sys,tempfile
+assert sys.argv[1:] == ['-d', '/run/jarvis-recovery-docker.XXXXXXXX']
+directory = tempfile.mkdtemp(dir=os.environ['AUTH_TEST_ROOT'])
+pathlib.Path(os.environ['AUTH_TEST_ROOT'], 'config-path').write_text(directory)
+print(directory)
+""",
+        "curl": """import json,os,sys
+assert '--header' in sys.argv and 'Metadata-Flavor: Google' in sys.argv
+assert sys.argv[-1] == 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token'
+payload = {} if os.environ['AUTH_TEST_FAILURE'] == 'metadata' else {
+    'access_token': 'synthetic-test-token'
+}
+print(json.dumps(payload))
+""",
+        "docker": """import json,os,pathlib,stat,sys
+directory = pathlib.Path(os.environ['DOCKER_CONFIG'])
+assert stat.S_IMODE(directory.stat().st_mode) == 0o700
+with pathlib.Path(os.environ['AUTH_TEST_ROOT'], 'calls').open('a') as log:
+    log.write(json.dumps(sys.argv[1:]) + '\\n')
+if sys.argv[1] == 'login':
+    assert sys.stdin.read() == 'synthetic-test-token'
+    (directory / 'config.json').write_text('synthetic-test-token')
+    if os.environ['AUTH_TEST_FAILURE'] == 'login': sys.exit(1)
+else:
+    assert sys.argv[1] == 'run'
+    assert (directory / 'config.json').exists()
+    if os.environ['AUTH_TEST_FAILURE'] == 'run': sys.exit(125)
+    print('JARVIS_RECOVERY_RESULT={"sql_query":"passed"}')
+""",
+    }
+    for name, body in programs.items():
+        executable = binary / name
+        executable.write_text(f"#!{sys.executable}\n{body}")
+        executable.chmod(0o700)
+    image = config(tmp_path).image
+    command = database_validation_command(image, "10.20.240.9", "jarvis-research-stage")
+    argv = shlex.split(command)
+    assert argv[:3] == ["sudo", "bash", "-c"]
+    result = subprocess.run(
+        argv[1:],  # Only sudo is omitted; execute the actual remote Bash program.
+        env={
+            **os.environ,
+            "PATH": f"{binary}{os.pathsep}{os.environ['PATH']}",
+            "AUTH_TEST_ROOT": str(tmp_path),
+            "AUTH_TEST_FAILURE": failure,
+        },
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert (result.returncode == 0) == (failure == "none")
+    assert "synthetic-test-token" not in command + result.stdout + result.stderr
+    assert not Path((tmp_path / "config-path").read_text()).exists()
+    calls_path = tmp_path / "calls"
+    calls = (
+        [json.loads(line) for line in calls_path.read_text().splitlines()]
+        if calls_path.exists()
+        else []
+    )
+    if failure == "metadata":
+        assert calls == []
+    else:
+        assert calls[0] == [
+            "login",
+            "--username",
+            "oauth2accesstoken",
+            "--password-stdin",
+            "us-central1-docker.pkg.dev",
+        ]
+        assert len(calls) == (1 if failure == "login" else 2)
+        if failure != "login":
+            assert calls[1] == [
+                "run",
+                "--rm",
+                "--network",
+                "host",
+                "-e",
+                "RP_PROJECT_ID=jarvis-research-stage",
+                "-e",
+                "RP_CLOUD=gcp",
+                image,
+                "python",
+                "-m",
+                "jobs.recovery_validate",
+                "database",
+                "--target-host",
+                "10.20.240.9",
+            ]
+    if failure == "none":
+        assert result.stdout.startswith("JARVIS_RECOVERY_RESULT=")
 
 
 def config(tmp_path: Path, **overrides) -> DrillConfig:

@@ -28,6 +28,48 @@ RESULT_MARKER = "JARVIS_RECOVERY_RESULT="
 PROJECT_PATTERN = re.compile(r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$")
 SAFE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{7,48}$")
 
+# The host's Compose supervisor owns a private Docker configuration. Recovery
+# must authenticate independently rather than relying on that token or root's
+# cache. Only the VM's attached identity is used; no CI credential is forwarded.
+DATABASE_VALIDATION_SCRIPT = r"""set -euo pipefail
+umask 077
+docker_config=$(mktemp -d /run/jarvis-recovery-docker.XXXXXXXX)
+trap 'rm -rf -- "$docker_config"' EXIT
+export DOCKER_CONFIG="$docker_config"
+image=$1
+target_host=$2
+project=$3
+registry=${image%%/*}
+token=$(curl --fail --silent --show-error --connect-timeout 2 --max-time 10 \
+  --header 'Metadata-Flavor: Google' \
+  http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token \
+  | python3 -c 'import json,sys
+token=json.load(sys.stdin)["access_token"]
+assert isinstance(token,str) and token
+print(token)')
+printf '%s' "$token" | docker login \
+  --username oauth2accesstoken --password-stdin "$registry" >/dev/null
+unset token
+docker run --rm --network host -e "RP_PROJECT_ID=$project" -e RP_CLOUD=gcp \
+  "$image" python -m jobs.recovery_validate database --target-host "$target_host"
+"""
+
+
+def database_validation_command(image: str, target_host: str, project: str) -> str:
+    """Build an SSH command without embedding a token in argv or evidence."""
+    return shlex.join(
+        [
+            "sudo",
+            "bash",
+            "-c",
+            DATABASE_VALIDATION_SCRIPT,
+            "jarvis-recovery",
+            image,
+            target_host,
+            project,
+        ]
+    )
+
 
 class DrillError(RuntimeError):
     """A safe, operator-facing drill failure without command output."""
@@ -373,26 +415,8 @@ class RecoveryDrill:
             if len(private_ips) != 1 or not private_ips[0]:
                 raise DrillError("restored Cloud SQL instance lacks one private IP")
 
-            remote_command = shlex.join(
-                [
-                    "sudo",
-                    "docker",
-                    "run",
-                    "--rm",
-                    "--network",
-                    "host",
-                    "-e",
-                    f"RP_PROJECT_ID={self.config.project}",
-                    "-e",
-                    "RP_CLOUD=gcp",
-                    self.config.image,
-                    "python",
-                    "-m",
-                    "jobs.recovery_validate",
-                    "database",
-                    "--target-host",
-                    private_ips[0],
-                ]
+            remote_command = database_validation_command(
+                self.config.image, private_ips[0], self.config.project
             )
             validation_output = self.runner.run(
                 self._gcloud(
