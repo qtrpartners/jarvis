@@ -65,7 +65,7 @@ resource "google_logging_metric" "platform" {
       }
     }
   }
-  depends_on = [google_project_service.required]
+  depends_on = [google_project_service.required, google_project_iam_member.deployer["roles/logging.configWriter"]]
 }
 
 output "platform_metrics" {

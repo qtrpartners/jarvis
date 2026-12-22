@@ -37,6 +37,12 @@ resource "google_storage_bucket_iam_member" "canary" {
     expression = "resource.name.startsWith(\"projects/_/buckets/${google_storage_bucket.scratch.name}/objects/canaries/\")"
   }
 }
+resource "google_service_account_iam_member" "canary_deployer_act_as" {
+  service_account_id = google_service_account.canary.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.roles["deployer"].email}"
+}
+
 resource "google_cloud_run_v2_job" "canary" {
   project  = var.project_id
   name     = "jarvis-${var.env}-canary"
@@ -66,7 +72,7 @@ resource "google_cloud_run_v2_job" "canary" {
       }
     }
   }
-  depends_on = [google_project_service.required]
+  depends_on = [google_project_service.required, google_service_account_iam_member.canary_deployer_act_as]
 }
 resource "google_cloud_run_v2_job_iam_member" "canary_execute" {
   project  = var.project_id

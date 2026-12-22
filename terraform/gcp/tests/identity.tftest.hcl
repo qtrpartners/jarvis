@@ -867,3 +867,19 @@ run "synthetic_canaries_are_isolated_and_bounded" {
     error_message = "Canaries need isolated scratch/secret/log grants, a bounded worker, scoped observations and explicit live qualification."
   }
 }
+
+run "live_monitoring_api_contracts" {
+  command = apply
+  assert {
+    condition = (
+      alltrue([for policy in google_monitoring_alert_policy.platform_missing :
+        length(regexall("}\\[2m\\]", policy.conditions[0].condition_prometheus_query_language[0].query)) == 2
+      ]) &&
+      google_monitoring_alert_policy.platform_storage_growth.conditions[0].condition_prometheus_query_language[0].evaluation_interval == "300s" &&
+      google_service_account_iam_member.canary_deployer_act_as.service_account_id == google_service_account.canary.name &&
+      google_service_account_iam_member.canary_deployer_act_as.role == "roles/iam.serviceAccountUser" &&
+      google_service_account_iam_member.canary_deployer_act_as.member == "serviceAccount:${google_service_account.roles["deployer"].email}"
+    )
+    error_message = "Live monitoring requires closed range selectors, the seven-day query minimum evaluation interval, and scoped deployer actAs on the canary identity."
+  }
+}

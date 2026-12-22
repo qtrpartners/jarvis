@@ -56,7 +56,8 @@ Existing actual/forecast billing-budget and quota alerts remain in place; their
 billing/metric delays apply. Managed-bucket seven-day growth >100 GiB warns by
 default (`storage_growth_warning_bytes` is reviewable). Daily bucket metrics need
 seven days of history; missing quota limits/history cannot imply headroom or zero
-growth. Compare quota usage/limits only with matching quota/location labels.
+growth. The seven-day growth query evaluates every five minutes to satisfy the
+native API's minimum evaluation interval for that lookback. Compare quota usage/limits only with matching quota/location labels.
 
 ## Reviewed operational evidence
 
