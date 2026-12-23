@@ -114,16 +114,42 @@ def _value(client: Any, arn: str, stage: str) -> dict[str, Any] | None:
         raise
 
 
-def _stage(client: Any, arn: str, initial: str) -> tuple[str, str, bool]:
+def _prepare(client: Any, arn: str, initial: str) -> tuple[str, str, bool]:
+    """Reuse a version, or prepare a first credential only in operator memory."""
     for stage in ("AWSCURRENT", "AWSPENDING"):
         result = _value(client, arn, stage)
         if result:
-            return result["SecretString"], result["VersionId"], stage == "AWSPENDING"
-    token = str(uuid.uuid4())
-    client.put_secret_value(
-        SecretId=arn, ClientRequestToken=token, SecretString=initial, VersionStages=["AWSPENDING"]
-    )
-    return initial, token, True
+            pending = stage == "AWSPENDING" or "AWSPENDING" in result.get("VersionStages", [])
+            return result["SecretString"], result["VersionId"], pending
+    # AWS automatically makes a first version AWSCURRENT, even if AWSPENDING
+    # was requested. Do not write any first version before its SQL commit.
+    return initial, str(uuid.uuid4()), True
+
+
+def _publish(client: Any, arn: str, value: str, version: str) -> None:
+    """Publish a prepared credential after commit; reject concurrent replacement."""
+    versions = client.describe_secret(SecretId=arn).get("VersionIdsToStages", {})
+    if version not in versions:
+        if versions:
+            raise RuntimeError("secret changed while SQL initialization was committing")
+        client.put_secret_value(
+            SecretId=arn,
+            ClientRequestToken=version,
+            SecretString=value,
+            VersionStages=["AWSCURRENT"],
+        )
+        return
+    current = [identifier for identifier, stages in versions.items() if "AWSCURRENT" in stages]
+    if current and current != [version]:
+        raise RuntimeError("secret changed while SQL initialization was committing")
+    if not current:
+        client.update_secret_version_stage(
+            SecretId=arn, VersionStage="AWSCURRENT", MoveToVersionId=version
+        )
+    if "AWSPENDING" in versions[version]:
+        client.update_secret_version_stage(
+            SecretId=arn, VersionStage="AWSPENDING", RemoveFromVersionId=version
+        )
 
 
 def initialize(
@@ -223,7 +249,7 @@ def initialize(
         f"?sslmode=verify-full&sslrootcert={quote(contract['sslrootcert'], safe='')}"
     )
     key = "password" if kind == "admission" else "sql_alchemy_conn"
-    value, version, pending = _stage(client, targets[key], initial)
+    value, version, pending = _prepare(client, targets[key], initial)
     if kind == "admission":
         credential = json.loads(value)
         if set(credential) != {"password"}:
@@ -272,9 +298,7 @@ def initialize(
     finally:
         store.close()
     if pending:
-        client.update_secret_version_stage(
-            SecretId=targets[key], VersionStage="AWSCURRENT", MoveToVersionId=version
-        )
+        _publish(client, targets[key], value, version)
     if kind == "metadata":
         initial_values = {
             "fernet_key": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode(),
@@ -282,11 +306,9 @@ def initialize(
             "ui_passwords": json.dumps({"admin": secrets.token_urlsafe(32)}),
         }
         for name, initial_value in initial_values.items():
-            _, version, pending = _stage(client, targets[name], initial_value)
+            value, version, pending = _prepare(client, targets[name], initial_value)
             if pending:
-                client.update_secret_version_stage(
-                    SecretId=targets[name], VersionStage="AWSCURRENT", MoveToVersionId=version
-                )
+                _publish(client, targets[name], value, version)
     return {
         "schema_version": 1,
         "environment": "stage",

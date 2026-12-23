@@ -9,7 +9,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from ctl.aws_sql import _stage, grant_runtime, initialize, initialize_runtime_role
+from ctl.aws_sql import _prepare, _publish, grant_runtime, initialize, initialize_runtime_role
 from jobs.common.data_access.models import Source
 from jobs.common.resources import Admission, AdmissionConfig
 
@@ -27,7 +27,11 @@ def test_pending_credential_is_reused_without_rotation_or_republication():
         def put_secret_value(self, **kwargs):
             raise AssertionError("must reuse a pending credential after interrupted initialization")
 
-    assert _stage(Secrets(), "reference", "new-value") == ("private-existing", "same-version", True)
+    assert _prepare(Secrets(), "reference", "new-value") == (
+        "private-existing",
+        "same-version",
+        True,
+    )
 
 
 def test_access_denial_is_not_treated_as_an_empty_secret():
@@ -39,7 +43,77 @@ def test_access_denial_is_not_treated_as_an_empty_secret():
             raise Denied()
 
     with pytest.raises(Denied):
-        _stage(Secrets(), "reference", "new-value")
+        _prepare(Secrets(), "reference", "new-value")
+
+
+def test_first_credential_stays_in_memory_until_sql_commits():
+    class NotFound(Exception):
+        response = {"Error": {"Code": "ResourceNotFoundException"}}
+
+    class Secrets:
+        def __init__(self):
+            self.versions = {}
+
+        def get_secret_value(self, **kwargs):
+            raise NotFound()
+
+        def describe_secret(self, **kwargs):
+            return {"VersionIdsToStages": self.versions}
+
+        def put_secret_value(self, **kwargs):
+            self.versions[kwargs["ClientRequestToken"]] = kwargs["VersionStages"]
+
+    client = Secrets()
+    value, version, pending = _prepare(client, "reference", "test-only")
+    assert pending and not client.versions
+    # Publishing is a separate operation, invoked by initialize only after its
+    # SQL transaction commits. AWS's first-version auto-current is then safe.
+    _publish(client, "reference", value, version)
+    assert client.versions == {version: ["AWSCURRENT"]}
+
+
+def test_interrupted_first_version_is_reconciled_before_pending_label_is_cleared():
+    class Secrets:
+        stages = ["AWSCURRENT", "AWSPENDING"]
+
+        def get_secret_value(self, **kwargs):
+            return {
+                "SecretString": "test-only",
+                "VersionId": "same-version",
+                "VersionStages": list(self.stages),
+            }
+
+        def describe_secret(self, **kwargs):
+            return {"VersionIdsToStages": {"same-version": list(self.stages)}}
+
+        def put_secret_value(self, **kwargs):
+            raise AssertionError("must not rotate an interrupted credential")
+
+        def update_secret_version_stage(self, **kwargs):
+            assert kwargs == {
+                "SecretId": "reference",
+                "VersionStage": "AWSPENDING",
+                "RemoveFromVersionId": "same-version",
+            }
+            self.stages.remove("AWSPENDING")
+
+    client = Secrets()
+    assert _prepare(client, "reference", "unused") == ("test-only", "same-version", True)
+    _publish(client, "reference", "test-only", "same-version")
+    assert client.stages == ["AWSCURRENT"]
+    assert _prepare(client, "reference", "unused") == ("test-only", "same-version", False)
+
+
+def test_concurrent_secret_replacement_is_rejected_without_overwrite():
+    class Secrets:
+        def describe_secret(self, **kwargs):
+            return {"VersionIdsToStages": {"unexpected-version": ["AWSCURRENT"]}}
+
+        def put_secret_value(self, **kwargs):
+            raise AssertionError("must not overwrite another initializer")
+
+    with pytest.raises(RuntimeError, match="secret changed"):
+        _publish(Secrets(), "reference", "test-only", "prepared-version")
 
 
 def test_initializer_refuses_non_staging_database_before_any_sdk_call():
@@ -83,6 +157,7 @@ def test_forwarded_owner_connection_preserves_runtime_tls_hostname_port_and_ca(
     ca.write_text("operator test CA fixture")
     published = {}
     connected = []
+    committed = []
 
     class NotFound(Exception):
         response = {"Error": {"Code": "ResourceNotFoundException"}}
@@ -115,10 +190,15 @@ def test_forwarded_owner_connection_preserves_runtime_tls_hostname_port_and_ca(
                 }
             raise NotFound()
 
-        def put_secret_value(self, **kwargs):
-            published[kwargs["SecretId"]] = kwargs["SecretString"]
+        def describe_secret(self, **kwargs):
+            return {"VersionIdsToStages": {}}
 
-        def update_secret_version_stage(self, **kwargs):
+        def put_secret_value(self, **kwargs):
+            assert committed, "First credential cannot be published before SQL commits"
+            published[kwargs["SecretId"]] = kwargs["SecretString"]
+            return {"VersionStages": ["AWSCURRENT", "AWSPENDING"]}
+
+        def update_secret_version_prepare(self, **kwargs):
             pass
 
         def client(self, *args, **kwargs):
@@ -130,7 +210,7 @@ def test_forwarded_owner_connection_preserves_runtime_tls_hostname_port_and_ca(
             self.connection = self
 
         def commit(self):
-            pass
+            committed.append(True)
 
         def close(self):
             pass
@@ -259,9 +339,9 @@ def test_non_superuser_database_owner_initializes_runtime_role(kind):
                     **{**arguments, "dbname": database, "user": writer, "password": "test-only"}
                 ) as connection:
                     assert connection.execute(
-                            "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,"
-                            "rolbypassrls,rolinherit,rolcanlogin FROM pg_roles "
-                            "WHERE rolname=current_user"
+                        "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,"
+                        "rolbypassrls,rolinherit,rolcanlogin FROM pg_roles "
+                        "WHERE rolname=current_user"
                     ).fetchone() == (False, False, False, False, False, False, True)
                     connection.commit()
                     if kind == "metadata":

@@ -61,6 +61,17 @@ when the requested value is false; do not grant broader owner privileges to
 make those clauses work. Qualify initialization with a non-superuser database
 owner, not only a disposable PostgreSQL superuser.
 
+Secrets Manager automatically assigns AWSCURRENT to a secret's first version,
+even when AWSPENDING is requested, and cannot completely remove AWSCURRENT.
+Keep all consumers stopped during bootstrap. For an empty container, prepare the
+credential in operator memory, commit its SQL role/grants, then publish the first
+version. If publication fails before a version exists, an approved retry may
+reinitialize the still-unpublished role. Reuse any retained current/pending value
+from interrupted older initialization; reconcile SQL before clearing AWSPENDING.
+Reject concurrent secret replacement. See [PutSecretValue](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutSecretValue.html)
+and [UpdateSecretVersionStage](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_UpdateSecretVersionStage.html).
+
+
 Control, research, notebook and Batch identities must read the same admission
 writer secret. These grants exclude the managed owner credentials. The admission
 database accepts all four actors' security groups; the notebook permits PostgreSQL
