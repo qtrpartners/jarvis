@@ -75,6 +75,31 @@ variables {
   workload_egress_cidr_blocks = ["10.0.0.0/8"]
 }
 
+run "control_dispatch_allows_only_the_named_definition_family_with_environment_tags" {
+  command = apply
+  assert {
+    condition = (
+      data.aws_iam_policy_document.control_batch.statement[0].actions == toset(["batch:SubmitJob"]) &&
+      data.aws_iam_policy_document.control_batch.statement[0].resources == toset([
+        aws_batch_job_queue.research.arn,
+        "arn:aws:batch:us-east-1:123456789012:job-definition/${var.batch_job_name}",
+        "arn:aws:batch:us-east-1:123456789012:job-definition/${var.batch_job_name}:*",
+        "arn:aws:batch:us-east-1:123456789012:job/*",
+      ]) &&
+      one(data.aws_iam_policy_document.control_batch.statement[0].condition).test == "StringEquals" &&
+      one(data.aws_iam_policy_document.control_batch.statement[0].condition).variable == "aws:RequestTag/environment" &&
+      one(one(data.aws_iam_policy_document.control_batch.statement[0].condition).values) == var.env &&
+      { for item in data.aws_iam_policy_document.control_batch.statement[1].condition : item.variable => one(item.values) } == {
+        "aws:RequestTag/environment"  = var.env
+        "aws:ResourceTag/environment" = var.env
+      } &&
+      one(data.aws_iam_policy_document.control_batch.statement[3].condition).variable == "aws:ResourceTag/environment" &&
+      one(one(data.aws_iam_policy_document.control_batch.statement[3].condition).values) == var.env
+    )
+    error_message = "Control dispatch needs both forms of its one Batch definition family while relabel/cancel/terminate stay environment scoped."
+  }
+}
+
 run "batch_preserves_shared_admission_and_execution_contract" {
   command = apply
 

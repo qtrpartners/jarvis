@@ -220,8 +220,10 @@ resource "aws_iam_role_policy" "notebook_scratch" {
 
 data "aws_iam_policy_document" "control_batch" {
   statement {
-    actions   = ["batch:SubmitJob"]
-    resources = [aws_batch_job_queue.research.arn, "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}:*", "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job/*"]
+    actions = ["batch:SubmitJob"]
+    # Batch authorizes an unqualified name against the family ARN before it
+    # resolves the active revision. Keep both forms in the same named family.
+    resources = [aws_batch_job_queue.research.arn, "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}", "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}:*", "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job/*"]
     condition {
       test     = "StringEquals"
       variable = "aws:RequestTag/environment"
