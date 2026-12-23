@@ -346,9 +346,15 @@ def test_non_superuser_database_owner_initializes_runtime_role(kind):
                     connection.commit()
                     if kind == "metadata":
                         connection.execute("CREATE TABLE migration_probe(value INTEGER)")
+                        connection.execute("CREATE TEMP TABLE migration_temp_probe(value INTEGER)")
+                        assert connection.execute(
+                            "SELECT has_database_privilege("
+                            "current_user,current_database(),'CREATE')"
+                        ).fetchone() == (False,)
                     else:
                         for statement in [
                             "CREATE TABLE forbidden_probe(value INTEGER)",
+                            "CREATE TEMP TABLE forbidden_temp_probe(value INTEGER)",
                             "DELETE FROM resource_attempt",
                             "UPDATE resource_attempt SET cpu_seconds=0",
                             "UPDATE resource_attempt SET memory_seconds=0",

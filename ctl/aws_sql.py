@@ -86,6 +86,11 @@ def grant_runtime(connection: Any, kind: str, database: str, writer: str, passwo
             )
     elif kind == "metadata":
         connection.execute(
+            sql.SQL("GRANT TEMPORARY ON DATABASE {} TO {}").format(
+                sql.Identifier(database), sql.Identifier(writer)
+            )
+        )
+        connection.execute(
             sql.SQL("GRANT CREATE ON SCHEMA public TO {}").format(sql.Identifier(writer))
         )
     else:
