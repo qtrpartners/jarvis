@@ -15,6 +15,7 @@ import json
 import re
 import shlex
 import subprocess
+import tempfile
 from datetime import UTC, datetime
 
 import typer
@@ -240,30 +241,24 @@ def _update_batch_image(env: dict[str, str], release: Release) -> None:
         )
         if not current:
             raise RuntimeError(f"no active AWS Batch job definition named {name!r}")
-        # Registration rejects server-owned response fields. Preserve all
-        # functional settings from Terraform and change only the image.
-        for key in (
-            "jobDefinitionArn",
-            "revision",
-            "status",
-            "containerOrchestrationType",
-            "ecsProperties",
-            "eksProperties",
-            "nodeProperties",
-        ):
-            current.pop(key, None)
-        current["containerProperties"]["image"] = image_reference
-        sh(
-            [
-                "aws",
-                "batch",
-                "register-job-definition",
-                "--region",
-                env["RP_REGION"],
-                "--cli-input-json",
-                json.dumps(current, separators=(",", ":")),
-            ]
-        )
+        from ctl.aws_batch import image_revision
+
+        request = image_revision(current, image_reference)
+        # Existing provider configuration stays out of process arguments/logs.
+        with tempfile.NamedTemporaryFile(mode="w+", suffix=".json") as payload:
+            json.dump(request, payload, separators=(",", ":"))
+            payload.flush()
+            sh(
+                [
+                    "aws",
+                    "batch",
+                    "register-job-definition",
+                    "--region",
+                    env["RP_REGION"],
+                    "--cli-input-json",
+                    f"file://{payload.name}",
+                ]
+            )
     elif cloud == "azure":
         eprint(
             "    azure: ACI has no persistent job definition; the tag ships in "

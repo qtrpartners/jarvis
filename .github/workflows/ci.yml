@@ -13,6 +13,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  aws-runtime-contract:
+    name: AWS runtime contract (SDK fixtures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: 0.12.5
+          python-version: '3.12'
+      - name: Install the frozen AWS runtime
+        run: uv sync --frozen --extra dev --extra aws
+      - name: Validate the actual AWS operator, SDK and image revision schema
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
+
   validation:
     name: centralized validation
     uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@18509ae4f8f684e3e3272e6f65675c3c05994ac8

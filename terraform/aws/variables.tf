@@ -4,8 +4,60 @@ variable "region" {
 }
 
 variable "env" {
-  type    = string
-  default = "prod"
+  type = string
+  validation {
+    condition     = contains(["dev", "stage", "prod"], var.env)
+    error_message = "Select dev, stage or prod explicitly."
+  }
+}
+
+variable "application_image" {
+  type        = string
+  description = "Reviewed AWS ECR image pinned by digest; no mutable bootstrap image. Publish/qualify it before running jobs."
+  validation {
+    condition     = can(regex("^[0-9]{12}\\.dkr\\.ecr\\.[a-z0-9-]+\\.amazonaws\\.com(\\.cn)?/[A-Za-z0-9._/-]+(:[A-Za-z0-9_.-]+)?@sha256:[0-9a-f]{64}$", var.application_image))
+    error_message = "Supply an AWS ECR image reference pinned by SHA-256 digest."
+  }
+}
+
+variable "application_cpu_architecture" {
+  type        = string
+  default     = "X86_64"
+  description = "Architecture of the accepted worker image. Host AMIs must be qualified separately for that image."
+  validation {
+    condition     = contains(["X86_64", "ARM64"], var.application_cpu_architecture)
+    error_message = "Select X86_64 or ARM64 to match the accepted image."
+  }
+}
+
+variable "resource_admission" {
+  description = "Dedicated shared PostgreSQL ledger. Contains only connection metadata and an AWS secret ARN; the approved image must contain the CA file."
+  type = object({
+    host                    = string
+    port                    = optional(number, 5432)
+    database                = string
+    user                    = string
+    secret_arn              = string
+    sslrootcert             = string
+    secret_kms_key_arn      = optional(string)
+    connect_timeout_seconds = optional(number, 5)
+    connect_attempts        = optional(number, 2)
+  })
+  nullable = false
+  validation {
+    condition = (
+      can(regex("^[A-Za-z0-9][A-Za-z0-9.-]*$", var.resource_admission.host)) &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_]{0,62}$", var.resource_admission.database)) &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_]{0,62}$", var.resource_admission.user)) &&
+      var.resource_admission.port >= 1 && var.resource_admission.port <= 65535 && floor(var.resource_admission.port) == var.resource_admission.port &&
+      var.resource_admission.connect_timeout_seconds >= 1 && var.resource_admission.connect_timeout_seconds <= 60 && floor(var.resource_admission.connect_timeout_seconds) == var.resource_admission.connect_timeout_seconds &&
+      var.resource_admission.connect_attempts >= 1 && var.resource_admission.connect_attempts <= 3 && floor(var.resource_admission.connect_attempts) == var.resource_admission.connect_attempts &&
+      can(regex("^arn:(aws|aws-us-gov|aws-cn):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$", var.resource_admission.secret_arn)) &&
+      can(regex("^/[A-Za-z0-9_./-]+$", var.resource_admission.sslrootcert)) && !strcontains(var.resource_admission.sslrootcert, "..") &&
+      (var.resource_admission.secret_kms_key_arn == null || can(regex("^arn:(aws|aws-us-gov|aws-cn):kms:[a-z0-9-]+:[0-9]{12}:key/[a-z0-9-]+$", var.resource_admission.secret_kms_key_arn)))
+    )
+    error_message = "Use bounded PostgreSQL connection metadata, an exact AWS secret ARN and an absolute immutable-image CA path; inline credentials and wildcard ARNs are unsupported."
+  }
 }
 
 variable "bucket_name" {
