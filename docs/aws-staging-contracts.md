@@ -14,6 +14,10 @@ publication, set `AWS_STAGING_ACCOUNT_ID`, `AWS_STAGING_REGION`,
 `AWS_STAGING_IMAGE` and `AWS_STAGING_PUBLISH_ROLE` as non-secret environment
 variables. The workflow requires the exact regional `jarvis-stage/base` ECR
 repository and `jarvis/stage/jarvis-stage-publisher` role for that account.
+Bootstrap trust must use the repository's observed OIDC `sub_claim_prefix`,
+including immutable owner/repository IDs when enabled. Preserve that setting
+and the exact staging environment; an authentication failure does not authorize
+switching subject formats, accepting wildcards or broadening publisher access.
 
 It builds one Linux x86_64 AWS image, smokes every runtime role by digest, enforces
 the vulnerability policy, then signs and attests that digest. The release manifest

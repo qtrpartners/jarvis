@@ -12,6 +12,17 @@ GitHub environment must be restricted to main and the accepted reviewer before
 the OIDC role is created. Reuse the account's existing GitHub OIDC provider for
 additional environments rather than attempting to create duplicate providers.
 
+Before planning, read the repository's current subject configuration with
+`gh api repos/OWNER/REPO/actions/oidc/customization/sub` and record its exact
+`sub_claim_prefix` as `github_oidc_subject_prefix` in the private input file.
+GitHub.com can emit an immutable prefix such as
+`repo:OWNER@123/REPO@456`; a name-only trust will reject that token. The module
+accepts only an exact prefix matching `github_repository`, then adds its fixed
+environment context. It retains the STS audience and one-hour session boundary.
+Null preserves legacy name-only behavior for existing configurations; do not
+assume a repository uses that format. Keep immutable subjects enabled and match
+the observed IDs. See [GitHub's OIDC reference](https://docs.github.com/en/actions/reference/security/oidc).
+
 ```sh
 AWS_PROFILE=jarvis-stage terraform init
 AWS_PROFILE=jarvis-stage terraform plan -var-file=/private/path/bootstrap-inputs.json -out=/private/path/bootstrap.tfplan

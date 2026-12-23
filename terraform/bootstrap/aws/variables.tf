@@ -42,3 +42,17 @@ variable "existing_github_oidc_provider_arn" {
     error_message = "Reuse only this account's exact GitHub OIDC provider."
   }
 }
+variable "github_oidc_subject_prefix" {
+  type        = string
+  default     = null
+  description = "Exact observed repository sub_claim_prefix; null retains the legacy name-only format."
+  validation {
+    condition = var.github_oidc_subject_prefix == null ? true : (
+      var.github_oidc_subject_prefix == "repo:${var.github_repository}" || (
+        can(regex("^repo:[A-Za-z0-9_.-]+@[1-9][0-9]*/[A-Za-z0-9_.-]+@[1-9][0-9]*$", var.github_oidc_subject_prefix)) &&
+        replace(var.github_oidc_subject_prefix, "/@[0-9]+/", "") == "repo:${var.github_repository}"
+      )
+    )
+    error_message = "Use this repository's exact legacy or immutable owner/repository-ID prefix, without context suffixes or wildcards."
+  }
+}
