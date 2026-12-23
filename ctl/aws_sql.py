@@ -104,7 +104,30 @@ def _stage(client: Any, arn: str, initial: str) -> tuple[str, str, bool]:
     return initial, token, True
 
 
-def initialize(contract: dict[str, Any], kind: str, account: str, session: Any) -> dict[str, Any]:
+def initialize(
+    contract: dict[str, Any],
+    kind: str,
+    account: str,
+    session: Any,
+    *,
+    operator_port: int = 5432,
+    operator_sslrootcert: str | None = None,
+) -> dict[str, Any]:
+    # These affect only the operator's libpq connection. A local SSM forward may
+    # use PGHOSTADDR=127.0.0.1 while host remains the verified RDS TLS hostname.
+    if (
+        isinstance(operator_port, bool)
+        or not isinstance(operator_port, int)
+        or not 1 <= operator_port <= 65535
+        or (
+            operator_sslrootcert is not None
+            and (
+                not Path(operator_sslrootcert).is_absolute()
+                or not Path(operator_sslrootcert).is_file()
+            )
+        )
+    ):
+        raise ValueError("invalid operator transport binding")
     if not re.fullmatch(r"[0-9]{12}", account) or kind not in {"admission", "metadata"}:
         raise ValueError("invalid staging SQL scope")
     database = "admission" if kind == "admission" else "airflow"
@@ -203,10 +226,11 @@ def initialize(contract: dict[str, Any], kind: str, account: str, session: Any) 
     source = Source(
         plugin="postgresql",
         host=contract["host"],
+        port=operator_port,
         database=database,
         user=contract["owner"],
         sslmode="verify-full",
-        sslrootcert=contract["sslrootcert"],
+        sslrootcert=operator_sslrootcert or contract["sslrootcert"],
         credential_env="JARVIS_SQL_OWNER",
     )
     owner_env = {
@@ -259,6 +283,8 @@ def main() -> None:
     parser.add_argument("--kind", choices=["admission", "metadata"], required=True)
     parser.add_argument("--account-id", required=True)
     parser.add_argument("--profile")
+    parser.add_argument("--operator-port", type=int, default=5432)
+    parser.add_argument("--operator-ca-bundle", type=Path)
     parser.add_argument("--receipt", type=Path, required=True)
     args = parser.parse_args()
     try:
@@ -269,6 +295,10 @@ def main() -> None:
             args.kind,
             args.account_id,
             boto3.Session(profile_name=args.profile),
+            operator_port=args.operator_port,
+            operator_sslrootcert=(
+                str(args.operator_ca_bundle) if args.operator_ca_bundle else None
+            ),
         )
         fd = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as stream:
