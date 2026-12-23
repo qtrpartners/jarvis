@@ -49,6 +49,7 @@ RUN uv sync --frozen --no-install-project --no-install-package ray --extra "${CL
 # --- 4. static config (changes occasionally) ---------------------------------
 COPY docker/jupyter/jupyter_server_config.py /etc/jupyter/jupyter_server_config.py
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY config/trust/ /etc/jarvis/trust/
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # --- 5. application code (changes constantly) --------------------------------

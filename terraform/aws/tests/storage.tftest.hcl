@@ -22,7 +22,8 @@ mock_provider "aws" {
 
   mock_data "aws_ami" {
     defaults = {
-      id = "ami-1234567890abcdef0"
+      id           = "ami-1234567890abcdef0"
+      architecture = "x86_64"
     }
   }
 
@@ -35,6 +36,15 @@ mock_provider "aws" {
   mock_resource "aws_batch_compute_environment" {
     defaults = {
       arn = "arn:aws:batch:us-east-1:123456789012:compute-environment/research-prod"
+    }
+  }
+  mock_resource "aws_db_instance" {
+    defaults = {
+      master_user_secret = [{
+        secret_arn    = "arn:aws:secretsmanager:us-east-1:123456789012:secret:managed-owner-ABC123"
+        kms_key_id    = "arn:aws:kms:us-east-1:123456789012:key/11111111-1111-1111-1111-111111111111"
+        secret_status = "active"
+      }]
     }
   }
 }
@@ -52,6 +62,10 @@ variables {
     sslrootcert = "/etc/jarvis/admission/server-ca.pem"
   }
   notebook_ami_id             = "ami-1234567890abcdef0"
+  control_ami_id              = "ami-1234567890abcdef0"
+  feed_ami_id                 = "ami-1234567890abcdef0"
+  postgres_engine_version     = "16.10"
+  rds_ca_cert_identifier      = "rds-ca-rsa2048-g1"
   bucket_name                 = "jarvis-research-prod-data"
   airflow_log_bucket_name     = "jarvis-research-prod-airflow-logs"
   scratch_bucket_name         = "jarvis-research-prod-scratch"
@@ -164,6 +178,24 @@ run "relative_ca_path_is_rejected" {
   expect_failures = [var.resource_admission]
 }
 
+run "database_secret_grants_are_explicit_and_role_scoped" {
+  command = apply
+  variables {
+    data_access_secret_arns_by_role = {
+      feed = ["arn:aws:secretsmanager:us-east-1:123456789012:secret:approved-reader-ABC123"]
+    }
+  }
+  assert {
+    condition = (
+      length(aws_iam_role_policy.database_sources) == 1 &&
+      aws_iam_role_policy.database_sources["feed"].role == aws_iam_role.roles["feed"].id &&
+      data.aws_iam_policy_document.database_sources["feed"].statement[0].resources == toset(["arn:aws:secretsmanager:us-east-1:123456789012:secret:approved-reader-ABC123"]) &&
+      data.aws_iam_policy_document.control_verification.statement[0].resources == toset(["${aws_s3_bucket.data.arn}/integration/*"])
+    )
+    error_message = "Database secrets must remain opt-in per role, and control verification must stay in synthetic outputs."
+  }
+}
+
 run "storage_boundaries_are_private_and_distinct" {
   command = apply
 
@@ -179,7 +211,7 @@ run "storage_boundaries_are_private_and_distinct" {
 
   assert {
     condition = (
-      aws_ecr_repository.images.image_tag_mutability == "IMMUTABLE" &&
+      aws_ecr_repository.images[0].image_tag_mutability == "IMMUTABLE" &&
       alltrue([for key in values(aws_kms_key.storage) : key.enable_key_rotation]) &&
       one(aws_s3_bucket_server_side_encryption_configuration.data.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms" &&
       alltrue([for boundary in values(aws_s3_bucket_server_side_encryption_configuration.storage) :
@@ -256,7 +288,7 @@ run "storage_boundaries_are_private_and_distinct" {
     condition = (
       toset(keys(output.storage_locations)) == toset(["data", "airflow_logs", "scratch", "backup"]) &&
       length(output.storage_contract.backup.workload_access) == 0 &&
-      toset(keys(output.storage_contract.data.workload_access)) == toset(["job", "feed", "notebook"]) &&
+      toset(keys(output.storage_contract.data.workload_access)) == toset(["control", "job", "feed", "notebook"]) &&
       toset(keys(output.storage_contract.airflow_logs.workload_access)) == toset(["control"]) &&
       toset(keys(output.storage_contract.scratch.workload_access)) == toset(["job", "notebook"])
     )
@@ -285,6 +317,8 @@ run "stack_owned_notebook_efs_is_encrypted_scoped_and_backed_up" {
     condition = (
       aws_efs_file_system.notebooks[0].encrypted &&
       aws_efs_backup_policy.notebooks[0].backup_policy[0].status == "ENABLED" &&
+      one([for rule in aws_security_group.notebook.egress : rule.to_port if rule.to_port == 2049]) == 2049 &&
+      aws_vpc_security_group_ingress_rule.notebook_efs_primary[0].referenced_security_group_id == aws_security_group.notebook.id &&
       aws_efs_access_point.notebooks[0].posix_user[0].uid == 50000 &&
       aws_efs_access_point.notebooks[0].root_directory[0].path == "/teams/${var.env}/research" &&
       output.notebook_efs.transport_encryption_required &&

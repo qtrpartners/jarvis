@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "environment": "stage",
+  "provider": "aws",
+  "resource_catalog": "jobs/common/resource-classes.v1.json",
+  "manual_dag_cases": [
+    {"dag_id": "provider_contract_success_small", "class": "small", "dag_result": "success", "native_attempts": ["SUCCEEDED"]},
+    {"dag_id": "provider_contract_success_medium", "class": "medium", "dag_result": "success", "native_attempts": ["SUCCEEDED"]},
+    {"dag_id": "provider_contract_success_large_memory", "class": "large-memory", "dag_result": "success", "native_attempts": ["SUCCEEDED"], "minimum_allocation_mib": 17408},
+    {"dag_id": "provider_contract_failure_small", "class": "small", "dag_result": "failed", "native_attempts": ["FAILED"]},
+    {"dag_id": "provider_contract_retry_small", "class": "small", "dag_result": "success", "native_attempts": ["FAILED", "SUCCEEDED"]},
+    {"dag_id": "provider_contract_timeout_small", "class": "small", "dag_result": "failed", "native_attempts": ["FAILED"], "controller_deadline_seconds": 120, "must_start_before_timeout": true}
+  ],
+  "additional_native_gates": [
+    "private_storage_identity_allow_deny",
+    "cross_environment_dispatch_denied",
+    "secret_role_allow_deny",
+    "postgresql_tls_hostname_and_ca_allow_deny",
+    "database_backed_synthetic_input",
+    "shared_admission_concurrency_and_quota",
+    "admission_outage_fails_closed",
+    "failed_attempt_charges_retained",
+    "actual_output_marker_and_bytes_verified",
+    "native_cloudwatch_log_delivery",
+    "qualified_host_and_image_architecture",
+    "control_health_and_idempotent_plan",
+    "approved_cost_and_cleanup_readback"
+  ],
+  "evidence_requirements": [
+    "approved_window_and_operator",
+    "source_commit_image_digest_configuration_fingerprint",
+    "account_region_native_resource_ids_and_utc_times",
+    "observed_results_and_unresolved_gates",
+    "no_credentials_or_market_rows"
+  ],
+  "local_tests_qualify_native_acceptance": false
+}

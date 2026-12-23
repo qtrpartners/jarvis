@@ -6,11 +6,19 @@ image execution or operational qualification is implied. See the
 [capability matrix](../../docs/provider-capabilities.md) and
 [Phase 7 plan](../../PRODUCTION_PLAN.md).
 
+P7.2 adds [explicit bootstrap](../bootstrap/aws/README.md) and
+[live environment roots](../live/aws/README.md). This directory is now their
+reusable child module; its provider/backend configuration has moved to those
+roots. Native acceptance remains open. Do not apply this child directory or
+reuse legacy state without the migration review in the live-root guide.
+
 ## Required configuration
 
 Use Terraform 1.13.x and a reviewed private variable file. In addition to the
 existing bucket/network/notebook inputs, explicitly set `env`,
-`application_image` and `resource_admission`. This example contains placeholders
+`application_image`, `resource_admission`, control/feed/notebook AMI IDs and
+PostgreSQL minor/CA pins. The live roots supply these through one reviewed
+configuration object. This profile example contains placeholders
 and must not be applied:
 
 ```hcl
@@ -22,7 +30,7 @@ resource_admission = {
   database    = "admission"
   user        = "jarvis_writer"
   secret_arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:stage-admission-ABC123"
-  sslrootcert = "/etc/jarvis/admission/server-ca.pem"
+  sslrootcert = "/etc/jarvis/trust/aws-rds-us-east-1.crt"
   # secret_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/11111111-1111-1111-1111-111111111111"
 }
 ```
@@ -96,8 +104,8 @@ uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_dags/test_
 
 These commands use mocks/fixtures and require no AWS account. Native P7.2 needs
 an approved staging account/role/profile, budget and private environment inputs.
-Control/feed still use dynamic ARM64 host selection/bootstrap while the worker
-architecture is explicit; pinned hosts and compatible signed images must be
-qualified before rollout. Restrict controller dispatch permissions, add explicit
-environment roots and test storage, secrets, private logging, all class envelopes,
-database admission, image pulls and output verification from their real identities.
+Exact account-owned host pins now replace dynamic host selection; the pinned
+offline host recipe still needs a native build and qualification. Use the live
+roots and [native cases](../../docs/aws-staging-contracts.md) to qualify restricted
+dispatch/tagging, storage, secrets, private logging, all class envelopes, database
+admission, image pulls and output verification from their real identities.

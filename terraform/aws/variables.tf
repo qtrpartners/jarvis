@@ -3,6 +3,71 @@ variable "region" {
   default = "us-east-1"
 }
 
+variable "name_prefix" {
+  type    = string
+  default = null
+  validation {
+    condition     = var.name_prefix == null || can(regex("^[a-z][a-z0-9-]{2,30}$", var.name_prefix))
+    error_message = "Use a bounded environment-scoped resource prefix."
+  }
+}
+variable "manage_image_repository" {
+  type    = bool
+  default = true
+}
+variable "image_repository_name" {
+  type    = string
+  default = "research/base"
+}
+variable "batch_job_name" {
+  type    = string
+  default = "research-job"
+}
+variable "batch_job_queue" {
+  type    = string
+  default = "research-queue"
+}
+variable "control_ami_id" {
+  type = string
+  validation {
+    condition     = can(regex("^ami-[0-9a-f]{8,17}$", var.control_ami_id))
+    error_message = "Supply an exact qualified control host AMI."
+  }
+}
+variable "feed_ami_id" {
+  type = string
+  validation {
+    condition     = can(regex("^ami-[0-9a-f]{8,17}$", var.feed_ami_id))
+    error_message = "Supply an exact qualified feed host AMI."
+  }
+}
+variable "storage_gateway_prefix_list_ids" {
+  type    = list(string)
+  default = []
+}
+variable "data_access_profile" {
+  type        = string
+  default     = ""
+  description = "Reviewed non-secret cloud/local database plugin profile; no vendor or market-file fallback."
+  validation {
+    condition     = var.data_access_profile == "" || can(jsondecode(var.data_access_profile))
+    error_message = "Supply a JSON database-access profile."
+  }
+}
+variable "data_access_secret_arns_by_role" {
+  type        = map(set(string))
+  default     = {}
+  description = "Explicit per-role approved database secret grants; no grants by default. Cross-account sources also need owner resource policy/network approval."
+  validation {
+    condition = alltrue([for role, arns in var.data_access_secret_arns_by_role :
+      contains(["job", "feed", "notebook", "research"], role) &&
+      length(arns) > 0 &&
+      alltrue([for arn in arns : can(regex("^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@!-]+$", arn))])
+    ])
+    error_message = "Use exact approved database secret ARNs assigned only to intended reader roles."
+  }
+}
+
 variable "env" {
   type = string
   validation {
@@ -109,6 +174,18 @@ variable "private_subnet_ids" {
   type        = list(string)
   description = "Private subnets for Batch tasks and RDS."
 }
+variable "private_subnet_availability_zones" {
+  type        = list(string)
+  default     = []
+  description = "Known AZ keys for freshly created subnets, in the same order; avoids apply-time for_each keys."
+  validation {
+    condition = length(var.private_subnet_availability_zones) == 0 || (
+      length(var.private_subnet_availability_zones) == length(var.private_subnet_ids) &&
+      length(toset(var.private_subnet_availability_zones)) == length(var.private_subnet_availability_zones)
+    )
+    error_message = "Provide one distinct AZ for each new private subnet, or leave the legacy lookup enabled."
+  }
+}
 
 variable "workload_egress_cidr_blocks" {
   type        = list(string)
@@ -129,21 +206,35 @@ variable "db_instance_class" {
   type    = string
   default = "db.t4g.micro"
 }
+variable "postgres_engine_version" {
+  type = string
+  validation {
+    condition     = can(regex("^16\\.[0-9]+$", var.postgres_engine_version))
+    error_message = "Pin a qualified PostgreSQL 16 minor version."
+  }
+}
+variable "rds_ca_cert_identifier" {
+  type = string
+  validation {
+    condition     = contains(["rds-ca-rsa2048-g1", "rds-ca-rsa4096-g1", "rds-ca-ecc384-g1"], var.rds_ca_cert_identifier)
+    error_message = "Select a reviewed RDS certificate authority."
+  }
+}
 
 variable "control_instance_type" {
   type        = string
-  default     = "t4g.small"
+  default     = "t3.small"
   description = "The control node only dispatches. If it needs more, compute is in the wrong place."
 }
 
 variable "feed_instance_type" {
   type    = string
-  default = "t4g.small"
+  default = "t3.small"
 }
 
 variable "notebook_instance_type" {
   type        = string
-  default     = "m7g.2xlarge"
+  default     = "m7i.large"
   description = "Sized for interactive comfort. Stopped when not in use."
 }
 
@@ -304,7 +395,7 @@ variable "notebook_egress" {
 }
 
 variable "notebook_ami_id" {
-  description = "Approved immutable ARM64 notebook image with Docker, SSM and validated amazon-efs-utils; see packer/aws."
+  description = "Account-owned immutable notebook AMI matching the application architecture, with Docker/SSM and EFS tools when enabled."
   type        = string
   validation {
     condition     = can(regex("^ami-[0-9a-f]{8,17}$", var.notebook_ami_id))

@@ -974,11 +974,22 @@ separates local implementation from native qualification; AWS and Azure remain
   boundaries and policy scope. These are offline tests, not an AWS execution,
   quota, image-architecture, CA-delivery or IAM acceptance receipt. See the
   [AWS runtime guide](terraform/aws/README.md).
-- **P7.2 AWS staging foundation and native contracts — next.** Prepare explicit
-  bootstrap/live environment roots with reviewed remote state, account/role/region,
-  private endpoints, budgets, restricted dispatch IAM, immutable compatible host
-  AMIs, signed application image and CA delivery. Provision a separately governed
-  admission ledger and least-privilege writer; qualify storage, identity allow/deny,
+- **P7.2 AWS staging foundation and native contracts — active; bootstrap and
+  private networking verified, native runtime acceptance open.** Explicit
+  [bootstrap](terraform/bootstrap/aws/README.md) and
+  [live dev/stage/prod roots](terraform/live/aws/README.md) define protected state,
+  account/region guards, private endpoints, budget visibility, restricted dispatch
+  IAM, exact host/image pins and CA delivery. A dedicated protected PostgreSQL
+  admission module and owner initializer separate runtime DML from administrative
+  credentials; a pinned offline host recipe and six manual controller-driven
+  contract DAGs are available. Bootstrap and private-network plans were separately
+  approved, applied and verified, including protected remote state and unchanged
+  follow-up plans. The manual protected AWS publication workflow and provider-bound
+  release evidence are prepared. [Native cases and evidence](docs/aws-staging-contracts.md)
+  remain unqualified until actual execution. MFA remains deferred; existing
+  approvals cover only bootstrap/network, with other AWS work at preparation only.
+  Obtain the reviewed host/image approval, then build/qualify compatible signed images
+  and hosts. Review the platform apply, provision the shared ledger and qualify storage, identity allow/deny,
   secrets, dispatch, output verification and native log delivery. Run successful,
   failed, timed-out, retried and large-memory workloads through the controller and
   verify shared concurrency/quota accounting. Use database-backed synthetic inputs;

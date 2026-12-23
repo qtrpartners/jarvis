@@ -21,7 +21,9 @@ A single module covering all three would be a wrapper around `count` and
 conditional resources that nobody can read and Terraform cannot plan cleanly.
 Three modules are more lines and less complexity.
 
-AWS and Azure remain directly deployable provider roots:
+AWS now uses explicit [bootstrap](bootstrap/aws/README.md) and
+[live dev/stage/prod roots](live/aws/README.md); `terraform/aws` is their reusable
+child module. Azure retains its experimental standalone root.
 
 Both providers are experimental; see the
 [capability matrix](../docs/provider-capabilities.md). AWS now requires an explicit
@@ -30,9 +32,8 @@ profile. Read the [AWS migration guide](aws/README.md) before planning an existi
 environment. Provider roots do not imply native production qualification.
 
 ```bash
-cd terraform/aws     # or azure
-terraform init -backend-config="bucket=my-tfstate"
-terraform apply -var-file=prod.tfvars
+terraform -chdir=terraform/live/aws/stage init -backend-config=/private/path/stage-backend.hcl
+terraform -chdir=terraform/live/aws/stage plan -var-file=/private/path/stage-inputs.json
 ```
 
 The AWS root requires `workload_egress_cidr_blocks` to contain only reviewed

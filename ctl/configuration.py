@@ -385,6 +385,19 @@ def _terraform_values(
         values["NOTEBOOKS_HOST_PATH"] = str(_required_output(notebook_storage, "host_mount_path"))
     elif provider == "aws":
         values["RP_BATCH_JOB_QUEUE"] = str(_required_output(outputs, "batch_job_queue"))
+        contract = outputs.get("runtime_secret_contract", {})
+        config_prefix = (
+            contract.get("airflow_config_prefix", f"research-{environment}/airflow-config")
+            if isinstance(contract, dict)
+            else f"research-{environment}/airflow-config"
+        )
+        values["AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY"] = "sql_alchemy_conn"
+        values["AIRFLOW_FERNET_CONFIG_KEY"] = "fernet_key"
+        values["AIRFLOW_API_JWT_CONFIG_KEY"] = "jwt_secret"
+        if isinstance(contract, dict):
+            values["AIRFLOW_API_PASSWORDS_SECRET_ID"] = str(
+                contract.get("airflow_ui_passwords", {}).get("secret_id", "")
+            )
         notebook_efs = outputs.get("notebook_efs")
         if isinstance(notebook_efs, dict) and notebook_efs.get("host_mount_path"):
             values["RP_NOTEBOOK_STORAGE_MODE"] = "aws-efs"
@@ -399,6 +412,8 @@ def _terraform_values(
             {
                 "connections_prefix": "airflow/connections",
                 "variables_prefix": "airflow/variables",
+                "config_prefix": config_prefix,
+                "sep": "/",
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -460,6 +475,18 @@ def render_configuration(
         values["RP_RESOURCE_CONFIG"] = _string_value(
             "RP_RESOURCE_CONFIG", admission_profile["value"], terraform_dir
         )
+    data_profile = raw_outputs.get("data_access_profile", {})
+    if data_profile.get("value"):
+        if data_profile.get("sensitive"):
+            raise ConfigurationError("database profile output must contain only secret references")
+        from jobs.common.data_access.models import AccessConfig
+
+        profile = _string_value("RP_DATA_ACCESS_CONFIG", data_profile["value"], terraform_dir)
+        try:
+            AccessConfig.model_validate_json(profile)
+        except ValueError:
+            raise ConfigurationError("invalid Terraform database-access profile") from None
+        values["RP_DATA_ACCESS_CONFIG"] = profile
     optional_research = {
         "research_storage_uri": "RP_RESEARCH_STORAGE_URI",
         "research_job_name": "RP_RESEARCH_JOB_NAME",

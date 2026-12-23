@@ -1,0 +1,98 @@
+# AWS staging contracts (P7.2)
+
+The [versioned cases](../config/operations/aws-staging-contracts.v1.json) define
+native acceptance. Local SDK fixtures, Terraform mocks, role tests on disposable
+PostgreSQL, host-recipe validation and image smoke tests are preparation evidence.
+AWS remains experimental until actual native results and ownership are accepted.
+
+## Protected image publication
+
+The manual `aws-staging-publication.yml` workflow runs only from this repository's
+main branch after CI passes for that exact commit. It uses the protected
+`aws-staging` environment and its scoped OIDC publisher role. Before an approved
+publication, set `AWS_STAGING_ACCOUNT_ID`, `AWS_STAGING_REGION`,
+`AWS_STAGING_IMAGE` and `AWS_STAGING_PUBLISH_ROLE` as non-secret environment
+variables. The workflow requires the exact regional `jarvis-stage/base` ECR
+repository and `jarvis/stage/jarvis-stage-publisher` role for that account.
+
+It builds one Linux x86_64 AWS image, smokes every runtime role by digest, enforces
+the vulnerability policy, then signs and attests that digest. The release manifest
+records `image.cloud=aws` and requires AWS smoke success; GCP smoke output cannot
+qualify an AWS release. Keep the release artifact and verify the exact publisher
+workflow identity and provenance before consuming the candidate. A publication
+does not deploy the platform or qualify native contracts; AWS acceptance still
+requires the gates below. Existing GCP workflows retain their own boundaries.
+
+## Execution and evidence
+
+Record an approved window, operator, account/region, source commit, signed image
+digest, exact Batch definition revision and rendered configuration fingerprint.
+Review cost, rollback, private operator access, source-fixture ownership and
+cleanup. Use only approved cloud/local database connections for raw or derived
+market inputs. A separately scoped synthetic database fixture may qualify staging
+contracts but cannot stand in for approved real market data or close Phase 6.
+
+The six `provider_contract_*` DAGs are manual and initially paused. Temporarily
+unpause only the current case, trigger it through the control API with a unique
+safe `probe_id`, retain the DAG/task/try IDs and restore its paused state. Keep
+business schedules paused. Read native Batch job IDs from task/provider evidence
+and match the command run ID and probe environment to that exact DAG run.
+
+| Case | Required observation |
+|---|---|
+| success small/medium/large-memory | real worker and downstream verification succeed using the catalog CPU/memory/timeout, exact image/role/profile and retry-layer policy |
+| large-memory | native request is 8 vCPU/32 GiB and the actual synthetic process touches 17408 MiB; output records that allocation |
+| failure | one controlled failed native attempt; downstream verifier does not succeed and no completion marker appears |
+| retry | first native attempt fails, second succeeds; provider retry attempts stay 1 and both admission charges remain |
+| timeout | a started worker sleeps; the 120-second controller deadline invokes provider termination, native terminal state is failed and no completion marker appears |
+
+The timeout case tests controller cancellation, not the full 30/60/120-minute
+class work deadline. A queued job that never starts is insufficient timeout-work
+evidence. Missing/late terminal state, uncertain job association or missing
+admission receipt fails the case. Retain cancellation reservations until the
+ledger's normal reconciliation/expiry rules apply; never refund failed work.
+
+For every case, read back `DescribeJobs`: account/queue, exact definition revision,
+image, attached role, resource requirements, attempt timeout, retry settings,
+environment/class/cost labels and non-secret admission profile must match the
+accepted deployment. Record start/stop times, terminal status and exit reason.
+Read the actual CloudWatch stream and correlate its `RESOURCE_ATTEMPT` identifier
+with PostgreSQL. Preserve raw private logs only in the approved evidence store;
+publish only bounded results/identifiers, never secret values or market rows.
+
+Success requires actual `_SUCCESS` and `result.json` bytes under the unique
+`integration/provider_probe/dt=<date>/probe_id=<id>` partition, valid metadata,
+nonempty output and the downstream verifier result. Failed/timeout cases require
+confirmed marker absence, not an object-store access error mistaken for absence.
+
+## Additional native gates
+
+- Prove each role's intended storage and secret reads/writes, then demonstrate
+  denied cross-environment dispatch, backup/market-file access and unapproved
+  secret access. Submission tagging must work without allowing relabel/cancel of
+  another environment's jobs; qualify AWS's actual tag-on-create context. Do not
+  broaden cancellation/tag permissions to make a failed gate pass.
+- Confirm worker/control image pulls, remote S3 Airflow logs and CloudWatch Batch
+  streams traverse the reviewed private paths. Confirm default routes and public
+  workload addresses are absent. Check RDS is private/encrypted/protected.
+- Verify PostgreSQL hostname/CA validation and reject a wrong hostname, wrong CA,
+  missing credential, unavailable database and missing admission schema. Confirm
+  all classes share one environment ledger and the writer cannot administer it.
+- Exercise concurrent admissions, aggregate CPU/memory and daily quotas, a real
+  outage and retry/recovery. Compare every attempt's immutable reserved envelope
+  with the catalog; failed/timeout charges must remain. The existing shared
+  admission conformance suite defines those state transitions.
+- Use an owned synthetic PostgreSQL fixture to test approved data-access profiles
+  and database consumption from native identities. Retain query/provenance and
+  source approval references without copying rows into operational evidence.
+- Verify host architecture, AMI manifest, CA file and accepted container digest,
+  control/schema health, replacement behavior and an idempotent Terraform plan.
+- Finish with actual costs and owned-resource cleanup readback. State, protected
+  SQL, backup/EFS retention and continuing endpoint/storage/key charges need an
+  explicit disposition. No implicit deletion-protection override or production
+  promotion is authorized by a staging test.
+
+Record each gate as passed, failed or unqualified, with native resource IDs,
+timestamps and limitations. Close P7.2 only when all required native gates pass;
+local preparation alone cannot change provider maturity. P7.3 adds release,
+observability and isolated recovery acceptance.
