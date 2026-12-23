@@ -1,6 +1,6 @@
 # Provider capabilities and qualification
 
-Status reviewed 2026-12-22. Phase 7 engineering is authorized in parallel with
+Status reviewed 2026-12-23. Phase 7 engineering is authorized in parallel with
 Phase 6 live acceptance. The current [project plan](../PRODUCTION_PLAN.md) is the
 delivery authority; this matrix records evidence boundaries.
 
@@ -14,18 +14,18 @@ Terraform module alone does not qualify a provider.
 |---|---|---|---|
 | Provider maturity | staging; full production acceptance open | experimental | experimental |
 | Mandatory research/IDE expansion (P8/P9) | planned; existing P5.8 local functionality credited | planned; native expanded qualification required | planned; native expanded qualification required |
-| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | no Phase 7 native qualification receipt | no Phase 7 native qualification receipt |
+| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | P7.2 private synthetic staging receipt: six native cases and 13 additional gates; P7.3 operating acceptance open | no Phase 7 native qualification receipt |
 | Batch service | Cloud Run Jobs, three named classes | Fargate Batch, one definition with per-class overrides | ACI; Container Apps Jobs replacement/qualification pending |
-| Runtime contract tests | local contracts and native staged success/failure | actual locked Airflow operator/hook with SDK fixtures: all three classes, timeout envelope, retries, tags, shared profile, terminal success/failure | local dispatcher fixtures; native reliability and service migration pending |
-| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS module, owner initializer, verified profile and exact secret permission; native database/network/CA tests pending | runtime supports shared profiles; provider provisioning/qualification pending |
-| Data access | generic cloud/local database plugins; real source/model approval open | same generic database plugins; native source access pending | same generic database plugins; native source access pending |
-| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | Terraform storage/IAM mocks; submission, tagging and cancellation constrained to environment resources/tags; native allow/deny and restore pending | Terraform storage/identity mocks; native allow/deny and restore pending |
-| Hosts and image | pinned qualified staging host and signed application digest | ECR digest and account-owned exact AMIs; pinned offline x86_64 host recipe; native image/host qualification pending | host and image qualification pending |
-| Secrets | attached identity and versioned private staging references | attached worker role, exact ledger secret ARN and optional KMS conditions; native rotation/key-policy/CA delivery pending | attached identity/key-vault implementation; native qualification pending |
+| Runtime contract tests | local contracts and native staged success/failure | all three classes execute natively; controller-driven success, failure, retry and started-worker timeout pass; output bytes/markers and native logs verified | local dispatcher fixtures; native reliability and service migration pending |
+| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS ledger; native TLS, concurrency/quota, outage denial/recovery and retained-charge checks pass; restore/reconciliation pending P7.3 | runtime supports shared profiles; provider provisioning/qualification pending |
+| Data access | generic cloud/local database plugins; real source/model approval open | generic database plugins qualified against an owned synthetic PostgreSQL source; real source/model approval open | same generic database plugins; native source access pending |
+| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | native storage/secret allow-deny across five runtime roles and control dispatch negatives pass; isolated restore remains P7.3 | Terraform storage/identity mocks; native allow/deny and restore pending |
+| Hosts and image | pinned qualified staging host and signed application digest | qualified account-owned x86_64 AMI and signed ECR digest; native worker architecture and temporary control replacement pass | host and image qualification pending |
+| Secrets | attached identity and versioned private staging references | native attached-role allow-deny, owner-secret denial and pinned CA delivery pass; rotation/key-policy exercises remain separate | attached identity/key-vault implementation; native qualification pending |
 | Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | native metrics, dashboards, alerts and scheduled canaries pending | native metrics, dashboards, alerts and scheduled canaries pending |
-| Releases | GCP staging publication, signed image and recovery workflows | image-only revision preservation tested; exact accepted-revision selection, OIDC and native promotion/rollback pending | native publication/promotion/rollback pending |
+| Releases | GCP staging publication, signed image and recovery workflows | protected GitHub OIDC signed publication passed; serialized accepted-revision selection and native promotion/timed rollback pending P7.3 | native publication/promotion/rollback pending |
 | Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | native SQL/PITR, object, state, notebook/EFS and ledger recovery pending | native SQL, object, state, notebook and ledger recovery pending |
-| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | explicit bootstrap/live roots, protected state, private endpoints and budget monitor implemented; native qualification pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
+| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | reviewed native bootstrap/private platform, protected state and zero-change plan verified; originals stopped/protected and temporary compute removed; billing reconciliation pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
 
 All raw and derived market inputs must come through an approved cloud or local
 database connection. Provider parity introduces no vendor API or market-file input
@@ -76,8 +76,13 @@ latest active AWS definition is still selected by name during legacy deployment;
 an exact revision and serialized release/configuration ownership remain P7.3 work.
 See the [AWS migration guide](../terraform/aws/README.md).
 
-P7.2 remains active. Its manual DAGs and initializer are preparation tooling;
-successful native execution, role/TLS negatives, a database-backed synthetic
-source, shared quota/concurrency/outage checks and final cleanup must be recorded
-before acceptance. MFA is deferred and AWS work remains preparation only until
-the owner approves a concrete paid rollout scope.
+P7.2 is complete in the approved synthetic staging environment. The private
+operating ledger records six actual cases, all 13 additional gates, the signed
+image/qualified host, current SQL schema, role/TLS negatives, shared admission,
+temporary control replacement and final cleanup/state checks. It preserves earlier
+failed attempts, immutable quota charges and the disclosed operator receipt
+serialization exception. Originals are stopped/protected; temporary compute is
+removed. Cost estimates remain provisional pending complete provider billing.
+P7.3 metrics/dashboards/canaries/paging, serialized release/rollback and isolated
+recovery remain open; AWS stays experimental. MFA and real-market source/model
+approval remain deferred. Further paid changes require their own reviewed scope.
