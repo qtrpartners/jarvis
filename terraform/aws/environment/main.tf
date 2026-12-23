@@ -28,18 +28,19 @@ variable "configuration" {
       s3_prefix_list_id = string
       endpoint_services = list(string)
     })
-    buckets                         = object({ data = string, airflow_logs = string, scratch = string, backup = string })
-    application_image               = string
-    host_ami_ids                    = object({ control = string, feed = string, notebook = string })
-    application_cpu_architecture    = optional(string, "X86_64")
-    host_instance_types             = optional(object({ control = string, feed = string, notebook = string }), { control = "t3.medium", feed = "t3.small", notebook = "m7i.large" })
-    database_instance_class         = optional(string, "db.t4g.micro")
-    postgres_engine_version         = string
-    rds_ca_cert_identifier          = string
-    ca_bundle_path                  = string
-    enable_notebook_efs             = optional(bool, false)
-    data_access_profile             = optional(string, "")
-    data_access_secret_arns_by_role = optional(map(set(string)), {})
+    buckets                          = object({ data = string, airflow_logs = string, scratch = string, backup = string })
+    application_image                = string
+    host_ami_ids                     = object({ control = string, feed = string, notebook = string })
+    application_cpu_architecture     = optional(string, "X86_64")
+    host_instance_types              = optional(object({ control = string, feed = string, notebook = string }), { control = "t3.medium", feed = "t3.small", notebook = "m7i.large" })
+    database_instance_class          = optional(string, "db.t4g.micro")
+    postgres_engine_version          = string
+    rds_ca_cert_identifier           = string
+    ca_bundle_path                   = string
+    enable_notebook_efs              = optional(bool, false)
+    data_access_profile              = optional(string, "")
+    data_access_secret_arns_by_role  = optional(map(set(string)), {})
+    data_access_secret_names_by_role = optional(map(set(string)), {})
   })
   validation {
     condition = can(regex("^[0-9]{12}$", var.configuration.account_id)) && alltrue([
@@ -104,6 +105,7 @@ module "platform" {
   resource_admission                = module.admission.profile
   data_access_profile               = var.configuration.data_access_profile
   data_access_secret_arns_by_role   = var.configuration.data_access_secret_arns_by_role
+  data_access_secret_names_by_role  = var.configuration.data_access_secret_names_by_role
   enable_notebook_efs               = var.configuration.enable_notebook_efs
   notebook_egress = concat([for cidr in var.configuration.network.subnet_cidrs :
     { cidr = cidr, protocol = "tcp", port = 443 }], [for cidr in var.configuration.network.subnet_cidrs :

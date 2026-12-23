@@ -150,15 +150,30 @@ resource "aws_iam_role_policy" "control_verification" {
   role   = aws_iam_role.roles["control"].id
   policy = data.aws_iam_policy_document.control_verification.json
 }
+locals {
+  managed_database_secret_names = toset(flatten([for names in values(var.data_access_secret_names_by_role) : tolist(names)]))
+  database_secret_grants = {
+    for role in setunion(toset(keys(var.data_access_secret_arns_by_role)), toset(keys(var.data_access_secret_names_by_role))) : role => setunion(
+      lookup(var.data_access_secret_arns_by_role, role, toset([])),
+      toset([for name in lookup(var.data_access_secret_names_by_role, role, toset([])) : aws_secretsmanager_secret.database_sources[name].arn])
+    )
+  }
+}
+resource "aws_secretsmanager_secret" "database_sources" {
+  for_each                = local.managed_database_secret_names
+  name                    = each.value
+  recovery_window_in_days = 30
+  # Credential bytes and versions are published by the approved database owner.
+}
 data "aws_iam_policy_document" "database_sources" {
-  for_each = var.data_access_secret_arns_by_role
+  for_each = local.database_secret_grants
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
     resources = each.value
   }
 }
 resource "aws_iam_role_policy" "database_sources" {
-  for_each = var.data_access_secret_arns_by_role
+  for_each = local.database_secret_grants
   role     = aws_iam_role.roles[each.key].id
   policy   = data.aws_iam_policy_document.database_sources[each.key].json
 }

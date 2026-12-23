@@ -1,5 +1,6 @@
 output "environment" { value = module.environment.platform.environment }
 output "data_access_profile" { value = module.environment.platform.data_access_profile }
+output "data_access_managed_secrets" { value = module.environment.platform.data_access_managed_secrets }
 output "provider" { value = module.environment.platform.provider }
 output "configuration" { value = module.environment.platform.configuration }
 output "storage_uri" { value = module.environment.platform.storage_uri }

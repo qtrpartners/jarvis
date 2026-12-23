@@ -439,3 +439,54 @@ run "shared_admission_covers_governed_actors_without_owner_credentials" {
     error_message = "Governed actors need only the shared writer secret and private ledger network; owner secrets remain excluded."
   }
 }
+
+run "managed_source_and_isolated_ledger_credentials_keep_distinct_role_grants" {
+  command = apply
+  variables {
+    data_access_secret_arns_by_role = {
+      job = ["arn:aws:secretsmanager:us-east-1:123456789012:secret:approved-external-ABC123"]
+    }
+    data_access_secret_names_by_role = {
+      job      = ["research-prod/data-access/source-reader", "research-prod/data-access/quota-writer"]
+      feed     = ["research-prod/data-access/source-reader"]
+      notebook = ["research-prod/data-access/source-reader"]
+      research = ["research-prod/data-access/source-reader"]
+    }
+  }
+  assert {
+    condition = (
+      length(aws_secretsmanager_secret.database_sources) == 2 &&
+      toset(keys(aws_iam_role_policy.database_sources)) == toset(["job", "feed", "notebook", "research"]) &&
+      data.aws_iam_policy_document.database_sources["job"].statement[0].resources == toset([
+        aws_secretsmanager_secret.database_sources["research-prod/data-access/source-reader"].arn,
+        aws_secretsmanager_secret.database_sources["research-prod/data-access/quota-writer"].arn,
+        "arn:aws:secretsmanager:us-east-1:123456789012:secret:approved-external-ABC123",
+      ]) &&
+      alltrue([for actor in ["feed", "notebook", "research"] :
+        data.aws_iam_policy_document.database_sources[actor].statement[0].resources == toset([aws_secretsmanager_secret.database_sources["research-prod/data-access/source-reader"].arn])
+      ]) &&
+      alltrue([for document in values(data.aws_iam_policy_document.database_sources) :
+        document.statement[0].actions == toset(["secretsmanager:GetSecretValue"])
+      ])
+    )
+    error_message = "Source readers must never inherit another role's isolated quota credential or extra secret actions."
+  }
+}
+
+run "managed_source_foreign_namespace_rejected" {
+  command = plan
+  variables { data_access_secret_names_by_role = { job = ["research-stage/data-access/source-reader"] } }
+  expect_failures = [var.data_access_secret_names_by_role]
+}
+
+run "managed_source_unintended_control_role_rejected" {
+  command = plan
+  variables { data_access_secret_names_by_role = { control = ["research-prod/data-access/source-reader"] } }
+  expect_failures = [var.data_access_secret_names_by_role]
+}
+
+run "managed_source_empty_grant_rejected" {
+  command = plan
+  variables { data_access_secret_names_by_role = { job = [] } }
+  expect_failures = [var.data_access_secret_names_by_role]
+}
