@@ -97,6 +97,12 @@ confirmed marker absence, not an object-store access error mistaken for absence.
   source approval references without copying rows into operational evidence.
 - Verify host architecture, AMI manifest, CA file and accepted container digest,
   control/schema health, replacement behavior and an idempotent Terraform plan.
+- Keep the ledger's `rds.force_ssl=1` apply method explicit. AWS can report
+  `pending-reboot` for a dynamic parameter in a newly attached group even when
+  its instance is already `in-sync`. Match that native method and prove the next
+  plan has no parameter change; the metadata alone does not establish that a
+  running database needs a reboot. Never apply repeated method-only updates to
+  conceal a failed idempotence gate.
 - Finish with actual costs and owned-resource cleanup readback. State, protected
   SQL, backup/EFS retention and continuing endpoint/storage/key charges need an
   explicit disposition. No implicit deletion-protection override or production

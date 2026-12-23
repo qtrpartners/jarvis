@@ -30,9 +30,12 @@ resource "aws_db_subnet_group" "ledger" {
 resource "aws_db_parameter_group" "ledger" {
   name   = "jarvis-${var.env}-admission-tls"
   family = "postgres16"
+  # Match AWS read-back for a newly attached group; implicit "immediate"
+  # otherwise leaves perpetual plan drift even when TLS is on and in sync.
   parameter {
-    name  = "rds.force_ssl"
-    value = "1"
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
   }
 }
 resource "aws_db_instance" "ledger" {
