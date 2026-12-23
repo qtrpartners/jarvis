@@ -170,4 +170,5 @@ Azure currently uses Container Instances rather than Container Apps Jobs; read
 
 ## License
 
-Jarvis is licensed under the [MIT License](LICENSE).
+Copyright (c) 2026 Joshua Myers. All rights reserved.
+Jarvis is proprietary software. See [LICENSE](LICENSE) for terms.

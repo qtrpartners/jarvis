@@ -3,7 +3,7 @@ name = "research-platform"
 version = "0.1.0"
 description = "Self-hosted research and batch platform: one image, many roles."
 requires-python = ">=3.12,<3.13"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 
 # Provider SDKs are NOT here. They live in extras so the image contains one
 # cloud's stack rather than three -- see [project.optional-dependencies].
