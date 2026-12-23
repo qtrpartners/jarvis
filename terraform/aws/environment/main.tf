@@ -106,7 +106,8 @@ module "platform" {
   data_access_secret_arns_by_role   = var.configuration.data_access_secret_arns_by_role
   enable_notebook_efs               = var.configuration.enable_notebook_efs
   notebook_egress = concat([for cidr in var.configuration.network.subnet_cidrs :
-    { cidr = cidr, protocol = "tcp", port = 443 }], [
+    { cidr = cidr, protocol = "tcp", port = 443 }], [for cidr in var.configuration.network.subnet_cidrs :
+    { cidr = cidr, protocol = "tcp", port = 5432 }], [
     { cidr = "${cidrhost(var.configuration.vpc_cidr, 2)}/32", protocol = "udp", port = 53 },
     { cidr = "${cidrhost(var.configuration.vpc_cidr, 2)}/32", protocol = "tcp", port = 53 },
   ])

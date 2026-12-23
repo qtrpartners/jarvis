@@ -94,7 +94,14 @@ output "image_repository" {
 }
 
 output "worker_security_group_ids" {
-  value = [aws_security_group.control.id, aws_security_group.batch.id]
+  value = [aws_security_group.control.id, aws_security_group.batch.id, aws_security_group.notebook.id]
+}
+output "notebook_analysis_access" {
+  description = "Actual notebook security group and outbound rules for native access read-back."
+  value = {
+    security_group_id = aws_security_group.notebook.id
+    egress            = aws_security_group.notebook.egress
+  }
 }
 output "data_access_profile" { value = var.data_access_profile }
 
