@@ -130,6 +130,8 @@ docs/             setup, design, notebook, and operations guides
 - [Production boundary decision](docs/adr/0001-production-boundaries.md)
 - [Production functionality plan](PRODUCTION_PLAN.md)
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
+- [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
+- [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Terraform provider guide](terraform/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

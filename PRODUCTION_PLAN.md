@@ -1,7 +1,8 @@
 # Jarvis production functionality plan
 
-Status: active — P4.1 and P4.1b complete locally; P4.1a, P4.2, and P4.3 have
-retained live acceptance evidence
+Status: active — see phase-level implementation and live acceptance records.
+Scope updated: 2026-12-22 — all research-roadmap additions and desktop/browser
+IDE integration are mandatory for full project completion; P8/P9 are planned.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -61,10 +62,27 @@ functionality using its current security and architecture constraints.
 
 - simultaneous active operation across multiple clouds;
 - Kubernetes unless a measured workload cannot run on the selected batch service;
-- JupyterHub or multi-user notebook tenancy in the initial production release;
+- multi-user notebook tenancy in the initial single-user release (mandatory for
+  full project completion under P8.6);
 - low-latency trading execution;
 - copying the reference repository's package list wholesale; and
 - high availability for an individual notebook session.
+
+### Mandatory completion scope (2026-12-22)
+
+All 18 research capabilities in section 12, Marimo alongside Jupyter, and local
+desktop plus browser IDE integration are required deliverables. The former Tier 2
+and conditional Tier 3 descriptions now express delivery order, not optional scope.
+P8 and P9 below define owners, dependencies and acceptance. Earlier single-user
+release receipts retain their original scope; they do not close these new gates.
+The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
+reconciles the unmerged desktop/browser drafts with current production decisions.
+
+GCP remains the first implementation/qualification target. AWS and Azure must
+independently qualify the expanded research/workspace contract before full project
+completion; base batch parity alone is insufficient. A service may be disabled in
+a particular deployment during staged rollout, but a feature flag does not waive
+its delivery gate. Paid rollout and production changes use existing approvals.
 
 ## 3. GitHub repository linking and access model
 
@@ -261,6 +279,13 @@ Jarvis is production-ready on GCP only when all of the following are true:
   incident procedures are executable runbooks rather than tribal knowledge.
 - **Capacity-tested:** representative small and large jobs complete inside their
   resource and time budgets, and overload behavior is known.
+- **Research-complete:** all section-12 capabilities and Marimo pass the P8
+  functional, access, recovery and operating gates.
+- **Workspace-complete:** required local desktop and browser IDE paths pass P9,
+  including individual isolation and enforced production inspection boundaries.
+
+The last two requirements extend full project completion as of 2026-12-22;
+earlier single-user release evidence remains limited to its accepted scope.
 
 ## 6. Delivery plan
 
@@ -842,7 +867,8 @@ Goal: replace examples with validated business workloads.
   multi-host EFS/alarm/backup-restore acceptance and the 30-day Phase 5 gate remain
   deployment work. V1 requires harmonized UTC calendars; exchange-calendar
   transformations and corporate-action calculations remain approved source
-  contracts. Optional Marimo, MLflow and OpenLineage remain later work.
+  contracts. Marimo, MLflow and OpenLineage are mandatory later work under P8;
+  local P5.8 completion does not satisfy those deliverables.
 
 Exit gate:
 
@@ -1018,6 +1044,99 @@ Exit gate:
 - an explicit provider maturity decision records accepted ownership, operating
   coverage and unresolved limitations. Local tests alone cannot change maturity.
 
+### Phase 8 — Required research platform additions
+
+Status: required; new implementation and live qualification not started by this
+plan change. Platform maintainer coordinates delivery; research, data, security
+and operations owners accept their respective gates. Named assignees are recorded
+before execution. Reuse P5.8 implementations and qualify their outstanding live
+gates instead of rebuilding them. The [research delivery matrix](docs/required-research-delivery-plan.md)
+maps every section-12 capability to one accountable work item and acceptance test.
+
+- **P8.1 / REX-001 — Marimo alongside Jupyter.** Deliver JPR-024–030 from the
+  [Marimo plan](docs/marimo-project-plan.md): locked runtime, authenticated editor,
+  deterministic shared-code examples, health/supervision, release/rollback,
+  verified saved-source recovery and a staged pilot. Retain both notebook formats.
+- **P8.2 / REX-002 — Tracking, catalog and lineage.** Deliver authenticated MLflow
+  with a separate database, recoverable artifacts and retention; extend existing
+  dataset discovery with ownership, licensing, quality and snapshot metadata;
+  emit and reconcile OpenLineage from Airflow and the harness. Tracking/lineage
+  outages must not corrupt an otherwise valid publication or lose queued events.
+- **P8.3 / REX-003 — Locked profiles and managed compute.** Qualify `core`, `quant`,
+  `ml` and `gpu` profiles and CPU/high-memory/accelerator execution, with resource
+  admission, cost attribution, idle shutdown and TTL. An accelerator backend must
+  be explicitly supported and qualified; the existing CPU-only catalog is not proof.
+- **P8.4 / REX-004 — Research observability and data governance.** Show freshness,
+  run/queue state, utilization, cost estimates, quality and storage health; enforce
+  classified dataset/export access, individual identities and environment isolation.
+- **P8.5 / REX-005 — Reports, cache and retention.** Publish immutable HTML/PDF
+  reports with provenance; qualify deterministic content-addressed result reuse,
+  correction invalidation, explicit bypass, and scratch/active/published/regulated
+  retention. All market-data reads, including cache reuse, use approved databases.
+- **P8.6 / REX-006 — Per-user notebooks.** Provide individually authenticated,
+  isolated notebook servers with separate identities, home/scratch storage,
+  kernels, quotas, revocation and recovery. Qualify JupyterHub or an equivalent
+  implementation after identity and storage foundations; a shared Unix account
+  or ordinary EFS directory is insufficient isolation.
+- **P8.7 / REX-007 — Real-time collaboration.** Deliver an authenticated supported
+  Jupyter collaboration path after P8.6, with explicit shared-document grants,
+  concurrent-save/reconnect behavior, revocation, audit and restore. Qualify
+  Marimo collaboration only if exposed; Marimo editor delivery remains required.
+- **P8.8 / REX-008 — Integrated research/provider acceptance.** Complete the
+  outstanding P5.8 cloud notebook-to-batch/reproduction, point-in-time and EFS
+  qualification; exercise all section-12 capabilities in GCP, then AWS and Azure.
+  Preserve owner-approved exchange-calendar/corporate-action source contracts.
+
+Exit gate: each research delivery-matrix row has retained functional, access,
+recovery and operating evidence; two isolated users complete an authorized shared
+research task; a saved notebook result is reproduced after workspace loss; tracking,
+lineage, report and dataset identities agree; required CPU/high-memory/accelerator
+profiles have native evidence; and each production-labelled provider accepts the
+expanded contract. P6 paging, backup coverage and 30-day reviews remain required.
+
+### Phase 9 — Required desktop and browser IDE integration
+
+Status: required; planned. The platform/workspace maintainer owns implementation,
+security owns access acceptance and operations owns lifecycle/recovery. Adopt the
+useful M8/M11/M12/M13 requirements from the surveyed drafts through the current
+contracts in [the IDE delivery plan](docs/ide-integration-project-plan.md).
+
+- **P9.1 / IDE-001 — Environment and workspace contract.** Add atomic `ctl env`
+  selection for development/testing/production and a versioned workspace manifest
+  binding user, environment, source, digest, configuration, approved databases,
+  extensions, resources, ports and lifetime. Reject inconsistent targets.
+- **P9.2 / IDE-002 — Shared approved-run API.** Reuse and extend existing run and
+  research contracts for CLI, desktop and web; persist status/logs/cancellation,
+  manifests and audit independently of the editor connection. Testing uses clean
+  candidates; production permits only registered jobs from accepted signed images.
+- **P9.3 / IDE-003 — Local desktop integration.** Qualify VS Code and JetBrains
+  local dev-container and remote edit/test/debug paths, plus a third compatible
+  client such as Zed under a documented support matrix.
+- **P9.4 / IDE-004 — Isolated remote workspace lifecycle.** Implement `ctl ide`
+  start/open/status/stop/doctor, individual identity/storage, restricted tunnels,
+  quotas, idle/absolute expiry, cost labels and verified cleanup. Reuse P8.6's
+  identity/storage provisioning rather than building another tenancy system.
+- **P9.5 / IDE-005 — Web launch and authorization.** Deploy environment-fixed
+  SSO/MFA-protected console launch/status/run surfaces and an HTTPS IDE gateway;
+  qualify a browser editor in an ADR. Authorize HTTP and WebSocket connections
+  per user/workspace, with session revocation and no direct backend ingress.
+- **P9.6 / IDE-006 — Production inspection.** Pin an isolated read-only surface
+  to deployed source/image; deny arbitrary terminal, write, install, task/debug
+  execution and production credential access on the server. Provide a dedicated
+  source/log viewer where a general IDE cannot enforce the profile.
+- **P9.7 / IDE-007 — Joint acceptance and provider rollout.** Verify desktop and
+  browser loops, copied-link/cross-user/cross-environment denial, active-session
+  revocation, approved previews, save/reconnect, replacement/restore, upgrades and
+  rollback. Qualify GCP first, then independently AWS and Azure.
+
+Exit gate: all IDE delivery rows pass; desktop and browser clients use the same
+accepted workspace/run contracts, identity isolation and data restrictions; source
+survives replacement according to the declared recovery policy; expiry removes
+resources and identity; production restrictions hold on every exposed API; and
+provider/client limitations are explicit. Notebook browser access alone does not
+satisfy the browser IDE gate. Full project completion requires P8 and P9 as well
+as the outstanding P0–P7 gates.
+
 ## 7. Verification matrix
 
 | Layer | Pull request | Staging | Production/drill |
@@ -1035,6 +1154,9 @@ Exit gate:
 | Notebook storage | mount/ownership configuration tests | EFS TLS/IAM allow/deny, multi-host visibility, backup restore | missing-mount fail-closed test and quarterly recovery drill |
 | Research reproducibility | notebook execution, template, and manifest schema tests | reproduce a fixture through notebook and batch paths | sampled published-result reproduction and provenance audit |
 | Research access | policy and negative-access tests | per-role dataset/export checks | quarterly entitlement, export, and shared-workspace review |
+| Research additions | locked Marimo/profiles, lineage, report, cache and retention contracts | integrated notebook/batch/tracking/catalog reproduction, accelerator and two-user collaboration | expanded provider qualification, restoration, retention and operating review |
+| Desktop IDEs | workspace manifest/dev-container and client configuration | VS Code, JetBrains and third-client edit/test/debug; environment and tunnel denial | pinned inspection, extension policy, revocation and workspace recovery |
+| Browser IDEs | gateway route/identity and browser editor contracts | authenticated HTTP/WebSocket, copied-link denial, reconnect, preview and expiry | active-session revocation, backend production denial, upgrades/rollback and restore |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1083,7 +1205,15 @@ reproducible build
   -> generic cloud/local data-access plugins and dataset contracts
   -> reproducible research workflow + dataset discovery
   -> observability + 30-day production proving period
+  -> required research additions + isolated notebook collaboration (P8)
+  -> desktop/browser workspace acceptance (P9)
+  -> independent expanded AWS/Azure qualification + full project completion
 ```
+
+This shows completion dependencies, not a requirement to serialize every task.
+GCP research and IDE implementation may overlap provider parity; REX-006/IDE-004
+share individual identity/storage provisioning. Release/qualification gates still
+apply before enablement.
 
 Create the first work items in this order:
 
@@ -1133,6 +1263,14 @@ Create the first work items in this order:
     shared job harness; verify an end-to-end input-to-result lineage graph.
 23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
+24. `JPR-024`–`JPR-030` — deliver required Marimo runtime, authenticated service,
+    operational integration and staged recovery/rollback acceptance (REX-001).
+25. `REX-002`–`REX-008` — complete the remaining required research matrix,
+    including JPR-021/022/023, profiles, governance, reports/cache/retention,
+    isolated multi-user notebooks, collaboration and integrated qualification.
+26. `IDE-001`–`IDE-007` — deliver environment/run/workspace contracts, desktop
+    clients, browser console/gateway, production inspection and joint native
+    acceptance. Preserve existing Marimo JPR identifiers.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1154,9 +1292,11 @@ storage, secret, and recovery foundations.
 | Infrastructure plans are technically valid but unaffordable | Budgets, cost labels, quotas, representative load tests, and monthly cost review |
 | Data reruns silently differ | Source checksums, schema versions, lineage, deterministic transforms, and correction manifests |
 | Notebook output cannot be reproduced | Reviewable text pairing, clean execution tests, immutable run manifests, and published-result sampling |
-| Shared notebook storage causes overwrite or data leakage | Per-team roots, individual identity where needed, no concurrent `.ipynb` editing, and approved databases for market-data inputs |
+| Shared notebook storage causes overwrite or data leakage | Individual workspace identities/storage, explicit shared-document grants, qualified collaboration instead of concurrent ordinary filesystem edits, and approved database inputs |
 | Interactive research consumes unbounded resources | Named profiles, idle shutdown, duration/concurrency limits, project labels, and budget alerts |
 | Production label is applied to untested providers | Capability matrix backed by provider-specific integration and recovery evidence |
+| An IDE leaks credentials or authority across users/environments | Individual identities, fixed origins, manifest/extension policy, restricted tunnels, active-session revocation and enforced production inspection |
+| Mandatory profiles and editor services diverge from accepted batch runtime | One controlled provider/profile image family, pinned digests, compatibility ADRs and joint notebook/CLI/IDE/batch reproduction |
 
 ## 11. Completion artifacts
 
@@ -1170,18 +1310,23 @@ The production release should leave behind:
 - data contracts, adapter contract tests, lineage and data-quality evidence;
 - a research-project template, notebook policy, run-manifest schema, dataset catalog,
   and at least one independently reproduced published result;
+- qualified Jupyter/Marimo workflows, MLflow and OpenLineage restoration/reconciliation,
+  locked CPU/high-memory/GPU profiles, immutable reports, cache and retention evidence;
+- accepted per-user tenancy and collaboration with access/revoke/save/restore proof;
+- workspace manifests, extension lock and supported desktop/browser client matrix,
+  gateway authorization, production inspection and lifecycle/recovery evidence;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and
-- a provider capability matrix that names GCP production and accurately labels AWS
-  and Azure according to their test evidence.
+- a provider capability matrix that records each cloud's independently accepted
+  maturity, including the required expanded research and workspace contracts.
 
-## 12. Research environment improvement roadmap
+## 12. Mandatory research environment roadmap
 
-The [Marimo survey and delivery plan](docs/marimo-project-plan.md) adds optional
+The [Marimo survey and delivery plan](docs/marimo-project-plan.md) adds required
 Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
 includes the current-code survey, production-template guidance, deployment and
-recovery integration, and explicit acceptance gates. Status: proposed; not started.
+recovery integration, and explicit acceptance gates. Status: mandatory; not started.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks
@@ -1190,10 +1335,11 @@ derived market-data inputs, object storage retains artifacts and reproducible
 snapshots, batch services perform durable computation, and run manifests connect
 code, environment, database/query/snapshot identity, parameters, and outputs.
 
-This is a capability backlog, not a requirement to deploy every listed service. Tier 1
-extends the production critical path. Tier 2 should follow after the underlying data,
-identity, and recovery controls are stable. Tier 3 remains conditional on measured
-team and workload needs.
+Every numbered capability below is mandatory for full project completion. The tiers
+retain their dependency order: individual research, team governance, then isolated
+multi-user collaboration. P8 maps these requirements to delivery and acceptance;
+P9 adds mandatory desktop and browser IDE integration. Existing local functionality
+is credited, while its remaining live gates still require evidence.
 
 ### Tier 1 — Reproducible individual research
 
@@ -1249,7 +1395,7 @@ Tier 1 exit criteria:
    manifests, and experiment records without making the lineage backend a runtime
    dependency of successful data publication.
 10. **Offer controlled environment profiles.** Publish locked `core`, `quant`, `ml`,
-    and any justified `gpu` image profiles with digests, owners, resource limits, and
+    and `gpu` image profiles with digests, owners, resource limits, and
     support windows. Do not allow runtime `pip install` changes to masquerade as a
     reproducible production environment.
 11. **Provide resource-aware interactive compute.** Let users choose approved CPU,
@@ -1275,19 +1421,17 @@ Tier 1 exit criteria:
     or regulated. Expire abandoned scratch artifacts automatically while retaining
     published manifests and all referenced evidence for the approved period.
 
-### Tier 3 — Conditional multi-user capabilities
+### Tier 3 — Required multi-user capabilities
 
-17. **Introduce per-user notebook tenancy when justified.** If simultaneous users,
-    independent access revocation, or untrusted workloads make a shared host unsafe,
-    adopt individually authenticated and isolated servers such as
+17. **Introduce per-user notebook tenancy.** Provide individually authenticated and
+    isolated servers with independent revocation, using an implementation such as
     [JupyterHub](https://jupyterhub.readthedocs.io/en/latest/explanation/singleuser.html).
     Give each user a separate workspace identity and storage root; expose shared data
-    through explicit read or write grants. This is not part of the initial single-user
-    production gate.
-18. **Enable real-time collaboration only after individual identity.** JupyterLab 4
-    supports an optional
+    through explicit read or write grants. This is required for full completion
+    after the initial single-user release.
+18. **Deliver real-time collaboration after individual identity.** Qualify a supported
     [real-time collaboration extension](https://jupyterlab.readthedocs.io/en/stable/user/rtc.html),
-    but it must have an approved authentication, authorization, audit, and recovery
+    with an approved authentication, authorization, audit, and recovery
     model. Collaboration does not replace Git review, run manifests, or experiment
     tracking, and the same notebook must not be edited concurrently through ordinary
     EFS-backed sessions.
@@ -1296,4 +1440,34 @@ Before adopting an additional platform such as a table format, distributed execu
 engine, catalog UI, or feature store, document the measured limitation in the current
 Polars/DuckDB/Parquet and cloud-batch design. Prefer extending the existing interfaces
 until concurrency, scale, transaction, or discovery requirements justify the new
-operational surface.
+operational surface. This measured-need rule applies to additional unlisted systems,
+not to the mandatory capabilities above.
+
+## 13. Remaining engineering effort
+
+Planning estimate as of 2026-12-22; person-hours, not committed dates or measured
+time. The original 300–500-hour estimate covered remaining P0–P7 production/provider
+work only. Mandatory research and IDE delivery expands the baseline as follows.
+Shared identity, tenancy, storage, approved-run and provider tooling are counted
+once; each new capability includes its focused verification and documentation.
+
+| Remaining work | Engineering hours |
+|---|---:|
+| Existing GCP acceptance, AWS qualification and Azure parity (P0–P7) | 300–500 |
+| Marimo runtime/editor/release/recovery (P8.1) | 40–70 |
+| Tracking, catalog extension and lineage (P8.2) | 80–140 |
+| Locked profiles, accelerator and resource observability (P8.3; observability part of P8.4) | 80–140 |
+| Data guardrails, reports, cache and retention (remaining P8.4–P8.5) | 70–120 |
+| Shared per-user tenancy and real-time collaboration (P8.6–P8.7) | 100–180 |
+| Environment/run contract, desktop IDEs, console/gateway and production viewer (P9.1–P9.6) | 220–360 |
+| Expanded research/IDE qualification across providers (P8.8/P9.7; incremental to base parity) | 80–140 |
+| **Remaining subtotal** | **970–1,650** |
+| **Planning allowance including 20% integration uncertainty, rounded** | **1,200–2,000** |
+
+These ranges assume approved source schemas, reusable identity/workspace components,
+one qualified browser IDE, one Jupyter collaboration implementation and maintained
+provider services. Re-estimate after the profile/accelerator and IDE qualification
+ADRs. Source/model redesign, separate Mos agent-authoring/GitHub broker proposals,
+and unlisted infrastructure platforms are outside these numbers. The required
+30-day operating review and Marimo pilot add elapsed time; engineering attention
+for setup, review and fixes is included rather than billing every waiting hour.

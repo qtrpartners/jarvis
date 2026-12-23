@@ -1,12 +1,23 @@
 # Marimo alongside Jupyter: survey and delivery plan
 
-Status: proposed; implementation not started. Surveyed 2026-12-18.
+Status: mandatory delivery under P8.1; implementation not started.
+Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
 [`01c98888e8fb363f2bd036e3879f3520d916e6b8`](https://github.com/qtrpartners/jarvis/tree/01c98888e8fb363f2bd036e3879f3520d916e6b8).
 Planning owner: Jarvis maintainer; implementation and operations assignees must be
 named before their milestone starts. Estimates below are sequencing guidance,
 not commitments. This document adds scope to P5.8 and Tier 1 of
 [the production plan](../PRODUCTION_PLAN.md); it does not declare those complete.
+
+The 2026-12-22 completion decision makes JPR-024–030 required. Preserve these
+merged IDs; the unmerged IDE draft's reuse of them is superseded by IDE-001–007.
+See the [version survey](ide-integration-project-plan.md) and
+[required research matrix](required-research-delivery-plan.md). The historical
+single-user pilot below is an incremental stage: per-user isolation and Jupyter
+collaboration are now required separately under P8.6/P8.7. General desktop/browser
+IDE delivery is required under P9. Service flags control staged deployment rather
+than making project delivery optional. No new implementation or acceptance is
+claimed by this scope update.
 
 ## 1. Survey of plan and implemented code
 
@@ -24,7 +35,7 @@ rollback descriptions are no longer an adequate account of the implementation.
 | Durable workspace | `compose/notebook.storage.yml`, `terraform/gcp/compute.tf`, `terraform/aws/notebook_efs.tf`, `packer/gcp/files/jarvis-notebook-storage`, `docs/notebooks.md` | GCP disk/snapshots and optional AWS EFS are implemented. Live replacement/restore evidence and AWS host-image/EFS acceptance remain distinct from configuration presence. |
 | Deployment/configuration | `ctl/configuration.py`, `ctl/commands/deploy.py`, `ctl/release.py`, `packer/gcp/files/jarvis-compose`; configuration, release, deployment and supervisor tests | Notebook is a host role; Jupyter is a service. Compose overlay selection must be shared by deployment, supervisor, shell and logs. Supervisor currently accepts running containers with no Docker healthcheck, so process liveness alone cannot qualify Marimo readiness. |
 | Release and recovery | `.github/workflows/ci.yml`, `release.yml`, `staging-integration.yml`, `recovery-drill.yml`, `scripts/release_evidence.py`, `gcp_staging_integration.py`, `gcp_recovery_drill.py` | Latest baseline CI succeeded. Recent staging runs were skipped; latest listed recovery run failed. Neither demonstrates a successful live acceptance exercise. |
-| Research roadmap | Production-plan P5.8, JPR-018 through JPR-023, section 12 | P5.8 now implements Jupytext/project generation, manifests, notebook-to-batch API, catalog discovery and UTC point-in-time guards locally. Live cloud acceptance, tracking and OpenLineage remain pending. Marimo integration is still proposed. |
+| Research roadmap | Production-plan P5.8, JPR-018 through JPR-023, section 12 | P5.8 now implements Jupytext/project generation, manifests, notebook-to-batch API, catalog discovery and UTC point-in-time guards locally. Live cloud acceptance, tracking and OpenLineage remain pending. Marimo integration is mandatory and planned under P8.1. |
 
 GitHub observations, retrieved on the survey date:
 
@@ -41,7 +52,7 @@ frozen install, image build or cloud drill.
 
 ## 2. Outcome, constraints, and design proposal
 
-A single researcher can continue using Jupyter `.ipynb` notebooks and optionally
+A researcher can continue using Jupyter `.ipynb` notebooks and must be able to
 edit native Marimo `.py` notebooks on the same Jarvis notebook host. Both import
 the same maintained Python functions and access storage through existing helpers.
 A disposable example in each interface must produce the same deterministic
@@ -56,7 +67,7 @@ Marimo, and batch consumers use the same interface without provider-specific cod
 Proposed architecture:
 
 - Keep host/deployment role `notebook` and existing `ctl deploy notebook` semantics.
-  Keep Jupyter enabled by default. Add opt-in Marimo as a second Compose service
+  Keep Jupyter enabled by default. Add deployment-gated Marimo as a second Compose service
   on that host, using the same exact image digest and attached notebook identity.
 - Add Marimo to the shared runtime dependencies, regenerate `uv.lock` with the
   resolver, and verify each existing provider extra independently. Preserve the
@@ -66,7 +77,7 @@ Proposed architecture:
   host mapping `127.0.0.1:2718:2718`; retain Jupyter's 8888 mapping. Document
   SSH/IAP forwards for both ports. No new public firewall rule is needed.
 - Use `RP_NOTEBOOK_MARIMO_ENABLED`, default false, as validated non-secret policy.
-  Plan `compose/notebook.marimo.yml` as an optional overlay. A single resolved
+  Plan `compose/notebook.marimo.yml` as a deployment-controlled overlay. A single resolved
   Compose-file list must include it consistently in every operational command.
   Avoid profiles that accidentally include disabled services in health checks.
 - Mount the same verified workspace at `/data/notebooks`, including the GCP
@@ -96,10 +107,12 @@ cell order and reactive dependencies, and compares designated results. Conversio
 and export can execute code depending on options; execute only reviewed fixtures
 in an isolated test context. Do not promise lossless round trips or UI equivalence.
 
-Non-goals: replacing Jupyter, public Marimo apps, multi-user tenancy, collaborative
-editing, a second image/environment, a new scheduler, or automatic promotion of
-reactive cells to production jobs. Browser closure may end interactive work;
-durable computation continues to use existing job modules and batch services.
+This runtime slice retains Jupyter and delivers a staged single-user Marimo service.
+P8.6/P8.7 subsequently deliver required isolated tenancy and Jupyter collaboration;
+P9 delivers desktop/browser IDE workspaces. Public Marimo applications and automatic
+promotion of reactive cells to production jobs remain outside this slice. Browser
+closure may end interactive work; durable computation continues through existing
+job modules and batch services.
 
 ## 3. Production-template guidance applied
 
@@ -126,15 +139,16 @@ All entries are **not started**. Owners are accountable roles pending assignment
 |---|---|---|---|
 | JPR-024 / none | Record ADR 0002; qualify a released Marimo version with Python 3.12, Airflow and each provider extra; choose secure token delivery, HTTP/WebSocket probes, proposed limits and image-size budget. | Resolver-generated candidate lock; CLI behavior against installed version; threat review of host, container network and browser boundary; explicit decision on limits and secret source. Block on unresolved authentication. | Platform maintainer / M0 |
 | JPR-025 / 024 | Add dependency/lock and `marimo` dispatch; add synthetic native notebook and shared pure-function fixture outside ignored private `notebooks/`. | Frozen installs for GCP/AWS/Azure; native notebook validates and executes headlessly with bounded timeout and no cloud/network dependency; deterministic result matches Jupyter example. Test entrypoint argument handling and exit/SIGTERM behavior. | Runtime maintainer / M1 |
-| JPR-026 / 025 | Add optional Compose overlay and typed enablement key; update `ctl/configuration.py`, `ctl/commands/_util.py` allowlists, runtime base/example configuration, deployment packaging, storage/systemd overlays. | Missing key defaults to Jupyter only; bad values rejected; fingerprint changes on toggle; Compose render verifies digest equality, loopback ports, UID 50000, verified volume, resource limits, bounded log rotation and no secrets. Missing PD/EFS mount fails closed for both services. | Platform maintainer / M2 |
+| JPR-026 / 025 | Add deployment-controlled Compose overlay and typed enablement key; update `ctl/configuration.py`, `ctl/commands/_util.py` allowlists, runtime base/example configuration, deployment packaging, storage/systemd overlays. | Missing key defaults to Jupyter only; bad values rejected; fingerprint changes on toggle; Compose render verifies digest equality, loopback ports, UID 50000, verified volume, resource limits, bounded log rotation and no secrets. Missing PD/EFS mount fails closed for both services. | Platform maintainer / M2 |
 | JPR-027 / 026 | Share effective Compose selection across deploy, `ctl/release.py`, shell/logs and baked `jarvis-compose`; add authenticated editor readiness probe and explicit enabled-service inventory. | Existing Jupyter CLI defaults pass; Marimo shell/log selection works; disabled Marimo omitted from health; a running but unresponsive Marimo fails readiness; failed candidate restores prior digest AND prior configuration/service set. Probe has timeout and no notebook execution. | Platform maintainer / M2 |
 | JPR-028 / 027 | Extend `scripts/smoke-image.sh`, relevant tests and pinned reusable CI in `jarvis-automation`; update release/staging evidence and baked-host artifact inputs. | All three image variants start both editors; unauthenticated Marimo access denied; tunneled HTTP/WebSocket interaction and save/reopen work; both services use identical release identity; no credentials in logs/evidence. Update reusable workflow full SHA in Jarvis if it changes. | CI/release maintainer / M3 |
-| JPR-029 / 025 | Extend JPR-018 research-template design for both notebook types; add format-specific hygiene and optional conversion guide; update README, notebook, configuration and reproducibility documentation. | Fresh research example imports shared code from both interfaces; clean execution matches fixture result; outputs/metadata reviewed; conversion preserves original and documents unsupported cases. Document exact frozen commands, stop/start and tunnel steps. | Research maintainer / M3 |
-| JPR-030 / 028,029 | Opt-in GCP stage pilot; restart, host replacement/restore and rollback drills; review metrics before wider enablement. | Retained evidence binds source SHA, lock hash, image digest, config fingerprint, host image, fixture checksum and both results. Saved files survive replacement; each editor reconnects; forced unhealthy candidate rolls back; agreed budgets pass. | Operator and research owner / M4 |
+| JPR-029 / 025 | Extend JPR-018 research-template design for both notebook types; add format-specific hygiene and a conversion guide for user-selected migrations; update README, notebook, configuration and reproducibility documentation. | Fresh research example imports shared code from both interfaces; clean execution matches fixture result; outputs/metadata reviewed; conversion preserves original and documents unsupported cases. Document exact frozen commands, stop/start and tunnel steps. | Research maintainer / M3 |
+| JPR-030 / 028,029 | Required, separately approved GCP stage pilot; restart, host replacement/restore and rollback drills; review metrics before wider enablement. | Retained evidence binds source SHA, lock hash, image digest, config fingerprint, host image, fixture checksum and both results. Saved files survive replacement; each editor reconnects; forced unhealthy candidate rolls back; agreed budgets pass. | Operator and research owner / M4 |
 
 M0 is a qualification spike; M1 is the local walking skeleton; M2 completes
 operations; M3 qualifies artifacts and workflows; M4 is a separately evidenced
-live pilot. No calendar deadline or engineering estimate is approved. JPR-024
+live pilot. The production plan records a remaining-effort estimate; no calendar
+deadline or delivery commitment is assigned. JPR-024
 through JPR-030 extend, rather than replace, JPR-018 through JPR-023. Basic editor
 support need not wait for experiment tracking, catalog, or a future research CLI.
 
@@ -202,6 +216,7 @@ into the launcher without verifying the installed CLI.
 - [Jupyter migration](https://docs.marimo.io/guides/coming_from/jupyter/): migration limitations and format differences.
 - [Exporting](https://docs.marimo.io/guides/exporting/): supported export workflows.
 
-Public run-mode applications, multi-user isolation, AWS/Azure live qualification,
-and notebook-to-batch convenience controls remain separate work. Revisit them
-only with a named user requirement and an owned acceptance plan.
+Public run-mode applications remain outside this delivery slice. Required per-user
+isolation/collaboration, provider qualification and notebook-to-batch acceptance
+are owned by P8.6–P8.8. Required general desktop/browser IDE acceptance is P9.
+Track their separate receipts rather than treating this editor service as proof.
