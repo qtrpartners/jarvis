@@ -52,3 +52,45 @@ run "unbounded_budget_is_rejected" {
   variables { monthly_budget_usd = 0 }
   expect_failures = [var.monthly_budget_usd]
 }
+run "immutable_subject_preserves_exact_repository_and_environment" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@123/jarvis@456" }
+  assert {
+    condition = (
+      one([for condition in data.aws_iam_policy_document.publication_trust.statement[0].condition : one(condition.values) if condition.variable == "token.actions.githubusercontent.com:sub"]) == "repo:qtrpartners@123/jarvis@456:environment:aws-staging" &&
+      one([for condition in data.aws_iam_policy_document.publication_trust.statement[0].condition : one(condition.values) if condition.variable == "token.actions.githubusercontent.com:aud"]) == "sts.amazonaws.com" &&
+      aws_iam_role.publisher.max_session_duration == 3600
+    )
+    error_message = "Immutable identity must keep one exact repository, environment, audience and session boundary."
+  }
+}
+run "foreign_immutable_repository_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@123/other@456" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}
+run "foreign_immutable_owner_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:other@123/jarvis@456" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}
+run "wildcard_immutable_identity_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@123/jarvis@*" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}
+run "caller_environment_suffix_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@123/jarvis@456:environment:aws-production" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}
+run "partial_immutable_identity_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@123/jarvis" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}
+run "zero_immutable_id_is_rejected" {
+  command = plan
+  variables { github_oidc_subject_prefix = "repo:qtrpartners@0/jarvis@456" }
+  expect_failures = [var.github_oidc_subject_prefix]
+}

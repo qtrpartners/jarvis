@@ -27,7 +27,8 @@ PY
 cd "$bundle_root"
 sha256sum --check --strict SHA256SUMS
 # All dependencies must be in the reviewed archive. No repository/network fallback.
-sudo dnf install --disablerepo='*' -y ./packages/*.rpm
+# Disabling plugins also prevents AL2023's release-info request.
+sudo dnf --noplugins install --disablerepo='*' -y ./packages/*.rpm
 sudo install -d -m 0755 /usr/local/lib/docker/cli-plugins
 sudo install -m 0755 docker-compose /usr/local/lib/docker/cli-plugins/docker-compose
 unzip -q awscliv2.zip -d aws-cli-install

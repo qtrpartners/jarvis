@@ -15,10 +15,11 @@ provider "aws" {
 data "aws_partition" "current" {}
 
 locals {
-  prefix             = "jarvis-${var.env}"
-  github_environment = { dev = "aws-dev", stage = "aws-staging", prod = "aws-production" }[var.env]
-  state_bucket_arn   = "arn:${data.aws_partition.current.partition}:s3:::${var.state_bucket}"
-  repository_arn     = "arn:${data.aws_partition.current.partition}:ecr:${var.region}:${var.account_id}:repository/${local.prefix}/base"
+  prefix                = "jarvis-${var.env}"
+  github_environment    = { dev = "aws-dev", stage = "aws-staging", prod = "aws-production" }[var.env]
+  github_subject_prefix = coalesce(var.github_oidc_subject_prefix, "repo:${var.github_repository}")
+  state_bucket_arn      = "arn:${data.aws_partition.current.partition}:s3:::${var.state_bucket}"
+  repository_arn        = "arn:${data.aws_partition.current.partition}:ecr:${var.region}:${var.account_id}:repository/${local.prefix}/base"
 }
 
 resource "aws_kms_key" "state" {
@@ -140,7 +141,7 @@ data "aws_iam_policy_document" "publication_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:environment:${local.github_environment}"]
+      values   = ["${local.github_subject_prefix}:environment:${local.github_environment}"]
     }
   }
 }
