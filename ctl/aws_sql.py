@@ -20,8 +20,8 @@ from jobs.common.data_access.models import Source
 from jobs.common.resources import Admission, AdmissionConfig
 
 
-def grant_runtime(connection: Any, kind: str, database: str, writer: str, password: str) -> None:
-    """Grant a migration writer or a ledger writer without quota-refund privileges."""
+def initialize_runtime_role(connection: Any, writer: str, password: str) -> None:
+    """Create an ordinary login without requiring a PostgreSQL superuser owner."""
     # Let libpq prepare the standard server verifier so credential DDL does not
     # contain the plaintext password. Database audit output still stays private.
     verifier = connection.pgconn.encrypt_password(
@@ -29,12 +29,41 @@ def grant_runtime(connection: Any, kind: str, database: str, writer: str, passwo
     ).decode()
     if not connection.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (writer,)).fetchone():
         connection.execute(sql.SQL("CREATE ROLE {}").format(sql.Identifier(writer)))
+    privileged = connection.execute(
+        "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls "
+        "FROM pg_roles WHERE rolname=%s",
+        (writer,),
+    ).fetchone()
+    if not privileged or any(privileged):
+        raise RuntimeError("runtime role must not have administrative attributes")
+    memberships = connection.execute(
+        "SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member "
+        "WHERE r.rolname=%s",
+        (writer,),
+    ).fetchone()[0]
+    if memberships:
+        raise RuntimeError("runtime writer must not have inherited or assumable roles")
+    # RDS owners have CREATEROLE, not PostgreSQL superuser. Even setting the
+    # negative NOSUPERUSER/NOREPLICATION flags can be forbidden there. New roles
+    # default to neither capability; verify all attributes before and after the
+    # permitted login update, and reject any unexpectedly privileged role.
     connection.execute(
-        sql.SQL(
-            "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION "
-            "NOBYPASSRLS NOINHERIT PASSWORD {}"
-        ).format(sql.Identifier(writer), sql.Literal(verifier))
+        sql.SQL("ALTER ROLE {} LOGIN NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD {}").format(
+            sql.Identifier(writer), sql.Literal(verifier)
+        )
     )
+    actual = connection.execute(
+        "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls,rolinherit,"
+        "rolcanlogin FROM pg_roles WHERE rolname=%s",
+        (writer,),
+    ).fetchone()
+    if actual != (False, False, False, False, False, False, True):
+        raise RuntimeError("runtime role attributes do not match the least-privilege contract")
+
+
+def grant_runtime(connection: Any, kind: str, database: str, writer: str, password: str) -> None:
+    """Grant a migration writer or a ledger writer without quota-refund privileges."""
+    initialize_runtime_role(connection, writer, password)
     connection.execute(
         sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(database))
     )
@@ -61,13 +90,6 @@ def grant_runtime(connection: Any, kind: str, database: str, writer: str, passwo
         )
     else:
         raise ValueError("unsupported SQL bootstrap kind")
-    memberships = connection.execute(
-        "SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member "
-        "WHERE r.rolname=%s",
-        (writer,),
-    ).fetchone()[0]
-    if memberships:
-        raise RuntimeError("runtime writer must not have inherited or assumable roles")
     if kind == "admission":
         denied = connection.execute(
             "SELECT has_table_privilege(%s,'public.resource_attempt','DELETE'), "

@@ -9,7 +9,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from ctl.aws_sql import _stage, grant_runtime, initialize
+from ctl.aws_sql import _stage, grant_runtime, initialize, initialize_runtime_role
 from jobs.common.data_access.models import Source
 from jobs.common.resources import Admission, AdmissionConfig
 
@@ -199,3 +199,138 @@ def test_real_postgres_writer_cannot_create_schema_delete_attempts_or_refund_quo
         )
         ledger.store.connection.commit()
         ledger.close()
+
+
+@pytest.mark.parametrize("kind", ["admission", "metadata"])
+def test_non_superuser_database_owner_initializes_runtime_role(kind):
+    port = os.environ.get("JARVIS_TEST_POSTGRES_PORT")
+    if not port:
+        pytest.skip("requires disposable PostgreSQL")
+    suffix = uuid.uuid4().hex
+    owner, database, writer = (prefix + suffix for prefix in ("owner_", "database_", "writer_"))
+    arguments = {
+        "host": "127.0.0.1",
+        "port": int(port),
+        "dbname": "jarvis_test",
+        "user": "postgres",
+        "password": "jarvis-test-only",
+        "sslmode": "disable",
+    }
+    with psycopg.connect(**arguments, autocommit=True) as root:
+        root.execute(
+            sql.SQL("CREATE ROLE {} LOGIN CREATEROLE CREATEDB PASSWORD 'test-only'").format(
+                sql.Identifier(owner)
+            )
+        )
+        try:
+            root.execute(
+                sql.SQL("CREATE DATABASE {} OWNER {}").format(
+                    sql.Identifier(database), sql.Identifier(owner)
+                )
+            )
+            try:
+                source = Source(
+                    plugin="postgresql",
+                    host="127.0.0.1",
+                    port=int(port),
+                    database=database,
+                    user=owner,
+                    sslmode="disable",
+                    credential_env="TEST_OWNER",
+                )
+                ledger = Admission(
+                    AdmissionConfig(state=source), {"TEST_OWNER": '{"password":"test-only"}'}
+                )
+                try:
+                    assert ledger.store.connection.execute(
+                        "SELECT rolsuper FROM pg_roles WHERE rolname=current_user"
+                    ).fetchone() == (False,)
+                    ledger.store.connection.commit()
+                    ledger.initialize()
+                    grant_runtime(ledger.store.connection, kind, database, writer, "test-only")
+                    ledger.store.connection.commit()
+                    # Repeat with the same ordinary role; no administrative
+                    # memberships or capability changes are introduced.
+                    grant_runtime(ledger.store.connection, kind, database, writer, "test-only")
+                    ledger.store.connection.commit()
+                finally:
+                    ledger.close()
+                with psycopg.connect(
+                    **{**arguments, "dbname": database, "user": writer, "password": "test-only"}
+                ) as connection:
+                    assert connection.execute(
+                            "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,"
+                            "rolbypassrls,rolinherit,rolcanlogin FROM pg_roles "
+                            "WHERE rolname=current_user"
+                    ).fetchone() == (False, False, False, False, False, False, True)
+                    connection.commit()
+                    if kind == "metadata":
+                        connection.execute("CREATE TABLE migration_probe(value INTEGER)")
+                    else:
+                        for statement in [
+                            "CREATE TABLE forbidden_probe(value INTEGER)",
+                            "DELETE FROM resource_attempt",
+                            "UPDATE resource_attempt SET cpu_seconds=0",
+                            "UPDATE resource_attempt SET memory_seconds=0",
+                        ]:
+                            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                                connection.execute(statement)
+                            connection.rollback()
+            finally:
+                root.execute(
+                    sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+                )
+        finally:
+            root.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(writer)))
+            root.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(owner)))
+
+
+@pytest.mark.parametrize(
+    "attribute", ["SUPERUSER", "CREATEDB", "CREATEROLE", "REPLICATION", "BYPASSRLS"]
+)
+def test_privileged_existing_runtime_role_is_rejected_without_repair(attribute):
+    port = os.environ.get("JARVIS_TEST_POSTGRES_PORT")
+    if not port:
+        pytest.skip("requires disposable PostgreSQL")
+    writer = "privileged_" + uuid.uuid4().hex
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=int(port),
+        dbname="jarvis_test",
+        user="postgres",
+        password="jarvis-test-only",
+        sslmode="disable",
+    ) as connection:
+        try:
+            connection.execute(
+                sql.SQL("CREATE ROLE {} {}").format(sql.Identifier(writer), sql.SQL(attribute))
+            )
+            with pytest.raises(RuntimeError, match="administrative attributes"):
+                initialize_runtime_role(connection, writer, "test-only")
+        finally:
+            connection.rollback()
+
+
+def test_runtime_role_with_assumable_membership_is_rejected():
+    port = os.environ.get("JARVIS_TEST_POSTGRES_PORT")
+    if not port:
+        pytest.skip("requires disposable PostgreSQL")
+    writer, target = (prefix + uuid.uuid4().hex for prefix in ("writer_", "target_"))
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=int(port),
+        dbname="jarvis_test",
+        user="postgres",
+        password="jarvis-test-only",
+        sslmode="disable",
+    ) as connection:
+        try:
+            for role in (writer, target):
+                connection.execute(sql.SQL("CREATE ROLE {}").format(sql.Identifier(role)))
+            connection.execute(
+                sql.SQL("GRANT {} TO {}").format(sql.Identifier(target), sql.Identifier(writer))
+            )
+            with pytest.raises(RuntimeError, match="inherited or assumable"):
+                initialize_runtime_role(connection, writer, "test-only")
+        finally:
+            connection.rollback()

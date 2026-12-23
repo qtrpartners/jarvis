@@ -52,6 +52,15 @@ the operator connection. Published application secrets retain the runtime RDS
 hostname, port 5432 and image CA path. Never disable hostname or CA validation to
 make a forwarded connection work.
 
+Managed RDS owners are not PostgreSQL superusers. Runtime-role initialization
+creates an ordinary role, rejects existing administrative attributes or role
+memberships, then sets only the permitted login/password/non-inheritance flags.
+It verifies every administrative flag remains false afterward. Explicit
+NOSUPERUSER/NOREPLICATION clauses can themselves require superuser rights even
+when the requested value is false; do not grant broader owner privileges to
+make those clauses work. Qualify initialization with a non-superuser database
+owner, not only a disposable PostgreSQL superuser.
+
 Control, research, notebook and Batch identities must read the same admission
 writer secret. These grants exclude the managed owner credentials. The admission
 database accepts all four actors' security groups; the notebook permits PostgreSQL
