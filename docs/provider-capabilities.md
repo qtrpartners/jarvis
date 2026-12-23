@@ -13,6 +13,7 @@ Terraform module alone does not qualify a provider.
 | Capability | GCP | AWS | Azure |
 |---|---|---|---|
 | Provider maturity | staging; full production acceptance open | experimental | experimental |
+| Mandatory research/IDE expansion (P8/P9) | planned; existing P5.8 local functionality credited | planned; native expanded qualification required | planned; native expanded qualification required |
 | Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | no Phase 7 native qualification receipt | no Phase 7 native qualification receipt |
 | Batch service | Cloud Run Jobs, three named classes | Fargate Batch, one definition with per-class overrides | ACI; Container Apps Jobs replacement/qualification pending |
 | Runtime contract tests | local contracts and native staged success/failure | actual locked Airflow operator/hook with SDK fixtures: all three classes, timeout envelope, retries, tags, shared profile, terminal success/failure | local dispatcher fixtures; native reliability and service migration pending |
@@ -31,6 +32,13 @@ database connection. Provider parity introduces no vendor API or market-file inp
 fallback. Object storage remains an output, artifact, log and recovery boundary.
 The operational admission ledger is capacity state, separate from market data and
 Airflow metadata.
+
+All research-roadmap additions, per-user collaboration, and desktop/browser IDEs
+are mandatory for full project completion as of 2026-12-22. See the
+[research delivery matrix](required-research-delivery-plan.md) and
+[IDE version survey/delivery plan](ide-integration-project-plan.md). Each provider
+must qualify the expanded contract independently; this scope update changes no
+provider maturity or retained acceptance receipt.
 
 ## Evidence needed to advance AWS
 

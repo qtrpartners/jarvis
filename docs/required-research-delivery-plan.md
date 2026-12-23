@@ -1,0 +1,92 @@
+# Required research delivery plan
+
+Status: mandatory scope, planned; updated 2026-12-22. The
+[production plan](../PRODUCTION_PLAN.md) is the delivery authority. This document
+maps every former optional/conditional research capability to P8 acceptance.
+Existing P5.8 functionality retains its local completion status; mandatory scope
+does not itself establish a new implementation, cloud receipt or production gate.
+
+## Complete scope and acceptance
+
+The platform maintainer coordinates delivery. Owners below are accountable roles;
+record named implementers and reviewers before each work item begins. Each row
+requires source/image/configuration identity and an acceptance evidence reference.
+
+| Section 12 item | Work item / owner | Remaining deliverable and acceptance |
+|---|---|---|
+| 1. Reproducible notebooks | REX-008 / research | Reuse P5.8 Jupytext/hygiene/clean-kernel checks. Qualify maintained notebooks in the native cloud workflow; add format-specific Marimo validation under REX-001. |
+| 2. Run manifests | REX-008 / runtime | Reuse schema-v1 manifests; verify every source, lock, image, database snapshot, parameter and result reference resolves after workspace replacement. |
+| 3. Project template | REX-008 / research | Reuse `ctl research init`; include Jupyter and native Marimo templates and require a fresh project to pass the declared CI path. |
+| 4. Notebook-to-batch | REX-008 / runtime | Qualify submit/status/log/cancel/result in native cloud; terminate the client, reconnect and recover the durable run/manifest. Reuse the same run record in IDE-002. |
+| 5. Dataset catalog | REX-002 / data | Extend P5.8 discovery with searchable ownership, schema, licensing, quality, freshness and immutable snapshot identity; resolve a report/experiment back to its approved database source. |
+| 6. Point-in-time safeguards | REX-008 / data + model owner | Reuse existing UTC/as-of/universe guards; qualify source-owned exchange calendars, correction versions and corporate-action semantics. Demonstrate future-data, survivorship and cross-environment rejection on representative fixtures. |
+| 7. Shared-storage operations | REX-008 / operations | Finish native AWS JPR-017 AMI/EFS sharing, allow/deny, alarm and restore proof; qualify equivalent provider storage and missing-mount denial. A shared working filesystem does not replace database inputs or individual access boundaries. |
+| 8. Experiment tracking | REX-002 / platform + research | Operate authenticated MLflow with a separate metadata database, artifact storage, environment policy and retention. Restore an experiment plus its artifacts and verify the result/input/run identities. |
+| 9. Automatic lineage | REX-002 / runtime + data | Emit OpenLineage from Airflow and the harness and connect source → dataset → run → result/report/experiment. During sink failure, preserve bounded durable delivery/reconciliation without invalidating publication; verify replay has no duplicate logical edges. |
+| 10. Controlled profiles | REX-003 / runtime | Publish locked `core`, `quant`, `ml`, `gpu` variants from one versioned image recipe/lock contract, identified by accepted digests. Record driver/hardware compatibility, ownership and support windows; reproduce designated results in each relevant profile. |
+| 11. Interactive resources | REX-003 / platform | Qualify CPU, high-memory and at least one accelerator class in each provider's declared implementation. Enforce native resource sizing, shared admission, per-user cost attribution, idle shutdown and absolute TTL; reject unqualified requests. |
+| 12. Research observability | REX-004 / operations | Surface freshness, run state, queue time, utilization, cost estimates, quality, storage and dependency health. Verify unknown/stale data stays visible and costs agree with measured labelled workloads within a documented tolerance. |
+| 13. Data guardrails | REX-004 / security + data | Enforce classified dataset/query/export grants and default read-only production access. Exercise denied identities, cross-environment access, bulk export and revoke; restore the audit record without exposing query results or credentials. |
+| 14. Executable reports | REX-005 / research | Publish immutable HTML and PDF from reviewed sources with author/reviewer, code/image/run and snapshot identity. Regenerate a designated result after workspace loss and verify provenance, values and approved publishing access. |
+| 15. Result caching | REX-005 / runtime + data | Key deterministic results by code, parameters, environment and immutable inputs. Test hit/miss, tampering, changed corrections, permissions and explicit bypass. Cached market data remains accessible only through approved database connections. |
+| 16. Retention | REX-005 / operations + data | Implement scratch/active/published/regulated lifecycle states, ownership and retention rules. Prove scratch expiration, retained manifest/reference closure, legal hold, access revocation and restore before enabling deletion. |
+| 17. Per-user tenancy | REX-006 / workspace + security | Qualify JupyterHub or equivalent individually authenticated servers, separate workload identities, kernels/processes/home/scratch, quotas, expiry and recovery. Two users cannot read or impersonate each other; explicit shared grants remain auditable. |
+| 18. Real-time collaboration | REX-007 / workspace + research | Qualify a supported Jupyter collaboration implementation after REX-006. Two authorized users edit one document, reconnect after interruption, retain consistent saved source, revoke one collaborator and restore a snapshot. Ordinary concurrent EFS writes do not pass this gate. |
+| Marimo alongside Jupyter | REX-001 / runtime + workspace | Deliver all JPR-024–030 gates from the [Marimo plan](marimo-project-plan.md), including frozen provider images, authenticated browser interaction, shared-code correctness, supervision, release/rollback and saved-source replacement/restore. |
+
+## Dependency order
+
+1. Complete the remaining data-source, identity, network, backup and operating
+   foundations from P5/P6. Existing P7 engineering may proceed in parallel under
+   the current provider maturity rules.
+2. Start the Marimo runtime qualification and tracking/catalog/lineage work using
+   existing P5.8 fixtures and manifests. Reuse dataset contracts and resource
+   admission; add no direct vendor or market-file input path.
+3. Qualify image/resource profiles and extend governance/report/cache/retention
+   controls. Qualify an accelerator backend explicitly because existing CPU batch
+   support does not establish GPU compatibility.
+4. Build individual identity/storage provisioning once for REX-006 and IDE-004.
+   Qualify isolated notebook sessions before enabling collaboration or exposing
+   additional browser IDE backends.
+5. Run the integrated research acceptance workflow in GCP, then qualify AWS and
+   Azure independently. Update the provider capability matrix with actual receipts.
+
+P8 is a logical workstream; numbering does not require all AWS/Azure base parity
+to finish before GCP research implementation. P9 consumes the same identity,
+workspace, image, database and durable-run contracts. Its browser gateway adds
+session/HTTP/WebSocket controls; notebook browser access alone is insufficient.
+
+## Runtime and deployment rules
+
+The shared-image rule means one pinned runtime artifact for a chosen provider and
+profile across notebook, batch, CLI and IDE roles. Profile variants must be built
+from the same controlled recipe/release family; a GPU profile cannot silently
+change an already accepted CPU deployment or install dependencies at startup.
+Tracking and lineage services may require their own separately pinned service
+images and metadata databases; they do not become alternative job interpreters.
+
+Per-user tenancy and collaboration are mandatory. The old single-user Marimo
+pilot is an incremental implementation step, with no shared-host tenancy claim.
+Build-time inclusion and eventual live qualification are required even where
+deployment flags keep a service disabled until its rollout gate passes.
+
+## Integrated exit scenario
+
+A new research project starts from the maintained template. Two individually
+authenticated users collaborate on an authorized Jupyter document; the same pure
+functions run in Jupyter, Marimo and batch. Approved database snapshots, calendar/
+correction semantics, code/profile digests and parameters identify the input plan.
+Track the run in MLflow, connect its OpenLineage graph, expose its status/cost,
+publish HTML/PDF, and demonstrate deterministic cache reuse and correction bypass.
+
+Destroy the submitting workspace, restore saved source, recover the durable run,
+and reproduce the designated values and provenance. Exercise expiry, a denied
+dataset/export, collaborator revocation, tracking/lineage interruption and retained
+artifact recovery. Native resource checks include CPU, high-memory and accelerator
+profiles. Complete provider-specific acceptance and the required operating review;
+isolated component receipts do not substitute for this integrated scenario.
+
+The production-plan effort table includes remaining work only. Already completed
+P5.8 implementation, shared tenancy, base provider parity and incremental expanded
+provider qualification are not charged twice. The [IDE survey](ide-integration-project-plan.md)
+records separate unmerged Mos/GitHub-broker proposals and their scope boundary.

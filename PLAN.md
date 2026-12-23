@@ -36,6 +36,11 @@
 > come through an approved cloud or local database connection. The current
 > production plan supersedes this original document's direct-vendor/feed and
 > object-storage input assumptions; vendor acquisition belongs upstream.
+> Completion scope update (2026-12-22): all research roadmap additions, including
+> Marimo, multi-user tenancy and collaboration, are mandatory under P8. Local
+> desktop and browser IDE integration is mandatory under P9. See the
+> [version survey and IDE plan](docs/ide-integration-project-plan.md) and
+> [research delivery matrix](docs/required-research-delivery-plan.md).
 
 A self-hosted research and production environment: one Docker image, elastic batch
 compute, Airflow for scheduling, notebooks for interactive work, object storage as
@@ -56,15 +61,21 @@ selects the provider; the runtime contains no provider branch outside two files.
 | G4 | No downloaded credentials | Attached identities only; nothing to rotate, nothing to leak |
 | G5 | Reproducible runs | Every job takes an explicit date/window and is safe to rerun |
 | G6 | Provider portability | Moving clouds changes config and one Terraform module, not job or DAG code |
+| G7 | Complete research workflow | Required tracking, lineage, reproducible profiles, reporting, cache, retention and isolated collaboration preserve research results beyond a notebook session |
+| G8 | Desktop and browser IDE access | Local and remote clients share environment-bound runtime, source, identity, data, execution and workspace lifecycle contracts |
 
 ### Non-goals (explicitly deferred)
 
 - Running on more than one provider *simultaneously* — portable is not the same
   as federated, and cross-cloud egress makes the latter expensive
-- Multi-user auth / JupyterHub — solo use, SSH tunnels are sufficient
 - Kubernetes — revisit only if a specific workload demands it
 - A general-purpose provisioning framework — Terraform owns infrastructure, the CLI owns deploys
 - Real-time / low-latency execution — this platform is for research and batch
+
+Per-user notebook tenancy and real-time document collaboration are required for
+full project completion under P8.6/P8.7. The original single-user tunneled notebook
+remains an incremental delivery stage. Collaborative editing is separate from the
+low-latency trading/execution non-goal.
 
 ---
 
@@ -340,6 +351,20 @@ Deploys pin to a SHA. **Done when:** rollback is a one-variable change.
 ### M7 — CLI
 `build`, `deploy`, `logs`, `shell`, `run`. Written last, once the commands you
 actually retype are known.
+
+### Required completion work after M7
+
+The original M1–M7 sequence is historical. Current status and the expanded
+completion gates are maintained in the production plan, using stable phase IDs:
+
+| Workstream | Required scope | Delivery contract |
+|---|---|---|
+| P8 | All 18 research-roadmap capabilities plus Marimo, including MLflow/OpenLineage, GPU profiles, reports/cache/retention, isolated per-user notebooks and collaboration | [Research delivery matrix](docs/required-research-delivery-plan.md) |
+| P9 | Environment context, shared approved runs, VS Code/JetBrains/third-client desktop support, isolated workspaces, browser console/gateway, production inspection and native provider qualification | [IDE survey and delivery plan](docs/ide-integration-project-plan.md) |
+
+The IDE plan reconciles the unmerged M8–M13 drafts without copying their stale
+implementation status, vendor-ingestion assumptions or conflicting JPR identifiers.
+An authenticated notebook editor alone does not close desktop/browser IDE delivery.
 
 ---
 
