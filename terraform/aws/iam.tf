@@ -265,6 +265,45 @@ data "aws_iam_policy_document" "control_batch" {
     actions   = ["logs:GetLogEvents", "logs:DescribeLogStreams"]
     resources = [aws_cloudwatch_log_group.batch.arn, "${aws_cloudwatch_log_group.batch.arn}:log-stream:*"]
   }
+  # SubmitJob also authorizes tagging on its dispatch resources. An unqualified
+  # definition family has no resource tags, so keep that exact ARN separate.
+  # Neither statement grants job tagging. Protected infrastructure tag keys
+  # are excluded; existing job relabel restrictions stay above.
+  statement {
+    sid       = "DispatchDefinitionFamilyTags"
+    actions   = ["batch:TagResource"]
+    resources = ["arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/environment"
+      values   = [var.env]
+    }
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "aws:TagKeys"
+      values   = ["environment", "resource_class", "resource_policy", "cost_project", "cost_owner"]
+    }
+  }
+  statement {
+    sid       = "DispatchKnownResourceTags"
+    actions   = ["batch:TagResource"]
+    resources = [aws_batch_job_queue.research.arn, "arn:${data.aws_partition.current.partition}:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${var.batch_job_name}:*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/environment"
+      values   = [var.env]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Environment"
+      values   = [var.env]
+    }
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "aws:TagKeys"
+      values   = ["environment", "resource_class", "resource_policy", "cost_project", "cost_owner"]
+    }
+  }
 }
 
 data "aws_iam_policy_document" "host_image_pull" {

@@ -134,6 +134,34 @@ run "batch_preserves_shared_admission_and_execution_contract" {
   }
 }
 
+run "dependent_dispatch_tagging_keeps_job_relabel_and_metadata_boundaries" {
+  command = apply
+  assert {
+    condition = (
+      data.aws_iam_policy_document.control_batch.statement[6].sid == "DispatchDefinitionFamilyTags" &&
+      data.aws_iam_policy_document.control_batch.statement[6].actions == toset(["batch:TagResource"]) &&
+      data.aws_iam_policy_document.control_batch.statement[6].resources == toset(["arn:aws:batch:us-east-1:123456789012:job-definition/${var.batch_job_name}"]) &&
+      data.aws_iam_policy_document.control_batch.statement[7].sid == "DispatchKnownResourceTags" &&
+      data.aws_iam_policy_document.control_batch.statement[7].resources == toset([
+        aws_batch_job_queue.research.arn,
+        "arn:aws:batch:us-east-1:123456789012:job-definition/${var.batch_job_name}:*",
+      ]) &&
+      alltrue([for index in [6, 7] :
+        one([for item in data.aws_iam_policy_document.control_batch.statement[index].condition : one(item.values) if item.variable == "aws:RequestTag/environment"]) == var.env &&
+        one([for item in data.aws_iam_policy_document.control_batch.statement[index].condition : item.test if item.variable == "aws:TagKeys"]) == "ForAllValues:StringEquals" &&
+        toset(one([for item in data.aws_iam_policy_document.control_batch.statement[index].condition : item.values if item.variable == "aws:TagKeys"])) == toset(["environment", "resource_class", "resource_policy", "cost_project", "cost_owner"])
+      ]) &&
+      one([for item in data.aws_iam_policy_document.control_batch.statement[7].condition : one(item.values) if item.variable == "aws:ResourceTag/Environment"]) == var.env &&
+      data.aws_iam_policy_document.control_batch.statement[1].resources == toset(["arn:aws:batch:us-east-1:123456789012:job/*"]) &&
+      { for item in data.aws_iam_policy_document.control_batch.statement[1].condition : item.variable => one(item.values) } == {
+        "aws:RequestTag/environment"  = var.env
+        "aws:ResourceTag/environment" = var.env
+      }
+    )
+    error_message = "Dependent tagging must stay in the named dispatch metadata with cost keys only; job relabel boundaries must remain unchanged."
+  }
+}
+
 run "customer_key_access_is_bound_to_the_ledger_secret" {
   command = apply
   variables {
