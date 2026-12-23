@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import os
 import uuid
+from urllib.parse import parse_qs, urlsplit
 
 import psycopg
 import pytest
@@ -44,6 +46,108 @@ def test_initializer_refuses_non_staging_database_before_any_sdk_call():
     contract = {"region": "us-east-1", "database": "production"}
     with pytest.raises(ValueError, match="dedicated staging"):
         initialize(contract, "admission", "123456789012", None)
+
+
+@pytest.mark.parametrize(
+    "port,ca", [(0, None), (65536, None), (True, None), (15432, "relative.pem")]
+)
+def test_invalid_operator_transport_is_rejected_before_credential_access(port, ca):
+    with pytest.raises(ValueError, match="operator transport"):
+        initialize(
+            {}, "metadata", "123456789012", None, operator_port=port, operator_sslrootcert=ca
+        )
+
+
+def test_forwarded_owner_connection_preserves_runtime_tls_hostname_port_and_ca(
+    tmp_path, monkeypatch
+):
+    import ctl.aws_sql as bootstrap
+
+    account = "123456789012"
+    prefix = f"arn:aws:secretsmanager:us-east-1:{account}:secret:"
+    contract = {
+        "region": "us-east-1",
+        "database": "airflow",
+        "writer": "airflow",
+        "owner": "airflow_owner",
+        "host": "jarvis-stage-airflow.fixture.us-east-1.rds.amazonaws.com",
+        "sslmode": "verify-full",
+        "sslrootcert": "/etc/jarvis/trust/aws-rds-us-east-1.crt",
+        "master_secret_arn": prefix + "managed-owner-ABC123",
+        "runtime_secrets": {
+            name: prefix + "jarvis-stage/airflow-config/" + name + "-ABC123"
+            for name in ("sql_alchemy_conn", "fernet_key", "jwt_secret", "ui_passwords")
+        },
+    }
+    ca = tmp_path / "operator-ca.pem"
+    ca.write_text("operator test CA fixture")
+    published = {}
+    connected = []
+
+    class NotFound(Exception):
+        response = {"Error": {"Code": "ResourceNotFoundException"}}
+
+    class Client:
+        def get_caller_identity(self):
+            return {"Account": account, "Arn": f"arn:aws:iam::{account}:user/operator"}
+
+        def describe_db_instances(self, **kwargs):
+            return {
+                "DBInstances": [
+                    {
+                        "Endpoint": {"Address": contract["host"], "Port": 5432},
+                        "DBName": "airflow",
+                        "PubliclyAccessible": False,
+                        "StorageEncrypted": True,
+                        "DBInstanceStatus": "available",
+                        "MasterUsername": "airflow_owner",
+                        "MasterUserSecret": {"SecretArn": contract["master_secret_arn"]},
+                    }
+                ]
+            }
+
+        def get_secret_value(self, **kwargs):
+            if kwargs["SecretId"] == contract["master_secret_arn"]:
+                return {
+                    "SecretString": json.dumps(
+                        {"username": "airflow_owner", "password": "test-only"}
+                    )
+                }
+            raise NotFound()
+
+        def put_secret_value(self, **kwargs):
+            published[kwargs["SecretId"]] = kwargs["SecretString"]
+
+        def update_secret_version_stage(self, **kwargs):
+            pass
+
+        def client(self, *args, **kwargs):
+            return self
+
+    class Store:
+        def __init__(self, source, env):
+            connected.append(source)
+            self.connection = self
+
+        def commit(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(bootstrap, "StateStore", Store)
+    monkeypatch.setattr(bootstrap, "grant_runtime", lambda *args: None)
+    initialize(
+        contract, "metadata", account, Client(), operator_port=15432, operator_sslrootcert=str(ca)
+    )
+    assert connected[0].host == contract["host"] and connected[0].sslmode == "verify-full"
+    assert connected[0].port == 15432 and connected[0].sslrootcert == str(ca)
+    runtime = urlsplit(published[contract["runtime_secrets"]["sql_alchemy_conn"]])
+    assert runtime.hostname == contract["host"] and runtime.port == 5432
+    assert parse_qs(runtime.query) == {
+        "sslmode": ["verify-full"],
+        "sslrootcert": [contract["sslrootcert"]],
+    }
 
 
 def test_real_postgres_writer_cannot_create_schema_delete_attempts_or_refund_quota():

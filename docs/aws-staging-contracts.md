@@ -36,6 +36,22 @@ cleanup. Use only approved cloud/local database connections for raw or derived
 market inputs. A separately scoped synthetic database fixture may qualify staging
 contracts but cannot stand in for approved real market data or close Phase 6.
 
+Environment-owned credential containers can be declared with
+`data_access_secret_names_by_role`. They are constrained to the environment's
+`data-access/` namespace and exact reader roles; Terraform contains metadata and
+exact secret grants only. The approved database owner creates distinct read-only
+source and isolated admission-test users, then publishes credential values outside
+Terraform. Keep quota-exhaustion exercises in an isolated database so the actual
+staging ledger's remaining daily budget is unaffected. Runtime overlays can bind
+the approved source profile; controller dispatch carries it into each worker.
+
+For operator SQL initialization through SSM remote-host forwarding, retain the
+contract's RDS hostname and `verify-full`; libpq `PGHOSTADDR=127.0.0.1` selects the
+local TCP route. `ctl.aws_sql --operator-port` and `--operator-ca-bundle` bind only
+the operator connection. Published application secrets retain the runtime RDS
+hostname, port 5432 and image CA path. Never disable hostname or CA validation to
+make a forwarded connection work.
+
 Control, research, notebook and Batch identities must read the same admission
 writer secret. These grants exclude the managed owner credentials. The admission
 database accepts all four actors' security groups; the notebook permits PostgreSQL

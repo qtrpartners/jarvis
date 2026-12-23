@@ -67,6 +67,18 @@ variable "data_access_secret_arns_by_role" {
     error_message = "Use exact approved database secret ARNs assigned only to intended reader roles."
   }
 }
+variable "data_access_secret_names_by_role" {
+  type        = map(set(string))
+  default     = {}
+  description = "Environment-owned database credential containers; operators populate values outside Terraform."
+  validation {
+    condition = alltrue([for role, names in var.data_access_secret_names_by_role :
+      contains(["job", "feed", "notebook", "research"], role) && length(names) > 0 &&
+      alltrue([for name in names : startswith(name, "${coalesce(var.name_prefix, "research-${var.env}")}/data-access/") && can(regex("^[A-Za-z0-9/_+=.@-]+$", name))])
+    ])
+    error_message = "Use nonempty exact database secret names under this environment's data-access namespace and intended reader roles."
+  }
+}
 
 variable "env" {
   type = string

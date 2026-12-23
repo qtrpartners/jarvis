@@ -104,6 +104,10 @@ output "notebook_analysis_access" {
   }
 }
 output "data_access_profile" { value = var.data_access_profile }
+output "data_access_managed_secrets" {
+  description = "Non-secret credential references for explicit owner initialization."
+  value       = { for name, secret in aws_secretsmanager_secret.database_sources : name => secret.arn }
+}
 
 output "batch_job_name" {
   value = aws_batch_job_definition.research.name
