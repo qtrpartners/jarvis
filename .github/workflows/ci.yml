@@ -44,7 +44,7 @@ jobs:
         env:
           AWS_EC2_METADATA_DISABLED: 'true'
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_ctl/test_aws_sql.py tests/test_ctl/test_configuration.py tests/test_jobs/test_provider_probe.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
+        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_ctl/test_aws_sql.py tests/test_ctl/test_aws_metadata_migrations.py tests/test_ctl/test_configuration.py tests/test_jobs/test_provider_probe.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
 
   aws-foundation:
     name: AWS foundation Terraform contracts

@@ -61,6 +61,13 @@ when the requested value is false; do not grant broader owner privileges to
 make those clauses work. Qualify initialization with a non-superuser database
 owner, not only a disposable PostgreSQL superuser.
 
+The metadata migration writer needs TEMPORARY on its metadata database as well
+as CREATE on its existing public schema: the locked Airflow migration graph
+uses a session-local pg_temp function. Grant TEMPORARY only for metadata, keep
+database CREATE/role administration denied, and keep admission writers without
+temporary-object permission. Qualify the full PostgreSQL migration graph and
+resumption after a denied temporary-object step without resetting the database.
+
 Secrets Manager automatically assigns AWSCURRENT to a secret's first version,
 even when AWSPENDING is requested, and cannot completely remove AWSCURRENT.
 Keep all consumers stopped during bootstrap. For an empty container, prepare the
