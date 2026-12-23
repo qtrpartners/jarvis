@@ -425,3 +425,17 @@ run "research_artifact_boundary_collision_rejected" {
   variables { research_artifact_name = "jarvis-research-prod-data" }
   expect_failures = [aws_s3_bucket.research]
 }
+
+run "shared_admission_covers_governed_actors_without_owner_credentials" {
+  command = plan
+  assert {
+    condition = (
+      toset(keys(aws_iam_role_policy.shared_admission)) == toset(["control", "research", "notebook"]) &&
+      alltrue([for actor, policy in aws_iam_role_policy.shared_admission : policy.role == aws_iam_role.roles[actor].id]) &&
+      data.aws_iam_policy_document.job_admission.statement[0].actions == toset(["secretsmanager:GetSecretValue"]) &&
+      data.aws_iam_policy_document.job_admission.statement[0].resources == toset([var.resource_admission.secret_arn]) &&
+      toset(output.worker_security_group_ids) == toset([aws_security_group.control.id, aws_security_group.batch.id, aws_security_group.notebook.id])
+    )
+    error_message = "Governed actors need only the shared writer secret and private ledger network; owner secrets remain excluded."
+  }
+}

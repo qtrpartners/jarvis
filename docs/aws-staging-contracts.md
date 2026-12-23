@@ -36,6 +36,12 @@ cleanup. Use only approved cloud/local database connections for raw or derived
 market inputs. A separately scoped synthetic database fixture may qualify staging
 contracts but cannot stand in for approved real market data or close Phase 6.
 
+Control, research, notebook and Batch identities must read the same admission
+writer secret. These grants exclude the managed owner credentials. The admission
+database accepts all four actors' security groups; the notebook permits PostgreSQL
+only to the accepted private subnets. Read back the actual notebook egress rules
+and prove both the writer-secret read and TLS connection before native dispatch.
+
 The six `provider_contract_*` DAGs are manual and initially paused. Temporarily
 unpause only the current case, trigger it through the control API with a unique
 safe `probe_id`, retain the DAG/task/try IDs and restore its paused state. Keep

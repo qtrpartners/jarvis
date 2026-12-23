@@ -55,4 +55,12 @@ run "environment_wires_private_workers_to_one_ledger" {
     )
     error_message = "Environment roots must bind their workers, ledger and image to the same private environment."
   }
+  assert {
+    condition = (
+      toset(flatten([for rule in output.notebook_analysis_access.egress : rule.cidr_blocks if rule.protocol == "tcp" && rule.from_port == 5432 && rule.to_port == 5432])) == toset(var.configuration.network.subnet_cidrs) &&
+      alltrue([for rule in output.notebook_analysis_access.egress : !contains(rule.cidr_blocks, "0.0.0.0/0") && !contains(rule.ipv6_cidr_blocks, "::/0")])
+    )
+    error_message = "Notebook ledger access must cover the two accepted private subnets without public egress."
+  }
+
 }

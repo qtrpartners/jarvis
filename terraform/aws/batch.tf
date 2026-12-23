@@ -171,6 +171,11 @@ resource "aws_iam_role_policy" "job_admission" {
   role   = aws_iam_role.roles["job"].id
   policy = data.aws_iam_policy_document.job_admission.json
 }
+resource "aws_iam_role_policy" "shared_admission" {
+  for_each = toset(["control", "research", "notebook"])
+  role     = aws_iam_role.roles[each.key].id
+  policy   = data.aws_iam_policy_document.job_admission.json
+}
 
 output "resource_admission_profile" {
   description = "Non-secret shared-ledger profile consumed by ctl config render and every resource-class dispatch."
