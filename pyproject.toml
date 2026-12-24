@@ -8,38 +8,45 @@ license = "LicenseRef-Proprietary"
 # Provider SDKs are NOT here. They live in extras so the image contains one
 # cloud's stack rather than three -- see [project.optional-dependencies].
 dependencies = [
-  # --- orchestration -------------------------------------------------------
-  "apache-airflow==3.3.*",
-  "apache-airflow-providers-postgres>=6.0.0",
   # --- data ----------------------------------------------------------------
   "pandas>=2.2",
   "polars>=1.0",
   "numpy>=1.26",
-  "scipy>=1.13",
   "pyarrow>=16.0",
-  "duckdb>=1.0",
   "psycopg[binary]>=3.2,<4",
   # --- storage (provider-neutral) ------------------------------------------
   "fsspec>=2024.6.0",
   # --- io ------------------------------------------------------------------
   "httpx>=0.27",
-  # google-genai (via the GCP provider) currently requires websockets <17.
-  "websockets>=12.0,<17",
   "tenacity>=8.3",
   # --- config / cli --------------------------------------------------------
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
   "typer>=0.12",
   # --- interactive ---------------------------------------------------------
-  "jupyterlab>=4.2",
-  "matplotlib>=3.9",
-  "ggstyle",
   "jupytext>=1.18,<2",
-  "marimo==0.26.1",
+  "nbformat>=5.11,<6",
+  "nbclient>=0.11,<1",
+  "jsonschema>=4.26,<5",
 ]
 
 [project.optional-dependencies]
+runtime = [
+  "apache-airflow==3.3.*",
+  "apache-airflow-providers-postgres>=6.0.0",
+  "scipy>=1.13",
+  "duckdb>=1.0",
+  "websockets>=12.0,<17",
+  "jupyterlab>=4.2",
+  "matplotlib>=3.9",
+  "ggstyle",
+  "marimo==0.26.1",
+]
+client-gcp = ["google-cloud-run>=0.16,<1", "google-cloud-secret-manager>=2.20", "gcsfs>=2024.6.0"]
+client-aws = ["boto3>=1.34", "s3fs>=2024.6.0"]
+client-azure = ["azure-identity>=1.17", "azure-keyvault-secrets>=4.8", "adlfs>=2024.4.1"]
 gcp = [
+  "research-platform[runtime]",
   "apache-airflow-providers-google>=12.0.0",
   "gcsfs>=2024.6.0",
   "google-cloud-storage>=2.17",
@@ -48,11 +55,13 @@ gcp = [
   "google-cloud-monitoring-dashboards>=2,<3",
 ]
 aws = [
+  "research-platform[runtime]",
   "apache-airflow-providers-amazon>=9.0.0",
   "s3fs>=2024.6.0",
   "boto3>=1.34",
 ]
 azure = [
+  "research-platform[runtime]",
   "apache-airflow-providers-microsoft-azure>=11.0.0",
   "adlfs>=2024.4.1",
   "azure-identity>=1.17",
