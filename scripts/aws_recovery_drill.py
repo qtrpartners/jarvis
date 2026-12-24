@@ -228,7 +228,9 @@ class Drill:
             "DBInstances"
         ][0]
         if (
-            source["PubliclyAccessible"]
+            source.get("Engine") != "postgres"
+            or not source.get("MasterUserSecret", {}).get("SecretArn")
+            or source["PubliclyAccessible"]
             or not source["StorageEncrypted"]
             or not source["DeletionProtection"]
             or source["BackupRetentionPeriod"] < 7
@@ -286,7 +288,6 @@ class Drill:
             DBParameterGroupName=source["DBParameterGroups"][0]["DBParameterGroupName"],
             VpcSecurityGroupIds=[self.c.recovery_security_group],
             CACertificateIdentifier=source["CACertificateIdentifier"],
-            ManageMasterUserPassword=True,
             Tags=self.tags(),
         )
         while (self.clock() - started).total_seconds() < 7200:
@@ -297,17 +298,35 @@ class Drill:
             self.sleep(15)
         else:
             raise RecoveryError("SQL restore exceeds the two-hour RTO")
-        self.owned(
-            self.rds.list_tags_for_resource(ResourceName=restored["DBInstanceArn"])["TagList"]
+        self.check_sql_clone(restored, target)
+        source_secret = source["MasterUserSecret"]["SecretArn"]
+        if restored.get("MasterUserSecret", {}).get("SecretArn") == source_secret:
+            raise RecoveryError("restored SQL references the source master secret")
+        # PostgreSQL PITR rejects ManageMasterUserPassword on the restore call.
+        # Enable it only on the available, owned and isolated clone, before any
+        # SQL connection. RDS generates its password; none is supplied or logged.
+        self.guard()
+        self.rds.modify_db_instance(
+            DBInstanceIdentifier=target,
+            ManageMasterUserPassword=True,
+            ApplyImmediately=True,
         )
-        if (
-            restored["PubliclyAccessible"]
-            or not restored["StorageEncrypted"]
-            or not restored["DeletionProtection"]
-            or {g["VpcSecurityGroupId"] for g in restored["VpcSecurityGroups"]}
-            != {self.c.recovery_security_group}
-        ):
-            raise RecoveryError("restored SQL differs from the isolated private boundary")
+        while (self.clock() - started).total_seconds() < 7200:
+            self.guard(recovery=True)
+            restored = self.rds.describe_db_instances(DBInstanceIdentifier=target)["DBInstances"][0]
+            secret = restored.get("MasterUserSecret", {})
+            if secret.get("SecretArn") == source_secret:
+                raise RecoveryError("restored SQL references the source master secret")
+            if (
+                restored["DBInstanceStatus"] == "available"
+                and secret.get("SecretStatus") == "active"
+                and secret.get("SecretArn")
+            ):
+                break
+            self.sleep(15)
+        else:
+            raise RecoveryError("SQL managed credentials exceed the two-hour RTO")
+        self.check_sql_clone(restored, target)
         proof = validate(restored)
         if proof.get("result") != "pass" or proof.get("tls_verify_full") is not True:
             raise RecoveryError("restored SQL contents/quota/schema validation failed")
@@ -319,10 +338,28 @@ class Drill:
             "restore_point_age_seconds": (started - point).total_seconds(),
             "rto_seconds": (self.clock() - started).total_seconds(),
             "proof": proof,
+            "managed_clone_credentials_enabled_after_restore": True,
+            "source_master_secret_reused": False,
             "source_credentials_or_routing_changed": False,
         }
         self.record(role, evidence)
         return evidence
+
+    def check_sql_clone(self, restored: dict, target: str) -> None:
+        expected_arn = f"arn:aws:rds:{self.c.region}:{self.c.account}:db:{target}"
+        if (
+            target in self.c.databases.values()
+            or restored["DBInstanceIdentifier"] != target
+            or restored["DBInstanceArn"] != expected_arn
+            or restored.get("Engine") != "postgres"
+            or restored["PubliclyAccessible"]
+            or not restored["StorageEncrypted"]
+            or not restored["DeletionProtection"]
+            or {g["VpcSecurityGroupId"] for g in restored["VpcSecurityGroups"]}
+            != {self.c.recovery_security_group}
+        ):
+            raise RecoveryError("restored SQL differs from the isolated private boundary")
+        self.owned(self.rds.list_tags_for_resource(ResourceName=expected_arn)["TagList"])
 
     def restore_state(self) -> dict:
         self.guard()
