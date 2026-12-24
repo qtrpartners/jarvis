@@ -622,13 +622,19 @@ def write_configuration(rendered: RenderedConfiguration, output: Path) -> Path:
     ]
     lines.extend(f"{key}={value}" for key, value in sorted(rendered.values.items()))
     temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text("\n".join(lines) + "\n")
-    temporary.chmod(0o600)
+    from jobs.common.private_files import secure_file
+
+    temporary.touch(mode=0o600)
+    secure_file(temporary)
+    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     temporary.replace(output)
     manifest_path = output.with_suffix(output.suffix + ".manifest.json")
     manifest_temp = manifest_path.with_suffix(manifest_path.suffix + ".tmp")
-    manifest_temp.write_text(json.dumps(rendered.manifest, indent=2, sort_keys=True) + "\n")
-    manifest_temp.chmod(0o600)
+    manifest_temp.touch(mode=0o600)
+    secure_file(manifest_temp)
+    manifest_temp.write_text(
+        json.dumps(rendered.manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     manifest_temp.replace(manifest_path)
     return manifest_path
 

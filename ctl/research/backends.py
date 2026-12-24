@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
-from pathlib import Path
 from typing import Any
 
+from ctl.host_platform import container_user, local_environment
 from jobs.common.analysis import AnalysisPolicy
 from jobs.common.research.models import ResearchError, ResearchRequest
 from jobs.common.resources import AdmissionConfig, cloud_job_name, cost_labels, resource_class
@@ -76,30 +75,10 @@ class Local:
         identity = json.loads(command(["docker", "image", "inspect", image]))[0]["Id"]
         if identity != request.image_digest:
             raise ResearchError("local image differs from its immutable ID")
-        root = Path(values["RP_LOCAL_ROOT"]).resolve()
-        if root == Path("/") or root == Path.home():
-            raise ResearchError("research outputs need a dedicated private directory")
-        root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        mounts = {str(root): False}
-        policy = AnalysisPolicy.from_env(values)
-        for source in policy.data.sources.values():
-            if source.plugin == "sqlite":
-                mounts[str(Path(source.path or "").resolve())] = True
-        for source in (policy.audit, AdmissionConfig.from_env(values).state):
-            if source.plugin == "sqlite":
-                parent = Path(source.path or "").parent
-                parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                if str(parent) in mounts and mounts[str(parent)]:
-                    raise ResearchError("reader and writer mounts overlap")
-                mounts[str(parent)] = False
-        # Do not widen a read-only database file through an ancestor writer mount.
-        for file, readonly in mounts.items():
-            if readonly and any(
-                not ro and Path(file).is_relative_to(parent)
-                for parent, ro in mounts.items()
-                if parent != file
-            ):
-                raise ResearchError("database reader file lies inside a writable mount")
+        try:
+            values, mount_args = local_environment(values)
+        except ValueError as exc:
+            raise ResearchError(str(exc)) from None
         shape = resource_class(request.resource_class)
         args = [
             "docker",
@@ -117,20 +96,17 @@ class Local:
             "--tmpfs",
             "/tmp:rw,nosuid,nodev,size=128m",
             "--user",
-            f"{os.getuid()}:{os.getgid()}",
+            container_user(),
             "--network",
             self.config.get("RP_RESEARCH_DOCKER_NETWORK", "none"),
         ]
-        for path, readonly in mounts.items():
-            args += [
-                "--mount",
-                f"type=bind,source={path},target={path}" + (",readonly" if readonly else ""),
-            ]
-        for key, value in values.items():
-            args += ["--env", f"{key}={value}"]
+        args += mount_args
         for key, value in cost_labels(request.resource_class, values).items():
             args += ["--label", f"{key}={value}"]
-        command([*args, image, *arguments(request)])
+        from ctl.commands._util import private_environment_file
+
+        with private_environment_file(values) as runtime:
+            command([*args, "--env-file", str(runtime), image, *arguments(request)])
         return "research-" + request.run_id
 
     def status(self, identifier: str) -> str:

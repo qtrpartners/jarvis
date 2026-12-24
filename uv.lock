@@ -5463,16 +5463,12 @@ name = "research-platform"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "apache-airflow" },
-    { name = "apache-airflow-providers-postgres" },
-    { name = "duckdb" },
     { name = "fsspec" },
-    { name = "ggstyle" },
     { name = "httpx" },
-    { name = "jupyterlab" },
+    { name = "jsonschema" },
     { name = "jupytext" },
-    { name = "marimo" },
-    { name = "matplotlib" },
+    { name = "nbclient" },
+    { name = "nbformat" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "polars" },
@@ -5480,23 +5476,53 @@ dependencies = [
     { name = "pyarrow" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
-    { name = "scipy" },
     { name = "tenacity" },
     { name = "typer" },
-    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
 aws = [
+    { name = "apache-airflow" },
     { name = "apache-airflow-providers-amazon" },
+    { name = "apache-airflow-providers-postgres" },
     { name = "boto3" },
+    { name = "duckdb" },
+    { name = "ggstyle" },
+    { name = "jupyterlab" },
+    { name = "marimo" },
+    { name = "matplotlib" },
     { name = "s3fs" },
+    { name = "scipy" },
+    { name = "websockets" },
 ]
 azure = [
     { name = "adlfs" },
+    { name = "apache-airflow" },
     { name = "apache-airflow-providers-microsoft-azure" },
+    { name = "apache-airflow-providers-postgres" },
     { name = "azure-identity" },
     { name = "azure-keyvault-secrets" },
+    { name = "duckdb" },
+    { name = "ggstyle" },
+    { name = "jupyterlab" },
+    { name = "marimo" },
+    { name = "matplotlib" },
+    { name = "scipy" },
+    { name = "websockets" },
+]
+client-aws = [
+    { name = "boto3" },
+    { name = "s3fs" },
+]
+client-azure = [
+    { name = "adlfs" },
+    { name = "azure-identity" },
+    { name = "azure-keyvault-secrets" },
+]
+client-gcp = [
+    { name = "gcsfs" },
+    { name = "google-cloud-run" },
+    { name = "google-cloud-secret-manager" },
 ]
 dev = [
     { name = "mypy" },
@@ -5505,39 +5531,69 @@ dev = [
     { name = "ruff" },
 ]
 gcp = [
+    { name = "apache-airflow" },
     { name = "apache-airflow-providers-google" },
+    { name = "apache-airflow-providers-postgres" },
+    { name = "duckdb" },
     { name = "gcsfs" },
+    { name = "ggstyle" },
     { name = "google-cloud-monitoring" },
     { name = "google-cloud-monitoring-dashboards" },
     { name = "google-cloud-secret-manager" },
     { name = "google-cloud-storage" },
+    { name = "jupyterlab" },
+    { name = "marimo" },
+    { name = "matplotlib" },
+    { name = "scipy" },
+    { name = "websockets" },
+]
+runtime = [
+    { name = "apache-airflow" },
+    { name = "apache-airflow-providers-postgres" },
+    { name = "duckdb" },
+    { name = "ggstyle" },
+    { name = "jupyterlab" },
+    { name = "marimo" },
+    { name = "matplotlib" },
+    { name = "scipy" },
+    { name = "websockets" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "adlfs", marker = "extra == 'azure'", specifier = ">=2024.4.1" },
-    { name = "apache-airflow", specifier = "==3.3.*" },
+    { name = "adlfs", marker = "extra == 'client-azure'", specifier = ">=2024.4.1" },
+    { name = "apache-airflow", marker = "extra == 'runtime'", specifier = "==3.3.*" },
     { name = "apache-airflow-providers-amazon", marker = "extra == 'aws'", specifier = ">=9.0.0" },
     { name = "apache-airflow-providers-google", marker = "extra == 'gcp'", specifier = ">=12.0.0" },
     { name = "apache-airflow-providers-microsoft-azure", marker = "extra == 'azure'", specifier = ">=11.0.0" },
-    { name = "apache-airflow-providers-postgres", specifier = ">=6.0.0" },
+    { name = "apache-airflow-providers-postgres", marker = "extra == 'runtime'", specifier = ">=6.0.0" },
     { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.17" },
+    { name = "azure-identity", marker = "extra == 'client-azure'", specifier = ">=1.17" },
     { name = "azure-keyvault-secrets", marker = "extra == 'azure'", specifier = ">=4.8" },
+    { name = "azure-keyvault-secrets", marker = "extra == 'client-azure'", specifier = ">=4.8" },
     { name = "boto3", marker = "extra == 'aws'", specifier = ">=1.34" },
-    { name = "duckdb", specifier = ">=1.0" },
+    { name = "boto3", marker = "extra == 'client-aws'", specifier = ">=1.34" },
+    { name = "duckdb", marker = "extra == 'runtime'", specifier = ">=1.0" },
     { name = "fsspec", specifier = ">=2024.6.0" },
+    { name = "gcsfs", marker = "extra == 'client-gcp'", specifier = ">=2024.6.0" },
     { name = "gcsfs", marker = "extra == 'gcp'", specifier = ">=2024.6.0" },
-    { name = "ggstyle", git = "https://github.com/joshuamyers22/ggstyle.git?rev=d19e333cdf101179f19f8221b36ef7b77d11f884" },
+    { name = "ggstyle", marker = "extra == 'runtime'", git = "https://github.com/joshuamyers22/ggstyle.git?rev=d19e333cdf101179f19f8221b36ef7b77d11f884" },
     { name = "google-cloud-monitoring", marker = "extra == 'gcp'", specifier = ">=2.24,<3" },
     { name = "google-cloud-monitoring-dashboards", marker = "extra == 'gcp'", specifier = ">=2,<3" },
+    { name = "google-cloud-run", marker = "extra == 'client-gcp'", specifier = ">=0.16,<1" },
+    { name = "google-cloud-secret-manager", marker = "extra == 'client-gcp'", specifier = ">=2.20" },
     { name = "google-cloud-secret-manager", marker = "extra == 'gcp'", specifier = ">=2.20" },
     { name = "google-cloud-storage", marker = "extra == 'gcp'", specifier = ">=2.17" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "jupyterlab", specifier = ">=4.2" },
+    { name = "jsonschema", specifier = ">=4.26,<5" },
+    { name = "jupyterlab", marker = "extra == 'runtime'", specifier = ">=4.2" },
     { name = "jupytext", specifier = ">=1.18,<2" },
-    { name = "marimo", specifier = "==0.26.1" },
-    { name = "matplotlib", specifier = ">=3.9" },
+    { name = "marimo", marker = "extra == 'runtime'", specifier = "==0.26.1" },
+    { name = "matplotlib", marker = "extra == 'runtime'", specifier = ">=3.9" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
+    { name = "nbclient", specifier = ">=0.11,<1" },
+    { name = "nbformat", specifier = ">=5.11,<6" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "polars", specifier = ">=1.0" },
@@ -5547,14 +5603,18 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.3" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.2" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
+    { name = "research-platform", extras = ["runtime"], marker = "extra == 'aws'" },
+    { name = "research-platform", extras = ["runtime"], marker = "extra == 'azure'" },
+    { name = "research-platform", extras = ["runtime"], marker = "extra == 'gcp'" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
     { name = "s3fs", marker = "extra == 'aws'", specifier = ">=2024.6.0" },
-    { name = "scipy", specifier = ">=1.13" },
+    { name = "s3fs", marker = "extra == 'client-aws'", specifier = ">=2024.6.0" },
+    { name = "scipy", marker = "extra == 'runtime'", specifier = ">=1.13" },
     { name = "tenacity", specifier = ">=8.3" },
     { name = "typer", specifier = ">=0.12" },
-    { name = "websockets", specifier = ">=12.0,<17" },
+    { name = "websockets", marker = "extra == 'runtime'", specifier = ">=12.0,<17" },
 ]
-provides-extras = ["gcp", "aws", "azure", "dev"]
+provides-extras = ["runtime", "client-gcp", "client-aws", "client-azure", "gcp", "aws", "azure", "dev"]
 
 [[package]]
 name = "rfc3339-validator"

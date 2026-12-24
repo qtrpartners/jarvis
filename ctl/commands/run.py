@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 import json
-import os
 import shlex
-from pathlib import Path
+import subprocess
+import uuid
 
 import typer
 
 from ctl.commands._util import (
     deployment_env,
-    deployment_env_file,
     detect_cloud,
     eprint,
     load_env,
     resolve_tag,
     sh,
 )
+from ctl.host_platform import container_user, local_runtime
 from ctl.release import resolve_digest
 from jobs.common.resources import (
     AdmissionConfig,
@@ -154,37 +154,44 @@ def run(
         return
 
     resolved = resolve_tag(tag, allow_dirty=True)
-    mounts = []
-    if config.state.plugin == "sqlite":
-        parent = Path(config.state.path or "").parent
-        if not parent.is_absolute() or parent == Path("/"):
-            raise ValueError("local admission database needs a private absolute directory")
-        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        mounts = ["--mount", f"type=bind,source={parent},target={parent}"]
     eprint(f"running jobs.{module} for {date} locally on {resolved} ({name})")
-    with deployment_env_file(env) as runtime:
-        sh(
-            [
-                "docker",
-                "run",
-                "--rm",
-                "--cpus",
-                str(shape["cpu"]),
-                "--memory",
-                f"{shape['memory_gib']}g",
-                "--memory-swap",
-                f"{shape['memory_gib']}g",
-                "--stop-timeout",
-                "30",
-                "--user",
-                f"{os.getuid()}:{os.getgid()}",
-                *mounts,
-                "--env-file",
-                str(runtime),
-                "--env",
-                f"RP_RESOURCE_CLASS={name}",
-                *[part for k, v in labels.items() for part in ("--label", f"{k}={v}")],
-                f"{env['IMAGE']}:{resolved}",
-                *args,
-            ]
-        )
+    identifier = "jarvis-local-" + uuid.uuid4().hex
+    with local_runtime(env) as (runtime, mounts):
+        try:
+            sh(
+                [
+                    "docker",
+                    "run",
+                    "--rm",
+                    "--name",
+                    identifier,
+                    "--cpus",
+                    str(shape["cpu"]),
+                    "--memory",
+                    f"{shape['memory_gib']}g",
+                    "--memory-swap",
+                    f"{shape['memory_gib']}g",
+                    "--stop-timeout",
+                    "30",
+                    "--user",
+                    container_user(),
+                    *mounts,
+                    "--env-file",
+                    str(runtime),
+                    "--env",
+                    f"RP_RESOURCE_CLASS={name}",
+                    *[part for k, v in labels.items() for part in ("--label", f"{k}={v}")],
+                    f"{env['IMAGE']}:{resolved}",
+                    *args,
+                ]
+            )
+        except KeyboardInterrupt:
+            # Only the foreground container owned by this invocation is stopped.
+            # Detached research and remote submissions retain their durable IDs.
+            subprocess.run(
+                ["docker", "stop", "--time", "30", identifier],
+                capture_output=True,
+                timeout=40,
+                check=False,
+            )
+            raise typer.Exit(130) from None

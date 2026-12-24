@@ -130,12 +130,31 @@ class StateStore:
                 path = Path(source.path)
                 if path.is_symlink() or path.parent.is_symlink():
                     raise StateError("state database cannot use a symlink")
-                path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                # Reserve permissions before SQLite creates its database or WAL.
-                descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-                os.close(descriptor)
-                if path.stat().st_mode & 0o077:
-                    raise StateError("state database requires private file permissions")
+                if os.name == "nt":
+                    from jobs.common.private_files import assert_private, secure_file
+
+                    if path.parent == Path.home() or path.parent == Path(path.anchor):
+                        raise StateError("state requires a dedicated private directory")
+                    parent_exists = path.parent.exists()
+                    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    if not parent_exists:
+                        secure_file(path.parent)
+                    else:
+                        assert_private(path.parent)
+                    try:
+                        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+                    except FileExistsError:
+                        assert_private(path)
+                    else:
+                        os.close(descriptor)
+                        secure_file(path)
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    # Reserve permissions before SQLite creates its database/WAL.
+                    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+                    os.close(descriptor)
+                    if path.stat().st_mode & 0o077:
+                        raise StateError("state database requires private file permissions")
                 self.connection = sqlite3.connect(path, timeout=5, isolation_level=None)
                 self.connection.execute("PRAGMA journal_mode=WAL")
                 self.connection.execute("PRAGMA synchronous=FULL")

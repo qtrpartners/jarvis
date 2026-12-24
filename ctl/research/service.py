@@ -15,8 +15,12 @@ from jobs.common.research.models import ResearchError, ResearchRequest, RunManif
 
 def persist(path: Path, record: dict) -> None:
     temporary = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex)
+    from jobs.common.private_files import secure_file
+
     descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(descriptor, "w") as handle:
+    os.close(descriptor)
+    secure_file(temporary)
+    with temporary.open("w", encoding="utf-8") as handle:
         json.dump(record, handle, indent=2)
         handle.flush()
         os.fsync(handle.fileno())
