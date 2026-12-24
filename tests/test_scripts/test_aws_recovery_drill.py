@@ -192,7 +192,10 @@ def test_unverified_sql_connection_cannot_qualify_restore():
     connection.execute.assert_not_called()
 
 
-def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(drill):
+@pytest.mark.parametrize("backup_lag_seconds", [0, 10])
+def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(
+    drill, backup_lag_seconds
+):
     rds = boto3.client(
         "rds", region_name="us-east-1", aws_access_key_id="fixture", aws_secret_access_key="fixture"
     )
@@ -214,6 +217,7 @@ def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(drill)
         "CACertificateIdentifier": "rds-ca-rsa2048-g1",
     }
     target = "jarvis-stage-recovery-" + drill.c.probe[:12] + "-metadata"
+    point = source["LatestRestorableTime"] - timedelta(seconds=backup_lag_seconds)
     restored = {
         **source,
         "DBInstanceIdentifier": target,
@@ -237,7 +241,7 @@ def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(drill)
                         "Status": "active",
                         "RestoreWindow": {
                             "EarliestTime": drill.clock() - timedelta(days=1),
-                            "LatestTime": source["LatestRestorableTime"],
+                            "LatestTime": point,
                         },
                     }
                 ]
@@ -255,7 +259,7 @@ def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(drill)
             {
                 "SourceDBInstanceIdentifier": source["DBInstanceIdentifier"],
                 "TargetDBInstanceIdentifier": target,
-                "RestoreTime": source["LatestRestorableTime"],
+                "RestoreTime": point,
                 "DBInstanceClass": "db.t4g.micro",
                 "MultiAZ": False,
                 "PubliclyAccessible": False,
@@ -281,5 +285,5 @@ def test_actual_rds_schema_keeps_pitr_target_private_and_source_unchanged(drill)
             "metadata", lambda db: {"result": "pass", "tls_verify_full": True}
         )
     assert receipt["source_credentials_or_routing_changed"] is False
-    assert receipt["restore_point_age_seconds"] == 180
+    assert receipt["restore_point_age_seconds"] == 180 + backup_lag_seconds
     assert drill.created_databases == {target: "metadata"}

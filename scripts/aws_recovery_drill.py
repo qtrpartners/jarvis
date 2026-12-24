@@ -246,8 +246,11 @@ class Drill:
         ]
         if len(windows) != 1:
             raise RecoveryError("source SQL has no unambiguous managed restore window")
-        point = source.get("LatestRestorableTime")
         window = windows[0]
+        source_latest = source.get("LatestRestorableTime")
+        # Independently refreshed API observations can differ slightly. Select
+        # only a point supported by both; never move past the managed window.
+        point = min(source_latest, window["LatestTime"]) if source_latest else None
         if (
             point is None
             or point < window["EarliestTime"]
