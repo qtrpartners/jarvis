@@ -8,12 +8,14 @@ import os
 import sys
 import threading
 from contextlib import suppress
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 CATALOG = json.loads(Path(__file__).with_name("platform-metrics.v1.json").read_text())
 _LOCK = threading.Lock()
+# The independently qualified AWS host uses Python 3.9 for this stdlib module.
+UTC = timezone.utc  # noqa: UP017
 
 
 def bounded(label: str, value: str) -> str:
