@@ -22,7 +22,7 @@ from nbclient import NotebookClient
 from websockets.exceptions import InvalidStatus
 from websockets.sync.client import connect
 
-from ctl.marimo_runtime import editor_command, private_token
+from ctl.marimo_runtime import editor_command, private_token, readiness
 from jobs.common.research.fixture import seed
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,6 +189,7 @@ def test_editor_requires_authentication_hides_token_and_stops_on_sigterm(tmp_pat
                 logged_in = client.post("/auth/login", data={"password": secret.read_text()})
                 assert logged_in.status_code == 302
                 assert client.get("/").status_code == 200
+                assert readiness(secret, port=port)["ready"]
                 cookie = "; ".join(f"{key}={value}" for key, value in client.cookies.items())
                 with connect(
                     websocket_url,

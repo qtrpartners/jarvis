@@ -9,6 +9,56 @@ import sys
 from pathlib import Path
 
 
+def ensure_token(path: Path, workspace: Path) -> None:
+    """Materialize a referenced secret only in the container's private tmpfs."""
+    if path.exists():
+        return
+    reference = os.environ.get("RP_MARIMO_TOKEN_SECRET_ID")
+    if not reference:
+        return  # Existing file validation supplies a safe, specific failure.
+    if not path.is_absolute() or path.resolve().is_relative_to(workspace.resolve()):
+        raise ValueError("Marimo token must be outside the persisted workspace")
+    temporary = path.with_name(path.name + f".pending-{os.getpid()}")
+    try:
+        from jobs.common.cloud import fetch_secret
+
+        value = fetch_secret(os.environ.get("RP_CLOUD", ""), reference, os.environ).strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", value):
+            raise ValueError
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(value.encode())
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(path)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise ValueError("Marimo secret is unavailable or invalid") from None
+
+
+def readiness(token_file: Path, *, port: int = 2718) -> dict:
+    """Authenticate without starting a notebook or using a token-bearing URL."""
+    import httpx
+
+    token = private_token(token_file, Path("/data/notebooks")).decode()
+    try:
+        with httpx.Client(
+            base_url=f"http://127.0.0.1:{port}",
+            timeout=2,
+            follow_redirects=False,
+            trust_env=False,
+        ) as client:
+            denied = client.get("/")
+            if denied.status_code != 303 or "/auth/login" not in denied.headers.get("location", ""):
+                raise ValueError
+            login = client.post("/auth/login", data={"password": token})
+            if login.status_code != 302 or client.get("/").status_code != 200:
+                raise ValueError
+    except (ValueError, httpx.HTTPError):
+        raise ValueError("Marimo authenticated readiness unavailable") from None
+    return {"schema_version": 1, "service": "marimo", "ready": True}
+
+
 def private_token(path: Path, workspace: Path) -> bytes:
     """Read a bounded private secret without exposing its value in diagnostics."""
     if not path.is_absolute() or path.resolve().is_relative_to(workspace.resolve()):
@@ -65,6 +115,7 @@ def editor_command(workspace: Path, *, host: str = "0.0.0.0", port: int = 2718) 
 
 def serve(workspace: Path, token_file: Path, *, host: str = "0.0.0.0", port: int = 2718) -> None:
     command = editor_command(workspace, host=host, port=port)
+    ensure_token(token_file, workspace)
     token = private_token(token_file, workspace)
     # The pinned CLI accepts stdin. This avoids a path-reopen race and keeps the
     # secret out of argv, inherited environment and the printed startup URL.
@@ -80,11 +131,17 @@ def serve(workspace: Path, token_file: Path, *, host: str = "0.0.0.0", port: int
 
 def main() -> None:
     try:
+        token_file = Path(os.environ.get("RP_MARIMO_TOKEN_FILE", "/run/secrets/marimo-token"))
+        if sys.argv[1:] == ["probe"]:
+            import json
+
+            print(json.dumps(readiness(token_file)))
+            return
         if len(sys.argv) != 1:
             raise ValueError("Marimo role does not accept launch overrides")
         serve(
             Path("/data/notebooks"),
-            Path(os.environ.get("RP_MARIMO_TOKEN_FILE", "/run/secrets/marimo-token")),
+            token_file,
         )
     except ValueError as error:
         print(f"[entrypoint] marimo_configuration_invalid: {error}", file=sys.stderr)

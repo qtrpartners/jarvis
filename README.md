@@ -183,3 +183,6 @@ Use `--extra client-gcp`, `--extra client-aws` or `--extra client-azure` for hos
 SDKs; use the existing provider extra (`gcp`, `aws`, `azure`) for the full Linux
 runtime. See [native controller support](docs/cross-platform-delivery-plan.md)
 for Windows path, file-permission and Docker Desktop requirements.
+
+Marimo deployment, authenticated readiness, shared storage, shell/log access and
+image/configuration rollback are described in [Marimo operations](docs/marimo-operations.md).

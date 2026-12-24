@@ -168,7 +168,7 @@ uniquely named container; it does not cancel a durable detached or remote job.
 
 `.github/workflows/host-cli.yml` runs the installed controller, help, real SQLite
 research preview/pinning, path planning and private-file checks on native Windows
-2025, both macOS architectures and both Linux architectures. These checks do not
+2025, macOS 26 arm64/macOS 15 Intel, and both Linux architectures. These checks do not
 require Docker Desktop. Native Docker execution, each cloud credential chain,
 SSH/rsync deployment from Windows, cancellation during process-tree failure and
 long-duration interactive use remain separate platform acceptance gates. The
