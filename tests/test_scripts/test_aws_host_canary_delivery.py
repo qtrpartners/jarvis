@@ -3,11 +3,14 @@
 import io
 import json
 import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from jobs.common.metrics import embedded_metric, event
-from scripts.aws_host_observer import canary_observations, observation_id, unwrap_canary
+from scripts.aws_host_observer import canary_observations, observation_id, publish, unwrap_canary
 
 
 @pytest.fixture
@@ -89,3 +92,27 @@ def test_only_fixed_scheduler_tail_is_read_and_observations_deduplicate(payload)
         )
         == []
     )
+
+
+def test_cloudwatch_batch_orders_relayed_events_without_changing_their_time(payload, monkeypatch):
+    payload["timestamp"] = (datetime.now(UTC) - timedelta(seconds=30)).strftime(
+        "%Y-%m-%dT%H:%M:%S.%fZ"
+    )
+    canary = embedded_metric(payload)
+    host = event("host_memory_used_percent", 25, role="control")
+    captured = []
+
+    def aws(command, **kwargs):
+        if "put-log-events" in command:
+            path = command[command.index("--log-events") + 1].removeprefix("file://")
+            entries = json.loads(Path(path).read_text())
+            stamps = [entry["timestamp"] for entry in entries]
+            # This is the AWS API contract, including older task events appended
+            # after the current host snapshot. Reject instead of silently retiming.
+            assert stamps == sorted(stamps)
+            captured.extend(json.loads(entry["message"]) for entry in entries)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr("scripts.aws_host_observer.subprocess.run", aws)
+    publish([host, canary], "/jarvis/stage/platform", "control/host", "us-east-1")
+    assert captured == [canary, embedded_metric(host)]

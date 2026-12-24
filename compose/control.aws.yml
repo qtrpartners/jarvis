@@ -28,6 +28,9 @@ services:
         mode: non-blocking
         max-buffer-size: 4m
   metrics:
+    environment:
+      AWS_REGION: ${RP_REGION}
+      AWS_DEFAULT_REGION: ${RP_REGION}
     logging:
       driver: awslogs
       options:

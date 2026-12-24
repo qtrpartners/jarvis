@@ -31,6 +31,11 @@ tail, with bounded reads, exact catalog validation and deduplication. It preserv
 the original event timestamp/value and discards all other log content/context.
 Unwrapping existing events does not create a missing observation or substitute
 for actual canary execution. Relay failure leaves canary delivery unavailable.
+The relay sorts the delivery batch by the original timestamps before publishing;
+CloudWatch rejects batches that append older task events after new host events.
+The AWS metrics service receives `AWS_REGION` and `AWS_DEFAULT_REGION` from
+`RP_REGION`, so its Secrets Manager backend can initialize with attached identity
+even when an older Airflow binding omits this service.
 
 `jobs.common.metrics` emits CloudWatch embedded metric format only for AWS, with
 one bounded catalogue dimension set. Run identifiers, fingerprints, symbols,

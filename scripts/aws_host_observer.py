@@ -204,6 +204,9 @@ def publish(records: list[dict], group: str, stream: str, region: str) -> None:
         {"timestamp": record["_aws"]["Timestamp"], "message": json.dumps(record)}
         for record in map(embedded_metric, records)
     ]
+    # Relayed task events precede the current host snapshot. CloudWatch rejects
+    # an unordered batch; preserve event times and order only the delivery list.
+    entries.sort(key=lambda entry: entry["timestamp"])
     with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as file:
         json.dump(entries, file)
         file.flush()
