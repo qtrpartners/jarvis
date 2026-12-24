@@ -144,6 +144,15 @@ Record upgrade/source compatibility and restore the prior accepted image/profile
 and configuration on rollback. Production pinning remains independent of an
 unfinished development branch or a user's editor settings.
 
+## Cross-platform dependency
+
+The required [P10 cross-platform plan](cross-platform-delivery-plan.md) qualifies
+native CLI setup, host paths/permissions, Linux containers and architecture
+compatibility across macOS, Windows and Linux. IDE-003/007 must use that host
+matrix for desktop/browser acceptance. A P9 client or cloud pass alone does not
+qualify an OS. Share implementation and evidence; count incremental OS work in
+P10, with workspace/editor/provider functionality remaining in P8/P9.
+
 ## Completion and effort boundary
 
 Desktop and browser delivery are mandatory independently. Browser Jupyter/Marimo
