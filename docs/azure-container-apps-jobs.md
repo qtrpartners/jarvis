@@ -217,3 +217,10 @@ References: [workload-profile NSG requirements](https://learn.microsoft.com/en-u
 [managed-identity PostgreSQL authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-connect-with-managed-identity),
 [object-ID role mapping](https://learn.microsoft.com/en-us/azure/postgresql/security/security-manage-entra-users),
 [execution log queries](https://learn.microsoft.com/en-us/azure/container-apps/jobs-get-started-cli?pivots=container-apps-job-manual).
+
+The storage resource has a narrowly scoped Trivy AVD-AZU-0010 exception: that rule
+expects a trusted Microsoft-services bypass, while this account accepts private
+endpoints only and disables public network access. The infrastructure tests retain
+those boundaries; no global scan suppression or public bypass is added. Provider
+lockfiles include signed-package hashes for all five host architectures, including
+Linux CI's cached-provider verification.

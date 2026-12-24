@@ -21,7 +21,7 @@ run "private_manual_jobs" {
     error_message = "Registry must be private and identity-only."
   }
   assert {
-    condition     = !azurerm_storage_account.artifacts.public_network_access_enabled && !azurerm_storage_account.artifacts.shared_access_key_enabled && !azurerm_storage_account.artifacts.allow_nested_items_to_be_public
+    condition     = !azurerm_storage_account.artifacts.public_network_access_enabled && !azurerm_storage_account.artifacts.shared_access_key_enabled && !azurerm_storage_account.artifacts.allow_nested_items_to_be_public && alltrue([for rule in azurerm_storage_account.artifacts.network_rules : rule.bypass == toset(["None"])])
     error_message = "Artifact storage must reject public access and shared keys."
   }
   assert {

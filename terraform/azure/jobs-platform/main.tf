@@ -100,6 +100,10 @@ resource "azurerm_container_registry" "images" {
   network_rule_bypass_option    = "None"
   tags                          = local.tags
 }
+# Private endpoints are the only data-plane ingress. Trusted Microsoft-service
+# bypass is intentionally disabled; no platform service needs a public exception.
+# The private-endpoint and no-public-access Terraform contracts enforce this.
+#trivy:ignore:AVD-AZU-0010
 resource "azurerm_storage_account" "artifacts" {
   name                            = "${local.compact}data"
   resource_group_name             = azurerm_resource_group.jobs.name
@@ -111,7 +115,10 @@ resource "azurerm_storage_account" "artifacts" {
   shared_access_key_enabled       = false
   public_network_access_enabled   = false
   allow_nested_items_to_be_public = false
-  network_rules { default_action = "Deny" }
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["None"]
+  }
   blob_properties {
     delete_retention_policy { days = 30 }
     container_delete_retention_policy { days = 30 }
