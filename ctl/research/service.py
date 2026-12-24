@@ -15,7 +15,7 @@ from jobs.common.research.models import ResearchError, ResearchRequest, RunManif
 
 def persist(path: Path, record: dict) -> None:
     temporary = path.with_name(path.name + ".tmp-" + uuid.uuid4().hex)
-    from ctl.host_platform import secure_file
+    from jobs.common.private_files import secure_file
 
     descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     os.close(descriptor)

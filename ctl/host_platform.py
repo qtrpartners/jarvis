@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import csv
 import os
 import platform
-import re
-import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path, PureWindowsPath
@@ -139,34 +136,6 @@ def local_environment(values: dict[str, str]) -> tuple[dict[str, str], list[str]
             + (",readonly" if readonly else ""),
         ]
     return result, arguments
-
-
-def secure_file(path: Path) -> None:
-    """Restrict an existing empty file before writing a runtime payload."""
-    if platform.system() != "Windows":
-        path.chmod(0o600)
-        return
-    try:
-        identity = subprocess.run(
-            ["whoami.exe", "/user", "/fo", "csv", "/nh"],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=10,
-        )
-        rows = list(csv.reader(identity.stdout.strip().splitlines()))
-        sid = rows[0][1]
-        if len(rows) != 1 or not re.fullmatch(r"S-1-[0-9-]+", sid):
-            raise ValueError
-        subprocess.run(
-            ["icacls.exe", str(path), "/inheritance:r", "/grant:r", f"*{sid}:(F)"],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=10,
-        )
-    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
-        raise ValueError("cannot restrict Windows runtime file ACL") from None
 
 
 @contextmanager

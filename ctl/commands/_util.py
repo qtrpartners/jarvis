@@ -266,7 +266,7 @@ def private_environment_file(values: dict[str, str]) -> Iterator[Path]:
     """Serialize already validated values without exposing JSON in process args."""
     import re
 
-    from ctl.host_platform import secure_file
+    from jobs.common.private_files import secure_file
 
     if any(
         not re.fullmatch(r"[A-Z][A-Z0-9_]*", key) or "\n" in value or "\r" in value

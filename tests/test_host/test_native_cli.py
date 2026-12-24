@@ -109,7 +109,15 @@ def test_foreground_interrupt_stops_only_owned_container(tmp_path, monkeypatch):
         raise KeyboardInterrupt
 
     monkeypatch.setattr(run, "sh", interrupt)
-    monkeypatch.setattr(run.subprocess, "run", lambda args, **kwargs: stopped.append(args))
+    actual_run = run.subprocess.run
+
+    def stop(args, **kwargs):
+        if args[:2] == ["docker", "stop"]:
+            stopped.append(args)
+            return None
+        return actual_run(args, **kwargs)
+
+    monkeypatch.setattr(run.subprocess, "run", stop)
     result = CliRunner().invoke(
         app, ["run", "pull_ohlcv", "--date", "2026-12-20", "--tag", "local"]
     )

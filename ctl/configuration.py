@@ -612,7 +612,7 @@ def write_configuration(rendered: RenderedConfiguration, output: Path) -> Path:
     ]
     lines.extend(f"{key}={value}" for key, value in sorted(rendered.values.items()))
     temporary = output.with_suffix(output.suffix + ".tmp")
-    from ctl.host_platform import secure_file
+    from jobs.common.private_files import secure_file
 
     temporary.touch(mode=0o600)
     secure_file(temporary)
