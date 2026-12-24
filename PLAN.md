@@ -29,8 +29,9 @@
 > [the operating policy](docs/service-objectives.md).
 > P6.2 platform metrics are implemented locally; see
 > [export and delivery qualification](docs/platform-metrics.md).
-> Phase 7 has started with locally validated AWS worker/release contracts; native
-> AWS staging qualification is next. Phase 6 live acceptance remains open. See the
+> P7.2 AWS staging foundation and native runtime contracts are complete in the
+> approved synthetic environment. P7.3 AWS operations, releases and recovery are
+> next; AWS remains experimental. Phase 6 live acceptance remains open. See the
 > [provider capability matrix](docs/provider-capabilities.md) and current production plan.
 > Market-data boundary update (2026-12-20): all raw and derived market data must
 > come through an approved cloud or local database connection. The current
