@@ -9,23 +9,25 @@ native execution and operational evidence in a named staging environment.
 `production` requires independent acceptance against production-plan section 5,
 including operations, access, recovery and release controls. A working adapter or
 Terraform module alone does not qualify a provider.
+AWS retains its experimental label under the approved bounded staging reviews;
+an independent provider/production maturity decision remains open.
 
 | Capability | GCP | AWS | Azure |
 |---|---|---|---|
 | Provider maturity | staging; full production acceptance open | experimental | experimental |
 | Mandatory research/IDE expansion (P8/P9) | planned; existing P5.8 local functionality credited | planned; native expanded qualification required | planned; native expanded qualification required |
-| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | P7.2: six native cases and 13 additional gates; P7.3 bounded operating qualification in progress with native receipts | no Phase 7 native qualification receipt |
+| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | P7.2: six native cases and 13 additional gates; P7.3: all eighteen bounded staging gates accepted with private receipts | no Phase 7 native qualification receipt |
 | Batch service | Cloud Run Jobs, three named classes | Fargate Batch, one definition with per-class overrides | ACI; Container Apps Jobs replacement/qualification pending |
 | Runtime contract tests | local contracts and native staged success/failure | all three classes execute natively; controller-driven success, failure, retry and started-worker timeout pass; output bytes/markers and native logs verified | local dispatcher fixtures; native reliability and service migration pending |
-| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS ledger; native TLS, concurrency/quota, outage denial/recovery and retained-charge checks pass; restore/reconciliation pending P7.3 | runtime supports shared profiles; provider provisioning/qualification pending |
+| Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS ledger; native TLS, concurrency/quota, outage denial/recovery and isolated PITR pass; all eighteen attempts and original-day charges reconciled unchanged | runtime supports shared profiles; provider provisioning/qualification pending |
 | Data access | generic cloud/local database plugins; real source/model approval open | generic database plugins qualified against an owned synthetic PostgreSQL source; real source/model approval open | same generic database plugins; native source access pending |
-| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | native storage/secret allow-deny across five runtime roles and control dispatch negatives pass; isolated restore remains P7.3 | Terraform storage/identity mocks; native allow/deny and restore pending |
+| Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | native storage/secret allow-deny across five runtime roles and control dispatch negatives pass; owned object and isolated state restores pass | Terraform storage/identity mocks; native allow/deny and restore pending |
 | Hosts and image | pinned qualified staging host and signed application digest | qualified account-owned x86_64 AMI and signed ECR digest; native worker architecture and temporary control replacement pass | host and image qualification pending |
 | Secrets | attached identity and versioned private staging references | native attached-role allow-deny, owner-secret denial and pinned CA delivery pass; rotation/key-policy exercises remain separate | attached identity/key-vault implementation; native qualification pending |
-| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | thirty current metric series, dashboard/35-alarm readback, scheduled healthy/fault canaries and actual failed/missing ALARMs pass; scheduled recovery remains open | native metrics, dashboards, alerts and scheduled canaries pending |
+| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | thirty current metric series, dashboard/35-alarm readback and scheduled healthy/fault/absence/recovery pass; notification actions disabled and critical paging deferred | native metrics, dashboards, alerts and scheduled canaries pending |
 | Releases | GCP staging publication, signed image and recovery workflows | protected signed publication, serialized exact-revision selection, native promotion and timed rollback pass in bounded staging | native publication/promotion/rollback pending |
-| Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | owned object/both-state restores, scheduled notebook backup and isolated notebook-copy checksum pass; SQL/PITR and ledger restore remain open; EFS unqualified | native SQL, object, state, notebook and ledger recovery pending |
-| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | reviewed native bootstrap/private platform, protected state and zero-change plan verified; originals stopped/protected and temporary compute removed; billing reconciliation pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
+| Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | metadata/admission PITR with verified TLS and matching contents, owned object/both-state restores, scheduled notebook backup and notebook EBS checksum pass; EFS unqualified | native SQL, object, state, notebook and ledger recovery pending |
+| Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | 138 retained managed resources; both final plans zero-change, unchanged state versions, original hosts stopped/protected and owned temporary resources/clone secrets removed; billing attribution pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
 
 All raw and derived market inputs must come through an approved cloud or local
 database connection. Provider parity introduces no vendor API or market-file input
@@ -86,14 +88,19 @@ failed attempts, immutable quota charges and the disclosed operator receipt
 serialization exception. Originals are stopped/protected; temporary compute is
 removed. Cost estimates remain provisional pending complete provider billing.
 P7.3 [operations, exact-revision releases and isolated recovery](aws-operations.md)
-has native operating receipts recorded in its approved bounded staging window. Earlier attempts,
-failed charges and later read-only observations retain their actual timestamps.
-The metric correction is merged with all eleven main checks passing. Current
-metrics and dashboard/alarm readback now pass, as does the isolated notebook-copy
-checksum. Failed-check and missing-data ALARMs were observed and protected cleanup
-completed. PostgreSQL rejected managed-password enrollment during PITR; the
-corrected clone-only post-restore enrollment is merged, with native SQL/PITR and
-scheduled alarm recovery still open. Final cleanup/cost/owner acceptance remains
-required. AWS stays experimental. Paging,
-MFA and real-market source/model approval remain deferred. Further paid changes
-require their own reviewed scope.
+completed its approved synthetic staging scope at 16:16 UTC on 2026-12-24, with
+all eighteen native gates accepted under explicit solo-operation/engineering
+delegation. Earlier attempts, failed charges, actual observation times and the
+protected-stop gap remain visible in the private ledger. The metric and PostgreSQL
+recovery corrections are merged with all eleven main checks passing. Metadata
+and admission PITR verified full TLS and matching contents in about 24/27 minutes;
+all eighteen admission rows and original UTC-day charges remain unchanged.
+Actual scheduled recovery returned both failed/missing alarms to OK. Six canary
+jobs across the reviewed attempts are retained as evidence; operational schedules
+are paused with the original hosts intentionally stopped/protected after cleanup.
+Both owned clones and their managed secrets are absent, source SQL is protected,
+both final plans have zero changes and accepted state versions are unchanged.
+The combined conservative upper is USD 9.35 within USD 10; invoice attribution
+remains pending. AWS stays experimental. Independent maturity/production acceptance,
+paging, MFA, real-market source/model approval and expanded research/EFS
+qualification remain open. Further paid changes require their own reviewed scope.

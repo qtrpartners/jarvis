@@ -1024,31 +1024,25 @@ separates local implementation from native qualification; AWS and Azure remain
   exception; no quota charge was refunded. Runtime cost estimates are provisional
   pending complete provider billing reconciliation. See the
   [native contract specification](docs/aws-staging-contracts.md).
-  AWS remains `experimental` until separate P7.3 operating qualification and owner
-  acceptance. MFA and real market-data source/model approval remain deferred; all
+  AWS retains `experimental` maturity pending an independent provider/production
+  acceptance decision. MFA and real market-data source/model approval remain deferred; all
   raw and derived market inputs still require approved cloud/local database access.
-- **P7.3 AWS operations and release qualification — active; bounded native
-  operating receipts recorded, final gates open.** See the [AWS operating guide](docs/aws-operations.md).
-  Signed baseline/candidate promotion and timed rollback, exact revision and lease
-  rejection tests, two scheduled canaries/private notebook status, owned object and
-  both-state restores, scheduled notebook backup and protected cleanup have native
-  receipts in the private operating ledger. The metric-delivery correction is
-  merged and all eleven main checks pass. The approved completion window has
-  qualified all thirty current metric series, dashboard/alarm readback, another
-  healthy scheduled canary and isolated notebook-copy checksum recovery. Actual
-  failed-check and missing-data ALARMs were observed; protected cleanup completed.
-  PostgreSQL PITR rejected an unsupported managed-password restore parameter; the
-  corrected post-restore clone enrollment is merged and awaits native validation.
-  SQL/PITR, scheduled alarm recovery and final cleanup/cost/owner acceptance remain
-  open. AWS remains experimental; production paging,
-  real-market source/model approval and the broader production gates stay deferred.
-  Qualify provider-native metrics,
-  dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,
-  image verification, serialized revision selection, promotion and timed rollback;
-  managed SQL/PITR, object, Terraform-state, notebook/EFS and admission-ledger
-  restore/reconciliation exercises. A native release must select an exact accepted
-  revision, with Terraform and deployment agreeing on its image/configuration.
-  Record observed timings, cost, cleanup and owner acceptance privately.
+- **P7.3 AWS operations and release qualification — complete for the approved
+  synthetic staging scope; all eighteen native gates accepted on 2026-12-24.**
+  See the [AWS operating guide](docs/aws-operations.md). The private ledger records
+  thirty current metric series, dashboard/35-alarm readback, scheduled canaries
+  and actual failed/missing alarm recovery; signed baseline/candidate promotion,
+  exact accepted revisions, serialized leases and timed rollback; isolated SQL/PITR,
+  eighteen-row admission/day-charge reconciliation, object/both-state restores,
+  scheduled notebook backup and notebook EBS checksum recovery. SQL restores
+  verified full TLS and matching contents in about 24/27 minutes. Both final plans
+  have zero changes; owned temporary resources and clone-managed secrets are gone,
+  and original hosts are stopped/protected. Delegated bounded engineering
+  acceptance preserves earlier failures, observation times and the protected-stop
+  gap. The conservative combined upper is USD 9.35 within USD 10; provider billing
+  attribution remains pending. AWS stays `experimental`; independent maturity,
+  production/paging, real-market source/model, MFA and expanded research/EFS
+  qualification remain separate open gates.
 - **P7.4 Azure job-service and runtime parity.** Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
   evidence justifies retaining ACI. Add explicit live roots, private networking,
