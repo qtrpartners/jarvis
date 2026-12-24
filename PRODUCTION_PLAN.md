@@ -1027,8 +1027,18 @@ separates local implementation from native qualification; AWS and Azure remain
   AWS remains `experimental` until separate P7.3 operating qualification and owner
   acceptance. MFA and real market-data source/model approval remain deferred; all
   raw and derived market inputs still require approved cloud/local database access.
-- **P7.3 AWS operations and release qualification — active; engineering controls
-  implemented, native qualification pending.** See the [AWS operating guide](docs/aws-operations.md).
+- **P7.3 AWS operations and release qualification — active; bounded native
+  operating receipts recorded, final gates open.** See the [AWS operating guide](docs/aws-operations.md).
+  Signed baseline/candidate promotion and timed rollback, exact revision and lease
+  rejection tests, two scheduled canaries/private notebook status, owned object and
+  both-state restores, scheduled notebook backup and protected cleanup have native
+  receipts in the private operating ledger. The metric-delivery correction is
+  merged and all eleven main checks pass. The approved completion window has
+  qualified all thirty current metric series, dashboard/alarm readback, another
+  healthy scheduled canary and isolated notebook-copy checksum recovery. Alarm
+  fault/absence/recovery, SQL/PITR and final cleanup/cost/owner acceptance remain
+  in progress. AWS remains experimental; production paging,
+  real-market source/model approval and the broader production gates stay deferred.
   Qualify provider-native metrics,
   dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,
   image verification, serialized revision selection, promotion and timed rollback;

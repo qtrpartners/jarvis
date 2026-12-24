@@ -14,7 +14,7 @@ Terraform module alone does not qualify a provider.
 |---|---|---|---|
 | Provider maturity | staging; full production acceptance open | experimental | experimental |
 | Mandatory research/IDE expansion (P8/P9) | planned; existing P5.8 local functionality credited | planned; native expanded qualification required | planned; native expanded qualification required |
-| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | P7.2 private synthetic staging receipt: six native cases and 13 additional gates; P7.3 operating acceptance open | no Phase 7 native qualification receipt |
+| Native environment evidence | private staging control, notebook, synthetic jobs and recovery exercises; limited earlier production release/rollback receipts | P7.2: six native cases and 13 additional gates; P7.3 bounded operating qualification in progress with native receipts | no Phase 7 native qualification receipt |
 | Batch service | Cloud Run Jobs, three named classes | Fargate Batch, one definition with per-class overrides | ACI; Container Apps Jobs replacement/qualification pending |
 | Runtime contract tests | local contracts and native staged success/failure | all three classes execute natively; controller-driven success, failure, retry and started-worker timeout pass; output bytes/markers and native logs verified | local dispatcher fixtures; native reliability and service migration pending |
 | Shared admission | private PostgreSQL staging ledger; isolated backup restore/reconciliation completed | protected RDS ledger; native TLS, concurrency/quota, outage denial/recovery and retained-charge checks pass; restore/reconciliation pending P7.3 | runtime supports shared profiles; provider provisioning/qualification pending |
@@ -22,9 +22,9 @@ Terraform module alone does not qualify a provider.
 | Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | native storage/secret allow-deny across five runtime roles and control dispatch negatives pass; isolated restore remains P7.3 | Terraform storage/identity mocks; native allow/deny and restore pending |
 | Hosts and image | pinned qualified staging host and signed application digest | qualified account-owned x86_64 AMI and signed ECR digest; native worker architecture and temporary control replacement pass | host and image qualification pending |
 | Secrets | attached identity and versioned private staging references | native attached-role allow-deny, owner-secret denial and pinned CA delivery pass; rotation/key-policy exercises remain separate | attached identity/key-vault implementation; native qualification pending |
-| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | native metrics, dashboards, alerts and scheduled canaries pending | native metrics, dashboards, alerts and scheduled canaries pending |
-| Releases | GCP staging publication, signed image and recovery workflows | protected GitHub OIDC signed publication passed; serialized accepted-revision selection and native promotion/timed rollback pending P7.3 | native publication/promotion/rollback pending |
-| Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | native SQL/PITR, object, state, notebook/EFS and ledger recovery pending | native SQL, object, state, notebook and ledger recovery pending |
+| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | thirty current metric series, dashboard/35-alarm readback and scheduled healthy canaries pass; fault/absence alarm recovery remains open | native metrics, dashboards, alerts and scheduled canaries pending |
+| Releases | GCP staging publication, signed image and recovery workflows | protected signed publication, serialized exact-revision selection, native promotion and timed rollback pass in bounded staging | native publication/promotion/rollback pending |
+| Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | owned object/both-state restores, scheduled notebook backup and isolated notebook-copy checksum pass; SQL/PITR and ledger restore remain open; EFS unqualified | native SQL, object, state, notebook and ledger recovery pending |
 | Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | reviewed native bootstrap/private platform, protected state and zero-change plan verified; originals stopped/protected and temporary compute removed; billing reconciliation pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
 
 All raw and derived market inputs must come through an approved cloud or local
@@ -72,9 +72,10 @@ worker profiles require a CA file in the accepted image. P7.2 now bundles a pinn
 public us-east-1 RDS CA and defines a signed-image/host qualification gate. The
 optional research worker retains a separate reviewed runtime profile and identity;
 its native admission and data entitlements are part of P7.2 qualification. The
-latest active AWS definition is still selected by name during legacy deployment;
-an exact revision and serialized release/configuration ownership are implemented
-under P7.3; native promotion/rollback qualification remains open.
+legacy name-based deployment path is superseded by P7.3's exact accepted revision
+and serialized release/configuration ownership in the qualified staging path.
+Native baseline/candidate promotion and timed rollback now have private receipts;
+this does not accept production release operations.
 See the [AWS migration guide](../terraform/aws/README.md).
 
 P7.2 is complete in the approved synthetic staging environment. The private
@@ -85,5 +86,11 @@ failed attempts, immutable quota charges and the disclosed operator receipt
 serialization exception. Originals are stopped/protected; temporary compute is
 removed. Cost estimates remain provisional pending complete provider billing.
 P7.3 [operations, exact-revision releases and isolated recovery](aws-operations.md)
-are implemented; native rollout/release/restore and paging acceptance remain open; AWS stays experimental. MFA and real-market source/model
-approval remain deferred. Further paid changes require their own reviewed scope.
+has native operating receipts recorded in its approved bounded staging window. Earlier attempts,
+failed charges and later read-only observations retain their actual timestamps.
+The metric correction is merged with all eleven main checks passing. Current
+metrics and dashboard/alarm readback now pass, as does the isolated notebook-copy
+checksum. Alarm fault/absence/recovery, SQL/PITR and final cleanup/cost/owner
+acceptance remain in progress. AWS stays experimental. Paging,
+MFA and real-market source/model approval remain deferred. Further paid changes
+require their own reviewed scope.
