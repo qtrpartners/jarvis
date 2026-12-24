@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from contextlib import suppress
 from datetime import date
@@ -95,7 +96,31 @@ def _fs_and_path(uri: str) -> tuple[Any, str]:
         normpath(unquote(urlsplit(uri).path)).split("/")
     ):
         raise AnalysisDenied("analysis market-data files cannot replace database inputs")
-    fs, path = fsspec.core.url_to_fs(uri)
+    options: dict[str, Any] = {}
+    if uri.startswith(("abfs://", "az://")) and os.environ.get(
+        "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID"
+    ):
+        # adlfs creates matching async/sync credentials. Explicitly select the
+        # attached UAMI and exclude developer/environment fallback in workers.
+        options = {
+            "anon": False,
+            "managed_identity_client_id": os.environ["RP_AZURE_MANAGED_IDENTITY_CLIENT_ID"],
+            **{
+                f"exclude_{name}_credential": True
+                for name in (
+                    "environment",
+                    "workload_identity",
+                    "shared_token_cache",
+                    "visual_studio_code",
+                    "cli",
+                    "powershell",
+                    "developer_cli",
+                    "broker",
+                    "interactive_browser",
+                )
+            },
+        }
+    fs, path = fsspec.core.url_to_fs(uri, **options)
     return fs, path
 
 

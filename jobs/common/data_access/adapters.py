@@ -49,6 +49,22 @@ class Adapter(Protocol):
 
 
 def _credentials(source: Source, env: Mapping[str, str]) -> dict[str, str]:
+    if source.azure_identity:
+        try:
+            from azure.identity import ManagedIdentityCredential
+
+            # No developer credential fallback inside a worker. Refresh on each
+            # new database connection; never persist the token in configuration.
+            with ManagedIdentityCredential(
+                client_id=source.azure_managed_identity_client_id,
+                connection_timeout=5,
+                read_timeout=5,
+                retry_total=0,
+            ) as credential:
+                token = credential.get_token("https://ossrdbms-aad.database.windows.net/.default")
+                return {"password": token.token}
+        except Exception:
+            raise ConfigurationError("Azure database workload identity unavailable") from None
     if source.secret_id:
         secret_env = dict(env)
         for field, key in (

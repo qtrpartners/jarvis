@@ -34,3 +34,8 @@ Contributor—not general resource-group Contributor—so it cannot bypass stora
 data-plane boundaries through storage management. See
 [`docs/storage-classes.md`](../../docs/storage-classes.md). Those are the same
 shape as the other two providers.
+
+The new private Jobs environment is isolated under [jobs-platform](jobs-platform),
+with explicit [live Azure roots](../live/azure) and an
+[operator workflow](../../docs/azure-container-apps-jobs.md). Its execution
+selector is opt-in and its initial foundation does not create start authority.

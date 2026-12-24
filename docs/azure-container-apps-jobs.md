@@ -85,3 +85,135 @@ remains experimental and P7.4/P7.5 remain incomplete.
 - [Jobs Start, 2025-07-01](https://learn.microsoft.com/en-us/rest/api/resource-manager/containerapps/jobs/start?view=rest-resource-manager-containerapps-2025-07-01).
 - [Execution List, 2025-07-01](https://learn.microsoft.com/en-us/rest/api/resource-manager/containerapps/jobs-executions/list?view=rest-resource-manager-containerapps-2025-07-01).
 - [Stop Execution, 2025-07-01](https://learn.microsoft.com/en-us/rest/api/resource-manager/containerapps/jobs/stop-execution?view=rest-resource-manager-containerapps-2025-07-01).
+
+## Private deployment and integrated workflows — 2026-12-24
+
+The private foundation and dispatch integration are implemented. This is an
+experimental implementation, not native Azure acceptance. The existing ACI
+service remains the default until a reviewed configuration explicitly selects
+`RP_AZURE_BATCH_SERVICE=container-apps-jobs`; unknown selectors and missing
+contracts fail. A selected Jobs failure never falls back to ACI.
+
+`terraform/azure/jobs-platform` provisions a dedicated environment VNet, delegated
+runtime/database subnets, private endpoints and DNS for Premium ACR, ADLS and Key
+Vault, peering to the existing private controller network, an internal Container
+Apps environment and a D8 workload profile bounded to two nodes. Default egress
+is denied; the documented Microsoft platform service tags, private service
+endpoints, admission PostgreSQL and explicitly approved narrow data endpoints
+are allowed. No application ingress or public data endpoints are created.
+
+Admission uses a separate PostgreSQL 16 Flexible Server with Entra-only auth,
+verify-full TLS and no password in configuration or Terraform state. Production
+adds zone HA, geo backup and a fourteen-day recovery window. Workers have distinct
+user-assigned identities, private registry pull and container-scoped artifact/
+scratch rights. A synthetic release probe has only scratch object rights and no
+admission role. Optional research has its own image, identities and definitions
+for all three resource classes. Backups are outside worker grants. No runtime
+identity receives schema DDL, quota-charge update, attempt deletion or role grants.
+
+The dispatcher role is assigned to each exact job, with read/start/execution-read
+and the documented specific-execution stop action. It has no definition writes,
+IAM grants or secret reads. **Start is trusted code-execution authority**: direct
+ARM callers can override templates and use the job identities. The Python wrapper
+is not an IAM restriction on another direct caller. Only the approved dispatcher
+may hold that role. An optional publisher gets AcrPush on this registry only.
+
+Use the explicit roots under `terraform/live/azure/{dev,stage,prod}` and their
+backend/variable examples. Each environment has a different state key. State must
+already use a private Azure AD authenticated account with versioning/soft delete
+and restricted administrator access. These roots complement the existing Azure
+controller/metadata deployment; they do not migrate or destroy legacy ACI state.
+The private runner/operator must reach the peered endpoints before planning.
+
+Deployment order:
+
+1. Review real subscription, region, peering, address ranges, owner group, private
+   publisher, backend and immutable image coordinates. Run `terraform init` with
+   the selected backend, then save and review a plan with `enable_jobs=false`.
+   Review the always-on PostgreSQL, Premium ACR, private endpoints, network, log
+   ingestion and potential two-node D8 costs before any apply.
+2. Provision the foundation through the normal approved infrastructure workflow.
+   Mirror the reviewed images into this environment's private ACR from a private
+   publisher. Export `terraform output -json admission_contract` to a private
+   operator file. No application jobs or start grants exist at this point.
+3. From the private network, sign in as the Entra owner group and run
+   `python -m ctl.azure_sql --contract ADMISSION.json --ca-bundle CA.pem`.
+   It binds worker object IDs in the `postgres` database, verifies ordinary role
+   attributes/memberships, commits those roles, then initializes admission tables
+   and exact DML grants in `admission`. Existing roles require explicit mapping
+   review; a partial owner bootstrap requires inspection before retry. It never
+   resets a password, automatically repairs a mapping or records a token.
+4. Use the output worker names/client IDs to prepare approved reader, audit,
+   quarantine and derived profiles. Their owners must grant the corresponding
+   database privileges separately; the admission owner cannot grant market data.
+   Azure PostgreSQL sources support `azure_identity=true` plus an explicit
+   `azure_managed_identity_client_id`, with no password reference. Each new
+   connection obtains a token using only that attached managed identity. Artifact
+   I/O likewise selects the explicit identity through adlfs.
+5. Plan/review `enable_jobs=true` with the final non-secret profiles and mirrored
+   images. The definitions use immutable digest references, fixed entrypoint,
+   exact class resources, one replica, class deadline plus termination grace and
+   zero provider retries. Keep definition changes serialized with submissions;
+   ARM does not provide an atomic GET-and-start acceptance transaction.
+6. Export `terraform output -json job_inventory` and retain a GET snapshot of each
+   exact job using the pinned ARM API. `python -m scripts.azure_jobs_contract
+   --inventory INVENTORY.json --definitions SNAPSHOT_DIRECTORY --output CANDIDATE.json`
+   makes a candidate fingerprint contract; it makes no cloud calls and does not
+   approve or enable anything. Review every snapshot and candidate, including
+   identities, environment, registry, image, resources, arguments and profiles.
+   Research also needs an actual pinned request test before acceptance. Place the
+   approved single-line JSON in `RP_AZURE_JOBS_CONFIG` in the reviewed runtime
+   overlay, then render configuration through the existing controller Terraform
+   outputs. The batch service selector and accepted contract enter its fingerprint.
+
+The contract has `schema_version=1`, `log_workspace_id` and a `jobs` map containing
+`small`, `medium`, `large-memory`, `probe` and optional `research-<class>` entries.
+Each entry has `resource_id`, `definition_sha256`, `image` (`repository@digest`),
+`class_name`, `environment` and `kind` (`batch`, `research` or `probe`). Terraform
+inventory is not an accepted contract: fingerprints bind observed ARM definitions,
+not guessed provider serialization.
+
+Scheduled DAGs select the local `AzureJobsOperator`. It templates arguments and
+approved per-run parameters, persists intent in the control log volume before
+one start, records the exact execution ID, polls bounded states and cancels that
+execution on kill/deadline. Automatic retries are disabled. Existing intent also
+blocks a manual replay until an operator reconciles it. CLI manual runs persist
+intent under `.runtime/azure-intents` and print its path before the API call:
+
+```sh
+ctl run build_pnl --date 2026-12-20 --remote
+ctl azure status EXECUTION_ID --resource-class medium
+ctl azure logs EXECUTION_ID --resource-class medium
+ctl azure cancel EXECUTION_ID --resource-class medium
+```
+
+A cancellation response means `cancelling`; observe terminal status separately.
+Execution IDs must belong to the exact accepted job. Status reads one bounded
+history page; missing/duplicate/unknown rows are unknown, never success. Logs use
+the configured workspace, exact execution replica prefix, a one-day window and at
+most one hundred bounded messages. They may lag ingestion; logs are not a success
+receipt. `ctl research submit/status/logs/cancel` uses the same client and its
+existing durable receipt workflow, with a dedicated research image/policy and
+per-class accepted definition. Static policy, storage, identity and admission
+configuration cannot be overridden by a request. Release image verification and
+the synthetic scratch probe use Jobs too, without ACI fallback.
+
+A timeout, lost acknowledgement, 202 response without an exact ID or a malformed
+start response leaves a durable unresolved intent. Stop and reconcile the native
+execution inventory and matching request with the operator; do not delete an
+intent or replay a start merely because its ID is missing. No success, duplicate
+safety, cancellation or quota refund is inferred from a client disconnect.
+
+Offline evidence includes six Terraform mock-provider contracts, validation of
+all live roots, frozen Azure client tests, real Airflow adapter tests and the full
+reference regression suite. Native network/DNS, identity refresh, image pulls,
+class capacity, admission concurrency/fail-closed behavior, request provenance,
+logs, failure/timeout/cancel/retry, PostgreSQL restore and cost/load evidence remain
+P7.4 acceptance. No cloud apply or paid Azure execution was performed for this
+implementation.
+
+References: [workload-profile NSG requirements](https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration),
+[Jobs permissions](https://learn.microsoft.com/en-us/azure/container-apps/jobs),
+[managed-identity PostgreSQL authentication](https://learn.microsoft.com/en-us/azure/postgresql/security/security-connect-with-managed-identity),
+[object-ID role mapping](https://learn.microsoft.com/en-us/azure/postgresql/security/security-manage-entra-users),
+[execution log queries](https://learn.microsoft.com/en-us/azure/container-apps/jobs-get-started-cli?pivots=container-apps-job-manual).

@@ -554,6 +554,13 @@ def render_configuration(
     if missing:
         raise ConfigurationError("rendered configuration lacks: " + ", ".join(missing))
 
+    if values.get("RP_CLOUD") == "azure":
+        from ctl.azure_jobs import accepted_job, service
+
+        if service(values) == "container-apps-jobs":
+            for class_name in ("small", "medium", "large-memory"):
+                accepted_job(values, class_name)
+            accepted_job(values, "small", kind="probe")
     configuration_values = {key: values[key] for key in sorted(values) if key in CONFIGURATION_KEYS}
     fingerprint = _canonical_hash(configuration_values)
     configuration_values["RP_CONFIG_FINGERPRINT"] = fingerprint

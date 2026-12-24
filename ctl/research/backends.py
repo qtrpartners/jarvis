@@ -417,9 +417,73 @@ class Azure:
         self.client.container_groups.stop(self.config["RP_RESOURCE_GROUP"], identifier)
 
 
+class AzureApps:
+    """Research keeps its own image, policy, ledger identity and artifact scope."""
+
+    def __init__(self, config: dict[str, str]):
+        self.config = config
+
+    def submit(self, request: ResearchRequest, image: str) -> str:
+        from ctl.azure_jobs import connected
+
+        values = environment(request, self.config)
+        # Static authority is validated against the accepted server definition.
+        dynamic = {
+            key: values[key]
+            for key in (
+                "RP_RESEARCH_REQUEST",
+                "RP_IMAGE_DIGEST",
+                "RP_ANALYSIS_MODE",
+                "RP_COST_OWNER",
+                "RP_COST_PROJECT",
+            )
+        }
+        with connected(self.config, request.resource_class, kind="research") as jobs:
+            if jobs.accepted.image != image:
+                raise ResearchError("research image differs from accepted Azure job")
+            return jobs.start(arguments(request), dynamic)
+
+    def _class(self, identifier: str) -> str:
+        from ctl.azure_jobs import accepted_job
+
+        for name in ("small", "medium", "large-memory"):
+            try:
+                accepted = accepted_job(self.config, name, kind="research")
+                accepted.execution_id(identifier)
+                return name
+            except ValueError:
+                continue
+            except RuntimeError:
+                continue
+        raise ResearchError("execution does not belong to an accepted research job")
+
+    def status(self, identifier: str) -> str:
+        from ctl.azure_jobs import connected
+
+        with connected(self.config, self._class(identifier), kind="research") as jobs:
+            return jobs.status(identifier)
+
+    def logs(self, identifier: str) -> str:
+        from ctl.azure_jobs import connected
+
+        with connected(self.config, self._class(identifier), kind="research") as jobs:
+            return jobs.logs(identifier)
+
+    def cancel(self, identifier: str) -> None:
+        from ctl.azure_jobs import connected
+
+        with connected(self.config, self._class(identifier), kind="research") as jobs:
+            jobs.cancel(identifier)
+
+
 def backend(name: str, config: dict[str, str]) -> Any:
     try:
         cls = {"local": Local, "gcp": GCP, "aws": AWS, "azure": Azure}[name]
     except KeyError:
         raise ResearchError("unsupported research backend") from None
+    if name == "azure":
+        from ctl.azure_jobs import service
+
+        if service(config) == "container-apps-jobs":
+            return AzureApps(config)
     return cls(config)

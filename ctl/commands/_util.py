@@ -82,6 +82,8 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_RESOURCE_GROUP",
         "RP_SUBSCRIPTION_ID",
         "RP_AZURE_ACI_SUBNET_ID",
+        "RP_AZURE_BATCH_SERVICE",
+        "RP_AZURE_JOBS_CONFIG",
         "RP_AZURE_JOB_IDENTITY_ID",
         "RP_AZURE_KEY_VAULT_URI",
         "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID",
@@ -206,6 +208,13 @@ def deployment_env(env: dict[str, str]) -> dict[str, str]:
         raise typer.Exit(1)
 
     selected = {key: env[key] for key in sorted(DEPLOYMENT_ENV_KEYS.intersection(env))}
+    if selected.get("RP_CLOUD") == "azure":
+        from ctl.azure_jobs import accepted_job, service
+
+        if service(selected) == "container-apps-jobs":
+            for class_name in ("small", "medium", "large-memory"):
+                accepted_job(selected, class_name)
+
     invalid = [key for key, value in selected.items() if "\n" in value or "\r" in value]
     if invalid:
         typer.secho(

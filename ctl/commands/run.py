@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import uuid
 from pathlib import Path
 
 import typer
@@ -116,6 +117,17 @@ def run(
                 ]
             )
         elif cloud == "azure":
+            from ctl.azure_jobs import connected, service, start_recorded
+
+            if service(env) == "container-apps-jobs":
+                receipt = Path(env.get("RP_AZURE_INTENT_DIRECTORY", ".runtime/azure-intents")) / (
+                    uuid.uuid4().hex + ".json"
+                )
+                eprint(f"Azure submission intent: {receipt.resolve()}")
+                with connected(env, name) as jobs:
+                    identifier = start_recorded(jobs, args, overrides, receipt)
+                typer.echo(identifier)
+                return
             release = resolve_digest(env, resolve_tag(tag, allow_dirty=True))
             values = deployment_env(env) | overrides
             sh(

@@ -4,10 +4,9 @@ One function per cloud, all with the same signature. ``dags/_common.dispatch``
 picks one; no DAG ever imports from here directly.
 
 Honest note on maturity: the GCP and AWS operators below are long-standing and
-stable. Azure has no first-party Container Apps Jobs operator in the Airflow
-provider, so the Azure path shells out through ``AzureContainerInstancesOperator``
-(ACI), which is a genuinely different execution service with slower cold starts.
-If Azure is your primary, read ``terraform/azure/README.md`` before committing.
+stable. Azure selects the reviewed Container Apps Jobs client explicitly; legacy
+ACI remains the default until private environment qualification is accepted.
+Read ``docs/azure-container-apps-jobs.md`` before enabling the new service.
 """
 
 from __future__ import annotations
@@ -138,6 +137,21 @@ def dispatch_azure(
     env: dict[str, str] | None,
     class_name: str,
 ) -> BaseOperator:
+    from ctl.azure_jobs import service
+
+    if service(dict(os.environ)) == "container-apps-jobs":
+        from dags.azure_jobs_operator import AzureJobsOperator
+
+        _env_pairs(env)
+        return AzureJobsOperator(
+            task_id=task_id,
+            args=args,
+            overrides=env or {},
+            class_name=class_name,
+            execution_timeout=timedelta(
+                seconds=resource_class(class_name)["timeout_seconds"] + 600
+            ),
+        )
     from airflow.providers.microsoft.azure.operators.container_instances import (
         AzureContainerInstancesOperator,
     )

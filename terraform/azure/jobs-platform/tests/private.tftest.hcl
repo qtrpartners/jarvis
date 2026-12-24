@@ -1,0 +1,83 @@
+mock_provider "azurerm" {}
+variables {
+  enable_jobs             = true
+  environment             = "stage"
+  location                = "eastus"
+  suffix                  = "test1234"
+  network_cidr            = "10.84.0.0/16"
+  controller_principal_id = "00000000-0000-0000-0000-000000000001"
+  administrator_object_id = "00000000-0000-0000-0000-000000000002"
+  administrator_name      = "jarvis-owners"
+  tenant_id               = "00000000-0000-0000-0000-000000000003"
+  peer_vnet_id            = "/subscriptions/00000000-0000-0000-0000-000000000004/resourceGroups/control/providers/Microsoft.Network/virtualNetworks/control"
+  peer_vnet_name          = "control"
+  peer_resource_group     = "control"
+  application_image       = "jarvisstagetest1234acr.azurecr.io/runtime@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+run "private_manual_jobs" {
+  command = plan
+  assert {
+    condition     = !azurerm_container_registry.images.public_network_access_enabled && !azurerm_container_registry.images.admin_enabled && azurerm_container_registry.images.sku == "Premium"
+    error_message = "Registry must be private and identity-only."
+  }
+  assert {
+    condition     = !azurerm_storage_account.artifacts.public_network_access_enabled && !azurerm_storage_account.artifacts.shared_access_key_enabled && !azurerm_storage_account.artifacts.allow_nested_items_to_be_public
+    error_message = "Artifact storage must reject public access and shared keys."
+  }
+  assert {
+    condition     = !azurerm_postgresql_flexible_server.admission.public_network_access_enabled && azurerm_postgresql_flexible_server.admission.authentication[0].active_directory_auth_enabled && !azurerm_postgresql_flexible_server.admission.authentication[0].password_auth_enabled
+    error_message = "Admission requires private Entra-only PostgreSQL."
+  }
+  assert {
+    condition     = length(azurerm_container_app_job.worker) == 4 && alltrue([for job in azurerm_container_app_job.worker : job.replica_retry_limit == 0 && job.manual_trigger_config[0].parallelism == 1 && job.manual_trigger_config[0].replica_completion_count == 1 && job.workload_profile_name == "dedicated-d8"])
+    error_message = "Manual jobs must preserve one-replica classes and no provider retry."
+  }
+  assert {
+    condition     = azurerm_container_app_job.worker["large-memory"].template[0].container[0].cpu == 8 && azurerm_container_app_job.worker["large-memory"].template[0].container[0].memory == "32Gi" && azurerm_container_app_job.worker["large-memory"].replica_timeout_in_seconds == 7230
+    error_message = "Never squeeze the large class into a smaller runtime."
+  }
+  assert {
+    condition     = azurerm_container_app_environment.runtime.internal_load_balancer_enabled && length(azurerm_private_endpoint.endpoint) == 4 && length(azurerm_role_assignment.dispatcher) == 4 && !contains(azurerm_role_definition.dispatcher.permissions[0].actions, "*") && azurerm_network_security_rule.deny["Outbound"].access == "Deny"
+    error_message = "Private connectivity, explicit dispatcher scope and denied default egress are required."
+  }
+}
+run "production_recovery" {
+  command = plan
+  variables {
+    environment       = "prod"
+    application_image = "jarvisprodtest1234acr.azurecr.io/runtime@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+  assert {
+    condition     = azurerm_postgresql_flexible_server.admission.backup_retention_days == 14 && azurerm_postgresql_flexible_server.admission.geo_redundant_backup_enabled && azurerm_postgresql_flexible_server.admission.high_availability[0].mode == "ZoneRedundant"
+    error_message = "Production admission needs backup and zone recovery."
+  }
+}
+run "reject_mutable_image" {
+  command = plan
+  variables { application_image = "jarvis.azurecr.io/runtime:latest" }
+  expect_failures = [var.application_image]
+}
+run "reject_secret_environment" {
+  command = plan
+  variables { runtime_environment = { AZURE_CLIENT_SECRET = "must-not-be-accepted" } }
+  expect_failures = [var.runtime_environment]
+}
+
+run "foundation_does_not_start_jobs" {
+  command = plan
+  variables { enable_jobs = false }
+  assert {
+    condition     = length(azurerm_container_app_job.worker) == 0 && length(azurerm_role_assignment.dispatcher) == 0
+    error_message = "Foundation provisioning must not silently enable execution authority."
+  }
+}
+run "research_has_separate_classes_and_probe_has_only_scratch" {
+  command = plan
+  variables {
+    research_image = "jarvisstagetest1234acr.azurecr.io/alpha@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+  assert {
+    condition     = length(azurerm_container_app_job.worker) == 7 && azurerm_container_app_job.worker["research-large-memory"].template[0].container[0].cpu == 8 && !contains(keys(azurerm_role_assignment.artifacts), "probe")
+    error_message = "Research needs its own class definitions; the release probe cannot write artifacts."
+  }
+}

@@ -1052,8 +1052,10 @@ separates local implementation from native qualification; AWS and Azure remain
 - **P7.4 Azure job-service and runtime parity — started, 2026-12-24.** The
   [initial accepted-definition ARM client](docs/azure-container-apps-jobs.md)
   validates pinned manual-job templates and exact execution lifecycle through
-  offline fixtures. Infrastructure, dispatch integration and native acceptance
-  remain open; ACI is not yet replaced. Replace ACI dispatch with Container
+  offline fixtures. Private environment/admission infrastructure, isolated live
+  roots, and Airflow/CLI/research dispatch integration are now implemented and
+  tested locally. ACI remains the default until reviewed configuration enables
+  Jobs; native Azure acceptance remains open. Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
   evidence justifies retaining ACI. Add explicit live roots, private networking,
   shared admission, identity, storage and the same runtime contract tests.

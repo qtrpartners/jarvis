@@ -38,6 +38,9 @@ services:
       RP_PROJECT_ID: ${RP_PROJECT_ID:-}
       RP_REGION: ${RP_REGION:-}
       RP_RESOURCE_GROUP: ${RP_RESOURCE_GROUP:-}
+      RP_AZURE_BATCH_SERVICE: ${RP_AZURE_BATCH_SERVICE:-aci}
+      RP_AZURE_JOBS_CONFIG: ${RP_AZURE_JOBS_CONFIG:-}
+      RP_AZURE_MANAGED_IDENTITY_CLIENT_ID: ${RP_AZURE_MANAGED_IDENTITY_CLIENT_ID:-}
       PYTHONPATH: /app
     volumes:
       # Local default. compose/notebook.storage.yml replaces this target with a
