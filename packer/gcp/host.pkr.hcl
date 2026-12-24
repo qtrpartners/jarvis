@@ -237,6 +237,11 @@ build {
   }
 
   provisioner "file" {
+    source      = "${path.root}/../../ctl/compose_selection.py"
+    destination = "/tmp/compose_selection.py"
+  }
+
+  provisioner "file" {
     source      = "${path.root}/files/jarvis-compose@.service"
     destination = "/tmp/jarvis-compose@.service"
   }

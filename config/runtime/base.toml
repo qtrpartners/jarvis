@@ -9,6 +9,7 @@ kind = "base"
 image_name = "base"
 
 [runtime]
+RP_NOTEBOOK_MARIMO_ENABLED = false
 AIRFLOW_HOME = "/opt/airflow"
 AIRFLOW_DB_PORT = "5432"
 AIRFLOW_DB_USER = "airflow"

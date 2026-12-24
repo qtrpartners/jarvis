@@ -77,7 +77,7 @@ def test_gcp_systemd_is_the_bounded_compose_lifecycle_owner() -> None:
     assert "RuntimeDirectory=jarvis-%i" in unit
     assert "NoNewPrivileges=true" in unit
     assert "health()" in supervisor
-    assert 'json_health "$healthy"' in supervisor
+    assert "compose_selection.py health" in supervisor
     assert "metadata.google.internal" in supervisor
     assert "--connect-timeout 2" in supervisor
     assert "timeout --foreground" in supervisor

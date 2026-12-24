@@ -16,6 +16,7 @@ import re
 import shlex
 import subprocess
 from datetime import UTC, datetime
+from pathlib import Path
 
 import typer
 
@@ -30,6 +31,7 @@ from ctl.commands._util import (
     sh,
     ssh_target,
 )
+from ctl.compose_selection import compose_files, marimo_enabled
 from ctl.configuration import ConfigurationError, require_current_configuration
 from ctl.release import Release, parse_release_env, resolve_digest
 
@@ -122,9 +124,11 @@ def _compose_files(
     remote_dir: str,
     host: str,
 ) -> list[str]:
-    files = [f"{remote_dir}/compose/{role}.yml"]
-    if env.get("RP_CLOUD") == "aws":
-        files.append(f"{remote_dir}/compose/{role}.aws.yml")
+    try:
+        files = [str(path) for path in compose_files(role, env, Path(remote_dir) / "compose")]
+    except ValueError as error:
+        typer.secho(str(error), fg=typer.colors.RED)
+        raise typer.Exit(1) from None
     if role != "notebook" or not env.get("NOTEBOOKS_HOST_PATH"):
         return files
 
@@ -182,7 +186,6 @@ def _compose_files(
             fg=typer.colors.RED,
         )
         raise typer.Exit(1)
-    files.append(f"{remote_dir}/compose/notebook.storage.yml")
     return files
 
 
@@ -269,19 +272,32 @@ def _read_release_file(host: str, path: str) -> Release | None:
 
 
 def _portable_compose(
-    remote_dir: str, role: str, tag_file: str, *, candidate: bool = False
+    remote_dir: str,
+    role: str,
+    tag_file: str,
+    *,
+    candidate: bool = False,
+    action: str = "exec",
 ) -> tuple[str, str]:
-    compose_cmd = (
-        "compose() { if docker compose version >/dev/null 2>&1; "
-        'then docker compose "$@"; else docker-compose "$@"; fi; }; compose'
-    )
     runtime = "runtime.candidate.env" if candidate else "runtime.env"
     compose_dir = "compose.candidate" if candidate else "compose"
-    flags = (
-        f"--env-file {remote_dir}/{runtime} --env-file {remote_dir}/{tag_file} "
-        f"-f {remote_dir}/{compose_dir}/{role}.yml"
+    command = shlex.join(
+        [
+            "python3",
+            f"{remote_dir}/compose_selection.py",
+            action,
+            "--role",
+            role,
+            "--runtime",
+            f"{remote_dir}/{runtime}",
+            "--directory",
+            f"{remote_dir}/{compose_dir}",
+            "--tag",
+            f"{remote_dir}/{tag_file}",
+        ]
+        + (["--"] if action == "exec" else [])
     )
-    return compose_cmd, flags
+    return command, ""
 
 
 def _preflight_candidate(
@@ -294,6 +310,8 @@ def _preflight_candidate(
     """Pull the exact digest and prove that its provider matches the target."""
     remote_dir = f"/opt/research/{role}"
     if cloud == "gcp":
+        if role == "notebook" and marimo_enabled(env):
+            sh(["ssh", host, "sudo /usr/local/sbin/jarvis-compose capabilities notebook"])
         # Cold pulls on shared-core VMs can exceed the normal restart timeout.
         sh(
             [
@@ -328,19 +346,13 @@ def _activate_role(host: str, role: str, cloud: str, env: dict[str, str]) -> Non
     if cloud == "gcp":
         _activate_gcp_service(host, role)
         return
-    compose_files = _compose_files(role, env, remote_dir, host)
-    compose_flags = " ".join(f"-f {shlex.quote(path)}" for path in compose_files)
-    env_flags = f"--env-file {remote_dir}/runtime.env --env-file {remote_dir}/.env.tag"
-    compose_cmd = (
-        "compose() { if docker compose version >/dev/null 2>&1; "
-        'then docker compose "$@"; else docker-compose "$@"; fi; }; compose'
-    )
+    compose_cmd, flags = _portable_compose(remote_dir, role, ".env.tag")
     sh(
         [
             "ssh",
             host,
             (
-                f"cd {remote_dir} && {compose_cmd} {env_flags} {compose_flags} "
+                f"cd {remote_dir} && {compose_cmd} {flags} "
                 "up -d --remove-orphans --wait --wait-timeout 300"
             ),
         ]
@@ -702,6 +714,7 @@ def deploy(
                 host = hosts[name]
                 remote_dir = f"/opt/research/{name}"
                 eprint(f"--- candidate {name} @ {host}")
+                _compose_files(name, env, remote_dir, host)
 
                 if cloud == "gcp":
                     sh(
@@ -717,6 +730,14 @@ def deploy(
                     )
                 else:
                     sh(["ssh", host, f"mkdir -p {remote_dir}"])
+                sh(
+                    [
+                        "rsync",
+                        "-az",
+                        str(REPO_ROOT / "ctl/compose_selection.py"),
+                        f"{host}:{remote_dir}/compose_selection.py",
+                    ]
+                )
                 sh(
                     [
                         "rsync",
