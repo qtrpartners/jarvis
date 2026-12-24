@@ -6,6 +6,7 @@
 #   docker run IMAGE api-server
 #   docker run IMAGE migration
 #   docker run IMAGE jupyter
+#   docker run IMAGE marimo
 #   docker run IMAGE feed
 #   docker run IMAGE job pull_ohlcv --date 2026-08-11
 # =============================================================================
@@ -77,6 +78,15 @@ case "${1:-}" in
       python -m jobs.common.analysis validate
     fi
     exec jupyter lab --config=/etc/jupyter/jupyter_server_config.py
+    ;;
+
+  marimo)
+    shift
+    export RP_ANALYSIS_MODE=governed
+    if [ -n "${RP_ANALYSIS_CONFIG:-}" ]; then
+      python -m jobs.common.analysis validate
+    fi
+    exec python -m ctl.marimo_runtime "$@"
     ;;
 
   feed)

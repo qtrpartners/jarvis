@@ -23,6 +23,10 @@ AWS, or Azure.
   immutable Git SHA tags.
 - **Keyless cloud access:** deployed roles use attached workload identities.
 
+The pinned [Marimo runtime skeleton](docs/adr/0002-marimo-runtime.md) is also
+available alongside Jupyter. Service deployment, shared-storage supervision and
+the live pilot remain JPR-026–030; see the [notebook fixture](examples/notebook-runtime/README.md).
+
 ## Architecture
 
 ```text
