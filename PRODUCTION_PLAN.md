@@ -1035,9 +1035,12 @@ separates local implementation from native qualification; AWS and Azure remain
   receipts in the private operating ledger. The metric-delivery correction is
   merged and all eleven main checks pass. The approved completion window has
   qualified all thirty current metric series, dashboard/alarm readback, another
-  healthy scheduled canary and isolated notebook-copy checksum recovery. Alarm
-  fault/absence/recovery, SQL/PITR and final cleanup/cost/owner acceptance remain
-  in progress. AWS remains experimental; production paging,
+  healthy scheduled canary and isolated notebook-copy checksum recovery. Actual
+  failed-check and missing-data ALARMs were observed; protected cleanup completed.
+  PostgreSQL PITR rejected an unsupported managed-password restore parameter; the
+  corrected post-restore clone enrollment is merged and awaits native validation.
+  SQL/PITR, scheduled alarm recovery and final cleanup/cost/owner acceptance remain
+  open. AWS remains experimental; production paging,
   real-market source/model approval and the broader production gates stay deferred.
   Qualify provider-native metrics,
   dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,

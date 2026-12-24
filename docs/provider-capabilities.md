@@ -22,7 +22,7 @@ Terraform module alone does not qualify a provider.
 | Storage and identity | distinct storage boundaries; native environment configuration and recovery evidence | native storage/secret allow-deny across five runtime roles and control dispatch negatives pass; isolated restore remains P7.3 | Terraform storage/identity mocks; native allow/deny and restore pending |
 | Hosts and image | pinned qualified staging host and signed application digest | qualified account-owned x86_64 AMI and signed ECR digest; native worker architecture and temporary control replacement pass | host and image qualification pending |
 | Secrets | attached identity and versioned private staging references | native attached-role allow-deny, owner-secret denial and pinned CA delivery pass; rotation/key-policy exercises remain separate | attached identity/key-vault implementation; native qualification pending |
-| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | thirty current metric series, dashboard/35-alarm readback and scheduled healthy canaries pass; fault/absence alarm recovery remains open | native metrics, dashboards, alerts and scheduled canaries pending |
+| Observability | live custom metrics, dashboards and scheduled synthetic canaries; critical paging deferred | thirty current metric series, dashboard/35-alarm readback, scheduled healthy/fault canaries and actual failed/missing ALARMs pass; scheduled recovery remains open | native metrics, dashboards, alerts and scheduled canaries pending |
 | Releases | GCP staging publication, signed image and recovery workflows | protected signed publication, serialized exact-revision selection, native promotion and timed rollback pass in bounded staging | native publication/promotion/rollback pending |
 | Recovery | isolated managed SQL, object, state, notebook disk and ledger exercises recorded privately; full-service acceptance remains bounded | owned object/both-state restores, scheduled notebook backup and isolated notebook-copy checksum pass; SQL/PITR and ledger restore remain open; EFS unqualified | native SQL, object, state, notebook and ledger recovery pending |
 | Environment guardrails | explicit dev/stage/prod roots and reviewed GCP guardrails | reviewed native bootstrap/private platform, protected state and zero-change plan verified; originals stopped/protected and temporary compute removed; billing reconciliation pending | legacy provider root; explicit live roots, budgets and native guardrails pending |
@@ -90,7 +90,10 @@ has native operating receipts recorded in its approved bounded staging window. E
 failed charges and later read-only observations retain their actual timestamps.
 The metric correction is merged with all eleven main checks passing. Current
 metrics and dashboard/alarm readback now pass, as does the isolated notebook-copy
-checksum. Alarm fault/absence/recovery, SQL/PITR and final cleanup/cost/owner
-acceptance remain in progress. AWS stays experimental. Paging,
+checksum. Failed-check and missing-data ALARMs were observed and protected cleanup
+completed. PostgreSQL rejected managed-password enrollment during PITR; the
+corrected clone-only post-restore enrollment is merged, with native SQL/PITR and
+scheduled alarm recovery still open. Final cleanup/cost/owner acceptance remains
+required. AWS stays experimental. Paging,
 MFA and real-market source/model approval remain deferred. Further paid changes
 require their own reviewed scope.
