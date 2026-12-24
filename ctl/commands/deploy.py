@@ -15,6 +15,8 @@ import json
 import re
 import shlex
 import subprocess
+import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -246,6 +248,19 @@ def _update_batch_image(env: dict[str, str], release: Release) -> None:
             raise RuntimeError("the exact Terraform-owned AWS revision is unavailable")
         accepted_definition(definitions[0], arn, image_reference)
     elif cloud == "azure":
+        from ctl.azure_jobs import connected, execution_template, service
+
+        if service(env) == "container-apps-jobs":
+            for name in ("small", "medium", "large-memory"):
+                with connected(env, name) as jobs:
+                    repository = image_reference.split("@", 1)[0].rsplit(":", 1)[0]
+                    if jobs.accepted.image != repository + "@" + release.digest:
+                        raise RuntimeError("Azure batch image differs from reviewed release")
+                    _, document = jobs._request("GET", jobs.accepted.resource_id)
+                    execution_template(
+                        document, jobs.accepted, ["job", "staging_probe", "--date", "1970-01-01"]
+                    )
+            return
         eprint(
             "    azure: ACI has no persistent job definition; the tag ships in "
             "the control node env file (already written above)."
@@ -570,6 +585,26 @@ def _run_synthetic_probe(env: dict[str, str], release: Release, release_id: str)
         if status != "SUCCEEDED":
             raise RuntimeError(f"synthetic AWS Batch job ended in {status}")
     elif cloud == "azure":
+        from ctl.azure_jobs import connected, service, start_recorded
+
+        if service(env) == "container-apps-jobs":
+            with connected(env, "small", kind="probe") as jobs:
+                expected = env["IMAGE"] + "@" + release.digest
+                if jobs.accepted.image != expected:
+                    raise RuntimeError("Azure probe image differs from candidate release")
+                receipt = Path(".runtime/azure-intents") / ("probe-" + uuid.uuid4().hex + ".json")
+                eprint(f"Azure release probe intent: {receipt.resolve()}")
+                identifier = start_recorded(jobs, args, {}, receipt)
+                deadline = time.monotonic() + 300
+                while time.monotonic() < deadline:
+                    status = jobs.status(identifier)
+                    if status == "succeeded":
+                        return
+                    if status in {"failed", "cancelled"}:
+                        raise RuntimeError("Azure synthetic probe terminated without success")
+                    time.sleep(5)
+                jobs.cancel(identifier)
+                raise RuntimeError("Azure synthetic probe deadline reached; cancellation requested")
         name = f"jarvis-release-{release_id}".lower()[:63].rstrip("-")
         sh(
             [

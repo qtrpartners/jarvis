@@ -108,6 +108,7 @@ def build(project: Path, base_image: str = typer.Option(...), tag: str = typer.O
 
 def config() -> dict[str, str]:
     values = load_env() | {key: value for key, value in os.environ.items() if key.startswith("RP_")}
+    values.setdefault("RP_AZURE_CONTROLLER_AUTH", "default")
     # The CLI's approved database preflight and the submitted worker use one profile.
     os.environ.update({key: value for key, value in values.items() if key.startswith("RP_")})
     return values

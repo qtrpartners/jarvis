@@ -558,6 +558,21 @@ def render_configuration(
     if missing:
         raise ConfigurationError("rendered configuration lacks: " + ", ".join(missing))
 
+    if values.get("RP_CLOUD") == "azure":
+        from ctl.azure_jobs import accepted_job, placement_environment, service
+
+        if service(values) == "container-apps-jobs":
+            for class_name in ("small", "medium", "large-memory"):
+                accepted_job(values, class_name)
+            accepted_job(values, "small", kind="probe")
+            values.update(placement_environment(values))
+            identities = raw_outputs.get("identities", {})
+            if identities.get("value") and not identities.get("sensitive"):
+                for role in ("control", "notebook"):
+                    identity = identities["value"].get(role)
+                    if identity:
+                        values[f"RP_AZURE_{role.upper()}_CLIENT_ID"] = str(identity)
+
     from ctl.compose_selection import compose_files
 
     try:

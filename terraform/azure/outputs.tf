@@ -131,3 +131,8 @@ output "aci_subnet_id" {
 output "job_identity_id" {
   value = azurerm_user_assigned_identity.roles["job"].id
 }
+
+output "identity_principal_ids" {
+  description = "Service principal object IDs for exact-role integration; these are not client IDs."
+  value       = { for role, identity in azurerm_user_assigned_identity.roles : role => identity.principal_id }
+}

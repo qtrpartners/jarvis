@@ -6,6 +6,7 @@ import json
 import shlex
 import subprocess
 import uuid
+from pathlib import Path
 
 import typer
 
@@ -42,6 +43,20 @@ def run(
     env = load_env()
     name = select_class(module, resource)
     shape, labels = resource_class(name), cost_labels(name, env)
+    if remote and detect_cloud(env) == "azure":
+        from ctl.azure_jobs import BATCH_PARAMETER_KEYS, connected, service, start_recorded
+
+        if service(env) == "container-apps-jobs":
+            args = ["job", module, "--date", date] + (["--force"] if force else [])
+            receipt = Path(env.get("RP_AZURE_INTENT_DIRECTORY", ".runtime/azure-intents")) / (
+                uuid.uuid4().hex + ".json"
+            )
+            eprint(f"Azure submission intent: {receipt.resolve()}")
+            parameters = {key: value for key, value in env.items() if key in BATCH_PARAMETER_KEYS}
+            with connected(env, name) as jobs:
+                identifier = start_recorded(jobs, args, parameters, receipt)
+            typer.echo(identifier)
+            return
     config = AdmissionConfig.from_env(env)
     args = ["job", module, "--date", date] + (["--force"] if force else [])
     overrides = {

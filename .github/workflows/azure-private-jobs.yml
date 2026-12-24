@@ -1,0 +1,61 @@
+name: Azure private Jobs
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: azure-private-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: '1.13.3'
+          terraform_wrapper: false
+      - name: Validate private environment roots and offline contracts
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/jarvis-azure-providers
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          terraform fmt -check -recursive terraform
+          for module in azure/jobs-platform live/azure/dev live/azure/stage live/azure/prod; do
+            terraform -chdir="terraform/$module" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="terraform/$module" validate
+          done
+          terraform -chdir=terraform/azure/jobs-platform test
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+        env:
+          POSTGRES_DB: jarvis_test
+          POSTGRES_PASSWORD: jarvis-test-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jarvis_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: 0.12.5
+          python-version: '3.12'
+      - run: uv sync --frozen --extra dev --extra azure
+      - name: Verify client, dispatch and least-privilege ledger grants
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: uv run --frozen pytest -q tests/test_ctl/test_azure_jobs.py tests/test_ctl/test_azure_integration.py tests/test_dags/test_azure_jobs_operator.py tests/test_ctl/test_aws_sql.py
