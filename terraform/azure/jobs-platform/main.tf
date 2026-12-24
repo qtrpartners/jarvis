@@ -116,6 +116,7 @@ resource "azurerm_storage_account" "artifacts" {
     delete_retention_policy { days = 30 }
     container_delete_retention_policy { days = 30 }
   }
+  lifecycle { prevent_destroy = true }
   tags = local.tags
 }
 resource "azurerm_storage_container" "artifacts" {

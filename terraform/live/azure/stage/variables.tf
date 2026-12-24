@@ -75,7 +75,7 @@ variable "approved_data_endpoints" {
   type    = list(object({ cidr = string, port = number }))
   default = []
   validation {
-    condition     = alltrue([for rule in var.approved_data_endpoints : can(cidrhost(rule.cidr, 0)) && try(tonumber(split("/", rule.cidr)[1]) >= 24, false) && contains([443, 5432], rule.port)])
+    condition     = length(var.approved_data_endpoints) <= 64 && alltrue([for rule in var.approved_data_endpoints : !strcontains(rule.cidr, ":") && can(cidrhost(rule.cidr, 0)) && try(tonumber(split("/", rule.cidr)[1]) >= 24, false) && contains([443, 5432], rule.port)])
     error_message = "Only reviewed /24-or-narrower data endpoints on TLS ports are allowed."
   }
 }
