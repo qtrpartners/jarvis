@@ -1,6 +1,6 @@
 # Provider capabilities and qualification
 
-Status reviewed 2026-12-23. Phase 7 engineering is authorized in parallel with
+Status reviewed 2026-12-24. Phase 7 engineering is authorized in parallel with
 Phase 6 live acceptance. The current [project plan](../PRODUCTION_PLAN.md) is the
 delivery authority; this matrix records evidence boundaries.
 
@@ -73,7 +73,8 @@ public us-east-1 RDS CA and defines a signed-image/host qualification gate. The
 optional research worker retains a separate reviewed runtime profile and identity;
 its native admission and data entitlements are part of P7.2 qualification. The
 latest active AWS definition is still selected by name during legacy deployment;
-an exact revision and serialized release/configuration ownership remain P7.3 work.
+an exact revision and serialized release/configuration ownership are implemented
+under P7.3; native promotion/rollback qualification remains open.
 See the [AWS migration guide](../terraform/aws/README.md).
 
 P7.2 is complete in the approved synthetic staging environment. The private
@@ -83,6 +84,6 @@ temporary control replacement and final cleanup/state checks. It preserves earli
 failed attempts, immutable quota charges and the disclosed operator receipt
 serialization exception. Originals are stopped/protected; temporary compute is
 removed. Cost estimates remain provisional pending complete provider billing.
-P7.3 metrics/dashboards/canaries/paging, serialized release/rollback and isolated
-recovery remain open; AWS stays experimental. MFA and real-market source/model
+P7.3 [operations, exact-revision releases and isolated recovery](aws-operations.md)
+are implemented; native rollout/release/restore and paging acceptance remain open; AWS stays experimental. MFA and real-market source/model
 approval remain deferred. Further paid changes require their own reviewed scope.

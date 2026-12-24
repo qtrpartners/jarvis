@@ -86,6 +86,9 @@ def _aws_outputs(environment: str = "dev", *, efs: bool = True) -> dict[str, obj
         "image_repository": _output("123456789012.dkr.ecr.us-east-1.amazonaws.com/base"),
         "batch_job_name": _output("research-job"),
         "batch_job_queue": _output("research-queue"),
+        "batch_job_definition": _output(
+            "arn:aws:batch:us-east-1:123456789012:job-definition/research-job:4"
+        ),
         "db_host": _output("database.internal"),
         "instances": _output({"control": "i-control", "feed": "i-feed", "notebook": "i-notebook"}),
         "airflow_secrets_backend": _output(

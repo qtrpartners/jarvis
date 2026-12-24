@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import copy
 import json
-import stat
-from pathlib import Path
 
 import pytest
 
@@ -105,23 +103,51 @@ def test_revision_requires_digest_pin(image):
         image_revision(definition(), image)
 
 
-def test_aws_deployment_uses_private_ephemeral_registration_file(monkeypatch):
-    monkeypatch.setattr(deploy, "capture", lambda _: json.dumps(definition()))
-    paths = []
-
-    def register(command):
-        argument = command[command.index("--cli-input-json") + 1]
-        assert argument.startswith("file://")
-        path = Path(argument[7:])
-        paths.append(path)
-        assert stat.S_IMODE(path.stat().st_mode) == 0o600
-        request = json.loads(path.read_text())
-        assert request["containerProperties"]["image"] == IMAGE.replace("@", ":candidate@")
-        assert request["retryStrategy"] == {"attempts": 1}
-
-    monkeypatch.setattr(deploy, "sh", register)
+def test_aws_deployment_verifies_exact_terraform_revision_without_registering(monkeypatch):
+    current = definition()
+    current["containerProperties"]["image"] = IMAGE
+    calls = []
+    monkeypatch.setattr(
+        deploy,
+        "capture",
+        lambda args: calls.append(args) or json.dumps({"jobDefinitions": [current]}),
+    )
+    monkeypatch.setattr(
+        deploy, "sh", lambda args: pytest.fail("deployment must not register a competing revision")
+    )
     deploy._update_batch_image(
-        {"RP_CLOUD": "aws", "IMAGE": IMAGE.split("@")[0], "RP_REGION": "us-east-1"},
+        {
+            "RP_CLOUD": "aws",
+            "IMAGE": IMAGE.split("@")[0],
+            "RP_REGION": "us-east-1",
+            "RP_BATCH_JOB_DEFINITION": current["jobDefinitionArn"],
+        },
         Release("candidate", "sha256:" + "a" * 64),
     )
-    assert paths and all(not path.exists() for path in paths)
+    assert calls[0][calls[0].index("--job-definitions") + 1] == current["jobDefinitionArn"]
+    assert "--job-definition-name" not in calls[0]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "research-job",
+        "research-job:4",
+        "arn:aws:batch:us-east-1:123456789012:job-definition/research-job:0",
+    ],
+)
+def test_mutable_or_invalid_revision_is_rejected(value):
+    from ctl.aws_batch import exact_definition
+
+    with pytest.raises(ValueError, match="exact"):
+        exact_definition(value)
+
+
+def test_exact_revision_rejects_other_region_and_image():
+    from ctl.aws_batch import accepted_definition, exact_definition
+
+    current = definition()
+    with pytest.raises(ValueError):
+        exact_definition(current["jobDefinitionArn"], region="us-west-2")
+    with pytest.raises(ValueError, match="differs"):
+        accepted_definition(current, current["jobDefinitionArn"], IMAGE)

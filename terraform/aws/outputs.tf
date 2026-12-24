@@ -113,6 +113,11 @@ output "batch_job_name" {
   value = aws_batch_job_definition.research.name
 }
 
+output "batch_job_definition" {
+  description = "Exact Terraform-owned revision; never resolve latest by family name."
+  value       = aws_batch_job_definition.research.arn
+}
+
 output "batch_job_queue" {
   value = aws_batch_job_queue.research.name
 }

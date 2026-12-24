@@ -8,12 +8,14 @@ import os
 import sys
 import threading
 from contextlib import suppress
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 CATALOG = json.loads(Path(__file__).with_name("platform-metrics.v1.json").read_text())
 _LOCK = threading.Lock()
+# The independently qualified AWS host uses Python 3.9 for this stdlib module.
+UTC = timezone.utc  # noqa: UP017
 
 
 def bounded(label: str, value: str) -> str:
@@ -53,10 +55,41 @@ def event(name: str, value: float, **labels: str) -> dict[str, Any]:
 
 
 def _write(payload: dict[str, Any]) -> None:
+    if payload["cloud"] == "aws":
+        payload = embedded_metric(payload)
     raw = json.dumps(payload, allow_nan=False, separators=(",", ":"))
     with _LOCK:
         sys.stdout.write(raw + "\n")
         sys.stdout.flush()
+
+
+def embedded_metric(payload: dict[str, Any]) -> dict[str, Any]:
+    """CloudWatch EMF with only catalogue dimensions and no per-run series.
+
+    The original structured event remains available to log readers. CloudWatch
+    extracts one metric/dimension set, avoiding implicit extra paid rollups.
+    Delivery is at least once, so counters are operational observations rather
+    than an accounting authority; the admission database remains authoritative.
+    """
+    name = payload["metric"]
+    definition = CATALOG["metrics"][name]
+    units = {"1": "Count", "s": "Seconds", "By": "Bytes", "%": "Percent"}
+    stamp = datetime.fromisoformat(payload["timestamp"].replace("Z", "+00:00"))
+    return {
+        **payload,
+        **payload["dimensions"],
+        name: payload["value"],
+        "_aws": {
+            "Timestamp": int(stamp.timestamp() * 1000),
+            "CloudWatchMetrics": [
+                {
+                    "Namespace": "Jarvis/v1",
+                    "Dimensions": [["environment", *definition["labels"]]],
+                    "Metrics": [{"Name": name, "Unit": units.get(definition["unit"], "None")}],
+                }
+            ],
+        },
+    }
 
 
 def emit(name: str, value: float, **labels: str) -> bool:

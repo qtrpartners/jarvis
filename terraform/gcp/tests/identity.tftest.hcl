@@ -839,7 +839,9 @@ run "platform_metrics_contract_is_bounded_and_queryable" {
   command = apply
   assert {
     condition = (
-      length(google_logging_metric.platform) == length(local.platform_metric_catalog.metrics) &&
+      length(google_logging_metric.platform) == length(local.platform_log_metrics) &&
+      !contains(keys(google_logging_metric.platform), "host_memory_used_percent") &&
+      !contains(keys(google_logging_metric.platform), "host_disk_used_percent") &&
       google_logging_metric.platform["job_attempts"].metric_descriptor[0].value_type == "INT64" &&
       google_logging_metric.platform["scheduler_heartbeat_age_seconds"].metric_descriptor[0].value_type == "DISTRIBUTION" &&
       strcontains(google_logging_metric.platform["job_attempts"].filter, "jsonPayload.environment=\"dev\"") &&

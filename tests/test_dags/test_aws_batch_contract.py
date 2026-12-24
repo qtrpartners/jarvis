@@ -25,6 +25,10 @@ def test_actual_operator_sends_class_envelope_and_observes_terminal_state(
     monkeypatch.setenv("RP_ENV", "stage")
     monkeypatch.setenv("RP_REGION", "us-east-1")
     monkeypatch.setenv("RP_BATCH_JOB_NAME", "research-job")
+    monkeypatch.setenv(
+        "RP_BATCH_JOB_DEFINITION",
+        "arn:aws:batch:us-east-1:123456789012:job-definition/research-job:4",
+    )
     monkeypatch.setenv("RP_BATCH_JOB_QUEUE", "stage-queue")
     monkeypatch.setenv("RP_COST_PROJECT", "jarvis")
     monkeypatch.setenv("RP_COST_OWNER", "research")
@@ -46,7 +50,7 @@ def test_actual_operator_sends_class_envelope_and_observes_terminal_state(
     assert operator.wait_for_completion is True and operator.deferrable is False
     expected = {
         "jobName": "research-job-fixture",
-        "jobDefinition": "research-job",
+        "jobDefinition": "arn:aws:batch:us-east-1:123456789012:job-definition/research-job:4",
         "jobQueue": "stage-queue",
         "containerOverrides": {
             "command": args,

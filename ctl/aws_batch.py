@@ -27,6 +27,33 @@ RESPONSE_FIELDS = frozenset(
 OTHER_BACKENDS = frozenset({"ecsProperties", "eksProperties", "nodeProperties"})
 
 
+def exact_definition(value: str, *, region: str | None = None) -> str:
+    """A mutable definition name is never an accepted runtime selection."""
+    match = re.fullmatch(
+        r"arn:aws:batch:([a-z]{2}(?:-[a-z]+)+-[0-9]):([0-9]{12}):"
+        r"job-definition/([A-Za-z0-9_-]{1,128}):([1-9][0-9]*)",
+        value,
+    )
+    if match is None or (region is not None and match[1] != region):
+        raise ValueError("AWS dispatch requires an exact account/region/revision ARN")
+    return value
+
+
+def accepted_definition(current: dict[str, Any], arn: str, image: str) -> None:
+    """Prove Terraform's selected revision is active and uses this exact digest."""
+    exact_definition(arn)
+    if (
+        current.get("jobDefinitionArn") != arn
+        or current.get("status") != "ACTIVE"
+        or current.get("containerProperties", {}).get("image", "").split("@")[-1]
+        != image.split("@")[-1]
+        or current.get("containerProperties", {}).get("image", "").split("@", 1)[0].split(":")[0]
+        != image.split("@", 1)[0].split(":")[0]
+    ):
+        raise ValueError("selected AWS revision differs from the accepted application image")
+    image_revision(current, image)  # Also reject unsupported registration schemas.
+
+
 def image_revision(current: dict[str, Any], image: str) -> dict[str, Any]:
     """Preserve every supported setting and fail closed on an unsupported definition.
 

@@ -79,9 +79,12 @@ resource "aws_cloudwatch_log_group" "batch" {
 }
 
 resource "aws_batch_job_definition" "research" {
-  name                  = var.batch_job_name
-  type                  = "container"
-  platform_capabilities = ["FARGATE"]
+  # Retain accepted revisions for an explicit, timed rollback. Deployment never
+  # selects the newest family member; Terraform's exact ARN is the runtime pin.
+  deregister_on_new_revision = false
+  name                       = var.batch_job_name
+  type                       = "container"
+  platform_capabilities      = ["FARGATE"]
 
   # Airflow owns retries; two retry layers is one too many.
   retry_strategy {
