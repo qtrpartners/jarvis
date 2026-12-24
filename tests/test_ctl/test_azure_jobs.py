@@ -24,12 +24,16 @@ IDENTITY = SCOPE + "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/
 IMAGE = "jarvis.azurecr.io/runtime@sha256:" + "a" * 64
 
 
-def fixture(class_name="small"):
+def fixture(class_name="small", kind="batch"):
     shape = resource_class(class_name)
     env = {
         "RP_ENV": "stage",
         "RP_CLOUD": "azure",
         "RP_RESOURCE_CLASS": class_name,
+        "RP_STORAGE_URI": "abfs://"
+        + ("research" if kind == "research" else "scratch" if kind == "probe" else "artifacts")
+        + "@jarvisfixture.dfs.core.windows.net",
+        "RP_SCRATCH_URI": "abfs://scratch@jarvisfixture.dfs.core.windows.net",
         "RP_RESOURCE_CONFIG": json.dumps(
             {
                 "state": {
@@ -73,7 +77,16 @@ def fixture(class_name="small"):
             },
         },
     }
-    return document, AcceptedJob(JOB, definition_fingerprint(document), IMAGE, class_name, "stage")
+    return document, AcceptedJob(
+        JOB,
+        definition_fingerprint(document),
+        IMAGE,
+        class_name,
+        "stage",
+        kind,
+        env["RP_STORAGE_URI"],
+        env["RP_SCRATCH_URI"],
+    )
 
 
 @pytest.mark.parametrize("name", ["small", "medium", "large-memory"])

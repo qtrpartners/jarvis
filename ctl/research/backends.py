@@ -421,22 +421,21 @@ class AzureApps:
     """Research keeps its own image, policy, ledger identity and artifact scope."""
 
     def __init__(self, config: dict[str, str]):
-        self.config = config
+        from ctl.azure_jobs import controller_environment
+
+        self.config = controller_environment(config)
 
     def submit(self, request: ResearchRequest, image: str) -> str:
         from ctl.azure_jobs import connected
 
-        values = environment(request, self.config)
-        # Static authority is validated against the accepted server definition.
+        # The reviewed server policy owns readers, audit, storage and admission.
+        # A native caller supplies pinned request metadata, not worker credentials.
         dynamic = {
-            key: values[key]
-            for key in (
-                "RP_RESEARCH_REQUEST",
-                "RP_IMAGE_DIGEST",
-                "RP_ANALYSIS_MODE",
-                "RP_COST_OWNER",
-                "RP_COST_PROJECT",
-            )
+            "RP_RESEARCH_REQUEST": request.model_dump_json(),
+            "RP_IMAGE_DIGEST": request.image_digest,
+            "RP_ANALYSIS_MODE": "governed",
+            "RP_COST_OWNER": request.actor.lower(),
+            "RP_COST_PROJECT": request.project.lower(),
         }
         with connected(self.config, request.resource_class, kind="research") as jobs:
             if jobs.accepted.image != image:

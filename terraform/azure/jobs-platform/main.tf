@@ -368,3 +368,11 @@ resource "azurerm_role_assignment" "publisher" {
   role_definition_name = "AcrPush"
   principal_id         = var.publisher_principal_id
 }
+# Approved 2026-12-24: existing controller verifies batch outputs and research
+# manifests. Read only these two private containers; no new operator principals.
+resource "azurerm_role_assignment" "controller_artifact_read" {
+  for_each             = toset(["artifacts", "research"])
+  scope                = azurerm_storage_container.artifacts[each.key].id
+  role_definition_name = "Storage Blob Data Reader"
+  principal_id         = var.controller_principal_id
+}

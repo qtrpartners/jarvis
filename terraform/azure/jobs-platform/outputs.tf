@@ -19,6 +19,8 @@ output "job_inventory" {
       image       = startswith(key, "research-") ? var.research_image : var.application_image
       class_name  = key == "probe" ? "small" : replace(key, "research-", "")
       kind        = startswith(key, "research-") ? "research" : key == "probe" ? "probe" : "batch"
+      storage_uri = "abfs://${key == "probe" ? "scratch" : startswith(key, "research-") ? "research" : "artifacts"}@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
+      scratch_uri = "abfs://scratch@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
     } }
     log_workspace_id = azurerm_log_analytics_workspace.runtime.workspace_id
     registry         = azurerm_container_registry.images.login_server

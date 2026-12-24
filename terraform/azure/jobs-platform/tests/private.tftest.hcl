@@ -92,3 +92,10 @@ run "class_profiles_do_not_leak_into_probe" {
     error_message = "Per-class profiles must remain static and the synthetic probe must have no admission or reader profile."
   }
 }
+run "approved_controller_read_is_limited_to_two_containers" {
+  command = plan
+  assert {
+    condition     = toset(keys(azurerm_role_assignment.controller_artifact_read)) == toset(["artifacts", "research"]) && alltrue([for grant in azurerm_role_assignment.controller_artifact_read : grant.role_definition_name == "Storage Blob Data Reader" && grant.principal_id == var.controller_principal_id])
+    error_message = "Approved controller reads must not add principals, writes, scratch or backup access."
+  }
+}

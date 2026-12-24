@@ -172,7 +172,7 @@ Deployment order:
 The contract has `schema_version=1`, `log_workspace_id` and a `jobs` map containing
 `small`, `medium`, `large-memory`, `probe` and optional `research-<class>` entries.
 Each entry has `resource_id`, `definition_sha256`, `image` (`repository@digest`),
-`class_name`, `environment` and `kind` (`batch`, `research` or `probe`). Terraform
+`class_name`, `environment`, `storage_uri`, `scratch_uri` and `kind` (`batch`, `research` or `probe`). Terraform
 inventory is not an accepted contract: fingerprints bind observed ARM definitions,
 not guessed provider serialization.
 
@@ -209,7 +209,7 @@ execution inventory and matching request with the operator; do not delete an
 intent or replay a start merely because its ID is missing. No success, duplicate
 safety, cancellation or quota refund is inferred from a client disconnect.
 
-Offline evidence includes six Terraform mock-provider contracts, validation of
+Offline evidence includes eight Terraform mock-provider contracts, validation of
 all live roots, frozen Azure client tests, real Airflow adapter tests and the full
 reference regression suite. Native network/DNS, identity refresh, image pulls,
 class capacity, admission concurrency/fail-closed behavior, request provenance,
@@ -229,3 +229,19 @@ endpoints only and disables public network access. The infrastructure tests reta
 those boundaries; no global scan suppression or public bypass is added. Provider
 lockfiles include signed-package hashes for all five host architectures, including
 Linux CI's cached-provider verification.
+
+Artifact roots are part of each accepted job identity and checked against its ARM
+snapshot before starting. Batch classes must agree; the scratch probe uses scratch
+only; research classes agree on their separate report root. Generated
+`RP_AZURE_JOBS_*_URI` references route controller verification and notebook research
+receipts to those roots. Feed placement keeps its existing configuration.
+The existing controller receives Storage Blob Data Reader on only the new private
+artifact and research containers, as approved on 2026-12-24. No additional operator
+principals, backup access or write privileges are granted.
+
+Deployed services explicitly select managed-identity authentication and use their
+own role's client ID from the existing Terraform identity output. Native controllers
+use the operator's noninteractive DefaultAzureCredential chain with managed-identity
+probing excluded. `RP_AZURE_CONTROLLER_AUTH` is operator-only and never forwarded to
+workers. An operator still needs separately approved Azure permissions; configuring
+a client does not grant them. Worker database/storage auth has no developer fallback.

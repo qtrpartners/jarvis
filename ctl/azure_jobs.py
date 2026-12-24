@@ -66,6 +66,8 @@ class AcceptedJob:
     class_name: str
     environment: str
     kind: str = "batch"
+    storage_uri: str | None = None
+    scratch_uri: str | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -78,6 +80,11 @@ class AcceptedJob:
             or self.environment not in {"dev", "stage", "prod"}
         ):
             raise AzureJobError("invalid accepted Azure job identity")
+        for uri in (self.storage_uri, self.scratch_uri):
+            if uri is not None and not re.fullmatch(
+                r"abfs://[a-z0-9-]{3,63}@[a-z0-9]{3,24}\.dfs\.core\.windows\.net", uri
+            ):
+                raise AzureJobError("invalid private Azure artifact root")
         resource_class(self.class_name)
 
     def execution_id(self, identifier: str) -> str:
@@ -140,7 +147,15 @@ def execution_template(
                 raise ValueError
             environment[name] = value
         if (
-            environment.get("RP_ENV") != accepted.environment
+            (
+                accepted.storage_uri is not None
+                and environment.get("RP_STORAGE_URI") != accepted.storage_uri
+            )
+            or (
+                accepted.scratch_uri is not None
+                and environment.get("RP_SCRATCH_URI") != accepted.scratch_uri
+            )
+            or environment.get("RP_ENV") != accepted.environment
             or environment.get("RP_CLOUD") != "azure"
             or environment.get("RP_RESOURCE_CLASS") != accepted.class_name
         ):
@@ -501,6 +516,8 @@ def accepted_job(config: dict[str, str], class_name: str, *, kind: str = "batch"
             else kind
         ]
         accepted = AcceptedJob(**entry)
+        if not accepted.storage_uri or not accepted.scratch_uri:
+            raise ValueError
         if (accepted.environment, accepted.class_name, accepted.kind) != (
             config["RP_ENV"],
             class_name,
@@ -512,19 +529,71 @@ def accepted_job(config: dict[str, str], class_name: str, *, kind: str = "batch"
         raise AzureJobError("missing or invalid reviewed Azure jobs configuration") from None
 
 
+def placement_environment(config: dict[str, str]) -> dict[str, str]:
+    batches = [accepted_job(config, name) for name in ("small", "medium", "large-memory")]
+    probe = accepted_job(config, "small", kind="probe")
+    storage = {job.storage_uri for job in batches}
+    scratch = {job.scratch_uri for job in batches}
+    if (
+        len(storage) != 1
+        or len(scratch) != 1
+        or probe.storage_uri != batches[0].scratch_uri
+        or probe.scratch_uri != batches[0].scratch_uri
+    ):
+        raise AzureJobError("Azure artifact roots differ across accepted job classes")
+    result = {
+        "RP_AZURE_JOBS_STORAGE_URI": batches[0].storage_uri or "",
+        "RP_AZURE_JOBS_SCRATCH_URI": batches[0].scratch_uri or "",
+    }
+    contract = json.loads(config["RP_AZURE_JOBS_CONFIG"])
+    research = [name for name in contract["jobs"] if name.startswith("research-")]
+    if research:
+        targets = [
+            accepted_job(config, name.removeprefix("research-"), kind="research")
+            for name in research
+        ]
+        if (
+            len(targets) != 3
+            or len({job.storage_uri for job in targets}) != 1
+            or any(job.scratch_uri != batches[0].scratch_uri for job in targets)
+        ):
+            raise AzureJobError("research requires consistent, separately accepted artifact roots")
+        result["RP_AZURE_JOBS_RESEARCH_URI"] = targets[0].storage_uri or ""
+    return result
+
+
+def controller_environment(config: dict[str, str]) -> dict[str, str]:
+    placement = placement_environment(config)
+    result = config | {
+        "RP_STORAGE_URI": placement["RP_AZURE_JOBS_STORAGE_URI"],
+        "RP_SCRATCH_URI": placement["RP_AZURE_JOBS_SCRATCH_URI"],
+    }
+    if placement.get("RP_AZURE_JOBS_RESEARCH_URI"):
+        result["RP_RESEARCH_STORAGE_URI"] = placement["RP_AZURE_JOBS_RESEARCH_URI"]
+    return result
+
+
 @contextmanager
 def connected(config: dict[str, str], class_name: str, *, kind: str = "batch") -> Iterator[Jobs]:
     from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
 
     accepted = accepted_job(config, class_name, kind=kind)
-    client_id = config.get("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID")
-    credential = (
-        ManagedIdentityCredential(
-            client_id=client_id, connection_timeout=5, read_timeout=5, retry_total=0
+    mode = config.get("RP_AZURE_CONTROLLER_AUTH", "default")
+    if mode == "managed-identity":
+        credential = ManagedIdentityCredential(
+            client_id=config.get("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID") or None,
+            connection_timeout=5,
+            read_timeout=5,
+            retry_total=0,
         )
-        if client_id
-        else DefaultAzureCredential(exclude_interactive_browser_credential=True)
-    )
+    elif mode == "default":
+        # Native controllers authenticate as the operator, independently of the
+        # managed-identity references inside a deployed worker configuration.
+        credential = DefaultAzureCredential(
+            exclude_managed_identity_credential=True, exclude_interactive_browser_credential=True
+        )
+    else:
+        raise AzureJobError("unknown Azure controller authentication mode")
     with credential, httpx.Client(trust_env=False) as client:
         workspace = json.loads(config["RP_AZURE_JOBS_CONFIG"])["log_workspace_id"]
         yield Jobs(

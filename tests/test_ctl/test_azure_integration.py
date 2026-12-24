@@ -102,7 +102,7 @@ def test_research_uses_accepted_policy_identity_image_and_exact_run_id(tmp_path,
         image_reference=IMAGE,
         seed=17,
     )
-    document, base = fixture("medium")
+    document, base = fixture("medium", "research")
     accepted = replace(base, kind="research", environment="dev")
     environment = {
         row["name"]: row["value"]
@@ -304,7 +304,9 @@ def test_candidate_fingerprints_snapshots_without_approving_or_calling_azure(tmp
 
     inventory = {"environment": "stage", "log_workspace_id": WORKSPACE, "jobs": {}}
     for name in ("small", "medium", "large-memory", "probe"):
-        document, accepted = fixture("small" if name == "probe" else name)
+        document, accepted = fixture(
+            "small" if name == "probe" else name, "probe" if name == "probe" else "batch"
+        )
         document["id"] = JOB + "-" + name
         accepted = replace(
             accepted, resource_id=document["id"], kind="probe" if name == "probe" else "batch"
@@ -366,3 +368,131 @@ def test_maintained_provider_probe_parameters_are_bounded_and_staging_only():
         azure_jobs.execution_template(
             document, accepted, ["job", "build_pnl", "--date", "2026-12-20"], parameters
         )
+
+
+def private_config(environment="stage", research=False):
+    result = {"RP_ENV": environment, "RP_AZURE_BATCH_SERVICE": "container-apps-jobs"}
+    inventory = {"schema_version": 1, "log_workspace_id": WORKSPACE, "jobs": {}}
+    entries = [(name, "batch") for name in ("small", "medium", "large-memory")]
+    entries += [("small", "probe")]
+    if research:
+        entries += [(name, "research") for name in ("small", "medium", "large-memory")]
+    for name, kind in entries:
+        _, accepted = fixture(name, kind)
+        accepted = replace(accepted, environment=environment)
+        inventory["jobs"].update(contract(accepted)["jobs"])
+    result["RP_AZURE_JOBS_CONFIG"] = json.dumps(inventory)
+    return result
+
+
+def test_private_placement_binds_worker_and_controller_roots():
+    values = private_config(research=True)
+    normalized = azure_jobs.controller_environment(values)
+    assert normalized["RP_STORAGE_URI"] == "abfs://artifacts@jarvisfixture.dfs.core.windows.net"
+    assert (
+        normalized["RP_RESEARCH_STORAGE_URI"]
+        == "abfs://research@jarvisfixture.dfs.core.windows.net"
+    )
+    document, accepted = fixture()
+    changed = replace(accepted, storage_uri="abfs://other@jarvisfixture.dfs.core.windows.net")
+    with pytest.raises(azure_jobs.AzureJobError):
+        azure_jobs.execution_template(
+            document, changed, ["job", "build_pnl", "--date", "2026-12-20"]
+        )
+    inventory = json.loads(values["RP_AZURE_JOBS_CONFIG"])
+    inventory["jobs"]["probe"]["storage_uri"] = accepted.storage_uri
+    with pytest.raises(azure_jobs.AzureJobError, match="artifact roots"):
+        azure_jobs.placement_environment(values | {"RP_AZURE_JOBS_CONFIG": json.dumps(inventory)})
+
+
+def test_native_auth_does_not_treat_worker_identity_references_as_credentials(monkeypatch):
+    import sys
+    from types import ModuleType
+
+    selected = []
+
+    class Credential:
+        def __init__(self, name, options):
+            selected.append((name, options))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def get_token(self, scope):
+            return SimpleNamespace(token="ephemeral")
+
+    fake = ModuleType("azure.identity")
+    fake.DefaultAzureCredential = lambda **options: Credential("native", options)
+    fake.ManagedIdentityCredential = lambda **options: Credential("managed", options)
+    monkeypatch.setitem(sys.modules, "azure.identity", fake)
+    config = private_config() | {"RP_AZURE_MANAGED_IDENTITY_CLIENT_ID": WORKSPACE}
+    with azure_jobs.connected(config, "small") as jobs:
+        assert jobs.token() == "ephemeral"
+    assert selected[-1][0] == "native"
+    assert selected[-1][1]["exclude_managed_identity_credential"]
+    with azure_jobs.connected(config | {"RP_AZURE_CONTROLLER_AUTH": "managed-identity"}, "small"):
+        pass
+    assert selected[-1][0] == "managed" and selected[-1][1]["client_id"] == WORKSPACE
+
+
+def test_research_receipt_uses_accepted_private_root_without_worker_credentials(
+    tmp_path, monkeypatch
+):
+    from ctl.research import service
+
+    project = tmp_path / "project"
+    initialize(project, "alpha", "alice")
+    for key, value in seed(tmp_path / "fixture", "alpha", "alice").items():
+        monkeypatch.setenv(key, value)
+    request = prepare(
+        project,
+        date(2026, 12, 20),
+        image_digest="sha256:" + "a" * 64,
+        image_reference=IMAGE,
+        seed=17,
+    )
+    values = private_config("dev", research=True)
+    target = SimpleNamespace(
+        accepted=azure_jobs.accepted_job(values, "medium", kind="research"),
+        start=Mock(return_value=JOB + "/executions/research-exact"),
+    )
+
+    @contextmanager
+    def connected(*args, **kwargs):
+        yield target
+
+    monkeypatch.setattr(azure_jobs, "connected", connected)
+    record = service.submit(request, IMAGE, "azure", values, tmp_path / "receipt.json")
+    assert record["output_uri"].startswith("abfs://research@jarvisfixture.dfs.core.windows.net/")
+    assert target.start.call_count == 1
+    assert set(target.start.call_args.args[1]) == {
+        "RP_RESEARCH_REQUEST",
+        "RP_IMAGE_DIGEST",
+        "RP_ANALYSIS_MODE",
+        "RP_COST_OWNER",
+        "RP_COST_PROJECT",
+    }
+
+
+def test_private_artifact_auth_is_nonanonymous_and_context_specific(monkeypatch):
+    from jobs.common import storage
+
+    calls = []
+
+    def filesystem(uri, **options):
+        calls.append(options)
+        return object(), "path"
+
+    monkeypatch.setattr(storage.fsspec.core, "url_to_fs", filesystem)
+    monkeypatch.setenv("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID", WORKSPACE)
+    monkeypatch.setenv("RP_AZURE_CONTROLLER_AUTH", "default")
+    storage._fs_and_path("abfs://research@jarvisfixture.dfs.core.windows.net")
+    assert calls[-1]["anon"] is False and calls[-1]["exclude_managed_identity_credential"]
+    assert "managed_identity_client_id" not in calls[-1]
+    monkeypatch.setenv("RP_AZURE_CONTROLLER_AUTH", "managed-identity")
+    storage._fs_and_path("abfs://research@jarvisfixture.dfs.core.windows.net")
+    assert calls[-1]["managed_identity_client_id"] == WORKSPACE
+    assert calls[-1]["exclude_cli_credential"] and calls[-1]["anon"] is False

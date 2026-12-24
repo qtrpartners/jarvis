@@ -26,6 +26,11 @@ def persist(path: Path, record: dict) -> None:
 def submit(
     request: ResearchRequest, image: str, provider: str, config: dict[str, str], receipt: Path
 ) -> dict:
+    if provider == "azure":
+        from ctl.azure_jobs import controller_environment, service
+
+        if service(config) == "container-apps-jobs":
+            config = controller_environment(config)
     if image.rsplit("@", 1)[-1] != request.image_digest:
         raise ResearchError("image reference must resolve to the requested digest")
     if receipt.exists():

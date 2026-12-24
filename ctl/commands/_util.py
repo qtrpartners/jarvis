@@ -15,7 +15,7 @@ import typer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = REPO_ROOT / ".env"
-OPERATOR_ENV_KEYS = frozenset({"RP_CONFIG_FILE", "SSH_USER"})
+OPERATOR_ENV_KEYS = frozenset({"RP_CONFIG_FILE", "SSH_USER", "RP_AZURE_CONTROLLER_AUTH"})
 
 # The deployment payload is an allowlist, not a blocklist. New local settings
 # remain local until they are deliberately classified as safe to place on a
@@ -84,6 +84,11 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_AZURE_ACI_SUBNET_ID",
         "RP_AZURE_BATCH_SERVICE",
         "RP_AZURE_JOBS_CONFIG",
+        "RP_AZURE_JOBS_STORAGE_URI",
+        "RP_AZURE_JOBS_SCRATCH_URI",
+        "RP_AZURE_JOBS_RESEARCH_URI",
+        "RP_AZURE_CONTROL_CLIENT_ID",
+        "RP_AZURE_NOTEBOOK_CLIENT_ID",
         "RP_AZURE_JOB_IDENTITY_ID",
         "RP_AZURE_KEY_VAULT_URI",
         "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID",

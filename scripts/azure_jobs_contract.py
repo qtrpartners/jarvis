@@ -73,6 +73,11 @@ def candidate(inventory: dict, directory: Path) -> dict:
             if container["image"] != accepted.image:
                 raise ValueError("research snapshot image differs from inventory")
             env = {row["name"]: row["value"] for row in container["env"]}
+            if (
+                env.get("RP_STORAGE_URI") != accepted.storage_uri
+                or env.get("RP_SCRATCH_URI") != accepted.scratch_uri
+            ):
+                raise ValueError("research artifact placement differs from inventory")
             AnalysisPolicy.from_env(env)
             AdmissionConfig.from_env(env)
         jobs[name] = asdict(accepted)
