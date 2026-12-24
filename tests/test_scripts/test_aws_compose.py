@@ -35,9 +35,12 @@ def test_all_compose_files_have_unique_explicit_keys():
 
 
 @pytest.mark.parametrize("role", ["control", "feed", "notebook"])
-def test_actual_aws_overlay_does_not_keep_json_file_driver_options(role, tmp_path):
+def test_actual_aws_overlay_does_not_keep_json_file_driver_options(role, tmp_path, monkeypatch):
     if shutil.which("docker") is None:
         pytest.skip("Docker Compose CLI unavailable; duplicate-key validation still runs")
+    # Compose gives the caller environment precedence over --env-file. Keep this
+    # AWS fixture independent of the suite's provider-specific region defaults.
+    monkeypatch.setenv("RP_REGION", "us-east-1")
     environment = tmp_path / "runtime.env"
     environment.write_text(
         "IMAGE=example.invalid/test\nIMAGE_TAG=fixture\nRP_ENV=stage\nRP_CLOUD=aws\n"
