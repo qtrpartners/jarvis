@@ -273,7 +273,7 @@ data "aws_iam_policy_document" "canary_observer" {
   }
   statement {
     actions   = ["logs:FilterLogEvents"]
-    resources = [aws_cloudwatch_log_group.canary.arn]
+    resources = ["${aws_cloudwatch_log_group.canary.arn}:*"]
   }
   statement {
     actions   = ["ssm:SendCommand"]

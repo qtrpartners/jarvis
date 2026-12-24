@@ -43,6 +43,7 @@ run "worker_scope_and_parameter_free_notebook_probe" {
       data.aws_iam_policy_document.canary_worker.statement[0].resources == toset(["arn:aws:s3:::jarvis-stage-scratch/canaries/*"]) &&
       !contains(keys(jsondecode(aws_ssm_document.notebook_status.content)), "parameters") &&
       !strcontains(aws_ssm_document.notebook_status.content, "SECRET_STRING") &&
+      one([for statement in data.aws_iam_policy_document.canary_observer.statement : statement if contains(statement.actions, "logs:FilterLogEvents")]).resources == toset(["${aws_cloudwatch_log_group.canary.arn}:*"]) &&
       data.aws_iam_policy_document.canary_observer.statement[2].actions == toset(["batch:TagResource"]) &&
       length(data.aws_iam_policy_document.canary_observer.statement[2].condition) == 5
     )
