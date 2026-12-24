@@ -195,10 +195,8 @@ def test_cross_environment_selection_is_rejected(setup):
 
 def test_unhandled_deployment_failure_retains_lease_for_explicit_recovery(setup):
     coordinator, _, objects, _ = setup
-    with pytest.raises(RuntimeError, match="interrupted"):
-        with coordinator.lease():
-            raise RuntimeError("interrupted deployment")
+    with pytest.raises(RuntimeError, match="interrupted"), coordinator.lease():
+        raise RuntimeError("interrupted deployment")
     assert (coordinator.bucket, coordinator.prefix + "/lease.json") in objects.items
-    with pytest.raises(ReleaseError, match="unavailable"):
-        with coordinator.lease():
-            pytest.fail("failed deployment lease was silently unlocked")
+    with pytest.raises(ReleaseError, match="unavailable"), coordinator.lease():
+        pytest.fail("failed deployment lease was silently unlocked")
