@@ -321,3 +321,48 @@ def test_candidate_fingerprints_snapshots_without_approving_or_calling_azure(tmp
     (tmp_path / "probe.json").write_text(json.dumps(document))
     with pytest.raises(azure_jobs.AzureJobError):
         candidate(inventory, tmp_path)
+
+
+def test_controller_profile_is_ambient_and_never_replaces_worker_admission():
+    document, accepted = fixture()
+    controller = {"RP_RESOURCE_CONFIG": "controller-owned-profile"}
+    parameters = azure_jobs.batch_parameters(
+        controller | {"RP_RESOURCE_CLASS": "small", "RP_VAR_LOOKBACK_DAYS": "500"},
+        controller,
+        "small",
+    )
+    assert parameters == {"RP_VAR_LOOKBACK_DAYS": "500"}
+    template = azure_jobs.execution_template(
+        document,
+        accepted,
+        ["job", "build_pnl", "--date", "2026-12-20"],
+        parameters,
+    )
+    values = {row["name"]: row["value"] for row in template["containers"][0]["env"]}
+    assert json.loads(values["RP_RESOURCE_CONFIG"])["state"]["user"] == "worker"
+    with pytest.raises(azure_jobs.AzureJobError, match="static profiles"):
+        azure_jobs.batch_parameters({"RP_RESOURCE_CONFIG": "changed"}, controller, "small")
+
+
+def test_maintained_provider_probe_parameters_are_bounded_and_staging_only():
+    document, accepted = fixture()
+    args = ["job", "provider_probe", "--date", "2026-12-20"]
+    values = {
+        "RP_STAGING_PROBE_ID": "native-qualification",
+        "RP_PROVIDER_PROBE_MODE": "timeout",
+        "RP_PROVIDER_PROBE_ATTEMPT": "1",
+        "RP_PROVIDER_PROBE_ALLOCATION_MIB": "256",
+    }
+    parameters = azure_jobs.batch_parameters(values, {}, "small")
+    azure_jobs.execution_template(document, accepted, args, parameters)
+    for change in (
+        {"RP_PROVIDER_PROBE_ALLOCATION_MIB": "999999"},
+        {"RP_PROVIDER_PROBE_ATTEMPT": "3"},
+        {"RP_STAGING_PROBE_ID": "../escape"},
+    ):
+        with pytest.raises(azure_jobs.AzureJobError):
+            azure_jobs.execution_template(document, accepted, args, parameters | change)
+    with pytest.raises(azure_jobs.AzureJobError):
+        azure_jobs.execution_template(
+            document, accepted, ["job", "build_pnl", "--date", "2026-12-20"], parameters
+        )

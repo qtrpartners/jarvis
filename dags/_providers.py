@@ -137,7 +137,7 @@ def dispatch_azure(
     env: dict[str, str] | None,
     class_name: str,
 ) -> BaseOperator:
-    from ctl.azure_jobs import service
+    from ctl.azure_jobs import batch_parameters, service
 
     if service(dict(os.environ)) == "container-apps-jobs":
         from dags.azure_jobs_operator import AzureJobsOperator
@@ -146,7 +146,7 @@ def dispatch_azure(
         return AzureJobsOperator(
             task_id=task_id,
             args=args,
-            overrides=env or {},
+            overrides=batch_parameters(env or {}, dict(os.environ), class_name),
             class_name=class_name,
             execution_timeout=timedelta(
                 seconds=resource_class(class_name)["timeout_seconds"] + 600

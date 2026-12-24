@@ -81,3 +81,14 @@ run "research_has_separate_classes_and_probe_has_only_scratch" {
     error_message = "Research needs its own class definitions; the release probe cannot write artifacts."
   }
 }
+run "class_profiles_do_not_leak_into_probe" {
+  command = plan
+  variables {
+    runtime_environment          = { RP_COST_OWNER = "shared-owner" }
+    runtime_environment_by_class = { small = { RP_COST_OWNER = "small-owner" } }
+  }
+  assert {
+    condition     = { for value in azurerm_container_app_job.worker["small"].template[0].container[0].env : value.name => value.value }["RP_COST_OWNER"] == "small-owner" && { for value in azurerm_container_app_job.worker["medium"].template[0].container[0].env : value.name => value.value }["RP_COST_OWNER"] == "shared-owner" && !contains([for value in azurerm_container_app_job.worker["probe"].template[0].container[0].env : value.name], "RP_RESOURCE_CONFIG") && !contains([for value in azurerm_container_app_job.worker["probe"].template[0].container[0].env : value.name], "RP_COST_OWNER")
+    error_message = "Per-class profiles must remain static and the synthetic probe must have no admission or reader profile."
+  }
+}

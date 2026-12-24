@@ -300,24 +300,32 @@ resource "azurerm_container_app_job" "worker" {
       cpu     = each.value.cpu
       memory  = each.value.memory
       dynamic "env" {
-        for_each = merge(startswith(each.key, "research-") ? var.research_environment : var.runtime_environment, {
-          RP_ENV                              = var.environment
-          RP_CLOUD                            = "azure"
-          RP_STORAGE_URI                      = "abfs://${startswith(each.key, "research-") ? "research" : "artifacts"}@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
-          RP_SCRATCH_URI                      = "abfs://scratch@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
-          RP_RESOURCE_CLASS                   = each.key == "probe" ? "small" : replace(each.key, "research-", "")
-          RP_AZURE_MANAGED_IDENTITY_CLIENT_ID = azurerm_user_assigned_identity.worker[each.key].client_id
-          RP_RESOURCE_CONFIG = jsonencode({ initialize = false, state = {
-            plugin                           = "postgresql"
-            host                             = azurerm_postgresql_flexible_server.admission.fqdn
-            database                         = azurerm_postgresql_flexible_server_database.admission.name
-            user                             = azurerm_user_assigned_identity.worker[each.key].name
-            sslmode                          = "verify-full"
-            sslrootcert                      = "/etc/ssl/certs/ca-certificates.crt"
-            azure_identity                   = true
-            azure_managed_identity_client_id = azurerm_user_assigned_identity.worker[each.key].client_id
-          } })
-        })
+        for_each = merge(
+          each.key == "probe" ? {} : startswith(each.key, "research-") ? merge(
+            var.research_environment,
+            lookup(var.research_environment_by_class, replace(each.key, "research-", ""), {})
+          ) : merge(var.runtime_environment, lookup(var.runtime_environment_by_class, each.key, {})),
+          {
+            RP_ENV                              = var.environment
+            RP_CLOUD                            = "azure"
+            RP_STORAGE_URI                      = "abfs://${each.key == "probe" ? "scratch" : startswith(each.key, "research-") ? "research" : "artifacts"}@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
+            RP_SCRATCH_URI                      = "abfs://scratch@${azurerm_storage_account.artifacts.name}.dfs.core.windows.net"
+            RP_RESOURCE_CLASS                   = each.key == "probe" ? "small" : replace(each.key, "research-", "")
+            RP_AZURE_MANAGED_IDENTITY_CLIENT_ID = azurerm_user_assigned_identity.worker[each.key].client_id
+          },
+          each.key == "probe" ? {} : {
+            RP_RESOURCE_CONFIG = jsonencode({ initialize = false, state = {
+              plugin                           = "postgresql"
+              host                             = azurerm_postgresql_flexible_server.admission.fqdn
+              database                         = azurerm_postgresql_flexible_server_database.admission.name
+              user                             = azurerm_user_assigned_identity.worker[each.key].name
+              sslmode                          = "verify-full"
+              sslrootcert                      = "/etc/ssl/certs/ca-certificates.crt"
+              azure_identity                   = true
+              azure_managed_identity_client_id = azurerm_user_assigned_identity.worker[each.key].client_id
+            } })
+          }
+        )
         content {
           name  = env.key
           value = env.value

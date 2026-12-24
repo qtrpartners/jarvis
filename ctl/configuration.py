@@ -132,6 +132,10 @@ def _resolve_source(path: str) -> Path:
 
 
 def _string_value(key: str, value: Any, path: Path) -> str:
+    if key == "RP_NOTEBOOK_MARIMO_ENABLED" and not (
+        isinstance(value, bool) or isinstance(value, str) and value in {"true", "false"}
+    ):
+        raise ConfigurationError("RP_NOTEBOOK_MARIMO_ENABLED must be true or false")
     if isinstance(value, bool):
         rendered = "true" if value else "false"
     elif isinstance(value, (str, int, float)):
@@ -561,6 +565,13 @@ def render_configuration(
             for class_name in ("small", "medium", "large-memory"):
                 accepted_job(values, class_name)
             accepted_job(values, "small", kind="probe")
+
+    from ctl.compose_selection import compose_files
+
+    try:
+        compose_files("notebook", values, Path("compose"))
+    except ValueError as error:
+        raise ConfigurationError(str(error)) from None
     configuration_values = {key: values[key] for key in sorted(values) if key in CONFIGURATION_KEYS}
     fingerprint = _canonical_hash(configuration_values)
     configuration_values["RP_CONFIG_FINGERPRINT"] = fingerprint

@@ -146,7 +146,10 @@ Deployment order:
 4. Use the output worker names/client IDs to prepare approved reader, audit,
    quarantine and derived profiles. Their owners must grant the corresponding
    database privileges separately; the admission owner cannot grant market data.
-   Azure PostgreSQL sources support `azure_identity=true` plus an explicit
+   Where identities differ, use `runtime_environment_by_class` and
+   `research_environment_by_class`; these reviewed profiles override shared
+   defaults for that class. Controller profiles are never substituted for worker
+   profiles by a run request. Azure PostgreSQL sources support `azure_identity=true` plus an explicit
    `azure_managed_identity_client_id`, with no password reference. Each new
    connection obtains a token using only that attached managed identity. Artifact
    I/O likewise selects the explicit identity through adlfs.
@@ -176,8 +179,10 @@ not guessed provider serialization.
 Scheduled DAGs select the local `AzureJobsOperator`. It templates arguments and
 approved per-run parameters, persists intent in the control log volume before
 one start, records the exact execution ID, polls bounded states and cancels that
-execution on kill/deadline. Automatic retries are disabled. Existing intent also
-blocks a manual replay until an operator reconciles it. CLI manual runs persist
+execution on kill/deadline. Automatic resubmission is disabled. Even if a DAG requests a task retry, existing
+intent blocks another start until an operator reconciles it. Known-failure retry
+orchestration remains a native acceptance item. Existing intent also blocks a
+manual replay until it is reconciled. CLI manual runs persist
 intent under `.runtime/azure-intents` and print its path before the API call:
 
 ```sh

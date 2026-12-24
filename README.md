@@ -177,3 +177,6 @@ Azure currently uses Container Instances rather than Container Apps Jobs; read
 
 Copyright (c) 2026 Joshua Myers. All rights reserved.
 Jarvis is proprietary software. See [LICENSE](LICENSE) for terms.
+
+Marimo deployment, authenticated readiness, shared storage, shell/log access and
+image/configuration rollback are described in [Marimo operations](docs/marimo-operations.md).

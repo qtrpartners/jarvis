@@ -90,3 +90,26 @@ variable "publisher_principal_id" {
   default     = null
   description = "Optional dedicated private CI image publisher; never the runtime dispatcher."
 }
+
+variable "runtime_environment_by_class" {
+  type        = map(map(string))
+  default     = {}
+  description = "Optional reviewed per-class reader/derived profiles, rendered after identity creation."
+  validation {
+    condition = alltrue([for name, profile in var.runtime_environment_by_class : contains(["small", "medium", "large-memory"], name) && alltrue([for key, value in profile : contains([
+      "RP_DATA_ACCESS_CONFIG", "RP_DATA_QUARANTINE_CONFIG", "RP_DERIVED_POLICY", "RP_INCREMENTAL_CONFIG", "RP_COST_PROJECT", "RP_COST_OWNER"
+    ], key) && !strcontains(value, "\n") && !strcontains(value, "\r")])])
+    error_message = "Per-class profiles accept only named classes and non-secret deployment fields."
+  }
+}
+variable "research_environment_by_class" {
+  type        = map(map(string))
+  default     = {}
+  description = "Reviewed analysis/audit profiles using each research worker identity."
+  validation {
+    condition = alltrue([for name, profile in var.research_environment_by_class : contains(["small", "medium", "large-memory"], name) && alltrue([for key, value in profile : contains([
+      "RP_ANALYSIS_CONFIG", "RP_DATA_QUARANTINE_CONFIG", "RP_COST_PROJECT", "RP_COST_OWNER"
+    ], key) && !strcontains(value, "\n") && !strcontains(value, "\r")])])
+    error_message = "Per-class research profiles accept only named classes and approved non-secret fields."
+  }
+}

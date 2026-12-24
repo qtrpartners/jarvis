@@ -149,13 +149,7 @@ def execution_template(
             AdmissionConfig.from_env(environment)
         effective = dict(environment)
         dynamic = (
-            {
-                "RP_DERIVED_KNOWN_AT",
-                "RP_DERIVED_MODE",
-                "RP_DERIVED_INPUT_PLAN",
-                "RP_DERIVED_INPUT_PLAN_URI",
-                "RP_VAR_LOOKBACK_DAYS",
-            }
+            BATCH_PARAMETER_KEYS
             if accepted.kind == "batch"
             else {
                 "RP_RESEARCH_REQUEST",
@@ -175,12 +169,45 @@ def execution_template(
             if (
                 len(args) not in (4, 5)
                 or args[0] != "job"
-                or args[1] not in CATALOG["jobs"]
+                or args[1] not in set(CATALOG["jobs"]) | {"provider_probe"}
+                or (args[1] == "provider_probe" and accepted.environment != "stage")
                 or args[2] != "--date"
                 or date.fromisoformat(args[3]).isoformat() != args[3]
                 or (len(args) == 5 and args[4] != "--force")
             ):
                 raise ValueError
+            supplied_probe = PROBE_PARAMETER_KEYS.intersection(overrides or {})
+            if supplied_probe:
+                if accepted.environment != "stage" or args[1] not in {
+                    "staging_probe",
+                    "provider_probe",
+                }:
+                    raise ValueError
+                identifier = effective.get("RP_STAGING_PROBE_ID", "")
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", identifier):
+                    raise ValueError
+                if args[1] == "staging_probe":
+                    if supplied_probe - {
+                        "RP_STAGING_PROBE_ID",
+                        "RP_STAGING_PROBE_MODE",
+                    } or effective.get("RP_STAGING_PROBE_MODE", "success") not in {
+                        "success",
+                        "failure",
+                    }:
+                        raise ValueError
+                else:
+                    if "RP_STAGING_PROBE_MODE" in supplied_probe or effective.get(
+                        "RP_PROVIDER_PROBE_MODE", "success"
+                    ) not in {"success", "failure", "retry", "timeout"}:
+                        raise ValueError
+                    if effective.get("RP_PROVIDER_PROBE_ATTEMPT", "1") not in {"1", "2"}:
+                        raise ValueError
+                    allocation = effective.get("RP_PROVIDER_PROBE_ALLOCATION_MIB", "0")
+                    if (
+                        not re.fullmatch(r"0|[1-9][0-9]{0,5}", allocation)
+                        or int(allocation) > shape["memory_gib"] * 1024 - 1024
+                    ):
+                        raise ValueError
             from ctl.commands._util import deployment_env
 
             deployment_env(
@@ -383,6 +410,55 @@ class Jobs:
                 return "\n".join(str(row[0])[:4096] for row in table["rows"] if len(row) == 1)
         except Exception:
             raise AzureJobError("Azure execution logs unavailable") from None
+
+
+PROBE_PARAMETER_KEYS = frozenset(
+    {
+        "RP_STAGING_PROBE_ID",
+        "RP_STAGING_PROBE_MODE",
+        "RP_PROVIDER_PROBE_MODE",
+        "RP_PROVIDER_PROBE_ATTEMPT",
+        "RP_PROVIDER_PROBE_ALLOCATION_MIB",
+    }
+)
+BATCH_PARAMETER_KEYS = PROBE_PARAMETER_KEYS | frozenset(
+    {
+        "RP_DERIVED_KNOWN_AT",
+        "RP_DERIVED_MODE",
+        "RP_DERIVED_INPUT_PLAN",
+        "RP_DERIVED_INPUT_PLAN_URI",
+        "RP_VAR_LOOKBACK_DAYS",
+    }
+)
+BATCH_STATIC_KEYS = frozenset(
+    {
+        "RP_RESOURCE_CONFIG",
+        "RP_DATA_ACCESS_CONFIG",
+        "RP_DATA_QUARANTINE_CONFIG",
+        "RP_DERIVED_POLICY",
+        "RP_COST_OWNER",
+        "RP_COST_PROJECT",
+    }
+)
+
+
+def batch_parameters(
+    overrides: dict[str, str], baseline: dict[str, str], class_name: str
+) -> dict[str, str]:
+    """Keep ambient controller profiles out of per-worker execution templates."""
+    selected = {}
+    for key, value in overrides.items():
+        if key in BATCH_PARAMETER_KEYS:
+            selected[key] = value
+        elif key == "RP_RESOURCE_CLASS":
+            if value != class_name:
+                raise AzureJobError("requested Azure resource class differs from accepted job")
+        elif key in BATCH_STATIC_KEYS:
+            if value != baseline.get(key):
+                raise AzureJobError("Azure static profiles require a reviewed job deployment")
+        else:
+            raise AzureJobError("unsupported Azure per-run setting")
+    return selected
 
 
 def service(config: dict[str, str]) -> str:

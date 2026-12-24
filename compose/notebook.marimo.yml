@@ -1,0 +1,76 @@
+# Optional editor selected by reviewed deployment configuration.
+services:
+  marimo:
+    image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
+    command:
+    - marimo
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:2718:2718
+    environment:
+      RP_ENV: ${RP_ENV}
+      RP_CONFIG_FINGERPRINT: ${RP_CONFIG_FINGERPRINT:-}
+      RP_STORAGE_URI: ${RP_STORAGE_URI}
+      RP_RESEARCH_RESOURCE_CONFIG: ${RP_RESEARCH_RESOURCE_CONFIG:-}
+      RP_RESEARCH_STORAGE_URI: ${RP_RESEARCH_STORAGE_URI:-}
+      RP_RESEARCH_JOB_NAME: ${RP_RESEARCH_JOB_NAME:-research-analysis}
+      RP_RESEARCH_LOG_VIEW: ${RP_RESEARCH_LOG_VIEW:-}
+      RP_RESEARCH_LOG_GROUP: ${RP_RESEARCH_LOG_GROUP:-}
+      RP_AZURE_RESEARCH_IDENTITY_ID: ${RP_AZURE_RESEARCH_IDENTITY_ID:-}
+      RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID: ${RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID:-}
+      RP_ANALYSIS_MODE: governed
+      RP_ANALYSIS_CONFIG: ${RP_ANALYSIS_CONFIG:-}
+      RP_DATA_QUARANTINE_CONFIG: ${RP_DATA_QUARANTINE_CONFIG:-}
+      RP_COST_PROJECT: ${RP_COST_PROJECT:-}
+      RP_COST_OWNER: ${RP_COST_OWNER:-}
+      RP_DERIVED_POLICY: ${RP_DERIVED_POLICY:-}
+      RP_DERIVED_KNOWN_AT: ${RP_DERIVED_KNOWN_AT:-}
+      RP_DERIVED_MODE: ${RP_DERIVED_MODE:-}
+      RP_DERIVED_INPUT_PLAN: ${RP_DERIVED_INPUT_PLAN:-}
+      RP_DERIVED_INPUT_PLAN_URI: ${RP_DERIVED_INPUT_PLAN_URI:-}
+      RP_VAR_LOOKBACK_DAYS: ${RP_VAR_LOOKBACK_DAYS:-}
+      RP_SCRATCH_URI: ${RP_SCRATCH_URI}
+      RP_CLOUD: ${RP_CLOUD:-}
+      RP_PROJECT_ID: ${RP_PROJECT_ID:-}
+      RP_REGION: ${RP_REGION:-}
+      RP_RESOURCE_GROUP: ${RP_RESOURCE_GROUP:-}
+      RP_AZURE_BATCH_SERVICE: ${RP_AZURE_BATCH_SERVICE:-aci}
+      RP_AZURE_JOBS_CONFIG: ${RP_AZURE_JOBS_CONFIG:-}
+      PYTHONPATH: /app
+      RP_MARIMO_TOKEN_SECRET_ID: ${RP_MARIMO_TOKEN_SECRET_ID:?set a reviewed secret
+        reference}
+      RP_MARIMO_TOKEN_FILE: /run/marimo/token
+      RP_AZURE_KEY_VAULT_URI: ${RP_AZURE_KEY_VAULT_URI:-}
+      RP_AZURE_MANAGED_IDENTITY_CLIENT_ID: ${RP_AZURE_MANAGED_IDENTITY_CLIENT_ID:-}
+      HOME: /tmp/marimo-home
+    volumes:
+    - notebooks:/data/notebooks
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    user: 50000:50000
+    read_only: true
+    cpus: 2
+    mem_limit: 4g
+    memswap_limit: 4g
+    pids_limit: 256
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    tmpfs:
+    - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    - /run/marimo:rw,nosuid,nodev,size=64k,mode=0700,uid=50000,gid=50000
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -m
+      - ctl.marimo_runtime
+      - probe
+      interval: 10s
+      timeout: 8s
+      start_period: 30s
+      retries: 3
