@@ -1068,8 +1068,10 @@ Exit gate:
 
 ### Phase 8 — Required research platform additions
 
-Status: required; new implementation and live qualification not started by this
-plan change. Platform maintainer coordinates delivery; research, data, security
+Status: required; JPR-024/025 Marimo runtime and deterministic fixture are
+implemented and locally qualified as of 2026-12-24. JPR-026–030 deployment and
+live acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live
 gates instead of rebuilding them. The [research delivery matrix](docs/required-research-delivery-plan.md)

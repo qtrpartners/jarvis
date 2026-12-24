@@ -1,6 +1,8 @@
 # Marimo alongside Jupyter: survey and delivery plan
 
-Status: mandatory delivery under P8.1; implementation not started.
+Status: mandatory delivery under P8.1; JPR-024/025 runtime implemented and
+qualified locally on 2026-12-24. Provider image CI and JPR-026–030 deployment,
+browser, supervision and recovery acceptance remain separate gates.
 Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
 [`01c98888e8fb363f2bd036e3879f3520d916e6b8`](https://github.com/qtrpartners/jarvis/tree/01c98888e8fb363f2bd036e3879f3520d916e6b8).
@@ -20,6 +22,14 @@ than making project delivery optional. No new implementation or acceptance is
 claimed by this scope update.
 
 ## 1. Survey of plan and implemented code
+
+Current implementation: [ADR 0002](adr/0002-marimo-runtime.md) records the pinned
+0.26.1 runtime, private-file/stdin authentication and lazy editor policy. The
+`marimo` image role and deterministic Jupyter/native fixture are implemented.
+All three provider extras have passing separate frozen local qualification;
+the local full gate passed 611 tests with 118 environment-dependent skips.
+The tables and workflow observations below retain the original survey baseline;
+they are not current deployment observations.
 
 The original [PLAN.md](../PLAN.md) establishes one image, portable jobs,
 provider-neutral storage, disposable compute, and single-user tunneled notebooks.
@@ -133,7 +143,10 @@ credentials out of examples and public reports.
 
 ## 4. Ordered implementation backlog
 
-All entries are **not started**. Owners are accountable roles pending assignment.
+JPR-024/025 are implemented and locally qualified; JPR-026–030 are **not started**.
+Joshua Myers is the accountable maintainer for this implementation; downstream
+operating and release acceptance still require their named owners. See ADR 0002
+and the maintained fixture tests for evidence and remaining artifact/live gates.
 
 | ID / dependency | Smallest deliverable and files | Acceptance evidence | Owner / target |
 |---|---|---|---|
