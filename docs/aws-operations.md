@@ -1,8 +1,10 @@
 # AWS operations, releases and recovery
 
-P7.3 engineering controls are implemented. Native rollout, scheduled observations,
-promotion/rollback and isolated restore evidence remain required before native
-qualification. AWS remains experimental. Existing real-market approval, paging
+P7.3 is complete for the approved synthetic staging scope: all eighteen native
+gates were accepted on 2026-12-24 and integrated in [PR #131](https://github.com/qtrpartners/jarvis/pull/131).
+The private evidence covers scheduled observations, signed exact-revision
+promotion/rollback and isolated restores. The procedures below retain their
+qualification requirements. AWS remains experimental. Existing real-market approval, paging
 and MFA deferrals are unchanged; no notification delivery is implied by an alarm
 configuration or forced alarm state.
 
