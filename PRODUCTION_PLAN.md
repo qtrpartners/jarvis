@@ -1,8 +1,8 @@
 # Jarvis production functionality plan
 
 Status: active — see phase-level implementation and live acceptance records.
-Scope updated: 2026-12-22 — all research-roadmap additions and desktop/browser
-IDE integration are mandatory for full project completion; P8/P9 are planned.
+Scope updated: 2026-12-24 — research-roadmap additions, desktop/browser IDEs and
+macOS/Windows/Linux support are mandatory for full completion; P8/P9/P10 are planned.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -68,15 +68,21 @@ functionality using its current security and architecture constraints.
 - copying the reference repository's package list wholesale; and
 - high availability for an individual notebook session.
 
-### Mandatory completion scope (2026-12-22)
+### Mandatory completion scope (2026-12-24)
 
 All 18 research capabilities in section 12, Marimo alongside Jupyter, and local
 desktop plus browser IDE integration are required deliverables. The former Tier 2
 and conditional Tier 3 descriptions now express delivery order, not optional scope.
-P8 and P9 below define owners, dependencies and acceptance. Earlier single-user
+P8, P9 and P10 below define owners, dependencies and acceptance. Earlier single-user
 release receipts retain their original scope; they do not close these new gates.
 The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
 reconciles the unmerged desktop/browser drafts with current production decisions.
+
+Seamless macOS, Windows and Linux client/development operation is also mandatory.
+P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
+define native CLI, Linux-container runtime, CPU architecture, setup, filesystem,
+CI and end-to-end qualification requirements. Current Linux operation and browser
+access do not establish three-OS support.
 
 GCP remains the first implementation/qualification target. AWS and Azure must
 independently qualify the expanded research/workspace contract before full project
@@ -1143,8 +1149,48 @@ accepted workspace/run contracts, identity isolation and data restrictions; sour
 survives replacement according to the declared recovery policy; expiry removes
 resources and identity; production restrictions hold on every exposed API; and
 provider/client limitations are explicit. Notebook browser access alone does not
-satisfy the browser IDE gate. Full project completion requires P8 and P9 as well
+satisfy the browser IDE gate. Full project completion requires P8, P9 and P10 as well
 as the outstanding P0–P7 gates.
+
+### Phase 10 — Required macOS, Windows and Linux support
+
+Status: required; planned. Platform owns portability, developer experience owns
+installation/client integration, release engineering owns the compatibility
+matrix/CI and operations accepts lifecycle/recovery. The detailed
+[cross-platform delivery plan](docs/cross-platform-delivery-plan.md) defines the
+support contract and common acceptance journey.
+
+- **P10.1 / XPL-001 — Supported combinations.** Pin maintained OS releases,
+  shells, CPU architectures, browsers and runtime tools. Require Intel/Apple
+  Silicon macOS, x86_64 Windows PowerShell plus WSL2, and x86_64/arm64 Linux.
+- **P10.2 / XPL-002 — Setup and diagnostics.** Deliver repeatable install/update/
+  removal, native host CLI dependency isolation and actionable prerequisite checks.
+- **P10.3 / XPL-003 — Portable controller.** Fix Unix-only user IDs, host paths,
+  quoting, permissions, cancellation and cleanup without requiring elevated use.
+- **P10.4 / XPL-004 — Architecture/runtime parity.** Qualify Linux amd64/arm64
+  images, dependencies and explicit emulation behavior; retain per-architecture
+  digest identity and build-once production promotion.
+- **P10.5 / XPL-005 — Files and persistence.** Qualify Windows/WSL/container path
+  conversion, CRLF/LF, case/Unicode, mounts, ownership/ACLs, SQLite and notebook
+  persistence, atomic writes and recovery.
+- **P10.6 / XPL-006 — Client workflow parity.** Integrate P9's desktop and browser
+  clients on every required host, including remote access, reconnect and save.
+- **P10.7 / XPL-007 — Compatibility CI.** Add native three-OS CLI checks and
+  architecture/runtime tests; qualify actual Docker Desktop/WSL2 and GUI paths
+  on suitable machines rather than treating unavailable capabilities as passes.
+- **P10.8 / XPL-008 — Release acceptance.** Demonstrate clean setup, equivalent
+  fixture results, interruption/reboot, cross-machine source reuse, upgrade,
+  rollback and removal in every required cell; publish evidence and limits.
+
+The native host CLI controls the same Linux container runtime on all three OSes;
+production service hosts remain Linux. Native Windows Airflow/systemd services
+are not required. XPL-001–005 can start alongside P8/P9; final client acceptance
+depends on their implemented features and does not duplicate provider delivery.
+
+Exit gate: all XPL items and declared required matrix cells pass without source
+patches or undocumented shell workarounds. Publish supported versions, measured
+performance budgets, troubleshooting and recovery evidence. A browser session or
+one successful Linux build cannot close this mandatory full-completion gate.
 
 ## 7. Verification matrix
 
@@ -1166,6 +1212,7 @@ as the outstanding P0–P7 gates.
 | Research additions | locked Marimo/profiles, lineage, report, cache and retention contracts | integrated notebook/batch/tracking/catalog reproduction, accelerator and two-user collaboration | expanded provider qualification, restoration, retention and operating review |
 | Desktop IDEs | workspace manifest/dev-container and client configuration | VS Code, JetBrains and third-client edit/test/debug; environment and tunnel denial | pinned inspection, extension policy, revocation and workspace recovery |
 | Browser IDEs | gateway route/identity and browser editor contracts | authenticated HTTP/WebSocket, copied-link denial, reconnect, preview and expiry | active-session revocation, backend production denial, upgrades/rollback and restore |
+| Cross-platform clients | native macOS/Windows/Linux CLI, dependency isolation, path/permission/cancellation contracts | actual Desktop/WSL2/Engine and amd64/arm64 common journeys; qualified editor/browser matrix | supported-version evidence, reboot/persistence, upgrade/rollback, performance regression and cleanup |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1216,6 +1263,7 @@ reproducible build
   -> observability + 30-day production proving period
   -> required research additions + isolated notebook collaboration (P8)
   -> desktop/browser workspace acceptance (P9)
+  -> macOS/Windows/Linux lifecycle and architecture acceptance (P10)
   -> independent expanded AWS/Azure qualification + full project completion
 ```
 
@@ -1223,6 +1271,8 @@ This shows completion dependencies, not a requirement to serialize every task.
 GCP research and IDE implementation may overlap provider parity; REX-006/IDE-004
 share individual identity/storage provisioning. Release/qualification gates still
 apply before enablement.
+P10 setup/CLI/runtime work can start alongside these phases; final OS/client
+acceptance reuses their delivered features rather than duplicating implementation.
 
 Create the first work items in this order:
 
@@ -1280,6 +1330,9 @@ Create the first work items in this order:
 26. `IDE-001`–`IDE-007` — deliver environment/run/workspace contracts, desktop
     clients, browser console/gateway, production inspection and joint native
     acceptance. Preserve existing Marimo JPR identifiers.
+27. `XPL-001`–`XPL-008` — deliver the mandatory macOS/Windows/Linux support
+    contract, native controller/setup, filesystem and container-architecture
+    portability, compatibility CI and end-to-end release qualification under P10.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1306,6 +1359,7 @@ storage, secret, and recovery foundations.
 | Production label is applied to untested providers | Capability matrix backed by provider-specific integration and recovery evidence |
 | An IDE leaks credentials or authority across users/environments | Individual identities, fixed origins, manifest/extension policy, restricted tunnels, active-session revocation and enforced production inspection |
 | Mandatory profiles and editor services diverge from accepted batch runtime | One controlled provider/profile image family, pinned digests, compatibility ADRs and joint notebook/CLI/IDE/batch reproduction |
+| Linux-only success is mistaken for seamless desktop support | Native three-OS CLI checks, real Desktop/WSL2 mounts and lifecycle tests, explicit CPU/runtime matrix and required per-cell acceptance |
 
 ## 11. Completion artifacts
 
@@ -1324,6 +1378,8 @@ The production release should leave behind:
 - accepted per-user tenancy and collaboration with access/revoke/save/restore proof;
 - workspace manifests, extension lock and supported desktop/browser client matrix,
   gateway authorization, production inspection and lifecycle/recovery evidence;
+- a versioned macOS/Windows/Linux support matrix, reproducible setup/diagnostics,
+  compatibility CI and native host/architecture lifecycle and upgrade evidence;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and
@@ -1454,9 +1510,10 @@ not to the mandatory capabilities above.
 
 ## 13. Remaining engineering effort
 
-Planning estimate as of 2026-12-22; person-hours, not committed dates or measured
+Planning estimate as of 2026-12-24; person-hours, not committed dates or measured
 time. The original 300–500-hour estimate covered remaining P0–P7 production/provider
-work only. Mandatory research and IDE delivery expands the baseline as follows.
+work only. Mandatory research, IDE and cross-platform delivery expands the baseline
+as follows.
 Shared identity, tenancy, storage, approved-run and provider tooling are counted
 once; each new capability includes its focused verification and documentation.
 
@@ -1470,13 +1527,16 @@ once; each new capability includes its focused verification and documentation.
 | Shared per-user tenancy and real-time collaboration (P8.6–P8.7) | 100–180 |
 | Environment/run contract, desktop IDEs, console/gateway and production viewer (P9.1–P9.6) | 220–360 |
 | Expanded research/IDE qualification across providers (P8.8/P9.7; incremental to base parity) | 80–140 |
-| **Remaining subtotal** | **970–1,650** |
-| **Planning allowance including 20% integration uncertainty, rounded** | **1,200–2,000** |
+| Cross-platform CLI/setup, filesystem/runtime portability and OS qualification (P10; incremental to P8/P9) | 120–220 |
+| **Remaining subtotal** | **1,090–1,870** |
+| **Planning allowance including 20% integration uncertainty, rounded** | **1,300–2,300** |
 
 These ranges assume approved source schemas, reusable identity/workspace components,
 one qualified browser IDE, one Jupyter collaboration implementation and maintained
 provider services. Re-estimate after the profile/accelerator and IDE qualification
-ADRs. Source/model redesign, separate Mos agent-authoring/GitHub broker proposals,
+ADRs and the P10 support/dependency/arm64 feasibility spike. P10 reuses P8/P9
+features and counts only incremental OS portability and qualification work.
+Source/model redesign, separate Mos agent-authoring/GitHub broker proposals,
 and unlisted infrastructure platforms are outside these numbers. The required
 30-day operating review and Marimo pilot add elapsed time; engineering attention
 for setup, review and fixes is included rather than billing every waiting hour.

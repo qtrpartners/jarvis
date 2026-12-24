@@ -132,6 +132,7 @@ docs/             setup, design, notebook, and operations guides
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
+- [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)
 - [Terraform provider guide](terraform/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

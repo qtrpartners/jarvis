@@ -42,6 +42,11 @@
 > desktop and browser IDE integration is mandatory under P9. See the
 > [version survey and IDE plan](docs/ide-integration-project-plan.md) and
 > [research delivery matrix](docs/required-research-delivery-plan.md).
+> Cross-platform scope update (2026-12-24): seamless macOS, Windows and Linux
+> client/development workflows are mandatory under P10. See the
+> [cross-platform delivery plan](docs/cross-platform-delivery-plan.md) for the
+> native CLI, container/architecture, setup, CI and acceptance gates. Planned
+> support is distinct from current Linux implementation and browser access.
 
 A self-hosted research and production environment: one Docker image, elastic batch
 compute, Airflow for scheduling, notebooks for interactive work, object storage as
@@ -64,6 +69,7 @@ selects the provider; the runtime contains no provider branch outside two files.
 | G6 | Provider portability | Moving clouds changes config and one Terraform module, not job or DAG code |
 | G7 | Complete research workflow | Required tracking, lineage, reproducible profiles, reporting, cache, retention and isolated collaboration preserve research results beyond a notebook session |
 | G8 | Desktop and browser IDE access | Local and remote clients share environment-bound runtime, source, identity, data, execution and workspace lifecycle contracts |
+| G9 | Seamless macOS, Windows and Linux workflows | Consistent native CLI and editor setup control the same Linux runtime, with tested paths, mounts, CPU targets, persistence and recovery on every supported host |
 
 ### Non-goals (explicitly deferred)
 
@@ -362,6 +368,7 @@ completion gates are maintained in the production plan, using stable phase IDs:
 |---|---|---|
 | P8 | All 18 research-roadmap capabilities plus Marimo, including MLflow/OpenLineage, GPU profiles, reports/cache/retention, isolated per-user notebooks and collaboration | [Research delivery matrix](docs/required-research-delivery-plan.md) |
 | P9 | Environment context, shared approved runs, VS Code/JetBrains/third-client desktop support, isolated workspaces, browser console/gateway, production inspection and native provider qualification | [IDE survey and delivery plan](docs/ide-integration-project-plan.md) |
+| P10 | Native three-OS CLI/setup, Windows PowerShell and WSL2, macOS Intel/Apple Silicon, Linux x86_64/arm64, container/filesystem portability, compatibility CI and release lifecycle acceptance | [Cross-platform delivery plan](docs/cross-platform-delivery-plan.md) |
 
 The IDE plan reconciles the unmerged M8–M13 drafts without copying their stale
 implementation status, vendor-ingestion assumptions or conflicting JPR identifiers.
