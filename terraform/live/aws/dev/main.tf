@@ -18,6 +18,8 @@ variable "configuration" {
 provider "aws" {
   region              = var.configuration.region
   allowed_account_ids = [var.configuration.account_id]
+  # The dedicated operations root owns only this notebook-volume backup tag.
+  ignore_tags { keys = ["JarvisNotebookBackup"] }
   default_tags {
     tags = { Application = "jarvis", Environment = "dev", ManagedBy = "terraform" }
   }

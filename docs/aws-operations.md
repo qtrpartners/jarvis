@@ -16,6 +16,8 @@ bounded alarms, a dedicated canary identity/definition, a parameter-free noteboo
 status document, an isolated SQL recovery security group and daily notebook EBS
 snapshots with seven retained. Source SQL retains its managed PITR configuration.
 No runtime identity gains backup-bucket or database-owner-secret access.
+The platform providers ignore only `JarvisNotebookBackup`; the operations root
+owns that volume tag, preventing the two states from removing each other's tag.
 
 Use `compose/<role>.aws.yml` with the normal role configuration. It sends events
 through the attached host identity into the Terraform-owned private log group;
