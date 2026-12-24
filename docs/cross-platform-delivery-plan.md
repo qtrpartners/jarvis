@@ -1,6 +1,10 @@
 # macOS, Windows and Linux delivery plan
 
 Status: required; planned, not implemented or qualified. Added 2026-12-24.
+The [initial controller feasibility spike](controller-feasibility-2026-12-24.md)
+demonstrates Airflow-free CLI import/help on macOS arm64 and constrained binary
+wheel resolution for the required architectures. Packaging, native execution
+and every support-matrix lifecycle gate remain incomplete.
 The [production plan](../PRODUCTION_PLAN.md) owns Phase 10 (P10), with stable
 work items XPL-001–008. Platform maintains CLI/runtime compatibility; developer
 experience owns setup and editor integration; release engineering owns CI and
