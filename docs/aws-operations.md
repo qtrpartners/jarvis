@@ -25,6 +25,12 @@ application containers receive no Docker socket. The reviewed host observer
 reports only memory/disk aggregates and fixed Compose service state. Install its
 stdlib metric module/catalog alongside it in the exact reviewed host bundle.
 Use mode 0600 for environment files and retain the qualified host/image checks.
+Airflow wraps task stdout before the container log driver sees it. The control
+host observer relays only wrapped `canary_result` events from its fixed scheduler
+tail, with bounded reads, exact catalog validation and deduplication. It preserves
+the original event timestamp/value and discards all other log content/context.
+Unwrapping existing events does not create a missing observation or substitute
+for actual canary execution. Relay failure leaves canary delivery unavailable.
 
 `jobs.common.metrics` emits CloudWatch embedded metric format only for AWS, with
 one bounded catalogue dimension set. Run identifiers, fingerprints, symbols,

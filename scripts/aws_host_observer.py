@@ -8,15 +8,120 @@ through the existing host identity and private CloudWatch Logs endpoint.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
+import selectors
 import subprocess
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
 from jobs.common.metrics import embedded_metric, event
+
+
+def bounded_output(command: list[str], **kwargs) -> str:
+    """Read a fixed Docker query with a two-MiB/ten-second ceiling."""
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process:
+        assert process.stdout is not None
+        selector = selectors.DefaultSelector()
+        selector.register(process.stdout, selectors.EVENT_READ)
+        data = bytearray()
+        deadline = time.monotonic() + 10
+        try:
+            while selector.get_map():
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("bounded Docker observation timed out")
+                for key, _ in selector.select(timeout=0.2):
+                    chunk = os.read(key.fd, 65536)
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                    else:
+                        data.extend(chunk)
+                        if len(data) > 2 * 1024 * 1024:
+                            raise ValueError("bounded Docker observation exceeds data limit")
+            if process.wait(timeout=2) != 0:
+                raise ValueError("bounded Docker observation failed")
+        finally:
+            selector.close()
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    return data.decode("utf-8", errors="replace")
+
+
+def unwrap_canary(line: str, *, now: float) -> dict | None:
+    """Recover an actual wrapped event; never invent a timestamp/value or carry log context."""
+    try:
+        try:
+            outer = json.loads(line)
+        except json.JSONDecodeError:
+            if "task.stdout" not in line:
+                return None
+            start = line.find('{"schema_version":')
+            if start < 0:
+                return None
+            payload, _ = json.JSONDecoder().raw_decode(line[start:])
+        else:
+            if not isinstance(outer, dict) or outer.get("logger") != "task.stdout":
+                return None
+            payload = json.loads(outer["event"])
+        if (
+            not isinstance(payload, dict)
+            or payload.get("metric") != "canary_result"
+            or isinstance(payload.get("value"), bool)
+            or payload.get("value") not in (0, 1)
+        ):
+            return None
+        stamp = datetime.fromisoformat(payload["timestamp"].replace("Z", "+00:00"))
+        if stamp.tzinfo is None or not 0 <= now - stamp.timestamp() <= 180:
+            return None
+        expected = event("canary_result", payload["value"], **payload["dimensions"])
+        expected["timestamp"] = payload["timestamp"]
+        # Equality rejects extra fields, labels, credentials and forged EMF metadata.
+        if payload != embedded_metric(expected):
+            return None
+        return payload
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def observation_id(payload: dict) -> str:
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def canary_observations(
+    project: str, since: float, seen: dict, *, now: float, runner=bounded_output
+):
+    """Read only this control's bounded scheduler tail and forward validated metric records."""
+    if not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", project):
+        raise ValueError("invalid observer project")
+    identity = runner(
+        [
+            "docker",
+            "ps",
+            "--filter",
+            "label=com.docker.compose.project=" + project,
+            "--filter",
+            "label=com.docker.compose.service=scheduler",
+            "--format",
+            "{{.ID}}",
+        ]
+    ).strip()
+    if not re.fullmatch(r"[a-f0-9]{12,64}", identity):
+        raise ValueError("missing or ambiguous scheduler")
+    output = runner(["docker", "logs", "--since", str(int(since)), "--tail", "2000", identity])
+    result = {}
+    for line in output.splitlines():
+        payload = unwrap_canary(line, now=now)
+        if payload is not None:
+            digest = observation_id(payload)
+            if digest not in seen:
+                result[digest] = payload
+    return list(result.values())
+
 
 SERVICES = {
     "control": ["scheduler", "api-server", "dag-processor", "metrics"],
@@ -133,16 +238,36 @@ def main() -> int:
     ):
         raise ValueError("invalid observer environment/region")
     os.environ["RP_CLOUD"] = "aws"
+    seen: dict[str, float] = {}
+    cursor = time.time() - 120
     while True:
         start = time.monotonic()
+        observed_at = time.time()
         try:
+            records = snapshot(args.role, args.project)
+            forwarded = []
+            relay_ok = True
+            if args.role == "control":
+                try:
+                    forwarded = canary_observations(
+                        args.project, max(cursor, observed_at - 120), seen, now=observed_at
+                    )
+                except Exception:
+                    relay_ok = False
+                    print("AWS_CANARY_METRIC_FORWARD_UNAVAILABLE", flush=True)
             publish(
-                snapshot(args.role, args.project),
+                records + forwarded,
                 f"/jarvis/{env}/platform",
                 args.role + "/host",
                 region,
             )
-            good = True
+            seen = {key: stamp for key, stamp in seen.items() if observed_at - stamp < 600}
+            seen.update((observation_id(payload), observed_at) for payload in forwarded)
+            if len(seen) > 2048:
+                raise ValueError("canary observation cache exceeds its bound")
+            if relay_ok:
+                cursor = observed_at - 2
+            good = relay_ok
         except Exception:
             print("AWS_HOST_OBSERVATION_UNAVAILABLE", flush=True)
             good = False
