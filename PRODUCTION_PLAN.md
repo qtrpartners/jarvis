@@ -14,9 +14,12 @@ infrastructure:
 - repeatable cloud-environment creation;
 - a shared, reproducible research and production image;
 - durable object storage with explicit lifecycle policies;
+- multiple governed local and cloud database connections with isolated credentials;
 - managed Airflow metadata storage and remote task logs;
 - isolated, elastic compute classes for small and large workloads;
 - secure notebook, scheduler, feed, and batch execution;
+- SSO-protected, role-aware web access to status and approved operations;
+- reproducible local and per-user remote IDE workflows in every environment;
 - automated image delivery and repeatable deployment; and
 - documented monitoring, recovery, and day-two operations.
 
@@ -249,6 +252,9 @@ Jarvis is production-ready on GCP only when all of the following are true:
 - **Correct:** real data adapters have contract tests, schema checks, deterministic
   partitions, lineage metadata, and safe reruns; a successful task proves that its
   expected data exists and is plausible.
+- **Connected:** every database and outside product is reached through a named,
+  environment-bound, least-privilege adapter with explicit capabilities, secret and
+  endpoint policy, health checks, ownership, audit evidence, and tested revocation.
 - **Operable:** routine deploy, rollback, backfill, secret rotation, restore, and
   incident procedures are executable runbooks rather than tribal knowledge.
 - **Capacity-tested:** representative small and large jobs complete inside their
@@ -649,6 +655,78 @@ Goal: replace examples with validated business workloads.
   improvements in section 12: reviewable notebooks, a standard project template,
   reproducible run manifests, notebook-to-batch promotion, dataset discovery, and
   explicit point-in-time safeguards.
+- **P5.9 Add pluggable multi-database connectivity.** Implement M9 from `PLAN.md`:
+  an environment-bound catalog of named database aliases, capability-aware adapters,
+  separate read/write/admin identities, secret references, private/TLS network
+  policy, bounded pools and queries, schema/migration ownership, health and lineage
+  telemetry, and backup/restore expectations. Prove simultaneous connections without
+  a global credential-bearing URL, starting with local PostgreSQL/DuckDB and
+  PostgreSQL-compatible AWS RDS/Aurora plus GCP Cloud SQL. Keep the Airflow metadata
+  database reserved for Airflow and reject cross-environment or unsupported adapter
+  capabilities before a workload starts.
+- **P5.10 Add governed external-product connectors.** Implement the provider-neutral
+  integration contracts, registry, environment-bound profiles, connector-specific
+  workload identities, secret references, endpoint allowlists, sandbox certification,
+  webhook gateway, audit events, health checks, resilience policy, and reconciliation
+  contract specified by M10 in `PLAN.md`. Cover typed REST, GraphQL, gRPC, websocket,
+  FIX, SFTP, queue/topic, SaaS, and callback patterns without erasing their protocol
+  differences. Deliver a general read-only reference connector and a fake/sandbox
+  trading connector before onboarding a live vendor. Broker execution
+  remains a distinct, disabled-by-default capability with a dedicated identity,
+  account/instrument/notional limits, idempotent order IDs, kill switch, immutable
+  order audit trail, and reviewed production enablement; notebooks, feeds, webhooks,
+  and generic batch jobs never receive live-order authority.
+  Support per-user SaaS accounts as subject-bound `UserConnectionBinding` records
+  over the same signed connector code, using OAuth authorization code with PKCE or
+  write-only API-key capture, an environment-local token broker and encrypted secret
+  references. Bindings follow a user across machines after SSO but never cross users
+  or environments. Effective authority is the intersection of Jarvis capabilities,
+  connector policy, consented scopes, and upstream permissions. Scheduled jobs must
+  declare a service identity or reviewed user delegation and fail closed on expiry,
+  revocation, reauthentication, or user disablement.
+- **P5.11 Add environment-aware command-line execution.** Extend `ctl run` as
+  specified by M11 in `PLAN.md`: development may run visibly labelled working-tree
+  code, testing runs clean candidate images, and production runs only registered
+  jobs or allowlisted modules from a tested, signed, immutable digest. Remote commands
+  execute as ephemeral batch jobs with explicit resource, timeout, identity, data,
+  database, secret, and external-product capability profiles. Persist run IDs, redacted
+  arguments, code and configuration fingerprints, logs, status, cancellation, exit
+  codes, and output manifests; never copy code to or execute inside long-lived
+  production hosts.
+- **P5.12 Add the environment-isolated web console.** Implement M12 from `PLAN.md`
+  as three deployments of the same signed console image, one fixed to each existing
+  GCP project and protected by organization SSO, MFA, IAP, and environment-specific
+  access groups. Split read, run, and operator routes across separate identities and
+  IAM policies; reuse M8 environment metadata, M9 database health, M11 execution
+  records, M10 product-connector capabilities, existing logging/storage, and the
+  current promotion pipeline. Jarvis stores no passwords. Production deployments,
+  IAM, secrets, arbitrary code, raw
+  shell, and live execution remain outside the general console and retain their
+  existing protected workflows. Add a **My Connections** UI for M10 account connect,
+  reconnect, scope/status inspection, and revocation; bind every callback to the
+  verified Jarvis subject, environment, and initiating browser session, keep
+  credential values write-only, and prohibit subject/environment overrides.
+- **P5.13 Add environment-aware IDE workspaces.** Implement M13 from `PLAN.md` using
+  standard dev-container, SSH/IAP, Jupyter, and language-server protocols for desktop
+  clients, plus a qualified browser IDE accessed through environment-specific HTTPS
+  origins. Record the browser IDE selection and supported browser/extension matrix
+  in an ADR. Provide `ctl ide open --ide browser` and M12 console launch/reconnect
+  actions through an SSO/MFA/IAP-protected gateway; authorize HTTP and WebSocket
+  access per user/workspace, prevent direct backend access, and keep credentials
+  out of URLs and browser storage. Desktop and browser clients share the same
+  runtime image and workspace policy. Development
+  supports working-tree edit/test/debug; testing uses isolated per-user workspaces and
+  clean candidate images; production is a separate read-only inspection profile pinned
+  to the deployed signed source/image and may submit only registered M11 jobs. Bind
+  each workspace to the M8 environment, individual short-lived identity, M9 database
+  aliases, M10 product capabilities, extension lock, quotas, idle timeout, absolute
+  TTL, restricted tunnels, audit trail, and deterministic cleanup. Do not place an
+  unrestricted terminal, dynamic extension marketplace, Git write credential, raw
+  database URL, or production secret in a production IDE. Enforce production
+  restrictions in the backend, including task/debug/extension execution paths;
+  use a dedicated read-only browser viewer if the selected IDE cannot enforce them.
+  Qualify HTTP/WebSocket reconnect, saved-source recovery, approved preview routing,
+  active-session revocation, browser IDE upgrades, and rollback before enablement.
 
 Exit gate:
 
@@ -658,7 +736,34 @@ Exit gate:
   delta; and
 - a clean research project can reproduce a designated result from its code revision,
   environment digest, parameters, and immutable input snapshot without relying on
-  notebook-local state.
+  notebook-local state; and
+- at least one external connector passes offline contract tests and the testing
+  sandbox gate, while environment/credential/account isolation and the production
+  execution deny-by-default boundary are demonstrated with retained evidence; two
+  users can bind the same sandbox SaaS connector without accessing one another's
+  metadata or credentials, a binding works from a second machine after SSO without
+  secret copying, and expiry, revocation, disabled-user, callback-replay, and
+  scheduled-job delegation tests fail closed; and
+- one workload uses two named databases while retained tests prove local/AWS/GCP
+  adapter behavior, credential isolation, TLS/network policy, capability negotiation,
+  migration ownership, and denial of cross-environment access; and
+- one registered workload is launched, observed, and reproduced from the command
+  line in development, testing, and production, with retained proof that production
+  rejected uncommitted, unsigned, inline, cross-environment, and over-privileged code;
+  and
+- the same console image provides read-only status and approved job submission in
+  all three environments, while retained authorization-matrix and adversarial-test
+  evidence proves that ordinary users receive development access and only explicit,
+  audited groups can view or mutate production within their granted capabilities; and
+- at least two IDE families complete the development/testing workflow and production
+  inspection mode, and a qualified browser IDE completes edit/test/debug through an
+  authenticated URL in the supported browsers, with a conforming production
+  inspection surface or dedicated read-only viewer; retained tests prove gateway
+  HTTP/WebSocket authorization, reconnect, cross-user/cross-environment denial,
+  direct-backend denial, active-session revocation, saved-source recovery and rollback,
+  per-user isolation, extension and tunnel policy, idle/TTL cleanup, identity
+  revocation, and denial of production writes,
+  arbitrary terminals, package installation, and unapproved database/product access.
 
 ### Phase 6 — Observability, reliability, and operations
 
@@ -720,6 +825,9 @@ Exit gate:
 | IAM/secrets | static policy checks | positive and negative role tests | quarterly access review and secret rotation |
 | Storage | local atomicity/idempotency tests | cloud lifecycle and version recovery | sampled recovery and retention audit |
 | Database | migration compatibility | backup restore and application smoke | scheduled PITR drill |
+| Database connections | adapter/capability and redaction contract tests | local/AWS/GCP positive and negative connectivity tests | credential rotation, failover, cross-environment denial, and recovery evidence |
+| External products | offline protocol, schema, auth, retry, and fixture tests | sandbox/certification plus duplicate/replay and revocation tests | health SLO, permission review, reconciliation, and incident exercise |
+| IDE workspaces | dev-container, manifest, extension-lock, and client contract tests | two-IDE edit/test/debug plus user-isolation and cleanup tests | read-only inspection, cross-environment denial, tunnel/extension policy, and access-revocation drill |
 | Batch | dispatcher contract | success, failure, timeout, retry, large-memory test | SLO, quota, cost, and rollback evidence |
 | Feed | parser and state-machine tests | disconnect, malformed data, spool replay | gap alert and reconciliation drill |
 | Hosts | image build and policy scan | replacement, reboot, disk restore | rolling replacement and incident exercise |
@@ -744,6 +852,8 @@ These are starting targets to validate during staging, not promises made without
 | Critical alert delivery | test notification acknowledged within the agreed on-call window |
 | Research reproducibility | 100% of designated published results carry a valid run manifest and immutable input references |
 | Interactive cost attribution | 100% of remote notebook and research-batch compute is labelled to a user, project, environment, and resource class |
+| External connection governance | 100% of production database and product connections have a named owner, capability manifest, environment binding, health check, rotation/revocation procedure, and tested deny boundary |
+| IDE workspace hygiene | 100% of remote workspaces have an individual identity, environment/image/source binding, quota, idle timeout, absolute TTL, owner, and confirmed cleanup event |
 
 ## 9. Critical path and first implementation backlog
 
@@ -754,10 +864,11 @@ reproducible build
   -> GitHub organization access + immutable repository links
   -> GCP environment + remote state + networking
   -> runtime secrets + recoverable storage/database
+  -> named multi-database catalog + general product connector framework
   -> replaceable hosts + transactional deploy
   -> staged digest promotion
   -> real adapters and data contracts
-  -> reproducible research workflow + dataset discovery
+  -> reproducible research workflow + dataset discovery + governed IDE workspaces
   -> observability + 30-day production proving period
 ```
 
@@ -784,27 +895,41 @@ Create the first work items in this order:
 14. `JPR-014` — implement staged digest promotion, health gates, and rollback.
 15. `JPR-015` — centralize stable CI components in `jarvis-automation` with restricted
     caller access and immutable workflow pins.
-16. `JPR-016` — select the real market-data vendor and approve its data contract.
-17. `JPR-017` — bake and validate `amazon-efs-utils` in the AWS notebook machine
+16. `JPR-024` — implement the named database catalog and adapter capability contract;
+    prove simultaneous local PostgreSQL/DuckDB, AWS RDS/Aurora PostgreSQL, and GCP
+    Cloud SQL profiles with environment, secret, TLS, and migration boundaries.
+17. `JPR-025` — implement the general product connector SDK, fake servers, explicit
+    registry, REST/OAuth, webhook, file-transfer, and queue/topic reference adapters,
+    sandbox promotion evidence, redaction, and credential revocation.
+18. `JPR-027` — add subject-bound per-user SaaS connection bindings, OAuth PKCE and
+    write-only API-key enrollment, environment-local token brokering, the console's
+    My Connections lifecycle, cross-machine resolution after SSO, scheduled-job
+    delegation rules, offboarding, and cross-user/cross-environment denial tests.
+19. `JPR-016` — select the real market-data vendor and approve its data contract on
+    the JPR-025 connector contract.
+20. `JPR-017` — bake and validate `amazon-efs-utils` in the AWS notebook machine
     image; test multi-host sharing, cross-environment denial/allow, missing-mount
     failure, and EFS backup recovery.
-18. `JPR-018` — add Jupytext, notebook hygiene checks, and a standard research-project
+21. `JPR-018` — add Jupytext, notebook hygiene checks, and a standard research-project
     template with `src`, `notebooks`, `tests`, `reports`, ownership, and data-contract
     scaffolding.
-19. `JPR-019` — define run-manifest schema v1 and emit it from the shared job harness;
+22. `JPR-019` — define run-manifest schema v1 and emit it from the shared job harness;
     capture code, image, lock, parameters, seeds, input snapshots, hardware, and
     output references.
-20. `JPR-020` — add notebook-to-batch submission, status, log, cancellation, and
+23. `JPR-020` — add notebook-to-batch submission, status, log, cancellation, and
     result retrieval without requiring the browser session to remain alive.
-21. `JPR-021` — deploy an authenticated MLflow tracking service with a dedicated
+24. `JPR-021` — deploy an authenticated MLflow tracking service with a dedicated
     metadata database, object-storage artifacts, backup policy, and retention rules.
-22. `JPR-022` — introduce a dataset catalog and OpenLineage events for Airflow and the
+25. `JPR-022` — introduce a dataset catalog and OpenLineage events for Airflow and the
     shared job harness; verify an end-to-end input-to-result lineage graph.
-23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
+26. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
+27. `JPR-026` — add the workspace manifest, dev container, pinned extension set,
+    `ctl ide` lifecycle, per-user development/testing workspaces, VS Code and JetBrains
+    acceptance paths, and immutable production inspection-mode denial tests.
 
-`JPR-016` can be investigated in parallel, but implementation should not outrun the
-storage, secret, and recovery foundations.
+`JPR-016` can be investigated in parallel, but its implementation must use JPR-025
+and must not outrun JPR-024 or the storage, secret, and recovery foundations.
 
 ## 10. Risks and controls
 
@@ -816,6 +941,11 @@ storage, secret, and recovery foundations.
 | Promotion bot can self-deploy | Bot opens PR only; rulesets, CODEOWNERS, protected environment, and human approval prevent merge or deployment bypass |
 | Shared workflow leaks private implementation through logs | Restrict allowed callers, prohibit outside-collaborator callers unless reviewed, minimize outputs, and test log redaction |
 | Vendor behavior remains undefined | Select vendor early; require sandbox, recorded responses, rate-limit and correction semantics |
+| Database plugins leak credentials or cross environments | Named aliases, per-environment secret references and identities, private/TLS endpoints, capability tests, redaction, and explicit migration ownership |
+| A generic database facade hides incompatible semantics | Capability negotiation and adapter-specific extensions expose transaction, consistency, retry, migration, and bulk-transfer differences |
+| An outside-product connector exfiltrates data or causes an unintended side effect | Explicit registry, destination and field allowlists, data classification, separate read/write/export/execute capabilities, sandbox evidence, and immutable audit events |
+| An IDE carries authority or credentials across environments | Separate environment-bound workspaces and editor profiles, short-lived per-user identity, pinned extensions, restricted tunnels, no production terminal/write path, and cleanup/revocation tests |
+| A malicious or compromised IDE extension leaks source or data | Reviewed checksum-pinned extension lock, dependency scanning, endpoint policy, no dynamic testing/production installs, and least-privilege workspace capabilities |
 | Feed loses buffered data on process/host failure | Durable spool, acknowledgement boundary, sequence tracking, and reconciliation |
 | Airflow metadata credential leaks through `.env` | Runtime secret fetch with attached identity; scan hosts and deployment artifacts |
 | SSH deployment partially updates roles | Digest manifest, health-gated role convergence, status command, and rollback |
@@ -837,6 +967,12 @@ The production release should leave behind:
 - Terraform bootstrap, live environments, reviewed plans, and drift reports;
 - a signed image digest, SBOM, provenance, vulnerability report, and promotion record;
 - data contracts, adapter contract tests, lineage and data-quality evidence;
+- a database connection catalog, adapter capability matrix, product connector
+  inventory, data-flow register, credential rotation/revocation evidence, and tested
+  local/AWS/GCP plus sandbox connectivity boundaries;
+- a versioned workspace/dev-container manifest, extension lock, supported-IDE matrix,
+  per-user workspace isolation and cleanup evidence, and production inspection-mode
+  access review;
 - a research-project template, notebook policy, run-manifest schema, dataset catalog,
   and at least one independently reproduced published result;
 - dashboards, alert routes, service objectives, and cost budgets;

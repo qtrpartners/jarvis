@@ -1,8 +1,9 @@
 # Contributing to Jarvis
 
-Jarvis is available under the MIT License. Discuss substantial changes in an
-issue before investing significant work so implementation and review
-expectations are clear.
+Jarvis is proprietary software. Use, modification, and distribution require
+prior written permission from the copyright holder; see [LICENSE](LICENSE).
+Authorized contributors should discuss substantial changes in an issue before
+investing significant work so implementation and review expectations are clear.
 
 ## Development setup
 
