@@ -192,3 +192,42 @@ def test_failed_enablement_restores_image_configuration_and_service_set(tmp_path
     )
     assert read_release("fixture", str(role / ".env.tag")) == old
     assert read_release("fixture", str(role / ".env.previous-tag")) == new
+
+
+def test_shell_and_logs_select_enabled_editor_and_preserve_jupyter_default(monkeypatch):
+    from typer.testing import CliRunner
+
+    from ctl.commands import logs, shell
+    from ctl.main import app
+
+    calls = []
+    env = policy() | {"SSH_USER": "operator", "NOTEBOOK_HOST": "notebook.internal"}
+    for module in (logs, shell):
+        monkeypatch.setattr(module, "load_env", lambda: env)
+        monkeypatch.setattr(module, "ssh_target", lambda *args: "operator@notebook.internal")
+        monkeypatch.setattr(module, "sh", lambda args, **kwargs: calls.append(args))
+    for arguments, expected in (
+        (["shell", "notebook"], "exec jupyter bash"),
+        (["shell", "notebook", "--service", "marimo"], "exec marimo bash"),
+        (["logs", "notebook", "--service", "marimo", "--no-follow"], "logs --tail 200 marimo"),
+    ):
+        result = CliRunner().invoke(app, arguments)
+        assert result.exit_code == 0, result.exception
+        assert expected in calls[-1][-1]
+        assert "compose_selection.py" in calls[-1][-1]
+        assert "--systemd --project-name jarvis-notebook --" in calls[-1][-1]
+    env["RP_NOTEBOOK_MARIMO_ENABLED"] = "false"
+    count = len(calls)
+    assert CliRunner().invoke(app, ["shell", "notebook", "--service", "marimo"]).exit_code != 0
+    assert len(calls) == count
+
+
+def test_secret_failure_has_no_provider_message_or_value(tmp_path, monkeypatch):
+    def denied(*args):
+        raise RuntimeError("private-provider-response-secret-value")
+
+    monkeypatch.setenv("RP_MARIMO_TOKEN_SECRET_ID", "reference-only")
+    monkeypatch.setattr("jobs.common.cloud.fetch_secret", denied)
+    with pytest.raises(ValueError, match="^Marimo secret is unavailable or invalid$"):
+        ensure_token(tmp_path / "token", tmp_path / "workspace")
+    assert not (tmp_path / "token").exists()

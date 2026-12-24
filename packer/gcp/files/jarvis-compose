@@ -62,6 +62,144 @@ esac
 export DOCKER_CONFIG="$docker_config"
 
 json_health() {
+  local healthy=$1
+  local error=$2
+  local services=$3
+  if [[ "$healthy" == "true" ]]; then
+    printf '{"schema_version":1,"role":"%s","healthy":true,"services":[%s]}\n' "$role" "$services"
+  else
+    printf '{"schema_version":1,"role":"%s","healthy":false,"error":"%s","services":[%s]}\n' "$role" "$error" "$services"
+  fi
+}
+
+validate_layout_with_tag() {
+  local selected_tag_env=$1
+  local path mode
+  for path in "$runtime_env" "$selected_tag_env" "$compose_file" "$systemd_compose_file"; do
+    [[ -f "$path" ]] || {
+      echo "missing required service file: $path" >&2
+      return 1
+    }
+  done
+
+  for path in "$runtime_env" "$selected_tag_env"; do
+    mode=$(stat -c '%a' "$path")
+    (( (8#$mode & 077) == 0 )) || {
+      echo "service environment file must not be group/world accessible: $path" >&2
+      return 1
+    }
+  done
+}
+
+validate_layout() {
+  validate_layout_with_tag "$tag_env"
+}
+
+notebook_host_path() {
+  local key value
+  while IFS='=' read -r key value; do
+    if [[ "$key" == "NOTEBOOKS_HOST_PATH" ]]; then
+      printf '%s' "$value"
+      return 0
+    fi
+  done <"$runtime_env"
+}
+
+env_value() {
+  local wanted=$1
+  local key value
+  while IFS='=' read -r key value; do
+    if [[ "$key" == "$wanted" ]]; then
+      printf '%s' "$value"
+      return 0
+    fi
+  done <"$runtime_env"
+}
+
+registry_login() {
+  local image registry response token
+  image=$(env_value IMAGE)
+  registry=${image%%/*}
+  case "$registry" in
+    gcr.io | *.gcr.io | *.pkg.dev) ;;
+    *) return 0 ;;
+  esac
+
+  response=$(curl --fail --silent --show-error \
+    --connect-timeout 2 \
+    --max-time 10 \
+    --header 'Metadata-Flavor: Google' \
+    'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token')
+  token=$(sed -nE 's/.*"access_token"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' <<<"$response")
+  [[ -n "$token" ]] || {
+    echo "metadata server returned no access token" >&2
+    return 1
+  }
+  install -d -m 0700 "$docker_config"
+  printf '%s' "$token" | docker login --username oauth2accesstoken --password-stdin "$registry" >/dev/null
+  unset token response
+}
+
+compose_with_tag() {
+  local selected_tag_env=$1
+  shift
+  local -a args
+  args=(
+    docker compose
+    --project-name "jarvis-${role}"
+    --env-file "$runtime_env"
+    --env-file "$selected_tag_env"
+  )
+
+  local selected_files path
+  selected_files=$(python3 /usr/local/lib/jarvis/compose_selection.py files \
+    --role "$role" --runtime "$runtime_env" --directory "${compose_file%/*}" --systemd) || return 1
+  while IFS= read -r path; do
+    [[ -f "$path" ]] || { echo "missing selected Compose file" >&2; return 1; }
+    args+=(-f "$path")
+  done <<<"$selected_files"
+
+  if [[ "$role" == "notebook" ]]; then
+    local host_path
+    host_path=$(notebook_host_path)
+    if [[ -n "$host_path" ]]; then
+      [[ "$host_path" == /* ]] || {
+        echo "NOTEBOOKS_HOST_PATH must be absolute" >&2
+        return 1
+      }
+      [[ -d "$host_path" ]] && mountpoint -q -- "$host_path" || {
+        echo "notebook storage is not a mounted directory: $host_path" >&2
+        return 1
+      }
+      if [[ -x /usr/local/sbin/jarvis-notebook-storage ]]; then
+        /usr/local/sbin/jarvis-notebook-storage verify "$host_path" >/dev/null
+      fi
+    fi
+  fi
+
+  if [[ -n "${compose_timeout:-}" ]]; then
+    timeout --foreground --kill-after=15s "$compose_timeout" "${args[@]}" "$@"
+  else
+    "${args[@]}" "$@"
+  fi
+}
+
+compose() {
+  compose_with_tag "$tag_env" "$@"
+}
+
+candidate_compose() {
+  local runtime_env=$candidate_runtime_env
+  local compose_file=$candidate_compose_file
+  local systemd_compose_file=$candidate_systemd_compose_file
+  compose_with_tag "$candidate_tag_env" "$@"
+}
+
+migration_compose() {
+  compose_with_tag "$migration_tag_env" "$@"
+}
+
+health() {
   local quiet=${1:-false}
   local output
   if ! validate_layout >/dev/null 2>&1; then
