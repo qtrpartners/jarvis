@@ -12,7 +12,12 @@ def windows_acl_diagnostics(monkeypatch):
     actual = subprocess.run
 
     def run(args, **kwargs):
-        result = actual(args, **kwargs)
+        try:
+            result = actual(args, **kwargs)
+        except subprocess.CalledProcessError as error:
+            if args[0].lower().endswith("powershell.exe"):
+                pytest.fail("Windows ACL helper failed: " + str(error.stderr))
+            raise
         if args[0].lower().endswith("powershell.exe") and result.returncode:
             # The static ACL helper never reads payload contents. These tests
             # operate only on generated synthetic files in the test directory.

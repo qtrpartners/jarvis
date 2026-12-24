@@ -48,10 +48,15 @@ foreach ($rule in $rules) {
 
 def _windows(path: Path, mode: str) -> None:
     encoded = base64.b64encode(_WINDOWS_ACL.encode("utf-16-le")).decode()
+    process_env = dict(os.environ)
+    # A PowerShell 7 parent can export its incompatible module search path to
+    # Windows PowerShell 5. Let the chosen native executable load its own modules.
+    process_env.pop("PSModulePath", None)
+    process_env.update(JARVIS_PRIVATE_PATH=str(path), JARVIS_PRIVATE_MODE=mode)
     try:
         subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-            env=os.environ | {"JARVIS_PRIVATE_PATH": str(path), "JARVIS_PRIVATE_MODE": mode},
+            env=process_env,
             capture_output=True,
             check=True,
             timeout=15,
