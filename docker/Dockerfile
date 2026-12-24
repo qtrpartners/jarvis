@@ -58,6 +58,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 COPY jobs/ /app/jobs/
 COPY ctl/ /app/ctl/
 COPY dags/ ${AIRFLOW_HOME}/dags/
+COPY examples/notebook-runtime/ /app/examples/notebook-runtime/
 RUN uv sync --frozen --no-install-package ray --extra "${CLOUD}" \
     && uv cache clean
 
