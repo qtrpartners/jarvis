@@ -25,7 +25,8 @@ if ($mode -eq 'restrict') {
       $me, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
   } else {
     $acl = New-Object System.Security.AccessControl.FileSecurity
-    $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($me, 'FullControl', 'Allow')
+    $rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+      $me, 'FullControl', 'Allow')
   }
   $acl.SetOwner($me)
   $acl.SetAccessRuleProtection($true, $false)
@@ -33,11 +34,14 @@ if ($mode -eq 'restrict') {
   Set-Acl -LiteralPath $p -AclObject $acl
 }
 $acl = Get-Acl -LiteralPath $p
-if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $me.Value) { throw 'owner' }
+$owner = $acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
+if ($owner -ne $me.Value) { throw 'owner' }
 $rules = $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])
 if ($rules.Count -eq 0) { throw 'empty' }
 foreach ($rule in $rules) {
-  if ($rule.IdentityReference.Value -ne $me.Value -or $rule.AccessControlType -ne 'Allow') { throw 'grant' }
+  if ($rule.IdentityReference.Value -ne $me.Value -or $rule.AccessControlType -ne 'Allow') {
+    throw 'grant'
+  }
 }
 """
 
