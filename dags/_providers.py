@@ -93,11 +93,16 @@ def dispatch_aws(
 ) -> BaseOperator:
     from airflow.providers.amazon.aws.operators.batch import BatchOperator
 
+    from ctl.aws_batch import exact_definition
+
     shape = resource_class(class_name)
     return BatchOperator(
         task_id=task_id,
         job_name=f"{os.environ.get('RP_BATCH_JOB_NAME', 'research-job')}-{task_id}",
-        job_definition=os.environ.get("RP_BATCH_JOB_NAME", "research-job"),
+        job_definition=exact_definition(
+            os.environ.get("RP_BATCH_JOB_DEFINITION", ""),
+            region=os.environ.get("RP_REGION") or None,
+        ),
         job_queue=os.environ["RP_BATCH_JOB_QUEUE"],
         region_name=os.environ.get("RP_REGION") or None,
         container_overrides={

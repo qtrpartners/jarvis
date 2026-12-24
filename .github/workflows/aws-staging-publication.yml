@@ -3,6 +3,12 @@ name: AWS staging publication
 # Build one protected staging candidate; integration consumes its exact digest.
 on:
   workflow_dispatch:
+    inputs:
+      qualification_variant:
+        description: "OCI label only; separately signed baseline/candidate for native rollback qualification"
+        type: choice
+        options: [standard, baseline, candidate]
+        default: standard
 
 permissions:
   contents: read
@@ -108,6 +114,7 @@ jobs:
           build-args: |
             CLOUD=aws
             VCS_REF=${{ env.RELEASE_SHA }}
+            RELEASE_VARIANT=${{ inputs.qualification_variant }}
           tags: ${{ steps.image.outputs.image }}:${{ env.RELEASE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=staging-publication-aws
           cache-to: type=gha,mode=max,scope=staging-publication-aws

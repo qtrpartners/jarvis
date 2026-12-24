@@ -1027,7 +1027,9 @@ separates local implementation from native qualification; AWS and Azure remain
   AWS remains `experimental` until separate P7.3 operating qualification and owner
   acceptance. MFA and real market-data source/model approval remain deferred; all
   raw and derived market inputs still require approved cloud/local database access.
-- **P7.3 AWS operations and release qualification.** Add provider-native metrics,
+- **P7.3 AWS operations and release qualification — active; engineering controls
+  implemented, native qualification pending.** See the [AWS operating guide](docs/aws-operations.md).
+  Qualify provider-native metrics,
   dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,
   image verification, serialized revision selection, promotion and timed rollback;
   managed SQL/PITR, object, Terraform-state, notebook/EFS and admission-ledger

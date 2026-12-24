@@ -407,6 +407,30 @@
         "canary"
       ],
       "description": "Synthetic observation only; missing is unknown, independent of business SLIs."
+    },
+    "host_memory_used_percent": {
+      "kind": "gauge",
+      "unit": "%",
+      "labels": [
+        "role"
+      ],
+      "max_value": 100,
+      "description": "Host MemTotal minus MemAvailable as a percentage; unavailable stays missing.",
+      "providers": [
+        "aws"
+      ]
+    },
+    "host_disk_used_percent": {
+      "kind": "gauge",
+      "unit": "%",
+      "labels": [
+        "role"
+      ],
+      "max_value": 100,
+      "description": "Host root filesystem allocated percentage from statvfs.",
+      "providers": [
+        "aws"
+      ]
     }
   }
 }

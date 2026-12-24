@@ -44,7 +44,7 @@ jobs:
         env:
           AWS_EC2_METADATA_DISABLED: 'true'
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_ctl/test_aws_sql.py tests/test_ctl/test_aws_metadata_migrations.py tests/test_ctl/test_configuration.py tests/test_jobs/test_provider_probe.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
+        run: uv run --frozen pytest -q tests/test_ctl/test_aws_batch.py tests/test_ctl/test_aws_sql.py tests/test_ctl/test_aws_metadata_migrations.py tests/test_ctl/test_aws_release.py tests/test_scripts/test_aws_recovery_drill.py tests/test_scripts/test_aws_operations.py tests/test_jobs/test_aws_canaries.py tests/test_jobs/test_aws_release_probe.py tests/test_ctl/test_configuration.py tests/test_jobs/test_provider_probe.py tests/test_dags/test_aws_batch_contract.py tests/test_dags/test_providers.py
 
   aws-foundation:
     name: AWS foundation Terraform contracts
@@ -70,7 +70,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$TF_PLUGIN_CACHE_DIR"
           terraform fmt -check -recursive terraform
-          for aws_module in bootstrap/aws aws/network aws/admission aws/environment live/aws/network live/aws/dev live/aws/stage live/aws/prod; do
+          for aws_module in bootstrap/aws aws/network aws/admission aws/environment aws/operations live/aws/network live/aws/dev live/aws/stage live/aws/prod live/aws/dev/operations live/aws/stage/operations live/aws/prod/operations; do
             terraform -chdir="terraform/$aws_module" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="terraform/$aws_module" validate
             terraform -chdir="terraform/$aws_module" test

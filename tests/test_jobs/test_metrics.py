@@ -114,3 +114,24 @@ def test_job_failure_emits_terminal_duration(capfd):
         and row["dimensions"]["state"] == "failed"
         for row in records
     )
+
+
+def test_aws_emf_extracts_only_one_bounded_dimension_set(monkeypatch, capfd):
+    monkeypatch.setenv("RP_CLOUD", "aws")
+    monkeypatch.setenv("RP_ENV", "stage")
+    assert metrics.emit("job_attempts", 1, job="research", state="failed", resource_class="small")
+    record = json.loads(capfd.readouterr().out)
+    directive = record["_aws"]["CloudWatchMetrics"][0]
+    assert directive["Namespace"] == "Jarvis/v1"
+    assert directive["Dimensions"] == [["environment", "job", "state", "resource_class"]]
+    assert record["job_attempts"] == 1 and record["value"] == 1
+    assert directive["Metrics"] == [{"Name": "job_attempts", "Unit": "Count"}]
+    assert "run_id" not in record and "timestamp" not in directive["Dimensions"][0]
+
+
+def test_aws_emf_does_not_export_rejected_labels(monkeypatch, capfd):
+    monkeypatch.setenv("RP_CLOUD", "aws")
+    assert not metrics.emit("control_up", 1, database_password="private-value")
+    raw = capfd.readouterr().out
+    assert "private-value" not in raw and "database_password" not in raw
+    assert json.loads(raw)["metric_export_errors"] == 1

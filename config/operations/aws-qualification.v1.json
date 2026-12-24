@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "phase": "P7.3",
+  "provider": "aws",
+  "provider_maturity": "experimental",
+  "engineering_tests_qualify_native_acceptance": false,
+  "native_gates": [
+    "current_custom_and_native_metrics",
+    "dashboard_and_alarm_readback",
+    "canary_failure_and_recovery",
+    "missing_canary_series_and_recovery",
+    "two_scheduled_canary_cycles",
+    "private_notebook_status_path",
+    "exact_revision_and_unselected_newer_revision",
+    "serialized_lease_and_stale_parent_rejection",
+    "signed_baseline_candidate_promotion",
+    "timed_rollback_and_schema_compatibility",
+    "metadata_pitr_and_verified_history",
+    "admission_pitr_and_quota_reconciliation",
+    "owned_object_version_restore",
+    "isolated_state_restore",
+    "scheduled_notebook_backup",
+    "notebook_volume_restore_checksum",
+    "protected_cleanup_and_zero_change_plans",
+    "cost_and_private_owner_acceptance"
+  ],
+  "separate_deferred_gates": [
+    "approved_critical_paging_delivery_and_acknowledgement",
+    "real_market_source_and_model_approval",
+    "owner_deferred_mfa",
+    "phase6_production_operating_acceptance"
+  ],
+  "default_disposition": "pause_schedules_drain_owned_jobs_stop_protect_original_hosts_remove_owned_temporary_compute",
+  "raw_or_derived_market_inputs": "approved_cloud_or_local_database_only",
+  "native_qualification_complete": false
+}

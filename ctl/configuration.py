@@ -47,6 +47,7 @@ TERRAFORM_MANAGED_KEYS = frozenset(
         "RP_SCRATCH_URI",
         "RP_BATCH_JOB_NAME",
         "RP_BATCH_JOB_QUEUE",
+        "RP_BATCH_JOB_DEFINITION",
         "RP_RESOURCE_GROUP",
         "RP_SUBSCRIPTION_ID",
         "RP_AZURE_ACI_SUBNET_ID",
@@ -384,6 +385,11 @@ def _terraform_values(
         values["RP_NOTEBOOK_STORAGE_ID"] = str(_required_output(notebook_storage, "disk_name"))
         values["NOTEBOOKS_HOST_PATH"] = str(_required_output(notebook_storage, "host_mount_path"))
     elif provider == "aws":
+        from ctl.aws_batch import exact_definition
+
+        values["RP_BATCH_JOB_DEFINITION"] = exact_definition(
+            str(_required_output(outputs, "batch_job_definition")), region=str(region)
+        )
         values["RP_BATCH_JOB_QUEUE"] = str(_required_output(outputs, "batch_job_queue"))
         contract = outputs.get("runtime_secret_contract", {})
         config_prefix = (

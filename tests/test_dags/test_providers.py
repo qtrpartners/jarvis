@@ -80,7 +80,10 @@ def test_class_shape_deadline_and_labels_reach_provider(cloud, monkeypatch):
     for key, value in {
         "RP_ENV": "dev",
         "RP_PROJECT_ID": "test",
-        "RP_REGION": "region",
+        "RP_REGION": "us-east-1",
+        "RP_BATCH_JOB_DEFINITION": (
+            "arn:aws:batch:us-east-1:123456789012:job-definition/research-job:4"
+        ),
         "RP_BATCH_JOB_QUEUE": "queue",
         "RP_STORAGE_URI": "abfs://data",
         "RP_SCRATCH_URI": "abfs://scratch",

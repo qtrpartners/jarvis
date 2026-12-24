@@ -1,0 +1,11 @@
+# Native private CloudWatch delivery; group and stream permissions are Terraform-owned.
+services:
+  feed:
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${RP_REGION}
+        awslogs-group: ${RP_AWS_PLATFORM_LOG_GROUP}
+        awslogs-stream: feed/feed
+        mode: non-blocking
+        max-buffer-size: 4m

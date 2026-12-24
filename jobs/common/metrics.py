@@ -53,10 +53,41 @@ def event(name: str, value: float, **labels: str) -> dict[str, Any]:
 
 
 def _write(payload: dict[str, Any]) -> None:
+    if payload["cloud"] == "aws":
+        payload = embedded_metric(payload)
     raw = json.dumps(payload, allow_nan=False, separators=(",", ":"))
     with _LOCK:
         sys.stdout.write(raw + "\n")
         sys.stdout.flush()
+
+
+def embedded_metric(payload: dict[str, Any]) -> dict[str, Any]:
+    """CloudWatch EMF with only catalogue dimensions and no per-run series.
+
+    The original structured event remains available to log readers. CloudWatch
+    extracts one metric/dimension set, avoiding implicit extra paid rollups.
+    Delivery is at least once, so counters are operational observations rather
+    than an accounting authority; the admission database remains authoritative.
+    """
+    name = payload["metric"]
+    definition = CATALOG["metrics"][name]
+    units = {"1": "Count", "s": "Seconds", "By": "Bytes", "%": "Percent"}
+    stamp = datetime.fromisoformat(payload["timestamp"].replace("Z", "+00:00"))
+    return {
+        **payload,
+        **payload["dimensions"],
+        name: payload["value"],
+        "_aws": {
+            "Timestamp": int(stamp.timestamp() * 1000),
+            "CloudWatchMetrics": [
+                {
+                    "Namespace": "Jarvis/v1",
+                    "Dimensions": [["environment", *definition["labels"]]],
+                    "Metrics": [{"Name": name, "Unit": units.get(definition["unit"], "None")}],
+                }
+            ],
+        },
+    }
 
 
 def emit(name: str, value: float, **labels: str) -> bool:

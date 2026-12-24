@@ -15,7 +15,6 @@ import json
 import re
 import shlex
 import subprocess
-import tempfile
 from datetime import UTC, datetime
 
 import typer
@@ -124,6 +123,8 @@ def _compose_files(
     host: str,
 ) -> list[str]:
     files = [f"{remote_dir}/compose/{role}.yml"]
+    if env.get("RP_CLOUD") == "aws":
+        files.append(f"{remote_dir}/compose/{role}.aws.yml")
     if role != "notebook" or not env.get("NOTEBOOKS_HOST_PATH"):
         return files
 
@@ -191,7 +192,7 @@ def _update_batch_image(env: dict[str, str], release: Release) -> None:
     Each provider models "the thing a task runs in" differently:
       GCP    a Cloud Run Job, updated in place
       AWS    a Batch job definition, which is immutable -- registering a new
-             revision is the update, and the operator picks up the latest
+             revision is owned by Terraform and deployment verifies its exact ARN
       Azure  Container Instances have no persistent definition at all, so the
              tag travels in the control node's env file instead
     """
@@ -219,46 +220,28 @@ def _update_batch_image(env: dict[str, str], release: Release) -> None:
                 ]
             )
     elif cloud == "aws":
-        name = env.get("RP_BATCH_JOB_NAME", "research-job")
-        current = json.loads(
+        from ctl.aws_batch import accepted_definition, exact_definition
+
+        arn = exact_definition(env.get("RP_BATCH_JOB_DEFINITION", ""), region=env["RP_REGION"])
+        response = json.loads(
             capture(
                 [
                     "aws",
                     "batch",
                     "describe-job-definitions",
-                    "--job-definition-name",
-                    name,
-                    "--status",
-                    "ACTIVE",
+                    "--job-definitions",
+                    arn,
                     "--region",
                     env["RP_REGION"],
-                    "--query",
-                    "sort_by(jobDefinitions,&revision)[-1]",
                     "--output",
                     "json",
                 ]
             )
         )
-        if not current:
-            raise RuntimeError(f"no active AWS Batch job definition named {name!r}")
-        from ctl.aws_batch import image_revision
-
-        request = image_revision(current, image_reference)
-        # Existing provider configuration stays out of process arguments/logs.
-        with tempfile.NamedTemporaryFile(mode="w+", suffix=".json") as payload:
-            json.dump(request, payload, separators=(",", ":"))
-            payload.flush()
-            sh(
-                [
-                    "aws",
-                    "batch",
-                    "register-job-definition",
-                    "--region",
-                    env["RP_REGION"],
-                    "--cli-input-json",
-                    f"file://{payload.name}",
-                ]
-            )
+        definitions = response.get("jobDefinitions", [])
+        if len(definitions) != 1:
+            raise RuntimeError("the exact Terraform-owned AWS revision is unavailable")
+        accepted_definition(definitions[0], arn, image_reference)
     elif cloud == "azure":
         eprint(
             "    azure: ACI has no persistent job definition; the tag ships in "
@@ -521,6 +504,9 @@ def _run_synthetic_probe(env: dict[str, str], release: Release, release_id: str)
             ]
         )
     elif cloud == "aws":
+        from ctl.aws_batch import exact_definition
+
+        job = exact_definition(env.get("RP_BATCH_JOB_DEFINITION", ""), region=env["RP_REGION"])
         job_id = capture(
             [
                 "aws",

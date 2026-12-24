@@ -25,3 +25,5 @@ output "metadata_initialization_contract" { value = module.environment.platform.
 output "admission_initialization_contract" { value = module.environment.admission_initialization_contract }
 output "network_contract" { value = module.environment.network_contract }
 output "notebook_analysis_access" { value = module.environment.platform.notebook_analysis_access }
+
+output "batch_job_definition" { value = module.environment.platform.batch_job_definition }

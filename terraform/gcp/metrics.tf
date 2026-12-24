@@ -1,5 +1,8 @@
 locals {
   platform_metric_catalog = jsondecode(file("${path.module}/../../jobs/common/platform-metrics.v1.json"))
+  platform_log_metrics = { for name, definition in local.platform_metric_catalog.metrics : name => definition
+    if contains(lookup(definition, "providers", ["gcp", "aws", "azure"]), "gcp")
+  }
   platform_vm_ids = {
     control  = google_compute_instance.control.instance_id
     feed     = google_compute_instance.feed.instance_id
@@ -28,7 +31,7 @@ locals {
 # Log-based metrics support counters/distributions, not instantaneous gauges.
 # Gauge observations intentionally export distributions of samples (mean/buckets/count).
 resource "google_logging_metric" "platform" {
-  for_each    = local.platform_metric_catalog.metrics
+  for_each    = local.platform_log_metrics
   project     = var.project_id
   name        = "jarvis_v1/${each.key}"
   description = each.value.description

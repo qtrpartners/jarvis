@@ -109,3 +109,7 @@ offline host recipe still needs a native build and qualification. Use the live
 roots and [native cases](../../docs/aws-staging-contracts.md) to qualify restricted
 dispatch/tagging, storage, secrets, private logging, all class envelopes, database
 admission, image pulls and output verification from their real identities.
+
+P7.3 operations, exact Batch revision ownership, scheduled canaries and isolated
+recovery are described in [the AWS operating guide](../../docs/aws-operations.md).
+Use the explicit environment operations root and a separately reviewed saved plan.
