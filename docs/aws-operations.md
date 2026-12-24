@@ -134,6 +134,19 @@ no live source is a restore target. Require these independent receipts:
   EFS requires its own actual shared-storage/restore qualification when deployed;
   EBS evidence does not qualify EFS.
 
+For PostgreSQL, omit `ManageMasterUserPassword` from the PITR request: the
+[restore API supports that parameter only for Oracle](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_RestoreDBInstanceToPointInTime.html).
+After restoration, verify the clone's exact identity, ownership tags, private
+network, encryption and deletion protection. Before connecting, enable managed
+credentials on that clone using
+[`ModifyDBInstance`](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_ModifyDBInstance.html),
+with no supplied password. This is a new change and must occur before the approved
+change cutoff. Wait within the same two-hour end-to-end RTO for the clone to be
+available and its distinct managed secret to be active, then repeat isolation
+checks before SQL validation. Reject any clone that references the source master
+secret. An ambiguous request error retains cleanup intent and never triggers an
+automatic retry. Source credentials remain unchanged.
+
 Cleanup verifies exact probe tags, source exclusions and detached state before
 removal. Interrupted creation is discovered by exact names/tags, never by retrying
 a create blindly. Override protection only on owned temporary SQL/compute, keep
