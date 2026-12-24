@@ -1,8 +1,9 @@
 # Marimo alongside Jupyter: survey and delivery plan
 
-Status: mandatory delivery under P8.1; JPR-024/025 runtime implemented and
-qualified locally on 2026-12-24. Provider image CI and JPR-026–030 deployment,
-browser, supervision and recovery acceptance remain separate gates.
+Status: mandatory delivery under P8.1; JPR-024–027 are implemented and locally
+qualified on 2026-12-24. The three provider image checks for PR #135 passed before
+merge. JPR-028–030 browser, host replacement and live pilot acceptance remain
+separate gates. See [deployment and operations](marimo-operations.md).
 Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
 [`01c98888e8fb363f2bd036e3879f3520d916e6b8`](https://github.com/qtrpartners/jarvis/tree/01c98888e8fb363f2bd036e3879f3520d916e6b8).
@@ -143,7 +144,8 @@ credentials out of examples and public reports.
 
 ## 4. Ordered implementation backlog
 
-JPR-024/025 are implemented and locally qualified; JPR-026–030 are **not started**.
+JPR-024–027 are implemented and locally qualified. JPR-028 has an initial real
+Compose CI gate; remaining artifact/browser acceptance and JPR-029/030 are open.
 Joshua Myers is the accountable maintainer for this implementation; downstream
 operating and release acceptance still require their named owners. See ADR 0002
 and the maintained fixture tests for evidence and remaining artifact/live gates.

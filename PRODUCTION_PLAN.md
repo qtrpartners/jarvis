@@ -1073,7 +1073,9 @@ Exit gate:
 ### Phase 8 — Required research platform additions
 
 Status: required; JPR-024/025 Marimo runtime and deterministic fixture are
-implemented and locally qualified as of 2026-12-24. JPR-026–030 deployment and
+implemented and locally qualified as of 2026-12-24. JPR-026/027 deployment,
+authenticated readiness, shared storage selection and image/configuration rollback
+are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028–030 artifact/browser and
 live acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
 Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded

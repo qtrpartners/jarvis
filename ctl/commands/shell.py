@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shlex
+
 import typer
 
 from ctl.commands._util import (
@@ -12,6 +14,8 @@ from ctl.commands._util import (
     sh,
     ssh_target,
 )
+from ctl.commands.deploy import _portable_compose
+from ctl.compose_selection import marimo_enabled
 
 
 def shell(
@@ -41,24 +45,27 @@ def shell(
 
     default_service = {"control": "scheduler", "feed": "feed", "notebook": "jupyter"}
     target = service or default_service.get(role, role)
+    if role == "notebook" and target not in {"jupyter", "marimo"}:
+        raise typer.BadParameter("notebook service must be jupyter or marimo")
+    if role == "notebook" and target == "marimo" and not marimo_enabled(env):
+        raise typer.BadParameter("Marimo service is disabled in selected configuration")
     host = ssh_target(env, role)
     remote_dir = f"/opt/research/{role}"
-    compose = f"{remote_dir}/compose/{role}.yml"
     gcp = detect_cloud(env) == "gcp"
     sudo = "sudo " if gcp else ""
-    project = f"--project-name jarvis-{role} " if gcp else ""
-    compose_cmd = (
-        f"compose() {{ if {sudo}docker compose version >/dev/null 2>&1; "
-        f'then {sudo}docker compose "$@"; else {sudo}docker-compose "$@"; fi; }}; compose'
-    )
+    compose_cmd, flags = _portable_compose(remote_dir, role, ".env.tag")
+    if gcp:
+        compose_cmd = (
+            compose_cmd.removesuffix(" --") + f" --systemd --project-name jarvis-{role} --"
+        )
 
     sh(
         [
             "ssh",
             "-t",
             host,
-            f"cd {remote_dir} && {compose_cmd} {project}--env-file {remote_dir}/runtime.env "
-            f"--env-file {remote_dir}/.env.tag -f {compose} exec {target} bash",
+            f"cd {remote_dir} && {sudo}{compose_cmd} {flags} "
+            + shlex.join(["exec", target, "bash"]),
         ],
         check=False,
     )

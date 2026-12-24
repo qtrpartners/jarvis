@@ -74,6 +74,7 @@ install -m 0644 /tmp/jarvis-notebook-storage.service /etc/systemd/system/jarvis-
 install -d -m 0755 /etc/systemd/system/jarvis-compose@notebook.service.d
 install -m 0644 /tmp/notebook-storage.conf /etc/systemd/system/jarvis-compose@notebook.service.d/storage.conf
 install -d -m 0755 /usr/local/lib/jarvis
+install -m 0644 /tmp/compose_selection.py /usr/local/lib/jarvis/compose_selection.py
 install -m 0644 /tmp/jarvis-metrics.py /usr/local/lib/jarvis/metrics.py
 install -m 0644 /tmp/platform-metrics.v1.json /usr/local/lib/jarvis/platform-metrics.v1.json
 install -m 0755 /tmp/jarvis-platform-metrics.py /usr/local/sbin/jarvis-platform-metrics

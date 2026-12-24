@@ -1,0 +1,8 @@
+services:
+  marimo:
+    volumes:
+      - type: bind
+        source: ${NOTEBOOKS_HOST_PATH:?set NOTEBOOKS_HOST_PATH to verified durable storage}
+        target: /data/notebooks
+        bind:
+          propagation: rprivate
