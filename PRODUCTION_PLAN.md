@@ -1049,7 +1049,11 @@ separates local implementation from native qualification; AWS and Azure remain
   attribution remains pending. AWS stays `experimental`; independent maturity,
   production/paging, real-market source/model, MFA and expanded research/EFS
   qualification remain separate open gates.
-- **P7.4 Azure job-service and runtime parity.** Replace ACI dispatch with Container
+- **P7.4 Azure job-service and runtime parity — started, 2026-12-24.** The
+  [initial accepted-definition ARM client](docs/azure-container-apps-jobs.md)
+  validates pinned manual-job templates and exact execution lifecycle through
+  offline fixtures. Infrastructure, dispatch integration and native acceptance
+  remain open; ACI is not yet replaced. Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
   evidence justifies retaining ACI. Add explicit live roots, private networking,
   shared admission, identity, storage and the same runtime contract tests.
