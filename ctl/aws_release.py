@@ -115,11 +115,14 @@ class Coordinator:
         except Exception:
             raise ReleaseError("release lease unavailable; recover its recorded owner") from None
         self.owner = owner
+        completed = False
         try:
             yield owner
+            completed = True
         finally:
             try:
-                self.s3.delete_object(Bucket=self.bucket, Key=key, IfMatch=created["ETag"])
+                if completed:
+                    self.s3.delete_object(Bucket=self.bucket, Key=key, IfMatch=created["ETag"])
             except Exception:
                 raise ReleaseError(
                     "conditional lease release failed; owner recovery required"

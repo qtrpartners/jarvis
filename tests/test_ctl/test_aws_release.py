@@ -191,3 +191,14 @@ def test_cross_environment_selection_is_rejected(setup):
     _, selection, _, _ = setup
     with pytest.raises(ValueError, match="environment"):
         Selection.model_validate({**selection.model_dump(), "environment": "prod"})
+
+
+def test_unhandled_deployment_failure_retains_lease_for_explicit_recovery(setup):
+    coordinator, _, objects, _ = setup
+    with pytest.raises(RuntimeError, match="interrupted"):
+        with coordinator.lease():
+            raise RuntimeError("interrupted deployment")
+    assert (coordinator.bucket, coordinator.prefix + "/lease.json") in objects.items
+    with pytest.raises(ReleaseError, match="unavailable"):
+        with coordinator.lease():
+            pytest.fail("failed deployment lease was silently unlocked")

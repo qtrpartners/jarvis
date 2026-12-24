@@ -77,6 +77,10 @@ An interrupted lease never expires or steals itself: stop/recover its exact owne
 and use its recorded ETag for conditional release. See
 [S3 conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html).
 
+An unhandled deployment or verification error retains the lease. Recover or stop
+the exact owned operation and verify source protection before conditionally
+releasing it; a failed deployment cannot silently unlock a competing operator.
+
 The protected AWS publication workflow accepts `standard`, `baseline` or
 `candidate`. Qualification variants change only an OCI label; each digest still
 requires its own clean build, role smoke tests, vulnerability scan, signature and
