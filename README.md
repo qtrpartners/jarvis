@@ -177,3 +177,9 @@ Azure currently uses Container Instances rather than Container Apps Jobs; read
 
 Copyright (c) 2026 Joshua Myers. All rights reserved.
 Jarvis is proprietary software. See [LICENSE](LICENSE) for terms.
+
+Host controllers can install `uv sync --frozen --extra dev` without Airflow.
+Use `--extra client-gcp`, `--extra client-aws` or `--extra client-azure` for host
+SDKs; use the existing provider extra (`gcp`, `aws`, `azure`) for the full Linux
+runtime. See [native controller support](docs/cross-platform-delivery-plan.md)
+for Windows path, file-permission and Docker Desktop requirements.

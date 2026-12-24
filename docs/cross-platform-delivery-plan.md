@@ -142,3 +142,34 @@ Full cross-platform delivery requires every XPL row and required matrix cell to
 pass the common journey, published version/limitation and recovery documentation,
 repeatable CI gates, and an accepted upgrade/rollback path. A successful container
 build, Linux-only CI result or browser login alone does not close P10.
+
+### Native controller implementation — 2026-12-24
+
+The default Python distribution now installs the host controller without Airflow,
+Marimo, JupyterLab or Linux provider operators. `runtime` installs the Linux
+workload stack; `gcp`, `aws` and `azure` include that stack for existing images.
+`client-gcp`, `client-aws` and `client-azure` add only host-side SDK/storage clients.
+All variants resolve from the same committed `uv.lock`.
+
+`ctl run` and local research use an explicit host-to-container bind plan. POSIX
+uses the invoking UID/GID; Docker Desktop on Windows uses the image's non-root
+50000:50000 identity. Absolute Windows local drive paths map below
+`/jarvis/host/<drive>/`; spaces and Unicode remain separate subprocess arguments.
+UNC/extended paths, drive-relative paths, commas/newlines in mounts, whole-home
+mounts and overlapping writable/read-only database mounts fail closed. Logical
+dataset mappings and pinned publication identities are unchanged. A relative
+local output root resolves against the invoking directory. Docker must be in
+Linux-container mode and have access to each selected host drive.
+
+Runtime payloads travel in temporary environment files, with POSIX mode 0600 or
+an explicit current-user Windows ACL applied **before** writing. Files are removed
+after submission. Ctrl-C on a foreground local run stops only that invocation's
+uniquely named container; it does not cancel a durable detached or remote job.
+
+`.github/workflows/host-cli.yml` runs the installed controller, help, real SQLite
+research preview/pinning, path planning and private-file checks on native Windows
+2025, both macOS architectures and both Linux architectures. These checks do not
+require Docker Desktop. Native Docker execution, each cloud credential chain,
+SSH/rsync deployment from Windows, cancellation during process-tree failure and
+long-duration interactive use remain separate platform acceptance gates. The
+Linux runtime and Docker image qualification continue in the existing CI jobs.

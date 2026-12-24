@@ -262,26 +262,37 @@ def deployment_env(env: dict[str, str]) -> dict[str, str]:
 
 
 @contextmanager
-def deployment_env_file(env: dict[str, str]) -> Iterator[Path]:
-    """Write the allowlisted payload to a private temporary file for rsync."""
-    values = deployment_env(env)
+def private_environment_file(values: dict[str, str]) -> Iterator[Path]:
+    """Serialize already validated values without exposing JSON in process args."""
+    import re
+
+    from ctl.host_platform import secure_file
+
+    if any(
+        not re.fullmatch(r"[A-Z][A-Z0-9_]*", key) or "\n" in value or "\r" in value
+        for key, value in values.items()
+    ):
+        raise ValueError("runtime environment must contain single-line values and valid keys")
     path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            prefix="jarvis-runtime-",
-            suffix=".env",
-            encoding="utf-8",
-            delete=False,
-        ) as handle:
-            path = Path(handle.name)
+        fd, name = tempfile.mkstemp(prefix="jarvis-runtime-", suffix=".env")
+        os.close(fd)
+        path = Path(name)
+        secure_file(path)
+        with path.open("w", encoding="utf-8", newline="\n") as handle:
             for key, value in values.items():
                 handle.write(f"{key}={value}\n")
-        path.chmod(0o600)
         yield path
     finally:
         if path is not None:
             path.unlink(missing_ok=True)
+
+
+@contextmanager
+def deployment_env_file(env: dict[str, str]) -> Iterator[Path]:
+    """Write the allowlisted payload to a private temporary file for rsync."""
+    with private_environment_file(deployment_env(env)) as path:
+        yield path
 
 
 def git_sha(short: bool = True) -> str:
