@@ -250,7 +250,7 @@ a client does not grant them. Worker database/storage auth has no developer fall
 ## Native qualification preparation — 2026-12-24
 
 The official CLI is authenticated to the operator-selected tenant/subscription.
-Read-only inventory found no existing resource groups, private controller VNet,
+Initial read-only inventory found no existing resource groups, private controller VNet,
 Jarvis Entra owner group or managed identities. Registering only `Microsoft.App`
 changed the East US managed-environment quota from zero to one. Regional profile
 inventory is not a successful job-placement receipt.
@@ -262,9 +262,11 @@ nominal 8 CPU/32 GiB is not fully allocatable to an application. See Microsoft's
 The two-node maximum is a proposed capacity ceiling requiring cost review before
 apply; this change has not allocated nodes.
 
-The new [qualification bootstrap](../terraform/live/azure/qualification/README.md)
-has a saved, unapplied plan for the empty East US subscription: 78 creates, no
-updates/deletes, zero jobs/start grants. It creates the private foundation,
+The [qualification bootstrap](../terraform/live/azure/qualification/README.md)
+was applied to the initially empty East US subscription from a reviewed 78-create
+plan, with no updates/deletes or jobs/start grants. The private network, registry,
+storage, vault and identities were created; database/environment provisioning
+encountered the native restrictions below. It creates the private foundation,
 separate controller/publisher identities and a database-owner group containing
 only the authenticated existing operator. Its two mock contracts verify this
 scope and reject a different initial operator. Provider locks cover all five
@@ -299,6 +301,14 @@ unknown, successful, cancelled or cancelling execution cannot be retried. The
 first intent is retained; a repeated second attempt cannot submit again. Changes
 in the synthetic retry attempt counter are the sole request-hash exception.
 
-No native execution, database bootstrap, image publication, private infrastructure
-apply, RBAC assignment or quota/concurrency qualification has occurred. P7.4 and
+Native provisioning found that the Free Trial subscription has zero dedicated
+D-series environment quota and PostgreSQL provisioning is explicitly restricted
+in East US. The provider rejected the proposed dedicated profile and returned an
+empty allowed PostgreSQL version list. These are provider acceptance blockers.
+The initial DNS allow used a deny-only service tag; it now declares the Azure DNS
+virtual IP on port 53. Foundation creates an empty v2 environment before its
+16-core quota request. Enabled jobs still require D16; none uses Consumption.
+The operator authorized scoped capacity/access requests under the $250/month
+ceiling. No native execution, database bootstrap, image publication or
+quota/concurrency qualification has occurred. P7.4 and
 P7.5 remain open until the native evidence passes.

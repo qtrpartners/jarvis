@@ -204,6 +204,8 @@ docker run -d --name "$marimo" --network "$network" \
   --cap-drop ALL --security-opt no-new-privileges:true \
   --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777 \
   --tmpfs /run/marimo:rw,nosuid,nodev,size=64k,mode=0700,uid=50000,gid=50000 \
+  --volume /data/notebooks \
+  --env RP_MARIMO_TOKEN_FILE=/run/marimo/token \
   --env HOME=/tmp/marimo-home --entrypoint /bin/bash "$image" -ec \
   'python -c '\''from pathlib import Path; import secrets; p=Path("/run/marimo/token"); p.write_text(secrets.token_urlsafe(32)); p.chmod(0o600)'\''; exec /usr/bin/tini -- /usr/local/bin/entrypoint.sh marimo' >/dev/null
 wait_for "authenticated Marimo" docker exec "$marimo" python -m ctl.marimo_runtime probe

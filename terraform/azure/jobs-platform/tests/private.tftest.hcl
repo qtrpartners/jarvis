@@ -37,7 +37,7 @@ run "private_manual_jobs" {
     error_message = "Never squeeze the large class into a smaller runtime."
   }
   assert {
-    condition     = alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 2])
+    condition     = length([for profile in azurerm_container_app_environment.runtime.workload_profile : profile if profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 2]) == 1
     error_message = "The large job requires headroom above 8 CPU/32 GiB for reserved platform resources."
   }
   assert {
@@ -63,7 +63,7 @@ run "qualification_budget" {
     log_daily_quota_gb    = 0.1
   }
   assert {
-    condition     = alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.minimum_count == 0 && profile.maximum_count == 1]) && azurerm_log_analytics_workspace.runtime.daily_quota_gb == 0.1
+    condition     = length([for profile in azurerm_container_app_environment.runtime.workload_profile : profile if profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 1]) == 1 && azurerm_log_analytics_workspace.runtime.daily_quota_gb == 0.1
     error_message = "Qualification uses one scale-to-zero node and a 0.1 GiB/day log ceiling."
   }
 }
@@ -84,6 +84,10 @@ run "foundation_does_not_start_jobs" {
   assert {
     condition     = length(azurerm_container_app_job.worker) == 0 && length(azurerm_role_assignment.dispatcher) == 0
     error_message = "Foundation provisioning must not silently enable execution authority."
+  }
+  assert {
+    condition     = length(azurerm_container_app_environment.runtime.workload_profile) == 1 && alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.workload_profile_type == "Consumption"])
+    error_message = "Create only the empty v2 environment before dedicated-core quota is granted."
   }
 }
 run "research_has_separate_classes_and_probe_has_only_scratch" {

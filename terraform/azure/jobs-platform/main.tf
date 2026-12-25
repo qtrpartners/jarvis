@@ -238,10 +238,19 @@ resource "azurerm_container_app_environment" "runtime" {
   infrastructure_subnet_id       = azurerm_subnet.runtime.id
   internal_load_balancer_enabled = true
   workload_profile {
-    name                  = "dedicated-d16"
-    workload_profile_type = "D16"
-    minimum_count         = 0
-    maximum_count         = var.maximum_profile_nodes
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
+  # A v2 environment must exist before its dedicated-core quota can be raised.
+  # Foundation admits no work; every enabled job still requires dedicated-d16.
+  dynamic "workload_profile" {
+    for_each = var.enable_jobs ? [true] : []
+    content {
+      name                  = "dedicated-d16"
+      workload_profile_type = "D16"
+      minimum_count         = 0
+      maximum_count         = var.maximum_profile_nodes
+    }
   }
   tags = local.tags
 }
