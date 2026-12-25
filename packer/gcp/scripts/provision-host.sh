@@ -137,6 +137,11 @@ cat >/etc/jarvis-host-image.json <<EOF
   "schema_version": 1,
   "image_name": "${IMAGE_NAME}",
   "git_revision": "${GIT_REVISION}",
+  "supervisor_contract": {"compose_selection": 1, "marimo": true},
+  "supervisor_files_sha256": {
+    "jarvis-compose": "$(sha256sum /usr/local/sbin/jarvis-compose | cut -d ' ' -f 1)",
+    "compose_selection.py": "$(sha256sum /usr/local/lib/jarvis/compose_selection.py | cut -d ' ' -f 1)"
+  },
   "source_image": "${SOURCE_IMAGE}",
   "verified_downloads": {
     "docker_repository_key_sha256": "${DOCKER_REPO_KEY_SHA256}",

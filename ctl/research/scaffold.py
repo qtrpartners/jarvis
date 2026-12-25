@@ -23,6 +23,8 @@ def initialize(destination: Path, name: str, owner: str) -> None:
     destination.mkdir(mode=0o700, parents=True, exist_ok=True)
     for folder in (
         f"src/rp_{name}",
+        "notebooks/jupyter",
+        "notebooks/marimo",
         "notebooks/scratch",
         "tests",
         "reports",
@@ -116,8 +118,14 @@ Use the frozen Jarvis runtime identified by `environment/uv.lock`. Run
 an isolated synthetic database; they require no vendor credentials or live data.
 The generator creates an initial commit in this independent Git repository.
 Commit subsequent edits before publication.
-The supplied notebook is paired with percent source; strip outputs with Jupytext
-before committing. Scratch notebooks are not publication evidence.
+The Jupyter notebook in `notebooks/jupyter/` is paired with percent source;
+strip its outputs with Jupytext before committing. The native Marimo application
+in `notebooks/marimo/` is independent Python source: never pair it with Jupytext.
+Both preview the same maintained function with pinned inputs and a fixed seed.
+Scratch notebooks are not publication evidence. In the frozen runtime, run
+`python -m marimo check --strict notebooks/marimo/study.py` and
+`python -m pytest -q`; tests execute both formats with fresh interpreters.
+See Jarvis `docs/notebook-workflows.md` for editor access and migration steps.
 
 Preview and batch use the same maintained `src/` function. Use
 `ctl research build . --base-image <approved-immutable-image> --tag <project-image>`
@@ -173,7 +181,8 @@ jobs:
             nbformat.v4.new_code_cell(
                 "from datetime import date\nfrom pathlib import Path\n"
                 "from jobs.common.research.api import preview\n\n"
-                'project = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()\n'
+                "from jobs.common.research.project import find_project\n\n"
+                "project = find_project(Path.cwd())\n"
                 "metrics = preview(project,date(2026,12,20),seed=17)\nmetrics"
             ),
         ],
@@ -183,8 +192,37 @@ jobs:
             "language_info": {"name": "python"},
         },
     )
-    nbformat.write(notebook, destination / "notebooks/study.ipynb")
-    jupytext.write(notebook, destination / "notebooks/study.py", fmt="py:percent")
+    nbformat.write(notebook, destination / "notebooks/jupyter/study.ipynb")
+    jupytext.write(notebook, destination / "notebooks/jupyter/study.py", fmt="py:percent")
+    (destination / "notebooks/marimo/study.py").write_text("""import marimo
+
+__generated_with = "0.26.1"
+app = marimo.App(width="medium")
+
+
+@app.cell
+def _():
+    import marimo as mo
+    from datetime import date
+    from jobs.common.research.api import preview
+    from jobs.common.research.project import find_project
+
+    return date, find_project, mo, preview
+
+
+@app.cell
+def _(date, find_project, mo, preview):
+    project = find_project(mo.notebook_dir())
+    metrics = preview(project, date(2026, 12, 20), seed=17)
+    assert metrics["mean_close"] == 11.5
+    assert metrics["instrument_count"] == 2.0
+    metrics  # noqa: B018
+    return (metrics,)
+
+
+if __name__ == "__main__":
+    app.run()
+""")
 
     for command in (
         ["git", "init", "-b", "main", str(destination)],

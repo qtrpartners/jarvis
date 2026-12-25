@@ -238,8 +238,8 @@ resource "azurerm_container_app_environment" "runtime" {
   infrastructure_subnet_id       = azurerm_subnet.runtime.id
   internal_load_balancer_enabled = true
   workload_profile {
-    name                  = "dedicated-d8"
-    workload_profile_type = "D8"
+    name                  = "dedicated-d16"
+    workload_profile_type = "D16"
     minimum_count         = 0
     maximum_count         = 2
   }
@@ -276,7 +276,7 @@ resource "azurerm_container_app_job" "worker" {
   resource_group_name          = azurerm_resource_group.jobs.name
   location                     = var.location
   container_app_environment_id = azurerm_container_app_environment.runtime.id
-  workload_profile_name        = "dedicated-d8"
+  workload_profile_name        = "dedicated-d16"
   replica_timeout_in_seconds   = each.value.timeout
   replica_retry_limit          = 0
   manual_trigger_config {
@@ -363,7 +363,7 @@ resource "azurerm_role_assignment" "logs" {
   principal_id         = var.controller_principal_id
 }
 resource "azurerm_role_assignment" "publisher" {
-  count                = var.publisher_principal_id == null ? 0 : 1
+  count                = var.publisher_enabled ? 1 : var.publisher_principal_id == null ? 0 : 1
   scope                = azurerm_container_registry.images.id
   role_definition_name = "AcrPush"
   principal_id         = var.publisher_principal_id

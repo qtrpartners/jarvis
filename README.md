@@ -24,8 +24,10 @@ AWS, or Azure.
 - **Keyless cloud access:** deployed roles use attached workload identities.
 
 The pinned [Marimo runtime skeleton](docs/adr/0002-marimo-runtime.md) is also
-available alongside Jupyter. Service deployment, shared-storage supervision and
-the live pilot remain JPR-026–030; see the [notebook fixture](examples/notebook-runtime/README.md).
+available alongside Jupyter. Service deployment, shared-storage supervision,
+browser gates and both-format research templates are implemented. The
+[JPR-030 live pilot](docs/notebook-pilot.md) remains open; see the
+[notebook fixture](examples/notebook-runtime/README.md).
 
 ## Architecture
 
@@ -133,6 +135,7 @@ docs/             setup, design, notebook, and operations guides
 - [Transactional deployments and rollback](docs/transactional-deployments.md)
 - [Production boundary decision](docs/adr/0001-production-boundaries.md)
 - [Production functionality plan](PRODUCTION_PLAN.md)
+- [Both-editor research and migration](docs/notebook-workflows.md)
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)

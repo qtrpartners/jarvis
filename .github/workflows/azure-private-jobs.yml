@@ -27,11 +27,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$TF_PLUGIN_CACHE_DIR"
           terraform fmt -check -recursive terraform
-          for module in azure/jobs-platform live/azure/dev live/azure/stage live/azure/prod; do
+          for module in azure/jobs-platform live/azure/dev live/azure/stage live/azure/prod live/azure/qualification; do
             terraform -chdir="terraform/$module" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="terraform/$module" validate
           done
           terraform -chdir=terraform/azure/jobs-platform test
+          terraform -chdir=terraform/live/azure/qualification test
   client:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -58,4 +59,4 @@ jobs:
       - name: Verify client, dispatch and least-privilege ledger grants
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: uv run --frozen pytest -q tests/test_ctl/test_azure_jobs.py tests/test_ctl/test_azure_integration.py tests/test_dags/test_azure_jobs_operator.py tests/test_ctl/test_aws_sql.py
+        run: uv run --frozen pytest -q tests/test_ctl/test_azure_jobs.py tests/test_ctl/test_azure_integration.py tests/test_dags/test_azure_jobs_operator.py tests/test_dags/test_azure_qualification.py tests/test_ctl/test_aws_sql.py

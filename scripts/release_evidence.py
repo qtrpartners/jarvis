@@ -100,6 +100,7 @@ def build_evidence(
     signature_verification: Path,
     smoke_log: Path,
     scan_report: Path,
+    notebook_report: Path,
     attestation_url: str,
     certificate_identity: str,
     cloud: str = "gcp",
@@ -151,6 +152,32 @@ def build_evidence(
     if f"all Jarvis roles passed for {cloud}" not in smoke.splitlines():
         raise EvidenceError(f"runtime-role {cloud} smoke test did not report success")
 
+    notebooks = _load_json(notebook_report)
+    expected_checks = {
+        "anonymous_websocket_denied",
+        "anonymous_denied",
+        "authenticated_websocket",
+        "marimo_save_reopen",
+        "jupyter_save_reopen",
+        "shared_storage_restart",
+        "identical_release_identity",
+        "invalid_token_denied",
+    }
+    if (
+        not isinstance(notebooks, dict)
+        or notebooks.get("schema_version") != 1
+        or notebooks.get("cloud") != cloud
+        or notebooks.get("source_sha") != commit
+        or notebooks.get("image_reference") != f"{image}@{digest}"
+        or notebooks.get("lock_sha256") != _sha256(lockfile)
+        or not DIGEST_PATTERN.fullmatch(str(notebooks.get("image_id", "")))
+        or not re.fullmatch(r"[0-9a-f]{64}", str(notebooks.get("configuration_sha256", "")))
+        or not isinstance(notebooks.get("checks"), dict)
+        or set(notebooks.get("checks", {})) != expected_checks
+        or any(value is not True for value in notebooks["checks"].values())
+    ):
+        raise EvidenceError("notebook browser evidence differs from the tested release")
+
     return {
         "schema_version": 1,
         "generated_at": datetime.now(UTC).isoformat(),
@@ -194,6 +221,7 @@ def build_evidence(
                     "scheduler",
                     "api-server",
                     "jupyter",
+                    "marimo",
                     "feed",
                     "job",
                     "release-probe",
@@ -205,6 +233,10 @@ def build_evidence(
                 "blocked_severities": ["HIGH", "CRITICAL"],
                 "ignore_unfixed": True,
                 "evidence": _artifact(scan_report, "application/json"),
+            },
+            "notebooks": {
+                "status": "pass",
+                "evidence": _artifact(notebook_report, "application/json"),
             },
         },
     }
@@ -228,6 +260,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--signature-verification", type=Path, required=True)
     parser.add_argument("--smoke-log", type=Path, required=True)
     parser.add_argument("--scan-report", type=Path, required=True)
+    parser.add_argument("--notebook-report", type=Path, required=True)
     parser.add_argument("--attestation-url", required=True)
     parser.add_argument("--certificate-identity", required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -254,6 +287,7 @@ def main() -> int:
             signature_verification=args.signature_verification,
             smoke_log=args.smoke_log,
             scan_report=args.scan_report,
+            notebook_report=args.notebook_report,
             attestation_url=args.attestation_url,
             certificate_identity=args.certificate_identity,
         )

@@ -90,6 +90,11 @@ variable "publisher_principal_id" {
   default     = null
   description = "Optional dedicated private CI image publisher; never the runtime dispatcher."
 }
+variable "publisher_enabled" {
+  type        = bool
+  default     = false
+  description = "Set true when the optional publisher principal ID is computed by the same plan."
+}
 
 variable "runtime_environment_by_class" {
   type        = map(map(string))

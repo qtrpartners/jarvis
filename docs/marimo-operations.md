@@ -77,3 +77,10 @@ skips); the explicit real-image Compose gate passed separately. CI rebuilds the
 AWS variant and repeats that gate. All-provider browser/save interaction, a live
 GCP host replacement/restore and the agreed pilot remain JPR-028–030; these local
 results do not close them.
+
+
+JPR-028/029 now add Chromium edit/save/reopen and anonymous WebSocket denial to
+all three image gates, bind browser results to each published GCP/AWS digest, and
+supply shared-code [research templates and migration steps](notebook-workflows.md).
+See the [live pilot procedure and evidence checker](notebook-pilot.md) for the
+remaining JPR-030 gate. Historical local results above are not live acceptance.

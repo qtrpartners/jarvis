@@ -29,12 +29,16 @@ run "private_manual_jobs" {
     error_message = "Admission requires private Entra-only PostgreSQL."
   }
   assert {
-    condition     = length(azurerm_container_app_job.worker) == 4 && alltrue([for job in azurerm_container_app_job.worker : job.replica_retry_limit == 0 && job.manual_trigger_config[0].parallelism == 1 && job.manual_trigger_config[0].replica_completion_count == 1 && job.workload_profile_name == "dedicated-d8"])
+    condition     = length(azurerm_container_app_job.worker) == 4 && alltrue([for job in azurerm_container_app_job.worker : job.replica_retry_limit == 0 && job.manual_trigger_config[0].parallelism == 1 && job.manual_trigger_config[0].replica_completion_count == 1 && job.workload_profile_name == "dedicated-d16"])
     error_message = "Manual jobs must preserve one-replica classes and no provider retry."
   }
   assert {
     condition     = azurerm_container_app_job.worker["large-memory"].template[0].container[0].cpu == 8 && azurerm_container_app_job.worker["large-memory"].template[0].container[0].memory == "32Gi" && azurerm_container_app_job.worker["large-memory"].replica_timeout_in_seconds == 7230
     error_message = "Never squeeze the large class into a smaller runtime."
+  }
+  assert {
+    condition     = alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 2])
+    error_message = "The large job requires headroom above 8 CPU/32 GiB for reserved platform resources."
   }
   assert {
     condition     = azurerm_container_app_environment.runtime.internal_load_balancer_enabled && length(azurerm_private_endpoint.endpoint) == 4 && length(azurerm_role_assignment.dispatcher) == 4 && !contains(azurerm_role_definition.dispatcher.permissions[0].actions, "*") && azurerm_network_security_rule.deny["Outbound"].access == "Deny"
