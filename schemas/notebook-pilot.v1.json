@@ -376,6 +376,16 @@
       "title": "Project",
       "type": "string"
     },
+    "rollback_configuration_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Rollback Configuration Sha256",
+      "type": "string"
+    },
+    "rollback_image_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Rollback Image Digest",
+      "type": "string"
+    },
     "schema_version": {
       "const": 1,
       "title": "Schema Version",
@@ -401,6 +411,8 @@
     "subject",
     "baseline_image_digest",
     "baseline_configuration_sha256",
+    "rollback_image_digest",
+    "rollback_configuration_sha256",
     "expected_result_sha256",
     "files_sha256",
     "working_dates",

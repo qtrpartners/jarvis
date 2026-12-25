@@ -82,6 +82,12 @@ UTC observation dates explicitly. Undeclared gaps cannot count as a continuous p
 
 The four drills are separate live gates:
 
+Declare `rollback_image_digest` and `rollback_configuration_sha256` from the
+previously accepted release receipt before the failure drill. They are required
+independently of the Jupyter performance baseline; no value is inferred when a
+receipt is missing. The checker requires observed rollback to match this declared
+image/configuration pair and the prior service set.
+
 1. Restart the supervised role and reconnect both editors. Compare both synthetic
    notebook file checksums with their saved versions.
 2. Quiesce the notebook role and replace its host using a reviewed Terraform plan,

@@ -48,6 +48,8 @@ def fixture():
         "subject": subject,
         "baseline_image_digest": observation["baseline_image_digest"],
         "baseline_configuration_sha256": "3" * 64,
+        "rollback_image_digest": subject["image_digest"],
+        "rollback_configuration_sha256": subject["configuration_sha256"],
         "expected_result_sha256": "2" * 64,
         "files_sha256": files,
         "working_dates": dates,
@@ -59,9 +61,9 @@ def fixture():
         item["observed_at"] = day + "T20:00:00Z"
         evidence["observations"].append(item)
     for kind in ("restart", "replacement", "restore", "rollback"):
-        image = evidence["baseline_image_digest"] if kind == "rollback" else subject["image_digest"]
+        image = evidence["rollback_image_digest"] if kind == "rollback" else subject["image_digest"]
         config = (
-            evidence["baseline_configuration_sha256"]
+            evidence["rollback_configuration_sha256"]
             if kind == "rollback"
             else subject["configuration_sha256"]
         )
@@ -98,6 +100,25 @@ def result(raw):
 def test_complete_synthetic_evidence_contract_passes():
     # This validates the checker only; these fixtures are never live receipts.
     assert result(fixture()) == {"schema_version": 1, "qualified": True, "blockers": []}
+
+
+def test_rollback_cannot_substitute_the_performance_baseline():
+    raw = fixture()
+    rollback = next(row for row in raw["drills"] if row["kind"] == "rollback")
+    rollback["accepted_image_digest"] = rollback["observed_image_digest"] = raw[
+        "baseline_image_digest"
+    ]
+    rollback["accepted_configuration_sha256"] = rollback["observed_configuration_sha256"] = raw[
+        "baseline_configuration_sha256"
+    ]
+    assert "drill_release_configuration_drift" in result(raw)["blockers"]
+
+
+def test_rollback_subject_is_required_without_inference():
+    raw = fixture()
+    del raw["rollback_image_digest"]
+    with pytest.raises(ValueError):
+        result(raw)
 
 
 @pytest.mark.parametrize(
