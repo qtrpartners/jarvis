@@ -8,8 +8,11 @@ initial owner/member is the explicitly supplied existing operator. No VM, public
 listener, Bastion, VPN, new human account or broad operator role is created.
 
 Plan first with Terraform 1.13.3 and the checked-in provider locks. Use an operator
-directory with mode 0700, `umask 077`, a private variable file, and an explicit
-private `-state` path. Never put Azure credentials in variables or state. Initial
+directory with mode 0700, `umask 077`, and a private variable file. Protect the
+root's authoritative `terraform.tfstate` and backup with mode 0600. A `-state`
+argument used while planning does not relocate the default local state written
+when applying a saved plan; verify the actual state location after apply. Never
+put Azure credentials in variables or state. Initial
 state uses the operator's protected filesystem because the subscription has no
 backend yet; do not use this local bootstrap state for ongoing dispatch/release.
 Retain it securely and migrate the resources to the existing stage root's reviewed

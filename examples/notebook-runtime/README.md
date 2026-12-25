@@ -21,6 +21,7 @@ test uses a temporary private token and loopback socket, verifies HTTP/WebSocket
 access and redaction, then stops the process. It does not expose a cloud service.
 
 The `marimo` image role requires a private token mounted outside the workspace.
-It is a runtime skeleton; `ctl deploy notebook` does not enable a Marimo service
-yet. See [ADR 0002](../../docs/adr/0002-marimo-runtime.md) and JPR-026–030 for
-storage, supervision, operational CLI, release and live pilot requirements.
+Enable the deployment-controlled service through `ctl deploy notebook` using the
+[Marimo operating procedure](../../docs/marimo-operations.md). See
+[ADR 0002](../../docs/adr/0002-marimo-runtime.md) and the
+[live pilot](../../docs/notebook-pilot.md) for the remaining acceptance gates.

@@ -3,8 +3,9 @@
 Status: mandatory delivery under P8.1; JPR-024–027 are implemented and locally
 qualified on 2026-12-24. The three provider image checks for PR #135 passed before
 merge. JPR-028 browser/release gates and JPR-029 both-format research workflows
-are implemented with local acceptance; the new all-provider CI matrix is pending.
-JPR-030 host replacement and five-working-day live pilot acceptance remain open. See [deployment and operations](marimo-operations.md).
+passed all three provider image/browser gates in #141, which is merged. The GCP
+staging publication and live tunneled browser checks also pass. JPR-030 recovery
+drills and five-working-day live acceptance remain open. See [deployment and operations](marimo-operations.md).
 Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
 [`01c98888e8fb363f2bd036e3879f3520d916e6b8`](https://github.com/qtrpartners/jarvis/tree/01c98888e8fb363f2bd036e3879f3520d916e6b8).
@@ -146,10 +147,11 @@ credentials out of examples and public reports.
 ## 4. Ordered implementation backlog
 
 JPR-024–029 are implemented and locally qualified. JPR-028 now gates both browser
-editors in every provider image and in immutable staging publication; its new CI
-matrix is pending. JPR-029 provides separate native files and clean deterministic
+editors in every provider image and in immutable staging publication; all nineteen
+checks passed before #141 merged. JPR-029 provides separate native files and clean deterministic
 research execution. [JPR-030 pilot tooling and the live procedure](notebook-pilot.md)
-are implemented; live rollout, recovery drills and the observation window are open.
+are implemented. GCP stage now runs both editors with verified live browser access;
+recovery drills and the observation window are open.
 Joshua Myers is the accountable maintainer for this implementation; downstream
 operating and release acceptance still require their named owners. See ADR 0002
 and the maintained fixture tests for evidence and remaining artifact/live gates.

@@ -272,7 +272,8 @@ only the authenticated existing operator. Its two mock contracts verify this
 scope and reject a different initial operator. Provider locks cover all five
 host/CI platforms. The explicit publisher switch also permits an identity created
 in the same plan without an unknown Terraform resource count.
-Private runner access, costs/retention and state migration remain pre-apply gates.
+Temporary runner access remains unapplied. The initial protected local state must
+move to the private authenticated backend before jobs are enabled.
 
 The operator approved a $250/month Azure ceiling. The qualification root reduces
 the D16 maximum to one node, keeps its minimum at zero, and caps Log Analytics at
@@ -312,3 +313,40 @@ The operator authorized scoped capacity/access requests under the $250/month
 ceiling. No native execution, database bootstrap, image publication or
 quota/concurrency qualification has occurred. P7.4 and
 P7.5 remain open until the native evidence passes.
+
+## Native qualification checkpoint — 2026-12-25
+
+The recovered foundation contains 75 managed Terraform instances, including the
+empty private Container Apps environment. The operator approved upgrading the
+existing subscription to Pay-As-You-Go with included Basic support under the
+$250/month operating ceiling. ARM confirms the new offer and removal of the
+trial spending limit. Azure automatically provides 200 general-purpose cores;
+qualification still permits only one D16 node, with current usage zero. No job or
+dedicated node is enabled. PostgreSQL server, database and
+Entra administrator provisioning remain blocked by the regional access restriction.
+The provider-confirmed state is retained locally with directory mode 0700 and
+state/backup files mode 0600; retain that authoritative state through recovery.
+
+The operator approved two scoped requests: sixteen general-purpose environment
+cores and East US access for PostgreSQL 16/B1ms/32 GiB. Both Support API operations
+were initially accepted asynchronously, then failed with `InvalidSupportPlan`
+because the subscription had Free support. No support cases were created by
+those operations. The approved offer upgrade satisfied the core requirement
+without a quota increase request. PostgreSQL remains explicitly region-restricted
+after provider registration refresh; its portal access request is still pending.
+Retain actual case numbers or approval readbacks privately. Included Basic support
+does not satisfy the Support REST API's paid-plan prerequisite. An accepted HTTP
+response is not a quota grant. Further billing/support-plan changes require a
+separate reviewed decision.
+
+The [temporary access root](../terraform/azure/qualification-access/README.md)
+provides separate private controller and publisher runners, their existing
+identities, Bastion-only SSH and a reviewed retirement deadline within twelve
+hours. Three mock contracts check identity separation, private ingress and the
+lifetime bound. This root is deliberately unapplied while capacity is blocked;
+no idle Bastion or VM charges are needed to wait for Azure. Its TTL tag does not
+automatically destroy resources. Once prerequisites pass, review cost and the
+saved plan, migrate persistent state, provision temporary access, publish the
+exact scanned image, bootstrap the private admission ledger, then collect the
+native Airflow/CLI/research, network/identity, failure/cancel/retry and restore
+receipts. None of those live acceptance rows is inferred from offline tests.

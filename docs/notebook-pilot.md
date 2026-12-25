@@ -7,6 +7,45 @@ Its older supervisor does not advertise the Marimo capability. This is a baselin
 observation, not a two-editor pilot day. No host replacement or rollout was made
 by that inspection.
 
+## Native stage checkpoint — 2026-12-25
+
+[Publication 51816525288](https://github.com/qtrpartners/jarvis/actions/runs/51816525288)
+passed smoke, both browser editors, scanning, provenance and signing for source
+`465d26679ad1203bcce5b4e910a3f2bd9058e515`, GCP digest
+`sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e`.
+The notebook host was replaced with the verified baked image
+`jarvis-host-0d042d3540f5-202612250115`; its supervisor and selector hashes match
+the passing deployment source. The original data filesystem UUID and owned
+checkpoint checksum survived. Deletion protection is restored; stopped boot/data
+snapshots and the prior deployment payload are retained privately for recovery.
+
+Both editors now run that digest with configuration fingerprint
+`sha256:4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a`.
+Live loopback IAP/SSH browser checks passed authenticated WebSocket access,
+anonymous HTTP/WebSocket denial and edit/save/reopen in both interfaces. Both
+containers read identical hashes for the owned saved files. Marimo shell/log
+access, strict native validation and clean deterministic execution also passed.
+The maintained native and Jupyter fixtures match the declared metrics.
+
+Five same-host Jupyter runs had baseline/candidate medians of 1.626/1.623 seconds
+(a 0.2% reduction). Comparable registry-manifest compressed sizes grew 6.4%, within
+the 15% budget. Runtime inspection confirmed Marimo's 2 CPU/4 GiB limits,
+read-only root, dropped capabilities and 256-PID bound.
+
+The idle-memory stream stopped after twelve observations spanning approximately
+eleven minutes; its observed peak was 261 MiB. Its thirty-minute gate remains
+incomplete. The recovery-image transfer also broke its SSH connection; its
+partial archive was rejected. Failure metadata is retained and no missing
+observations are filled in. A later native readback confirmed both editors healthy.
+
+The initial host upgrade verifies preparation and persistence of its checkpoint.
+The required two-editor restart, replacement, isolated restore and forced-unhealthy
+image/configuration rollback receipts remain open, alongside the full memory
+record and five approved working dates. No pilot day or independent operating
+acceptance is claimed from these initial measurements.
+
+## Remaining live procedure
+
 The operator and research owner must review the candidate's passing CI, immutable
 release evidence, baked host manifest, configuration diff, rollback subject,
 private secret reference and stage-only Terraform plan before rollout. The host
