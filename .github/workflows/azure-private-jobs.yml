@@ -27,11 +27,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$TF_PLUGIN_CACHE_DIR"
           terraform fmt -check -recursive terraform
-          for module in azure/jobs-platform live/azure/dev live/azure/stage live/azure/prod live/azure/qualification; do
+          for module in azure/jobs-platform azure/qualification-access live/azure/dev live/azure/stage live/azure/prod live/azure/qualification; do
             terraform -chdir="terraform/$module" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="terraform/$module" validate
           done
           terraform -chdir=terraform/azure/jobs-platform test
+          terraform -chdir=terraform/azure/qualification-access test
           terraform -chdir=terraform/live/azure/qualification test
   client:
     runs-on: ubuntu-24.04
