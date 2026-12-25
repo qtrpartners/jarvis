@@ -1054,8 +1054,12 @@ separates local implementation from native qualification; AWS and Azure remain
   validates pinned manual-job templates and exact execution lifecycle through
   offline fixtures. Private environment/admission infrastructure, isolated live
   roots, and Airflow/CLI/research dispatch integration are now implemented and
-  tested locally. ACI remains the default until reviewed configuration enables
-  Jobs; native Azure acceptance remains open. Replace ACI dispatch with Container
+  tested locally. The private staging foundation and empty environment now exist;
+  native acceptance is blocked on dedicated-core quota and East US PostgreSQL
+  access. The approved requests failed through the Support API with
+  `InvalidSupportPlan`; portal requests remain pending. Temporary private runner
+  infrastructure is tested but unapplied. ACI remains the default until reviewed
+  configuration enables Jobs; native Azure acceptance remains open. Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
   evidence justifies retaining ACI. Add explicit live roots, private networking,
   shared admission, identity, storage and the same runtime contract tests.
