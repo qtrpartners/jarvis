@@ -35,10 +35,10 @@ variable "maximum_profile_nodes" {
 }
 variable "log_daily_quota_gb" {
   type    = number
-  default = -1
+  default = 1
   validation {
-    condition     = var.log_daily_quota_gb == -1 || (var.log_daily_quota_gb >= 0.023 && var.log_daily_quota_gb <= 1)
-    error_message = "Use the production default or a bounded qualification daily log cap."
+    condition     = var.log_daily_quota_gb >= 0.023 && var.log_daily_quota_gb <= 1
+    error_message = "Use a bounded daily log cap between 0.023 and 1 GiB."
   }
 }
 variable "controller_principal_id" {

@@ -228,7 +228,6 @@ resource "azurerm_log_analytics_workspace" "runtime" {
   sku                 = "PerGB2018"
   retention_in_days   = 30
   daily_quota_gb      = var.log_daily_quota_gb
-  daily_quota_gb      = 1
   tags                = local.tags
 }
 resource "azurerm_container_app_environment" "runtime" {
