@@ -1077,8 +1077,10 @@ Exit gate:
 Status: required; JPR-024/025 Marimo runtime and deterministic fixture are
 implemented and locally qualified as of 2026-12-24. JPR-026/027 deployment,
 authenticated readiness, shared storage selection and image/configuration rollback
-are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028–030 artifact/browser and
-live acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028/029 now add
+all-provider browser/release gates and shared-code research templates (new CI pending).
+[JPR-030](docs/notebook-pilot.md) still requires live recovery drills and the five-working-day
+pilot. Live acceptance remains open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
 Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live

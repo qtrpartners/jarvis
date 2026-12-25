@@ -43,6 +43,7 @@ database="jarvis-smoke-db-${run_suffix}"
 scheduler="jarvis-smoke-scheduler-${run_suffix}"
 api="jarvis-smoke-api-${run_suffix}"
 notebook="jarvis-smoke-notebook-${run_suffix}"
+marimo="jarvis-smoke-marimo-${run_suffix}"
 feed="jarvis-smoke-feed-${run_suffix}"
 
 docker image inspect "$image" >/dev/null
@@ -63,7 +64,7 @@ fernet_key=$(docker run --rm --entrypoint python "$image" -c \
   'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
 
 cleanup() {
-  docker rm -f -v "$feed" "$notebook" "$api" "$scheduler" "$database" >/dev/null 2>&1 || true
+  docker rm -f -v "$feed" "$marimo" "$notebook" "$api" "$scheduler" "$database" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -195,6 +196,21 @@ docker exec "$notebook" python -c '
 from jobs.common.canaries import notebook_ready
 assert notebook_ready(8888), "synthetic notebook status check failed"
 '
+
+# The disposable gate creates its own token inside private tmpfs. No provider
+# credentials or secret-service permissions are needed for image qualification.
+docker run -d --name "$marimo" --network "$network" \
+  --read-only --cpus 2 --memory 4g --pids-limit 256 \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777 \
+  --tmpfs /run/marimo:rw,nosuid,nodev,size=64k,mode=0700,uid=50000,gid=50000 \
+  --volume /data/notebooks \
+  --env RP_MARIMO_TOKEN_FILE=/run/marimo/token \
+  --env HOME=/tmp/marimo-home --entrypoint /bin/bash "$image" -ec \
+  'python -c '\''from pathlib import Path; import secrets; p=Path("/run/marimo/token"); p.write_text(secrets.token_urlsafe(32)); p.chmod(0o600)'\''; exec /usr/bin/tini -- /usr/local/bin/entrypoint.sh marimo' >/dev/null
+wait_for "authenticated Marimo" docker exec "$marimo" python -m ctl.marimo_runtime probe
+[[ $(docker inspect --format '{{.Image}}' "$notebook") == \
+   $(docker inspect --format '{{.Image}}' "$marimo") ]]
 
 # Exercise the real polling role with an empty sealed SQLite source and state.
 # Fixture files are copied into the image in the same way as the source package.

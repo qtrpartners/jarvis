@@ -31,6 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+qualification = ["playwright==1.58.0"]
 runtime = [
   "apache-airflow==3.3.*",
   "apache-airflow-providers-postgres>=6.0.0",

@@ -29,12 +29,16 @@ run "private_manual_jobs" {
     error_message = "Admission requires private Entra-only PostgreSQL."
   }
   assert {
-    condition     = length(azurerm_container_app_job.worker) == 4 && alltrue([for job in azurerm_container_app_job.worker : job.replica_retry_limit == 0 && job.manual_trigger_config[0].parallelism == 1 && job.manual_trigger_config[0].replica_completion_count == 1 && job.workload_profile_name == "dedicated-d8"])
+    condition     = length(azurerm_container_app_job.worker) == 4 && alltrue([for job in azurerm_container_app_job.worker : job.replica_retry_limit == 0 && job.manual_trigger_config[0].parallelism == 1 && job.manual_trigger_config[0].replica_completion_count == 1 && job.workload_profile_name == "dedicated-d16"])
     error_message = "Manual jobs must preserve one-replica classes and no provider retry."
   }
   assert {
     condition     = azurerm_container_app_job.worker["large-memory"].template[0].container[0].cpu == 8 && azurerm_container_app_job.worker["large-memory"].template[0].container[0].memory == "32Gi" && azurerm_container_app_job.worker["large-memory"].replica_timeout_in_seconds == 7230
     error_message = "Never squeeze the large class into a smaller runtime."
+  }
+  assert {
+    condition     = length([for profile in azurerm_container_app_environment.runtime.workload_profile : profile if profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 2]) == 1
+    error_message = "The large job requires headroom above 8 CPU/32 GiB for reserved platform resources."
   }
   assert {
     condition     = azurerm_container_app_environment.runtime.internal_load_balancer_enabled && length(azurerm_private_endpoint.endpoint) == 4 && length(azurerm_role_assignment.dispatcher) == 4 && !contains(azurerm_role_definition.dispatcher.permissions[0].actions, "*") && azurerm_network_security_rule.deny["Outbound"].access == "Deny"
@@ -50,6 +54,17 @@ run "production_recovery" {
   assert {
     condition     = azurerm_postgresql_flexible_server.admission.backup_retention_days == 14 && azurerm_postgresql_flexible_server.admission.geo_redundant_backup_enabled && azurerm_postgresql_flexible_server.admission.high_availability[0].mode == "ZoneRedundant"
     error_message = "Production admission needs backup and zone recovery."
+  }
+}
+run "qualification_budget" {
+  command = plan
+  variables {
+    maximum_profile_nodes = 1
+    log_daily_quota_gb    = 0.1
+  }
+  assert {
+    condition     = length([for profile in azurerm_container_app_environment.runtime.workload_profile : profile if profile.workload_profile_type == "D16" && profile.minimum_count == 0 && profile.maximum_count == 1]) == 1 && azurerm_log_analytics_workspace.runtime.daily_quota_gb == 0.1
+    error_message = "Qualification uses one scale-to-zero node and a 0.1 GiB/day log ceiling."
   }
 }
 run "reject_mutable_image" {
@@ -69,6 +84,10 @@ run "foundation_does_not_start_jobs" {
   assert {
     condition     = length(azurerm_container_app_job.worker) == 0 && length(azurerm_role_assignment.dispatcher) == 0
     error_message = "Foundation provisioning must not silently enable execution authority."
+  }
+  assert {
+    condition     = length(azurerm_container_app_environment.runtime.workload_profile) == 1 && alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.workload_profile_type == "Consumption"])
+    error_message = "Create only the empty v2 environment before dedicated-core quota is granted."
   }
 }
 run "research_has_separate_classes_and_probe_has_only_scratch" {

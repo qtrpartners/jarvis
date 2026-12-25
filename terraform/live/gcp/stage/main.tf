@@ -121,6 +121,7 @@ module "platform" {
   db_maintenance_hour               = 7
   db_maintenance_update_track       = "stable"
   workload_deletion_protection      = true
+  marimo_token_secret_name          = var.marimo_token_secret_name
   host_images                       = var.host_images
   host_replacement_role             = var.host_replacement_role
   control_machine_type              = var.control_machine_type

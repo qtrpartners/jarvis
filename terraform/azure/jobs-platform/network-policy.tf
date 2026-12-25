@@ -50,7 +50,9 @@ resource "azurerm_network_security_rule" "private_dependencies" {
   for_each = {
     endpoints = { cidr = azurerm_subnet.endpoints.address_prefixes[0], port = "443" }
     admission = { cidr = azurerm_subnet.database.address_prefixes[0], port = "5432" }
-    dns       = { cidr = "AzurePlatformDNS", port = "53" }
+    # AzurePlatformDNS is valid only for Deny rules. The Azure DNS virtual IP
+    # declares this allow without using a deny-only service tag.
+    dns = { cidr = "168.63.129.16", port = "53" }
   }
   name                        = each.key
   resource_group_name         = azurerm_resource_group.jobs.name

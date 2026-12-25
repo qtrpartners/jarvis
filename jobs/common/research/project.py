@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import subprocess
 import tomllib
@@ -83,6 +84,30 @@ def verify_source(project: Path, contract: BuildContract) -> None:
             raise ResearchError("built research source does not match its committed snapshot")
 
 
+def find_project(start: Path) -> Path:
+    """Find the adjacent research root from either editor's working directory."""
+    current = start.resolve()
+    for _ in range(5):
+        if (current / "research.toml").is_file() and (current / "src").is_dir():
+            return current
+        current = current.parent
+    raise ResearchError("notebook must run inside its research project")
+
+
+def designated_notebooks(project: Path, suffix: str) -> list[Path]:
+    """Retain legacy Jupyter projects; never include scratch notebooks."""
+    root = project / "notebooks"
+    paths = (
+        [*root.glob("*.ipynb"), *(root / "jupyter").glob("*.ipynb")]
+        if suffix == ".ipynb"
+        else list((root / "marimo").glob("*.py"))
+    )
+    for path in paths:
+        if path.is_symlink() or not path.resolve().is_relative_to(project.resolve()):
+            raise ResearchError("designated notebook must be a project-owned regular file")
+    return sorted(paths)
+
+
 def check_notebooks(project: Path) -> None:
     import jupytext
     import nbformat
@@ -92,9 +117,10 @@ def check_notebooks(project: Path) -> None:
     for path in sorted((project / "src").rglob("*.py")):
         if check(path):
             raise ResearchError("research source uses an alternate data-input route")
-    paths = sorted((project / "notebooks").glob("*.ipynb"))
-    if not paths:
-        raise ResearchError("project requires a designated paired notebook")
+    paths = designated_notebooks(project, ".ipynb")
+    native = designated_notebooks(project, ".py")
+    if not paths and not native:
+        raise ResearchError("project requires a designated notebook")
     for path in paths:
         notebook = nbformat.read(path, as_version=4)
         nbformat.validate(notebook)
@@ -115,6 +141,20 @@ def check_notebooks(project: Path) -> None:
             raise ResearchError("paired notebook inputs differ")
         if check(path) or check(paired):
             raise ResearchError("notebook uses an alternate data-input route")
+    for path in native:
+        try:
+            tree = ast.parse(path.read_text())
+        except SyntaxError as error:
+            raise ResearchError("native notebook is not valid Python") from error
+        if not any(
+            isinstance(node, ast.Import) and any(alias.name == "marimo" for alias in node.names)
+            for node in tree.body
+        ) or not any(
+            isinstance(node, ast.FunctionDef) and node.decorator_list for node in tree.body
+        ):
+            raise ResearchError("native notebook must declare a Marimo application and cells")
+        if check(path):
+            raise ResearchError("native notebook uses an alternate data-input route")
 
 
 def write_build_contract(project: Path, destination: Path) -> BuildContract:
@@ -149,7 +189,7 @@ def execute_notebooks(project: Path) -> None:
                 }
             )
         )
-        for path in sorted((project / "notebooks").glob("*.ipynb")):
+        for path in designated_notebooks(project, ".ipynb"):
             manager = KernelManager(
                 kernel_name="research",
                 kernel_spec_manager=KernelSpecManager(kernel_dirs=[temporary]),
@@ -161,4 +201,20 @@ def execute_notebooks(project: Path) -> None:
             finally:
                 if manager.has_kernel:
                     manager.shutdown_kernel(now=True)
+    # Runtime-only validation keeps the portable host CLI free of editor dependencies.
+    # Each application runs in a fresh interpreter, without persisting cell outputs.
+    for path in designated_notebooks(project, ".py"):
+        for arguments in (
+            ["-m", "marimo", "check", "--strict", str(path.resolve())],
+            [
+                "-c",
+                "import runpy,sys; runpy.run_path(sys.argv[1])['app'].run()",
+                str(path.resolve()),
+            ],
+        ):
+            result = subprocess.run(
+                [sys.executable, *arguments], cwd=project, capture_output=True, timeout=120
+            )
+            if result.returncode:
+                raise ResearchError("native notebook validation or clean execution failed")
     check_notebooks(project)

@@ -1,0 +1,412 @@
+{
+  "$defs": {
+    "Drill": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_configuration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Accepted Configuration Sha256",
+          "type": "string"
+        },
+        "accepted_image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Accepted Image Digest",
+          "type": "string"
+        },
+        "after_files_sha256": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "jupyter",
+              "marimo"
+            ]
+          },
+          "title": "After Files Sha256",
+          "type": "object"
+        },
+        "after_host_id": {
+          "pattern": "^[0-9]{1,30}$",
+          "title": "After Host Id",
+          "type": "string"
+        },
+        "before_files_sha256": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "jupyter",
+              "marimo"
+            ]
+          },
+          "title": "Before Files Sha256",
+          "type": "object"
+        },
+        "before_host_id": {
+          "pattern": "^[0-9]{1,30}$",
+          "title": "Before Host Id",
+          "type": "string"
+        },
+        "checks": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Checks",
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "restart",
+            "replacement",
+            "restore",
+            "rollback"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "observed_configuration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Observed Configuration Sha256",
+          "type": "string"
+        },
+        "observed_image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Observed Image Digest",
+          "type": "string"
+        },
+        "reviewer": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,62}$",
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/Subject"
+        }
+      },
+      "required": [
+        "subject",
+        "kind",
+        "observed_at",
+        "reviewer",
+        "before_host_id",
+        "after_host_id",
+        "before_files_sha256",
+        "after_files_sha256",
+        "accepted_image_digest",
+        "observed_image_digest",
+        "accepted_configuration_sha256",
+        "observed_configuration_sha256",
+        "checks"
+      ],
+      "title": "Drill",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_host_id": {
+          "pattern": "^[0-9]{1,30}$",
+          "title": "Baseline Host Id",
+          "type": "string"
+        },
+        "baseline_image_bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Baseline Image Bytes",
+          "type": "integer"
+        },
+        "baseline_image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Baseline Image Digest",
+          "type": "string"
+        },
+        "baseline_jupyter_seconds": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Baseline Jupyter Seconds",
+          "type": "array"
+        },
+        "candidate_image_bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Candidate Image Bytes",
+          "type": "integer"
+        },
+        "candidate_jupyter_seconds": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Candidate Jupyter Seconds",
+          "type": "array"
+        },
+        "checks": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Checks",
+          "type": "object"
+        },
+        "cpu_limit": {
+          "const": 2,
+          "title": "Cpu Limit",
+          "type": "integer"
+        },
+        "expected_result_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Expected Result Sha256",
+          "type": "string"
+        },
+        "host_id": {
+          "pattern": "^[0-9]{1,30}$",
+          "title": "Host Id",
+          "type": "string"
+        },
+        "idle_samples": {
+          "items": {
+            "$ref": "#/$defs/Sample"
+          },
+          "maxItems": 3601,
+          "minItems": 31,
+          "title": "Idle Samples",
+          "type": "array"
+        },
+        "jupyter_result_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Jupyter Result Sha256",
+          "type": "string"
+        },
+        "marimo_result_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Marimo Result Sha256",
+          "type": "string"
+        },
+        "memory_limit_mib": {
+          "const": 4096,
+          "title": "Memory Limit Mib",
+          "type": "integer"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "readiness_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Readiness Seconds",
+          "type": "number"
+        },
+        "reviewer": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,62}$",
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/Subject"
+        }
+      },
+      "required": [
+        "subject",
+        "observed_at",
+        "reviewer",
+        "host_id",
+        "baseline_host_id",
+        "baseline_image_digest",
+        "readiness_seconds",
+        "idle_samples",
+        "cpu_limit",
+        "memory_limit_mib",
+        "baseline_jupyter_seconds",
+        "candidate_jupyter_seconds",
+        "baseline_image_bytes",
+        "candidate_image_bytes",
+        "jupyter_result_sha256",
+        "marimo_result_sha256",
+        "expected_result_sha256",
+        "checks"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "properties": {
+        "elapsed_seconds": {
+          "minimum": 0,
+          "title": "Elapsed Seconds",
+          "type": "number"
+        },
+        "rss_mib": {
+          "minimum": 0,
+          "title": "Rss Mib",
+          "type": "number"
+        }
+      },
+      "required": [
+        "elapsed_seconds",
+        "rss_mib"
+      ],
+      "title": "Sample",
+      "type": "object"
+    },
+    "Subject": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Configuration Sha256",
+          "type": "string"
+        },
+        "fixture_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Fixture Sha256",
+          "type": "string"
+        },
+        "host_image": {
+          "pattern": "^projects/[a-z0-9-]+/global/images/[a-z0-9-]+$",
+          "title": "Host Image",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "lock_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Sha256",
+          "type": "string"
+        },
+        "source_sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Source Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_sha",
+        "lock_sha256",
+        "image_digest",
+        "configuration_sha256",
+        "host_image",
+        "fixture_sha256"
+      ],
+      "title": "Subject",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "baseline_configuration_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Baseline Configuration Sha256",
+      "type": "string"
+    },
+    "baseline_image_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Baseline Image Digest",
+      "type": "string"
+    },
+    "drills": {
+      "items": {
+        "$ref": "#/$defs/Drill"
+      },
+      "maxItems": 4,
+      "title": "Drills",
+      "type": "array"
+    },
+    "excluded_working_dates": {
+      "default": [],
+      "items": {
+        "format": "date",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Excluded Working Dates",
+      "type": "array"
+    },
+    "expected_result_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Expected Result Sha256",
+      "type": "string"
+    },
+    "files_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "propertyNames": {
+        "enum": [
+          "jupyter",
+          "marimo"
+        ]
+      },
+      "title": "Files Sha256",
+      "type": "object"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "maxItems": 30,
+      "title": "Observations",
+      "type": "array"
+    },
+    "project": {
+      "pattern": "^[a-z][a-z0-9-]+-stage$",
+      "title": "Project",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "working_dates": {
+      "items": {
+        "format": "date",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "title": "Working Dates",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project",
+    "subject",
+    "baseline_image_digest",
+    "baseline_configuration_sha256",
+    "expected_result_sha256",
+    "files_sha256",
+    "working_dates",
+    "observations",
+    "drills"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}

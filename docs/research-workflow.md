@@ -21,16 +21,17 @@ python -m pytest -q
 
 The generator creates a private directory and an independent Git repository with
 an initial scaffold commit. It includes `src/rp_alpha/study.py`, paired
-`notebooks/study.ipynb`/`study.py`, tests, reports, ownership, parameter schema,
+`notebooks/jupyter/study.ipynb`/`study.py` and native `notebooks/marimo/study.py`, tests, reports, ownership, parameter schema,
 `research.toml`, data-contract notes, and an exact copy of the platform `uv.lock`.
 Generated tests seed isolated synthetic SQLite databases and execute the designated
 notebook in a new kernel. They require no live source or vendor credentials.
 
-Maintained notebooks must have matching Jupytext percent source, stripped outputs
+Maintained Jupyter notebooks must have matching Jupytext percent source, stripped outputs
 and execution counts, and reviewed metadata. After editing, synchronize the pair
 and remove incidental output before committing. `ctl research check` checks input
 routes as well as pairing/hygiene; it does not execute arbitrary notebooks. Generated
-tests execute them without saving output. Scratch notebooks are outside this gate
+tests execute both formats without saving output. Native Marimo Python is never
+paired with Jupytext; see [both-editor workflows and migration](notebook-workflows.md). Scratch notebooks are outside this gate
 and cannot establish a published result. See
 [Jupytext configuration](https://jupytext.readthedocs.io/en/latest/config.html).
 

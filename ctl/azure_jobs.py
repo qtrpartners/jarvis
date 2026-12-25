@@ -605,6 +605,51 @@ def connected(config: dict[str, str], class_name: str, *, kind: str = "batch") -
         )
 
 
+def request_fingerprint(args: list[str], overrides: dict[str, str], *, retry: bool = False) -> str:
+    selected = dict(overrides)
+    if (
+        retry
+        and args[:2] == ["job", "provider_probe"]
+        and selected.get("RP_PROVIDER_PROBE_MODE") == "retry"
+    ):
+        selected.pop("RP_PROVIDER_PROBE_ATTEMPT", None)
+    return hashlib.sha256(
+        json.dumps({"args": args, "overrides": selected}, sort_keys=True).encode()
+    ).hexdigest()
+
+
+def retry_failed_recorded(
+    jobs: Jobs,
+    args: list[str],
+    overrides: dict[str, str],
+    previous: Path,
+    receipt: Path,
+) -> str:
+    """A new start needs a matching intent and native confirmation of exact failure."""
+    from jobs.common.private_files import assert_private
+
+    if receipt.exists() or receipt.is_symlink():
+        raise FileExistsError("Azure attempt intent already exists")
+    try:
+        assert_private(previous)
+        if previous.is_symlink() or not previous.is_file() or previous.stat().st_size > 65536:
+            raise ValueError
+        record = json.loads(previous.read_text())
+        if (
+            record["status"] != "submitted"
+            or record["job"] != jobs.accepted.resource_id
+            or record["definition_sha256"] != jobs.accepted.definition_sha256
+            or record["retry_request_sha256"] != request_fingerprint(args, overrides, retry=True)
+            or jobs.status(jobs.accepted.execution_id(record["identifier"])) != "failed"
+        ):
+            raise ValueError
+    except (ValueError, KeyError, OSError, TypeError):
+        raise AzureJobError(
+            "retry requires a matching, natively confirmed failed execution"
+        ) from None
+    return start_recorded(jobs, args, overrides, receipt)
+
+
 def start_recorded(jobs: Jobs, args: list[str], overrides: dict[str, str], receipt: Path) -> str:
     """The durable intent precedes the single start. Existing intent forbids retry."""
     from ctl.research.service import persist
@@ -616,9 +661,8 @@ def start_recorded(jobs: Jobs, args: list[str], overrides: dict[str, str], recei
         "status": "submitting",
         "job": jobs.accepted.resource_id,
         "definition_sha256": jobs.accepted.definition_sha256,
-        "request_sha256": hashlib.sha256(
-            json.dumps({"args": args, "overrides": overrides}, sort_keys=True).encode()
-        ).hexdigest(),
+        "request_sha256": request_fingerprint(args, overrides),
+        "retry_request_sha256": request_fingerprint(args, overrides, retry=True),
     }
     persist(receipt, record)
     identifier = jobs.start(args, overrides)

@@ -22,7 +22,7 @@ jobs:
     name: build, test, attest, and sign AWS image
     if: >-
       github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: aws-staging
     timeout-minutes: 90
     permissions:
@@ -142,6 +142,21 @@ jobs:
           set -euo pipefail
           scripts/smoke-image.sh "$IMAGE@$DIGEST" aws | tee evidence/smoke.log
 
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.12.5'
+          python-version: '3.12'
+      - name: Qualify both notebook browsers by immutable digest
+        env:
+          JARVIS_MARIMO_IMAGE: ${{ steps.image.outputs.image }}@${{ steps.build.outputs.digest }}
+          JARVIS_MARIMO_CLOUD: aws
+          JARVIS_NOTEBOOK_BROWSER: '1'
+          JARVIS_NOTEBOOK_EVIDENCE: evidence/notebooks.json
+        run: |
+          uv sync --frozen --extra dev --extra qualification
+          uv run --frozen python -m playwright install --with-deps chromium
+          uv run --frozen pytest -q tests/test_ctl/test_marimo_compose_live.py
+
       - name: Generate SPDX SBOM from the tested digest
         uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
         with:
@@ -224,6 +239,7 @@ jobs:
             --signature-verification evidence/cosign-verification.json \
             --smoke-log evidence/smoke.log \
             --scan-report evidence/trivy.json \
+            --notebook-report evidence/notebooks.json \
             --attestation-url "$ATTESTATION_URL" \
             --certificate-identity "$CERTIFICATE_IDENTITY" \
             --output evidence/release.json
