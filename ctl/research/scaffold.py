@@ -119,7 +119,8 @@ an isolated synthetic database; they require no vendor credentials or live data.
 The generator creates an initial commit in this independent Git repository.
 Commit subsequent edits before publication.
 The Jupyter notebook in `notebooks/jupyter/` is paired with percent source;
-strip its outputs with Jupytext before committing. The native Marimo application
+clear its outputs with nbconvert and then sync the paired source with Jupytext
+before committing (exact commands are in the workflow guide). The native Marimo application
 in `notebooks/marimo/` is independent Python source: never pair it with Jupytext.
 Both preview the same maintained function with pinned inputs and a fixed seed.
 Scratch notebooks are not publication evidence. In the frozen runtime, run
