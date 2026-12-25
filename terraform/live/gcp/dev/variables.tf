@@ -205,3 +205,9 @@ variable "storage_growth_warning_bytes" {
   type    = number
   default = 107374182400
 }
+
+variable "marimo_token_secret_name" {
+  type        = string
+  default     = null
+  description = "Optional empty token secret shell; seed its value outside Terraform."
+}

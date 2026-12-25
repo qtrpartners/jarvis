@@ -22,7 +22,7 @@ jobs:
     name: build, test, attest, and sign AWS image
     if: >-
       github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: aws-staging
     timeout-minutes: 90
     permissions:
