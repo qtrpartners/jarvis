@@ -1055,9 +1055,11 @@ separates local implementation from native qualification; AWS and Azure remain
   offline fixtures. Private environment/admission infrastructure, isolated live
   roots, and Airflow/CLI/research dispatch integration are now implemented and
   tested locally. The private staging foundation and empty environment now exist;
-  native acceptance is blocked on dedicated-core quota and East US PostgreSQL
-  access. The approved requests failed through the Support API with
-  `InvalidSupportPlan`; portal requests remain pending. Temporary private runner
+  the approved Pay-As-You-Go/Basic upgrade supplies sufficient dedicated-core
+  quota, with qualification still bounded to one D16 node and $250/month.
+  Native acceptance remains blocked on East US PostgreSQL access. Initial Support
+  API requests failed with `InvalidSupportPlan`; the PostgreSQL portal request
+  remains pending. Temporary private runner
   infrastructure is tested but unapplied. ACI remains the default until reviewed
   configuration enables Jobs; native Azure acceptance remains open. Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
@@ -1081,8 +1083,10 @@ Exit gate:
 Status: required; JPR-024/025 Marimo runtime and deterministic fixture are
 implemented and locally qualified as of 2026-12-24. JPR-026/027 deployment,
 authenticated readiness, shared storage selection and image/configuration rollback
-are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028/029 now add
-all-provider browser/release gates and shared-code research templates (new CI pending).
+are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028/029 passed
+all-provider browser/release gates and shared-code research validation in merged
+#141. The published GCP candidate runs both editors and passed live tunneled
+save/reopen, authenticated WebSocket, shared-file and deterministic fixture checks.
 [JPR-030](docs/notebook-pilot.md) still requires live recovery drills and the five-working-day
 pilot. Live acceptance remains open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
 Platform maintainer coordinates delivery; research, data, security

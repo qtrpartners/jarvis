@@ -317,8 +317,12 @@ P7.5 remain open until the native evidence passes.
 ## Native qualification checkpoint — 2026-12-25
 
 The recovered foundation contains 75 managed Terraform instances, including the
-empty private Container Apps environment. Its general-purpose core quota is
-still zero. No job or dedicated node is enabled. PostgreSQL server, database and
+empty private Container Apps environment. The operator approved upgrading the
+existing subscription to Pay-As-You-Go with included Basic support under the
+$250/month operating ceiling. ARM confirms the new offer and removal of the
+trial spending limit. Azure automatically provides 200 general-purpose cores;
+qualification still permits only one D16 node, with current usage zero. No job or
+dedicated node is enabled. PostgreSQL server, database and
 Entra administrator provisioning remain blocked by the regional access restriction.
 The provider-confirmed state is retained locally with directory mode 0700 and
 state/backup files mode 0600; retain that authoritative state through recovery.
@@ -326,10 +330,14 @@ state/backup files mode 0600; retain that authoritative state through recovery.
 The operator approved two scoped requests: sixteen general-purpose environment
 cores and East US access for PostgreSQL 16/B1ms/32 GiB. Both Support API operations
 were initially accepted asynchronously, then failed with `InvalidSupportPlan`
-because the subscription has Free support. No support cases were created. Use
-the portal's quota/access request flow and retain actual case numbers or approval
-readbacks. An accepted HTTP response is not a quota grant. Billing/support-plan
-changes require a separate reviewed decision.
+because the subscription had Free support. No support cases were created by
+those operations. The approved offer upgrade satisfied the core requirement
+without a quota increase request. PostgreSQL remains explicitly region-restricted
+after provider registration refresh; its portal access request is still pending.
+Retain actual case numbers or approval readbacks privately. Included Basic support
+does not satisfy the Support REST API's paid-plan prerequisite. An accepted HTTP
+response is not a quota grant. Further billing/support-plan changes require a
+separate reviewed decision.
 
 The [temporary access root](../terraform/azure/qualification-access/README.md)
 provides separate private controller and publisher runners, their existing

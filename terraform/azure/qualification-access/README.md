@@ -17,11 +17,23 @@ cache or developer credential onto either runner. Human owner database/bootstrap
 traffic uses the native CLI through the encrypted tunnel; deployed work uses its
 attached identity only.
 
+Bind the archive's config blob digest and source label to the CI receipt, then
+record the immutable ACR digest after publication. Docker's legacy store reports
+a config digest as image ID; the containerd store can report a manifest/index
+digest. Verify the matching OCI objects rather than equating these different IDs
+across hosts. Retain the archive SHA-256 and both digest kinds explicitly.
+
 Use the verified `Standard_D2as_v4` East US allocation (two 2-core/8-GiB VMs fit
 the subscription's four-core family quota), a pinned stable Ubuntu x64 V2 image,
 and an individual temporary SSH public key. Keep the private key and local access
 state in the operator directory with mode 0700/files 0600. This short-lived access
 state is separate from the persistent platform state and is not a dispatch state.
+
+Verify `Microsoft.Compute/EncryptionAtHost` is registered before planning an
+apply. The selected SKU reports host-encryption support, but a new subscription
+can leave this feature unregistered. Register that feature and refresh the Compute
+provider explicitly; this root disables automatic provider registration. Feature
+registration does not provision compute or grant an operator role.
 
 Review/apply a saved plan and retire this root's resources within twelve hours.
 The expiry tag records that deadline; it is not a provider-enforced TTL. Confirm
