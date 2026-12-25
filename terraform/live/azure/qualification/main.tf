@@ -70,6 +70,8 @@ module "jobs" {
   suffix                  = var.suffix
   network_cidr            = "10.84.0.0/16"
   enable_jobs             = false
+  maximum_profile_nodes   = 1
+  log_daily_quota_gb      = 0.1
   tenant_id               = var.tenant_id
   controller_principal_id = azurerm_user_assigned_identity.controller.principal_id
   publisher_principal_id  = azurerm_user_assigned_identity.publisher.principal_id

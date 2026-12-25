@@ -227,6 +227,7 @@ resource "azurerm_log_analytics_workspace" "runtime" {
   location            = var.location
   sku                 = "PerGB2018"
   retention_in_days   = 30
+  daily_quota_gb      = var.log_daily_quota_gb
   daily_quota_gb      = 1
   tags                = local.tags
 }
@@ -241,7 +242,7 @@ resource "azurerm_container_app_environment" "runtime" {
     name                  = "dedicated-d16"
     workload_profile_type = "D16"
     minimum_count         = 0
-    maximum_count         = 2
+    maximum_count         = var.maximum_profile_nodes
   }
   tags = local.tags
 }

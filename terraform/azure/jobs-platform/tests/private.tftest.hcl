@@ -56,6 +56,17 @@ run "production_recovery" {
     error_message = "Production admission needs backup and zone recovery."
   }
 }
+run "qualification_budget" {
+  command = plan
+  variables {
+    maximum_profile_nodes = 1
+    log_daily_quota_gb    = 0.1
+  }
+  assert {
+    condition     = alltrue([for profile in azurerm_container_app_environment.runtime.workload_profile : profile.minimum_count == 0 && profile.maximum_count == 1]) && azurerm_log_analytics_workspace.runtime.daily_quota_gb == 0.1
+    error_message = "Qualification uses one scale-to-zero node and a 0.1 GiB/day log ceiling."
+  }
+}
 run "reject_mutable_image" {
   command = plan
   variables { application_image = "jarvis.azurecr.io/runtime:latest" }

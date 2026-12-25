@@ -3,7 +3,7 @@ schema_version = 1
 [validation]
 repository = "qtrpartners/jarvis-automation"
 workflow = ".github/workflows/jarvis-ci.yml"
-revision = "047d1286c9dd979ff4caa383ed7969a97021c91c"
+revision = "1a47901bb69ed3fcdd5ff433c8edb5a04bbea10d"
 allowed_callers = ["qtrpartners/jarvis"]
 token_permissions = ["contents:read"]
 cloud_permissions = false

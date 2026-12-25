@@ -25,6 +25,22 @@ variable "enable_jobs" {
   default     = false
   description = "Enable only after private image mirroring, owner admission bootstrap and reviewed database profiles."
 }
+variable "maximum_profile_nodes" {
+  type    = number
+  default = 2
+  validation {
+    condition     = contains([1, 2], var.maximum_profile_nodes)
+    error_message = "The reviewed profile ceiling is one or two nodes."
+  }
+}
+variable "log_daily_quota_gb" {
+  type    = number
+  default = -1
+  validation {
+    condition     = var.log_daily_quota_gb == -1 || (var.log_daily_quota_gb >= 0.023 && var.log_daily_quota_gb <= 1)
+    error_message = "Use the production default or a bounded qualification daily log cap."
+  }
+}
 variable "controller_principal_id" {
   type        = string
   description = "Existing dedicated trusted dispatcher identity; start/action permits template overrides."

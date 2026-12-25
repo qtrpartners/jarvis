@@ -86,7 +86,7 @@ jobs:
 
   validation:
     name: centralized validation
-    uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@047d1286c9dd979ff4caa383ed7969a97021c91c
+    uses: qtrpartners/jarvis-automation/.github/workflows/jarvis-ci.yml@1a47901bb69ed3fcdd5ff433c8edb5a04bbea10d
     permissions:
       contents: read
 

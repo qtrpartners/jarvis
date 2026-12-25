@@ -272,6 +272,17 @@ host/CI platforms. The explicit publisher switch also permits an identity create
 in the same plan without an unknown Terraform resource count.
 Private runner access, costs/retention and state migration remain pre-apply gates.
 
+The operator approved a $250/month Azure ceiling. The qualification root reduces
+the D16 maximum to one node, keeps its minimum at zero, and caps Log Analytics at
+0.1 GiB/day. The [qualification policy](../config/operations/azure-qualification.v1.json)
+reserves at most 20 node-hours/month and 12 temporary access hours, stops expansion
+at an estimated $225/month, and enables no automatic workload schedule. These are
+operator execution limits; Azure budget alerts are not a real-time hard billing
+cap. Check accrued cost and committed baseline before each qualification run.
+Persistent registry, database, private endpoints and management charges must fit
+the ceiling independently of compute. Retire temporary access resources after
+qualification and leave job nodes scaled to zero.
+
 `azure_release_qualification` is a paused, manual-only staging DAG. It runs the
 three accepted classes, controlled failure, one known-failure retry and timeout;
 it serializes tasks and allocates 24 GiB in the large-memory probe. A timeout
