@@ -81,6 +81,8 @@ class Evidence(Record):
     subject: Subject
     baseline_image_digest: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
     baseline_configuration_sha256: Hash
+    rollback_image_digest: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
+    rollback_configuration_sha256: Hash
     expected_result_sha256: Hash
     files_sha256: dict[Literal["jupyter", "marimo"], Hash]
     # These are the operator-approved working dates, including holiday decisions.
@@ -195,13 +197,13 @@ def evaluate(evidence: Evidence, *, now: datetime | None = None) -> dict:
             or drill.accepted_configuration_sha256 != drill.observed_configuration_sha256
             or drill.accepted_image_digest
             != (
-                evidence.baseline_image_digest
+                evidence.rollback_image_digest
                 if drill.kind == "rollback"
                 else evidence.subject.image_digest
             )
             or drill.accepted_configuration_sha256
             != (
-                evidence.baseline_configuration_sha256
+                evidence.rollback_configuration_sha256
                 if drill.kind == "rollback"
                 else evidence.subject.configuration_sha256
             )
