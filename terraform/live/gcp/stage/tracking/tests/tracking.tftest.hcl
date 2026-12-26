@@ -7,7 +7,7 @@ mock_provider "google" {
   }
   mock_resource "google_service_account" {
     defaults = {
-      name = "projects/qtr-jarvis-stage/serviceAccounts/jarvis-stage-tracking@qtr-jarvis-stage.iam.gserviceaccount.com"
+      name  = "projects/qtr-jarvis-stage/serviceAccounts/jarvis-stage-tracking@qtr-jarvis-stage.iam.gserviceaccount.com"
       email = "jarvis-stage-tracking@qtr-jarvis-stage.iam.gserviceaccount.com"
     }
   }
