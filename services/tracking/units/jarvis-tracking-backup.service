@@ -1,0 +1,8 @@
+[Unit]
+Description=Retain generation-bound MLflow artifact recovery inventory
+After=jarvis-tracking.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec jarvis-tracking-mlflow-1 python /app/backup.py capture
+TimeoutStartSec=1800
+UMask=0077

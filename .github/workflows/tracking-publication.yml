@@ -1,0 +1,139 @@
+name: tracking staging publication
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tracking-staging-publication-main
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {ref: '${{ github.sha }}', persist-credentials: false}
+      - name: Require exact passing source and service CI
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for workflow in ci.yml tracking.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$GITHUB_SHA" > "evidence/$workflow.json"
+          done
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          for name in ('ci.yml','tracking.yml'):
+              runs=json.loads(Path('evidence',name+'.json').read_text())['workflow_runs']
+              assert any(r['head_sha']==os.environ['GITHUB_SHA'] and r['status']=='completed' and r['conclusion']=='success' for r in runs), 'Exact main source/service CI must pass'
+          PY
+      - name: Verify protected staging identity
+        env:
+          PROJECT: ${{ vars.GCP_STAGING_PROJECT_ID }}
+          ACCOUNT: ${{ vars.GCP_STAGING_CI_SERVICE_ACCOUNT }}
+        run: |
+          [[ "$PROJECT" == qtr-jarvis-stage ]]
+          [[ "$ACCOUNT" == research-stage-ci@qtr-jarvis-stage.iam.gserviceaccount.com ]]
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          project_id: ${{ vars.GCP_STAGING_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_STAGING_CI_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+        with: {version: '>= 540.0.0'}
+      - run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        id: build
+        with:
+          context: services/tracking
+          file: services/tracking/Dockerfile
+          push: true
+          pull: true
+          build-args: SOURCE_SHA=${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          provenance: false
+          sbom: false
+      - name: Test the published digest offline
+        env: {DIGEST: '${{ steps.build.outputs.digest }}'}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE@$DIGEST"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint python "$IMAGE@$DIGEST" -c 'import mlflow,psycopg2,google.cloud.storage; assert mlflow.__version__ == "3.18.1"; print("MLflow 3.18.1 immutable runtime passed")' | tee evidence/smoke.log
+      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: evidence/sbom.spdx.json
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: json
+          output: evidence/trivy.json
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        with: {cosign-release: v3.0.6}
+      - name: Sign and verify the tested service digest
+        env: {DIGEST: '${{ steps.build.outputs.digest }}'}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$IMAGE@$DIGEST"
+          cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" --certificate-oidc-issuer https://token.actions.githubusercontent.com --output json "$IMAGE@$DIGEST" > evidence/cosign-verification.json
+      - name: Authenticate provenance registry client
+        run: |
+          python - <<'PY'
+          import base64,json,subprocess
+          from pathlib import Path
+          p=Path.home()/'.docker/config.json';c=json.loads(p.read_text())
+          token=subprocess.check_output(['gcloud','auth','print-access-token'],text=True).strip()
+          c.setdefault('auths',{})['us-central1-docker.pkg.dev']={'auth':base64.b64encode(('oauth2accesstoken:'+token).encode()).decode()}
+          p.write_text(json.dumps(c));p.chmod(0o600)
+          PY
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        id: provenance
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - name: Remove short-lived registry credential
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path.home()/'.docker/config.json'
+          if p.exists():
+              c=json.loads(p.read_text());c.get('auths',{}).pop('us-central1-docker.pkg.dev',None);p.write_text(json.dumps(c))
+          PY
+      - name: Record immutable tracking release
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os,json,hashlib,shutil
+          shutil.copy2(os.environ['BUNDLE'],'evidence/provenance.sigstore.json')
+          paths=['services/tracking/uv.lock','services/tracking/Dockerfile','evidence/sbom.spdx.json','evidence/trivy.json','evidence/cosign-verification.json','evidence/provenance.sigstore.json','evidence/smoke.log']
+          evidence={'schema_version':1,'service':'mlflow','version':'3.18.1','environment':'stage','source_sha':os.environ['GITHUB_SHA'],'image':os.environ['IMAGE']+'@'+os.environ['DIGEST'],'workflow_ref':os.environ['GITHUB_WORKFLOW_REF'],'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'sha256':{p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in paths}}
+          Path('evidence/tracking-release.json').write_text(json.dumps(evidence,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tracking-staging-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

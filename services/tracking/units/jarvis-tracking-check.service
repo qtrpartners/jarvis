@@ -1,0 +1,8 @@
+[Unit]
+Description=Verify MLflow authenticated metadata access and anonymous denial
+After=jarvis-tracking.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec jarvis-tracking-mlflow-1 python /app/runtime.py check
+TimeoutStartSec=45
+UMask=0077

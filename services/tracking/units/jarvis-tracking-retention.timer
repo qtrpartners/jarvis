@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily MLflow tombstone retention after a successful artifact backup
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=true
+Unit=jarvis-tracking-retention.service
+[Install]
+WantedBy=timers.target
