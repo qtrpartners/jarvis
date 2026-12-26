@@ -35,6 +35,7 @@ from ctl.commands._util import (
 )
 from ctl.compose_selection import compose_files, marimo_enabled
 from ctl.configuration import ConfigurationError, require_current_configuration
+from ctl.notebook_deploy import OperationUncertain, deploy_notebook
 from ctl.release import Release, parse_release_env, resolve_digest
 
 ROLES = ("control", "feed", "notebook")
@@ -400,6 +401,7 @@ def _collect_failure_logs(host: str, role: str, cloud: str) -> None:
                 f"sudo journalctl -u jarvis-compose@{role}.service -n 200 --no-pager",
             ],
             check=False,
+            timeout=15,
         )
         return
     remote_dir = f"/opt/research/{role}"
@@ -407,6 +409,7 @@ def _collect_failure_logs(host: str, role: str, cloud: str) -> None:
     sh(
         ["ssh", host, f"cd {remote_dir} && {compose_cmd} {flags} logs --tail 200"],
         check=False,
+        timeout=15,
     )
 
 
@@ -467,6 +470,10 @@ def _rollback_role(host: str, role: str, cloud: str, env: dict[str, str]) -> Rel
     previous = _read_release_file(host, f"{remote_dir}/.env.previous-tag")
     if previous is None:
         raise RuntimeError(f"{role} has no previous release")
+
+    if cloud == "gcp" and role == "notebook":
+        deploy_notebook(host, env, previous, uuid.uuid4().hex, rollback=True)
+        return previous
 
     _stage_previous_candidate(host, role)
     _preflight_candidate(host, role, cloud, env, previous)
@@ -734,6 +741,14 @@ def deploy(
     release_id = f"{env.get('RP_ENV', 'unknown')}-{resolved[:64]}-{datetime.now(UTC):%Y%m%d%H%M%S}"
     eprint(f"cloud: {cloud}  image: {release.reference(env['IMAGE'])}")
 
+    if cloud == "gcp" and targets == ("notebook",):
+        try:
+            deploy_notebook(hosts["notebook"], env, release, release_id)
+        except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
+            typer.secho(str(exc), fg=typer.colors.RED)
+            raise typer.Exit(1) from None
+        return
+
     prior_batch_release: Release | None = None
     if update_batch and "control" in targets:
         control_host = hosts["control"]
@@ -749,6 +764,10 @@ def deploy(
                 host = hosts[name]
                 remote_dir = f"/opt/research/{name}"
                 eprint(f"--- candidate {name} @ {host}")
+                if cloud == "gcp" and name == "notebook":
+                    deploy_notebook(host, env, release, release_id)
+                    activated.append((name, host))
+                    continue
                 _compose_files(name, env, remote_dir, host)
 
                 if cloud == "gcp":
@@ -820,6 +839,13 @@ def deploy(
                 ]
             )
         _record_release_evidence(env, targets, release, release_id)
+    except OperationUncertain as exc:
+        typer.secho(str(exc), fg=typer.colors.RED)
+        typer.secho(
+            "release outcome is unknown; inspect the host operation and all roles before recovery",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(1) from None
     except Exception:
         typer.secho("release transaction failed; restoring activated roles", fg=typer.colors.RED)
         if update_batch and "control" in targets and prior_batch_release is not None:

@@ -1,12 +1,25 @@
 from __future__ import annotations
 
 import stat
+import subprocess
 
 import typer
 from pytest import MonkeyPatch, raises
 
 from ctl.commands import deploy
 from ctl.commands._util import deployment_env, deployment_env_file
+
+
+def test_stalled_failure_log_collection_has_a_deadline(monkeypatch: MonkeyPatch) -> None:
+    from ctl.commands import _util
+
+    def stalled(command, **kwargs):
+        assert kwargs["timeout"] == 15
+        raise subprocess.TimeoutExpired(command, 15)
+
+    monkeypatch.setattr(_util.subprocess, "run", stalled)
+    # Diagnostic timeout cannot interrupt the caller's subsequent rollback.
+    deploy._collect_failure_logs("host", "notebook", "gcp")
 
 
 def test_notebook_uses_local_compose_by_default() -> None:

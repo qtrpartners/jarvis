@@ -131,11 +131,18 @@ PROHIBITED_DEPLOYMENT_KEYS = frozenset(
 )
 
 
-def sh(command: list[str], *, cwd: Path | None = None, check: bool = True) -> int:
+def sh(
+    command: list[str], *, cwd: Path | None = None, check: bool = True, timeout: int | None = None
+) -> int:
     """Run a command, echoing it first. Echoing is not decoration -- it is what
     makes a failed deploy reproducible by hand."""
     typer.secho("$ " + " ".join(shlex.quote(c) for c in command), fg=typer.colors.BRIGHT_BLACK)
-    result = subprocess.run(command, cwd=cwd or REPO_ROOT)
+    try:
+        result = subprocess.run(command, cwd=cwd or REPO_ROOT, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if not check:
+            return 124
+        raise typer.Exit(124) from None
     if check and result.returncode != 0:
         typer.secho(f"command failed with exit {result.returncode}", fg=typer.colors.RED)
         raise typer.Exit(result.returncode)
