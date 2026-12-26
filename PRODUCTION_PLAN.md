@@ -1276,6 +1276,11 @@ reset the original deadline or hide a missed obligation.
 
 ## 9. Critical path and first implementation backlog
 
+For the current prioritized closeout and implementation sequence, see the
+[2026-12-24 completion survey](docs/next-completion-survey-2026-12-24.md).
+It distinguishes pending acceptance PRs, new feature work, stale status entries
+and outstanding live production gates; it changes no acceptance decision.
+
 The critical path is:
 
 ```text
