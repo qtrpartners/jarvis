@@ -1,0 +1,8 @@
+[Unit]
+Description=Minute tracking authentication and metadata probe
+[Timer]
+OnBootSec=120
+OnUnitActiveSec=60
+Unit=jarvis-tracking-check.service
+[Install]
+WantedBy=timers.target

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import base64
 import configparser
 import json
 import os
 import re
 import sys
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def settings(path: Path) -> dict:
@@ -48,7 +50,7 @@ def secrets(config: dict) -> dict:
     from google.cloud import secretmanager
 
     response = secretmanager.SecretManagerServiceClient().access_secret_version(
-        request={"name": config["runtime_secret_version"]}
+        request={"name": config["runtime_secret_version"]}, retry=None, timeout=10
     )
     values = json.loads(response.payload.data)
     if set(values) != {
@@ -160,6 +162,37 @@ def health(config: dict) -> None:
             raise RuntimeError("tracking liveness failed")
 
 
+def check(config: dict) -> None:
+    health(config)
+    endpoint = f"http://127.0.0.1:{config.get('http_port', 5000)}/api/2.0/mlflow/experiments/search"
+    body = b'{"max_results":1}'
+    try:
+        with urlopen(
+            Request(endpoint, data=body, headers={"Content-Type": "application/json"}), timeout=5
+        ):
+            raise ValueError("anonymous tracking access was accepted")
+    except HTTPError as error:
+        if error.code not in {401, 403}:
+            raise
+    values = secrets(config)
+    authorization = base64.b64encode(
+        ("jarvis-stage-admin:" + values["admin_password"]).encode()
+    ).decode()
+    request = Request(
+        endpoint,
+        data=body,
+        headers={"Content-Type": "application/json", "Authorization": "Basic " + authorization},
+    )
+    with urlopen(request, timeout=10) as response:
+        if response.status != 200:
+            raise RuntimeError("authenticated tracking metadata query failed")
+    print(
+        json.dumps(
+            {"service": "tracking", "anonymous_denied": True, "authenticated_metadata_ready": True}
+        )
+    )
+
+
 def main() -> None:
     os.umask(0o077)
     config = settings(
@@ -169,6 +202,8 @@ def main() -> None:
         serve(config)
     elif sys.argv[1] == "health":
         health(config)
+    elif sys.argv[1] == "check":
+        check(config)
     else:
         raise ValueError("unknown tracking action")
 
