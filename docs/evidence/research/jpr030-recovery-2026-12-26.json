@@ -1,0 +1,211 @@
+{
+  "drills": [
+    {
+      "accepted_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "accepted_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "after_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "after_host_id": "1655388099525320374",
+      "before_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "before_host_id": "1655388099525320374",
+      "checks": {
+        "both_editors_reconnected": true,
+        "fixture_results_match": true,
+        "no_secret_leak": true,
+        "verified_durable_mount": true
+      },
+      "kind": "restart",
+      "observed_at": "2026-12-26T21:07:59.004229+00:00",
+      "observed_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "observed_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "subject": {
+        "configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+        "fixture_sha256": "be2b0351aa3373391b2ea9e27759f99612b34ce708fd165cde3f113f43b5aee5",
+        "host_image": "projects/qtr-jarvis-stage/global/images/jarvis-host-0d042d3540f5-202612250115",
+        "image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "lock_sha256": "dcae96d87d209cd2ffd616de360f5f65e589747f02c839ed8cfbf7c98f0f4ed9",
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      }
+    },
+    {
+      "accepted_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "accepted_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "after_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "after_host_id": "1655388099525320374",
+      "before_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "before_host_id": "1655388099525320374",
+      "checks": {
+        "both_editors_reconnected": true,
+        "fixture_results_match": true,
+        "forced_unhealthy_candidate": true,
+        "no_secret_leak": true,
+        "previous_service_set_restored": true,
+        "verified_durable_mount": true
+      },
+      "kind": "rollback",
+      "observed_at": "2026-12-26T21:11:07.185225+00:00",
+      "observed_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "observed_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "subject": {
+        "configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+        "fixture_sha256": "be2b0351aa3373391b2ea9e27759f99612b34ce708fd165cde3f113f43b5aee5",
+        "host_image": "projects/qtr-jarvis-stage/global/images/jarvis-host-0d042d3540f5-202612250115",
+        "image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "lock_sha256": "dcae96d87d209cd2ffd616de360f5f65e589747f02c839ed8cfbf7c98f0f4ed9",
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      }
+    },
+    {
+      "accepted_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "accepted_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "after_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "after_host_id": "1655388099525320374",
+      "before_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "before_host_id": "3956501314657263178",
+      "checks": {
+        "both_editors_reconnected": true,
+        "fixture_results_match": true,
+        "no_secret_leak": true,
+        "verified_durable_mount": true
+      },
+      "kind": "replacement",
+      "observed_at": "2026-12-26T21:07:02.201885+00:00",
+      "observed_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "observed_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "subject": {
+        "configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+        "fixture_sha256": "be2b0351aa3373391b2ea9e27759f99612b34ce708fd165cde3f113f43b5aee5",
+        "host_image": "projects/qtr-jarvis-stage/global/images/jarvis-host-0d042d3540f5-202612250115",
+        "image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "lock_sha256": "dcae96d87d209cd2ffd616de360f5f65e589747f02c839ed8cfbf7c98f0f4ed9",
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      }
+    },
+    {
+      "accepted_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "accepted_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "after_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "after_host_id": "2659899921206713532",
+      "before_files_sha256": {
+        "jupyter": "9b4bd808e9b4b58e5375306b129fb47a6c6eab3a21291a587f04d5c6b56e7f05",
+        "marimo": "49c2090874824bd88de999635cac3c2616ea3890315d460fcf03d8cb1c119d74"
+      },
+      "before_host_id": "3956501314657263178",
+      "checks": {
+        "fixture_results_match": true,
+        "isolated_without_identity": true,
+        "no_secret_leak": true,
+        "restored_source_hashes_match": true,
+        "verified_durable_mount": true
+      },
+      "kind": "restore",
+      "observed_at": "2026-12-26T20:38:27.367118+00:00",
+      "observed_configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+      "observed_image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "snapshot_id": "projects/qtr-jarvis-stage/global/snapshots/jpr030-workspace-20261226-ff86c0a3",
+      "subject": {
+        "configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+        "fixture_sha256": "be2b0351aa3373391b2ea9e27759f99612b34ce708fd165cde3f113f43b5aee5",
+        "host_image": "projects/qtr-jarvis-stage/global/images/jarvis-host-0d042d3540f5-202612250115",
+        "image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "lock_sha256": "dcae96d87d209cd2ffd616de360f5f65e589747f02c839ed8cfbf7c98f0f4ed9",
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      }
+    }
+  ],
+  "isolated_restore_cleanup": {
+    "live_workspace_and_snapshots_touched": false,
+    "observed_at": "2026-12-26T20:40:58.979346+00:00",
+    "temporary_boot_disk_absent": true,
+    "temporary_restored_disk_absent": true,
+    "temporary_vm_absent": true
+  },
+  "macos26_validation": "cancelled_after_runner_capacity_queue; not a pass",
+  "merged_main": "2bcbcf40e5570f404122bc2865819154925f53bc",
+  "preparation": {
+    "baseline_image_bytes": 1294294876,
+    "baseline_jupyter_median_seconds": 1.6387164920000146,
+    "budget_failures": [],
+    "candidate_image_bytes": 1377034977,
+    "candidate_jupyter_median_seconds": 1.6984766750001654,
+    "counts_as_pilot_day": false,
+    "elapsed_seconds": 1800.0237099290002,
+    "kind": "preparation",
+    "observed_at": "2026-12-26T21:07:02.201885+00:00",
+    "peak_rss_mib": 286.28125,
+    "readiness_seconds": 20.515695250000135,
+    "sample_count": 31
+  },
+  "private_receipt_sha256": {
+    "closeout-restart/result.json": "692744f5b034c03bca9708ccc93a89aaba39251f9da36f0ad2f5b4133e58157d",
+    "closeout-rollback/result.json": "6915c4f208a5af867fa51b11afbddfc6362548d1d87f655c2f90fd337df01d57",
+    "closeout-rollback/terminal-status.json": "dd846fc6bb01f3c53787c57d490870da8ede77cd443a3e20dd284738f01e259c",
+    "environment-preflight.json": "aa50dbd2b905cff028de87ee7445c005094afa78957d4d7bee2265c00bbea792",
+    "final-review.json": "bf23bb314740ac2c9716bb9e78f2f2c1f43394c9554daeb45091f926b3bb493e",
+    "isolated-cleanup.json": "4a37ab7dd2d1a74629a617d86ef89a7ba03e2e3699cf1f1a239c50556c6adc97",
+    "isolated-restore-result.json": "dc7ed3a40373b9a59406a488c39987c260335a7c1e145c84602bbfe326232534",
+    "new-host-baseline.json": "c0cfdeabad92019f06ca2baf746e822cd8a446aaa47105416289704335095865",
+    "preparations/preparation-0c7b936af6/measurement.json": "39e9ce3588c70ef5fe56e565f5ccec209713bf887da556328ec0fb8f96e3dd3a",
+    "replacement-browser-result.json": "38758d64634479a486ebeed7a8ac763fd4e83b380bbf918b7c86e06d290109db",
+    "replacement-fixture-result.json": "0364d505cdf2b10862a4353ec89916bfe252b2bb239830ebf2c9a8e33d71ab0c",
+    "replacement-startup.json": "b62196ca6c3719613342ca7d278a501289162694c205dcac7c5fe2b53ca6fee1",
+    "schedule-registration.json": "b465f994f11f3dd2a7b3a4d96f65d3e61ee7e3321f2d20d4b47b14ce710786d1"
+  },
+  "project": "qtr-jarvis-stage",
+  "record_kind": "unreviewed_notebook_recovery_and_pilot_preparation",
+  "recorded_at": "2026-12-26T21:11:25.611486+00:00",
+  "review": {
+    "accepted": false,
+    "actual_observation_days": 0,
+    "operating_reviewer": "Joshua Myers",
+    "operating_status": "pending",
+    "research_reviewer": "Joshua Myers",
+    "research_status": "pending"
+  },
+  "schedule": {
+    "cleanup_date": "2027-01-05",
+    "local_time": "10:00",
+    "registered": true,
+    "timezone": "America/Indiana/Indianapolis",
+    "utc_time": "15:00",
+    "working_dates": [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-04"
+    ]
+  },
+  "schema_version": 1,
+  "source_pr": 144,
+  "subject": {
+    "configuration_sha256": "4411630a760229b8636f422b00bf7e04563f6809fa557cb5660c93143e0df36a",
+    "fixture_sha256": "be2b0351aa3373391b2ea9e27759f99612b34ce708fd165cde3f113f43b5aee5",
+    "host_image": "projects/qtr-jarvis-stage/global/images/jarvis-host-0d042d3540f5-202612250115",
+    "image_digest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+    "lock_sha256": "dcae96d87d209cd2ffd616de360f5f65e589747f02c839ed8cfbf7c98f0f4ed9",
+    "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+  },
+  "terraform_changes": [],
+  "workspace_disk_replaced": false
+}

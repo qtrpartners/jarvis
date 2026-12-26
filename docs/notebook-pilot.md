@@ -1,6 +1,25 @@
 # JPR-030 staging acceptance
 
-The live pilot is open. On 2026-12-24, read-only IAP inspection found
+## Current checkpoint — 2026-12-26
+
+[PR #144](https://github.com/qtrpartners/jarvis/pull/144) is merged. Two-editor
+workspace-preserving host replacement, isolated identity-free snapshot restore,
+current-host restart and forced-unhealthy rollback passed. Both browser reconnects,
+saved-source hashes and both fixtures were verified. Temporary restore resources
+were removed, deletion protection restored and the full Terraform plan is clean.
+The complete preparation memory window passed; preparation counts as **0/5** days.
+
+The approved five-day pilot runs from this Mac at **10:00 AM Eastern (15:00 UTC)**
+on December 28–31 and January 4. Keep it awake and connected with IAP access and
+its Eastern timezone. Joshua Myers serves as both operating and research reviewer;
+both decisions remain pending. JPR-030 stays open until five real dated observations
+and explicit acceptance of their exact evidence. See the
+[recovery and scheduled-pilot handoff](notebook-pilot-acceptance-2026-12-26.md)
+for measured results, retained failures, the private review entrypoint and cleanup.
+
+## Earlier checkpoints
+
+The live pilot was opened for preparation. On 2026-12-24, read-only IAP inspection found
 `qtr-jarvis-stage/us-central1-a/research-stage-notebook` running a healthy Jupyter
 service on digest `sha256:1d3d986b100f420c9f65408b677c4541a9a27b38db0b76370e5758d9f61f9252`.
 Its older supervisor does not advertise the Marimo capability. This is a baseline

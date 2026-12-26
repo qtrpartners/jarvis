@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from scripts.notebook_pilot import DAILY_CHECKS, DRILL_CHECKS, Evidence, evaluate
+from scripts.notebook_pilot import DAILY_CHECKS, DRILL_CHECKS, RESTORE_CHECKS, Evidence, evaluate
 
 NOW = datetime(2026, 12, 24, 20, tzinfo=UTC)
 
@@ -67,7 +67,7 @@ def fixture():
             if kind == "rollback"
             else subject["configuration_sha256"]
         )
-        checks = DRILL_CHECKS | (
+        checks = (RESTORE_CHECKS if kind == "restore" else DRILL_CHECKS) | (
             {"forced_unhealthy_candidate", "previous_service_set_restored"}
             if kind == "rollback"
             else set()
@@ -119,6 +119,13 @@ def test_rollback_subject_is_required_without_inference():
     del raw["rollback_image_digest"]
     with pytest.raises(ValueError):
         result(raw)
+
+
+def test_isolated_restore_requires_identity_and_saved_source_checks():
+    raw = fixture()
+    restore = next(row for row in raw["drills"] if row["kind"] == "restore")
+    restore["checks"] = dict.fromkeys(DRILL_CHECKS, True)
+    assert "drill_safety_check_failed" in result(raw)["blockers"]
 
 
 @pytest.mark.parametrize(

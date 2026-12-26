@@ -108,6 +108,13 @@ DRILL_CHECKS = {
     "fixture_results_match",
     "no_secret_leak",
 }
+RESTORE_CHECKS = {
+    "verified_durable_mount",
+    "fixture_results_match",
+    "restored_source_hashes_match",
+    "isolated_without_identity",
+    "no_secret_leak",
+}
 
 
 def passed(checks: dict[str, bool], expected: set[str]) -> bool:
@@ -209,7 +216,7 @@ def evaluate(evidence: Evidence, *, now: datetime | None = None) -> dict:
             )
         ):
             blockers.add("drill_release_configuration_drift")
-        checks = DRILL_CHECKS | (
+        checks = (RESTORE_CHECKS if drill.kind == "restore" else DRILL_CHECKS) | (
             {"forced_unhealthy_candidate", "previous_service_set_restored"}
             if drill.kind == "rollback"
             else set()
