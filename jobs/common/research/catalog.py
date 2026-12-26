@@ -60,7 +60,17 @@ def resolve(manifest_uri: str) -> dict:
         Path(root.path).resolve()
     ):
         raise DataAccessError("local run manifest escapes the approved storage boundary")
-    manifest = RunManifest.model_validate(storage.read_json(manifest_uri))
+    manifest = RunManifest.model_validate(storage.read_bounded_json(manifest_uri))
+    prefix = manifest_uri.removesuffix("/run-manifest.json")
+    if not prefix.endswith("/artifacts/research/" + manifest.request.run_id):
+        raise DataAccessError("manifest reference differs from its immutable research run")
+    marker = storage.read_bounded_json(prefix + "/_SUCCESS")
+    if (marker.get("job"), marker.get("run_id")) != ("research", manifest.request.run_id):
+        raise DataAccessError("manifest has no matching successful research publication")
+    recorded = [x for x in marker.get("artifacts", []) if x["path"] == "run-manifest.json"]
+    actual = [x for x in storage.artifact_manifest(prefix) if x["path"] == "run-manifest.json"]
+    if len(recorded) != 1 or actual != recorded:
+        raise DataAccessError("published run manifest changed")
     policy = AnalysisPolicy.from_env()
     if (manifest.request.environment, manifest.request.project, manifest.request.actor) != (
         policy.environment,

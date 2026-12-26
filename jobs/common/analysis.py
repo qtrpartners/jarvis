@@ -265,8 +265,12 @@ def catalog() -> dict[str, Any]:
         documentation = policy.catalog.get(name)
         if documentation:
             entry = CatalogEntry.model_validate(documentation)
-            if not mapping.contract or entry.owner != mapping.contract.owner:
-                raise AnalysisDenied("catalog ownership differs from the approved source")
+            if (
+                not mapping.contract
+                or entry.owner != mapping.contract.owner
+                or entry.calendar != mapping.calendar
+            ):
+                raise AnalysisDenied("catalog ownership/calendar differs from the approved source")
             entries[name] = entry.model_dump(mode="json")
     return {
         name: {
