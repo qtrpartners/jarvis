@@ -1,0 +1,449 @@
+{
+  "actual_control_publisher_permissions": {
+    "admin_database_tls_and_named_user_secrets_denied": true,
+    "identity": "research-stage-control@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "journal_create_get_list_allowed": true,
+    "journal_delete_and_update_denied": true,
+    "observed_at": "2026-12-26T23:26:28.530106+00:00",
+    "private_tls_authenticated_sink_access": true,
+    "publisher_secret_access": true,
+    "scope": "actual attached staging control identity, read-only native IAM and private TLS checks"
+  },
+  "airflow_harness_native": {
+    "duplicate_graph_unchanged": true,
+    "forced_replay": {
+      "delivered": 12,
+      "next_cursor": "",
+      "pending": 0,
+      "scanned": 12
+    },
+    "input_edges": 2,
+    "observed_at": "2026-12-26T23:17:49.315163+00:00",
+    "output_edges": 2,
+    "parent_run_key": "ae763640d7c89481d8e449c4db64ef52d71ed9ee1534119d57a816e631cc6095",
+    "parent_states": [
+      "COMPLETE",
+      "START"
+    ],
+    "platform_image": "sha256:20a8881b9b43510426bfba55b9d91e8b67fea5dc295c52790ac445c28117759e",
+    "qualification_seconds": 45.57022187500115,
+    "run_key": "c4b581515ab76bcd359fbd76a3e577c49ad0ba66f9219c15d4f6ed345e132fc3",
+    "scope": "native GCP host, isolated actual Airflow DAG + harness + approved synthetic SQLite databases, private GCS/TLS/PostgreSQL sink; no Cloud Run rollout or pilot change",
+    "source_sha": "7929a481763836262442e358b75487bf72e4f988",
+    "started_at": "2026-12-26T23:17:03.745222+00:00"
+  },
+  "backup_retention_policy": {
+    "artifact_lifecycle": {
+      "rule": [
+        {
+          "action": {
+            "type": "Delete"
+          },
+          "condition": {
+            "daysSinceNoncurrentTime": 90,
+            "isLive": false,
+            "numNewerVersions": 1
+          }
+        }
+      ]
+    },
+    "artifact_versioning_enabled": true,
+    "backup_lifecycle": {
+      "rule": [
+        {
+          "action": {
+            "type": "Delete"
+          },
+          "condition": {
+            "age": 90
+          }
+        }
+      ]
+    },
+    "daily_future_cycles_not_claimed_observed": true,
+    "observed_at": "2026-12-26T23:29:44.095304+00:00",
+    "sql_backup_policy": {
+      "backupRetentionSettings": {
+        "retainedBackups": 14,
+        "retentionUnit": "COUNT"
+      },
+      "backupTier": "STANDARD",
+      "enabled": true,
+      "kind": "sql#backupConfiguration",
+      "pointInTimeRecoveryEnabled": true,
+      "replicationLogArchivingEnabled": true,
+      "startTime": "05:00",
+      "transactionLogRetentionDays": 7,
+      "transactionalLogStorageState": "CLOUD_STORAGE"
+    },
+    "successful_initial_artifact_inventory": {
+      "bytes": 23085,
+      "database_backup_id": null,
+      "manifest": "manifests/20261226T231335Z-466a111b3b7d49958f80a6ee4f531a19.json",
+      "object_count": 7,
+      "sha256": "7f324fb39f3a7dc72a65f50d1e64d031e6956f323c9fb0514fab1f54714011ab"
+    }
+  },
+  "experiment_and_artifact_recovery": {
+    "artifact_bucket": "qtr-jarvis-stage-mlflow-restore-c1ff9d4a",
+    "artifact_sha256": "cef806865a0fdfe70feee52a6b93b5d5ac586780a3b5b9b5e4776c4adbea1c37",
+    "backup_id": "1798322927997",
+    "database": "jpr021-restore-c1ff9d4a",
+    "experiment_id": "1",
+    "experiment_restored": true,
+    "named_user_and_permission_restored": true,
+    "observed_at": "2026-12-26T23:12:12.426732+00:00",
+    "original_metadata_and_artifact_destinations_untouched": true,
+    "restored_artifact_inventory": {
+      "destination": "qtr-jarvis-stage-mlflow-restore-c1ff9d4a",
+      "manifest_sha256": "1428df7164c6b26675450210d28d0683ec5d5da0e8644dfea6f141c61457e57b",
+      "restored_objects": 2
+    },
+    "run_id": "aa4d77887a184436999ec78c487f9b65",
+    "run_metadata_restored": true,
+    "scope": "published signed service, isolated metadata/auth restore and previously copied generation-bound artifacts",
+    "service_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow@sha256:4845d6dc2a9639fddbfbaa5df5a575def4bd72302a594af14ab61425b093d5cd",
+    "source_and_input_references_match": true,
+    "started_at": "2026-12-26T23:10:26.589076+00:00",
+    "validation_seconds": 107.26659904199914
+  },
+  "infrastructure_clean_plan": {
+    "backend_prefix": "research/tracking/stage",
+    "changes": [],
+    "existing_resources_modified": false,
+    "plan_sha256": "a35c61ebe2ccb16cbb562adc436320f85dfd2e22cdab44277e9185ad2564425c",
+    "project": "qtr-jarvis-stage",
+    "scope": "extend only archived-version retention; no object deletion"
+  },
+  "infrastructure_retention_source": "494ea91a6a342ccc0bb26157867e582ae32d61f9",
+  "isolated_graph_reconstruction": {
+    "counts": {
+      "ol_edges": 4,
+      "ol_events": 7,
+      "ol_parents": 3
+    },
+    "duplicate_replay_unchanged": true,
+    "events": 7,
+    "isolated_database": "jpr021-restore-c1ff9d4a",
+    "isolated_graph_reconstructed": true,
+    "metadata_and_edges_match": true,
+    "observed_at": "2026-12-26T23:05:39.217690+00:00",
+    "primary_untouched": true,
+    "run_keys": [
+      "6d8542edf5d5ee248f8d017da98d1f3de5c3c36c327c652e75cf728b18a791ea",
+      "c352ea6178d5027cd15deeb5d574bc4bcb322b8d85efda553f497c1f9b4a9d2c"
+    ],
+    "source": "immutable private GCS lineage journal, no primary SQL export"
+  },
+  "journal_index_outage": {
+    "event_id": "fbdb1a7732976d4267b785f0a331197e9f7f04a6ed049fd0cdb8461896a59367",
+    "original_event_reconciled": true,
+    "publication_succeeded_during_index_outage": true,
+    "publication_uri": "/qualification/index-outage-fixture/owned-report/_SUCCESS",
+    "scope": "injected journal-index write failure on native host; actual GCS reconciliation"
+  },
+  "limits": [
+    "Native Airflow/harness fixture ran on dedicated sink host identity with approved synthetic SQLite source databases; no provider batch execution claim.",
+    "Normal shared notebook/control/batch release remains frozen for JPR-030; new runtime defaults to lineage disabled until explicit approved configuration.",
+    "Immutable artifact recovery proved; no atomic concurrent-overwrite recovery or full-service RPO/RTO claim.",
+    "Future daily backup/retention cycles and native aged deletion are not claimed observed.",
+    "AWS/Azure native qualification, source-owner/business review and integrated P8 production acceptance remain separate.",
+    "Five-day pilot remains 0/5 at this observation; actual dates and hash-specific human reviews are still required."
+  ],
+  "lineage_deployment": {
+    "deployment_seconds": 20.30046408400085,
+    "digest_and_revision_verified": true,
+    "health": {
+      "anonymous_denied": true,
+      "authenticated_health": true,
+      "certificate_days_remaining": 364,
+      "delivery": {
+        "delivered": 0,
+        "next_cursor": "",
+        "observed_at": "2026-12-26T23:45:53.288258+00:00",
+        "pending": 0,
+        "scanned": 12,
+        "state": "ready"
+      }
+    },
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/lineage@sha256:843478b4f02d4c57fec1efef1184e7123602b4fc14366b5495f10961d864c7f4",
+    "observed_at": "2026-12-26T23:46:03.711113+00:00",
+    "publication_run_id": "52026007910",
+    "signature_and_provenance_verified": true,
+    "source_sha": "879b9541a8ee9283b9b0c8a2ced2f848887975cc",
+    "tracking_primary_untouched": true,
+    "units": {
+      "jarvis-lineage-check.service": {
+        "ActiveState": "inactive",
+        "ExecMainStatus": "0",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "static"
+      },
+      "jarvis-lineage-check.timer": {
+        "ActiveState": "active",
+        "Result": "success",
+        "SubState": "waiting",
+        "UnitFileState": "enabled"
+      },
+      "jarvis-lineage.service": {
+        "ActiveState": "active",
+        "ExecMainStatus": "0",
+        "Result": "success",
+        "SubState": "exited",
+        "UnitFileState": "enabled"
+      }
+    }
+  },
+  "lineage_release": {
+    "environment": "stage",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/lineage@sha256:843478b4f02d4c57fec1efef1184e7123602b4fc14366b5495f10961d864c7f4",
+    "run_attempt": "1",
+    "run_id": "52026007910",
+    "schema_version": 1,
+    "service": "lineage",
+    "sha256": {
+      "evidence/cosign-verification.json": "ad54ed328274d4e535974e680efecfbdc11e58441af9f3b890720005c13f326f",
+      "evidence/provenance.sigstore.json": "c95c4d2861541041c05445311325683d79332d382a857b5b19f41d506a320ce2",
+      "evidence/sbom.spdx.json": "15a5f139dc87e6f9e31800e29383df7a8b55f9127e58a307a9dccdf2f2f8f37d",
+      "evidence/smoke.log": "f6b006003e81cd84df0f4eeb92a3081f706c21d8856d796b3b1bfa1c3a4e3b5e",
+      "evidence/trivy.json": "e2174b0416f22894bb20bc0bb5678bba799bd7b82a85a13aac7e703300ee825b",
+      "jobs/common/lineage.py": "34095c0f9f84b2a403ad728d824269753f4b1a0482edeac90d59dc515c22e6e4",
+      "services/lineage/Dockerfile": "5db3c252c6422d2f03f6546bea587bd1ddb68c29c56bafa2dd349ba4b7c98e9a",
+      "services/lineage/server.py": "664695a92b6e5ba605544b58b9fc4ce413a3335dd9c2e935bed32a8855b09683",
+      "services/lineage/uv.lock": "46fee880d1d1b57bb4f761c994b29c3a524d2b3c1a82f266bf779ee350c21384"
+    },
+    "source_sha": "879b9541a8ee9283b9b0c8a2ced2f848887975cc",
+    "version": "0.1.0",
+    "workflow_ref": "qtrpartners/jarvis/.github/workflows/lineage-publication.yml@refs/heads/main"
+  },
+  "lineage_signed_replay": {
+    "duplicate_graph_unchanged": true,
+    "forced_replay": {
+      "delivered": 12,
+      "next_cursor": "",
+      "pending": 0,
+      "scanned": 12
+    },
+    "graph_metadata_and_edges_match": true,
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/lineage@sha256:843478b4f02d4c57fec1efef1184e7123602b4fc14366b5495f10961d864c7f4",
+    "observed_at": "2026-12-26T23:46:09.496200+00:00",
+    "run_key": "c4b581515ab76bcd359fbd76a3e577c49ad0ba66f9219c15d4f6ed345e132fc3",
+    "source_sha": "879b9541a8ee9283b9b0c8a2ced2f848887975cc"
+  },
+  "linked_experiment_and_catalog": {
+    "catalog_sources": [
+      {
+        "checksum": "0523b229a63a316e62188ce5f59265223b1b38cecad192b07f7153d23b5d6bd3",
+        "dataset": "universe",
+        "snapshot_id": "synthetic_v1"
+      },
+      {
+        "checksum": "0f31476bac316ce6f6300ecd073b36c7ce70d1b91a8b03289d4db179362bd313",
+        "dataset": "prices",
+        "snapshot_id": "synthetic_v1"
+      }
+    ],
+    "experiment_id": "2",
+    "lineage_run_key": "6d8542edf5d5ee248f8d017da98d1f3de5c3c36c327c652e75cf728b18a791ea",
+    "manifest_artifact_roundtrip": true,
+    "mlflow_run_id": "ac4fdb9291964092a1ce7444e12a9a31",
+    "named_owner_identity": "joshua-myers",
+    "research_metrics": {
+      "instrument_count": 2.0,
+      "mean_close": 11.5,
+      "seed_draw": 0.8450747927979015
+    },
+    "research_run_id": "cf16e1153359430ea6e1361cb10db418"
+  },
+  "pilot_preservation": {
+    "editors": {
+      "jarvis-notebook-jupyter-1": {
+        "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base:465d26679ad1203bcce5b4e910a3f2bd9058e515-51816525288-1@sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "running": true,
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      },
+      "jarvis-notebook-marimo-1": {
+        "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base:465d26679ad1203bcce5b4e910a3f2bd9058e515-51816525288-1@sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+        "running": true,
+        "source_sha": "465d26679ad1203bcce5b4e910a3f2bd9058e515"
+      }
+    },
+    "observed_at": "2026-12-26T23:16:50.737641+00:00",
+    "pilot_days_counted": 0,
+    "pinned_ssh_route_unchanged": true,
+    "registered_schedule_unchanged": true,
+    "scope": "read-only preservation check, not a pilot observation",
+    "working_dates": [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-04"
+    ]
+  },
+  "receipt_sha256": {
+    "lineage/control-publisher-qualification.json": "2cbddb48ee17784a399e79206096fb6d48fe2ab035680a4bd0205bf4e03aa913",
+    "lineage/isolated-graph-reconstruction.json": "970559c10de250bb8f58a685bdd43f786dd87ab76cdadcf5dfb8918061efe9c3",
+    "lineage/linked-experiment.json": "54513c301e92bd1a903feddd54bb59279d1fb14a073de6fd7f1bcec1efb97b95",
+    "lineage/native-index-outage.json": "76fb53c8e63754970d4443c7bdf4d46f3dc75ef9f52001111939bbef9f5a2683",
+    "lineage/native-lineage-qualification.json": "5d885aa61763f8c81780300d2ee599c4f99c27ec98e78085b6f10b45d601235c",
+    "lineage/pilot-preservation.json": "2609fc837894db1cce58cc667f603aec0b7bc2a8a8da39208909527b301f3913",
+    "lineage/publication/lineage-release.json": "7db636b29455221840d493723cc2b4163fa7d52fb7213095b0481e34548b8171",
+    "lineage/published-deployment.json": "e1659f53924181bb54f985bc19279b233e6fcd13c621c9c385e76b747c04522c",
+    "lineage/published-provenance-verification.json": "e22f2e66876590ce3f4d1795c6fca257f1ec33d853bc16cbfb16bab2f82c9410",
+    "lineage/published-replay-qualification.json": "f2640dbe5a6f30e633c7c8aecadd15e4984ac8ed3aefaf749c14d21b16a6a739",
+    "lineage/qualified-df2a69e/harness-receipt.json": "869c7ef6bb928ab8d5e635adcf20c37af15b7a535094333b1f15742dae0d32e8",
+    "tracking/browser-qualification.json": "95c5de7d5ae503a22ddd9aeb67ad730a9c0792edb2a17862b40d8fb48964d0b7",
+    "tracking/cleanup-verified.json": "33cfd06dd0a4650cdff2079d2a57e2e95207034a24e92a844b97837f8a578f85",
+    "tracking/native-backup-policy.json": "9ff8bf929b9ef78ddf1fb8fd1546601456ad1031340eff1ca61edf972dcd63ec",
+    "tracking/operating-state.json": "65d4c3e90b501a3a012bea50507bb859370504d716ee21a52033ecc6220dadf3",
+    "tracking/publication/tracking-release.json": "b3a240552f6cc73223a27f946d161af4e2d116fcd2a6f7a180425488ffeb8bb0",
+    "tracking/published-deployment.json": "79f25d279b7813204224449f36ed61c97556b5f76f04d884331904f7de16887a",
+    "tracking/published-isolated-tracking-restore.json": "e33349f993059bcd3218d937b4821eb3987a9631b4dc5a46de826f773b8213d1",
+    "tracking/published-provenance-verification.json": "9ec36672c8494e541fc8f423f513586b545c9c6b23c496ec7b21f3ab1d6932bf",
+    "tracking/published-qualification.json": "f04bee636ad9368f062cbb6379cfc94a8a8b7d7574a5239a31aef46798e43d02"
+  },
+  "recorded_at": "2026-12-26T23:46:22.084788+00:00",
+  "restore_cleanup": {
+    "backup_id": "1798322927997",
+    "daily_14_backup_and_7_day_pitr_policy_unchanged": true,
+    "observed_at": "2026-12-26T23:15:29.574378+00:00",
+    "owned_on_demand_test_backup_deleted_after_verified_restore": true,
+    "primary_service_untouched": true,
+    "temporary_bucket_absent": true,
+    "temporary_sql_absent": true
+  },
+  "schema_version": 1,
+  "scope": "JPR-021/022 engineering and native GCP staging component qualification; no P8 integrated/production acceptance",
+  "tracking_access": {
+    "anonymous_denied": true,
+    "artifact_sha256": "60619d1adc6507fa6da7b3bd525a767b2aea75dd50f9a2800f23c4fc8dc6d201",
+    "artifact_uri": "mlflow-artifacts:/2/ac4fdb9291964092a1ce7444e12a9a31/artifacts",
+    "experiment_id": "2",
+    "fixture_id": "2b9a4930910a496cabd0660393650759",
+    "fixture_kind": "synthetic_tracking_service_recovery",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow@sha256:4845d6dc2a9639fddbfbaa5df5a575def4bd72302a594af14ab61425b093d5cd",
+    "invalid_password_denied": true,
+    "metrics": {
+      "synthetic_loss": 0.125
+    },
+    "named_owner_roundtrip_passed": true,
+    "observed_at": "2026-12-26T23:09:44.542124+00:00",
+    "params": {
+      "fixture": "owned-recovery",
+      "input_snapshot_id": "synthetic-2b9a4930910a496cabd0660393650759"
+    },
+    "qualification_scope": "published pinned GCP stage service",
+    "read_only_user_cannot_write": true,
+    "revocation_passed": true,
+    "run_id": "ac4fdb9291964092a1ce7444e12a9a31",
+    "source_sha": "f1a9d7e07c1d4331b286e1ce59c28dc9e36b3d52",
+    "ungranted_user_denied": true
+  },
+  "tracking_browser": {
+    "authenticated_browser_api_access": true,
+    "experiment_id": "2",
+    "headless_chromium_named_user_run_page": true,
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow@sha256:4845d6dc2a9639fddbfbaa5df5a575def4bd72302a594af14ab61425b093d5cd",
+    "observed_at": "2026-12-26T23:27:58.006164+00:00",
+    "run_id": "ac4fdb9291964092a1ce7444e12a9a31",
+    "scope": "named owner over pinned IAP/SSH, no traces or credential persistence",
+    "synthetic_metric_visible": true
+  },
+  "tracking_deployment": {
+    "deployment_seconds": 98.14784345899898,
+    "digest_and_revision_verified": true,
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow@sha256:4845d6dc2a9639fddbfbaa5df5a575def4bd72302a594af14ab61425b093d5cd",
+    "observed_at": "2026-12-26T23:09:12.798010+00:00",
+    "publication_run_id": "52021537075",
+    "runtime_identity_publisher": false,
+    "signature_and_provenance_verified": true,
+    "source_sha": "f1a9d7e07c1d4331b286e1ce59c28dc9e36b3d52"
+  },
+  "tracking_release": {
+    "environment": "stage",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/jarvis-tracking/mlflow@sha256:4845d6dc2a9639fddbfbaa5df5a575def4bd72302a594af14ab61425b093d5cd",
+    "run_attempt": "1",
+    "run_id": "52021537075",
+    "schema_version": 1,
+    "service": "mlflow",
+    "sha256": {
+      "evidence/cosign-verification.json": "8540d5603799bc42dbe2e87294ff256df5d88393b96cc0c96251b65d496327aa",
+      "evidence/provenance.sigstore.json": "288dd80f9ddb055aa1c86116317c97e0e44fab6a26e67e66488d4a8d9274a9e4",
+      "evidence/sbom.spdx.json": "21284a6dec35e66722b83bd620556767dbd310cd6572a8ea73737bf3e9b226d6",
+      "evidence/smoke.log": "9346de7b9b950afae3e85f4af4943154fc4e071dbd74172e51299f2040971ecc",
+      "evidence/trivy.json": "f9ed0ea26bfa653a0873b18e253ae637b995e7c53eb710e43d9ec9766d71b9a4",
+      "services/tracking/Dockerfile": "a6a11c389c77e851fe2d090a6669d5a51e3363a0ce6376837783df7e550327e5",
+      "services/tracking/uv.lock": "249c5391cb90927ff5070f18a81bb7fcaff882722656690c9febd94eef851aa1"
+    },
+    "source_sha": "f1a9d7e07c1d4331b286e1ce59c28dc9e36b3d52",
+    "version": "3.18.1",
+    "workflow_ref": "qtrpartners/jarvis/.github/workflows/tracking-publication.yml@refs/heads/main"
+  },
+  "tracking_supervision": {
+    "health": {
+      "anonymous_denied": true,
+      "authenticated_metadata_ready": true,
+      "service": "tracking"
+    },
+    "jarvis-tracking-backup.service": {
+      "ExecMainStatus": "0",
+      "Result": "success"
+    },
+    "jarvis-tracking-backup.timer": {
+      "ActiveState": "active",
+      "NextElapseUSecRealtime": "Sun 2026-12-27 05:20:00 UTC",
+      "SubState": "waiting",
+      "UnitFileState": "enabled"
+    },
+    "jarvis-tracking-check.service": {
+      "ExecMainStatus": "0",
+      "Result": "success"
+    },
+    "jarvis-tracking-check.timer": {
+      "ActiveState": "active",
+      "NextElapseUSecRealtime": "",
+      "SubState": "waiting",
+      "UnitFileState": "enabled"
+    },
+    "jarvis-tracking-retention.service": {
+      "ExecMainStatus": "0",
+      "Result": "success"
+    },
+    "jarvis-tracking-retention.timer": {
+      "ActiveState": "active",
+      "NextElapseUSecRealtime": "Sun 2026-12-27 06:00:00 UTC",
+      "SubState": "waiting",
+      "UnitFileState": "enabled"
+    },
+    "jarvis-tracking.service": {
+      "ActiveState": "active",
+      "SubState": "exited",
+      "UnitFileState": "enabled"
+    },
+    "observed_at": "2026-12-26T23:13:47.128492+00:00",
+    "retention_inventory": {
+      "active_runs_eligible": false,
+      "applied": false,
+      "eligible_runs": 0,
+      "held_or_model_referenced_runs_eligible": false,
+      "retention_days": 30
+    }
+  },
+  "validation": {
+    "focused_lineage_local": "9 passed, 1 explicit PostgreSQL-service skip",
+    "lineage_ci": "real PostgreSQL test enabled and passed",
+    "lineage_pr": "https://github.com/qtrpartners/jarvis/pull/147",
+    "lineage_pr_checks_passed": 21,
+    "mypy_jobs_ctl": "passed",
+    "ruff": "passed",
+    "terraform_mock_tests_passed": 2,
+    "tracking_pr": "https://github.com/qtrpartners/jarvis/pull/146",
+    "tracking_pr_checks_passed": 20
+  },
+  "work_item_status": {
+    "JPR-021": "native GCP staging service qualified",
+    "JPR-022": "implementation and native GCP component qualification complete"
+  }
+}

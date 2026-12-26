@@ -32,8 +32,8 @@ run "private_tracking_boundaries" {
     error_message = "Dedicated tracking metadata requires fourteen backups and PITR."
   }
   assert {
-    condition     = google_storage_bucket.artifacts.versioning[0].enabled && google_storage_bucket.artifacts.public_access_prevention == "enforced" && one(google_storage_bucket.artifacts.lifecycle_rule[0].condition).with_state == "ARCHIVED"
-    error_message = "Active artifacts must survive lifecycle processing with private versioned storage."
+    condition     = google_storage_bucket.artifacts.versioning[0].enabled && google_storage_bucket.artifacts.public_access_prevention == "enforced" && one(google_storage_bucket.artifacts.lifecycle_rule[0].condition).with_state == "ARCHIVED" && one(google_storage_bucket.artifacts.lifecycle_rule[0].condition).days_since_noncurrent_time == 90
+    error_message = "Live artifacts survive indefinitely; old versions survive ninety days after replacement."
   }
   assert {
     condition     = length(google_artifact_registry_repository_iam_member.builder) == 0
