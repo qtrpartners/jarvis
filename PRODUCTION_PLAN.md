@@ -1087,12 +1087,17 @@ are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028/029
 all-provider browser/release gates and shared-code research validation in merged
 #141. The published GCP candidate runs both editors and passed live tunneled
 save/reopen, authenticated WebSocket, shared-file and deterministic fixture checks.
-[JPR-030](docs/notebook-pilot.md) still requires live recovery drills and the five-working-day
-pilot. Live acceptance remains open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+[JPR-030](docs/notebook-pilot.md) has passed live two-editor restart, workspace-preserving
+host replacement, isolated identity-free snapshot restore and forced-unhealthy rollback.
+The full preparation memory window passed. Five actual pilot days and explicit
+operating/research acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
 The [December 26 recovery record](docs/notebook-deployment-recovery-2026-12-26.md)
 documents verified accepted-state recovery and a native unhealthy-candidate rollback
 after deliberate controller termination. Notebook transactions now execute on the
-host; the remaining replacement/isolated-restore/pilot gates stay open.
+host. The [recovery and pilot handoff](docs/notebook-pilot-acceptance-2026-12-26.md)
+records the completed recovery gates and registered local 10:00 AM Eastern checks
+on December 28–31 and January 4. Joshua Myers is assigned both review roles.
+Preparation is 0/5 pilot days; no operating/research acceptance is prefilled.
 Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live
