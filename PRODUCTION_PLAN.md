@@ -1113,6 +1113,11 @@ maps every section-12 capability to one accountable work item and acceptance tes
   dataset discovery with ownership, licensing, quality and snapshot metadata;
   emit and reconcile OpenLineage from Airflow and the harness. Tracking/lineage
   outages must not corrupt an otherwise valid publication or lose queued events.
+  Native GCP staging service/component engineering for
+  JPR-021/022 is qualified on 2026-12-26; see the
+  [acceptance record](docs/tracking-lineage-acceptance-2026-12-26.md). The frozen
+  pilot/shared-runtime rollout, provider parity and integrated P8 production
+  acceptance remain separate gates.
 - **P8.3 / REX-003 — Locked profiles and managed compute.** Qualify `core`, `quant`,
   `ml` and `gpu` profiles and CPU/high-memory/accelerator execution, with resource
   admission, cost attribution, idle shutdown and TTL. An accelerator backend must
@@ -1354,8 +1359,11 @@ Create the first work items in this order:
     **Complete locally under P5.8; native cloud acceptance pending.**
 21. `JPR-021` — deploy an authenticated MLflow tracking service with a dedicated
     metadata database, object-storage artifacts, backup policy, and retention rules.
+    **Native GCP staging service qualified; [evidence](docs/tracking-lineage-acceptance-2026-12-26.md).**
 22. `JPR-022` — introduce a dataset catalog and OpenLineage events for Airflow and the
     shared job harness; verify an end-to-end input-to-result lineage graph.
+    **Implemented and native GCP component-qualified; shared-runtime rollout
+    remains outside the frozen pilot. [Evidence](docs/tracking-lineage-acceptance-2026-12-26.md).**
 23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
 24. `JPR-024`–`JPR-030` — deliver required Marimo runtime, authenticated service,
