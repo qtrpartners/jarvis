@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import typer
-from pytest import MonkeyPatch, raises
+from pytest import MonkeyPatch, mark, raises
 
 from ctl import release as release_model
 from ctl.commands import deploy, release
@@ -122,8 +122,9 @@ def test_production_control_cannot_skip_release_probe(monkeypatch: MonkeyPatch) 
     assert resolved is False
 
 
+@mark.parametrize("notebook_uncertain", [False, True])
 def test_failed_synthetic_probe_rolls_back_batch_and_hosts_in_reverse_order(
-    monkeypatch: MonkeyPatch, tmp_path: Path
+    monkeypatch: MonkeyPatch, tmp_path: Path, notebook_uncertain: bool
 ) -> None:
     candidate = release_model.Release("candidate", DIGEST_A)
     previous = release_model.Release("previous", DIGEST_B)
@@ -158,6 +159,12 @@ def test_failed_synthetic_probe_rolls_back_batch_and_hosts_in_reverse_order(
     monkeypatch.setattr(deploy, "_promote_candidate", lambda *args: True)
     monkeypatch.setattr(deploy, "_activate_role", lambda *args: None)
     monkeypatch.setattr(deploy, "_verify_remote_logs", lambda *args: None)
+
+    def notebook(*args):
+        if notebook_uncertain:
+            raise deploy.OperationUncertain("host operation still owns rollback")
+
+    monkeypatch.setattr(deploy, "deploy_notebook", notebook)
     monkeypatch.setattr(
         deploy,
         "_update_batch_image",
@@ -183,13 +190,17 @@ def test_failed_synthetic_probe_rolls_back_batch_and_hosts_in_reverse_order(
             synthetic=True,
         )
 
-    assert events == [
-        "batch:candidate",
-        "batch:previous",
-        "rollback:notebook",
-        "rollback:feed",
-        "rollback:control",
-    ]
+    assert events == (
+        []
+        if notebook_uncertain
+        else [
+            "batch:candidate",
+            "batch:previous",
+            "rollback:notebook",
+            "rollback:feed",
+            "rollback:control",
+        ]
+    )
 
 
 def test_status_fails_when_running_reference_differs_from_desired(

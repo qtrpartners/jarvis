@@ -46,6 +46,27 @@ acceptance is claimed from these initial measurements.
 
 ## Remaining live procedure
 
+### Notebook transaction recovery — 2026-12-26
+
+The earlier forced-unhealthy drill exposed controller-dependent rollback. Its
+dispatched reconciliation has now been read back successfully: both editors run
+the accepted image/configuration, both browser reconnects pass and all three owned
+saved-file hashes match. The disposable identity-free restore VM and its boot
+disk were removed after identity/attachment checks; live workspace disks and
+retained snapshots remain intact.
+
+The new detached host-owned notebook transaction passed a native unhealthy-candidate
+drill with deliberate controller termination during activation. It restored the
+exact accepted deployment and service set without the client, with a 152.461-second
+submitted-trial duration. See the [recovery record](notebook-deployment-recovery-2026-12-26.md)
+and [ADR 0003](adr/0003-disconnect-safe-notebook-deployments.md) for candidate
+identity, retained failure evidence and the whole-host/multi-host limitations.
+
+This closes the reported failed deployment-recovery defect in the qualified
+staging scope. Two-editor replacement, isolated restored-volume validation and
+the five actual working-day observations remain open. No pilot day or independent
+operating/research acceptance is claimed from recovery alone.
+
 The operator and research owner must review the candidate's passing CI, immutable
 release evidence, baked host manifest, configuration diff, rollback subject,
 private secret reference and stage-only Terraform plan before rollout. The host

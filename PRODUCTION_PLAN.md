@@ -1089,6 +1089,10 @@ all-provider browser/release gates and shared-code research validation in merged
 save/reopen, authenticated WebSocket, shared-file and deterministic fixture checks.
 [JPR-030](docs/notebook-pilot.md) still requires live recovery drills and the five-working-day
 pilot. Live acceptance remains open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+The [December 26 recovery record](docs/notebook-deployment-recovery-2026-12-26.md)
+documents verified accepted-state recovery and a native unhealthy-candidate rollback
+after deliberate controller termination. Notebook transactions now execute on the
+host; the remaining replacement/isolated-restore/pilot gates stay open.
 Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live
