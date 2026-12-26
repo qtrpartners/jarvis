@@ -19,7 +19,7 @@ are exposed to notebook clients. Credentials stay out of image layers and argv.
 
 Cloud SQL retains fourteen daily backups and seven days of PITR logs. Artifact
 storage is private, versioned, held for seven days and soft-deleted for thirty;
-only archived versions older than ninety days are lifecycle candidates. Active
+only versions noncurrent for more than ninety days are lifecycle candidates. Active
 artifacts never expire merely because they are old. `backup.py capture` copies
 exact generations to a separate, thirty-day-held backup bucket and publishes a
 complete hash-bound inventory only after every copy's checksum and size match.
@@ -46,3 +46,12 @@ recovery evidence are recorded separately; implementation alone is not live proo
 Upstream contracts: [authentication](https://mlflow.org/docs/latest/auth/),
 [server architecture](https://mlflow.org/docs/latest/self-hosting/architecture/tracking-server/),
 and [CLI / garbage collection](https://mlflow.org/docs/latest/api_reference/cli.html).
+
+The artifact lifecycle clock starts when a version becomes noncurrent, so a
+long-lived artifact is not immediately eligible when replaced. See Google
+[noncurrent version lifecycle rules](https://docs.cloud.google.com/storage/docs/lifecycle).
+
+Choose a successful SQL backup and a complete artifact inventory covering it,
+then validate the original input/result hashes. The native drill used immutable
+fixture artifacts; it does not qualify atomic recovery of concurrent replacements
+or establish a full-service RPO/RTO.
