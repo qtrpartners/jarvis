@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -513,6 +513,23 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/12/af/e898049461a40da537160bd99122ce11b7dcc4f35b9c8b206aae200cfd36/apache_airflow_providers_microsoft_azure-15.1.0.tar.gz", hash = "sha256:94c838edc2188b850f5b1950f391fe742512063f1cabfbf282c9e92bde96d26e", size = 449305, upload-time = "2026-09-14T14:48:19.632Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/ce/97cfa355a278bc10311322aec053782e4e77c87428fc904c0eee0ff65a69/apache_airflow_providers_microsoft_azure-15.1.0-py3-none-any.whl", hash = "sha256:58f009fe9d01bb656157936392cd7046f08bdb17ee075ce918f3048b532b8c29", size = 224933, upload-time = "2026-09-14T14:47:41.798Z" },
+]
+
+[[package]]
+name = "apache-airflow-providers-openlineage"
+version = "2.21.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "apache-airflow" },
+    { name = "apache-airflow-providers-common-compat" },
+    { name = "apache-airflow-providers-common-sql" },
+    { name = "attrs" },
+    { name = "openlineage-integration-common" },
+    { name = "openlineage-python" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e6/22/b32139c05636444b43315a4f1f02d16a19557f84e2091e8eda9753e4c86b/apache_airflow_providers_openlineage-2.21.2.tar.gz", hash = "sha256:3fd61c95de4bd8c353ce5e403803c66f3d573925cb6a442b9c31ae7277897f3b", size = 399267, upload-time = "2026-12-08T20:00:46.946Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/36/1f/e3c6578d217580c85199b4e1d8f9c58e61285eb08def157566e6b0a67fa8/apache_airflow_providers_openlineage-2.21.2-py3-none-any.whl", hash = "sha256:48d7176dbc6737cbbefc0766f631d4b9d78382ab9edbfedaa5c81000da30a96e", size = 132312, upload-time = "2026-12-08T20:00:09.723Z" },
 ]
 
 [[package]]
@@ -3035,6 +3052,19 @@ wheels = [
 ]
 
 [[package]]
+name = "httpcore2"
+version = "2.18.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "h11" },
+    { name = "truststore" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b0/7d/326e14a6cefea596280dabd176cdd5c3dc81eb26e5df68105b74c6015661/httpcore2-2.18.2.tar.gz", hash = "sha256:a794e9d7aecebfa87b67cb0d1b4db07eb307ffb7775c6c95c7f9de2e7b1c791d", size = 72949, upload-time = "2026-12-23T19:01:52.039Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/83/18/be7c49a7aa79290e42d8458b6d011d6f10f08f5d2f610fe9a35ed973cf60/httpcore2-2.18.2-py3-none-any.whl", hash = "sha256:cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9", size = 87423, upload-time = "2026-12-23T19:01:49.031Z" },
+]
+
+[[package]]
 name = "httplib2"
 version = "0.32.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3079,6 +3109,32 @@ wheels = [
 [package.optional-dependencies]
 http2 = [
     { name = "h2" },
+]
+
+[[package]]
+name = "httpx2"
+version = "2.18.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio", marker = "sys_platform != 'emscripten'" },
+    { name = "httpcore2", marker = "sys_platform != 'emscripten'" },
+    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten'" },
+    { name = "idna" },
+    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/87/14/df83a1a4c537d28c33ad5aaa023e3bfb8d30ba362b11786c13e3424dcf82/httpx2-2.18.2.tar.gz", hash = "sha256:2efbda213d2f2d3dc92516b7269b18f038fde2abdaaec9a57f14fa169fee22db", size = 107336, upload-time = "2026-12-23T19:01:53.317Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/cf/47238c5b6763fb4467dd13e2b5a2c17b95bf96838280421a8f9818655c9b/httpx2-2.18.2-py3-none-any.whl", hash = "sha256:fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9", size = 100319, upload-time = "2026-12-23T19:01:50.627Z" },
+]
+
+[[package]]
+name = "httpx2-jsfetch"
+version = "1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/c4/0e5636363151a2a1795e0a77617168b9ca438e1748ec05fc9b5687f93d64/httpx2_jsfetch-1.0.tar.gz", hash = "sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60", size = 6872, upload-time = "2026-08-07T00:13:07.492Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/43/832f631d32e4f1211caa2ba368317739fe71f0b8530e4c9d15dc454bac2a/httpx2_jsfetch-1.0-py3-none-any.whl", hash = "sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32", size = 6382, upload-time = "2026-08-07T00:13:06.567Z" },
 ]
 
 [[package]]
@@ -4403,6 +4459,48 @@ wheels = [
 ]
 
 [[package]]
+name = "openlineage-integration-common"
+version = "1.56.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "jinja2" },
+    { name = "openlineage-python" },
+    { name = "openlineage-sql" },
+    { name = "pyyaml" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/e5/fbbdfb7576059631428d05d4e7367635108f6bcb6d109fd138d0980387ab/openlineage_integration_common-1.56.0-py3-none-any.whl", hash = "sha256:a3e03ed300a648a238979c4c6037844934860bd3fce5f4f06e698e70311eb120", size = 99947, upload-time = "2026-12-10T16:29:53.984Z" },
+]
+
+[[package]]
+name = "openlineage-python"
+version = "1.56.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "httpx2" },
+    { name = "packaging" },
+    { name = "python-dateutil" },
+    { name = "pyyaml" },
+    { name = "requests" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a4/ac/be8171032c214afdcf29e03f9823cdeda631e4d887a4c408e188543d563a/openlineage_python-1.56.0-py3-none-any.whl", hash = "sha256:53ddd1cb2b6ca07df96b2b3feeae081dca17bb98a45dca8b8cab1f2fac330ce5", size = 132986, upload-time = "2026-12-10T16:29:54.993Z" },
+]
+
+[[package]]
+name = "openlineage-sql"
+version = "1.56.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/c0/baa8a4e0a1bf8f21bf7acf4e286effb777a290c6aa8354d023eb59f193c4/openlineage_sql-1.56.0.tar.gz", hash = "sha256:4a9945b137c01674d5cf0dbb2709030843dcdd205a7873ee630f33ea1d35580d", size = 70047, upload-time = "2026-12-10T16:29:59.559Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/f8/137a6c4c8fc663abfb53fe5e18fefbd5f1faf6ef09172b8579e9c9831c88/openlineage_sql-1.56.0-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:14c692b2946aee4e26ac2014e1c86f22973788dba83bd9a891ce73897378b03a", size = 5775253, upload-time = "2026-12-10T16:29:56.084Z" },
+    { url = "https://files.pythonhosted.org/packages/33/a9/931164902c72497c1deaeca50cb15dac96ed18393441fb005efe45cc8771/openlineage_sql-1.56.0-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:dc56233bc2bce8d2793c25be5215ddd80e5722ebab1b59b1e989bc5ea157028a", size = 2883863, upload-time = "2026-12-10T16:29:57.31Z" },
+    { url = "https://files.pythonhosted.org/packages/66/28/ac1bb120d45748d2c604a8b4a6ccd4d2f9a8a19f465992290a41ac16c130/openlineage_sql-1.56.0-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:f2d059943d348e08955ac62dca81ed774fe2e36c3a8c9f974db08927aaa7022d", size = 3068880, upload-time = "2026-12-10T16:29:58.524Z" },
+]
+
+[[package]]
 name = "opentelemetry-api"
 version = "1.45.2"
 source = { registry = "https://pypi.org/simple" }
@@ -5515,6 +5613,7 @@ dependencies = [
 aws = [
     { name = "apache-airflow" },
     { name = "apache-airflow-providers-amazon" },
+    { name = "apache-airflow-providers-openlineage" },
     { name = "apache-airflow-providers-postgres" },
     { name = "boto3" },
     { name = "duckdb" },
@@ -5522,6 +5621,7 @@ aws = [
     { name = "jupyterlab" },
     { name = "marimo" },
     { name = "matplotlib" },
+    { name = "openlineage-python" },
     { name = "s3fs" },
     { name = "scipy" },
     { name = "websockets" },
@@ -5530,6 +5630,7 @@ azure = [
     { name = "adlfs" },
     { name = "apache-airflow" },
     { name = "apache-airflow-providers-microsoft-azure" },
+    { name = "apache-airflow-providers-openlineage" },
     { name = "apache-airflow-providers-postgres" },
     { name = "azure-identity" },
     { name = "azure-keyvault-secrets" },
@@ -5538,6 +5639,7 @@ azure = [
     { name = "jupyterlab" },
     { name = "marimo" },
     { name = "matplotlib" },
+    { name = "openlineage-python" },
     { name = "scipy" },
     { name = "websockets" },
 ]
@@ -5564,6 +5666,7 @@ dev = [
 gcp = [
     { name = "apache-airflow" },
     { name = "apache-airflow-providers-google" },
+    { name = "apache-airflow-providers-openlineage" },
     { name = "apache-airflow-providers-postgres" },
     { name = "duckdb" },
     { name = "gcsfs" },
@@ -5575,6 +5678,7 @@ gcp = [
     { name = "jupyterlab" },
     { name = "marimo" },
     { name = "matplotlib" },
+    { name = "openlineage-python" },
     { name = "scipy" },
     { name = "websockets" },
 ]
@@ -5583,12 +5687,14 @@ qualification = [
 ]
 runtime = [
     { name = "apache-airflow" },
+    { name = "apache-airflow-providers-openlineage" },
     { name = "apache-airflow-providers-postgres" },
     { name = "duckdb" },
     { name = "ggstyle" },
     { name = "jupyterlab" },
     { name = "marimo" },
     { name = "matplotlib" },
+    { name = "openlineage-python" },
     { name = "scipy" },
     { name = "websockets" },
 ]
@@ -5601,6 +5707,7 @@ requires-dist = [
     { name = "apache-airflow-providers-amazon", marker = "extra == 'aws'", specifier = ">=9.0.0" },
     { name = "apache-airflow-providers-google", marker = "extra == 'gcp'", specifier = ">=12.0.0" },
     { name = "apache-airflow-providers-microsoft-azure", marker = "extra == 'azure'", specifier = ">=11.0.0" },
+    { name = "apache-airflow-providers-openlineage", marker = "extra == 'runtime'", specifier = "==2.21.2" },
     { name = "apache-airflow-providers-postgres", marker = "extra == 'runtime'", specifier = ">=6.0.0" },
     { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.17" },
     { name = "azure-identity", marker = "extra == 'client-azure'", specifier = ">=1.17" },
@@ -5629,6 +5736,7 @@ requires-dist = [
     { name = "nbclient", specifier = ">=0.11,<1" },
     { name = "nbformat", specifier = ">=5.11,<6" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "openlineage-python", marker = "extra == 'runtime'", specifier = "==1.56.0" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "playwright", marker = "extra == 'qualification'", specifier = "==1.58.0" },
     { name = "polars", specifier = ">=1.0" },
@@ -6264,6 +6372,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/2c/2e/a7fbfe268c8a3b32546930c0297c101d65a4a14c304ad5790a9f478f0e4e/traitlets-5.16.1.tar.gz", hash = "sha256:ed900c2b631aa3a112811139fa97b8d2c3bad5e989656bba4b7e52c7852c18c1", size = 166137, upload-time = "2026-08-03T08:32:36.848Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ad/66/0d785f0bc5e4315a96c989bb476d0fc07ea4f85132550c7b156ca2035d52/traitlets-5.16.1-py3-none-any.whl", hash = "sha256:f775618166caa0396c8e337099240f2bd3e5e917d203b2e6fbe21a58d3cb1f6b", size = 86211, upload-time = "2026-08-03T08:32:34.48Z" },
+]
+
+[[package]]
+name = "truststore"
+version = "0.10.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
 ]
 
 [[package]]

@@ -1,4 +1,7 @@
 mock_provider "google" {
+  mock_data "google_dns_managed_zone" {
+    defaults = { dns_name = "stage.jarvis.internal." }
+  }
   mock_data "google_compute_network" {
     defaults = { self_link = "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/global/networks/research-stage-vpc" }
   }
