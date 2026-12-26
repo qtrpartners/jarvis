@@ -144,6 +144,20 @@ def _string_value(key: str, value: Any, path: Path) -> str:
         raise ConfigurationError(f"{path}: {key} must be a scalar value")
     if "\n" in rendered or "\r" in rendered:
         raise ConfigurationError(f"{path}: {key} must be a single-line value")
+    if key == "RP_LINEAGE_CONFIG":
+        from jobs.common.lineage import Policy
+
+        try:
+            Policy.model_validate_json(rendered)
+        except ValueError:
+            raise ConfigurationError("invalid non-secret lineage policy") from None
+    if key == "AIRFLOW__OPENLINEAGE__TRANSPORT":
+        try:
+            transport = json.loads(rendered)
+        except ValueError:
+            raise ConfigurationError("invalid Airflow lineage transport JSON") from None
+        if transport != {"type": "jobs.common.lineage_transport.DurableTransport"}:
+            raise ConfigurationError("Airflow lineage must use the qualified durable transport")
     if key == "RP_ANALYSIS_CONFIG":
         from jobs.common.analysis import AnalysisPolicy
         from jobs.common.data_access import ConfigurationError as DataConfigurationError
@@ -579,6 +593,22 @@ def render_configuration(
         compose_files("notebook", values, Path("compose"))
     except ValueError as error:
         raise ConfigurationError(str(error)) from None
+    if values.get("RP_LINEAGE_CONFIG"):
+        from jobs.common.lineage import Policy
+
+        lineage_policy = Policy.model_validate_json(values["RP_LINEAGE_CONFIG"])
+        if lineage_policy.environment != environment or values["RP_CLOUD"] != "gcp":
+            raise ConfigurationError("lineage policy is outside the qualified environment/provider")
+    if values.get("AIRFLOW__OPENLINEAGE__DISABLED") == "false" and (
+        not values.get("RP_LINEAGE_CONFIG")
+        or values.get("AIRFLOW__OPENLINEAGE__DISABLE_SOURCE_CODE") != "true"
+        or values.get("AIRFLOW__OPENLINEAGE__INCLUDE_FULL_TASK_INFO") != "false"
+        or values.get("AIRFLOW__OPENLINEAGE__NAMESPACE") != "jarvis://" + environment + "/airflow"
+        or not values.get("AIRFLOW__OPENLINEAGE__TRANSPORT")
+    ):
+        raise ConfigurationError(
+            "enabled Airflow lineage requires a complete row-free durable policy"
+        )
     configuration_values = {key: values[key] for key in sorted(values) if key in CONFIGURATION_KEYS}
     fingerprint = _canonical_hash(configuration_values)
     configuration_values["RP_CONFIG_FINGERPRINT"] = fingerprint

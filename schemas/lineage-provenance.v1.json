@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qtrpartners.github.io/jarvis/lineage-provenance/v1",
+  "title": "Jarvis row-free OpenLineage provenance facet",
+  "type": "object",
+  "required": ["_producer", "_schemaURL"],
+  "properties": {
+    "_producer": {"type": "string", "format": "uri"},
+    "_schemaURL": {"type": "string", "format": "uri"},
+    "publication_uri": {"type": "string"},
+    "run_manifest_uri": {"type": ["string", "null"]},
+    "source_sha": {"type": ["string", "null"]},
+    "image_digest": {"type": ["string", "null"]},
+    "snapshot_id": {"type": ["string", "null"]},
+    "checksum": {"type": ["string", "null"]},
+    "contract_hash": {"type": ["string", "null"]},
+    "source_revision": {"type": ["string", "null"]},
+    "published_at": {"type": ["string", "null"]},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "bytes": {"type": "integer", "minimum": 0}
+  },
+  "additionalProperties": false
+}

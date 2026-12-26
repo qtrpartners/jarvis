@@ -95,6 +95,40 @@
           ],
           "title": "Adjustments",
           "type": "string"
+        },
+        "classification": {
+          "default": "unknown",
+          "enum": [
+            "public",
+            "internal",
+            "restricted",
+            "unknown"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "license_restrictions": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "License Restrictions",
+          "type": "array"
+        },
+        "freshness_sla_seconds": {
+          "anyOf": [
+            {
+              "maximum": 31536000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshness Sla Seconds"
         }
       },
       "required": [

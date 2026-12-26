@@ -29,6 +29,9 @@ class CatalogEntry(Model):
     quality: Literal["validated", "provisional", "quarantined"]
     calendar: Name
     adjustments: Literal["unadjusted", "point_in_time_adjusted", "not_applicable"]
+    classification: Literal["public", "internal", "restricted", "unknown"] = "unknown"
+    license_restrictions: tuple[Name, ...] = ()
+    freshness_sla_seconds: Annotated[int, Field(ge=1, le=31536000)] | None = None
 
 
 class InputPin(Model):

@@ -193,27 +193,30 @@ def reproduce(manifest_uri: str, receipt_directory: Path, provider: str = "local
 
 @app.command("catalog")
 def catalog(
-    search: str = "", dataset: str | None = None, start: str | None = None, end: str | None = None
+    search: str = "",
+    dataset: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    manifest_uri: str | None = None,
 ) -> None:
     config()
-    from jobs.common.analysis import AnalysisPolicy, client
     from jobs.common.analysis import catalog as describe
 
-    policy = AnalysisPolicy.from_env()
+    if manifest_uri:
+        from jobs.common.research.catalog import resolve
+
+        typer.echo(json.dumps(resolve(manifest_uri), default=str, sort_keys=True))
+        return
     entries = describe()
     selected = {
-        name: {**value, "documentation": policy.catalog.get(name, {})}
+        name: value
         for name, value in entries.items()
-        if search.casefold() in (name + " " + json.dumps(policy.catalog.get(name, {}))).casefold()
+        if search.casefold() in (name + " " + json.dumps(value)).casefold()
     }
     if dataset:
         if start is None or end is None:
             raise ResearchError("snapshot discovery needs an explicit start/end date window")
-        selected = {
-            dataset: {
-                "snapshots": client().publications(
-                    dataset, date.fromisoformat(start), date.fromisoformat(end)
-                )
-            }
-        }
+        from jobs.common.research.catalog import window
+
+        selected = {dataset: window(dataset, date.fromisoformat(start), date.fromisoformat(end))}
     typer.echo(json.dumps(selected, default=str, sort_keys=True))

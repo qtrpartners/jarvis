@@ -1,0 +1,8 @@
+[Unit]
+Description=Verify authenticated lineage database, replay and TLS readiness
+After=jarvis-lineage.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec jarvis-lineage-sink-1 python /app/server.py check
+TimeoutStartSec=45
+UMask=0077

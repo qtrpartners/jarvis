@@ -255,7 +255,23 @@ def client():
 
 
 def catalog() -> dict[str, Any]:
+    from jobs.common.research.models import CatalogEntry
+
     approved = client()
+    policy = AnalysisPolicy.from_env()
+    entries = {}
+    for name in approved.datasets():
+        mapping = approved.describe(name)
+        documentation = policy.catalog.get(name)
+        if documentation:
+            entry = CatalogEntry.model_validate(documentation)
+            if (
+                not mapping.contract
+                or entry.owner != mapping.contract.owner
+                or entry.calendar != mapping.calendar
+            ):
+                raise AnalysisDenied("catalog ownership/calendar differs from the approved source")
+            entries[name] = entry.model_dump(mode="json")
     return {
         name: {
             "columns": {
@@ -264,6 +280,13 @@ def catalog() -> dict[str, Any]:
             },
             "calendar": approved.describe(name).calendar,
             "capabilities": sorted(approved.capabilities(name)),
+            "source": approved.describe(name).source,
+            "documentation": entries.get(name, {}),
+            "metadata_status": "declared" if name in entries else "missing",
+            "freshness": {
+                "state": "unknown",
+                "sla_seconds": entries.get(name, {}).get("freshness_sla_seconds"),
+            },
         }
         for name in approved.datasets()
     }
