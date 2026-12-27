@@ -95,6 +95,7 @@ def execute(server, token, code):
         assert response.status_code == 201, response.status_code
         kernel = response.json()["id"]
     identifier = uuid.uuid4().hex
+    completion = "REX006_COMPLETE_" + identifier
     address = (
         server.replace("http://", "ws://").rstrip("/")
         + "/api/kernels/"
@@ -118,7 +119,7 @@ def execute(server, token, code):
         "metadata": {},
         "channel": "shell",
         "content": {
-            "code": code,
+            "code": code + "\nprint(" + repr(completion) + ", flush=True)",
             "silent": False,
             "store_history": True,
             "user_expressions": {},
@@ -128,15 +129,59 @@ def execute(server, token, code):
         "buffers": [],
     }
     output = []
-    replied = idle = False
+    replied = ready = False
+    connection.settimeout(1)
+
+    def receive():
+        try:
+            return json.loads(connection.recv())
+        except websocket.WebSocketTimeoutException:
+            return None
+
     try:
+        # HTTP creation precedes kernel readiness. Establish both shell and
+        # IOPub channels before sending user code; metadata probes are safe to retry.
+        deadline = time.monotonic() + 45
+        last_probe = 0.0
+        probe = ""
+        info = publication = False
+        while not ready:
+            now = time.monotonic()
+            if now >= deadline:
+                raise AssertionError("native kernel readiness exceeded its budget")
+            if now - last_probe >= 2:
+                probe = uuid.uuid4().hex
+                connection.send(
+                    json.dumps(
+                        message
+                        | {
+                            "header": message["header"]
+                            | {"msg_id": probe, "msg_type": "kernel_info_request"},
+                            "content": {},
+                        }
+                    )
+                )
+                info = publication = False
+                last_probe = now
+            value = receive()
+            if value is None or value.get("parent_header", {}).get("msg_id") != probe:
+                continue
+            info |= value["header"]["msg_type"] == "kernel_info_reply"
+            publication |= value.get("channel") == "iopub"
+            ready = info and publication
         connection.send(json.dumps(message))
+        deadline = time.monotonic() + 45
         while True:
-            value = json.loads(connection.recv())
+            if time.monotonic() >= deadline:
+                raise AssertionError("native kernel completion exceeded its budget")
+            value = receive()
+            if value is None:
+                continue
             if value.get("parent_header", {}).get("msg_id") != identifier:
                 continue
             if value["header"]["msg_type"] == "stream":
                 output.append(value["content"]["text"])
+                assert sum(map(len, output)) <= 65536, "fixture output byte ceiling"
             if value["header"]["msg_type"] == "error":
                 name = value["content"].get("ename", "error")
                 reason = value["content"].get("evalue", "")
@@ -155,13 +200,15 @@ def execute(server, token, code):
             if value["header"]["msg_type"] == "execute_reply":
                 assert value["content"]["status"] == "ok"
                 replied = True
-            if value["header"]["msg_type"] == "status":
-                idle = value["content"].get("execution_state") == "idle"
-            if replied and idle:
+            if replied and completion in "".join(output):
                 break
+    except websocket.WebSocketConnectionClosedException:
+        raise AssertionError(
+            f"native kernel channel closed: ready={ready}, replied={replied}"
+        ) from None
     finally:
         connection.close()
-    return "".join(output)
+    return "".join(output).replace(completion + "\n", "")
 
 
 def qualify_projection(client, image, bundle, uid):
@@ -907,6 +954,21 @@ print('REX006_PIDS_ENFORCED')
         (directory / "qualification.json").write_text(json.dumps(evidence, indent=2) + "\n")
     finally:
         qualified = bool(evidence.get("lifecycle"))
+        with suppress(Exception):
+            rows = (
+                f["owner"]
+                .execute(
+                    "SELECT status,policy_id,count(*) FROM workspace_session WHERE hub=%s "
+                    "GROUP BY status,policy_id ORDER BY policy_id,status",
+                    (config.hub,),
+                )
+                .fetchall()
+            )
+            f["owner"].commit()
+            evidence["session_outcomes"] = [
+                {"status": status, "policy": policy, "count": count}
+                for status, policy, count in rows
+            ]
         if not qualified:
             if log.exists():
                 print(safe_diagnostics(log.read_text()))

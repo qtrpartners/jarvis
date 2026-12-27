@@ -106,7 +106,9 @@ uses an expected version and fails on stale updates. A shared publication refers
 to its retained source checkpoint. Removing a grant blocks future retrieval;
 previously downloaded copies cannot be revoked. Sharing never mounts a peer home
 or permits ordinary concurrent writes to one notebook. REX-007 adds supported
-real-time collaboration separately.
+real-time collaboration separately. Source-sharing grants do not change native
+database entitlements or replace classified-data export approvals; notebook
+content and outputs still need the applicable owner review.
 
 ## Provision and operate
 

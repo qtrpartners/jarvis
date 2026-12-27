@@ -43,3 +43,26 @@ def test_workspace_mutation_requires_management_of_the_authenticated_users_serve
         with pytest.raises(HTTPError) as error:
             hub.WorkspaceHandler.actor(handler)
         assert error.value.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "handler_name,method,args",
+    [
+        ("WorkspaceHandler", "get", ()),
+        ("WorkspaceHandler", "post", ()),
+        ("ShareHandler", "get", ("team_notes",)),
+        ("ShareHandler", "post", ("team_notes",)),
+    ],
+)
+def test_missing_or_revoked_api_identity_is_denied_without_browser_redirect(
+    handler_name, method, args
+):
+    pytest.importorskip("dockerspawner")
+    from tornado.web import HTTPError
+
+    from jobs.common.workspaces import hub
+
+    handler = SimpleNamespace(current_user=None)
+    with pytest.raises(HTTPError) as error:
+        getattr(getattr(hub, handler_name), method)(handler, *args)
+    assert error.value.status_code == 403
