@@ -12,8 +12,10 @@ import signal
 import subprocess
 import sys
 import time
+from collections import Counter
 from contextlib import suppress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -56,7 +58,7 @@ async def eventually(fn, timeout=60):
     raise AssertionError("collaboration did not converge within its bounded qualification")
 
 
-async def browsers(f, config, evidence):
+async def browsers(f, config, evidence, restart):
     from playwright.async_api import async_playwright
 
     from jobs.common.collaboration.broker import CollaborationBroker
@@ -66,6 +68,33 @@ async def browsers(f, config, evidence):
     contexts = []
     pages = []
     tokens = {}
+    failures = Counter()
+    evidence["browser_http_failures"] = failures
+
+    def response_failure(response):
+        if response.status < 400:
+            return
+        path = urlsplit(response.url).path
+        route = next(
+            (
+                part
+                for part in (
+                    "/api/collaboration/room/",
+                    "/api/collaboration/session/",
+                    "/api/contents",
+                    "/api/kernels",
+                    "/api/sessions",
+                    "/api/events",
+                    "/lab/api/settings",
+                    "/lab/api/workspaces",
+                    "/static/",
+                )
+                if part in path
+            ),
+            "other",
+        )
+        failures[route + ":" + str(response.status)] += 1
+
     runtime = CollaborationBroker(config, f["controller_env"])
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
@@ -74,6 +103,7 @@ async def browsers(f, config, evidence):
                 context = await browser.new_context()
                 contexts.append(context)
                 page = await context.new_page()
+                page.on("response", response_failure)
                 pages.append(page)
                 await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
                 await page.locator('input[name="username"]').fill(user.username)
@@ -119,6 +149,20 @@ async def browsers(f, config, evidence):
                         ).first.click()
                     await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
                 evidence["two_individual_browser_logins"] = True
+                actors = (
+                    f["owner"]
+                    .execute(
+                        "SELECT DISTINCT actor FROM workspace_event WHERE target=%s "
+                        "AND operation='collaboration_connect' ORDER BY actor",
+                        (doc.id,),
+                    )
+                    .fetchall()
+                )
+                f["owner"].commit()
+                assert {row[0] for row in actors} == {
+                    u.username for u in f["workspace_users"].values()
+                }
+                evidence["individual_connection_audit"] = True
                 old_session = await api.put(
                     base + "api/collaboration/session/" + doc.filename,
                     json={"format": "json", "type": "notebook"},
@@ -133,6 +177,30 @@ async def browsers(f, config, evidence):
 
                 async def insert(index, text, beginning=False):
                     field = pages[index].locator(".jp-CodeCell .cm-content").first
+                    header = pages[index].locator(".jp-Dialog-header").first
+                    if await header.is_visible():
+                        title = (await header.inner_text()).lower()
+                        category = next(
+                            (
+                                word
+                                for word in (
+                                    "kernel",
+                                    "connection",
+                                    "collaboration",
+                                    "news",
+                                    "error",
+                                    "save",
+                                    "trust",
+                                    "information",
+                                    "welcome",
+                                    "permission",
+                                    "reload",
+                                )
+                                if word in title
+                            ),
+                            "other",
+                        )
+                        evidence.setdefault("blocking_dialog_categories", []).append(category)
                     await field.click()
                     await field.press("Control+Home" if beginning else "Control+End")
                     await pages[index].keyboard.insert_text(text)
@@ -163,6 +231,25 @@ async def browsers(f, config, evidence):
                 saved = notebook(json.dumps(download.json()["notebook"]).encode())
                 assert json.loads(saved)["cells"][0]["source"].strip() == joined
                 evidence["authoritative_saved_source_sha256"] = hashlib.sha256(saved).hexdigest()
+                with CollaborationRegistry(config, f["controller_env"]) as registry:
+                    original_session = registry.sessions()[0]
+                await asyncio.to_thread(restart)
+                with CollaborationRegistry(config, f["controller_env"]) as registry:
+                    adopted = registry.sessions()[0]
+                assert (adopted["id"], adopted["deadline"]) == (
+                    original_session["id"],
+                    original_session["deadline"],
+                )
+                await asyncio.gather(
+                    insert(0, "# ALICE_RESTART\n", True), insert(1, "\n# BOB_RESTART")
+                )
+
+                async def restart_converged():
+                    a, b = await asyncio.gather(source(0), source(1))
+                    return a == b and "ALICE_RESTART" in a and "BOB_RESTART" in a
+
+                await eventually(restart_converged)
+                evidence["hub_restart_preserves_session_deadline_and_converges"] = True
                 # Active editors cannot execute or escape the single approved file.
                 for method, path, body in (
                     ("POST", "api/kernels", {"name": "python3"}),
@@ -220,8 +307,11 @@ async def browsers(f, config, evidence):
                 evidence["private_homes_and_credentials_absent"] = True
                 # The host probes as the exact document UID; no execution surface is
                 # exposed to participants. Its egress has no database/metadata rule.
-                probe = """import socket
-for host,port in [('169.254.169.254',80),('db.rex006.test',15432)]:
+                database = (runtime.networks.hub_address(), f["params"]["port"])
+                probe = (
+                    "import socket\nfor host,port in "
+                    + repr([("169.254.169.254", 80), database])
+                    + """:
  s=socket.socket();s.settimeout(1)
  try:s.connect((host,port))
  except OSError:pass
@@ -229,6 +319,7 @@ for host,port in [('169.254.169.254',80),('db.rex006.test',15432)]:
  finally:s.close()
 print('DENIED')
 """
+                )
                 result = container.exec_run(["python", "-c", probe], user=str(doc.uid))
                 assert result.exit_code == 0 and b"DENIED" in result.output
                 evidence["database_metadata_egress_denied"] = True
@@ -325,6 +416,22 @@ print('DENIED')
                 assert "PRIVATE_SNAPSHOT_EXECUTED" in output
                 assert (await bob.get(server + "api/contents")).status_code in {401, 403, 404}
                 evidence["restored_snapshot_executes_under_private_identity"] = True
+                from jobs.common.workspaces.store import Registry
+
+                with Registry(config, f["controller_env"]) as registry:
+                    private_session = registry.sessions()[0]
+                peer = runtime.client.containers.get(private_session["container_id"])
+                peer.reload()
+                peer_ip = next(iter(peer.attrs["NetworkSettings"]["Networks"].values()))[
+                    "IPAddress"
+                ]
+                with CollaborationRegistry(config, f["controller_env"]) as registry:
+                    current_session = registry.sessions()[0]
+                current = runtime.client.containers.get(current_session["container_id"])
+                peer_probe = probe.replace(repr(database), repr((peer_ip, 8888)))
+                result = current.exec_run(["python", "-c", peer_probe], user=str(doc.uid))
+                assert result.exit_code == 0 and b"DENIED" in result.output
+                evidence["private_peer_network_denied"] = True
                 assert (await api.post(endpoint, json={"action": "stop"})).status_code == 200
                 evidence["qualified"] = True
         finally:
@@ -380,6 +487,23 @@ def test_real_time_collaboration_and_recovery(collaboration, tmp_path):
         },
     }
     log = tmp_path / "hub.log"
+
+    def restart():
+        nonlocal process
+        if process is not None and process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=20)
+        with log.open("ab") as output:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                env=env,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        with httpx.Client(trust_env=False, timeout=5) as api:
+            wait_for(lambda: api.get(config.public_url + "/hub/login").status_code == 200)
+
     try:
         for actor, user in f["workspace_users"].items():
             with pytest.raises(KeyError):
@@ -408,7 +532,7 @@ def test_real_time_collaboration_and_recovery(collaboration, tmp_path):
             )
         with httpx.Client(trust_env=False, timeout=5) as api:
             wait_for(lambda: api.get(config.public_url + "/hub/login").status_code == 200)
-        asyncio.run(browsers(f, config, evidence))
+        asyncio.run(browsers(f, config, evidence, restart))
     finally:
         if not evidence["qualified"]:
             if log.exists():

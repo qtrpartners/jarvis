@@ -12,6 +12,8 @@ import hmac
 import json
 import logging
 import os
+import re
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -51,6 +53,17 @@ def control(handler):
     return hmac.compare_digest(token, "token " + os.environ["JUPYTERHUB_API_TOKEN"])
 
 
+def safe_event(handler, event, error=None):
+    handler.log.warning(
+        "collaboration_boundary",
+        extra={
+            "jarvis_event": event,
+            "jarvis_error": type(error).__name__ if error is not None else "event",
+            "jarvis_code": getattr(error, "status_code", getattr(error, "code", 0)),
+        },
+    )
+
+
 async def permit(handler, *, record=False):
     identity = handler.identity_provider
     token = identity.hub_auth.get_token(handler)
@@ -73,7 +86,8 @@ async def permit(handler, *, record=False):
         if facts.get("actor") != handler.current_user.username or facts.get("epoch") != s["epoch"]:
             raise ValueError
         return facts
-    except Exception:
+    except Exception as error:
+        safe_event(handler, "authorize", error)
         raise web.HTTPError(403, "Collaboration permission unavailable") from None
 
 
@@ -239,31 +253,40 @@ def presence(message, actor, connection, owners):
     count = decoder.read_var_uint()
     if count > 16:
         raise ValueError("presence count exceeded")
-    output = Encoder()
-    output.write_var_uint(count)
+    updates = []
     for _ in range(count):
         client = decoder.read_var_uint()
         clock = decoder.read_var_uint()
         value = json.loads(decoder.read_var_string())
         if client in owners and owners[client] is not connection:
-            raise ValueError("presence identity collision")
+            # Maintained Yjs clients relay peers' awareness updates. Ignore
+            # echoes and attempted foreign mutations without disconnecting
+            # legitimate relays or changing their authenticated attribution.
+            continue
+        if value is None and client not in owners:
+            continue
         owners[client] = connection
         if value is not None:
             if not isinstance(value, dict):
                 raise ValueError
             value["user"] = {
+                "username": actor,
                 "name": actor,
                 "display_name": actor,
                 "initials": actor[:2].upper(),
                 "color": "#376da3",
             }
+        updates.append((client, clock, value))
+    if decoder.length != 0:
+        raise ValueError
+    output = Encoder()
+    output.write_var_uint(len(updates))
+    for client, clock, value in updates:
         output.write_var_uint(client)
         output.write_var_uint(clock)
         # pycrdt Encoder.write_var_string currently counts Unicode characters,
         # not UTF-8 bytes. Escape Unicode so protocol lengths remain byte-exact.
         output.write_var_string(json.dumps(value, ensure_ascii=True))
-    if decoder.length != 0:
-        raise ValueError
     return create_awareness_message(output.to_bytes())
 
 
@@ -273,7 +296,10 @@ class GuardedSocket(YDocWebSocketHandler):
         return 8_000_000
 
     def check_origin(self, origin):
-        return urlsplit(origin).netloc.lower() == self.request.host.lower()
+        allowed = urlsplit(origin).netloc.lower() == self.request.host.lower()
+        if not allowed:
+            safe_event(self, "origin")
+        return allowed
 
     async def prepare(self):
         user = await self.identity_provider.get_user(self)
@@ -308,7 +334,8 @@ class GuardedSocket(YDocWebSocketHandler):
         await super().open(room_id)
         try:
             await permit(self, record=True)
-        except Exception:
+        except Exception as error:
+            safe_event(self, "connect", error)
             self.close(1008, "Collaboration permission ended")
             return
         state(self).connections.add(self)
@@ -319,7 +346,8 @@ class GuardedSocket(YDocWebSocketHandler):
             while self.ws_connection is not None:
                 await asyncio.sleep(1)
                 await permit(self)
-        except Exception:
+        except Exception as error:
+            safe_event(self, "revocation", error)
             self.close(1008, "Collaboration permission ended")
 
     async def on_message(self, message):
@@ -344,7 +372,8 @@ class GuardedSocket(YDocWebSocketHandler):
                     raise ValueError
                 self._queued_bytes = queued + len(message)
                 await super().on_message(message)
-        except Exception:
+        except Exception as error:
+            safe_event(self, "update", error)
             self.close(1008, "Collaboration update denied")
 
     async def __anext__(self):
@@ -367,7 +396,11 @@ class GuardedSocket(YDocWebSocketHandler):
     def on_close(self):
         state(self).connections.discard(self)
         owners = state(self).awareness_owners.get(self._room_id, {})
-        for client in [key for key, connection in owners.items() if connection is self]:
+        removed = [key for key, connection in owners.items() if connection is self]
+        if self.room is not None:
+            with suppress(Exception):
+                self.room.awareness.remove_awareness_states(removed, "local")
+        for client in removed:
             del owners[client]
         task = getattr(self, "_revocation", None)
         if task:
@@ -453,9 +486,22 @@ class RoomLogFilter(logging.Filter):
     """No arbitrary source, protocol bytes, tokens or exception text in room logs."""
 
     def filter(self, record):
-        error = record.exc_info[0].__name__ if record.exc_info and record.exc_info[0] else "event"
-        record.msg = "collaboration_log %s kind=%s"
-        record.args = (record.levelname, error)
+        error = (
+            record.exc_info[0].__name__
+            if record.exc_info and record.exc_info[0]
+            else getattr(record, "jarvis_error", "event")
+        )
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", error):
+            error = "event"
+        event = getattr(record, "jarvis_event", "event")
+        if event not in {"authorize", "connect", "update", "origin", "revocation"}:
+            event = "event"
+        code = getattr(record, "jarvis_code", 0)
+        if not isinstance(code, int) or not 100 <= code <= 599:
+            code = 0
+        record.jarvis_error = error
+        record.msg = "collaboration_log %s kind=%s event=%s code=%s at=%s:%s"
+        record.args = (record.levelname, error, event, code, record.filename, record.lineno)
         record.exc_info = record.exc_text = record.stack_info = None
         return True
 

@@ -1,6 +1,7 @@
 """Real PostgreSQL grants, source integrity, races, retention and recovery."""
 
 import hashlib
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
@@ -165,6 +166,55 @@ def test_uid_and_account_collision_both_directions(collaboration):
                 filename="study.ipynb",
             ),
         )
+
+
+@pytest.mark.parametrize("first", ["document", "user"])
+def test_cross_registry_identity_lock_sees_a_concurrent_commit(collaboration, first):
+    f = collaboration
+    doc = f["document"].model_copy(update={"id": "race", "uid": 100199})
+
+    def write(db, kind):
+        if kind == "document":
+            admin.document(db, doc)
+        else:
+            db.execute("UPDATE workspace_user SET uid=100199 WHERE username='bob'")
+
+    with (
+        psycopg.connect(**f["params"], dbname=f["database"]) as first_db,
+        psycopg.connect(**f["params"], dbname=f["database"]) as second_db,
+    ):
+        write(first_db, first)
+
+        def concurrent():
+            try:
+                write(second_db, "user" if first == "document" else "document")
+                second_db.commit()
+                return "accepted"
+            except psycopg.Error as error:
+                second_db.rollback()
+                assert "identity collision" in str(error)
+                return "denied"
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(concurrent)
+            try:
+                end = time.monotonic() + 5
+                while time.monotonic() < end:
+                    waiting = (
+                        f["admin"]
+                        .execute(
+                            "SELECT wait_event FROM pg_stat_activity WHERE pid=%s",
+                            (second_db.info.backend_pid,),
+                        )
+                        .fetchone()
+                    )
+                    if waiting == ("advisory",):
+                        break
+                    time.sleep(0.01)
+                assert waiting == ("advisory",)
+            finally:
+                first_db.commit()
+            assert future.result(timeout=5) == "denied"
 
 
 def test_no_end_user_sql_or_authority_downgrade(collaboration):

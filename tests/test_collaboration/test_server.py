@@ -35,6 +35,37 @@ def test_source_normalizes_disk_and_crdt_representation_without_execution_output
     assert value["cells"][0]["outputs"] == []
 
 
+@pytest.mark.parametrize("component", ["generations", "1", "source", "state", "study.ipynb"])
+def test_generation_cannot_follow_a_persisted_link_outside_its_home(tmp_path, component):
+    from jobs.common.collaboration.broker import CollaborationBroker
+    from jobs.common.collaboration.models import Document
+
+    home = tmp_path / "home"
+    home.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    sentinel = outside / "sentinel"
+    sentinel.write_bytes(b"unchanged")
+    relative = {
+        "generations": "generations",
+        "1": "generations/1",
+        "source": "generations/1/source",
+        "state": "generations/1/state",
+        "study.ipynb": "generations/1/source/study.ipynb",
+    }[component]
+    link = home / relative
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(sentinel if component == "study.ipynb" else outside)
+    doc = Document(
+        id="study", hub="test", owner="alice", uid=100101, policy_id="v1", filename="study.ipynb"
+    )
+    service = object.__new__(CollaborationBroker)
+    with pytest.raises(WorkspaceError, match="unsafe collaboration generation"):
+        service.initialize_generation(doc, home, b"{}")
+    assert list(outside.iterdir()) == [sentinel]
+    assert sentinel.read_bytes() == b"unchanged"
+
+
 def test_actual_contents_save_roundtrip_and_file_boundary(tmp_path, monkeypatch):
     pytest.importorskip("jupyter_server_ydoc")
     from nbformat.sign import NotebookNotary
@@ -75,7 +106,7 @@ def test_actual_contents_save_roundtrip_and_file_boundary(tmp_path, monkeypatch)
     asyncio.run(run())
 
 
-def test_presence_uses_authenticated_identity_and_rejects_peer_client_id():
+def test_presence_attributes_authentically_and_ignores_foreign_updates_and_relays():
     pytest.importorskip("jupyter_server_ydoc")
     from pycrdt import Decoder, Encoder, create_awareness_message, read_message
 
@@ -91,9 +122,11 @@ def test_presence_uses_authenticated_identity_and_rejects_peer_client_id():
     verified = presence(wire, "bob", connection, owners)
     decoded = Decoder(read_message(verified[1:]))
     assert [decoded.read_var_uint() for _ in range(3)] == [1, 123, 1]
-    assert json.loads(decoded.read_var_string())["user"]["name"] == "bob"
-    with pytest.raises(ValueError, match="collision"):
-        presence(wire, "alice", object(), owners)
+    user = json.loads(decoded.read_var_string())["user"]
+    assert user["name"] == user["username"] == "bob"
+    relayed = presence(wire, "alice", object(), owners)
+    assert Decoder(read_message(relayed[1:])).read_var_uint() == 0
+    assert owners == {123: connection}
 
 
 def test_barrier_waits_for_prior_updates_and_blocks_later_updates(monkeypatch):
