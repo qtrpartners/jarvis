@@ -252,6 +252,12 @@ async def browsers(f, config, evidence, restart):
                 await asyncio.gather(insert(0, "# ALICE_LIVE\n", True), insert(1, "\n# BOB_LIVE"))
                 live = await eventually(converged)
                 evidence["concurrent_edit_convergence"] = True
+                # Rendering and CRDT synchronization can finish while Lab's
+                # initial open-path/navigation requests are still in flight.
+                # Interrupt an established room, not unfinished page startup.
+                await asyncio.gather(
+                    *(page.wait_for_load_state("networkidle", timeout=30000) for page in pages)
+                )
                 active = await active_bob()
                 assert active
                 await pages[1].evaluate("""() => window.__rex007Sockets
