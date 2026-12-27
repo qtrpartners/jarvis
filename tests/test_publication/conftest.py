@@ -63,7 +63,11 @@ def publication(governed_native, derived_database, monkeypatch, tmp_path):
         owner.execute(
             "INSERT INTO publication_capability VALUES (%s,%s)", (f["roles"]["ops"], capability)
         )
-    mapping = f["policies"]["alice"].data.datasets["positions"]
+    mapping = (
+        f["policies"]["alice"]
+        .data.datasets["positions"]
+        .model_copy(update={"calendar": "UTC_calendar"})
+    )
     owner.execute(
         "INSERT INTO research_dataset_policy VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
         (
@@ -80,6 +84,9 @@ def publication(governed_native, derived_database, monkeypatch, tmp_path):
     policies = {}
     for actor in ("alice", "bob"):
         raw = f["policies"][actor].model_dump(mode="json")
+        for dataset in ("positions", "ohlcv_hourly"):
+            raw["data"]["datasets"][dataset]["calendar"] = "UTC_calendar"
+        raw["catalog"]["ohlcv_hourly"]["calendar"] = "UTC_calendar"
         raw["grants"]["positions"] = {"max_rows": 100, "timeout_seconds": 30}
         raw["catalog"]["positions"] = {
             "description": "Synthetic historical membership",
@@ -114,6 +121,14 @@ def publication(governed_native, derived_database, monkeypatch, tmp_path):
                 ),
             )
     ops = policies["alice"].model_dump(mode="json")
+    owner.execute(
+        "UPDATE research_dataset_policy SET mapping_hash=%s WHERE dataset='ohlcv_hourly'",
+        (
+            hashlib.sha256(
+                policies["alice"].data.datasets["ohlcv_hourly"].model_dump_json().encode()
+            ).hexdigest(),
+        ),
+    )
     ops["principal"] = "ops"
     ops["governance"]["authority"].update(user=f["roles"]["ops"], credential_env="REX004_AUTH_OPS")
     policies["ops"] = AnalysisPolicy.model_validate(ops)
