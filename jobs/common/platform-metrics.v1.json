@@ -20,12 +20,15 @@
       "admitted",
       "complete",
       "timeout",
-      "cancelled"
+      "cancelled",
+      "idle",
+      "ttl"
     ],
     "resource_class": [
       "small",
       "medium",
       "large-memory",
+      "gpu-l4",
       "unknown"
     ],
     "consumer": [

@@ -11,6 +11,7 @@ import time
 from contextlib import suppress
 from pathlib import Path
 
+from jobs.common.metrics import emit
 from jobs.common.profiles import ProfileError, read, verify
 from jobs.common.resources import (
     Admission,
@@ -147,8 +148,10 @@ def main() -> int:
     attempt = None
     try:
         attempt = admission.acquire(args.resource, labels)
+        emit("resource_attempts", 1, job="research", state="admitted", resource_class=args.resource)
         code, reason = supervise(command, args.workspace, args.ttl, args.idle)
         admission.finish(attempt, reason)
+        emit("resource_attempts", 1, job="research", state=reason, resource_class=args.resource)
         print(json.dumps({"attempt": attempt, "outcome": reason, **labels}), flush=True)
         return code
     finally:

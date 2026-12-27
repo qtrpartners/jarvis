@@ -18,7 +18,13 @@ from pathlib import Path
 from jobs.common.profiles import read, verify
 from jobs.common.research.models import BuildContract, ResearchRequest
 from jobs.common.research.project import sha
-from jobs.common.resources import Admission, AdmissionConfig, cost_labels, resource_class
+from jobs.common.resources import (
+    MANAGED_DIGEST,
+    Admission,
+    AdmissionConfig,
+    cost_labels,
+    resource_class,
+)
 
 
 def _qualify(resource: str) -> dict:
@@ -222,6 +228,7 @@ def qualify(resource: str) -> dict:
         ledger.finish(attempt, "complete")
         return result | {
             "shared_postgresql_admission": True,
+            "managed_policy_hash": MANAGED_DIGEST,
             "native_attempt": attempt,
             "native_cost_labels": labels,
         }
