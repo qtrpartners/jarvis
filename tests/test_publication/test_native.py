@@ -1,0 +1,140 @@
+"""Native grants, exact review, licensed cache reuse and held reference closure."""
+
+import shutil
+
+import psycopg
+import pytest
+
+from jobs.common.analysis import AnalysisDenied
+from jobs.common.data_access.models import DataAccessError
+from jobs.common.research.models import ResearchError
+from jobs.common.research.publication_models import ReportSpec
+from jobs.common.research.publication_store import PublicationStore
+from jobs.common.research.reports import (
+    download_report,
+    prepare_report,
+    publish_report,
+    reproduce_report,
+    review_report,
+)
+from jobs.common.research.runner import evaluate
+
+pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
+
+
+def store(f, actor="alice"):
+    return PublicationStore(f["policies"][actor], f["environment"](actor))
+
+
+def spec(f):
+    return ReportSpec.model_validate_json((f["project"] / "report.json").read_bytes())
+
+
+def test_native_cache_hit_skips_function_but_cannot_skip_source_validation(
+    publication, monkeypatch
+):
+    f = publication
+    _, first = f["run"]()
+    assert first.result_cache.state == "miss"
+    import importlib
+
+    original = importlib.import_module
+
+    def no_recompute(name, *args, **kwargs):
+        if name == first.request.entrypoint.split(":")[0]:
+            raise AssertionError("cache hit recomputed the function")
+        return original(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib, "import_module", no_recompute)
+    receipt = {}
+    result = evaluate(
+        f["request"](), f["project"], first.code, cache_receipt=receipt, env=f["environment"]()
+    )
+    assert result == first.metrics and receipt["state"] == "hit"
+    assert receipt["producer_run_id"] == first.request.run_id
+    retained_request = f["request"]()
+    f["source_admin"].execute("UPDATE derived_bars SET close=close+1 WHERE snapshot_id='bars1'")
+    f["source_admin"].commit()
+    with pytest.raises(DataAccessError):
+        evaluate(retained_request, f["project"], first.code, env=f["environment"]())
+
+
+def test_cache_isolation_native_immutability_licensing_and_revocation(publication):
+    f = publication
+    _, first = f["run"]()
+    with store(f) as alice:
+        record = alice.get(first.result_cache.record_id)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            alice.connection.execute("UPDATE publication_record SET payload=NULL")
+        alice.connection.rollback()
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            alice.connection.execute("DELETE FROM publication_record")
+        alice.connection.rollback()
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            alice.connection.execute(
+                "INSERT INTO publication_recovery VALUES ('fake','fake','fake','fake',now(),'fake')"
+            )
+        alice.connection.rollback()
+    with store(f, "bob") as bob, pytest.raises(AnalysisDenied):
+        bob.get(record["id"])
+    f["owner"].execute(
+        "UPDATE research_dataset_policy SET restrictions='[\"no_export\"]' "
+        "WHERE dataset='ohlcv_hourly'"
+    )
+    f["owner"].commit()
+    with store(f) as alice, pytest.raises(AnalysisDenied):
+        alice.get(record["id"])
+    f["owner"].execute(
+        "UPDATE research_identity SET enabled=FALSE WHERE login=%s", (f["roles"]["alice"],)
+    )
+    f["owner"].commit()
+    with pytest.raises(AnalysisDenied), store(f):
+        pass
+
+
+def test_immutable_reviewed_html_pdf_and_workspace_loss_reproduction(publication, tmp_path):
+    f = publication
+    uri, manifest = f["run"]()
+    draft = prepare_report(uri, f["project"], spec(f), "active_v1", f["environment"]())
+    with store(f, "bob") as bob, pytest.raises(AnalysisDenied):
+        bob.get(draft)
+    with pytest.raises(ResearchError):
+        review_report(draft, "published_v1", env=f["environment"]())
+    review = review_report(draft, "published_v1", env=f["environment"]("ops"))
+    with pytest.raises(ResearchError):
+        publish_report(review["review_id"], f["environment"]("bob"))
+    report = publish_report(review["review_id"], f["environment"]())
+    assert publish_report(review["review_id"], f["environment"]()) == report
+    downloaded = download_report(report, f["downloads"] / "report", f["environment"]())
+    assert {"report.html", "report.pdf", "run-manifest.json", "source.json"} <= set(
+        downloaded["files"]
+    )
+    assert (f["downloads"] / "report/report.pdf").read_bytes().startswith(b"%PDF-")
+    with pytest.raises((ResearchError, FileExistsError)):
+        download_report(report, f["downloads"] / "report", f["environment"]())
+    shutil.rmtree(f["project"])
+    proof = reproduce_report(report, tmp_path / "recovered", env=f["environment"]())
+    assert proof["html_pdf_byte_identical"] and proof["metrics_recomputed"]
+    assert proof["run_id"] == manifest.request.run_id
+
+
+def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp_path):
+    f = publication
+    uri, _ = f["run"]()
+    draft = prepare_report(uri, f["project"], spec(f), "active_v1", f["environment"]())
+    review = review_report(draft, "published_v1", env=f["environment"]("ops"))
+    f["owner"].execute(
+        "UPDATE research_identity SET enabled=FALSE WHERE login=%s", (f["roles"]["ops"],)
+    )
+    f["owner"].commit()
+    with pytest.raises(ResearchError):
+        publish_report(review["review_id"], f["environment"]())
+    f["owner"].execute(
+        "UPDATE research_identity SET enabled=TRUE WHERE login=%s", (f["roles"]["ops"],)
+    )
+    f["owner"].commit()
+    report = publish_report(review["review_id"], f["environment"]())
+    with pytest.raises(ResearchError, match="not owner-approved"):
+        download_report(report, tmp_path / "unapproved", f["environment"]())
+    with pytest.raises(ResearchError, match="not owner-approved"):
+        download_report(report, f["downloads"] / ".." / "escaped", f["environment"]())

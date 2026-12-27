@@ -1,0 +1,138 @@
+{
+  "$defs": {
+    "MetricFormat": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 150,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "decimals": {
+          "default": 4,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Decimals",
+          "type": "integer"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 30,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "title": "MetricFormat",
+      "type": "object"
+    },
+    "ReportSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "metrics",
+            "bar_chart"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Text",
+          "type": "string"
+        },
+        "metrics": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MetricFormat"
+          },
+          "maxItems": 30,
+          "title": "Metrics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind"
+      ],
+      "title": "ReportSection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/ReportSection"
+      },
+      "maxItems": 24,
+      "minItems": 1,
+      "title": "Sections",
+      "type": "array"
+    },
+    "accent": {
+      "default": "#174b69",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "Accent",
+      "type": "string"
+    },
+    "page_size": {
+      "default": "A4",
+      "enum": [
+        "A4",
+        "Letter"
+      ],
+      "title": "Page Size",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "sections"
+  ],
+  "title": "ReportSpec",
+  "type": "object"
+}

@@ -1,0 +1,83 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "environment": {
+      "enum": [
+        "dev",
+        "stage",
+        "prod"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "project": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Project",
+      "type": "string"
+    },
+    "lifecycle": {
+      "enum": [
+        "scratch",
+        "active",
+        "published",
+        "regulated"
+      ],
+      "title": "Lifecycle",
+      "type": "string"
+    },
+    "minimum_seconds": {
+      "maximum": 315360000,
+      "minimum": 0,
+      "title": "Minimum Seconds",
+      "type": "integer"
+    },
+    "expiry_seconds": {
+      "anyOf": [
+        {
+          "maximum": 315360000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expiry Seconds"
+    },
+    "delete_enabled": {
+      "default": false,
+      "title": "Delete Enabled",
+      "type": "boolean"
+    },
+    "approved_by": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Approved By",
+      "type": "string"
+    },
+    "download_roots": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Download Roots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "environment",
+    "project",
+    "lifecycle",
+    "minimum_seconds",
+    "approved_by"
+  ],
+  "title": "RetentionPolicy",
+  "type": "object"
+}

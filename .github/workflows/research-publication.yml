@@ -1,0 +1,42 @@
+name: research publication
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: research-publication-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-publication:
+    name: PostgreSQL ${{ matrix.version }} reports cache retention
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '16'
+            image: 'postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa'
+          - version: '17'
+            image: 'postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73'
+    services:
+      postgres:
+        image: ${{ matrix.image }}
+        env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --no-install-package ray
+      - run: uv run --frozen ruff check . && uv run --frozen mypy jobs ctl
+      - name: Exercise real PDF, native review, result cache, holds and independent restore
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: uv run --frozen pytest -q tests/test_publication

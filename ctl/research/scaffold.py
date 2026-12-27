@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -74,7 +75,37 @@ additionalProperties = false
 type = "number"
 minimum = 0
 maximum = 100
+[cache]
+deterministic = false
+# Enable only for reviewed deterministic code, with an owner-provisioned policy.
+# policy = "active_v1"
 ''',
+        "report.json": json.dumps(
+            {
+                "schema_version": 1,
+                "title": "Research results",
+                "subtitle": "Reviewed results from immutable database snapshots",
+                "sections": [
+                    {
+                        "id": "summary",
+                        "title": "Summary",
+                        "kind": "text",
+                        "text": "Describe the question, assumptions and limitations here.",
+                    },
+                    {
+                        "id": "results",
+                        "title": "Results",
+                        "kind": "metrics",
+                        "metrics": [
+                            {"key": "mean_close", "label": "Mean close", "decimals": 4},
+                            {"key": "instrument_count", "label": "Instrument count", "decimals": 0},
+                        ],
+                    },
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
         "pyproject.toml": f"""[project]
 name = "rp-{name.replace("_", "-")}"
 version = "0.1.0"

@@ -55,7 +55,10 @@ def run(ctx: JobContext) -> JobResult:
     if request.expected_runtime_hash and request.expected_runtime_hash != runtime_hash:
         raise ResearchError("reproduction runtime differs from the original environment")
     temporal_receipt: dict = {}
-    metrics = evaluate(request, project, build, temporal_receipt=temporal_receipt)
+    cache_receipt: dict = {}
+    metrics = evaluate(
+        request, project, build, temporal_receipt=temporal_receipt, cache_receipt=cache_receipt
+    )
     result_uri = prefix + "/result.json"
     storage.write_json(result_uri, {"metrics": metrics})
     result = storage.artifact_manifest(prefix)[0]
@@ -69,6 +72,7 @@ def run(ctx: JobContext) -> JobResult:
         "runtime_hash": runtime_hash,
         "inputs": [pin.model_dump(mode="json") for pin in request.inputs],
         "point_in_time": temporal_receipt or None,
+        "result_cache": cache_receipt if request.cache_mode != "off" else None,
         "metrics": metrics,
         "outputs": [
             OutputReference(
