@@ -8,7 +8,7 @@ import json
 import os
 import tempfile
 from contextlib import suppress
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from jobs.common.analysis import AnalysisPolicy
 from jobs.common.data_access.contracts import canonical_json
@@ -30,6 +30,8 @@ def _source(draft: ReportDraft) -> dict[str, bytes]:
             or ".." in path.parts
             or not path.parts
             or "\\" in name
+            or ":" in name
+            or PureWindowsPath(name).is_reserved()
             or ".git" in path.parts
         ):
             raise ResearchError("unsafe retained source path")
@@ -54,6 +56,8 @@ def restore_source(draft: ReportDraft, destination: Path) -> None:
     secure_file(destination)
     for name, raw in sources.items():
         path = destination / name
+        if not path.resolve().is_relative_to(destination.resolve()):
+            raise ResearchError("retained source escapes its recovery destination")
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         for parent in path.parents:
             if not parent.is_relative_to(destination):

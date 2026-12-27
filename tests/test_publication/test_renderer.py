@@ -198,3 +198,16 @@ def test_maximum_chart_selection_paginates_without_losing_metrics(draft):
     pdf = PdfReader(io.BytesIO(files["report.pdf"]))
     text = "\n".join(page.extract_text() for page in pdf.pages)
     assert len(pdf.pages) >= 3 and all(key in text for key in values)
+
+
+@pytest.mark.parametrize("name", ["C:/escape.py", "folder/file.py:stream", "folder/CON"])
+def test_retained_windows_drive_stream_and_device_paths_are_denied_before_write(
+    draft, tmp_path, name
+):
+    from jobs.common.research.models import ResearchError
+
+    malicious = draft.model_copy(update={"source": {name: "eA=="}})
+    destination = tmp_path / "restore"
+    with pytest.raises(ResearchError, match="unsafe retained source path"):
+        restore_source(malicious, destination)
+    assert not destination.exists()

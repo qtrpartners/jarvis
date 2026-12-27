@@ -1152,7 +1152,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
   Configurable immutable HTML/PDF with independent exact review and mandatory
   provenance, deterministic database result caching, correction invalidation,
   explicit bypass and scratch/active/published/regulated expiry/holds/recovery
-  pass 35 publication cases and the 1,033-pass local regression. PostgreSQL 16/17
+  pass 38 publication cases and the 1,036-pass local regression. PostgreSQL 16/17
   CI repeats the native boundary. Workspace loss reproduces original approved
   snapshots, metrics and byte-identical reports. Temporary local resources are
   removed; no cloud deployment or frozen-pilot change is claimed. Owner-approved

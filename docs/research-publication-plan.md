@@ -74,7 +74,7 @@ and independent production acceptance remain separate decisions.
 |---|---|---|
 | Renderer and cache identity | Real parsed PDF, escaped HTML, metric selection/order, independent exact provenance and key mutation cases | Retain renderer source/font and complete package inventory separately from analysis runtime; paginate the maximum chart selection |
 | Native PostgreSQL | Separate SQL logins, server functions, RLS, current grants/source hashes, concurrent cache writes and real correction publications | Correct PL/pgSQL CASE syntax; make synthetic Git identity and UTC calendar contracts explicit; preserve existing temporal checks |
-| Workspace loss | Delete project, restore source from retained publication, bypass cache and recompute original approved snapshots | Resolve only internally allocated macOS temporary paths; user symlink and unapproved/relative download paths remain denied |
+| Workspace loss | Delete project, restore source from retained publication, bypass cache and recompute original approved snapshots | Resolve only internally allocated macOS temporary paths; user symlink, Windows drive/stream/device source paths and unapproved/relative download paths remain denied |
 | Retention and recovery | Independent empty-database restore, trusted checksum, legal hold/reference closure, stale-backup denial and tombstones | Govern sealed review copies as part of the draft/report closure; require their exact backed-up hashes; remove expired text/metrics from metadata |
 | Final quality gates | Full local native regression plus PostgreSQL 16/17 and repository CI | See the dated qualification record for final counts, file identities and cleanup |
 

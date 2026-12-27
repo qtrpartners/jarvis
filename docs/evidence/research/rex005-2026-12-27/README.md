@@ -2,7 +2,7 @@
 
 See the [qualification record](../../../research-publication-qualification-2026-12-27.md).
 `qualification-summary.json` binds implementation and retained artifact SHA-256
-identities to the 1,033-pass local regression and 35 publication cases. HTML/PDF,
+identities to the 1,036-pass local regression and 38 publication cases. HTML/PDF,
 source closure, run manifest and review provenance are synthetic native PostgreSQL
 examples. `verification.json` records actual source/workspace recovery and matching
 metric/HTML/PDF checks; `synthetic-retention-recovery.json` records independent

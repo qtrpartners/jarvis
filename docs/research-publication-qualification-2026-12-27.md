@@ -12,8 +12,8 @@ rollout is included.
 
 The [controlled summary](evidence/research/rex005-2026-12-27/qualification-summary.json)
 records exact implementation-file hashes, test aggregates, artifact hashes and
-cleanup. The final local suite passed **1,033 tests, 15 skipped, zero failures or
-errors**, including **35 publication cases**, with real disposable PostgreSQL
+cleanup. The final local suite passed **1,036 tests, 15 skipped, zero failures or
+errors**, including **38 publication cases**, with real disposable PostgreSQL
 **16.12**, distinct native individual logins and actual Python worker processes.
 Lint and type checking pass for 108 source files. PostgreSQL 16 and 17 CI previously
 passed the native cases; final-revision checks are authoritative on the PR and
@@ -42,7 +42,7 @@ no real market rows, private source-owner labels or prospective evaluation data.
 | Correction and bypass | A real second database publication misses and changes results under explicit restatement; original immutable pins still hit and reproduce; source corruption fails before a hit; bypass and declared nondeterminism neither read nor populate result cache; refresh recomputes and requires agreement |
 | Current access | Native table mutation and recovery-certificate insertion denied; Bob cannot read Alice's cache/draft; native source grants, mapping/classification/license changes and identity disablement deny the applicable operations |
 | Workspace loss | Delete the actual project, restore reviewed code from the publication, recompute original approved snapshots with cache bypass and regenerate byte-identical HTML/PDF |
-| Safe download | Unapproved destination, traversal, relative owner root and existing target denied; a simulated final authorization failure removes only files created by that attempt |
+| Safe download | Unapproved destination, traversal, relative owner root and existing target denied; Windows drive/alternate-stream/device source paths rejected before recovery writes; a simulated final authorization failure removes only files created by that attempt |
 | Expiry and legal holds | Scratch expiry is based on native clock; operator capability, minimum/expiry/deletion rules, live incoming references and ancestor holds prevent unsafe purge; immutable policy versions cannot be weakened through the owner tool |
 | Verified recovery | Consistent scoped backup restored into an independent empty database with identical digest and RLS retained; same-database certification, tampering, wrong scope, nonempty target and non-owner backup denied; original payload remains readable on the recovery target after source purge |
 | Complete payload expiry | Sealed review copies remain while their draft/report closure is live; a review created after a backup blocks deletion until its exact hash is restored/certified; final purge removes review bytes and full manifest/spec/result metadata while keeping bounded provenance/digest tombstones |

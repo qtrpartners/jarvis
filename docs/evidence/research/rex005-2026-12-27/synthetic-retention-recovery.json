@@ -1,7 +1,7 @@
 {
   "fixture": "synthetic_only",
   "backup": {
-    "sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "sha256": "4864d7b05edbf79005d6eae4eca350586f108267ffa9a108523c38f9591f5060",
     "bytes": 4212,
     "rows": {
       "publication_policy": 4,
@@ -16,8 +16,8 @@
     }
   },
   "restore": {
-    "sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
-    "restored_digest": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "sha256": "4864d7b05edbf79005d6eae4eca350586f108267ffa9a108523c38f9591f5060",
+    "restored_digest": "4864d7b05edbf79005d6eae4eca350586f108267ffa9a108523c38f9591f5060",
     "rows": {
       "publication_policy": 4,
       "publication_capability": 3,
@@ -32,8 +32,8 @@
     "row_security_preserved": true
   },
   "certificate": {
-    "backup_sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
-    "restored_digest": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "backup_sha256": "4864d7b05edbf79005d6eae4eca350586f108267ffa9a108523c38f9591f5060",
+    "restored_digest": "4864d7b05edbf79005d6eae4eca350586f108267ffa9a108523c38f9591f5060",
     "certified_records": 1
   },
   "recovered_after_source_purge": true,

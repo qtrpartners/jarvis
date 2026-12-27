@@ -9,19 +9,19 @@
     "task_postgres_container_removed": true
   },
   "date": "2026-12-27",
-  "duration_seconds": 198.375,
+  "duration_seconds": 202.6,
   "evidence_sha256": {
     "database.json": "cb17bf28c97ae0065eccdf70f86fb17a80782d9917be84f748ac453adbe4bc36",
-    "report-provenance.json": "aa6907b2481175295a2b0008d8c5a6784327dc32e6e25e4373b572c589d9124c",
-    "report.html": "7bd472b0f3e55de2d125d4019c447b69346f3490dd745bd5847e05d0129ecaee",
-    "report.pdf": "d991be57f89a2ec1fd977cdc75fee165de3146eae68de3ddd444b5b46ee62928",
-    "run-manifest.json": "dda1bd023ee83727d97f187677c58a214fcc0a72b60e9086a300768f7670d3bf",
-    "source.json": "bdbbc24e5a7acdb44eb619305f8f230e40e7925a73e7e07d9f82bbe7f339a2ac",
-    "synthetic-retention-recovery.json": "f8b0e31a39fe79f2800a74ec3599d1a2dfb41feded4e16f195514f66cc46e013",
-    "verification.json": "63c6c08f05a05fe613f2f3751da2551bfde5f579f7fcadd02231dba0bfd77f79"
+    "report-provenance.json": "6f002f514275027613609235c7dac198d99be1fe327a153ad0a84040bf347447",
+    "report.html": "cd169871675840b654b9616a549756f0fa401e6315916b9ff2066365757f0300",
+    "report.pdf": "1f304ffa8c985a950d28ea74f5632be37630a6017a2c1763a58c66915f971a79",
+    "run-manifest.json": "5edf5cd034afa32b58a32aaa4c4eec36df99e13c1b2848697183652c8c275005",
+    "source.json": "0a584975f6e14c1c04534305aa536eff1ba8bb7aee983c932c2a3de634916337",
+    "synthetic-retention-recovery.json": "a151a24e126eae9a558954acb8030bdfc611d3f7af775916eeb184d1f8652a7b",
+    "verification.json": "18e6ccfa8399a629b5e5726fd23727aa2fc324016547086fcf22ccd73765ff2c"
   },
   "pr": "https://github.com/qtrpartners/jarvis/pull/152",
-  "publication_test_cases": 35,
+  "publication_test_cases": 38,
   "schema_version": 1,
   "scope": "native PostgreSQL component engineering; synthetic inputs and fixture image identity; no cloud workload or deployment",
   "source_sha256": {
@@ -37,7 +37,7 @@
     "jobs/common/research/publication_models.py": "2967ebbd5ef3d7c8b0c2e729ae67818fd4c8e2c5fbf4c51e1e3ff3c88b4a3438",
     "jobs/common/research/publication_store.py": "989d50f22fdff7ca4d5de0211128c68da7124520503635420459ad939af965f2",
     "jobs/common/research/report_renderer.py": "f27c06478257e87ba61a6a04b79627910f5708c8447313b1b4716142164432fb",
-    "jobs/common/research/reports.py": "f5bca503d6dc9f16ebe1224d2df7a66b4e235908c425bc930a5fdfcb062a222d",
+    "jobs/common/research/reports.py": "522843f862be68e94dc8ab040307bb96476d9025d94b50dca520e5e0658a33d5",
     "jobs/common/research/result_cache.py": "c3549ed53af56bb1345c50191ed154ee5290eecbad4961a8d953b22f8158a199",
     "jobs/common/research/runner.py": "09d6186c49e379eec5fcf4604d4e6dfaf21ab878c7647cc53e78851e3f522338",
     "jobs/research.py": "fe8eaee553867fe5f961138759ef045fed0c6e9825b4c63710cdc40aaeb196e3",
@@ -51,15 +51,15 @@
     "tests/test_publication/test_cache_keys.py": "54c2552bde7de18e1809e5be5118e14f821bdefdc82b7b655bdce3b998a07e5c",
     "tests/test_publication/test_modes.py": "9548bd627978e194b99a62aef1021b0111fbd147bc654c35c30c9eefde115833",
     "tests/test_publication/test_native.py": "8fc93117ce989a08c9b4b31253a869caa14ebc4366017525caab8664b1e12db5",
-    "tests/test_publication/test_renderer.py": "f1f44f79f876e96e4f4567ea87a9198834ccdfb07ed754b8f038fdeed3561848",
+    "tests/test_publication/test_renderer.py": "021d235f1b5d503a65ba7ddcd136c6d8da5e079e28c1a1c869ca8de3990c9fbf",
     "tests/test_publication/test_retention.py": "a0fceb921913fc1846405a4159841e0c739615097066a078bd0c03ffa84a7d01",
     "uv.lock": "7abf4b7bc82f186480f7d7602771104d789770bf02187c63514cee66e6f8450c"
   },
   "tests": {
     "errors": 0,
     "failures": 0,
-    "passed": 1033,
+    "passed": 1036,
     "skipped": 15,
-    "tests": 1048
+    "tests": 1051
   }
 }
