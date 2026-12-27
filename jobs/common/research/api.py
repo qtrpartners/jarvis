@@ -28,6 +28,7 @@ def prepare(
     clean: bool = True,
     selections: dict[str, dict[str, str]] | None = None,
     runtime_profile: ProfileIdentity | None = None,
+    cache_mode: Literal["off", "use", "refresh", "bypass"] = "off",
 ) -> ResearchRequest:
     if runtime_profile is None and Path("/app/runtime-profile.json").is_file():
         from jobs.common.profiles import read
@@ -124,6 +125,7 @@ def prepare(
         corporate_actions_role=config["project"].get("corporate_actions_role"),
         inputs=tuple(inputs),
         point_in_time=temporal_plan,
+        cache_mode=cache_mode,
     )
 
 

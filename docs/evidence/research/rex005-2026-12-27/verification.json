@@ -1,0 +1,42 @@
+{
+  "fixture": "synthetic_only",
+  "download": {
+    "record_id": "eec4bd87d859471cada252bb7f1dde98",
+    "bundle_sha256": "97b8214f42b4eeaef9c8f4d5fc56df3cc5126ffaa1f096f6e38bf86d44320e66",
+    "files": {
+      "report.html": {
+        "sha256": "cd169871675840b654b9616a549756f0fa401e6315916b9ff2066365757f0300",
+        "bytes": 4096
+      },
+      "report.pdf": {
+        "sha256": "1f304ffa8c985a950d28ea74f5632be37630a6017a2c1763a58c66915f971a79",
+        "bytes": 24268
+      },
+      "run-manifest.json": {
+        "sha256": "5edf5cd034afa32b58a32aaa4c4eec36df99e13c1b2848697183652c8c275005",
+        "bytes": 17533
+      },
+      "report-provenance.json": {
+        "sha256": "6f002f514275027613609235c7dac198d99be1fe327a153ad0a84040bf347447",
+        "bytes": 227
+      },
+      "source.json": {
+        "sha256": "0a584975f6e14c1c04534305aa536eff1ba8bb7aee983c932c2a3de634916337",
+        "bytes": 839092
+      }
+    }
+  },
+  "reproduction": {
+    "record_id": "eec4bd87d859471cada252bb7f1dde98",
+    "bundle_sha256": "97b8214f42b4eeaef9c8f4d5fc56df3cc5126ffaa1f096f6e38bf86d44320e66",
+    "html_pdf_byte_identical": true,
+    "metrics_recomputed": true,
+    "run_id": "fdf167c563cf41ffb2b26a1d81ebecee"
+  },
+  "cache": {
+    "state": "miss",
+    "key": "e65e48db86c4d3eedf313661c0b7bb2e406750b4e49a5d6546151d7d8dc7bda5",
+    "record_id": "b10846bf457d4483937e4ca168d3fc73",
+    "producer_run_id": "fdf167c563cf41ffb2b26a1d81ebecee"
+  }
+}

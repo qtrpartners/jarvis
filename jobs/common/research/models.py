@@ -7,7 +7,13 @@ import json
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from jobs.common.data_access.models import DataAccessError, Model, Name
 from jobs.common.point_in_time.models import TemporalEvidence, TemporalPlan
@@ -74,6 +80,7 @@ class ResearchRequest(Model):
     image_digest: ImageDigest
     image_reference: str
     expected_runtime_hash: Digest | None = None
+    cache_mode: Literal["off", "use", "refresh", "bypass"] = "off"
     runtime_profile: ProfileIdentity | None = None
     entrypoint: str = Field(
         pattern=r"^rp_[a-z0-9_]+\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$"
@@ -84,6 +91,13 @@ class ResearchRequest(Model):
     corporate_actions_role: Name | None = None
     inputs: tuple[InputPin, ...] = Field(min_length=2, max_length=3662)
     point_in_time: TemporalPlan | None = None
+
+    @model_serializer(mode="wrap")
+    def wire(self, handler: SerializerFunctionWrapHandler) -> dict:
+        value = handler(self)
+        if self.cache_mode == "off":
+            value.pop("cache_mode", None)
+        return value
 
     @field_validator("known_at")
     @classmethod
@@ -179,6 +193,26 @@ class OutputReference(Model):
     bytes: int = Field(ge=1)
 
 
+class CacheEvidence(Model):
+    state: Literal["hit", "miss", "refresh", "bypass", "nondeterministic", "disabled"]
+    key: Digest | None = None
+    record_id: RunId | None = None
+    producer_run_id: RunId | None = None
+
+    @model_validator(mode="after")
+    def complete(self) -> CacheEvidence:
+        populated = self.state in {"hit", "miss", "refresh"}
+        if populated != all(
+            x is not None for x in (self.key, self.record_id, self.producer_run_id)
+        ):
+            raise ValueError("cache evidence lacks a complete immutable identity")
+        if not populated and any(
+            x is not None for x in (self.key, self.record_id, self.producer_run_id)
+        ):
+            raise ValueError("disabled cache evidence cannot claim a reused record")
+        return self
+
+
 class RunManifest(Model):
     schema_version: Literal[1] = 1
     request: ResearchRequest
@@ -191,6 +225,14 @@ class RunManifest(Model):
     metrics: dict[str, float]
     outputs: tuple[OutputReference, ...] = Field(min_length=1)
     point_in_time: TemporalEvidence | None = None
+    result_cache: CacheEvidence | None = None
+
+    @model_serializer(mode="wrap")
+    def wire(self, handler: SerializerFunctionWrapHandler) -> dict:
+        value = handler(self)
+        if self.result_cache is None:
+            value.pop("result_cache", None)
+        return value
 
     @field_validator("started_at", "completed_at")
     @classmethod
@@ -200,6 +242,18 @@ class RunManifest(Model):
     @model_validator(mode="after")
     def complete(self) -> RunManifest:
         from jobs.common.data_access.contracts import canonical_json
+
+        allowed = {
+            "off": {"disabled"},
+            "bypass": {"bypass"},
+            "use": {"hit", "miss", "nondeterministic"},
+            "refresh": {"refresh", "nondeterministic"},
+        }
+        if self.result_cache is None:
+            if self.request.cache_mode != "off":
+                raise ValueError("run lacks its requested cache execution evidence")
+        elif self.result_cache.state not in allowed[self.request.cache_mode]:
+            raise ValueError("cache evidence differs from the run request")
 
         if hashlib.sha256(canonical_json(self.runtime)).hexdigest() != self.runtime_hash:
             raise ValueError("runtime inventory hash mismatch")

@@ -17,6 +17,8 @@ import typer
 from ctl.commands._util import load_env
 from ctl.research import backends, service
 from ctl.research.compute import session
+from ctl.research.publication_cli import reports as report_commands
+from ctl.research.publication_cli import retention as retention_commands
 from ctl.research.scaffold import initialize
 from jobs.common.research.api import prepare
 from jobs.common.research.models import ResearchError
@@ -24,6 +26,8 @@ from jobs.common.research.project import check_notebooks, configuration, source_
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 app.command("session")(session)
+app.add_typer(report_commands, name="report")
+app.add_typer(retention_commands, name="retention")
 
 
 @app.command("observe")
@@ -224,6 +228,7 @@ def run(
     known_at: str | None = typer.Option(None),
     mode: Literal["as_known", "restatement"] = typer.Option("as_known"),
     input_versions: str | None = typer.Option(None),
+    cache_mode: Literal["off", "use", "refresh", "bypass"] = typer.Option("off"),
 ) -> None:
     values = config()
     if input_versions is not None and len(input_versions.encode()) > 65536:
@@ -252,6 +257,7 @@ def run(
         mode=mode,
         selections=versions,
         runtime_profile=pinned_profile,
+        cache_mode=cache_mode,
     )
     receipt = project / ".research/runs" / f"{request.run_id}.json"
     record = service.submit(request, image, provider, values, receipt)

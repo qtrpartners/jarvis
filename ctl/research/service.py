@@ -188,7 +188,11 @@ def reproduce(uri: str, provider: str, config: dict[str, str], receipt_directory
     record, manifest = from_manifest(uri)
     request = ResearchRequest.model_validate(
         manifest.request.model_dump(mode="json")
-        | {"run_id": uuid.uuid4().hex, "expected_runtime_hash": manifest.runtime_hash}
+        | {
+            "run_id": uuid.uuid4().hex,
+            "expected_runtime_hash": manifest.runtime_hash,
+            "cache_mode": "bypass" if manifest.result_cache is not None else "off",
+        }
     )
     return submit(
         request,

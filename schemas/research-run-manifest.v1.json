@@ -53,6 +53,67 @@
       "title": "BuildContract",
       "type": "object"
     },
+    "CacheEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "hit",
+            "miss",
+            "refresh",
+            "bypass",
+            "nondeterministic",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "producer_run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Producer Run Id"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "CacheEvidence",
+      "type": "object"
+    },
     "CatalogEntry": {
       "additionalProperties": false,
       "properties": {
@@ -454,6 +515,17 @@
           "default": null,
           "title": "Expected Runtime Hash"
         },
+        "cache_mode": {
+          "default": "off",
+          "enum": [
+            "off",
+            "use",
+            "refresh",
+            "bypass"
+          ],
+          "title": "Cache Mode",
+          "type": "string"
+        },
         "runtime_profile": {
           "anyOf": [
             {
@@ -776,6 +848,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/TemporalEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "result_cache": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CacheEvidence"
         },
         {
           "type": "null"
