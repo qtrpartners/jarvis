@@ -31,3 +31,7 @@ logs
 dist
 build
 *.egg-info
+
+**/.venv
+**/.terraform
+**/.runtime

@@ -23,6 +23,12 @@ AWS, or Azure.
   immutable Git SHA tags.
 - **Keyless cloud access:** deployed roles use attached workload identities.
 
+The pinned [Marimo runtime skeleton](docs/adr/0002-marimo-runtime.md) is also
+available alongside Jupyter. Service deployment, shared-storage supervision,
+browser gates and both-format research templates are implemented. The
+[JPR-030 live pilot](docs/notebook-pilot.md) remains open; see the
+[notebook fixture](examples/notebook-runtime/README.md).
+
 ## Architecture
 
 ```text
@@ -129,6 +135,7 @@ docs/             setup, design, notebook, and operations guides
 - [Transactional deployments and rollback](docs/transactional-deployments.md)
 - [Production boundary decision](docs/adr/0001-production-boundaries.md)
 - [Production functionality plan](PRODUCTION_PLAN.md)
+- [Both-editor research and migration](docs/notebook-workflows.md)
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
@@ -173,3 +180,12 @@ Azure currently uses Container Instances rather than Container Apps Jobs; read
 
 Copyright (c) 2026 Joshua Myers. All rights reserved.
 Jarvis is proprietary software. See [LICENSE](LICENSE) for terms.
+
+Host controllers can install `uv sync --frozen --extra dev` without Airflow.
+Use `--extra client-gcp`, `--extra client-aws` or `--extra client-azure` for host
+SDKs; use the existing provider extra (`gcp`, `aws`, `azure`) for the full Linux
+runtime. See [native controller support](docs/cross-platform-delivery-plan.md)
+for Windows path, file-permission and Docker Desktop requirements.
+
+Marimo deployment, authenticated readiness, shared storage, shell/log access and
+image/configuration rollback are described in [Marimo operations](docs/marimo-operations.md).

@@ -1,6 +1,13 @@
 # Marimo alongside Jupyter: survey and delivery plan
 
-Status: mandatory delivery under P8.1; implementation not started.
+Status: mandatory delivery under P8.1; JPR-024–027 are implemented and locally
+qualified on 2026-12-24. The three provider image checks for PR #135 passed before
+merge. JPR-028 browser/release gates and JPR-029 both-format research workflows
+passed all three provider image/browser gates in #141, which is merged. The GCP
+staging publication and live tunneled browser checks also pass. JPR-030 recovery
+drills and full preparation passed on December 26; the five actual pilot dates
+and explicit operating/research acceptance remain open. See the
+[recovery and pilot handoff](notebook-pilot-acceptance-2026-12-26.md). See [deployment and operations](marimo-operations.md).
 Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
 [`01c98888e8fb363f2bd036e3879f3520d916e6b8`](https://github.com/qtrpartners/jarvis/tree/01c98888e8fb363f2bd036e3879f3520d916e6b8).
@@ -20,6 +27,14 @@ than making project delivery optional. No new implementation or acceptance is
 claimed by this scope update.
 
 ## 1. Survey of plan and implemented code
+
+Current implementation: [ADR 0002](adr/0002-marimo-runtime.md) records the pinned
+0.26.1 runtime, private-file/stdin authentication and lazy editor policy. The
+`marimo` image role and deterministic Jupyter/native fixture are implemented.
+All three provider extras have passing separate frozen local qualification;
+the local full gate passed 611 tests with 118 environment-dependent skips.
+The tables and workflow observations below retain the original survey baseline;
+they are not current deployment observations.
 
 The original [PLAN.md](../PLAN.md) establishes one image, portable jobs,
 provider-neutral storage, disposable compute, and single-user tunneled notebooks.
@@ -133,7 +148,17 @@ credentials out of examples and public reports.
 
 ## 4. Ordered implementation backlog
 
-All entries are **not started**. Owners are accountable roles pending assignment.
+JPR-024–029 are implemented and locally qualified. JPR-028 now gates both browser
+editors in every provider image and in immutable staging publication; all nineteen
+checks passed before #141 merged. JPR-029 provides separate native files and clean deterministic
+research execution. [JPR-030 pilot tooling and the live procedure](notebook-pilot.md)
+are implemented. GCP stage now runs both editors with verified live browser access;
+all four recovery drills and full preparation passed on December 26. The approved
+December 28–31 and January 4 observations run from this Mac at 10:00 AM Eastern.
+Joshua Myers serves as both assigned reviewers; acceptance remains pending.
+Joshua Myers is the accountable maintainer for this implementation; downstream
+operating and release acceptance still require their named owners. See ADR 0002
+and the maintained fixture tests for evidence and remaining artifact/live gates.
 
 | ID / dependency | Smallest deliverable and files | Acceptance evidence | Owner / target |
 |---|---|---|---|
@@ -147,8 +172,8 @@ All entries are **not started**. Owners are accountable roles pending assignment
 
 M0 is a qualification spike; M1 is the local walking skeleton; M2 completes
 operations; M3 qualifies artifacts and workflows; M4 is a separately evidenced
-live pilot. The production plan records a remaining-effort estimate; no calendar
-deadline or delivery commitment is assigned. JPR-024
+live pilot. The production plan records a remaining-effort estimate. The approved
+pilot calendar is conditional on real readiness and does not itself complete M4. JPR-024
 through JPR-030 extend, rather than replace, JPR-018 through JPR-023. Basic editor
 support need not wait for experiment tracking, catalog, or a future research CLI.
 

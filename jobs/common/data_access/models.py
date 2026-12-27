@@ -258,11 +258,29 @@ class Source(Model):
     secret_region: str | None = Field(default=None, repr=False)
     secret_project_id: str | None = Field(default=None, repr=False)
     secret_vault_uri: str | None = Field(default=None, repr=False)
+    azure_identity: bool = False
+    azure_managed_identity_client_id: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        repr=False,
+    )
     connect_timeout_seconds: int = Field(default=5, ge=1, le=60)
     connect_attempts: int = Field(default=2, ge=1, le=3)
 
     @model_validator(mode="after")
     def valid_auth(self) -> Source:
+        if self.azure_identity:
+            if (
+                self.plugin != "postgresql"
+                or not self.azure_managed_identity_client_id
+                or any((self.credential_env, self.secret_provider, self.secret_id))
+            ):
+                raise ValueError(
+                    "Azure database identity requires PostgreSQL, one client ID "
+                    "and no password reference"
+                )
+        elif self.azure_managed_identity_client_id:
+            raise ValueError("Azure client ID requires explicit identity authentication")
         if bool(self.secret_provider) != bool(self.secret_id):
             raise ValueError("secret_provider and secret_id must be supplied together")
         if self.credential_env and self.secret_id:

@@ -1,0 +1,9 @@
+[Unit]
+Description=Bounded retention for deleted unheld MLflow runs older than thirty days
+Requires=jarvis-tracking-backup.service
+After=jarvis-tracking-backup.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec jarvis-tracking-mlflow-1 python /app/retention.py --apply
+TimeoutStartSec=900
+UMask=0077

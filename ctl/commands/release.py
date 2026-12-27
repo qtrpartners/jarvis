@@ -39,17 +39,17 @@ def _health(env: dict[str, str], role: str) -> tuple[dict[str, object], str]:
         )
         return health, image
 
-    compose_cmd, flags = deployment._portable_compose(remote_dir, role, ".env.tag")
+    compose_cmd, _ = deployment._portable_compose(remote_dir, role, ".env.tag", action="health")
     output = capture(
         [
             "ssh",
             host,
-            f"cd {remote_dir} && {compose_cmd} {flags} ps --all --format json",
+            compose_cmd,
         ]
     )
     current = deployment._read_release_file(host, f"{remote_dir}/.env.tag")
     image = current.reference(env["IMAGE"]) if current else ""
-    return {"schema_version": 1, "role": role, "healthy": True, "services": output}, image
+    return json.loads(output), image
 
 
 def _local_configuration_status(

@@ -15,7 +15,7 @@ import typer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = REPO_ROOT / ".env"
-OPERATOR_ENV_KEYS = frozenset({"RP_CONFIG_FILE", "SSH_USER"})
+OPERATOR_ENV_KEYS = frozenset({"RP_CONFIG_FILE", "SSH_USER", "RP_AZURE_CONTROLLER_AUTH"})
 
 # The deployment payload is an allowlist, not a blocklist. New local settings
 # remain local until they are deliberately classified as safe to place on a
@@ -48,6 +48,12 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_AZURE_RESEARCH_IDENTITY_ID",
         "RP_AZURE_RESEARCH_IDENTITY_CLIENT_ID",
         "RP_ANALYSIS_CONFIG",
+        "RP_LINEAGE_CONFIG",
+        "AIRFLOW__OPENLINEAGE__DISABLED",
+        "AIRFLOW__OPENLINEAGE__NAMESPACE",
+        "AIRFLOW__OPENLINEAGE__TRANSPORT",
+        "AIRFLOW__OPENLINEAGE__DISABLE_SOURCE_CODE",
+        "AIRFLOW__OPENLINEAGE__INCLUDE_FULL_TASK_INFO",
         "RP_DATA_ACCESS_CONFIG",
         "RP_DATA_QUARANTINE_CONFIG",
         "RP_DERIVED_POLICY",
@@ -82,6 +88,13 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_RESOURCE_GROUP",
         "RP_SUBSCRIPTION_ID",
         "RP_AZURE_ACI_SUBNET_ID",
+        "RP_AZURE_BATCH_SERVICE",
+        "RP_AZURE_JOBS_CONFIG",
+        "RP_AZURE_JOBS_STORAGE_URI",
+        "RP_AZURE_JOBS_SCRATCH_URI",
+        "RP_AZURE_JOBS_RESEARCH_URI",
+        "RP_AZURE_CONTROL_CLIENT_ID",
+        "RP_AZURE_NOTEBOOK_CLIENT_ID",
         "RP_AZURE_JOB_IDENTITY_ID",
         "RP_AZURE_KEY_VAULT_URI",
         "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID",
@@ -96,6 +109,8 @@ DEPLOYMENT_ENV_KEYS = frozenset(
         "RP_TIMEZONE",
         "RP_CONFIG_FINGERPRINT",
         "RP_NOTEBOOK_STORAGE_MODE",
+        "RP_NOTEBOOK_MARIMO_ENABLED",
+        "RP_MARIMO_TOKEN_SECRET_ID",
         "RP_NOTEBOOK_STORAGE_ID",
         "RP_NOTEBOOK_STORAGE_ACCESS_POINT_ID",
         "NOTEBOOKS_HOST_PATH",
@@ -116,15 +131,24 @@ PROHIBITED_DEPLOYMENT_KEYS = frozenset(
         "CLOUD_CREDS_PATH",
         "RP_VENDOR_CREDENTIAL",
         "RP_FEED_CREDENTIAL",
+        "RP_MARIMO_TOKEN",
+        "MARIMO_SERVER_TOKEN_PASSWORD",
     }
 )
 
 
-def sh(command: list[str], *, cwd: Path | None = None, check: bool = True) -> int:
+def sh(
+    command: list[str], *, cwd: Path | None = None, check: bool = True, timeout: int | None = None
+) -> int:
     """Run a command, echoing it first. Echoing is not decoration -- it is what
     makes a failed deploy reproducible by hand."""
     typer.secho("$ " + " ".join(shlex.quote(c) for c in command), fg=typer.colors.BRIGHT_BLACK)
-    result = subprocess.run(command, cwd=cwd or REPO_ROOT)
+    try:
+        result = subprocess.run(command, cwd=cwd or REPO_ROOT, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if not check:
+            return 124
+        raise typer.Exit(124) from None
     if check and result.returncode != 0:
         typer.secho(f"command failed with exit {result.returncode}", fg=typer.colors.RED)
         raise typer.Exit(result.returncode)
@@ -206,6 +230,13 @@ def deployment_env(env: dict[str, str]) -> dict[str, str]:
         raise typer.Exit(1)
 
     selected = {key: env[key] for key in sorted(DEPLOYMENT_ENV_KEYS.intersection(env))}
+    if selected.get("RP_CLOUD") == "azure":
+        from ctl.azure_jobs import accepted_job, service
+
+        if service(selected) == "container-apps-jobs":
+            for class_name in ("small", "medium", "large-memory"):
+                accepted_job(selected, class_name)
+
     invalid = [key for key, value in selected.items() if "\n" in value or "\r" in value]
     if invalid:
         typer.secho(
@@ -262,26 +293,37 @@ def deployment_env(env: dict[str, str]) -> dict[str, str]:
 
 
 @contextmanager
-def deployment_env_file(env: dict[str, str]) -> Iterator[Path]:
-    """Write the allowlisted payload to a private temporary file for rsync."""
-    values = deployment_env(env)
+def private_environment_file(values: dict[str, str]) -> Iterator[Path]:
+    """Serialize already validated values without exposing JSON in process args."""
+    import re
+
+    from jobs.common.private_files import secure_file
+
+    if any(
+        not re.fullmatch(r"[A-Z][A-Z0-9_]*", key) or "\n" in value or "\r" in value
+        for key, value in values.items()
+    ):
+        raise ValueError("runtime environment must contain single-line values and valid keys")
     path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            prefix="jarvis-runtime-",
-            suffix=".env",
-            encoding="utf-8",
-            delete=False,
-        ) as handle:
-            path = Path(handle.name)
+        fd, name = tempfile.mkstemp(prefix="jarvis-runtime-", suffix=".env")
+        os.close(fd)
+        path = Path(name)
+        secure_file(path)
+        with path.open("w", encoding="utf-8", newline="\n") as handle:
             for key, value in values.items():
                 handle.write(f"{key}={value}\n")
-        path.chmod(0o600)
         yield path
     finally:
         if path is not None:
             path.unlink(missing_ok=True)
+
+
+@contextmanager
+def deployment_env_file(env: dict[str, str]) -> Iterator[Path]:
+    """Write the allowlisted payload to a private temporary file for rsync."""
+    with private_environment_file(deployment_env(env)) as path:
+        yield path
 
 
 def git_sha(short: bool = True) -> str:

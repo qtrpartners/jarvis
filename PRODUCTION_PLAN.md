@@ -1030,19 +1030,38 @@ separates local implementation from native qualification; AWS and Azure remain
   exception; no quota charge was refunded. Runtime cost estimates are provisional
   pending complete provider billing reconciliation. See the
   [native contract specification](docs/aws-staging-contracts.md).
-  AWS remains `experimental` until separate P7.3 operating qualification and owner
-  acceptance. MFA and real market-data source/model approval remain deferred; all
+  AWS retains `experimental` maturity pending an independent provider/production
+  acceptance decision. MFA and real market-data source/model approval remain deferred; all
   raw and derived market inputs still require approved cloud/local database access.
-- **P7.3 AWS operations and release qualification — active; engineering controls
-  implemented, native qualification pending.** See the [AWS operating guide](docs/aws-operations.md).
-  Qualify provider-native metrics,
-  dashboards, canaries, alerts and approved paging tests; GitHub OIDC publication,
-  image verification, serialized revision selection, promotion and timed rollback;
-  managed SQL/PITR, object, Terraform-state, notebook/EFS and admission-ledger
-  restore/reconciliation exercises. A native release must select an exact accepted
-  revision, with Terraform and deployment agreeing on its image/configuration.
-  Record observed timings, cost, cleanup and owner acceptance privately.
-- **P7.4 Azure job-service and runtime parity.** Replace ACI dispatch with Container
+- **P7.3 AWS operations and release qualification — complete for the approved
+  synthetic staging scope; all eighteen native gates accepted on 2026-12-24.**
+  See the [AWS operating guide](docs/aws-operations.md). The private ledger records
+  thirty current metric series, dashboard/35-alarm readback, scheduled canaries
+  and actual failed/missing alarm recovery; signed baseline/candidate promotion,
+  exact accepted revisions, serialized leases and timed rollback; isolated SQL/PITR,
+  eighteen-row admission/day-charge reconciliation, object/both-state restores,
+  scheduled notebook backup and notebook EBS checksum recovery. SQL restores
+  verified full TLS and matching contents in about 24/27 minutes. Both final plans
+  have zero changes; owned temporary resources and clone-managed secrets are gone,
+  and original hosts are stopped/protected. Delegated bounded engineering
+  acceptance preserves earlier failures, observation times and the protected-stop
+  gap. The conservative combined upper is USD 9.35 within USD 10; provider billing
+  attribution remains pending. AWS stays `experimental`; independent maturity,
+  production/paging, real-market source/model, MFA and expanded research/EFS
+  qualification remain separate open gates.
+- **P7.4 Azure job-service and runtime parity — started, 2026-12-24.** The
+  [initial accepted-definition ARM client](docs/azure-container-apps-jobs.md)
+  validates pinned manual-job templates and exact execution lifecycle through
+  offline fixtures. Private environment/admission infrastructure, isolated live
+  roots, and Airflow/CLI/research dispatch integration are now implemented and
+  tested locally. The private staging foundation and empty environment now exist;
+  the approved Pay-As-You-Go/Basic upgrade supplies sufficient dedicated-core
+  quota, with qualification still bounded to one D16 node and $250/month.
+  Native acceptance remains blocked on East US PostgreSQL access. Initial Support
+  API requests failed with `InvalidSupportPlan`; the PostgreSQL portal request
+  remains pending. Temporary private runner
+  infrastructure is tested but unapplied. ACI remains the default until reviewed
+  configuration enables Jobs; native Azure acceptance remains open. Replace ACI dispatch with Container
   Apps Jobs before calling Azure production ready, unless native load/reliability
   evidence justifies retaining ACI. Add explicit live roots, private networking,
   shared admission, identity, storage and the same runtime contract tests.
@@ -1061,8 +1080,25 @@ Exit gate:
 
 ### Phase 8 — Required research platform additions
 
-Status: required; new implementation and live qualification not started by this
-plan change. Platform maintainer coordinates delivery; research, data, security
+Status: required; JPR-024/025 Marimo runtime and deterministic fixture are
+implemented and locally qualified as of 2026-12-24. JPR-026/027 deployment,
+authenticated readiness, shared storage selection and image/configuration rollback
+are implemented; see [Marimo operations](docs/marimo-operations.md). JPR-028/029 passed
+all-provider browser/release gates and shared-code research validation in merged
+#141. The published GCP candidate runs both editors and passed live tunneled
+save/reopen, authenticated WebSocket, shared-file and deterministic fixture checks.
+[JPR-030](docs/notebook-pilot.md) has passed live two-editor restart, workspace-preserving
+host replacement, isolated identity-free snapshot restore and forced-unhealthy rollback.
+The full preparation memory window passed. Five actual pilot days and explicit
+operating/research acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+The [December 26 recovery record](docs/notebook-deployment-recovery-2026-12-26.md)
+documents verified accepted-state recovery and a native unhealthy-candidate rollback
+after deliberate controller termination. Notebook transactions now execute on the
+host. The [recovery and pilot handoff](docs/notebook-pilot-acceptance-2026-12-26.md)
+records the completed recovery gates and registered local 10:00 AM Eastern checks
+on December 28–31 and January 4. Joshua Myers is assigned both review roles.
+Preparation is 0/5 pilot days; no operating/research acceptance is prefilled.
+Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live
 gates instead of rebuilding them. The [research delivery matrix](docs/required-research-delivery-plan.md)
@@ -1077,6 +1113,11 @@ maps every section-12 capability to one accountable work item and acceptance tes
   dataset discovery with ownership, licensing, quality and snapshot metadata;
   emit and reconcile OpenLineage from Airflow and the harness. Tracking/lineage
   outages must not corrupt an otherwise valid publication or lose queued events.
+  Native GCP staging service/component engineering for
+  JPR-021/022 is qualified on 2026-12-26; see the
+  [acceptance record](docs/tracking-lineage-acceptance-2026-12-26.md). The frozen
+  pilot/shared-runtime rollout, provider parity and integrated P8 production
+  acceptance remain separate gates.
 - **P8.3 / REX-003 — Locked profiles and managed compute.** Qualify `core`, `quant`,
   `ml` and `gpu` profiles and CPU/high-memory/accelerator execution, with resource
   admission, cost attribution, idle shutdown and TTL. An accelerator backend must
@@ -1101,6 +1142,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   outstanding P5.8 cloud notebook-to-batch/reproduction, point-in-time and EFS
   qualification; exercise all section-12 capabilities in GCP, then AWS and Azure.
   Preserve owner-approved exchange-calendar/corporate-action source contracts.
+  JPR-023's calendar/version/action/universe implementation is
+  [fixture-qualified](docs/point-in-time-qualification-2026-12-26.md) with native
+  PostgreSQL, both notebook formats and detached publication. Source-owner
+  approval and integrated cloud acceptance remain required.
 
 Exit gate: each research delivery-matrix row has retained functional, access,
 recovery and operating evidence; two isolated users complete an authorized shared
@@ -1323,10 +1368,18 @@ Create the first work items in this order:
     **Complete locally under P5.8; native cloud acceptance pending.**
 21. `JPR-021` — deploy an authenticated MLflow tracking service with a dedicated
     metadata database, object-storage artifacts, backup policy, and retention rules.
+    **Native GCP staging service qualified; [evidence](docs/tracking-lineage-acceptance-2026-12-26.md).**
 22. `JPR-022` — introduce a dataset catalog and OpenLineage events for Airflow and the
     shared job harness; verify an end-to-end input-to-result lineage graph.
+    **Implemented and native GCP component-qualified; shared-runtime rollout
+    remains outside the frozen pilot. [Evidence](docs/tracking-lineage-acceptance-2026-12-26.md).**
 23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
+    **Implemented and synthetic-fixture qualified:** immutable correction
+    selection, source-owned sessions, pinned timezone data, explicit corporate
+    actions and historical populations; future/ambiguous/tampered inputs fail
+    before study execution. [Evidence](docs/point-in-time-qualification-2026-12-26.md).
+    Integrated provider and real source-owner approval remain P8.8 gates.
 24. `JPR-024`–`JPR-030` — deliver required Marimo runtime, authenticated service,
     operational integration and staged recovery/rollback acceptance (REX-001).
 25. `REX-002`–`REX-008` — complete the remaining required research matrix,

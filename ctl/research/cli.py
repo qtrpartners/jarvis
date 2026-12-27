@@ -8,9 +8,9 @@ import os
 import subprocess
 import tarfile
 import tempfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -108,6 +108,7 @@ def build(project: Path, base_image: str = typer.Option(...), tag: str = typer.O
 
 def config() -> dict[str, str]:
     values = load_env() | {key: value for key, value in os.environ.items() if key.startswith("RP_")}
+    values.setdefault("RP_AZURE_CONTROLLER_AUTH", "default")
     # The CLI's approved database preflight and the submitted worker use one profile.
     os.environ.update({key: value for key, value in values.items() if key.startswith("RP_")})
     return values
@@ -122,8 +123,14 @@ def run(
     seed: int = typer.Option(0),
     parameters: str | None = typer.Option(None),
     resource: str = typer.Option("medium"),
+    known_at: str | None = typer.Option(None),
+    mode: Literal["as_known", "restatement"] = typer.Option("as_known"),
+    input_versions: str | None = typer.Option(None),
 ) -> None:
     values = config()
+    if input_versions is not None and len(input_versions.encode()) > 65536:
+        raise ResearchError("input-version metadata exceeds its byte ceiling")
+    versions = json.loads(input_versions) if input_versions is not None else None
     request = prepare(
         project,
         date.fromisoformat(run_date),
@@ -132,6 +139,9 @@ def run(
         parameters=json.loads(parameters) if parameters else None,
         seed=seed,
         resource=resource,
+        known_at=datetime.fromisoformat(known_at) if known_at is not None else None,
+        mode=mode,
+        selections=versions,
     )
     receipt = project / ".research/runs" / f"{request.run_id}.json"
     record = service.submit(request, image, provider, values, receipt)
@@ -192,27 +202,30 @@ def reproduce(manifest_uri: str, receipt_directory: Path, provider: str = "local
 
 @app.command("catalog")
 def catalog(
-    search: str = "", dataset: str | None = None, start: str | None = None, end: str | None = None
+    search: str = "",
+    dataset: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    manifest_uri: str | None = None,
 ) -> None:
     config()
-    from jobs.common.analysis import AnalysisPolicy, client
     from jobs.common.analysis import catalog as describe
 
-    policy = AnalysisPolicy.from_env()
+    if manifest_uri:
+        from jobs.common.research.catalog import resolve
+
+        typer.echo(json.dumps(resolve(manifest_uri), default=str, sort_keys=True))
+        return
     entries = describe()
     selected = {
-        name: {**value, "documentation": policy.catalog.get(name, {})}
+        name: value
         for name, value in entries.items()
-        if search.casefold() in (name + " " + json.dumps(policy.catalog.get(name, {}))).casefold()
+        if search.casefold() in (name + " " + json.dumps(value)).casefold()
     }
     if dataset:
         if start is None or end is None:
             raise ResearchError("snapshot discovery needs an explicit start/end date window")
-        selected = {
-            dataset: {
-                "snapshots": client().publications(
-                    dataset, date.fromisoformat(start), date.fromisoformat(end)
-                )
-            }
-        }
+        from jobs.common.research.catalog import window
+
+        selected = {dataset: window(dataset, date.fromisoformat(start), date.fromisoformat(end))}
     typer.echo(json.dumps(selected, default=str, sort_keys=True))

@@ -94,6 +94,7 @@ docker compose version
 systemctl is-enabled docker.service
 systemctl is-active --quiet docker.service
 python3 -m py_compile /usr/local/lib/jarvis/metrics.py /usr/local/sbin/jarvis-platform-metrics
+python3 -m py_compile /usr/local/lib/jarvis/compose_selection.py
 systemctl is-enabled jarvis-platform-metrics.timer
 systemd-analyze verify /etc/systemd/system/jarvis-platform-metrics.service /etc/systemd/system/jarvis-platform-metrics.timer
 grep -Fq "jarvis_container_metrics" /etc/google-cloud-ops-agent/config.yaml
@@ -113,6 +114,19 @@ grep -Fq '"update_strategy": "replace-image"' /etc/jarvis-host-image.json
 grep -Fq "\"git_revision\": \"${GIT_REVISION}\"" /etc/jarvis-host-image.json
 grep -Fq "\"docker_repository_key_sha256\": \"${DOCKER_REPO_KEY_SHA256}\"" /etc/jarvis-host-image.json
 grep -Fq "\"ops_agent_installer_sha256\": \"${OPS_AGENT_INSTALLER_SHA256}\"" /etc/jarvis-host-image.json
+python3 - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+
+manifest = json.loads(Path('/etc/jarvis-host-image.json').read_text())
+assert manifest['supervisor_contract'] == {'compose_selection': 1, 'marimo': True}
+for name, path in {
+    'jarvis-compose': '/usr/local/sbin/jarvis-compose',
+    'compose_selection.py': '/usr/local/lib/jarvis/compose_selection.py',
+}.items():
+    assert manifest['supervisor_files_sha256'][name] == hashlib.sha256(Path(path).read_bytes()).hexdigest()
+PY
 
 # A reusable machine image must not contain builder credentials or SSH keys.
 test ! -e /root/.config/gcloud/application_default_credentials.json

@@ -216,3 +216,21 @@ run "foreign_billing_account_is_rejected" {
 
   expect_failures = [check.billing_account_boundary]
 }
+
+run "marimo_disabled_by_default" {
+  command = plan
+  assert {
+    condition     = length(google_secret_manager_secret.marimo_token) == 0 && length(google_secret_manager_secret_iam_member.notebook_marimo) == 0
+    error_message = "Default notebook configuration must not grant Marimo secret access."
+  }
+}
+run "marimo_exact_secret_grant" {
+  command = plan
+  variables {
+    marimo_token_secret_name = "marimo-fixture-token"
+  }
+  assert {
+    condition     = google_secret_manager_secret.marimo_token[0].secret_id == "marimo-fixture-token" && google_secret_manager_secret_iam_member.notebook_marimo[0].role == "roles/secretmanager.secretAccessor"
+    error_message = "Marimo must use one explicit secret shell and an exact-secret grant."
+  }
+}

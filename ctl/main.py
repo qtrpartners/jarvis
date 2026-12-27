@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import typer
 
-from ctl.commands import build, configuration, deploy, logs, migrate, release, run, shell
+from ctl.commands import azure, build, configuration, deploy, logs, migrate, release, run, shell
+from ctl.notebook_deploy import deployment_status
 from ctl.research.cli import app as research_app
 
 app = typer.Typer(
@@ -21,6 +22,7 @@ app = typer.Typer(
 app.command("build")(build.build)
 app.command("push")(build.push)
 app.command("deploy")(deploy.deploy)
+app.command("deploy-status")(deployment_status)
 app.command("migrate")(migrate.migrate)
 app.command("plan")(release.plan)
 app.command("status")(release.status)
@@ -31,6 +33,7 @@ app.command("logs")(logs.logs)
 app.command("shell")(shell.shell)
 app.command("run")(run.run)
 app.add_typer(research_app, name="research")
+app.add_typer(azure.app, name="azure")
 
 
 def main() -> None:

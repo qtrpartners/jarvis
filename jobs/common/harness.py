@@ -232,6 +232,20 @@ def _execute(name: str, run: JobFn, args: argparse.Namespace) -> int:
         "expected_artifacts": result.expected_artifacts,
         "recovered_temporary_objects": ctx.extra.get("recovered_temporary_objects", 0),
     }
+    if os.environ.get("RP_LINEAGE_CONFIG"):
+        from jobs.common.lineage import publication_event
+
+        try:
+            metadata["lineage"] = {
+                "state": "journalled",
+                "event": publication_event(metadata, result.output_prefix, result.run_manifest),
+            }
+        except Exception as error:
+            metadata["lineage"] = {
+                "state": "needs_reconciliation",
+                "error_type": type(error).__name__,
+            }
+            log.error("lineage.intent_failed", extra={"error_code": type(error).__name__})
     try:
         if result.archive_prefix and not storage.is_complete(result.archive_prefix):
             storage.mark_success(result.archive_prefix, metadata)
@@ -241,6 +255,20 @@ def _execute(name: str, run: JobFn, args: argparse.Namespace) -> int:
         raise
     emit("publication_events", 1, job=bounded("job", name), state="published")
     emit("publication_bytes", written, job=bounded("job", name))
+    if metadata.get("lineage", {}).get("state") == "journalled":
+        from jobs.common.lineage import Outbox, Policy
+
+        try:
+            identity = Outbox(Policy.from_env()).enqueue(metadata["lineage"]["event"])
+            log.info("lineage.indexed", extra={"event_id": identity})
+        except Exception as error:
+            log.warning(
+                "lineage.index_deferred",
+                extra={
+                    "error_code": type(error).__name__,
+                    "publication_uri": result.output_prefix + "/_SUCCESS",
+                },
+            )
 
     elapsed = time.monotonic() - started
     log.info(

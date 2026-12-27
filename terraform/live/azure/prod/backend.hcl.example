@@ -1,0 +1,6 @@
+# Pre-provisioned private state account, Azure AD auth, versioning and soft delete.
+resource_group_name  = "REVIEWED-STATE-RESOURCE-GROUP"
+storage_account_name = "REVIEWEDSTATEACCOUNT"
+container_name       = "terraform"
+key                  = "jarvis/azure/prod/private-jobs.tfstate"
+use_azuread_auth      = true

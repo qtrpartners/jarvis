@@ -1,0 +1,26 @@
+name: jarvis-lineage
+services:
+  sink:
+    image: ${LINEAGE_IMAGE:?immutable lineage image required}
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    cpus: 1
+    mem_limit: 1g
+    tmpfs:
+      - /tmp:rw,nosuid,size=128m,uid=50000,gid=50000,mode=1777
+      - /run/jarvis-lineage:rw,nosuid,noexec,size=1m,uid=50000,gid=50000,mode=0700
+    volumes:
+      - ./config.json:/etc/jarvis-lineage/config.json:ro
+    healthcheck:
+      test: [CMD, python, /app/server.py, check]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}

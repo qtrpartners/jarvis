@@ -1,0 +1,62 @@
+{
+  "airflow": "3.3.2",
+  "frozen_provider_extra_tests": {
+    "aws": {
+      "passed": 5
+    },
+    "azure": {
+      "passed": 5
+    },
+    "gcp": {
+      "passed": 5
+    }
+  },
+  "full_local_gate": {
+    "mypy": "pass",
+    "pytest_passed": 611,
+    "pytest_skipped": 118,
+    "ruff": "pass",
+    "skip_scope": "environment-dependent tests; not native acceptance"
+  },
+  "linux_container": {
+    "architecture": "amd64",
+    "clean_jupyter_result": {
+      "instrument_count": 2.0,
+      "mean_close": 11.5
+    },
+    "cpu_limit": 2,
+    "execution_host": "arm64 with emulation",
+    "local_image_id": "sha256:75bd2a446464e3d1a65ed7bdedc83d69c6bb4eeac420a86009e1dfbd50f49388",
+    "memory_gib_limit": 4,
+    "native_marimo_result": {
+      "instrument_count": 2.0,
+      "mean_close": 11.5
+    },
+    "network": "none",
+    "provider": "aws",
+    "result": "pass",
+    "root_filesystem": "read-only",
+    "scratch": "private tmpfs",
+    "uid": 50000,
+    "uncompressed_image_bytes": 1047048342
+  },
+  "lock_sha256": "1d536c9463791678103abc12982439507113a55723fef7dce1d5e2acf526aa64",
+  "marimo": "0.26.1",
+  "package_build": {
+    "sdist": "pass",
+    "wheel": "pass"
+  },
+  "phase": "JPR-024/025",
+  "qualification": "local synthetic runtime; deployment gates remain open",
+  "remaining_gates": [
+    "provider image CI",
+    "compressed image growth comparison",
+    "Compose/shared-storage integration",
+    "supervision and authenticated readiness",
+    "browser save/reopen",
+    "native pilot/replacement/restore/rollback",
+    "idle-memory and Jupyter performance budgets"
+  ],
+  "schema_version": 1,
+  "source_revision": "7ab5d12691a7f90acfda1fa6b7f61e2567b2cc05"
+}

@@ -64,6 +64,11 @@ def initialize_runtime_role(connection: Any, writer: str, password: str) -> None
 def grant_runtime(connection: Any, kind: str, database: str, writer: str, password: str) -> None:
     """Grant a migration writer or a ledger writer without quota-refund privileges."""
     initialize_runtime_role(connection, writer, password)
+    grant_privileges(connection, kind, database, writer)
+
+
+def grant_privileges(connection: Any, kind: str, database: str, writer: str) -> None:
+    """Grant database privileges after provider-specific identity initialization."""
     connection.execute(
         sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(database))
     )

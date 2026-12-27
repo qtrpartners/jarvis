@@ -1,0 +1,39 @@
+name: jarvis-tracking
+services:
+  database-proxy:
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.4@sha256:701a325469008ded1e24d4bc725176334611ca241e338bd2634d25e89c4488bc
+    command: ["--private-ip", "--address", "127.0.0.1", "--port", "5432", "qtr-jarvis-stage:us-central1:research-stage-tracking-db"]
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+  mlflow:
+    image: ${TRACKING_IMAGE:?immutable tracking image required}
+    network_mode: host
+    restart: unless-stopped
+    depends_on: [database-proxy]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    cpus: 2
+    mem_limit: 4g
+    tmpfs:
+      - /tmp:rw,nosuid,size=512m,uid=50000,gid=50000,mode=1777
+      - /run/jarvis-tracking:rw,nosuid,noexec,size=1m,uid=50000,gid=50000,mode=0700
+    volumes:
+      - ./config.json:/etc/jarvis-tracking/config.json:ro
+    environment:
+      RP_TRACKING_CONFIG: /etc/jarvis-tracking/config.json
+    healthcheck:
+      test: [CMD, python, /app/runtime.py, health]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}

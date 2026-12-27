@@ -1,0 +1,45 @@
+{
+  "airflow_importable": false,
+  "cli_help_exit_code": 0,
+  "host": {
+    "machine": "arm64",
+    "macos": "15.1",
+    "python": "3.12.14",
+    "release": "24.1.0",
+    "system": "Darwin"
+  },
+  "lock_sha256": "6d73b93fd5d1879aa3e35606dc2e799da419872990931b999e4976dd23680f53",
+  "packages": {
+    "apache-airflow": null,
+    "apache-airflow-providers-amazon": null,
+    "apache-airflow-providers-google": null,
+    "apache-airflow-providers-microsoft-azure": null,
+    "fsspec": "2026.9.0",
+    "httpx": "0.28.1",
+    "jsonschema": "4.26.0",
+    "jupytext": "1.19.8",
+    "nbclient": "0.11.0",
+    "nbformat": "5.11.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "polars": "1.44.2",
+    "psycopg": "3.3.5",
+    "pyarrow": "25.0.1",
+    "pydantic": "2.13.5",
+    "pydantic-settings": "2.15.0",
+    "tenacity": "9.1.4",
+    "typer": "0.27.2"
+  },
+  "qualified_os_matrix": [],
+  "schema_version": 1,
+  "scope": "controller import/help feasibility only",
+  "source_revision": "3ffd6225fdbf1e58a36ca10a42dc114de05d7217",
+  "unqualified": [
+    "native Windows local UID/GID and ACL behavior",
+    "PowerShell and WSL2 paths",
+    "Docker Desktop mounts and architecture selection",
+    "Linux arm64/x86_64 lifecycle",
+    "GUI/browser workflows",
+    "installation/update/rollback/removal"
+  ]
+}

@@ -82,6 +82,7 @@ def dispatch(
         raise ValueError("resource class override conflicts with dispatch policy")
     task_env["RP_RESOURCE_CLASS"] = selected
     for key in (
+        "RP_LINEAGE_CONFIG",
         "RP_RESOURCE_CONFIG",
         "RP_COST_PROJECT",
         "RP_COST_OWNER",
@@ -96,7 +97,12 @@ def dispatch(
     ):
         if os.environ.get(key):
             task_env.setdefault(key, os.environ[key])
-    return dispatcher(task_id, container_args, task_env, selected)
+    operator = dispatcher(task_id, container_args, task_env, selected)
+    if os.environ.get("RP_LINEAGE_CONFIG"):
+        from dags.lineage_context import inject_parent
+
+        operator.on_execute_callback = inject_parent
+    return operator
 
 
 @task(task_id="verify_output")

@@ -25,6 +25,7 @@ from jobs.common.data_access.models import (
     Query,
     Source,
 )
+from jobs.common.point_in_time.models import TemporalPolicy
 
 
 class AnalysisDenied(DataAccessError):
@@ -46,6 +47,7 @@ class AnalysisPolicy(Model):
     grants: dict[Name, Grant]
     audit: Source
     catalog: dict[Name, dict[str, Any]] = Field(default_factory=dict)
+    temporal_policy: TemporalPolicy | None = None
 
     @model_validator(mode="after")
     def approved(self) -> AnalysisPolicy:
@@ -83,6 +85,10 @@ class AnalysisPolicy(Model):
 
         if any(identity(self.audit) == identity(source) for source in self.data.sources.values()):
             raise ValueError("audit writer cannot be a market-data source")
+        if self.temporal_policy is not None:
+            from jobs.common.point_in_time.engine import validate_policy
+
+            validate_policy(self, self.temporal_policy)
         return self
 
     @classmethod
@@ -255,7 +261,23 @@ def client():
 
 
 def catalog() -> dict[str, Any]:
+    from jobs.common.research.models import CatalogEntry
+
     approved = client()
+    policy = AnalysisPolicy.from_env()
+    entries = {}
+    for name in approved.datasets():
+        mapping = approved.describe(name)
+        documentation = policy.catalog.get(name)
+        if documentation:
+            entry = CatalogEntry.model_validate(documentation)
+            if (
+                not mapping.contract
+                or entry.owner != mapping.contract.owner
+                or entry.calendar != mapping.calendar
+            ):
+                raise AnalysisDenied("catalog ownership/calendar differs from the approved source")
+            entries[name] = entry.model_dump(mode="json")
     return {
         name: {
             "columns": {
@@ -264,6 +286,13 @@ def catalog() -> dict[str, Any]:
             },
             "calendar": approved.describe(name).calendar,
             "capabilities": sorted(approved.capabilities(name)),
+            "source": approved.describe(name).source,
+            "documentation": entries.get(name, {}),
+            "metadata_status": "declared" if name in entries else "missing",
+            "freshness": {
+                "state": "unknown",
+                "sla_seconds": entries.get(name, {}).get("freshness_sla_seconds"),
+            },
         }
         for name in approved.datasets()
     }

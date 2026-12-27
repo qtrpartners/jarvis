@@ -27,6 +27,28 @@ use them as gates.
 
 ## Deploy transaction
 
+GCP notebook upgrades and rollbacks use a detached host-owned transaction. The
+controller prints an operation ID before submission; its SSH connection is not
+needed for health gating or restoration of the retained image/configuration/service
+set. Inspect an interrupted client session without resubmitting:
+
+```sh
+uv run ctl deploy-status notebook OPERATION_ID
+```
+
+`committed` accepts the candidate; `rolled_back` retains the candidate failure and
+confirms recovery; `rejected` means the candidate did not activate. A
+`recovery_required` or abandoned nonterminal operation blocks further notebook
+changes. The recovery owner inspects its private `.deployments/OPERATION_ID/saved`
+snapshot and status/events over the approved operator route before reconciling it.
+Never delete that status to bypass the gate. Configuration contains references,
+not secret values; do not copy operator payloads into public issues.
+
+Operation files and commands are bounded. The baked supervisor remains unchanged.
+The existing accepted notebook must already exist. See
+[ADR 0003](adr/0003-disconnect-safe-notebook-deployments.md) for identity, locking,
+failure semantics and the distinct whole-host-crash/multi-host limitations.
+
 Build and push the image before planning or deploying. If the release contains
 an Airflow migration, complete the migration workflow first; `migrate` now
 pins the same registry digest as `deploy`.

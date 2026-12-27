@@ -1,0 +1,13 @@
+# Complete with reviewed non-secret IDs. Foundation defaults to enable_jobs=false.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+tenant_id = "00000000-0000-0000-0000-000000000000"
+location = "eastus"
+suffix = "CHANGE"
+network_cidr = "10.84.0.0/16"
+controller_principal_id = "00000000-0000-0000-0000-000000000000"
+administrator_object_id = "00000000-0000-0000-0000-000000000000"
+administrator_name = "REVIEWED-ENTRA-OWNER-GROUP"
+peer_vnet_id = "/subscriptions/SUBSCRIPTION/resourceGroups/CONTROL/providers/Microsoft.Network/virtualNetworks/CONTROL"
+peer_vnet_name = "CONTROL"
+peer_resource_group = "CONTROL"
+application_image = "jarvisstageSUFFIXacr.azurecr.io/runtime@sha256:REVIEWED64HEXDIGEST"

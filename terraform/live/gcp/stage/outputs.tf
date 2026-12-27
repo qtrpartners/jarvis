@@ -163,3 +163,7 @@ output "platform_alerting" { value = module.platform.platform_alerting }
 output "synthetic_canaries" { value = module.platform.synthetic_canaries }
 
 output "resource_admission_profile" { value = module.platform.resource_admission_profile }
+
+output "marimo_token_secret_id" {
+  value = module.platform.marimo_token_secret_id
+}

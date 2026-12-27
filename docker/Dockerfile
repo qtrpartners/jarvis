@@ -38,7 +38,7 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     && rm -rf /var/lib/apt/lists/*
 
 # --- 2. uv (changes rarely) --------------------------------------------------
-COPY --from=ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b /uv /usr/local/bin/uv
 
 # --- 3. locked dependencies (changes when deps change) -----------------------
 WORKDIR /app
@@ -58,12 +58,13 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 COPY jobs/ /app/jobs/
 COPY ctl/ /app/ctl/
 COPY dags/ ${AIRFLOW_HOME}/dags/
+COPY examples/notebook-runtime/ /app/examples/notebook-runtime/
 RUN uv sync --frozen --no-install-package ray --extra "${CLOUD}" \
     && uv cache clean
 
 # Recorded so a running container can say which stack it carries. `ctl deploy`
 # checks this against the target's RP_CLOUD before restarting anything.
-ENV RP_IMAGE_CLOUD=${CLOUD}
+ENV RP_IMAGE_CLOUD=${CLOUD} RP_SOURCE_SHA=${VCS_REF} AIRFLOW__OPENLINEAGE__DISABLED=true
 
 RUN mkdir -p ${AIRFLOW_HOME}/logs ${AIRFLOW_HOME}/plugins /data/notebooks /data/feed-state /data/feed-fixture \
     && useradd --create-home --uid 50000 app \

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -21,6 +22,7 @@ def evidence_files(tmp_path: Path) -> dict[str, Path]:
         "signature_verification": tmp_path / "signature.json",
         "smoke_log": tmp_path / "smoke.log",
         "scan_report": tmp_path / "trivy.json",
+        "notebook_report": tmp_path / "notebooks.json",
     }
     files["lockfile"].write_text("locked\n")
     files["dockerfile"].write_text(f"FROM python:3.12-slim@{BASE_DIGEST}\n")
@@ -29,6 +31,32 @@ def evidence_files(tmp_path: Path) -> dict[str, Path]:
     files["signature_verification"].write_text(json.dumps([{"critical": {}}]))
     files["smoke_log"].write_text("all Jarvis roles passed for gcp\n")
     files["scan_report"].write_text(json.dumps({"Results": []}))
+    files["notebook_report"].write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "cloud": "gcp",
+                "source_sha": COMMIT,
+                "image_reference": f"us-central1-docker.pkg.dev/jarvis-prod/research/base@{DIGEST}",
+                "image_id": DIGEST,
+                "lock_sha256": hashlib.sha256(files["lockfile"].read_bytes()).hexdigest(),
+                "configuration_sha256": "d" * 64,
+                "checks": dict.fromkeys(
+                    [
+                        "anonymous_denied",
+                        "anonymous_websocket_denied",
+                        "authenticated_websocket",
+                        "marimo_save_reopen",
+                        "jupyter_save_reopen",
+                        "shared_storage_restart",
+                        "identical_release_identity",
+                        "invalid_token_denied",
+                    ],
+                    True,
+                ),
+            }
+        )
+    )
     return files
 
 
@@ -41,6 +69,7 @@ def build(tmp_path: Path, **overrides: object) -> dict[str, object]:
         "signature_verification",
         "smoke_log",
         "scan_report",
+        "notebook_report",
     }
     files = {} if file_keys <= overrides.keys() else evidence_files(tmp_path)
     values: dict[str, object] = {
@@ -100,6 +129,9 @@ def test_aws_evidence_requires_aws_smoke_and_ecr(tmp_path: Path) -> None:
         build(tmp_path, cloud="aws", image=image, **files)
 
     files["smoke_log"].write_text("all Jarvis roles passed for aws\n")
+    report = json.loads(files["notebook_report"].read_text())
+    report.update(cloud="aws", image_reference=f"{image}@{DIGEST}")
+    files["notebook_report"].write_text(json.dumps(report))
     evidence = build(tmp_path, cloud="aws", image=image, **files)
     assert evidence["image"]["cloud"] == "aws"
     assert evidence["image"]["reference"] == f"{image}@{DIGEST}"
@@ -112,6 +144,25 @@ def test_aws_evidence_requires_aws_smoke_and_ecr(tmp_path: Path) -> None:
 def test_release_evidence_rejects_unknown_cloud(tmp_path: Path) -> None:
     with pytest.raises(EvidenceError, match="cloud must"):
         build(tmp_path, cloud="unknown")
+
+
+@pytest.mark.parametrize("field", ["cloud", "source_sha", "image_reference", "lock_sha256"])
+def test_notebook_browser_evidence_must_bind_the_same_release(tmp_path, field):
+    files = evidence_files(tmp_path)
+    report = json.loads(files["notebook_report"].read_text())
+    report[field] = "different"
+    files["notebook_report"].write_text(json.dumps(report))
+    with pytest.raises(EvidenceError, match="notebook browser"):
+        build(tmp_path, **files)
+
+
+def test_any_failed_notebook_gate_blocks_release(tmp_path):
+    files = evidence_files(tmp_path)
+    report = json.loads(files["notebook_report"].read_text())
+    report["checks"]["marimo_save_reopen"] = False
+    files["notebook_report"].write_text(json.dumps(report))
+    with pytest.raises(EvidenceError, match="notebook browser"):
+        build(tmp_path, **files)
 
 
 def test_build_evidence_rejects_blocked_vulnerability(tmp_path: Path) -> None:

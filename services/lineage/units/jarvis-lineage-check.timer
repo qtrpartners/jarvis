@@ -1,0 +1,9 @@
+[Unit]
+Description=Check authenticated lineage readiness each minute
+[Timer]
+OnBootSec=3m
+OnUnitActiveSec=1m
+Persistent=true
+Unit=jarvis-lineage-check.service
+[Install]
+WantedBy=timers.target

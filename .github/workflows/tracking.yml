@@ -1,0 +1,41 @@
+name: tracking service
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tracking:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: 0.13.4, python-version: '3.12'}
+      - name: Test independent frozen tracking service
+        env: {PYTHONPATH: .}
+        run: |
+          uv sync --project services/tracking --frozen --extra dev
+          uv run --project services/tracking --frozen --extra dev ruff check services/tracking tests/test_tracking
+          uv run --project services/tracking --frozen --extra dev pytest -q tests/test_tracking
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with: {terraform_version: 1.13.3, terraform_wrapper: false}
+      - name: Validate private infrastructure and recovery boundaries
+        run: |
+          terraform -chdir=terraform/live/gcp/stage/tracking init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=terraform/live/gcp/stage/tracking validate
+          terraform -chdir=terraform/live/gcp/stage/tracking test
+      - name: Build pinned tracking image and inspect offline runtime
+        run: |
+          docker build --build-arg SOURCE_SHA="$GITHUB_SHA" -t jarvis-tracking:test services/tracking
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint python jarvis-tracking:test -c 'import mlflow,psycopg2,google.cloud.storage; assert mlflow.__version__ == "3.18.1"'
+      - name: Enforce tracking image vulnerability policy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: jarvis-tracking:test
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "environment": "stage",
+  "region": "eastus",
+  "monthly_ceiling_usd": 250,
+  "stop_expansion_at_estimated_monthly_cost_usd": 225,
+  "maximum_profile_nodes": 1,
+  "maximum_qualification_node_hours_per_month": 20,
+  "maximum_temporary_access_hours": 12,
+  "log_daily_quota_gb": 0.1,
+  "automatic_workload_schedules_enabled": false,
+  "qualification_only": true
+}

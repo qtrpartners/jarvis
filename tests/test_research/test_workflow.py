@@ -72,11 +72,51 @@ def test_generated_project_ci_and_clean_notebook(project, tmp_path):
         kernel_spec_manager=KernelSpecManager(kernel_dirs=[str(kernel.parent)]),
     )
     notebook = NotebookClient(
-        nbformat.read(root / "notebooks/study.ipynb", as_version=4), km=manager, timeout=60
+        nbformat.read(root / "notebooks/jupyter/study.ipynb", as_version=4), km=manager, timeout=60
     ).execute(cwd=str(root), env=os.environ | env)
     manager.shutdown_kernel(now=True)
     assert str(expected["mean_close"]) in str(notebook.cells[-1].outputs)
+    executed = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import json,runpy; "
+            "print(json.dumps(dict(runpy.run_path('notebooks/marimo/study.py')['app'].run()[1])"
+            "['metrics']))",
+        ],
+        cwd=root,
+        env=os.environ | env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    assert json.loads(executed.stdout.strip().splitlines()[-1]) == expected
     check_notebooks(root)  # Execution did not persist incidental outputs into source.
+
+
+@pytest.mark.parametrize("source", ["import requests", "open('private.csv')", "eval('1')"])
+def test_native_notebook_input_guard_never_executes_user_code(project, source):
+    root, _ = project
+    path = root / "notebooks/marimo/study.py"
+    path.write_text(
+        path.read_text().replace(
+            "    import marimo as mo", "    " + source + "\n    import marimo as mo"
+        )
+    )
+    with pytest.raises(ResearchError, match="alternate data-input"):
+        check_notebooks(root)
+
+
+def test_legacy_jupyter_projects_and_scratch_remain_compatible(project):
+    root, _ = project
+    import shutil
+
+    shutil.rmtree(root / "notebooks/marimo")
+    for path in (root / "notebooks/jupyter").iterdir():
+        path.rename(root / "notebooks" / path.name)
+    (root / "notebooks/scratch/experimental.py").write_text("this is not valid Python!")
+    check_notebooks(root)
 
 
 def test_independent_batch_manifest_survives_workspace_loss(project, tmp_path):
@@ -167,7 +207,7 @@ def test_source_drift_and_dirty_notebooks_fail_publication(project):
     path.write_text(path.read_text() + "\n# changed source\n")
     with pytest.raises(ResearchError, match="clean committed"):
         prepare(root, DAY, image_digest="sha256:" + "a" * 64)
-    notebook_path = root / "notebooks/study.ipynb"
+    notebook_path = root / "notebooks/jupyter/study.ipynb"
     notebook = nbformat.read(notebook_path, as_version=4)
     notebook.cells[-1].outputs = [nbformat.v4.new_output("stream", text="private output")]
     nbformat.write(notebook, notebook_path)

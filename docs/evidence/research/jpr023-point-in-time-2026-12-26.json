@@ -1,0 +1,109 @@
+{
+  "base_source": "6526b88f5628d02ed406c64bc6916aff8451f2d1",
+  "implementation_sha256": {
+    ".github/workflows/ci.yml": "67bd8a90ab31d401b8968ba11ebcff0aab34a9c60056f8994be43475fbc80ecd",
+    "config/point-in-time/policy.example.json": "dadabefa9a75ace03c6ca941bea3303d968dcfde110ecb39b5b19fa29058f24d",
+    "ctl/research/cli.py": "dacabfb1a470b28ad3facc53c15168eb1a994c48531cf71045527106d68925be",
+    "jobs/common/analysis.py": "1be3c62c0ce8de859c00bb2e423f7731f920519fec2f62ed442b5ddf44636a6b",
+    "jobs/common/point_in_time/__init__.py": "30221cdc6502cd3a8dbb1bf80482b9b722d1750d9f4532dd1e747fb6f6fbd456",
+    "jobs/common/point_in_time/actions.py": "8464413ff77c34fa1861eb360ea50d8e5650b2836e4cf01330c95fae5835af60",
+    "jobs/common/point_in_time/calendar.py": "380c03c7fe63adf2e72acb0063df60db122fe766cacc133b980a90350c46fdd3",
+    "jobs/common/point_in_time/clock.py": "f318d437571b07dc63ed826798ed6f5e86d143c7c623cbdfcece96b54eeb2d7f",
+    "jobs/common/point_in_time/engine.py": "934afd24871712d035abf897758c2ace2dfb9d8c1c1e4adc20f22b71c84231de",
+    "jobs/common/point_in_time/fixture.py": "075a2289b59f0c03da6a9a89f9abf09607ee3839353ae85dd00602f2a1f1f43c",
+    "jobs/common/point_in_time/models.py": "5027ecab12c59825dc03cb53d714d311575f38e94bfd4a5844fee6a8725a49bd",
+    "jobs/common/point_in_time/planner.py": "0febc298c68d376dc7ff9c659ada81080049ce5438019a91253ffe1da62a680d",
+    "jobs/common/research/api.py": "21ebc1aa63da6f1596af3f41c1bcb444e013c7d55a45ee4986ac02dc0225fe06",
+    "jobs/common/research/models.py": "45a565a68c04fcb0a2069a726126aafc2ad58e88860ce272cf2713ef8d3bd483",
+    "jobs/common/research/runner.py": "817ecaa9643aee409184ffc54c7b1d423c7f76a72483edc28429f4553b83edfc",
+    "jobs/research.py": "1377f6d69f304c59bb5a61ce39c9faaaf2fe2a21f9cb01d463b81d18304a0180",
+    "pyproject.toml": "63c918e106d2f238f66a414d8e0a3d29c960f7094c630b5441726de4a0b086eb",
+    "schemas/point-in-time-policy.v1.json": "0ae303cfabb0e1884a49f3228572fb544957d551896c7101651f97e2fc0c9963",
+    "schemas/research-run-manifest.v1.json": "67c8d74d384acd999bf965e7f1f4f4700037c9e2b16c3ade6a63219e18a95b1a",
+    "scripts/notebook_rollout_watch.py": "65920c5c6e9590aa6cbc72b56c1a9f7e2de336cb9412351202f66f6f07514f5f",
+    "tests/test_point_in_time/conftest.py": "f6eb58ea9f026f0fa438fdeaaefffe1b886c98a34e1229e4af396c26949325b1",
+    "tests/test_point_in_time/test_clock_and_actions.py": "3dfa981591cc02c86b6c30253f165624b7ee344f5a407a116783dec6f076156c",
+    "tests/test_point_in_time/test_postgresql.py": "2b3c0c884f5a530eecede88887a3c10cacc84fc7101ff574ea78b8f26e1986a1",
+    "tests/test_point_in_time/test_research.py": "73225f84aab819dc705a531f0b27687318a662fb6390900dc2f2bf6c10a222de",
+    "tests/test_scripts/test_notebook_rollout_watch.py": "2002b79263dfa7bdb67797c629b98a9ea81d8ef23c37adf4788cc42e75872c70",
+    "uv.lock": "0f76d5c476de9959c046225e46b5064fb11882c1f32ba784e1c3f6d614db6331"
+  },
+  "pilot": {
+    "actual_days_at_record": 0,
+    "followup": {
+      "cadence_seconds": 3600,
+      "definition_sha256": "fe88aba6eff3b333bb3338c3c5beceae14cdd9e5afed74d36d748545da743dbf",
+      "deployments_performed": 0,
+      "exact_bundle_human_review_required": true,
+      "initial_state": "awaiting_pilot_dates",
+      "label": "com.qtrpartners.jarvis.rollout-after-pilot",
+      "local_mac_required": true,
+      "registered": true,
+      "registered_at": "2026-12-27T00:22:50.072855+00:00",
+      "review_decisions_written": 0,
+      "watcher_sha256": "65920c5c6e9590aa6cbc72b56c1a9f7e2de336cb9412351202f66f6f07514f5f"
+    },
+    "human_acceptance_recorded": false,
+    "operating_reviewer": "Joshua Myers",
+    "original_launchagent_sha256": "ec8af8bd8be983bd25b2ccd4d12b62983dd99b65c28c264968d639c16877f09c",
+    "original_plan_sha256": "ce6cbf1769f85798cf5169e3f7ce82392df2ab898c4bfc6f44deb7653047d90f",
+    "original_runner_unchanged": true,
+    "research_reviewer": "Joshua Myers",
+    "start_time": "10:00 America/New_York",
+    "working_dates": [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-04"
+    ]
+  },
+  "pr148_monitor": {
+    "all_checks_passed": 21,
+    "main_ci": "https://github.com/qtrpartners/jarvis/actions/runs/52027510690",
+    "main_ci_conclusion": "success",
+    "main_source": "6526b88f5628d02ed406c64bc6916aff8451f2d1",
+    "pull_request": "https://github.com/qtrpartners/jarvis/pull/148",
+    "state": "merged"
+  },
+  "recorded_at": "2026-12-27T00:41:54.202663+00:00",
+  "remaining_gates": [
+    "five real pilot days and Joshua Myers operating/research acceptance",
+    "after acceptance: signed shared-runtime normal GCP notebook/control/batch rollout, exact-run protected staging approval and integrated tracking/lineage outage/replay qualification",
+    "real source-owner exchange/universe/action approval and remaining P8 provider/production acceptance"
+  ],
+  "schema_version": 1,
+  "scope": "owned synthetic database fixture engineering qualification; no real feed approval or integrated production acceptance",
+  "verification": {
+    "detached_harness": "success manifest/evidence and tampered-window no-success negative passed",
+    "lock_consistency": "passed",
+    "mypy": {
+      "source_files": 90,
+      "status": "passed"
+    },
+    "native_postgresql": {
+      "image": "postgres:16.12-bookworm@sha256:31424d3261c4ba75df1fca72d44f6842b66ce4ec76c1a4685f7a7219f6ec8924",
+      "loopback_only": true,
+      "passed": 78,
+      "readonly_delete_denied": true,
+      "receipt_sha256": "79aad992dc39d38b462ceb0fdcd1c7899d40d9ac43abd3314f4e4139ec20f103",
+      "temporary_container_absent": true
+    },
+    "overnight_utc_date_and_followup_gate_tests": {
+      "passed": 6
+    },
+    "real_notebook_formats": [
+      "Jupyter",
+      "Marimo"
+    ],
+    "repository_regression": {
+      "passed": 785,
+      "scope": "local frozen GCP/dev dependency environment; optional provider/explicit-service tests skip; PostgreSQL qualified separately",
+      "skipped": 121
+    },
+    "ruff": "passed",
+    "schemas_match_runtime": true
+  },
+  "work_item": "JPR-023",
+  "workstream": "REX-008/P8.8"
+}

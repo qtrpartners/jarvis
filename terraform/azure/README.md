@@ -1,5 +1,9 @@
 # Azure module -- read this before choosing Azure
 
+P7.4 has an [initial Container Apps Jobs contract and migration sequence](../../docs/azure-container-apps-jobs.md).
+The new client is tested offline; this module still provisions the legacy ACI path
+and no native Container Apps Jobs acceptance is claimed.
+
 Azure is the weakest of the three paths in this project, and it is worth knowing
 why before you commit.
 
@@ -30,3 +34,8 @@ Contributor—not general resource-group Contributor—so it cannot bypass stora
 data-plane boundaries through storage management. See
 [`docs/storage-classes.md`](../../docs/storage-classes.md). Those are the same
 shape as the other two providers.
+
+The new private Jobs environment is isolated under [jobs-platform](jobs-platform),
+with explicit [live Azure roots](../live/azure) and an
+[operator workflow](../../docs/azure-container-apps-jobs.md). Its execution
+selector is opt-in and its initial foundation does not create start authority.

@@ -175,6 +175,26 @@ def test_render_combines_versioned_policy_with_terraform_outputs(tmp_path: Path)
     assert rendered.fingerprint.startswith("sha256:")
 
 
+def test_marimo_toggle_is_typed_fingerprinted_and_requires_a_secret_reference(tmp_path):
+    baseline = _render(tmp_path)
+    assert baseline.values["RP_NOTEBOOK_MARIMO_ENABLED"] == "false"
+    overlay = tmp_path / "marimo.toml"
+    header = 'schema_version = 1\n[metadata]\nkind = "extension"\n[runtime]\n'
+    overlay.write_text(header + "RP_NOTEBOOK_MARIMO_ENABLED = true\n")
+    with raises(ConfigurationError, match="SECRET_ID"):
+        _render(tmp_path, overlays=[overlay])
+    overlay.write_text(
+        header + 'RP_NOTEBOOK_MARIMO_ENABLED = true\nRP_MARIMO_TOKEN_SECRET_ID = "notebook-token"\n'
+    )
+    candidate = _render(tmp_path, overlays=[overlay])
+    assert candidate.values["RP_NOTEBOOK_MARIMO_ENABLED"] == "true"
+    assert candidate.fingerprint != baseline.fingerprint
+    for value in ('"yes"', "1", '"TRUE"'):
+        overlay.write_text(header + "RP_NOTEBOOK_MARIMO_ENABLED = " + value + "\n")
+        with raises(ConfigurationError, match="true or false"):
+            _render(tmp_path, overlays=[overlay])
+
+
 def test_heartbeat_fixture_is_restricted_to_staging(tmp_path: Path) -> None:
     for environment in ("dev", "stage", "prod"):
 
