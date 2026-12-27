@@ -627,7 +627,8 @@ print('REX006_RESULT '+json.dumps({'uid':os.getuid(),'rows':table.num_rows,
                     config.public_url + "/hub/api/users/" + users["alice"].username + "/server",
                     json={},
                 )
-                assert spoof.status_code == 403
+                # The maintained Hub hides a foreign scoped resource with 404.
+                assert spoof.status_code in {403, 404}
             evidence["negative_checks"]["peer_route_token_and_revoke_denied"] = True
             with Registry(config, env) as registry:
                 sessions = {s["username"]: s for s in registry.sessions()}
