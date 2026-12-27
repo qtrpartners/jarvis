@@ -35,18 +35,57 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
     name = "rex003-session-db-" + uuid.uuid4().hex[:12]
     process = None
     ledger = None
+    certificates = tmp_path / "tls"
+    certificates.mkdir()
     try:
         docker(
             "run",
             "--detach",
+            "--rm",
             "--name",
             name,
             "--env",
             "POSTGRES_DB=jarvis_test",
             "--env",
             "POSTGRES_PASSWORD=jarvis-test-only",
+            "--mount",
+            f"type=bind,src={certificates},dst=/fixture,readonly",
+            "--entrypoint",
+            "/bin/sh",
             "postgres@sha256:23af655ba1ddf74eaa002e3deaf5fce022ab8791672336a7c1fb0ef2d57efb7f",
+            "-c",
+            "while ! test -f /fixture/ready; do sleep 0.2; done; "
+            "mkdir /tmp/tls; cp /fixture/server.* /tmp/tls/; "
+            "chown postgres:postgres /tmp/tls/*; chmod 600 /tmp/tls/server.key; "
+            "exec docker-entrypoint.sh postgres -c ssl=on "
+            "-c ssl_cert_file=/tmp/tls/server.crt -c ssl_key_file=/tmp/tls/server.key",
         )
+        address = json.loads(docker("inspect", name))[0]["NetworkSettings"]["IPAddress"]
+        subprocess.run(
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-days",
+                "1",
+                "-subj",
+                "/CN=rex003-session",
+                "-addext",
+                "subjectAltName=IP:" + address,
+                "-keyout",
+                str(certificates / "server.key"),
+                "-out",
+                str(certificates / "server.crt"),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=30,
+        )
+        (certificates / "server.key").chmod(0o600)
+        (certificates / "ready").touch()
         for _ in range(30):
             ready = subprocess.run(
                 ["docker", "exec", name, "pg_isready", "-U", "postgres"],
@@ -68,7 +107,8 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
                     "host": address,
                     "database": "jarvis_test",
                     "user": "postgres",
-                    "sslmode": "disable",
+                    "sslmode": "verify-full",
+                    "sslrootcert": str(certificates / "server.crt"),
                     "credential_env": "RP_SESSION_TEST_AUTH",
                 },
                 "initialize": True,
