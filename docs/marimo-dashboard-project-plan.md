@@ -1,0 +1,260 @@
+# Live Marimo dashboard publishing
+
+Status: required, planned; added 2026-12-27. No dashboard publisher, shared app
+route, group grant, deployment or acceptance is implemented by this plan.
+Authority: P8.9 / REX-009 and section 12 item 19 of the
+[production plan](../PRODUCTION_PLAN.md), mapped in the
+[research delivery matrix](required-research-delivery-plan.md).
+Baseline: Jarvis main at `3b7ea123909df3f61ede394c01516525f9d1c01b`.
+The platform/workspace maintainer owns delivery; research owns functional review,
+security and data owners accept audience/data access, and operations accepts
+capacity, recovery and rollout. Record named assignees before each milestone.
+
+## Outcome and current gap
+
+A researcher publishes a reviewed native Marimo notebook as a live interactive
+dashboard, receives a stable HTTPS URL, and grants access to another registered
+user or an approved group. Authorized viewers change widgets and see recomputed
+results without receiving notebook-editing authority. The dashboard remains
+available when the author's browser closes or private workspace stops, subject
+to its declared service schedule and capacity policy.
+
+Current [per-user tenancy](research-tenancy.md) runs `marimo edit` behind each
+user's Hub OAuth through `docker/workspace/jupyter_server_config.py`.
+The [single-user editor](marimo-project-plan.md) is a separate Compose service.
+[REX-005](research-publication.md) publishes immutable HTML/PDF; REX-006 transfers
+selected source checkpoints. Neither supplies a managed live dashboard URL or an
+app audience. REX-007's Jupyter collaboration does not supply this capability.
+
+Success requires two independently authenticated viewers to use the same URL
+with independent widget state, an ungranted third user to be denied, live user
+and group revocation, and verified update, rollback and host-loss recovery.
+Required evidence appears in the acceptance rubric below. Private editors,
+existing report publications and the frozen JPR-030 pilot keep their scope.
+
+Anonymous/public-internet sharing, embedding on other sites, arbitrary user app
+frameworks, shared notebook editing, viewer-supplied Python, production writes
+and submission side effects are outside the initial dashboard contract. Shared
+URL means authenticated access, not possession of a secret link. Long-running
+computation continues through the existing durable batch workflow.
+
+## Publication, identity and data contract
+
+Use a dedicated managed `marimo run` service from the same approved provider/profile
+release family as notebook and batch. A published workload may bake reviewed
+project code into a derived image using the existing research build contract;
+record the exact final digest, base profile and lock. Never mount the author's
+mutable checkout/home or install packages at startup. Run mode still executes
+Python: a hidden editor is not an isolation or data-authorization boundary.
+
+Retain an immutable release manifest with app/environment/project ID, owner,
+independent reviewer, reviewed source closure and entrypoint, source/lock/image/
+profile hashes, approved parameters, data policy, audience policy, resource limits,
+creation time and retention policy. A source, dependency, data-policy or audience
+widening change needs a new applicable approval. Reuse REX-005 review, provenance,
+retention and recovery primitives where applicable; qualify a separate live-app
+record type rather than treating the existing report schema as app support.
+Active releases and rollback targets protect their referenced source/image closure.
+
+App membership defaults to deny. Separate `view`, `publish/manage` and platform
+`operate` authority. An author can request publication but cannot grant themselves
+dataset, group-management, deployment or production permissions. Audience grants
+name stable user subjects or approved group IDs scoped to environment/project.
+Group membership comes from an owner-approved authority with version/freshness
+checks, not a browser header or a long-lived login claim. A copied URL grants no
+access. Removing a user/group grant, removing group membership, disabling a user
+or unpublishing must deny new access and terminate affected live sessions within
+the accepted revocation bound. Removing one grant denies a viewer once no other
+valid individual/group grant remains. Unavailable/stale authority fails closed.
+
+Reuse JupyterHub's individual login/OAuth boundary and existing isolated runtime,
+admission and audit primitives. The app gateway must authorize each HTTP request,
+WebSocket handshake and session binding, revalidate active sessions and prevent
+direct backend access. Reusing Hub authentication does not share a private user's
+server route. Give app content a separate origin from Hub/control/editor cookies;
+test forwarded identity/host spoofing, origins, CSRF, session fixation and assets,
+downloads and WebSocket paths. No bearer grants or credentials in shared URLs,
+browser storage, source, process arguments or logs. Backend identity is conveyed
+through trusted server-side bindings, with untrusted forwarded headers stripped.
+
+For the initial service, propose an app-specific read-only database identity,
+approved by the source owner for explicitly named datasets/views and the declared
+audience. It never inherits the author's personal grants, controller credentials
+or VM metadata identity. Audience approval must explicitly authorize disclosure of
+the displayed results, including users without direct raw-table access; a view
+grant alone cannot create that approval. Reject `no_export`, unknown licensing or
+classification, cross-environment access and unapproved downloads. Record both
+the viewing principal and app data identity in bounded query/use audit.
+
+All raw/derived market inputs use the existing governed database interface, with
+query, row, timeout and freshness limits. Each result identifies its actual
+snapshot/revision and refresh time; show stale/unavailable state explicitly.
+Cache entries bind app release, data policy, viewer scope, parameters and input
+revisions; sharing a cache across principals requires a separately qualified
+audience/data-policy boundary. Per-viewer database identities are a later extension
+unless the first ADR chooses them and proves equivalent least-privilege controls.
+The app-identity proposal remains unaccepted until security/data review in DASH-001.
+
+## Sessions, lifetime and release operations
+
+The stable logical URL resolves to the active immutable release and an authorized
+viewer session. Give each viewer isolated Python execution, filesystem/scratch
+and connection state, using separate constrained processes/containers as qualified
+in DASH-003. Do not depend solely on browser session IDs to isolate process globals,
+caches or generated file URLs. No peer mounts, author home, terminal, editor,
+agent-pairing, arbitrary proxy target or user-chosen executable is exposed. Trusted
+reviewed application code remains inside the runtime trust boundary; these controls
+do not claim to sandbox a malicious approved publisher or privileged administrator.
+
+Bound widget payloads, permitted parameters, requests, per-query work, queued
+recomputations, concurrent viewers, CPU/memory/PIDs, scratch, database pools and
+daily budget. Reuse REX-003 admission and owner/project/environment cost attribution.
+Excess load receives a clear bounded busy response; it cannot trigger unbounded
+process creation. Disconnect/idle/absolute expiry releases viewer resources;
+an operator-controlled service may remain available or cold-start at the same URL.
+Author workspace lifetime is independent. Required schedule, cold-start behavior,
+TTL and session state-loss notices are explicit policy, not an always-on promise.
+
+Publish only after authenticated readiness and a deterministic synthetic app
+check pass. Atomically switch the stable URL to a qualified release; new sessions
+use that release and old sessions either drain to a declared deadline or reconnect
+with an explicit reset notice. Do not silently mix code versions or revive an old
+release's grants. Idempotent request keys and expected release versions govern
+publish/update/unpublish/rollback; ambiguous outcomes require status inspection.
+
+Roll back to retained source/image/configuration after rechecking current audience
+and data policy. A rollback cannot restore revoked access. Unpublish blocks the
+route, closes sessions and stops owned runtime resources while preserving required
+release/audit history. Restore the app registry, policies, reviewed source and image
+references into a replacement host; rebuild routing and verify a fresh authorized
+session at the same URL. Live Python memory/widget state is ephemeral. Registry,
+retention and source backups use existing reviewed operating foundations; a source
+checkpoint alone is not a complete service backup.
+
+Proposed CLI contract, not commands available today:
+
+```text
+ctl dashboard prepare PROJECT_DIR --entrypoint notebooks/marimo/study.py --name team-study
+ctl dashboard review CANDIDATE_ID --data-policy DATA_POLICY --audience AUDIENCE_POLICY
+ctl dashboard publish REVIEW_ID --environment stage
+ctl dashboard grant APP_ID --user USER_SUBJECT --role view
+ctl dashboard grant APP_ID --group GROUP_ID --role view
+ctl dashboard open APP_ID
+ctl dashboard status APP_ID
+ctl dashboard revoke APP_ID --group GROUP_ID
+ctl dashboard publish UPDATED_REVIEW_ID --app APP_ID --expected-version CURRENT_VERSION
+ctl dashboard rollback APP_ID --release RELEASE_ID --expected-version CURRENT_VERSION
+ctl dashboard unpublish APP_ID --expected-version CURRENT_VERSION
+```
+
+Grant changes remain limited to the approved audience envelope; expanding it needs
+the applicable owner review. The console/CLI should show owner, environment,
+release, audience, data scope/freshness and service state without exposing secrets.
+Do not require a new desktop/browser IDE to publish or view a dashboard.
+
+## Ordered delivery and acceptance rubric
+
+Existing REX-001 runtime, REX-003 profiles/admission, REX-004 data governance,
+REX-005 publications/retention and REX-006 identity/isolation are dependencies.
+Reuse them rather than rebuilding them. REX-007 and P9 need not finish before
+dashboard component work starts. REX-008 integrated/provider exit must include
+this work; numbering does not put dashboard qualification after final acceptance.
+
+| ID / dependency | Smallest deliverable / accountable owner | Blocking acceptance evidence |
+|---|---|---|
+| DASH-001 / existing components | Runtime/workspace + security/data: ADR and threat model for pinned run-mode API/flags, Hub gateway integration, origin/session isolation, group authority, app data identity and operating budgets | Run a reviewed synthetic app in the exact locked image; prove widgets, authenticated HTTP/WebSocket/base paths and chosen session model. Approve audience/disclosure/data identity and numeric capacity/revocation/recovery targets before broader implementation. Reject unresolved identity or credential propagation. |
+| DASH-002 / 001 | Research/platform: immutable app manifest, prepare/review/publish/status and native owner/reviewer/audience records | Separate real database logins cannot self-review, replace sealed source, forge groups or broaden data/audience grants. Duplicate/stale/ambiguous publish and missing source/image/approval fail safely; exact release is reproducible from retained source. Migration/rollback preserve existing reports and workspace grants. |
+| DASH-003 / 001,002 | Workspace/security: authenticated shared URL and bounded per-viewer run-mode backend | Two real browser users change widgets concurrently without sharing values, caches, files or credentials. Direct-user and group access pass; an ungranted third user, copied route/cookie/file URL, forged identity, cross-app/environment request, backend bypass and editor/kernel-control request fail. Test websocket reconnect, group membership removal, grant revoke and disabled identity during active use. |
+| DASH-004 / 002,003 | Runtime/data: governed read-only app identity, input/refresh limits, freshness/provenance and query audit | Native approved database queries succeed; author-only, disallowed dataset/column/export, metadata fallback and cross-environment reads fail. A viewer cannot select another principal's session. Source-policy revoke terminates access; database outage/correction and cache invalidation never show another audience's or falsely current result. |
+| DASH-005 / 003,004 | Operations/platform: health, admission, update/drain, unpublish, rollback and restore | Saturate declared viewer/database/queue caps with bounded rejection; cancel/hang/idle/TTL/auth loss release resources and retain charges. Forced unhealthy update preserves prior service; replacement host/registry restore recovers the stable URL and exact release. Rollback under changed grants cannot resurrect access. |
+| DASH-006 / 002–005 | Research/security/operations: integrated GCP staging pilot, user guide and REX-008 provider/client matrix | Publish from Marimo, share with an individual and group, stop the author workspace, interact in independent viewer sessions, update/revoke/unpublish, restore and reproduce designated metrics. Qualify declared Chrome/Firefox/Safari and macOS/Windows/Linux browser/CLI paths through existing P10 work. Repeat native AWS/Azure ingress/identity/storage/recovery before claiming provider support. |
+
+Every row requires source/image/lock/config/policy identities and controlled
+acceptance evidence. Proposed engineering targets for DASH-001 ratification:
+10 simultaneous viewers on a declared CPU host profile, one in-flight query per
+viewer, 120-second cold readiness, p95 warm synthetic widget response within
+2 seconds, 30-second query timeout and 5-second maximum active-session revocation
+after authoritative removal. Define the fixture, measurement boundary, run count,
+peak/soak duration and overload policy before measurement. Operations must also
+accept numeric availability, RPO/RTO, retention and cost ceilings before the live
+pilot; none is inferred from existing editor targets or fixture performance.
+
+| Failure/abuse scenario | Required prevention, detection and response |
+|---|---|
+| Shared URL or stale group claim exposes an app | Current identity/group authority and app grants, backend denial, active-session recheck/close; audit denied access without URL tokens |
+| Dashboard discloses author-only data or credentials | Separate read-only app identity, exact audience/data review, constrained egress/output routes and native negative queries; stop service on policy drift |
+| Trusted app content crosses into control UI or another viewer | Separate app origin and cookies, per-viewer execution/file scope, CSRF/origin and malicious synthetic content tests; revoke affected sessions |
+| Widget storm or hung query consumes shared capacity | Payload/rate/queue/query limits, admission/cgroups, cancellation and cost attribution; bounded busy response and operator stop |
+| Failed update, lost host or stale rollback revives bad state | Immutable releases, expected-version switch, retained backups and tested restore; recheck current grants on every activation |
+
+## Verification and operating handoff
+
+Before each material implementation slice, declare its blocking rows, fixture,
+resource ceiling and rollback point. Make at most three evidence-changing
+correction passes or one engineering day before reassessing unresolved scope.
+Stop immediately on cross-user leakage, authorization ambiguity, disclosure outside
+approved scope, unbounded spend, restore mismatch or silent source/grant replacement;
+do not lower a threshold to pass. Use meaningful focused native PostgreSQL 16/17,
+Linux/container and real-browser tests, then applicable frozen lint/type/regression
+and image gates. No paid resources or production rollout are authorized by this
+documentation change. Source qualification and owner-approved deployment remain
+separate from integrated production/provider acceptance.
+
+Define bounded events for publication/review, grant/revoke, session start/stop,
+readiness, refresh, quota denial, update/rollback and restore, with actor/app/release/
+policy IDs, outcomes, stable error codes and timings. Exclude query rows, widget
+payloads, notebook outputs, credentials and unrestricted logs. Operations reviews
+authorized/denied session counts, revocation latency, warm/cold readiness, widget
+latency, query failure/freshness, saturation, orphan cleanup and estimated cost
+against the declared budgets daily during a five-working-day staging pilot.
+Retain controlled aggregates with explicit missing observations; no fabricated
+zeroes or inferred successful days. Existing paging deferrals remain in force.
+
+Exit requires all blocking rows, full relevant CI, the actual five-day pilot,
+runbooks and named research/security/data/operations acceptance. Revert failed
+rollout by removing app routes/admission and stopping owned sessions, retaining
+source/releases/audit under policy. Existing private editors and the frozen pilot
+must continue to pass their regressions. A feature flag can stage deployment but
+cannot waive REX-009 delivery.
+
+## Open decisions and effort
+
+| Decision | Accountable owner / deadline |
+|---|---|
+| Maintained gateway/Hub OAuth integration, app origin, pinned run-mode behavior and process/container session boundary | Workspace + security / DASH-001 exit |
+| Authoritative group source, freshness/revoke propagation, approved audience and dataset disclosure | Identity + data/security owners / DASH-001 exit |
+| App-specific versus per-viewer native data identity; safe assets/downloads/cache policy | Data + research/security / DASH-001 exit |
+| Measured host capacity, service schedule, SLO, RPO/RTO, retention, budget and on-call ownership | Operations + maintainer / before DASH-006 pilot |
+| Provider rollout sequence and native acceptance evidence | Release/operations / each REX-008 provider exit |
+
+Incremental planning allowance: **120–200 engineering hours**, including focused
+component verification, documentation and the GCP dashboard pilot. Shared identity,
+profiles, reports and tenancy are credited once. AWS/Azure expanded research
+qualification remains charged once in REX-008; re-estimate that existing range
+after DASH-001 if the gateway needs provider-specific work. Pilot days add elapsed
+time rather than five full engineering days. These are planning estimates, not
+measured effort or delivery commitments.
+
+## Production-template guidance and external contracts
+
+Adapted from the local production-project-template at
+`c5b331b82355a6dca150f0b1730e9f0cd6133361`, using
+[Project Brief](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/PROJECT_BRIEF.md),
+[Improvement Plan](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/IMPROVEMENT_PLAN.md),
+[Threat Model](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/THREAT_MODEL.md),
+[ADR](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/ADR.md),
+[Verification Loop](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/AGENTIC_VERIFICATION_LOOP.md),
+[Telemetry Review](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/templates/TELEMETRY_REVIEW.md)
+and [Release Readiness](https://github.com/joshuamyers22/production-project-template/blob/c5b331b82355a6dca150f0b1730e9f0cd6133361/checklists/RELEASE_READINESS.md).
+The outcome/invariants, smallest delivery slices, threat/acceptance rubric,
+bounded verification and telemetry/rollback handoff apply to this Jarvis capability;
+no generated scaffold or new release policy replaces existing platform controls.
+
+Upstream docs checked on 2026-12-27 describe
+[run-mode apps](https://docs.marimo.io/guides/apps/),
+[custom authentication](https://docs.marimo.io/guides/deploying/authentication/)
+and the [run-mode trust boundary](https://docs.marimo.io/security/).
+They are capability references, not proof against Jarvis's pinned runtime.
+DASH-001 must qualify exact flags/APIs, browser/assets/WebSocket behavior and
+security settings before choosing the implementation. Existing editor acceptance
+does not establish run-mode authorization or session isolation.
