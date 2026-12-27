@@ -17,7 +17,8 @@ jobs:
         image: postgres@sha256:23af655ba1ddf74eaa002e3deaf5fce022ab8791672336a7c1fb0ef2d57efb7f
         env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
         ports: ['5432/tcp']
-        options: --health-cmd 'pg_isready -U postgres' --health-interval 5s --health-retries 12
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
