@@ -244,6 +244,17 @@ def test_roundtrip_preserves_exact_approved_mapping_and_reads_native_source(work
     assert table.num_rows == 3 and proof["contract_validation"]["verified"]
 
 
+def test_projection_cannot_include_an_unbound_controller_or_extra_secret(workspace):
+    from pydantic import ValidationError
+
+    from jobs.common.workspaces.models import WorkspaceUser
+
+    value = workspace["workspace_users"]["alice"].model_dump(mode="json")
+    value["secret_refs"]["REX006_CONTROLLER"] = "unbound/controller"
+    with pytest.raises(ValidationError, match="extraneous"):
+        WorkspaceUser.model_validate(value)
+
+
 def test_revocation_requires_operator_and_preserves_other_user(workspace):
     f = workspace
     with registry(f) as store:

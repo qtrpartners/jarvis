@@ -182,7 +182,7 @@ class WorkspaceHandler(APIHandler):
         user = self.current_user
         if not isinstance(user, User):
             raise web.HTTPError(403)
-        scope = "read:users" if self.request.method == "GET" else "users:servers"
+        scope = "read:users" if self.request.method == "GET" else "servers"
         if not has_scope(f"{scope}!user={user.name}", self.parsed_scopes, db=self.db):
             raise web.HTTPError(403)
         if not broker().allowed(user.name):

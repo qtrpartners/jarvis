@@ -104,8 +104,8 @@ class WorkspaceUser(Model):
         if any(source.secret_id is not None for source in sources):
             raise ValueError("workspace credentials must be individually projected by the broker")
         needed = {source.credential_env for source in sources}
-        if None in needed or not needed <= self.secret_refs.keys():
-            raise ValueError("individual credential references are incomplete")
+        if None in needed or needed != self.secret_refs.keys():
+            raise ValueError("individual credential references are incomplete or extraneous")
         return self
 
 
