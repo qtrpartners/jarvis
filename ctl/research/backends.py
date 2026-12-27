@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from datetime import UTC, datetime
 from typing import Any
 
 from ctl.host_platform import container_user, local_environment
@@ -129,6 +130,22 @@ class Local:
             else "failed"
         )
 
+    def timing(self, identifier: str) -> tuple:
+        details = json.loads(command(["docker", "inspect", identifier]))[0]
+
+        def stamp(raw):
+            return (
+                datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                if raw and not raw.startswith("0001-")
+                else None
+            )
+
+        return (
+            stamp(details["Created"]),
+            stamp(details["State"].get("StartedAt")),
+            stamp(details["State"].get("FinishedAt")),
+        )
+
     def logs(self, identifier: str) -> str:
         result = subprocess.run(
             ["docker", "logs", "--tail", "100", identifier],
@@ -153,6 +170,49 @@ class GCP:
             run_v2.JobsClient(),
             run_v2.ExecutionsClient(),
         )
+
+    def timing(self, identifier: str) -> tuple:
+        value = self.executions.get_execution(name=identifier, timeout=30)
+        started = next(
+            (
+                condition.last_transition_time
+                for condition in value.conditions
+                if condition.type_ == "Started"
+                and getattr(condition.state, "name", "") == "CONDITION_SUCCEEDED"
+            ),
+            None,
+        )
+        return value.create_time, started, value.completion_time
+
+    def measured_allocation(self, identifier: str, request: ResearchRequest) -> dict:
+        value = self.executions.get_execution(name=identifier, timeout=30)
+        container = value.template.containers[0]
+        recorded = next(
+            (item.value for item in container.env if item.name == "RP_RESEARCH_REQUEST"), None
+        )
+        if recorded is None or ResearchRequest.model_validate_json(recorded) != request:
+            raise ResearchError("native execution differs from the owned research request")
+        shape = resource_class(request.resource_class)
+        if (
+            container.image != request.image_reference
+            or container.resources.limits.get("cpu") != str(shape["cpu"])
+            or container.resources.limits.get("memory") != str(shape["memory_gib"]) + "Gi"
+        ):
+            raise ResearchError("native execution allocation differs from the research request")
+        actual_gpu = container.resources.limits.get("nvidia.com/gpu", "0")
+        if actual_gpu != ("1" if request.resource_class == "gpu-l4" else "0"):
+            raise ResearchError("native accelerator allocation differs from the research request")
+        if (
+            request.resource_class == "gpu-l4"
+            and value.template.node_selector.accelerator != "nvidia-l4"
+        ):
+            raise ResearchError("native accelerator hardware is not qualified")
+        return {
+            "cpu": shape["cpu"],
+            "memory_gib": shape["memory_gib"],
+            "gpu": int(request.resource_class == "gpu-l4"),
+            "source": "gcp_execution_readback",
+        }
 
     def submit(self, request: ResearchRequest, image: str) -> str:
         base = self.config.get("RP_RESEARCH_JOB_NAME", "")
@@ -297,6 +357,13 @@ class AWS:
         if len(jobs) != 1:
             raise ResearchError("research Batch job not found")
         return jobs[0]
+
+    def timing(self, identifier: str) -> tuple:
+        value = self.describe(identifier)
+        return tuple(
+            datetime.fromtimestamp(value[key] / 1000, UTC) if value.get(key) else None
+            for key in ("createdAt", "startedAt", "stoppedAt")
+        )
 
     def status(self, identifier: str) -> str:
         job = self.describe(identifier)

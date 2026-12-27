@@ -109,6 +109,11 @@
       "batch",
       "remote_logs",
       "notebook_tunnel"
+    ],
+    "measure": [
+      "cpu",
+      "memory",
+      "gpu"
     ]
   },
   "metrics": {
@@ -434,6 +439,32 @@
       "providers": [
         "aws"
       ]
+    },
+    "research_measurement_available": {
+      "kind": "gauge",
+      "unit": "1",
+      "max_value": 1,
+      "labels": [
+        "resource_class",
+        "measure"
+      ],
+      "description": "Measured research counter coverage; absent/hidden counters never imply zero utilization."
+    },
+    "research_cpu_seconds": {
+      "kind": "distribution",
+      "unit": "s",
+      "labels": [
+        "resource_class"
+      ],
+      "description": "Container-wide CPU counter delta during the managed session, not billed allocated CPU time."
+    },
+    "research_peak_memory_bytes": {
+      "kind": "distribution",
+      "unit": "By",
+      "labels": [
+        "resource_class"
+      ],
+      "description": "Kernel container-lifetime peak memory; not a per-function allocation or provider invoice."
     }
   }
 }

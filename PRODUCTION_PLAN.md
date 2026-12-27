@@ -1129,9 +1129,14 @@ maps every section-12 capability to one accountable work item and acceptance tes
   AWS/Azure CPU recipes retain CI coverage; GPU v1 rejects those providers.
   Expanded native provider qualification, integrated P8 and independent production
   acceptance remain P8.8 gates. The JPR-030 pilot image/configuration stays frozen.
-- **P8.4 / REX-004 — Research observability and data governance.** Show freshness,
-  run/queue state, utilization, cost estimates, quality and storage health; enforce
-  classified dataset/export access, individual identities and environment isolation.
+- **P8.4 / REX-004 — Research observability and data governance.** Implementation
+  and qualification are in progress; see the
+  [governance/observability contract](docs/research-governance.md) and
+  [bounded staging plan](docs/research-governance-staging-plan.md). The implementation
+  connects native individual authority, classified query/export grants, exact owner
+  approvals, scoped freshness/quality/usage/cost/storage views and audit recovery.
+  Native staging evidence, cleanup and normal owner review remain required before
+  this component gate is marked complete.
 - **P8.5 / REX-005 — Reports, cache and retention.** Publish immutable HTML/PDF
   reports with provenance; qualify deterministic content-addressed result reuse,
   correction invalidation, explicit bypass, and scratch/active/published/regulated

@@ -216,3 +216,11 @@ and promotion UI.
 No release image was built or deployed. Effective live network/IAM behavior,
 source-owner roles/secret grants, native database audit configuration and audit
 restore remain environment qualification rather than local test claims.
+
+## Individual research governance (REX-004)
+
+The optional [individual authority and research status contract](research-governance.md)
+extends this legacy trusted single-user interface with native per-person LOGIN
+bindings, classified fields, bulk/export approvals, scoped observations and hard
+revocation. Its [staging qualification plan](research-governance-staging-plan.md)
+keeps source-owner approval and integrated/production acceptance separate.

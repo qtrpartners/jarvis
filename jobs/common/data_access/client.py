@@ -350,6 +350,11 @@ class DataClient:
         return cls(config, env=environment)
 
     def datasets(self) -> tuple[str, ...]:
+        if self._governance and self._governance.policy.governance is not None:
+            from jobs.common.research.governance import Controls
+
+            with Controls(self._governance.policy, self._env) as controls:
+                return controls.visible_datasets()
         return tuple(
             sorted(self._governance.policy.grants if self._governance else self.config.datasets)
         )
@@ -359,6 +364,11 @@ class DataClient:
             from jobs.common.analysis import AnalysisDenied
 
             raise AnalysisDenied("dataset is not granted by analysis policy")
+        if self._governance and self._governance.policy.governance is not None:
+            from jobs.common.research.governance import Controls
+
+            with Controls(self._governance.policy, self._env) as controls:
+                controls.rule(name)
         try:
             return self.config.datasets[name].model_copy(deep=True)
         except KeyError:
@@ -383,9 +393,18 @@ class DataClient:
         )
 
     def _connect(self, adapter: Adapter, source: Source) -> Any:
+        if self._governance is not None:
+            self._governance.approve_source(source)
         for attempt in range(source.connect_attempts):
             try:
-                return adapter.connect(source, self._env)
+                connection = adapter.connect(source, self._env)
+                try:
+                    if self._governance is not None:
+                        self._governance.verify_source(source, connection)
+                except Exception:
+                    connection.close()
+                    raise
+                return connection
             except ConfigurationError:
                 raise
             except Exception as exc:
@@ -395,12 +414,18 @@ class DataClient:
         raise ConnectionError("database connection failed; check the approved profile") from None
 
     @contextmanager
-    def scan(self, query: Query) -> Iterator[BatchStream]:
+    def scan(
+        self, query: Query, *, export_scope: dict[str, str] | None = None
+    ) -> Iterator[BatchStream]:
         if self._governance is None:
+            if export_scope is not None:
+                from jobs.common.analysis import AnalysisDenied
+
+                raise AnalysisDenied("research exports require individual governance")
             with self._scan(query) as plain_stream:
                 yield plain_stream
             return
-        with self._governance.query(query) as evidence:
+        with self._governance.query(query, export_scope=export_scope) as evidence:
             if self.config != self._governance.policy.data:
                 from jobs.common.analysis import AnalysisDenied
 
@@ -700,7 +725,7 @@ class DataClient:
         if not self._governance:
             return collect()
         with self._governance.query(
-            Query(dataset=dataset, max_rows=limit, timeout_seconds=timeout)
+            Query(dataset=dataset, max_rows=limit, timeout_seconds=timeout), metadata=True
         ) as evidence:
             rows = collect()
             evidence.update(completed=True, rows=len(rows))

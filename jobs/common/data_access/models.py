@@ -334,6 +334,7 @@ class Filter(Model):
 
 class Query(Model):
     dataset: Name
+    approval_id: Name | None = None
     partition: date | None = None
     columns: tuple[Name, ...] = ()
     filters: tuple[Filter, ...] = ()

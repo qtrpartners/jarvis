@@ -17,6 +17,7 @@ app = typer.Typer(
     help="Build, deploy and operate the research platform.",
     no_args_is_help=True,
     add_completion=False,
+    pretty_exceptions_show_locals=False,
 )
 
 app.command("build")(build.build)
