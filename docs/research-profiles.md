@@ -41,10 +41,12 @@ ctl build --cloud gcp --profile quant --platform linux/amd64
 ```
 
 `docker/Dockerfile` is a multi-stage controlled recipe. Its final image excludes
-compilers, retains Git for committed research source verification, runs as UID 50000, and keeps source, dependencies and
+compilers, retains Git for committed research source verification, runs as UID
+50000, and keeps source, dependencies and
 `/app/runtime-profile.json` root-owned. The descriptor binds profile, provider,
 architecture, policy hash, lock hash and the exact installed distribution inventory.
-Entrypoint validation rejects drift. Developer packages are not part of that image. Generated project CI uses a disposable
+Entrypoint validation rejects drift. Developer packages are not part of that image.
+Generated project CI uses a disposable
 root-owned development overlay: frozen tools plus the selected provider/profile extras,
 with a freshly baked descriptor for that overlay. Its mutated container is test-only;
 publish and qualify the original immutable runtime digest.
@@ -101,7 +103,8 @@ The `gpu-l4` class reserves 4 CPU/16 GiB for 900 seconds plus 30 seconds termina
 grace. Failures, cancellations, retries and short successes retain full charges;
 completion releases concurrency only. Receipt replay accepts accelerator and
 interactive terminal outcomes only with the exact managed policy revision, and
-restores its policy key atomically without refunding CPU/memory/GPU charges. Ledger loss, missing ledger schema or
+restores its policy key atomically without refunding CPU/memory/GPU charges.
+Ledger loss, missing ledger schema or
 policy drift denies execution. Review/migrate policy changes explicitly.
 
 For a bounded editor on the Linux host that owns its workspace and private files:
@@ -141,11 +144,17 @@ boundaries. It never changes the accepted notebook deployment.
 
 Its explicit `synthetic_qualification` switch runs the owned temporary SQLite
 fixture instead of a user workload and is forbidden for production. This checks
-native cgroup sizing and identical designated results through Jupyter, Marimo and
-a separately supervised research worker, including actual CUDA for GPU. Temporary
-sources/artifacts are removed. This fixture does not qualify a real market source,
-native PostgreSQL networking/TLS or production data grants; native PostgreSQL
-contention/charge tests and existing provider boundaries retain their own evidence.
+the generated committed Git project, identical designated results through Jupyter,
+Marimo and preview, and a separately supervised research worker, including actual
+CUDA for GPU. An outer reservation uses the actual shared cloud PostgreSQL ledger;
+the inner owned synthetic database and local admission remain explicitly separate.
+Native cgroup observations are retained. Cloud Run may reserve platform CPU or hide
+cgroups, so authenticated readback of the exact execution's requested resources is
+also required; a measured quota is never rewritten as the requested class.
+Temporary local sources/artifacts are removed after manifest/result verification.
+This fixture qualifies shared admission networking/TLS, not production market-source
+grants or a real market publication. PostgreSQL contention/replay tests and existing
+provider boundaries retain their own evidence.
 
 Stop on wrong allocation, missing provenance, divergent values, failed cleanup or
 budget overrun. Keep the previous accepted CPU image/configuration and the frozen

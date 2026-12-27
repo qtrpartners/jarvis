@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 import uuid
 
+import psycopg
 import pytest
 
 from jobs.common.analysis import AnalysisPolicy, QueryAudit
@@ -87,18 +88,25 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
         )
         (certificates / "server.key").chmod(0o600)
         (certificates / "ready").touch()
-        for _ in range(30):
-            ready = subprocess.run(
-                ["docker", "exec", name, "pg_isready", "-U", "postgres"],
-                capture_output=True,
-                timeout=10,
-            )
-            if ready.returncode == 0:
-                break
-            time.sleep(0.2)
+        # pg_isready on the Unix socket also succeeds for PostgreSQL's temporary
+        # initialization server. Wait for the actual verified TCP/TLS path used
+        # by the host and the editor, rather than racing that bootstrap phase.
+        for _ in range(60):
+            try:
+                with psycopg.connect(
+                    host=address,
+                    dbname="jarvis_test",
+                    user="postgres",
+                    password="jarvis-test-only",
+                    sslmode="verify-full",
+                    sslrootcert=str(certificates / "server.crt"),
+                    connect_timeout=1,
+                ):
+                    break
+            except psycopg.OperationalError:
+                time.sleep(0.2)
         else:
-            pytest.fail("owned session database did not become ready")
-        address = json.loads(docker("inspect", name))[0]["NetworkSettings"]["IPAddress"]
+            pytest.fail("owned session database did not accept verified TLS")
         env = seed(tmp_path / "fixture", "session", "researcher")
         env |= {"RP_CLOUD": "gcp", "RP_SESSION_TEST_AUTH": '{"password":"jarvis-test-only"}'}
         env["RP_RESOURCE_CONFIG"] = json.dumps(
