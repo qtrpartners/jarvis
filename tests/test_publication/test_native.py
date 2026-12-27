@@ -1,6 +1,9 @@
 """Native grants, exact review, licensed cache reuse and held reference closure."""
 
+import json
+import os
 import shutil
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -116,6 +119,23 @@ def test_immutable_reviewed_html_pdf_and_workspace_loss_reproduction(publication
     proof = reproduce_report(report, tmp_path / "recovered", env=f["environment"]())
     assert proof["html_pdf_byte_identical"] and proof["metrics_recomputed"]
     assert proof["run_id"] == manifest.request.run_id
+    if evidence := os.environ.get("JARVIS_REX005_EVIDENCE_DIRECTORY"):
+        destination = Path(evidence) / "synthetic-workspace-recovery"
+        destination.mkdir(mode=0o700, parents=True)
+        for name in downloaded["files"]:
+            shutil.copyfile(f["downloads"] / "report" / name, destination / name)
+        (destination / "verification.json").write_text(
+            json.dumps(
+                {
+                    "fixture": "synthetic_only",
+                    "download": downloaded,
+                    "reproduction": proof,
+                    "cache": manifest.result_cache.model_dump(mode="json"),
+                },
+                indent=2,
+            )
+            + "\n"
+        )
 
 
 def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp_path):

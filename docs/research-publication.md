@@ -111,7 +111,7 @@ optional expiry, deletion enablement, approving owner and approved private downl
 roots. There are no invented production durations or automatic deletion defaults.
 Use a new policy ID to change rules; existing records keep their policy, minimum
 and expiry. Scratch, active, published and regulated states have separate policies.
-Draft/cache writes require active; reviewed publication requires published or
+Drafts use scratch or active policies; cache writes require active; reviewed publication requires published or
 regulated; scratch uses scratch. Expiry is deletion eligibility, not a promise that
 legal holds or referenced objects disappear. Cache lookup and review leases enforce
 their own expiry without destroying retained evidence.

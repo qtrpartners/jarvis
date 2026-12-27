@@ -39,4 +39,13 @@ jobs:
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
           AWS_EC2_METADATA_DISABLED: 'true'
-        run: uv run --frozen pytest -q tests/test_publication
+          JARVIS_REX005_EVIDENCE_DIRECTORY: publication-evidence
+        run: uv run --frozen pytest -q tests/test_publication --junitxml=publication-evidence/native-tests.xml
+      - name: Retain synthetic qualification artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rex005-postgres-${{ matrix.version }}-${{ github.sha }}
+          path: publication-evidence/
+          retention-days: 30
+          if-no-files-found: error

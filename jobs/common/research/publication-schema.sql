@@ -143,7 +143,9 @@ BEGIN
  THEN RAISE EXCEPTION 'publication producer run denied'; END IF;
  SELECT * INTO p FROM public.publication_policy WHERE id=pol AND environment=a.environment AND project=a.project FOR SHARE;
  IF NOT FOUND OR octet_length(body)>16000000 OR k NOT IN ('cache','draft','scratch')
- OR p.lifecycle<>(CASE WHEN k='scratch' THEN 'scratch' ELSE 'active' END)
+ OR (k='scratch' AND p.lifecycle<>'scratch')
+ OR (k='cache' AND p.lifecycle<>'active')
+ OR (k='draft' AND p.lifecycle NOT IN ('scratch','active'))
  THEN RAISE EXCEPTION 'publication policy denied'; END IF;
  dg:=encode(sha256(body),'hex'); data:=convert_from(body,'UTF8')::jsonb;
  pins:=CASE WHEN k='cache' THEN data->'identity'->'inputs' WHEN k='draft' THEN data->'manifest'->'inputs' ELSE '[]'::jsonb END;
