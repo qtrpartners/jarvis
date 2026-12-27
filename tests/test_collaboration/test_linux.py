@@ -307,6 +307,28 @@ async def browsers(f, config, evidence, restart):
                     original_session["id"],
                     original_session["deadline"],
                 )
+                await eventually(room_ready, 150)
+
+                async def acknowledge_restart_notice(dialog):
+                    # JupyterHub may show a stale restart prompt during the
+                    # deliberately interrupted Hub connection. Acknowledge it
+                    # only after native adoption and the ready route are proven.
+                    assert await room_ready()
+                    with CollaborationRegistry(config, f["controller_env"]) as registry:
+                        live_session = registry.sessions()[0]
+                    assert (live_session["id"], live_session["deadline"]) == (
+                        original_session["id"],
+                        original_session["deadline"],
+                    )
+                    await dialog.get_by_role("button", name="Dismiss", exact=True).click()
+
+                restart_notices = []
+                for page in pages:
+                    notice = page.locator(".jp-Dialog").filter(
+                        has=page.get_by_text("Server unavailable or unreachable", exact=True)
+                    )
+                    restart_notices.append(notice)
+                    await page.add_locator_handler(notice, acknowledge_restart_notice)
                 await asyncio.gather(
                     insert(0, "# ALICE_RESTART\n", True), insert(1, "\n# BOB_RESTART")
                 )
@@ -316,6 +338,8 @@ async def browsers(f, config, evidence, restart):
                     return a == b and "ALICE_RESTART" in a and "BOB_RESTART" in a
 
                 await eventually(restart_converged)
+                for page, notice in zip(pages, restart_notices, strict=True):
+                    await page.remove_locator_handler(notice)
                 evidence["hub_restart_preserves_session_deadline_and_converges"] = True
                 # Active editors cannot execute or escape the single approved file.
                 for method, path, body in (
