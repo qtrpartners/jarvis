@@ -341,6 +341,15 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         "scope": "synthetic native Linux; no provider IAM/deployment claim",
         "users": {},
         "negative_checks": {},
+        "runtime": {
+            "image": f["workspace_policy"].image,
+            "profile_hash": f["workspace_policy"].profile.policy_hash,
+            "lock_hash": f["workspace_policy"].profile.lock_hash,
+            "inventory_hash": f["workspace_policy"].profile.inventory_hash,
+            "source_sha": client.images.get(f["workspace_policy"].image).attrs["Config"]["Labels"][
+                "org.opencontainers.image.revision"
+            ],
+        },
     }
     log = tmp_path / "hub.log"
     diagnostic_stop = threading.Event()
@@ -451,7 +460,7 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
                 }
             # Kernel identity and database access remain individual; the watchdog is protected.
             for actor, user in users.items():
-                code = """import os,json,pathlib,signal
+                code = """import os,json,pathlib,signal,httpx
 from jobs.common.analysis import client
 from datetime import date,datetime,timezone
 p=pathlib.Path('/home/workspace/private.txt');p.write_text('private synthetic source')
@@ -461,6 +470,10 @@ table,evidence=client().read_partition('ohlcv_hourly',date(2026,12,20),snapshot=
 assert os.getuid()==EXPECTED_UID
 assert 'REX006_CONTROLLER' not in os.environ
 assert not pathlib.Path('/var/run/docker.sock').exists()
+response=httpx.post(os.environ['JUPYTERHUB_API_URL']+'/workspaces',
+    headers={'Authorization':'token '+os.environ['JUPYTERHUB_API_TOKEN']},
+    json={'action':'checkpoint'},trust_env=False,timeout=5)
+assert response.status_code==403
 try:os.kill(1,signal.SIGSTOP)
 except PermissionError:protected=True
 else:raise AssertionError('user could signal watchdog')
@@ -569,11 +582,83 @@ print('REX006_PIDS_ENFORCED')
                 )
                 assert checkpoint.status_code == 200, checkpoint.status_code
                 checkpoint_id = checkpoint.json()["checkpoint_id"]
+                shared_url = config.public_url + "/hub/api/workspaces/shares/team_notes"
+                shared = api.post(
+                    shared_url,
+                    json={
+                        "checkpoint": checkpoint_id,
+                        "expected_version": 0,
+                        "files": ["study.py"],
+                    },
+                )
+                assert shared.status_code == 200 and shared.json()["version"] == 1
+                with httpx.Client(
+                    trust_env=False, timeout=15, headers={"Authorization": "token " + tokens["bob"]}
+                ) as bob_api:
+                    assert bob_api.get(shared_url).status_code == 403
+                    from jobs.common.workspaces import admin
+
+                    admin.share_grant(f["owner"], "team_notes", users["bob"].username, "read")
+                    f["owner"].commit()
+                    downloaded = bob_api.get(shared_url)
+                    assert downloaded.status_code == 200
+                    assert set(downloaded.json()["files"]) == {"study.py"}
+                    assert (
+                        api.post(
+                            shared_url,
+                            json={
+                                "checkpoint": checkpoint_id,
+                                "expected_version": 0,
+                                "files": ["study.py"],
+                            },
+                        ).status_code
+                        == 409
+                    )
+                    admin.share_grant(f["owner"], "team_notes", users["bob"].username, "revoke")
+                    f["owner"].commit()
+                    assert bob_api.get(shared_url).status_code == 403
+                evidence["negative_checks"]["explicit_selected_source_grants_and_cas"] = True
                 stopped = api.post(
                     config.public_url + "/hub/api/workspaces", json={"action": "stop"}
                 )
                 assert stopped.status_code == 200, stopped.status_code
                 controller = Broker(config, env)
+                failed = Broker(
+                    config, env | {"RP_WORKSPACE_DATABASE_CA_FILE": str(tmp_path / "absent-ca")}
+                )
+                with pytest.raises(FileNotFoundError):
+                    failed.prepare(users["alice"].username)
+                with Registry(config, env) as registry:
+                    assert all(
+                        s["username"] != users["alice"].username for s in registry.sessions()
+                    )
+                failed_session = (
+                    f["owner"]
+                    .execute(
+                        "SELECT id,attempt_id,status FROM workspace_session WHERE username=%s "
+                        "ORDER BY created_at DESC LIMIT 1",
+                        (users["alice"].username,),
+                    )
+                    .fetchone()
+                )
+                assert failed_session[2] == "failed"
+                assert not (config.root / "sessions" / failed_session[0]).exists()
+                charge = (
+                    f["owner"]
+                    .execute(
+                        "SELECT status,cpu_seconds FROM resource_attempt WHERE id=%s",
+                        (failed_session[1],),
+                    )
+                    .fetchone()
+                )
+                f["owner"].commit()
+                assert charge[0] == "failed" and charge[1] > 0
+                assert "BOB_SURVIVED_FAILED_PROVISION" in execute(
+                    servers["bob"], tokens["bob"], "print('BOB_SURVIVED_FAILED_PROVISION')"
+                )
+                evidence["negative_checks"][
+                    "failed_provision_removes_secrets_and_keeps_charge_and_peer"
+                ] = True
                 controller.homes.destroy_fixture(users["alice"], f["workspace_policy"].home_bytes)
                 recovered = api.post(
                     config.public_url + "/hub/api/workspaces", json={"action": "recover"}
@@ -630,6 +715,15 @@ print('REX006_PIDS_ENFORCED')
                     servers["alice"], tokens["alice"], "print('ALICE_ALIVE')"
                 )
                 evidence["negative_checks"]["revocation_stops_peer_and_invalidates_tokens"] = True
+                denied_context = browser.new_context()
+                denied_page = denied_context.new_page()
+                denied_page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
+                denied_page.locator('input[name="username"]').fill(users["bob"].username)
+                denied_page.locator('input[name="password"]').fill("fixture-bob-only")
+                denied_page.locator('input[type="submit"],button[type="submit"]').first.click()
+                denied_page.wait_for_selector(".login_error", timeout=30000)
+                denied_context.close()
+                evidence["negative_checks"]["fresh_login_after_revocation_denied"] = True
                 evidence["lifecycle"] = qualify_lifecycle(
                     f, config, env, api, tokens["alice"], controller, restart, stop_hub
                 )

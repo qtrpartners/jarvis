@@ -5,9 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import urlparse
 
+import psycopg
 from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
@@ -56,6 +57,17 @@ class IndividualOAuth(GenericOAuthenticator):
 class WorkspaceSpawner(DockerSpawner):
     prepared = None
     workspace_session = None
+
+    @property
+    def will_resume(self):
+        # A running server survives Hub restart, but a stopped session never
+        # reuses its API/OAuth credentials or container on the next spawn.
+        return False
+
+    def clear_state(self):
+        super().clear_state()
+        self.prepared = None
+        self.workspace_session = None
 
     def get_env(self):
         # Never inherit controller, admission, OAuth-provider or another user's secrets.
@@ -145,7 +157,12 @@ class WorkspaceSpawner(DockerSpawner):
             sessions = registry.sessions()
         session = next((x for x in sessions if x["id"] == self.workspace_session), None)
         if session:
-            await asyncio.to_thread(broker().finish, session, "stopped")
+            reason = (
+                "stopped"
+                if await asyncio.to_thread(broker().allowed, self.user.name)
+                else "revoked"
+            )
+            await asyncio.to_thread(broker().finish, session, reason)
         try:
             await super().stop(now=now)
         except Exception:
@@ -217,15 +234,22 @@ class WorkspaceHandler(APIHandler):
                             self.db.delete(code)
                         self.db.commit()
                     await asyncio.to_thread(broker().reconcile)
+                    if target is not None and "" in target.spawners and not target.spawner.pending:
+                        await self.stop_single_user(target)
                     self.finish({"state": "revoked"})
                     return
                 if set(body) != {"action"}:
                     raise web.HTTPError(400)
                 sessions = [x for x in registry.sessions() if x["username"] == actor]
                 if action == "stop":
+                    own = self.users[actor]
+                    if "" in own.spawners and own.spawner.pending:
+                        raise web.HTTPError(409)
+                    if "" in own.spawners:
+                        await self.stop_single_user(own)
+                    sessions = [x for x in registry.sessions() if x["username"] == actor]
                     for session in sessions:
                         await asyncio.to_thread(broker().finish, session, "stopped")
-                    await self.users[actor].stop()
                     self.finish({"state": "stopped"})
                     return
                 if action == "checkpoint":
@@ -277,7 +301,7 @@ class ShareHandler(APIHandler):
     @web.authenticated
     async def get(self, identifier):
         actor = WorkspaceHandler.actor(self)
-        with broker().registry() as registry:
+        with share_errors(403), broker().registry() as registry:
             row = registry.db.execute(
                 "SELECT workspace_share_get(%s,%s,%s)", (broker().config.hub, actor, identifier)
             ).fetchone()
@@ -294,15 +318,24 @@ class ShareHandler(APIHandler):
             not isinstance(body, dict)
             or set(body) != {"checkpoint", "expected_version", "files"}
             or len(self.request.body) > 8192
+            or type(body.get("expected_version")) is not int
+            or body["expected_version"] < 0
+            or not isinstance(body.get("checkpoint"), str)
         ):
             raise web.HTTPError(400)
         from jobs.common.data_access.contracts import canonical_json
         from jobs.common.workspaces.archive import valid_name
 
-        with broker().registry() as registry:
+        with share_errors(409), broker().registry() as registry:
             data = json.loads(registry.payload(actor, body["checkpoint"]))
             names = body["files"]
-            if not isinstance(names, list) or not names or len(names) > 100:
+            if (
+                not isinstance(names, list)
+                or not names
+                or len(names) > 100
+                or any(not isinstance(name, str) for name in names)
+                or len(set(names)) != len(names)
+            ):
                 raise web.HTTPError(400)
             for name in names:
                 valid_name(name)
@@ -322,14 +355,22 @@ class ShareHandler(APIHandler):
         self.finish({"version": row[0]})
 
 
+@contextmanager
+def share_errors(status):
+    try:
+        yield
+    except (psycopg.Error, WorkspaceError, KeyError, ValueError, TypeError):
+        raise web.HTTPError(status, "Shared source operation denied or unresolved") from None
+
+
 def configure(c, config: HubConfig, env=None):
     global BROKER
     values = dict(os.environ if env is None else env)
     BROKER = Broker(config, values)
     c.JupyterHub.bind_url = f"http://127.0.0.1:{config.port}"
-    c.JupyterHub.hub_bind_url = f"http://0.0.0.0:{config.api_port}"
-    host = urlparse(config.public_url).hostname
-    c.JupyterHub.hub_connect_url = f"http://{host}:{config.api_port}"
+    address = BROKER.networks.hub_address()
+    c.JupyterHub.hub_bind_url = f"http://{address}:{config.api_port}"
+    c.JupyterHub.hub_connect_url = c.JupyterHub.hub_bind_url
     c.JupyterHub.subdomain_host = config.subdomain_host
     c.JupyterHub.public_url = config.public_url
     from jupyterhub.utils import subdomain_hook_idna
@@ -340,6 +381,7 @@ def configure(c, config: HubConfig, env=None):
     c.JupyterHub.allow_named_servers = False
     c.JupyterHub.cleanup_servers = False
     c.JupyterHub.cookie_secret_file = str(config.root / "hub-cookie-secret")
+    c.ConfigurableHTTPProxy.pid_file = str(config.root / "proxy.pid")
     database = values.get("RP_WORKSPACE_HUB_DATABASE_URL")
     if not database:
         reference = values.get("RP_WORKSPACE_HUB_DATABASE_SECRET_ID")
@@ -395,6 +437,18 @@ class WorkspaceHub(JupyterHub):
         async def reconcile():
             try:
                 await asyncio.to_thread(broker().reconcile)
+                with broker().registry() as registry:
+                    live = {s["id"] for s in registry.sessions()}
+                for user in list(self.users.values()):
+                    spawner = user.spawners.get("")
+                    if (
+                        isinstance(spawner, WorkspaceSpawner)
+                        and spawner.ready
+                        and not spawner.pending
+                        and spawner.workspace_session not in live
+                    ):
+                        await self.proxy.delete_user(user)
+                        await user.stop()
             except WorkspaceError:
                 self.log.error("workspace reconciliation failed closed")
 

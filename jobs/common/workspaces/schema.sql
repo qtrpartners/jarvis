@@ -108,6 +108,7 @@ BEGIN
  SELECT * INTO c FROM public.workspace_controller WHERE hub=h FOR SHARE;
  PERFORM pg_advisory_xact_lock(hashtextextended('publication_retention/'||c.environment||'/'||c.project,0));
  SELECT * INTO w FROM public.workspace_user WHERE username=u AND hub=h FOR SHARE;
+ IF NOT public.workspace_live(u,h) THEN RAISE EXCEPTION 'workspace identity denied'; END IF;
  SELECT wp.policy INTO policy FROM public.workspace_policy wp WHERE wp.id=w.policy_id FOR SHARE;
  SELECT * INTO p FROM public.publication_policy WHERE id=policy->>'retention_policy'
  AND environment=c.environment AND project=c.project AND lifecycle IN ('active','scratch') FOR SHARE;
@@ -150,6 +151,8 @@ DECLARE s public.workspace_share; c public.workspace_checkpoint; home public.pub
  data JSONB; original JSONB; rid TEXT:=replace(gen_random_uuid()::text,'-',''); dg TEXT; moment TIMESTAMPTZ:=clock_timestamp();
 BEGIN
  IF NOT public.workspace_live(actor,h) THEN RAISE EXCEPTION 'workspace identity denied'; END IF;
+ SELECT * INTO hc FROM public.workspace_controller WHERE hub=h;
+ PERFORM pg_advisory_xact_lock(hashtextextended('publication_retention/'||hc.environment||'/'||hc.project,0));
  SELECT * INTO s FROM public.workspace_share WHERE id=sid AND hub=h FOR UPDATE;
  IF NOT FOUND OR s.version<>expected OR NOT (s.owner=actor OR EXISTS(SELECT 1 FROM public.workspace_share_grant
  WHERE share_id=sid AND username=actor AND mode='write')) THEN RAISE EXCEPTION 'workspace share write denied or conflicting'; END IF;
@@ -162,8 +165,6 @@ BEGIN
  OR NOT EXISTS(SELECT 1 FROM jsonb_each(data->'files')) OR EXISTS(SELECT 1 FROM jsonb_each(data->'files') f
  WHERE original->'files'->f.key IS DISTINCT FROM f.value) THEN RAISE EXCEPTION 'workspace selected source mismatch'; END IF;
  SELECT * INTO p FROM public.publication_policy WHERE id=home.policy_id FOR SHARE;
- SELECT * INTO hc FROM public.workspace_controller WHERE hub=h;
- PERFORM pg_advisory_xact_lock(hashtextextended('publication_retention/'||hc.environment||'/'||hc.project,0));
  SELECT * INTO u FROM public.workspace_user WHERE username=actor;
  dg:=encode(sha256(body),'hex');
  INSERT INTO public.publication_record VALUES(rid,home.environment,home.project,u.research_login,

@@ -52,7 +52,8 @@ the maximum resource envelope and attaches environment/project/owner labels.
 Stopping releases concurrency while retaining the daily charge.
 
 Each session stores a database-clock deadline. Client reconnection and Hub
-restart preserve that deadline. The controller reconciles missing/stopped
+restart preserve that deadline. Stopped sessions lose their server tokens and proxy
+routes; a later spawn receives new credentials. The controller reconciles missing/stopped
 containers, expired sessions and revoked identities. The independent watchdog
 also enforces the original lifetime if the Hub disappears. Idle means no
 substantial descendant CPU activity or source save, using the shared managed
@@ -109,7 +110,7 @@ locked proxy from `docker/workspace/proxy` using `npm ci`. Build the actual shar
 runtime in `docker/Dockerfile` and record its immutable digest/profile. Public
 Hub traffic requires HTTPS and separate per-user DNS subdomains behind a trusted
 frontend; no same-origin user content. The proxy listens on loopback. The private
-Hub API must be reachable only from provisioned server bridges and administrative
+Hub API binds the private default Docker bridge interface, and must be reachable only from provisioned server bridges and administrative
 health monitoring. The controller owns only its approved private storage root
 and dedicated bridge/firewall chains; never run it against unrelated workloads.
 

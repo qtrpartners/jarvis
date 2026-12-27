@@ -71,7 +71,9 @@ def run(args: list[str]) -> int:
         user=uid,
         group=uid,
         extra_groups=[],
-        cwd="/home/workspace",
+        # subprocess changes cwd before dropping UID. Keep that setup in a
+        # public scratch directory; Jupyter opens its private root as the user.
+        cwd="/tmp",
         start_new_session=True,
         umask=0o077,
     )

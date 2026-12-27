@@ -25,7 +25,9 @@ def test_reject_ambiguous_or_insecure_origin_before_reading_credentials(monkeypa
 def test_private_bearer_is_sent_only_to_selected_origin_and_never_followed(monkeypatch, tmp_path):
     token = tmp_path / "token"
     token.write_text("synthetic-user-token")
-    token.chmod(0o600)
+    from jobs.common.private_files import secure_file
+
+    secure_file(token)
     monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
     monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(token))
     seen = []
@@ -43,7 +45,11 @@ def test_private_bearer_is_sent_only_to_selected_origin_and_never_followed(monke
     assert seen[0][2]["follow_redirects"] is False
     assert seen[0][2]["headers"] == {"Authorization": "token synthetic-user-token"}
     linked = tmp_path / "linked"
-    linked.symlink_to(token)
+    try:
+        linked.symlink_to(token)
+    except OSError:
+        # Non-admin Windows may disallow creation; native ACL tests still apply.
+        return
     monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(linked))
     with pytest.raises(WorkspaceError, match="unsafe"):
         workspace.request("GET", "workspaces")

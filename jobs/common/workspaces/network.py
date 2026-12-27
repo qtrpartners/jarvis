@@ -14,6 +14,17 @@ class Networks:
     def __init__(self, client, config: HubConfig):
         self.client, self.config = client, config
 
+    def hub_address(self):
+        # The internal API binds an actual private Docker host interface, never
+        # all interfaces. The public HTTPS frontend reaches the loopback proxy.
+        config = self.client.networks.get("bridge").attrs["IPAM"]["Config"]
+        if len(config) != 1:
+            raise WorkspaceError("private Hub interface is ambiguous")
+        address = ipaddress.IPv4Address(config[0]["Gateway"])
+        if not address.is_private or address.is_loopback or address.is_link_local:
+            raise WorkspaceError("private Hub interface is unavailable")
+        return str(address)
+
     def name(self, user: WorkspaceUser):
         return (
             "jarvis-ws-"
@@ -37,7 +48,7 @@ class Networks:
         if len(config) != 1 or network.attrs.get("EnableIPv6"):
             raise WorkspaceError("unsupported workspace network")
         subnet = str(ipaddress.IPv4Network(config[0]["Subnet"]))
-        gateway = str(ipaddress.IPv4Address(config[0]["Gateway"]))
+        gateway = self.hub_address()
         chain = "JWS_" + hashlib.sha256(name.encode()).hexdigest()[:18]
         # Reconcile only this controller-owned chain. No global flush or broad ACCEPT.
         import subprocess
