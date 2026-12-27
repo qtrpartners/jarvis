@@ -24,14 +24,14 @@ def cgroup_sample(root: Path = Path("/sys/fs/cgroup")) -> dict[str, Any]:
                 "memory_limit_bytes": None if memory == "max" else int(memory),
                 "peak_memory_bytes": int(peak_file.read_text()) if peak_file.is_file() else None,
             }
+        v1_quota = int((root / "cpu/cpu.cfs_quota_us").read_text())
+        v1_period = int((root / "cpu/cpu.cfs_period_us").read_text())
+        memory_limit = int((root / "memory/memory.limit_in_bytes").read_text())
         return {
             "source": "cgroup_v1",
             "cpu_seconds": int((root / "cpuacct/cpuacct.usage").read_text()) / 1e9,
-            "cpu_quota": (
-                int((root / "cpu/cpu.cfs_quota_us").read_text())
-                / int((root / "cpu/cpu.cfs_period_us").read_text())
-            ),
-            "memory_limit_bytes": int((root / "memory/memory.limit_in_bytes").read_text()),
+            "cpu_quota": None if v1_quota < 0 else v1_quota / v1_period,
+            "memory_limit_bytes": None if memory_limit >= 1 << 60 else memory_limit,
             "peak_memory_bytes": int((root / "memory/memory.max_usage_in_bytes").read_text()),
         }
     except (OSError, ValueError, KeyError, ZeroDivisionError):

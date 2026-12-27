@@ -1,0 +1,39 @@
+{
+  "allocation": {
+    "cpu": 1,
+    "memory_bytes": 2147483648,
+    "network": "none",
+    "root_read_only": true,
+    "user": "50000"
+  },
+  "architecture": {
+    "architecture": "arm64",
+    "os": "linux",
+    "variant": "v8"
+  },
+  "image": "python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea",
+  "labels": {
+    "cost_owner": "qualification",
+    "cost_project": "rex004",
+    "environment": "dev"
+  },
+  "measurement": {
+    "cpu_quota": 1.0,
+    "cpu_seconds": 1.982763,
+    "elapsed_seconds": 2.0002918760001194,
+    "memory_limit_bytes": 2147483648,
+    "peak_memory_bytes": 14516224,
+    "schema_version": 1,
+    "source": "cgroup_v2"
+  },
+  "native_cloud_billing_qualified": false,
+  "native_state": {
+    "ExitCode": 0,
+    "FinishedAt": "2026-12-27T06:54:24.069401793Z",
+    "OOMKilled": false,
+    "StartedAt": "2026-12-27T06:54:21.869689Z"
+  },
+  "schema_version": 1,
+  "scope": "local_linux_component_only",
+  "source_sha256": "e545c89cfe4a5481370a597605c637ad2776c5ada612306eac85b61d1a915ec9"
+}

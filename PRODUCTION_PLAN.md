@@ -1136,7 +1136,8 @@ maps every section-12 capability to one accountable work item and acceptance tes
   connects native individual authority, classified query/export grants, exact owner
   approvals, scoped freshness/quality/usage/cost/storage views and audit recovery.
   Native staging evidence, cleanup and normal owner review remain required before
-  this component gate is marked complete.
+  this component gate is marked complete; the [qualification record](docs/research-governance-qualification-2026-12-27.md)
+  distinguishes verified local evidence from that open gate.
 - **P8.5 / REX-005 — Reports, cache and retention.** Publish immutable HTML/PDF
   reports with provenance; qualify deterministic content-addressed result reuse,
   correction invalidation, explicit bypass, and scratch/active/published/regulated

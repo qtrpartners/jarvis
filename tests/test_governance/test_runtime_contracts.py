@@ -74,6 +74,23 @@ def test_hidden_cgroups_and_unlimited_limits_do_not_become_zero_usage(tmp_path):
         )
 
 
+def test_cgroup_v1_unlimited_preserves_available_use(tmp_path):
+    for path, value in {
+        "cpuacct/cpuacct.usage": "1200000000",
+        "cpu/cpu.cfs_quota_us": "-1",
+        "cpu/cpu.cfs_period_us": "100000",
+        "memory/memory.limit_in_bytes": "9223372036854771712",
+        "memory/memory.max_usage_in_bytes": "26755072",
+    }.items():
+        target = tmp_path / path
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(value)
+    result = cgroup_sample(tmp_path)
+    assert result["source"] == "cgroup_v1" and result["cpu_seconds"] == 1.2
+    assert result["cpu_quota"] is None and result["memory_limit_bytes"] is None
+    assert result["peak_memory_bytes"] == 26755072
+
+
 def test_gcs_export_conditions_and_rollback_are_generation_scoped(monkeypatch):
     storage = pytest.importorskip("google.cloud.storage")
     calls = []
