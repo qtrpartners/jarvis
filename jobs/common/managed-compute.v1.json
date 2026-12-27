@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "revision": "managed-v1",
+  "max_gpu": 1,
+  "daily_gpu_seconds": 3600,
+  "per_owner_concurrency": 2,
+  "per_owner_cpu_seconds": 172800,
+  "classes": {
+    "gpu-l4": {
+      "cpu": 4,
+      "memory_gib": 16,
+      "timeout_seconds": 900,
+      "concurrency": 1
+    }
+  }
+}

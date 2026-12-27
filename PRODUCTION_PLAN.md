@@ -1118,22 +1118,58 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [acceptance record](docs/tracking-lineage-acceptance-2026-12-26.md). The frozen
   pilot/shared-runtime rollout, provider parity and integrated P8 production
   acceptance remain separate gates.
-- **P8.3 / REX-003 — Locked profiles and managed compute.** Qualify `core`, `quant`,
-  `ml` and `gpu` profiles and CPU/high-memory/accelerator execution, with resource
-  admission, cost attribution, idle shutdown and TTL. An accelerator backend must
-  be explicitly supported and qualified; the existing CPU-only catalog is not proof.
-- **P8.4 / REX-004 — Research observability and data governance.** Show freshness,
-  run/queue state, utilization, cost estimates, quality and storage health; enforce
-  classified dataset/export access, individual identities and environment isolation.
-- **P8.5 / REX-005 — Reports, cache and retention.** Publish immutable HTML/PDF
-  reports with provenance; qualify deterministic content-addressed result reuse,
-  correction invalidation, explicit bypass, and scratch/active/published/regulated
-  retention. All market-data reads, including cache reuse, use approved databases.
-- **P8.6 / REX-006 — Per-user notebooks.** Provide individually authenticated,
-  isolated notebook servers with separate identities, home/scratch storage,
-  kernels, quotas, revocation and recovery. Qualify JupyterHub or an equivalent
-  implementation after identity and storage foundations; a shared Unix account
-  or ordinary EFS directory is insufficient isolation.
+- **P8.3 / REX-003 — Locked profiles and managed compute.** Complete for GCP
+  staging component engineering on 2026-12-27; see the
+  [qualification record](docs/research-profiles-qualification-2026-12-27.md) and
+  [profile and compute contract](docs/research-profiles.md). Frozen `core`, `quant`,
+  `ml` and `gpu` digests reproduce maintained Jupyter/Marimo/batch results on
+  native CPU, high-memory and one L4. Shared admission, immutable charge grants,
+  owner attribution, idle/TTL/cancellation, daily GPU denial, SBOMs and signed
+  provenance are evidenced. Temporary qualification resources are removed.
+  AWS/Azure CPU recipes retain CI coverage; GPU v1 rejects those providers.
+  Expanded native provider qualification, integrated P8 and independent production
+  acceptance remain P8.8 gates. The JPR-030 pilot image/configuration stays frozen.
+- **P8.4 / REX-004 — Research observability and data governance.** Complete for
+  GCP staging component engineering on 2026-12-27: native access/recovery checks
+  pass and corrected native container-lifetime cost estimation differs by
+  **0.6071% against the unchanged 10% limit**; see the
+  [governance/observability contract](docs/research-governance.md) and
+  [bounded staging plan](docs/research-governance-staging-plan.md). The implementation
+  connects native individual authority, classified query/export grants, exact owner
+  approvals, scoped freshness/quality/usage/cost/storage views and audit recovery.
+  Temporary qualification resources are removed; original grants, passwords,
+  charges and the frozen pilot are preserved. The [qualification record](docs/research-governance-qualification-2026-12-27.md)
+  retains the original failed counter measurements and the
+  [measurement correction](docs/evidence/research/rex004-cost-reconciliation-2026-12-27/README.md).
+  Sampled counters remain unqualified; complete native lifecycle evidence supplies
+  the corrected pricing window without another workload or inferred missing units.
+  Provider invoice reconciliation, native AWS/Azure expansion and integrated
+  P8/production acceptance remain separate gates.
+- **P8.5 / REX-005 — Reports, cache and retention.** Complete for native
+  PostgreSQL component engineering on 2026-12-27 in PR #152; see the
+  [publication contract](docs/research-publication.md) and
+  [qualification record](docs/research-publication-qualification-2026-12-27.md).
+  Configurable immutable HTML/PDF with independent exact review and mandatory
+  provenance, deterministic database result caching, correction invalidation,
+  explicit bypass and scratch/active/published/regulated expiry/holds/recovery
+  pass 38 publication cases and the 1,036-pass local regression. PostgreSQL 16/17
+  CI repeats the native boundary. Workspace loss reproduces original approved
+  snapshots, metrics and byte-identical reports. Temporary local resources are
+  removed; no cloud deployment or frozen-pilot change is claimed. Owner-approved
+  rollout, source/backup retention and integrated provider acceptance remain
+  separate operating/REX-008 gates. All market-data reads use approved databases.
+- **P8.6 / REX-006 — Per-user notebooks.** Complete at the managed Linux component
+  boundary (2026-12-27); see the [operating contract](docs/research-tenancy.md) and
+  [qualification record](docs/research-tenancy-qualification-2026-12-27.md).
+  Maintained JupyterHub/DockerSpawner provides individually authenticated servers,
+  native UIDs and database identities, private home/scratch and kernels, enforced
+  resource quotas, explicit source grants, revocation and verified recovery.
+  The complete native two-user scenario passes, including actual TLS reads,
+  filesystem/PID/CPU limits, missing-mount and failed-provision isolation, unchanged
+  restart deadlines, expiry without Hub, idle expiry and zero-resource cleanup.
+  PostgreSQL 16/17 each pass 36 cases; the full local suite passes 1,072 tests.
+  Production/provider IAM, storage and integrated rollout remain REX-008 gates;
+  the frozen single-user pilot is unchanged. P8.7 / REX-007 is next.
 - **P8.7 / REX-007 — Real-time collaboration.** Deliver an authenticated supported
   Jupyter collaboration path after P8.6, with explicit shared-document grants,
   concurrent-save/reconnect behavior, revocation, audit and restore. Qualify

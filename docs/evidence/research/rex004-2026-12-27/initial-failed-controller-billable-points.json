@@ -1,0 +1,85 @@
+{
+  "timeSeries": [
+    {
+      "metric": {
+        "type": "run.googleapis.com/container/billable_instance_time"
+      },
+      "resource": {
+        "type": "cloud_run_job",
+        "labels": {
+          "location": "us-central1",
+          "job_name": "rex004-1a8d40e-controller",
+          "project_id": "qtr-jarvis-stage"
+        }
+      },
+      "metricKind": "DELTA",
+      "valueType": "DOUBLE",
+      "points": [
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:35:00.001Z",
+            "endTime": "2026-12-27T12:36:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:34:00.001Z",
+            "endTime": "2026-12-27T12:35:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:33:00.001Z",
+            "endTime": "2026-12-27T12:34:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:32:00.001Z",
+            "endTime": "2026-12-27T12:33:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:31:00.001Z",
+            "endTime": "2026-12-27T12:32:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:30:00.001Z",
+            "endTime": "2026-12-27T12:31:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        },
+        {
+          "interval": {
+            "startTime": "2026-12-27T12:29:00.001Z",
+            "endTime": "2026-12-27T12:30:00Z"
+          },
+          "value": {
+            "doubleValue": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unit": "s"
+}

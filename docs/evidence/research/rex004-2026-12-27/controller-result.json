@@ -1,0 +1,27 @@
+{
+  "attempt": "31edc2ece92d4b5b9770b9bcbd62c19f",
+  "children": [
+    {
+      "actor": "alice",
+      "attempt": "978e91091195490ebc8bce3c49cd5e54",
+      "execution": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-alice/executions/rex004-d395834-alice-6qmgp"
+    },
+    {
+      "actor": "bob",
+      "attempt": "373ffed010b54c8bb1132234bd3d3830",
+      "execution": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-bob/executions/rex004-d395834-bob-gbw5w"
+    }
+  ],
+  "meter": {
+    "cpu_quota": 0.986,
+    "cpu_seconds": 68.995070732,
+    "elapsed_seconds": 70.00031493000003,
+    "memory_limit_bytes": 2147483648,
+    "peak_memory_bytes": 238927872,
+    "schema_version": 1,
+    "source": "cgroup_v1"
+  },
+  "schema_version": 1,
+  "scope": "rex004_owned_synthetic_controller",
+  "source_revision": "d3958348f87e9975d624678e598958e6545a61ae"
+}

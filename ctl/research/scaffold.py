@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -74,7 +75,37 @@ additionalProperties = false
 type = "number"
 minimum = 0
 maximum = 100
+[cache]
+deterministic = false
+# Enable only for reviewed deterministic code, with an owner-provisioned policy.
+# policy = "active_v1"
 ''',
+        "report.json": json.dumps(
+            {
+                "schema_version": 1,
+                "title": "Research results",
+                "subtitle": "Reviewed results from immutable database snapshots",
+                "sections": [
+                    {
+                        "id": "summary",
+                        "title": "Summary",
+                        "kind": "text",
+                        "text": "Describe the question, assumptions and limitations here.",
+                    },
+                    {
+                        "id": "results",
+                        "title": "Results",
+                        "kind": "metrics",
+                        "metrics": [
+                            {"key": "mean_close", "label": "Mean close", "decimals": 4},
+                            {"key": "instrument_count", "label": "Instrument count", "decimals": 0},
+                        ],
+                    },
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
         "pyproject.toml": f"""[project]
 name = "rp-{name.replace("_", "-")}"
 version = "0.1.0"
@@ -146,6 +177,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.JARVIS_RESEARCH_IMAGE }}
+      # Disposable CI overlay only; published runtime remains non-root and frozen.
+      options: --user 0:0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -154,9 +187,17 @@ jobs:
         env:
           RESEARCH_IMAGE: ${{ vars.JARVIS_RESEARCH_IMAGE }}
         run: test "${RESEARCH_IMAGE#*@sha256:}" != "$RESEARCH_IMAGE"
-      - run: >-
-          uv sync --project /app --frozen --extra dev
-          --extra "$RP_IMAGE_CLOUD" --no-install-package ray
+      - name: Install frozen CI tools while retaining the selected profile
+        run: |
+          case "$RP_IMAGE_PROFILE" in
+            core) PROFILE_EXTRA="" ;;
+            quant|ml|gpu) PROFILE_EXTRA="--extra $RP_IMAGE_PROFILE" ;;
+            *) exit 2 ;;
+          esac
+          uv sync --project /app --frozen --extra dev \\
+            --extra "$RP_IMAGE_CLOUD" --no-install-package ray $PROFILE_EXTRA
+          python -m jobs.common.profiles bake \\
+            --profile "$RP_IMAGE_PROFILE" --cloud "$RP_IMAGE_CLOUD"
       - run: ctl research check .
       - run: python -m pytest -q
 """,

@@ -1,0 +1,16 @@
+{
+  "accepted": false,
+  "attempt": "0ef92f44c62f460598ae643c685ce00c",
+  "budget_usd": 5,
+  "cleanup": {
+    "identity_removed": true,
+    "job_error": "URLError"
+  },
+  "failure": {
+    "error_type": "URLError"
+  },
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+  "requested_seconds": 180,
+  "scope": "timed_frozen_cpu_cost_probe",
+  "source": "d3958348f87e9975d624678e598958e6545a61ae"
+}

@@ -1,0 +1,23 @@
+{
+  "billing_export_available_in_stage": false,
+  "checked_at_utc": "2026-12-27T14:09:14.188042+00:00",
+  "provider_invoice_reconciled": false,
+  "sources": [
+    {
+      "basis": "Jobs use instance-based rates for each container lifetime, a one-minute floor and upward 100ms billing precision. us-central1 on-demand CPU is USD 0.000018 per CPU-second and memory USD 0.000002 per GiB-second.",
+      "url": "https://cloud.google.com/run/pricing"
+    },
+    {
+      "basis": "The generic billable-instance counter describes startup/request processing, sampled each minute with delayed availability. CPU allocation uses CPU-seconds; memory allocation uses GiB-seconds. Native descriptors retained alongside measurements.",
+      "url": "https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z"
+    },
+    {
+      "basis": "A successful job container terminates with exit code zero. Use its matching system exit event; execution control-plane completion can occur later.",
+      "url": "https://docs.cloud.google.com/run/docs/container-contract#for_jobs"
+    },
+    {
+      "basis": "Native resource limits identify CPU and memory. Explicit CPU boost/idle billing, additional containers, retries, fan-out and GPU are outside this CPU lifecycle qualifier.",
+      "url": "https://docs.cloud.google.com/run/docs/reference/rest/v2/Container#ResourceRequirements"
+    }
+  ]
+}

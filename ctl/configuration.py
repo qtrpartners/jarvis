@@ -144,6 +144,8 @@ def _string_value(key: str, value: Any, path: Path) -> str:
         raise ConfigurationError(f"{path}: {key} must be a scalar value")
     if "\n" in rendered or "\r" in rendered:
         raise ConfigurationError(f"{path}: {key} must be a single-line value")
+    if key == "RP_RUNTIME_PROFILE" and rendered not in {"core", "quant", "ml", "gpu"}:
+        raise ConfigurationError("unknown runtime profile")
     if key == "RP_LINEAGE_CONFIG":
         from jobs.common.lineage import Policy
 

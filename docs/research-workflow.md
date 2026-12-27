@@ -277,7 +277,17 @@ records observed hashes and scope; it is a synthetic acceptance receipt, not a
 retained production research result. The approved runtime, database snapshots and
 report storage must be retained separately in a real deployment.
 
-Final local verification: **457 passed, 3 skipped** with real disposable PostgreSQL;
+Original P5.8 local verification: **457 passed, 3 skipped** with real disposable PostgreSQL;
 repository lint, scoped types/formatting, packaging and infrastructure mock checks
 passed. See the [acceptance receipt and scope](evidence/research/README.md) and
 [observed reproduction identities](evidence/research/local-reproduction.json).
+
+## Reviewed reports and result reuse
+
+The [REX-005 publication contract](research-publication.md) adds configurable,
+independently reviewed HTML/PDF, opt-in deterministic database result caching,
+correction invalidation, explicit bypass, and operator retention/hold/recovery
+commands. `ctl research init` includes a typed `report.json` and a disabled-by-default
+cache declaration. Existing frozen workers keep their original uncached wire format.
+See the [component qualification](research-publication-qualification-2026-12-27.md)
+for the current evidence and provider/deployment boundary.

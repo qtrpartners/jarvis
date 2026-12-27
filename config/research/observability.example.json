@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "environment": "stage",
+  "admission_reader": {
+    "plugin": "postgresql",
+    "host": "admission.stage.example.internal",
+    "database": "admission",
+    "user": "research_stage_alice_observer",
+    "sslmode": "verify-full",
+    "sslrootcert": "/etc/jarvis/trust/stage-ca.pem",
+    "secret_provider": "gcp",
+    "secret_id": "projects/example-stage/secrets/research-alice-observer/versions/1"
+  },
+  "storage": [{"name": "shared_workspace", "path": "/workspace", "require_mount": true}],
+  "dependencies": ["approved_database", "tracking", "lineage"]
+}

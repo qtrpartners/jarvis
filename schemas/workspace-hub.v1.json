@@ -1,0 +1,375 @@
+{
+  "$defs": {
+    "AdmissionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/Source"
+        },
+        "initialize": {
+          "default": false,
+          "title": "Initialize",
+          "type": "boolean"
+        },
+        "managed": {
+          "default": false,
+          "title": "Managed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "AdmissionConfig",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "plugin": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Plugin",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "port": {
+          "default": 5432,
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "database": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Database"
+        },
+        "user": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User"
+        },
+        "sslmode": {
+          "default": "verify-full",
+          "enum": [
+            "verify-full",
+            "disable"
+          ],
+          "title": "Sslmode",
+          "type": "string"
+        },
+        "sslrootcert": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sslrootcert"
+        },
+        "credential_env": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credential Env"
+        },
+        "secret_provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "gcp",
+                "aws",
+                "azure"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Provider"
+        },
+        "secret_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Id"
+        },
+        "secret_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Region"
+        },
+        "secret_project_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Project Id"
+        },
+        "secret_vault_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Vault Uri"
+        },
+        "azure_identity": {
+          "default": false,
+          "title": "Azure Identity",
+          "type": "boolean"
+        },
+        "azure_managed_identity_client_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Azure Managed Identity Client Id"
+        },
+        "connect_timeout_seconds": {
+          "default": 5,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Connect Timeout Seconds",
+          "type": "integer"
+        },
+        "connect_attempts": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Connect Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "plugin"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "hub": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Hub",
+      "type": "string"
+    },
+    "environment": {
+      "enum": [
+        "dev",
+        "stage",
+        "prod"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "project": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Project",
+      "type": "string"
+    },
+    "root": {
+      "format": "path",
+      "title": "Root",
+      "type": "string"
+    },
+    "authority": {
+      "$ref": "#/$defs/Source"
+    },
+    "admission": {
+      "$ref": "#/$defs/AdmissionConfig"
+    },
+    "public_url": {
+      "title": "Public Url",
+      "type": "string"
+    },
+    "subdomain_host": {
+      "title": "Subdomain Host",
+      "type": "string"
+    },
+    "api_port": {
+      "default": 8081,
+      "maximum": 65535,
+      "minimum": 1024,
+      "title": "Api Port",
+      "type": "integer"
+    },
+    "port": {
+      "default": 8000,
+      "maximum": 65535,
+      "minimum": 1024,
+      "title": "Port",
+      "type": "integer"
+    },
+    "auth": {
+      "enum": [
+        "pam",
+        "oauth"
+      ],
+      "title": "Auth",
+      "type": "string"
+    },
+    "auth_issuer": {
+      "title": "Auth Issuer",
+      "type": "string"
+    },
+    "secret_provider": {
+      "enum": [
+        "gcp",
+        "aws",
+        "azure",
+        "test"
+      ],
+      "title": "Secret Provider",
+      "type": "string"
+    },
+    "reconcile_seconds": {
+      "default": 2,
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Reconcile Seconds",
+      "type": "integer"
+    },
+    "oauth_authorize_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Oauth Authorize Url"
+    },
+    "oauth_token_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Oauth Token Url"
+    },
+    "oauth_userdata_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Oauth Userdata Url"
+    },
+    "oauth_client_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Oauth Client Id"
+    }
+  },
+  "required": [
+    "hub",
+    "environment",
+    "project",
+    "root",
+    "authority",
+    "admission",
+    "public_url",
+    "subdomain_host",
+    "auth",
+    "auth_issuer",
+    "secret_provider"
+  ],
+  "title": "HubConfig",
+  "type": "object"
+}

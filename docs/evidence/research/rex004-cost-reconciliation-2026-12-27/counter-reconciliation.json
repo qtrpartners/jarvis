@@ -1,0 +1,97 @@
+{
+  "corrected_method": "native_container_lifecycle_pricing",
+  "counter_eligible_for_full_lifetime_accuracy_gate": false,
+  "counter_root_cause_at_provider": "not established; no invented CPU-boost explanation or missing-unit repair",
+  "cpu_seconds_above_billable_seconds": "60.011560058999995",
+  "diagnostic_relative_error_against_process_estimate": "0.1320666600445315167343204179",
+  "extra_paid_builds": 0,
+  "extra_workloads": 0,
+  "measurements": {
+    "container/billable_instance_time": {
+      "late_delta_sum": "158.404016743",
+      "nonzero_points": [
+        {
+          "end": "2026-12-27T13:23:00Z",
+          "start": "2026-12-27T13:22:00.001Z",
+          "value": "36.999781085"
+        },
+        {
+          "end": "2026-12-27T13:24:00Z",
+          "start": "2026-12-27T13:23:00.001Z",
+          "value": "60.561169867"
+        },
+        {
+          "end": "2026-12-27T13:25:00Z",
+          "start": "2026-12-27T13:24:00.001Z",
+          "value": "60.843065791"
+        }
+      ],
+      "raw_delta_sum": "158.404016743",
+      "stable_within_double_precision": true,
+      "unit": "s"
+    },
+    "container/cpu/allocation_time": {
+      "late_delta_sum": "218.415576801999995",
+      "nonzero_points": [
+        {
+          "end": "2026-12-27T13:23:00Z",
+          "start": "2026-12-27T13:22:00.001Z",
+          "value": "73.99956217"
+        },
+        {
+          "end": "2026-12-27T13:24:00Z",
+          "start": "2026-12-27T13:23:00.001Z",
+          "value": "83.57294884099998"
+        },
+        {
+          "end": "2026-12-27T13:25:00Z",
+          "start": "2026-12-27T13:24:00.001Z",
+          "value": "60.843065791000015"
+        }
+      ],
+      "raw_delta_sum": "218.415576801999995",
+      "stable_within_double_precision": true,
+      "unit": "s{CPU}"
+    },
+    "container/memory/allocation_time": {
+      "late_delta_sum": "316.80837420713436423024",
+      "nonzero_points": [
+        {
+          "end": "2026-12-27T13:23:00Z",
+          "start": "2026-12-27T13:22:00.001Z",
+          "value": "73.99956217"
+        },
+        {
+          "end": "2026-12-27T13:24:00Z",
+          "start": "2026-12-27T13:23:00.001Z",
+          "value": "121.122339734"
+        },
+        {
+          "end": "2026-12-27T13:25:00Z",
+          "start": "2026-12-27T13:24:00.001Z",
+          "value": "121.686131582"
+        },
+        {
+          "end": "2026-12-27T13:26:00Z",
+          "start": "2026-12-27T13:25:00.001Z",
+          "value": "0.00034072113436423024"
+        }
+      ],
+      "raw_delta_sum": "316.80837420713436423024",
+      "stable_within_double_precision": true,
+      "unit": "GiBy.s"
+    }
+  },
+  "memory_gib_seconds_above_twice_billable_seconds": "0.00034072113436423024",
+  "method_basis": "Documented Cloud Run jobs instance-lifetime pricing, exact native allocation readback, Started condition and independently matched native exit event. No counter interpolation or fitted offset.",
+  "native_lifetime_seconds": 181.10809,
+  "new_resource_reservations": 0,
+  "prior_failed_receipts_modified": false,
+  "process_elapsed_seconds": 180.000615998,
+  "raw_allocation_price_is_invoice": false,
+  "raw_allocation_priced_diagnostic_usd": "0.00456509713085026863846048",
+  "reason": "Sampled request/startup-duration and allocation counters do not reconcile to this complete container lifetime; their final interval is missing or effectively empty. They cannot supply full job billing units.",
+  "schema_version": 1,
+  "unchanged_relative_threshold": "0.10",
+  "workload_reference": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter-clean/executions/rex004-d395834-meter-clean-84kcl"
+}

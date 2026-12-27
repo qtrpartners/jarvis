@@ -14,12 +14,15 @@ from jobs.common.data_access.models import DataAccessError
 from jobs.common.research.models import RunManifest
 
 
-def window(dataset: str, start: date, end: date, *, now: datetime | None = None) -> dict:
-    entries = catalog()
+def window(
+    dataset: str, start: date, end: date, *, now: datetime | None = None, env: dict | None = None
+) -> dict:
+    entries = catalog() if env is None else catalog(env)
     if dataset not in entries:
         raise DataAccessError("dataset is outside the approved catalog grants")
     entry = entries[dataset]
-    publications = client().publications(dataset, start, end)
+    approved = client() if env is None else client(env)
+    publications = approved.publications(dataset, start, end)
     entry["snapshots"] = publications
     entry["window"] = {"start": start.isoformat(), "end_exclusive": end.isoformat()}
     if publications:
@@ -36,7 +39,7 @@ def window(dataset: str, start: date, end: date, *, now: datetime | None = None)
                 "latest_in_requested_window": published.isoformat(),
                 "age_seconds": age,
                 "state": "unknown"
-                if limit is None
+                if limit is None or age < 0
                 else ("fresh" if 0 <= age <= limit else "stale"),
             }
         )

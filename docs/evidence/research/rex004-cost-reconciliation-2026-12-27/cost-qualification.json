@@ -1,0 +1,48 @@
+{
+  "billing": {
+    "cloud": "gcp",
+    "estimated_billable_seconds": 180.000615998,
+    "lifetime": {
+      "cpu": 1,
+      "evidence_sha256": "426178ec58d911b227f17ab75e07b8299141d1f26bf67631e8854463f3754eaf",
+      "execution_completed_at": "2026-12-27T13:25:18.152809Z",
+      "exited_at": "2026-12-27T13:25:13.226799Z",
+      "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+      "instance_id": "00589257eb25aee0371f74fef73d4bfa9bae892470e93da5232e8adde1fa5d3a4fa218f04f32e9ff6d2e3b51d4c71cfba4a258fdc4c5e4fe1a9bdde75db110d132c532ff629a9261e5ada7d08af086f0157f27aaccab1443b2c2c573",
+      "memory_gib": 2,
+      "meter_emitted_at": "2026-12-27T13:25:13.157170Z",
+      "source_revision": "d3958348f87e9975d624678e598958e6545a61ae",
+      "started_at": "2026-12-27T13:22:12.118709Z"
+    },
+    "observed_billable_seconds": 181.10809,
+    "region": "us-central1",
+    "resource_class": "small",
+    "source": "gcp_run_container_lifecycle",
+    "workload_reference": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter-clean/executions/rex004-d395834-meter-clean-84kcl"
+  },
+  "comparison": {
+    "estimated_coverage": "instrumented_process",
+    "estimated_usd": "0.00396220",
+    "invoice": false,
+    "measurement_method": "native_container_lifecycle_pricing",
+    "observed_allocation_estimate_usd": "0.00398640",
+    "observed_coverage": "native_started_to_container_exit",
+    "rate_version": "gcp_usc1_reviewed_20261227",
+    "relative_error": "0.006070640176600441501103752759",
+    "state": "within_tolerance",
+    "tolerance_relative": "0.10"
+  },
+  "rate_card": {
+    "cloud": "gcp",
+    "cpu_second": "0.000018",
+    "currency": "USD",
+    "gpu_second": "0.0001867",
+    "memory_gib_second": "0.000002",
+    "minimum_seconds": 60,
+    "quantum_seconds": "0.1",
+    "region": "us-central1",
+    "source_reference": "gcp_cloud_run_pricing",
+    "version": "gcp_usc1_reviewed_20261227"
+  },
+  "schema_version": 1
+}

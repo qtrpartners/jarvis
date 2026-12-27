@@ -1,0 +1,197 @@
+{
+  "files": [
+    {
+      "bytes": 6758,
+      "name": "actor-result-alice.json",
+      "sha256": "bb96d4b54a6d8184a04537dc262730a8337cfbc6268817080916cda524c4b069"
+    },
+    {
+      "bytes": 7428,
+      "name": "actor-result-bob.json",
+      "sha256": "4382929801fd9bf4a6adc26b3a98c259a989bec78672342f21d82632b26412e4"
+    },
+    {
+      "bytes": 4755,
+      "name": "audit-safe-aggregate.json",
+      "sha256": "c68f69e158b7f6a71f451e0b1122696eb262af4f387d8ff84ae59e09ea856467"
+    },
+    {
+      "bytes": 16946,
+      "name": "candidate-provenance.json.gz",
+      "sha256": "8c701c3975a5ae1403c4a2f62a9c16422232eace888b227468853a14dfc55dfd"
+    },
+    {
+      "bytes": 269,
+      "name": "candidate.json",
+      "sha256": "800ee7aec39990f148448b64d78c2b0dde6b394612ca0f8cda3cf0f0bdbb83df"
+    },
+    {
+      "bytes": 1736,
+      "name": "cleanup.json",
+      "sha256": "40a58050ff47c80b1212fe6184ef56ca5e45d3a81ab426be34f1a910e3142535"
+    },
+    {
+      "bytes": 1355,
+      "name": "container-billing-descriptor.json",
+      "sha256": "8e2b9cabc1e857c7cc7272655e436d5324562ffc9951828e676cff427ce61e6e"
+    },
+    {
+      "bytes": 890,
+      "name": "controller-result.json",
+      "sha256": "a07082a089d92c341e729888969e525c0705adfd3f4b27730675e704828966f9"
+    },
+    {
+      "bytes": 931360,
+      "name": "core-sbom.spdx.json.gz",
+      "sha256": "b5944f3d4ff22391352cfa78314aa63ff17ea9a51d1ce6162f6e4f45ecfd8810"
+    },
+    {
+      "bytes": 108847,
+      "name": "core-trivy.json.gz",
+      "sha256": "a443c12f3174428c49bff4dfe8a82966ea945550199f733c8c2c14fef1033a79"
+    },
+    {
+      "bytes": 3393,
+      "name": "cost-probe-clean-execution.json",
+      "sha256": "671a5540e9dbf85b7216b9a2466ab9addaab21553ee1f1772558d9afb263ef97"
+    },
+    {
+      "bytes": 1995,
+      "name": "cost-probe-clean-job.json",
+      "sha256": "2a22f68baf7f55ae0bb5b38c5e0d0d296ce2bf4d1b36c614d5203019972e7412"
+    },
+    {
+      "bytes": 6018,
+      "name": "cost-probe-clean-native-points.json",
+      "sha256": "367451d4487a3c2b2634ad38bcdca274a6ac618c62d0c0c3495f78d628d03a53"
+    },
+    {
+      "bytes": 2306,
+      "name": "cost-probe-clean-result.json",
+      "sha256": "75edeb8b6bd915f9146ee361156a6c59182f17abd3b5381e4c0fcc8d0ba37e98"
+    },
+    {
+      "bytes": 3341,
+      "name": "cost-probe-execution.json",
+      "sha256": "f66860381de524b65ba048ee74bf54a210e23da314c7fe5103c1a6f10ed41335"
+    },
+    {
+      "bytes": 1989,
+      "name": "cost-probe-job.json",
+      "sha256": "aa099ebc380d4d2dc2b69b301230fcef0c5483c9ca19cdc00bd42f58587de63d"
+    },
+    {
+      "bytes": 5983,
+      "name": "cost-probe-native-points.json",
+      "sha256": "3f0280603748779da44f1b2a41b1833f0dc69df7a921f2f465343bed7145e66f"
+    },
+    {
+      "bytes": 504,
+      "name": "cost-probe-network-interruption.json",
+      "sha256": "ec3db6c6f9e457a3d3b88e30e5f43b52db87e1320353759356bdc07ca18975c6"
+    },
+    {
+      "bytes": 2366,
+      "name": "cost-probe-result.json",
+      "sha256": "69ef057602bf25ad7c76911c647a6e89501d92f5f0f74dcdc80c8d526e0aedbd"
+    },
+    {
+      "bytes": 5615,
+      "name": "execution-receipts.json",
+      "sha256": "0af2048a448618ae2646d37f1f9b468545203997823b0a460fd954b34eaa7bb7"
+    },
+    {
+      "bytes": 1323,
+      "name": "final-readback.json",
+      "sha256": "529961f882ba363aaf6849912370c15a07c38dc1e38f7a5ce751f05f38a991a1"
+    },
+    {
+      "bytes": 1173,
+      "name": "initial-failed-candidate-retired.json",
+      "sha256": "de1b2e73d9e75956d9908c48c9e44e8035f56b5c93c2a9f5bb72f49685de135f"
+    },
+    {
+      "bytes": 1988,
+      "name": "initial-failed-controller-billable-points.json",
+      "sha256": "90368c5564428c499f1433c4489936c3ac279b3e7d2ebc6ccfcb8f7c4c9630d5"
+    },
+    {
+      "bytes": 1053,
+      "name": "initial-failed-setup-before-workloads.json",
+      "sha256": "abbdd9393ceaac402f82820ac7cdef0165037ac30a02d9d415cad74e045b53a3"
+    },
+    {
+      "bytes": 629,
+      "name": "initial-native-result.json",
+      "sha256": "6aa773ae4fcb1a70ee4d213e35955f9fbc05823d851c9b3b03b52dc994472733"
+    },
+    {
+      "bytes": 316,
+      "name": "initial-sql-setup-recovery.json",
+      "sha256": "88ac267903600e95332f897384f1472b363ec83bd44444dccd21082176e7f646"
+    },
+    {
+      "bytes": 3392,
+      "name": "ledger-preservation.json",
+      "sha256": "4490325c8db1a93e5bb408d0bb59475f923710c7f7ed8d41f98f767f870c8bbb"
+    },
+    {
+      "bytes": 1051,
+      "name": "local-meter.json",
+      "sha256": "a5e7fe180af3ee2d71cd094e332a10c000bd46bc260cfd3ac46f03806f64b541"
+    },
+    {
+      "bytes": 22870,
+      "name": "native-allocation-points.json",
+      "sha256": "c0e491008148f72dc432c77cb50a01091f1b190a9f32ddf17a5541697d63e810"
+    },
+    {
+      "bytes": 5884,
+      "name": "native-billing-points.json",
+      "sha256": "8fbf1e2c81b7ae11949c6fdd9ec299a4ab91466690ff25c7240b9aa81d2f4a47"
+    },
+    {
+      "bytes": 3716,
+      "name": "native-controller-iam.json",
+      "sha256": "8f79cf98c6f0ada521c271c3b4bcab9a8f132f294df7e72fd3ad13033ef04cea"
+    },
+    {
+      "bytes": 3121,
+      "name": "native-result.json",
+      "sha256": "e59020c231dba1fd7b5df4e652bead84619636e1c2db0388c442797cef76749f"
+    },
+    {
+      "bytes": 1384,
+      "name": "qualification-summary.json",
+      "sha256": "35017d3de5e7ebd7239dfd3b7ea0b56f4ebfa4aecb4a21ecd1c3c8c479603893"
+    },
+    {
+      "bytes": 970,
+      "name": "supply-chain-gate.json",
+      "sha256": "d8e43ce140690d60121cf4ecf1f374cc32e50b1fcd0ad985937202f7591be475"
+    },
+    {
+      "bytes": 12,
+      "name": "syft-version.txt",
+      "sha256": "6b873460ea121e284e6111f4ceac7ebfb907cc3af41f27eb157192650058a5b5"
+    },
+    {
+      "bytes": 1453,
+      "name": "total-cost-estimate.json",
+      "sha256": "efaeb96b9bd812447114593b4cb7d14aeb2efe024a25de0f4c6ca7f6449a8565"
+    },
+    {
+      "bytes": 16,
+      "name": "trivy-version.txt",
+      "sha256": "64b2398a1191f37ec4021ba799444e1b7a31e0451f6ec7a2f4adb130b5934b00"
+    },
+    {
+      "bytes": 1915,
+      "name": "writer-permissions-after_cleanup.json",
+      "sha256": "8a1fa9d3193968cf7e2bdf0b7671a7a243ee894e639b0a0b5e59f7dc6a416eeb"
+    }
+  ],
+  "p84_complete": false,
+  "schema_version": 1,
+  "scope": "controlled_synthetic_engineering_evidence"
+}

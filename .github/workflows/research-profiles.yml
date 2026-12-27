@@ -1,0 +1,76 @@
+name: research profiles
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: research-profiles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:23af655ba1ddf74eaa002e3deaf5fce022ab8791672336a7c1fb0ef2d57efb7f
+        env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --extra ml --no-install-package ray
+      - run: uv run --frozen ruff check . && uv run --frozen mypy jobs ctl
+      - run: uv run --frozen pytest -q tests/test_jobs/test_profiles.py tests/test_jobs/test_resources.py tests/test_research tests/test_scripts/test_managed_scope_migration.py
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with: {terraform_version: '1.13.3', terraform_wrapper: false}
+      - run: |
+          terraform -chdir=terraform/managed/gcp init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=terraform/managed/gcp validate
+          terraform -chdir=terraform/managed/gcp test
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [gcp, aws, azure]
+        profile: [core, quant, ml]
+        include:
+          - cloud: gcp
+            profile: gpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - name: Make room for locked CUDA and provider layers
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - name: Build the frozen provider/profile image
+        env: {CLOUD: '${{ matrix.cloud }}', PROFILE: '${{ matrix.profile }}'}
+        run: docker build -f docker/Dockerfile --build-arg CLOUD="$CLOUD" --build-arg PROFILE="$PROFILE" --build-arg VCS_REF="$GITHUB_SHA" -t profile:ci .
+      - name: Verify immutable profile and runtime-only image
+        run: |
+          docker run --rm --network none profile:ci python -m jobs.common.profiles verify
+          docker run --rm --network none profile:ci sh -c '! command -v gcc && command -v git && test "$(id -u)" = 50000'
+      - name: Exercise CPU numerical contracts
+        if: matrix.profile != 'gpu'
+        run: docker run --rm --network none profile:ci python -m jobs.common.profiles exercise
+      - name: Smoke all workload roles
+        env: {CLOUD: '${{ matrix.cloud }}'}
+        run: scripts/smoke-image.sh profile:ci "$CLOUD"
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        with: {version: '0.13.4', python-version: '3.12'}
+      - name: Qualify an owned editor session and idle cleanup
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        env: {JARVIS_PROFILE_SESSION_IMAGE: 'profile:ci'}
+        run: |
+          uv sync --frozen --extra dev --extra gcp --no-install-package ray
+          uv run --frozen pytest -q tests/test_ctl/test_managed_session_live.py

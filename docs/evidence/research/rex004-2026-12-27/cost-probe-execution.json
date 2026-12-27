@@ -1,0 +1,101 @@
+{
+  "completionTime": "2026-12-27T13:13:13.188475Z",
+  "conditions": [
+    {
+      "lastTransitionTime": "2026-12-27T13:10:09.117208Z",
+      "message": "Started deployed execution in 1m22.71s.",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Started"
+    },
+    {
+      "lastTransitionTime": "2026-12-27T13:13:13.188475Z",
+      "message": "Execution completed successfully in 4m16.61s.",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "Completed"
+    },
+    {
+      "lastTransitionTime": "2026-12-27T13:08:46.165995Z",
+      "message": "Imported container image.",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ContainerReady"
+    },
+    {
+      "lastTransitionTime": "2026-12-27T13:08:46.404288Z",
+      "message": "Provisioned imported containers.",
+      "state": "CONDITION_SUCCEEDED",
+      "type": "ResourcesAvailable"
+    }
+  ],
+  "createTime": "2026-12-27T13:08:45.475059Z",
+  "creator": "joshua.myers22@gmail.com",
+  "etag": "\"CN2bxNkGELimw-IB/cHJvamVjdHMvcXRyLWphcnZpcy1zdGFnZS9sb2NhdGlvbnMvdXMtY2VudHJhbDEvam9icy9yZXgwMDQtZDM5NTgzNC1tZXRlci9leGVjdXRpb25zL3JleDAwNC1kMzk1ODM0LW1ldGVyLTdwcWI5\"",
+  "generation": "1",
+  "job": "rex004-d395834-meter",
+  "launchStage": "GA",
+  "logUri": "https://console.cloud.google.com/logs/viewer?project=qtr-jarvis-stage&advancedFilter=resource.type%3D%22cloud_run_job%22%0Aresource.labels.job_name%3D%22rex004-d395834-meter%22%0Aresource.labels.location%3D%22us-central1%22%0Alabels.%22run.googleapis.com/execution_name%22%3D%22rex004-d395834-meter-7pqb9%22",
+  "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter/executions/rex004-d395834-meter-7pqb9",
+  "observedGeneration": "1",
+  "parallelism": 1,
+  "startTime": "2026-12-27T13:08:56.574140Z",
+  "succeededCount": 1,
+  "taskCount": 1,
+  "template": {
+    "containers": [
+      {
+        "args": [
+          "-m",
+          "jobs.common.research.meter",
+          "--seconds",
+          "180",
+          "--busy"
+        ],
+        "command": [
+          "python"
+        ],
+        "env": [
+          {
+            "name": "RP_ENV",
+            "value": "stage"
+          },
+          {
+            "name": "RP_CLOUD",
+            "value": "gcp"
+          },
+          {
+            "name": "RP_PROJECT_ID",
+            "value": "qtr-jarvis-stage"
+          },
+          {
+            "name": "RP_REGION",
+            "value": "us-central1"
+          },
+          {
+            "name": "RP_COST_PROJECT",
+            "value": "rex004"
+          },
+          {
+            "name": "RP_COST_OWNER",
+            "value": "qualification_ops"
+          },
+          {
+            "name": "RP_REX004_SOURCE_REVISION",
+            "value": "d3958348f87e9975d624678e598958e6545a61ae"
+          }
+        ],
+        "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "2Gi"
+          }
+        }
+      }
+    ],
+    "executionEnvironment": "EXECUTION_ENVIRONMENT_GEN2",
+    "maxRetries": 0,
+    "serviceAccount": "rex004-d395834-meter@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "timeout": "240s"
+  },
+  "uid": "8957770b-9cf2-4df3-a0a3-0f25f43be117",
+  "updateTime": "2026-12-27T13:08:45.475059Z"
+}

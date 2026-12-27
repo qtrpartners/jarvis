@@ -16,12 +16,74 @@ import typer
 
 from ctl.commands._util import load_env
 from ctl.research import backends, service
+from ctl.research.compute import session
+from ctl.research.publication_cli import reports as report_commands
+from ctl.research.publication_cli import retention as retention_commands
 from ctl.research.scaffold import initialize
 from jobs.common.research.api import prepare
 from jobs.common.research.models import ResearchError
 from jobs.common.research.project import check_notebooks, configuration, source_contract
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
+app.command("session")(session)
+app.add_typer(report_commands, name="report")
+app.add_typer(retention_commands, name="retention")
+
+
+@app.command("observe")
+def observe(
+    start: str = typer.Option(...),
+    end: str = typer.Option(...),
+    receipt: Annotated[list[Path] | None, typer.Option("--receipt")] = None,
+) -> None:
+    """Scoped freshness, quality, compute/cost, queue and dependency coverage."""
+    from jobs.common.analysis import AnalysisPolicy
+    from jobs.common.research.observability import report
+
+    if receipt is None:
+        receipt = []
+    values = dict(os.environ) | config()
+    value = report(
+        AnalysisPolicy.from_env(values),
+        values,
+        date.fromisoformat(start),
+        date.fromisoformat(end),
+        receipts=receipt,
+    )
+    typer.echo(json.dumps(value, sort_keys=True))
+
+
+@app.command("export")
+def export_data(
+    dataset: str,
+    destination: str,
+    destination_environment: str = typer.Option(...),
+    columns: Annotated[list[str] | None, typer.Option("--column")] = None,
+    max_rows: int = 1000,
+    timeout_seconds: float = 30,
+    approval: str | None = None,
+    partition: str | None = None,
+    snapshot: str | None = None,
+) -> None:
+    """Publish a bounded Parquet artifact through individual grants and approvals."""
+    from jobs.common.data_access import Query
+    from jobs.common.research.exports import export
+
+    if columns is None:
+        columns = []
+    values = dict(os.environ) | config()
+    query = Query(
+        dataset=dataset,
+        columns=tuple(columns or ()),
+        max_rows=max_rows,
+        timeout_seconds=timeout_seconds,
+        approval_id=approval,
+        partition=date.fromisoformat(partition) if partition else None,
+        snapshot=snapshot,
+    )
+    typer.echo(
+        json.dumps(export(query, destination, destination_environment, values), sort_keys=True)
+    )
 
 
 @app.command("init")
@@ -53,11 +115,39 @@ def build(project: Path, base_image: str = typer.Option(...), tag: str = typer.O
     else:
         raw_image = inspected.stdout
     identity = json.loads(raw_image)[0]["Id"]
+    from jobs.common.profiles import ProfileIdentity
+
+    declared = (
+        json.loads(raw_image)[0]
+        .get("Config", {})
+        .get("Labels", {})
+        .get("org.qtrpartners.runtime-profile")
+    )
+    runtime_profile = None
+    if declared:
+        profile_raw = backends.command(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--network",
+                "none",
+                "--entrypoint",
+                "cat",
+                identity,
+                "/app/runtime-profile.json",
+            ]
+        )
+        runtime_profile = ProfileIdentity.model_validate_json(profile_raw)
+        if runtime_profile.profile != declared:
+            raise ResearchError("image label differs from the baked runtime profile")
     # BuildKit can try a registry lookup for daemon-local digest references.
     # Give these exact local bytes a content-named tag and verify it after building.
     local_base = "jarvis-research-base:" + identity.removeprefix("sha256:")
     backends.command(["docker", "tag", identity, local_base])
     contract = source_contract(project)
+    if runtime_profile is not None and runtime_profile.lock_hash != contract.dependency_lock_hash:
+        raise ResearchError("project lock differs from the selected runtime profile")
     check_notebooks(project)
     raw = (
         __import__("subprocess")
@@ -101,7 +191,16 @@ def build(project: Path, base_image: str = typer.Option(...), tag: str = typer.O
     metadata = project / ".research/build.json"
     metadata.parent.mkdir(mode=0o700, exist_ok=True)
     metadata.write_text(
-        json.dumps({"image": image, "build": contract.model_dump(mode="json")}, indent=2)
+        json.dumps(
+            {
+                "image": image,
+                "build": contract.model_dump(mode="json"),
+                "runtime_profile": runtime_profile.model_dump(mode="json")
+                if runtime_profile
+                else None,
+            },
+            indent=2,
+        )
     )
     typer.echo(image)
 
@@ -122,15 +221,30 @@ def run(
     provider: str = typer.Option("local"),
     seed: int = typer.Option(0),
     parameters: str | None = typer.Option(None),
-    resource: str = typer.Option("medium"),
+    resource: str | None = typer.Option(None),
+    profile_identity: Annotated[
+        Path | None, typer.Option(help="Baked runtime-profile.json for the reviewed image.")
+    ] = None,
     known_at: str | None = typer.Option(None),
     mode: Literal["as_known", "restatement"] = typer.Option("as_known"),
     input_versions: str | None = typer.Option(None),
+    cache_mode: Literal["off", "use", "refresh", "bypass"] = typer.Option("off"),
 ) -> None:
     values = config()
     if input_versions is not None and len(input_versions.encode()) > 65536:
         raise ResearchError("input-version metadata exceeds its byte ceiling")
     versions = json.loads(input_versions) if input_versions is not None else None
+    from jobs.common.profiles import ProfileIdentity
+
+    pinned_profile: ProfileIdentity | None
+    if profile_identity is not None:
+        pinned_profile = ProfileIdentity.model_validate_json(profile_identity.read_bytes())
+    else:
+        metadata = project / ".research/build.json"
+        raw_profile = (
+            json.loads(metadata.read_text()).get("runtime_profile") if metadata.exists() else None
+        )
+        pinned_profile = ProfileIdentity.model_validate(raw_profile) if raw_profile else None
     request = prepare(
         project,
         date.fromisoformat(run_date),
@@ -142,6 +256,8 @@ def run(
         known_at=datetime.fromisoformat(known_at) if known_at is not None else None,
         mode=mode,
         selections=versions,
+        runtime_profile=pinned_profile,
+        cache_mode=cache_mode,
     )
     receipt = project / ".research/runs" / f"{request.run_id}.json"
     record = service.submit(request, image, provider, values, receipt)

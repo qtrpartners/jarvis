@@ -53,6 +53,67 @@
       "title": "BuildContract",
       "type": "object"
     },
+    "CacheEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "hit",
+            "miss",
+            "refresh",
+            "bypass",
+            "nondeterministic",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "producer_run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Producer Run Id"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "CacheEvidence",
+      "type": "object"
+    },
     "CatalogEntry": {
       "additionalProperties": false,
       "properties": {
@@ -291,6 +352,77 @@
       "title": "OutputReference",
       "type": "object"
     },
+    "ProfileIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "profile": {
+          "enum": [
+            "core",
+            "quant",
+            "ml",
+            "gpu"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "cloud": {
+          "enum": [
+            "gcp",
+            "aws",
+            "azure"
+          ],
+          "title": "Cloud",
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ],
+          "title": "Architecture",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Hash",
+          "type": "string"
+        },
+        "inventory": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "object"
+        },
+        "inventory_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inventory Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "cloud",
+        "architecture",
+        "policy_hash",
+        "lock_hash",
+        "inventory",
+        "inventory_hash"
+      ],
+      "title": "ProfileIdentity",
+      "type": "object"
+    },
     "ResearchRequest": {
       "additionalProperties": false,
       "properties": {
@@ -382,6 +514,28 @@
           ],
           "default": null,
           "title": "Expected Runtime Hash"
+        },
+        "cache_mode": {
+          "default": "off",
+          "enum": [
+            "off",
+            "use",
+            "refresh",
+            "bypass"
+          ],
+          "title": "Cache Mode",
+          "type": "string"
+        },
+        "runtime_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "entrypoint": {
           "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",
@@ -694,6 +848,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/TemporalEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "result_cache": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CacheEvidence"
         },
         {
           "type": "null"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from datetime import UTC, datetime
 from typing import Any
 
 from ctl.host_platform import container_user, local_environment
@@ -41,6 +42,10 @@ def environment(request: ResearchRequest, config: dict[str, str]) -> dict[str, s
     values = {key: config[key] for key in keys if config.get(key)}
     if config.get("RP_RESEARCH_RESOURCE_CONFIG"):
         values["RP_RESOURCE_CONFIG"] = config["RP_RESEARCH_RESOURCE_CONFIG"]
+    if request.runtime_profile is not None:
+        cloud = config.get("RP_CLOUD")
+        if cloud and cloud != request.runtime_profile.cloud:
+            raise ResearchError("research runtime profile belongs to another provider")
     policy = AnalysisPolicy.from_env(values)
     AdmissionConfig.from_env(values)
     if (policy.environment, policy.project, policy.principal) != (
@@ -100,6 +105,8 @@ class Local:
             "--network",
             self.config.get("RP_RESEARCH_DOCKER_NETWORK", "none"),
         ]
+        if request.resource_class == "gpu-l4":
+            raise ResearchError("GPU v1 requires the qualified GCP backend")
         args += mount_args
         for key, value in cost_labels(request.resource_class, values).items():
             args += ["--label", f"{key}={value}"]
@@ -121,6 +128,22 @@ class Local:
             else "cancelled"
             if state["ExitCode"] in (137, 143)
             else "failed"
+        )
+
+    def timing(self, identifier: str) -> tuple:
+        details = json.loads(command(["docker", "inspect", identifier]))[0]
+
+        def stamp(raw):
+            return (
+                datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                if raw and not raw.startswith("0001-")
+                else None
+            )
+
+        return (
+            stamp(details["Created"]),
+            stamp(details["State"].get("StartedAt")),
+            stamp(details["State"].get("FinishedAt")),
         )
 
     def logs(self, identifier: str) -> str:
@@ -148,10 +171,63 @@ class GCP:
             run_v2.ExecutionsClient(),
         )
 
+    def timing(self, identifier: str) -> tuple:
+        value = self.executions.get_execution(name=identifier, timeout=30)
+        started = next(
+            (
+                condition.last_transition_time
+                for condition in value.conditions
+                if condition.type_ == "Started"
+                and getattr(condition.state, "name", "") == "CONDITION_SUCCEEDED"
+            ),
+            None,
+        )
+        return value.create_time, started, value.completion_time
+
+    def measured_allocation(self, identifier: str, request: ResearchRequest) -> dict:
+        value = self.executions.get_execution(name=identifier, timeout=30)
+        container = value.template.containers[0]
+        recorded = next(
+            (item.value for item in container.env if item.name == "RP_RESEARCH_REQUEST"), None
+        )
+        if recorded is None or ResearchRequest.model_validate_json(recorded) != request:
+            raise ResearchError("native execution differs from the owned research request")
+        shape = resource_class(request.resource_class)
+        if (
+            container.image != request.image_reference
+            or container.resources.limits.get("cpu") != str(shape["cpu"])
+            or container.resources.limits.get("memory") != str(shape["memory_gib"]) + "Gi"
+        ):
+            raise ResearchError("native execution allocation differs from the research request")
+        actual_gpu = container.resources.limits.get("nvidia.com/gpu", "0")
+        if actual_gpu != ("1" if request.resource_class == "gpu-l4" else "0"):
+            raise ResearchError("native accelerator allocation differs from the research request")
+        if (
+            request.resource_class == "gpu-l4"
+            and value.template.node_selector.accelerator != "nvidia-l4"
+        ):
+            raise ResearchError("native accelerator hardware is not qualified")
+        return {
+            "cpu": shape["cpu"],
+            "memory_gib": shape["memory_gib"],
+            "gpu": int(request.resource_class == "gpu-l4"),
+            "source": "gcp_execution_readback",
+        }
+
     def submit(self, request: ResearchRequest, image: str) -> str:
+        base = self.config.get("RP_RESEARCH_JOB_NAME", "")
+        if request.runtime_profile is not None:
+            targets = json.loads(self.config.get("RP_RESEARCH_PROFILE_TARGETS", "{}"))
+            base = targets.get(request.runtime_profile.profile)
+            if not isinstance(base, str) or not __import__("re").fullmatch(
+                r"[a-z][a-z0-9-]{0,62}", base
+            ):
+                raise ResearchError("profile has no reviewed GCP target")
+        if request.resource_class == "gpu-l4" and self.config["RP_REGION"] != "us-central1":
+            raise ResearchError("GPU v1 region is not qualified")
         name = (
             f"projects/{self.config['RP_PROJECT_ID']}/locations/{self.config['RP_REGION']}/jobs/"
-            + cloud_job_name(self.config["RP_RESEARCH_JOB_NAME"], request.resource_class)
+            + cloud_job_name(base, request.resource_class)
         )
         job = self.jobs.get_job(name=name, timeout=30)
         if job.template.template.containers[0].image != image:
@@ -163,6 +239,12 @@ class GCP:
             or limits.get("memory") != f"{shape['memory_gib']}Gi"
         ):
             raise ResearchError("research job definition has incorrect resource sizing")
+        if request.resource_class == "gpu-l4" and (
+            limits.get("nvidia.com/gpu") != "1"
+            or job.template.template.node_selector.accelerator != "nvidia-l4"
+            or not job.template.template.gpu_zonal_redundancy_disabled
+        ):
+            raise ResearchError("research job has unqualified accelerator sizing")
         effective = dict(self.config)
         server = {item.name: item.value for item in job.template.template.containers[0].env}
         if server.get("RP_RESOURCE_CONFIG"):
@@ -275,6 +357,13 @@ class AWS:
         if len(jobs) != 1:
             raise ResearchError("research Batch job not found")
         return jobs[0]
+
+    def timing(self, identifier: str) -> tuple:
+        value = self.describe(identifier)
+        return tuple(
+            datetime.fromtimestamp(value[key] / 1000, UTC) if value.get(key) else None
+            for key in ("createdAt", "startedAt", "stoppedAt")
+        )
 
     def status(self, identifier: str) -> str:
         job = self.describe(identifier)

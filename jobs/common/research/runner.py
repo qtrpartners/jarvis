@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import importlib.metadata
 import math
+import os
 import platform
 import random
 import sys
@@ -189,6 +190,10 @@ def evaluate(
     build: BuildContract,
     *,
     temporal_receipt: dict | None = None,
+    cache_receipt: dict | None = None,
+    cache_mode: str | None = None,
+    validate_only: bool = False,
+    env: dict[str, str] | None = None,
 ) -> dict[str, float]:
     import jsonschema
 
@@ -207,8 +212,32 @@ def evaluate(
     from jobs.common.research.project import configuration
 
     config = configuration(project)
+    selected_cache = cache_mode or request.cache_mode
+    if selected_cache not in {"off", "use", "refresh", "bypass"}:
+        raise ResearchError("invalid research result cache mode")
+    settings = config.get("cache", {})
+    if not isinstance(settings.get("deterministic", False), bool):
+        raise ResearchError("cache determinism must be a committed boolean declaration")
+    cache_enabled = (
+        not validate_only
+        and selected_cache in {"use", "refresh"}
+        and settings.get("deterministic") is True
+    )
+    if cache_enabled and not isinstance(settings.get("policy"), str):
+        raise ResearchError("deterministic caching requires an owner-approved retention policy")
+    if cache_receipt is not None:
+        cache_receipt.update(
+            state=(
+                "disabled"
+                if selected_cache == "off" or validate_only
+                else "bypass"
+                if selected_cache == "bypass"
+                else "nondeterministic"
+            )
+        )
     jsonschema.Draft202012Validator(config["parameters"]["schema"]).validate(request.parameters)
-    policy = AnalysisPolicy.from_env()
+    environment = dict(os.environ if env is None else env)
+    policy = AnalysisPolicy.from_env(environment)
     if (request.environment, request.project, request.actor) != (
         policy.environment,
         policy.project,
@@ -233,7 +262,7 @@ def evaluate(
         )
     ):
         raise ResearchError("request input roles differ from the committed research project")
-    approved = client()
+    approved = client(environment)
     tables = {}
     with validation_session() as reads:
         for selected in request.inputs:
@@ -315,6 +344,52 @@ def evaluate(
                     raise ResearchError(
                         "data includes instruments outside the point-in-time universe"
                     )
+        if len(reads) != len(request.inputs) or any(
+            not item.get("completed") or not item.get("contract_validation", {}).get("verified")
+            for item in reads
+        ):
+            raise ResearchError("research inputs were not fully validated")
+        if validate_only:
+            if temporal_receipt is not None and context.temporal_evidence is not None:
+                temporal_receipt.update(context.temporal_evidence.model_dump(mode="json"))
+            return {}
+        cache_runtime_hash = None
+        if cache_enabled:
+            from jobs.common.research import result_cache
+            from jobs.common.research.publication_store import PublicationStore
+
+            _, cache_runtime_hash = runtime_identity()
+            with PublicationStore(policy, environment) as cache:
+                cache.require_inputs(request.inputs, "cache")
+                saved = (
+                    result_cache.lookup(cache, request, cache_runtime_hash)
+                    if selected_cache == "use"
+                    else None
+                )
+            if saved is not None:
+                payload = saved["value"]
+                retained_temporal = payload.get("temporal")
+                fresh_temporal = context.temporal_evidence
+                if fresh_temporal is not None:
+                    restored_temporal = TemporalEvidence.model_validate(retained_temporal)
+                    if restored_temporal.model_dump(
+                        exclude={"operations"}
+                    ) != fresh_temporal.model_dump(exclude={"operations"}):
+                        raise ResearchError(
+                            "cached temporal evidence differs from revalidated inputs"
+                        )
+                    if temporal_receipt is not None:
+                        temporal_receipt.update(restored_temporal.model_dump(mode="json"))
+                elif retained_temporal is not None:
+                    raise ResearchError("unexpected cached temporal evidence")
+                if cache_receipt is not None:
+                    cache_receipt.update(
+                        state="hit",
+                        key=payload["key"],
+                        record_id=saved["id"],
+                        producer_run_id=saved["metadata"]["producer_run_id"],
+                    )
+                return payload["metrics"]
         random.seed(request.seed)
         np.random.seed(request.seed)
         source = str((project / "src").resolve())
@@ -352,6 +427,33 @@ def evaluate(
         raise ResearchError("research function must return bounded finite numeric metrics")
     if temporal_receipt is not None and context.temporal_evidence is not None:
         temporal_receipt.update(context.temporal_evidence.model_dump(mode="json"))
+    if cache_enabled:
+        from jobs.common.research import result_cache
+        from jobs.common.research.publication_store import PublicationStore
+
+        _, after_runtime = runtime_identity()
+        if cache_runtime_hash != after_runtime:
+            raise ResearchError("runtime changed while computing a cacheable result")
+        with PublicationStore(policy, environment) as cache:
+            cache.require_inputs(request.inputs, "cache")
+            identifier = result_cache.save(
+                cache,
+                request,
+                after_runtime,
+                metrics,
+                context.temporal_evidence.model_dump(mode="json")
+                if context.temporal_evidence
+                else None,
+                settings["policy"],
+            )
+            saved = cache.get(identifier)
+            if cache_receipt is not None:
+                cache_receipt.update(
+                    state="refresh" if selected_cache == "refresh" else "miss",
+                    key=saved["logical_key"],
+                    record_id=identifier,
+                    producer_run_id=saved["metadata"]["producer_run_id"],
+                )
     return {key: float(value) for key, value in metrics.items()}
 
 

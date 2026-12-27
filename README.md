@@ -99,6 +99,10 @@ docs/             setup, design, notebook, and operations guides
 
 ## Documentation
 
+[Research governance and observability](docs/research-governance.md) adds an
+individual database authority, classified/approved exports and a scoped research
+status CLI; staging/provider/production evidence boundaries remain explicit.
+
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
 - [Notebook storage and cross-machine workflows](docs/notebooks.md)
@@ -114,6 +118,7 @@ docs/             setup, design, notebook, and operations guides
 - [Data contracts, snapshots and publication gates](docs/data-contracts.md)
 - [Backfill exercises and recovery](docs/backfills.md)
 - [Reproducible research workflow](docs/research-workflow.md)
+- [Immutable reports, deterministic result cache and retention](docs/research-publication.md)
 - [Service objectives and error-budget policy](docs/service-objectives.md)
 - [Platform metric export and delivery verification](docs/platform-metrics.md)
 - [Dashboards, alert policies and deferred paging gates](docs/dashboards-alerts.md)
@@ -123,6 +128,8 @@ docs/             setup, design, notebook, and operations guides
 - [Operating cadence and UTC calendar](docs/operating-cadence.md), [private review record](docs/operating-review-record.md)
 - [Governed notebook and research data access](docs/analysis-access.md)
 - [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
+- [Locked research profiles and managed compute](docs/research-profiles.md)
+- [Individual notebooks, isolation and recovery](docs/research-tenancy.md)
 - [Derived-job models, validation and replay](docs/derived-jobs.md)
 - [Incremental database consumption and recovery](docs/incremental-consumption.md)
 - [Recovery drills](docs/recovery-drills.md)

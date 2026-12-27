@@ -1,0 +1,1 @@
+{"name":"jarvis-workspace-proxy","private":true,"version":"1.0.0","engines":{"node":">=22"},"dependencies":{"configurable-http-proxy":"5.4.0"}}

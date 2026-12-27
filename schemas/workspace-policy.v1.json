@@ -1,0 +1,247 @@
+{
+  "$defs": {
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "hostname": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$",
+          "title": "Hostname",
+          "type": "string"
+        },
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hostname",
+        "address",
+        "port"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "ProfileIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "profile": {
+          "enum": [
+            "core",
+            "quant",
+            "ml",
+            "gpu"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "cloud": {
+          "enum": [
+            "gcp",
+            "aws",
+            "azure"
+          ],
+          "title": "Cloud",
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ],
+          "title": "Architecture",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Hash",
+          "type": "string"
+        },
+        "inventory": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "object"
+        },
+        "inventory_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inventory Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "cloud",
+        "architecture",
+        "policy_hash",
+        "lock_hash",
+        "inventory",
+        "inventory_hash"
+      ],
+      "title": "ProfileIdentity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "hub": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Hub",
+      "type": "string"
+    },
+    "environment": {
+      "enum": [
+        "dev",
+        "stage",
+        "prod"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "project": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Project",
+      "type": "string"
+    },
+    "approved_by": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Approved By",
+      "type": "string"
+    },
+    "image": {
+      "pattern": "^(?:[a-zA-Z0-9./:_-]+@)?sha256:[0-9a-f]{64}$",
+      "title": "Image",
+      "type": "string"
+    },
+    "image_digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Image Digest",
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/ProfileIdentity"
+    },
+    "resource": {
+      "enum": [
+        "small",
+        "medium",
+        "large-memory"
+      ],
+      "title": "Resource",
+      "type": "string"
+    },
+    "ttl_seconds": {
+      "maximum": 7200,
+      "minimum": 10,
+      "title": "Ttl Seconds",
+      "type": "integer"
+    },
+    "idle_seconds": {
+      "maximum": 7200,
+      "minimum": 5,
+      "title": "Idle Seconds",
+      "type": "integer"
+    },
+    "home_bytes": {
+      "maximum": 8589934592,
+      "minimum": 16777216,
+      "title": "Home Bytes",
+      "type": "integer"
+    },
+    "scratch_bytes": {
+      "maximum": 2147483648,
+      "minimum": 1048576,
+      "title": "Scratch Bytes",
+      "type": "integer"
+    },
+    "pids": {
+      "maximum": 512,
+      "minimum": 32,
+      "title": "Pids",
+      "type": "integer"
+    },
+    "max_sessions": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Sessions",
+      "type": "integer"
+    },
+    "max_cpu": {
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Max Cpu",
+      "type": "integer"
+    },
+    "max_memory_gib": {
+      "maximum": 1024,
+      "minimum": 1,
+      "title": "Max Memory Gib",
+      "type": "integer"
+    },
+    "checkpoint_seconds": {
+      "maximum": 3600,
+      "minimum": 5,
+      "title": "Checkpoint Seconds",
+      "type": "integer"
+    },
+    "retention_policy": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Retention Policy",
+      "type": "string"
+    },
+    "egress": {
+      "items": {
+        "$ref": "#/$defs/Endpoint"
+      },
+      "maxItems": 16,
+      "title": "Egress",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "hub",
+    "environment",
+    "project",
+    "approved_by",
+    "image",
+    "image_digest",
+    "profile",
+    "resource",
+    "ttl_seconds",
+    "idle_seconds",
+    "home_bytes",
+    "scratch_bytes",
+    "pids",
+    "max_sessions",
+    "max_cpu",
+    "max_memory_gib",
+    "checkpoint_seconds",
+    "retention_policy",
+    "egress"
+  ],
+  "title": "WorkspacePolicy",
+  "type": "object"
+}

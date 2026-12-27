@@ -14,7 +14,14 @@ from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
 
-from jobs.common.resources import CATALOG, CATALOG_DIGEST, GRACE_SECONDS
+from jobs.common.resources import (
+    CATALOG,
+    CATALOG_DIGEST,
+    GRACE_SECONDS,
+    MANAGED_DIGEST,
+    ResourceError,
+    resource_class,
+)
 
 COLUMNS = (
     "id",
@@ -29,7 +36,7 @@ COLUMNS = (
     "status",
     "labels",
 )
-TERMINAL = {"complete", "failed", "timeout"}
+TERMINAL = {"complete", "failed", "timeout", "cancelled", "idle", "ttl"}
 
 
 class ResourceRecoveryError(RuntimeError):
@@ -40,7 +47,7 @@ def _receipt(value: Mapping[str, Any], scope: str) -> tuple:
     try:
         if set(value) != set(COLUMNS):
             raise ValueError
-        shape = CATALOG["classes"][value["class"]]
+        shape = resource_class(value["class"])
         duration = shape["timeout_seconds"] + GRACE_SECONDS
         if (
             not re.fullmatch(r"[0-9a-f]{32}", value["id"])
@@ -78,12 +85,17 @@ def _receipt(value: Mapping[str, Any], scope: str) -> tuple:
             raise ValueError
         normalized = dict(value, labels=json.dumps(labels, sort_keys=True))
         return tuple(normalized[key] for key in COLUMNS)
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, ResourceError):
         raise ResourceRecoveryError("invalid terminal receipt or reservation envelope") from None
 
 
 def reconcile_receipts(
-    connection: Any, *, scope: str, revision: str, receipts: Iterable[Mapping[str, Any]]
+    connection: Any,
+    *,
+    scope: str,
+    revision: str,
+    receipts: Iterable[Mapping[str, Any]],
+    managed_revision: str | None = None,
 ) -> dict[str, Any]:
     """Replay verified terminal receipts atomically, preserving all full charges.
 
@@ -96,6 +108,9 @@ def reconcile_receipts(
     rows = [_receipt(value, scope) for value in receipts]
     if len(rows) > 10000 or len({row[0] for row in rows}) != len(rows):
         raise ResourceRecoveryError("duplicate receipts or oversized reconciliation batch")
+    managed = any(row[2] == "gpu-l4" or row[9] in {"idle", "ttl", "cancelled"} for row in rows)
+    if managed and managed_revision != MANAGED_DIGEST:
+        raise ResourceRecoveryError("managed receipts require the exact managed policy revision")
     inserted = completed = 0
     try:
         with connection.transaction():
@@ -112,6 +127,17 @@ def reconcile_receipts(
                 raise ResourceRecoveryError(
                     "restored catalog conflicts; explicit migration required"
                 )
+            if managed:
+                connection.execute(
+                    "INSERT INTO resource_scope VALUES (%s,%s) ON CONFLICT(scope) DO NOTHING",
+                    (scope + ":managed", managed_revision),
+                )
+                restored_managed = connection.execute(
+                    "SELECT revision FROM resource_scope WHERE scope=%s FOR UPDATE",
+                    (scope + ":managed",),
+                ).fetchone()[0]
+                if restored_managed != managed_revision:
+                    raise ResourceRecoveryError("restored managed policy conflicts")
             for row in rows:
                 existing = connection.execute(
                     "SELECT " + ",".join(COLUMNS) + " FROM resource_attempt WHERE id=%s", (row[0],)

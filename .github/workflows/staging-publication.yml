@@ -3,6 +3,12 @@ name: staging publication
 # Build one protected staging candidate; integration consumes its exact digest.
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Locked GCP runtime profile
+        type: choice
+        options: [core, quant, ml, gpu]
+        default: core
 
 permissions:
   contents: read
@@ -27,6 +33,7 @@ jobs:
     env:
       RELEASE_SHA: ${{ github.sha }}
       RELEASE_REF: refs/heads/main
+      RUNTIME_PROFILE: ${{ inputs.profile || 'core' }}
 
     steps:
       - name: Check out the validated commit
@@ -111,10 +118,11 @@ jobs:
           pull: true
           build-args: |
             CLOUD=gcp
+            PROFILE=${{ env.RUNTIME_PROFILE }}
             VCS_REF=${{ env.RELEASE_SHA }}
-          tags: ${{ steps.image.outputs.image }}:${{ env.RELEASE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
-          cache-from: type=gha,scope=staging-publication-gcp
-          cache-to: type=gha,mode=max,scope=staging-publication-gcp
+          tags: ${{ steps.image.outputs.image }}:${{ env.RUNTIME_PROFILE }}-${{ env.RELEASE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
+          cache-from: type=gha,scope=staging-publication-gcp-${{ env.RUNTIME_PROFILE }}
+          cache-to: type=gha,mode=max,scope=staging-publication-gcp-${{ env.RUNTIME_PROFILE }}
           provenance: false
           sbom: false
 

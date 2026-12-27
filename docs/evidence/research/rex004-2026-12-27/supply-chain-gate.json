@@ -1,0 +1,19 @@
+{
+  "accepted": true,
+  "artifacts": {
+    "candidate-provenance.json": "5502b1b97cd9a5f479e58730369c8c33548ea221dd50a95fc54e912c4d8793f5",
+    "core-sbom.spdx.json": "a553f60cf1cf35d5db45031c25872238fec6e446fb583efe5e143aed756effd6",
+    "core-trivy.json": "ba4de7407f08a2a3a789dfaa65bc5109cfc6c75a61e48ce2ad930616211ccd97"
+  },
+  "build": "91355602-ca6b-42df-916e-017724143998",
+  "fixable_high_critical_findings": 0,
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+  "policy": "HIGH,CRITICAL --ignore-unfixed; vuln,secret; exact frozen candidate",
+  "reported_secrets": 0,
+  "sbom_packages": 1051,
+  "scan_build": "ede3477d-e06f-4aab-b63b-2177859811e6",
+  "signed_envelopes": 2,
+  "slsa_build_level": 3,
+  "source": "d3958348f87e9975d624678e598958e6545a61ae",
+  "source_archive_sha256": "3b4b1836187beff95d428c244bf79be2bda804857587938b66c12d25703df445"
+}

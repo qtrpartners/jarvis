@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ctl.research.backends import backend
@@ -37,6 +38,11 @@ def submit(
             config = controller_environment(config)
     if image.rsplit("@", 1)[-1] != request.image_digest:
         raise ResearchError("image reference must resolve to the requested digest")
+    if request.runtime_profile is not None:
+        if provider != "local" and request.runtime_profile.cloud != provider:
+            raise ResearchError("research profile belongs to another cloud")
+        if request.resource_class == "gpu-l4" and provider != "gcp":
+            raise ResearchError("GPU v1 is qualified only for GCP")
     if receipt.exists():
         raise ResearchError("submission receipt already exists")
     request = ResearchRequest.model_validate_json(request.model_dump_json())
@@ -116,6 +122,38 @@ def status(receipt: Path, config: dict[str, str]) -> dict:
     }
 
 
+def timing(record: dict, config: dict[str, str]) -> dict:
+    """Provider create-to-start includes provisioning; it is not pure scheduler wait."""
+    unknown = {"queue_seconds": None, "queue_coverage": "native_timestamps_unavailable"}
+    try:
+        provider = backend(record["provider"], config)
+        if not hasattr(provider, "timing"):
+            return unknown
+        created, started, completed = provider.timing(record["identifier"])
+        for value in (created, started, completed):
+            if value is not None and (value.tzinfo is None or value > datetime.now(UTC)):
+                return unknown
+        if created is None or started is None or started < created:
+            return unknown
+        if completed is not None and completed < started:
+            return unknown
+        result: dict = {
+            "queue_seconds": (started - created).total_seconds(),
+            "queue_coverage": "provider_create_to_start_including_provisioning",
+            "native_created_at": created.isoformat(),
+            "native_started_at": started.isoformat(),
+            "native_completed_at": completed.isoformat() if completed else None,
+            "execution_seconds": (completed - started).total_seconds() if completed else None,
+        }
+        if hasattr(provider, "measured_allocation"):
+            result["allocation"] = provider.measured_allocation(
+                record["identifier"], ResearchRequest.model_validate(record["request"])
+            )
+        return result
+    except Exception:
+        return unknown
+
+
 def cancel(receipt: Path, config: dict[str, str]) -> None:
     record = load(receipt)
     if backend(record["provider"], config).status(record["identifier"]) not in {
@@ -150,7 +188,11 @@ def reproduce(uri: str, provider: str, config: dict[str, str], receipt_directory
     record, manifest = from_manifest(uri)
     request = ResearchRequest.model_validate(
         manifest.request.model_dump(mode="json")
-        | {"run_id": uuid.uuid4().hex, "expected_runtime_hash": manifest.runtime_hash}
+        | {
+            "run_id": uuid.uuid4().hex,
+            "expected_runtime_hash": manifest.runtime_hash,
+            "cache_mode": "bypass" if manifest.result_cache is not None else "off",
+        }
     )
     return submit(
         request,

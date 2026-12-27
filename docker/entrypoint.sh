@@ -12,6 +12,11 @@
 # =============================================================================
 set -euo pipefail
 
+# Baked identity is immutable; runtime package installation invalidates it.
+if [ -f /app/runtime-profile.json ]; then
+  python -m jobs.common.profiles verify >/dev/null
+fi
+
 wait_for_db() {
   echo "[entrypoint] waiting for metadata database"
   for _ in $(seq 1 60); do

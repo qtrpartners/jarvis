@@ -1,0 +1,19 @@
+{
+  "create_operation": "2441c169-52d9-4d3b-a2e6-bb2b00000032",
+  "delete_operation": "939a68ff-0014-4699-b656-43f600000032",
+  "instance": "research-stage-admission",
+  "migration": {
+    "attempt_constraint_and_charges_unchanged": true,
+    "changed": true,
+    "current_check": "CHECK ((scope = ANY (ARRAY['stage'::text, 'stage:managed'::text])))",
+    "environment": "stage",
+    "previous_check": "CHECK ((scope = 'stage'::text))"
+  },
+  "owner_assignment_operation": "6dff7f03-fa7e-4f3e-87dd-ce6400000032",
+  "owner_role": "jarvis_admission_owner",
+  "passwords_rotated": false,
+  "project": "qtr-jarvis-stage",
+  "temporary_login_removed": true,
+  "temporary_owner_login": true,
+  "username": "rex003_migration_59528cf1239f"
+}

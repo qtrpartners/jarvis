@@ -14,8 +14,10 @@ Raw sizing overrides in DAGs have been replaced by reviewed class names.
 | `medium` | 2 | 8 GiB | 60 minutes | 2 | P&L |
 | `large-memory` | 8 | 32 GiB | 120 minutes | 1 | Historical risk |
 
-There is no approved accelerator class. Unknown classes, including GPU requests,
-fail rather than falling back to CPU. Approving another class requires measured
+The opt-in [managed-compute contract](research-profiles.md) adds the bounded
+`gpu-l4` class for pinned GCP GPU profiles and the managed admission schema.
+Legacy admission rejects accelerator work. Unknown classes and unqualified
+provider/profile combinations fail rather than falling back to CPU. Approving another class requires measured
 workload demand, provider/region support, native sizing and timeout tests, quota
 and cost review, and a new catalog revision. Current mappings are conservative
 starting allocations, not conclusions from the small synthetic benchmark.

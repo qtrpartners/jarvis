@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic managed Linux component; no production/cloud IAM claim",
+  "head_revision": "c27e8516980d387b40542b72f7db9127b27fb545",
+  "workflow_source_revision": "c1f27d0af4e3dcba280c8e1c577faba2d293fc1c",
+  "workflow_run": "https://github.com/qtrpartners/jarvis/actions/runs/52158783614",
+  "native_tests": {
+    "postgresql17": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.783
+    },
+    "postgresql16": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.262
+    },
+    "linux": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 188.671
+    }
+  },
+  "local_regression": {
+    "passed": 1072,
+    "skipped": 16,
+    "seconds": 215.16
+  },
+  "lint": "passed",
+  "mypy": {
+    "passed": true,
+    "source_files": 120
+  },
+  "evidence_sha256": "1b88f95575dd210ff8e1e9e09278e7449d4c34dd935f669c7fe2e2eb93d4a750",
+  "source_sha256": {
+    ".github/workflows/research-tenancy.yml": "40af443c653aeadafb163d62b21baf4d2b7c09ec21efbde7e06ec816a65008ea",
+    "ctl/main.py": "9bfe4fc149a98b2e4d4fb1a83a700f211c386fa85125aa9cf01274951255978e",
+    "ctl/workspace.py": "8076d6ca26ee7f49eac0f83e815b969c1dd0a9e74c22cf64065b4633ec1bc8cc",
+    "docker/Dockerfile": "9daa212465d23bc6e247946f5ee00b096c5b37ab1d920ba0447d1817587a660f",
+    "docker/workspace/jupyter_server_config.py": "0006d24749978e5fca3303098994102335a989fb0b4e68003b64b9f06e58fe26",
+    "docker/workspace/proxy/package-lock.json": "8299050d07658c5224d7eae44a921a66a5dd57943f1a63a79cb35b65fb2eef1a",
+    "docker/workspace/proxy/package.json": "6e40cf6327b0a37baaa44795190d4025f315eba77a2a22da3987889aaacda4b3",
+    "jobs/common/data_access/adapters.py": "d4875bf85d99258cfd158d2b89f2565b17c66973fb30ab69e2fcb97814b3521b",
+    "jobs/common/managed_compute.py": "c695c16bf36e7b5312d09e88c4099dbe296701960a3ecefd74f53f21d155f3bc",
+    "jobs/common/workspace_credentials.py": "754e102390d6f8b7e43bd0f339ef435779f5833428d99d5ddaa8fd0448b269bc",
+    "jobs/common/workspaces/__init__.py": "e2df2ae137ed6f18b8bf08e56396fb1fb39e24a803c1346f9e7b404a3304c77a",
+    "jobs/common/workspaces/admin.py": "548a50946ef75987ac512f65d1f6e9e66c765f68f1abc401912d5629bd89bc00",
+    "jobs/common/workspaces/archive.py": "4e717fc14e5a902d90f9ee80e9c5c0d9225f368c7418692ee358ba8953a9964b",
+    "jobs/common/workspaces/broker.py": "38df9c6b6f112a11eb869319e5a420360a26a115ee536a48645cf481cc1a0331",
+    "jobs/common/workspaces/hub.py": "5af863328ec810f23946ecbc0805151ceeada3a83d87654dac189eb4dad3cbe4",
+    "jobs/common/workspaces/models.py": "506de938480835f3ecf37d9f18f49b0989f6aaa2aba7b7926922ec03b0b79267",
+    "jobs/common/workspaces/network.py": "e0a8dc3884321c4ac3dd5c648710a4062a6efe913fd39e5eebfaa6423db6322d",
+    "jobs/common/workspaces/schema.sql": "980d4111bb2c2d9f3a66e0113bc5cbe8aaf0f20069d2835beb2ccc42780d5cb2",
+    "jobs/common/workspaces/storage.py": "523551da5885e2132a5c5fc50951290c3dccdd2b2c5c7b383e7657d0e2f943a0",
+    "jobs/common/workspaces/store.py": "1a7a47db1eb9f5a4ae979f9e8cbcb1a8016e6c0cea493bfbb6c67962d758c5d1",
+    "jobs/common/workspaces/worker.py": "e0d61a2bfcfe3231b12ec230eb7deb4d5532eb6baa3069d91660f7812d070eba",
+    "pyproject.toml": "044cc5cd5c8bac80da21c9bb6ebe6e819f186827b6da60bd8ba8636ba9d79a07",
+    "tests/test_workspaces/conftest.py": "7f7fc7862e92162036660b4b9d0eb0db5c23d8c42526af0a447d48ff4905ca2a",
+    "tests/test_workspaces/test_archive.py": "0633c30f510bce6e500a98d1ede823381c21dbf9442fa6f69c473b9211911e4a",
+    "tests/test_workspaces/test_cli.py": "2f181bf056beefde6320a9d26e636dd321c7f43b7329d7baf6068a8280ba5ccf",
+    "tests/test_workspaces/test_credentials.py": "c5c67fc54dfba7b350df24e4db590eecc9d712cdb5d60a373c5d4a695f1392f0",
+    "tests/test_workspaces/test_linux.py": "2ce80eb19b9d39aeb9e8c665adacb66d60054f6528c999ac1b3bfce14886cd27",
+    "tests/test_workspaces/test_registry.py": "c35c3df1466ef5103afa3418306f53a6e6c3fd369cbac5622a5ee9d73317f73e",
+    "tests/test_workspaces/test_scopes.py": "416111a4a36569949b3e92cf0215d467289e54515d25c3a38c14415f91e5504b",
+    "uv.lock": "5018b1430cf83f3e3f3cc9e16952687d9e5e19a7da994770eed537222a1632b7"
+  },
+  "local_cleanup": {
+    "task_postgresql_removed": true,
+    "remaining_connections_before_removal": 0,
+    "baseline_postgresql_containers_running_healthy": 2
+  },
+  "new_cloud_resources": 0
+}

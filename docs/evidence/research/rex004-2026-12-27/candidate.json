@@ -1,0 +1,5 @@
+{
+  "build": "91355602-ca6b-42df-916e-017724143998",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+  "source": "d3958348f87e9975d624678e598958e6545a61ae"
+}

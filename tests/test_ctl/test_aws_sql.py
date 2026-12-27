@@ -234,11 +234,21 @@ def test_real_postgres_writer_cannot_create_schema_delete_attempts_or_refund_quo
     port = os.environ.get("JARVIS_TEST_POSTGRES_PORT")
     if not port:
         pytest.skip("requires disposable PostgreSQL")
+    database = "ledger_probe_" + uuid.uuid4().hex
+    root = psycopg.connect(
+        host="127.0.0.1",
+        port=int(port),
+        dbname="postgres",
+        user="postgres",
+        password="jarvis-test-only",
+        autocommit=True,
+    )
+    root.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
     source = Source(
         plugin="postgresql",
         host="127.0.0.1",
         port=int(port),
-        database="jarvis_test",
+        database=database,
         user="postgres",
         sslmode="disable",
         credential_env="JARVIS_SQL_TEST_PASSWORD",
@@ -248,12 +258,12 @@ def test_real_postgres_writer_cannot_create_schema_delete_attempts_or_refund_quo
     writer = "test_writer_" + uuid.uuid4().hex
     try:
         ledger.initialize()
-        grant_runtime(ledger.store.connection, "admission", "jarvis_test", writer, "test-only")
+        grant_runtime(ledger.store.connection, "admission", database, writer, "test-only")
         ledger.store.connection.commit()
         with psycopg.connect(
             host="127.0.0.1",
             port=int(port),
-            dbname="jarvis_test",
+            dbname=database,
             user=writer,
             password="test-only",
             sslmode="disable",
@@ -279,6 +289,8 @@ def test_real_postgres_writer_cannot_create_schema_delete_attempts_or_refund_quo
         )
         ledger.store.connection.commit()
         ledger.close()
+        root.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database)))
+        root.close()
 
 
 @pytest.mark.parametrize("kind", ["admission", "metadata"])

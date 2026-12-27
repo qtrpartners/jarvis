@@ -1,0 +1,1227 @@
+{
+  "$defs": {
+    "ArtifactDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "maximum": 8000000,
+          "minimum": 1,
+          "title": "Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "title": "ArtifactDigest",
+      "type": "object"
+    },
+    "BuildContract": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "project": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "entrypoint": {
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "code_tree_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Code Tree Hash",
+          "type": "string"
+        },
+        "dependency_lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dependency Lock Hash",
+          "type": "string"
+        },
+        "source_files": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Source Files",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project",
+        "entrypoint",
+        "code_commit",
+        "code_tree_hash",
+        "dependency_lock_hash",
+        "source_files"
+      ],
+      "title": "BuildContract",
+      "type": "object"
+    },
+    "CacheEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "hit",
+            "miss",
+            "refresh",
+            "bypass",
+            "nondeterministic",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "producer_run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Producer Run Id"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "CacheEvidence",
+      "type": "object"
+    },
+    "CatalogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "license": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "License",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "validated",
+            "provisional",
+            "quarantined"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "adjustments": {
+          "enum": [
+            "unadjusted",
+            "point_in_time_adjusted",
+            "not_applicable"
+          ],
+          "title": "Adjustments",
+          "type": "string"
+        },
+        "classification": {
+          "default": "unknown",
+          "enum": [
+            "public",
+            "internal",
+            "restricted",
+            "unknown"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "license_restrictions": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "License Restrictions",
+          "type": "array"
+        },
+        "freshness_sla_seconds": {
+          "anyOf": [
+            {
+              "maximum": 31536000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshness Sla Seconds"
+        }
+      },
+      "required": [
+        "description",
+        "owner",
+        "license",
+        "quality",
+        "calendar",
+        "adjustments"
+      ],
+      "title": "CatalogEntry",
+      "type": "object"
+    },
+    "InputPin": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "universe_role": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Universe Role"
+        },
+        "dataset": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "partition": {
+          "format": "date",
+          "title": "Partition",
+          "type": "string"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "contract_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Contract Hash",
+          "type": "string"
+        },
+        "mapping_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Mapping Hash",
+          "type": "string"
+        },
+        "source_revision": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "published_at": {
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "documentation": {
+          "$ref": "#/$defs/CatalogEntry"
+        }
+      },
+      "required": [
+        "role",
+        "dataset",
+        "partition",
+        "known_at",
+        "snapshot_id",
+        "checksum",
+        "contract_hash",
+        "mapping_hash",
+        "source_revision",
+        "published_at",
+        "documentation"
+      ],
+      "title": "InputPin",
+      "type": "object"
+    },
+    "MembershipEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "members": {
+          "minimum": 1,
+          "title": "Members",
+          "type": "integer"
+        },
+        "selection_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Selection Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "as_of",
+        "members",
+        "selection_sha256"
+      ],
+      "title": "MembershipEvidence",
+      "type": "object"
+    },
+    "MetricFormat": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 150,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "decimals": {
+          "default": 4,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Decimals",
+          "type": "integer"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 30,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "title": "MetricFormat",
+      "type": "object"
+    },
+    "OutputReference": {
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Uri",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "minimum": 1,
+          "title": "Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "uri",
+        "sha256",
+        "bytes"
+      ],
+      "title": "OutputReference",
+      "type": "object"
+    },
+    "ProfileIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "profile": {
+          "enum": [
+            "core",
+            "quant",
+            "ml",
+            "gpu"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "cloud": {
+          "enum": [
+            "gcp",
+            "aws",
+            "azure"
+          ],
+          "title": "Cloud",
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ],
+          "title": "Architecture",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Hash",
+          "type": "string"
+        },
+        "inventory": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "object"
+        },
+        "inventory_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inventory Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "cloud",
+        "architecture",
+        "policy_hash",
+        "lock_hash",
+        "inventory",
+        "inventory_hash"
+      ],
+      "title": "ProfileIdentity",
+      "type": "object"
+    },
+    "RendererIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "rex005_report_v1",
+          "default": "rex005_report_v1",
+          "title": "Format",
+          "type": "string"
+        },
+        "reportlab_version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "title": "Reportlab Version",
+          "type": "string"
+        },
+        "font_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Font Sha256",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "runtime_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Runtime Hash",
+          "type": "string"
+        },
+        "runtime": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Runtime",
+          "type": "object"
+        }
+      },
+      "required": [
+        "reportlab_version",
+        "font_sha256",
+        "source_sha256",
+        "runtime_hash",
+        "runtime"
+      ],
+      "title": "RendererIdentity",
+      "type": "object"
+    },
+    "ReportDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "manifest": {
+          "$ref": "#/$defs/RunManifest"
+        },
+        "spec": {
+          "$ref": "#/$defs/ReportSpec"
+        },
+        "source": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 1000,
+          "minProperties": 1,
+          "title": "Source",
+          "type": "object"
+        },
+        "renderer": {
+          "$ref": "#/$defs/RendererIdentity"
+        },
+        "author": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Author",
+          "type": "string"
+        },
+        "author_login": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Author Login",
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifest",
+        "spec",
+        "source",
+        "renderer",
+        "author",
+        "author_login"
+      ],
+      "title": "ReportDraft",
+      "type": "object"
+    },
+    "ReportSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "metrics",
+            "bar_chart"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Text",
+          "type": "string"
+        },
+        "metrics": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MetricFormat"
+          },
+          "maxItems": 30,
+          "title": "Metrics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind"
+      ],
+      "title": "ReportSection",
+      "type": "object"
+    },
+    "ReportSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/ReportSection"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "title": "Sections",
+          "type": "array"
+        },
+        "accent": {
+          "default": "#174b69",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Accent",
+          "type": "string"
+        },
+        "page_size": {
+          "default": "A4",
+          "enum": [
+            "A4",
+            "Letter"
+          ],
+          "title": "Page Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "sections"
+      ],
+      "title": "ReportSpec",
+      "type": "object"
+    },
+    "ResearchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "actor": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Actor",
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "dev",
+            "stage",
+            "prod"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "run_date": {
+          "format": "date",
+          "title": "Run Date",
+          "type": "string"
+        },
+        "known_at": {
+          "format": "date-time",
+          "title": "Known At",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "as_known",
+            "restatement"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "resource_class": {
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "code_tree_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Code Tree Hash",
+          "type": "string"
+        },
+        "dependency_lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Dependency Lock Hash",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "image_reference": {
+          "title": "Image Reference",
+          "type": "string"
+        },
+        "expected_runtime_hash": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Runtime Hash"
+        },
+        "cache_mode": {
+          "default": "off",
+          "enum": [
+            "off",
+            "use",
+            "refresh",
+            "bypass"
+          ],
+          "title": "Cache Mode",
+          "type": "string"
+        },
+        "runtime_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "entrypoint": {
+          "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "seed": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "universe_role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Universe Role",
+          "type": "string"
+        },
+        "corporate_actions_role": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Corporate Actions Role"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputPin"
+          },
+          "maxItems": 3662,
+          "minItems": 2,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "point_in_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalPlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "run_id",
+        "project",
+        "actor",
+        "environment",
+        "run_date",
+        "known_at",
+        "mode",
+        "resource_class",
+        "code_commit",
+        "code_tree_hash",
+        "dependency_lock_hash",
+        "image_digest",
+        "image_reference",
+        "entrypoint",
+        "parameters",
+        "seed",
+        "universe_role",
+        "inputs"
+      ],
+      "title": "ResearchRequest",
+      "type": "object"
+    },
+    "ReviewProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Review Id",
+          "type": "string"
+        },
+        "draft_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Draft Sha256",
+          "type": "string"
+        },
+        "reviewer": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "reviewer_login": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Reviewer Login",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "format": "date-time",
+          "title": "Reviewed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_id",
+        "draft_sha256",
+        "reviewer",
+        "reviewer_login",
+        "reviewed_at"
+      ],
+      "title": "ReviewProvenance",
+      "type": "object"
+    },
+    "RunManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "request": {
+          "$ref": "#/$defs/ResearchRequest"
+        },
+        "code": {
+          "$ref": "#/$defs/BuildContract"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        },
+        "runtime": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Runtime",
+          "type": "object"
+        },
+        "runtime_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Runtime Hash",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputPin"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/OutputReference"
+          },
+          "minItems": 1,
+          "title": "Outputs",
+          "type": "array"
+        },
+        "point_in_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "result_cache": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CacheEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "request",
+        "code",
+        "started_at",
+        "completed_at",
+        "runtime",
+        "runtime_hash",
+        "inputs",
+        "metrics",
+        "outputs"
+      ],
+      "title": "RunManifest",
+      "type": "object"
+    },
+    "Session": {
+      "additionalProperties": false,
+      "properties": {
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "string"
+        },
+        "trade_date": {
+          "format": "date",
+          "title": "Trade Date",
+          "type": "string"
+        },
+        "opens_at": {
+          "format": "date-time",
+          "title": "Opens At",
+          "type": "string"
+        },
+        "closes_at": {
+          "format": "date-time",
+          "title": "Closes At",
+          "type": "string"
+        },
+        "previous_open_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Open Date"
+        }
+      },
+      "required": [
+        "calendar",
+        "version",
+        "timezone",
+        "trade_date",
+        "opens_at",
+        "closes_at",
+        "previous_open_date"
+      ],
+      "title": "Session",
+      "type": "object"
+    },
+    "TemporalEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "tzdata_version": {
+          "title": "Tzdata Version",
+          "type": "string"
+        },
+        "memberships": {
+          "items": {
+            "$ref": "#/$defs/MembershipEvidence"
+          },
+          "maxItems": 3662,
+          "minItems": 1,
+          "title": "Memberships",
+          "type": "array"
+        },
+        "corporate_actions": {
+          "minimum": 0,
+          "title": "Corporate Actions",
+          "type": "integer"
+        },
+        "corporate_actions_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Corporate Actions Sha256",
+          "type": "string"
+        },
+        "operations": {
+          "default": [],
+          "items": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy_hash",
+        "tzdata_version",
+        "memberships",
+        "corporate_actions",
+        "corporate_actions_sha256"
+      ],
+      "title": "TemporalEvidence",
+      "type": "object"
+    },
+    "TemporalPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "tzdata_version": {
+          "title": "Tzdata Version",
+          "type": "string"
+        },
+        "decision_calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Decision Calendar",
+          "type": "string"
+        },
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/Session"
+          },
+          "maxItems": 3662,
+          "minItems": 1,
+          "title": "Sessions",
+          "type": "array"
+        },
+        "calendar_inputs": {
+          "maxProperties": 16,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          "title": "Calendar Inputs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "policy_hash",
+        "tzdata_version",
+        "decision_calendar",
+        "sessions",
+        "calendar_inputs"
+      ],
+      "title": "TemporalPlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "draft": {
+      "$ref": "#/$defs/ReportDraft"
+    },
+    "publication": {
+      "$ref": "#/$defs/ReviewProvenance"
+    },
+    "html": {
+      "maxLength": 10700000,
+      "minLength": 1,
+      "title": "Html",
+      "type": "string"
+    },
+    "pdf": {
+      "maxLength": 10700000,
+      "minLength": 1,
+      "title": "Pdf",
+      "type": "string"
+    },
+    "artifacts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ArtifactDigest"
+      },
+      "propertyNames": {
+        "enum": [
+          "report.html",
+          "report.pdf"
+        ]
+      },
+      "title": "Artifacts",
+      "type": "object"
+    }
+  },
+  "required": [
+    "draft",
+    "publication",
+    "html",
+    "pdf",
+    "artifacts"
+  ],
+  "title": "ReportBundle",
+  "type": "object"
+}

@@ -29,6 +29,14 @@ def run(ctx: JobContext) -> JobResult:
         raise ResearchError("research allocation differs from submission")
     if os.environ.get("PYTHONHASHSEED") != str(request.seed):
         raise ResearchError("research worker must start with the recorded hash seed")
+    from jobs.common.profiles import verify
+
+    if Path("/app/runtime-profile.json").exists():
+        if request.runtime_profile is None:
+            raise ResearchError("profiled worker requires a pinned research runtime profile")
+        verify(request.runtime_profile)
+    elif request.runtime_profile is not None:
+        raise ResearchError("worker has no baked runtime profile")
     project = Path(os.environ.get("RP_RESEARCH_PROJECT_ROOT", "/app/research-project"))
     build = BuildContract.model_validate_json(
         Path(os.environ.get("RP_RESEARCH_BUILD_FILE", "/app/research-build.json")).read_text()
@@ -47,7 +55,10 @@ def run(ctx: JobContext) -> JobResult:
     if request.expected_runtime_hash and request.expected_runtime_hash != runtime_hash:
         raise ResearchError("reproduction runtime differs from the original environment")
     temporal_receipt: dict = {}
-    metrics = evaluate(request, project, build, temporal_receipt=temporal_receipt)
+    cache_receipt: dict = {}
+    metrics = evaluate(
+        request, project, build, temporal_receipt=temporal_receipt, cache_receipt=cache_receipt
+    )
     result_uri = prefix + "/result.json"
     storage.write_json(result_uri, {"metrics": metrics})
     result = storage.artifact_manifest(prefix)[0]
@@ -61,6 +72,7 @@ def run(ctx: JobContext) -> JobResult:
         "runtime_hash": runtime_hash,
         "inputs": [pin.model_dump(mode="json") for pin in request.inputs],
         "point_in_time": temporal_receipt or None,
+        "result_cache": cache_receipt if request.cache_mode != "off" else None,
         "metrics": metrics,
         "outputs": [
             OutputReference(

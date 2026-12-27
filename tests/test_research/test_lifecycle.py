@@ -149,3 +149,90 @@ def test_azure_dedicated_identity_and_lifecycle(submission):
     assert target.status(name) == "cancelled"
     target.cancel(name)
     target.client.container_groups.stop.assert_called_once_with("research", name)
+
+
+def test_gcp_profile_gpu_requires_reviewed_exact_native_target(submission):
+    from google.cloud import run_v2
+
+    from jobs.common import profiles
+    from jobs.common.research.models import ResearchRequest
+
+    original, env = submission
+    packages = {name: "1" for name in profiles.POLICY["profiles"]["gpu"]["required"]}
+    identity = profiles.ProfileIdentity(
+        profile="gpu",
+        cloud="gcp",
+        architecture="amd64",
+        policy_hash=profiles.digest(profiles.POLICY),
+        lock_hash=original.dependency_lock_hash,
+        inventory=packages,
+        inventory_hash=profiles.digest(packages),
+    )
+    request = ResearchRequest.model_validate(
+        original.model_dump()
+        | {
+            "resource_class": "gpu-l4",
+            "runtime_profile": identity,
+        }
+    )
+    target = backends.GCP.__new__(backends.GCP)
+    target.config = env | {
+        "RP_PROJECT_ID": "example",
+        "RP_REGION": "us-central1",
+        "RP_CLOUD": "gcp",
+    }
+    source = {
+        "plugin": "postgresql",
+        "host": "admission.example.invalid",
+        "database": "admission",
+        "user": "writer",
+        "sslmode": "verify-full",
+        "credential_env": "TEST_ONLY_AUTH",
+    }
+    policy = json.loads(env["RP_ANALYSIS_CONFIG"])
+    policy["audit"] = source
+    target.config["RP_ANALYSIS_CONFIG"] = json.dumps(policy)
+    target.config["RP_RESOURCE_CONFIG"] = json.dumps({"state": source, "managed": True})
+    target.jobs, target.executions = Mock(), Mock()
+    with pytest.raises(ResearchError, match="reviewed GCP target"):
+        target.submit(request, request.image_reference)
+    target.jobs.get_job.assert_not_called()
+    target.config["RP_RESEARCH_PROFILE_TARGETS"] = '{"gpu":"research-gpu"}'
+    target.config["RP_REGION"] = "europe-west1"
+    with pytest.raises(ResearchError, match="region"):
+        target.submit(request, request.image_reference)
+    target.jobs.get_job.assert_not_called()
+    target.config["RP_REGION"] = "us-central1"
+    task = run_v2.TaskTemplate(
+        containers=[
+            run_v2.Container(
+                image=request.image_reference,
+                resources=run_v2.ResourceRequirements(
+                    limits={"cpu": "4", "memory": "16Gi", "nvidia.com/gpu": "1"}
+                ),
+            )
+        ],
+        node_selector=run_v2.NodeSelector(accelerator="nvidia-l4"),
+        gpu_zonal_redundancy_disabled=True,
+    )
+    target.jobs.get_job.return_value = run_v2.Job(template=run_v2.ExecutionTemplate(template=task))
+    name = "projects/example/locations/us-central1/jobs/research-gpu-gpu-l4"
+    target.jobs.run_job.return_value = SimpleNamespace(
+        metadata=SimpleNamespace(name=name + "/executions/owned-001")
+    )
+    assert target.submit(request, request.image_reference) == name + "/executions/owned-001"
+    target.jobs.get_job.assert_called_once_with(name=name, timeout=30)
+    native = run_v2.RunJobRequest(target.jobs.run_job.call_args.kwargs["request"])
+    assert native.overrides.timeout.total_seconds() == 930
+    assert native.overrides.container_overrides[0].args[1] == "research"
+    deployed = target.jobs.get_job.return_value.template.template
+    for field, value in (("cpu", "2"), ("memory", "8Gi"), ("nvidia.com/gpu", "0")):
+        previous = deployed.containers[0].resources.limits[field]
+        deployed.containers[0].resources.limits[field] = value
+        with pytest.raises(ResearchError, match="sizing"):
+            target.submit(request, request.image_reference)
+        deployed.containers[0].resources.limits[field] = previous
+    deployed.node_selector.accelerator = "nvidia-tesla-t4"
+    with pytest.raises(ResearchError, match="accelerator"):
+        target.submit(request, request.image_reference)
+    target.jobs.run_job.assert_called_once()

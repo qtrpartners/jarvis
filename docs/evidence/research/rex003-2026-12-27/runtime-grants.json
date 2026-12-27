@@ -1,0 +1,18 @@
+{
+  "create_operation": "ad971c79-c65e-4d15-8140-237100000032",
+  "delete_operation": "c37782fc-a919-4890-aeee-67fe00000032",
+  "grant_hardening": {
+    "charges_unchanged": true,
+    "immutable_reservations": true,
+    "role": "jarvis_admission_writer",
+    "select_insert_status_update_preserved": true
+  },
+  "instance": "research-stage-admission",
+  "owner_assignment_operation": "37684aef-0578-4d70-916f-55cb00000032",
+  "owner_role": "jarvis_admission_owner",
+  "passwords_rotated": false,
+  "project": "qtr-jarvis-stage",
+  "temporary_login_removed": true,
+  "temporary_owner_login": true,
+  "username": "rex003_migration_7cfe39e5eddb"
+}
