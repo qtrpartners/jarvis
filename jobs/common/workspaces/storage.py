@@ -15,7 +15,9 @@ from jobs.common.workspaces.models import WorkspaceError, WorkspaceUser
 def command(args: list[str]) -> str:
     result = subprocess.run(args, capture_output=True, text=True, check=False, timeout=30)
     if result.returncode:
-        raise WorkspaceError("workspace storage operation failed")
+        raise WorkspaceError(
+            f"workspace storage operation failed: {args[0]} exit={result.returncode}"
+        )
     return result.stdout.strip()
 
 
@@ -38,6 +40,12 @@ class Homes:
         return self.root / "homes" / str(user.uid) / "fs"
 
     def inspect(self, user: WorkspaceUser, limit: int):
+        try:
+            return self._inspect(user, limit)
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            raise WorkspaceError("private home identity or mount is unavailable") from None
+
+    def _inspect(self, user: WorkspaceUser, limit: int):
         base = self.path(user).parent
         self.validate_image(user, limit)
         image = base / "home.ext4"
@@ -159,11 +167,32 @@ class Homes:
             self._destroy_fixture(user, limit)
 
     def _destroy_fixture(self, user: WorkspaceUser, limit: int):
-        device = self.inspect(user, limit)
+        self.unmount(user, limit)
         base = self.path(user).parent
-        command(["umount", str(base / "fs")])
-        command(["losetup", "--detach", device])
         (base / "fs").rmdir()
         (base / "home.ext4").unlink()
         (base / "identity.json").unlink()
         base.rmdir()
+
+    def unmount(self, user: WorkspaceUser, limit: int):
+        self.inspect(user, limit)
+        base = self.path(user).parent
+        command(["umount", str(base / "fs")])
+        # mount -o loop usually autoclears its device on unmount. Query this
+        # exact backing file before detaching anything; never reuse a stale ID.
+        loops = json.loads(
+            command(
+                [
+                    "losetup",
+                    "--json",
+                    "--output",
+                    "NAME,BACK-FILE",
+                    "--associated",
+                    str(base / "home.ext4"),
+                ]
+            )
+        )["loopdevices"]
+        for device in loops or []:
+            if Path(device["back-file"]).resolve() != (base / "home.ext4").resolve():
+                raise WorkspaceError("home cleanup loop identity mismatch")
+            command(["losetup", "--detach", device["name"]])

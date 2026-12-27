@@ -138,9 +138,20 @@ def execute(server, token, code):
             if value["header"]["msg_type"] == "stream":
                 output.append(value["content"]["text"])
             if value["header"]["msg_type"] == "error":
-                raise AssertionError(
-                    "native kernel code failed: " + value["content"].get("ename", "error")
-                )
+                name = value["content"].get("ename", "error")
+                reason = value["content"].get("evalue", "")
+                if name == "AnalysisDenied" and (
+                    re.fullmatch(r"research governance denied: [a-z_]+", reason)
+                    or reason
+                    in {
+                        "analysis audit initialization failed",
+                        "analysis audit unavailable; query cannot complete",
+                        "query exceeds its approved analysis limits",
+                        "dataset is not granted by analysis policy",
+                    }
+                ):
+                    name += ": " + reason
+                raise AssertionError("native kernel code failed: " + name)
             if value["header"]["msg_type"] == "execute_reply":
                 assert value["content"]["status"] == "ok"
                 replied = True
@@ -158,17 +169,13 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
     from docker.errors import NotFound
 
     from jobs.common.workspaces import admin
-    from jobs.common.workspaces.storage import command
     from jobs.common.workspaces.store import Registry
 
     username = f["workspace_users"]["alice"].username
     endpoint = config.public_url + "/hub/api/users/" + username
     assert api.post(config.public_url + "/hub/api/workspaces", json={"action": "stop"}).is_success
     home = f["workspace_users"]["alice"]
-    device = controller.homes.inspect(home, f["workspace_policy"].home_bytes)
-    command(["umount", str(controller.homes.path(home))])
-    # mount -o loop uses autoclear; detach is idempotent for an inactive loop device.
-    command(["losetup", "--detach", device])
+    controller.homes.unmount(home, f["workspace_policy"].home_bytes)
     path, fresh = controller.homes.ensure(home, f["workspace_policy"].home_bytes)
     assert not fresh and "answer =" in (path / "study.py").read_text()
 
@@ -462,9 +469,16 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
             for actor, user in users.items():
                 code = """import os,json,pathlib,signal,httpx
 from jobs.common.analysis import client
+from jobs.common.analysis import AnalysisPolicy
+from jobs.common.data_access.adapters import PostgreSQLAdapter
 from datetime import date,datetime,timezone
 p=pathlib.Path('/home/workspace/private.txt');p.write_text('private synthetic source')
 pathlib.Path('/home/workspace/study.py').write_text('answer = sum(x*x for x in range(5))\\n')
+assert os.access('/run/workspace/ca.pem',os.R_OK)
+policy=AnalysisPolicy.from_env()
+with PostgreSQLAdapter().connect(policy.governance.authority,os.environ) as connection:
+ tls=connection.execute('SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()').fetchone()
+ assert tls==(True,)
 table,evidence=client().read_partition('ohlcv_hourly',date(2026,12,20),snapshot='bars1',
     as_of=datetime(2026,12,20,23,59,tzinfo=timezone.utc))
 assert os.getuid()==EXPECTED_UID
@@ -484,6 +498,7 @@ assert pathlib.Path('/sys/fs/cgroup/pids.max').read_text().strip()=='128'
 assert pathlib.Path('/sys/fs/cgroup/memory.max').read_text().strip()==str(2*1024**3)
 print('REX006_RESULT '+json.dumps({'uid':os.getuid(),'rows':table.num_rows,
     'source_verified':evidence['contract_validation']['verified'],
+    'database_tls':True,
     'watchdog_protected':protected}))
 """.replace("EXPECTED_UID", str(user.uid)).replace(
                     "OTHER_UID", str(users["bob" if actor == "alice" else "alice"].uid)
@@ -696,6 +711,45 @@ print('REX006_PIDS_ENFORCED')
                     "actual_kernel_result": 30,
                     "bob_continued": True,
                 }
+                with Registry(config, env) as registry:
+                    lost_mount = next(
+                        s for s in registry.sessions() if s["username"] == users["alice"].username
+                    )
+                controller.homes.unmount(users["alice"], f["workspace_policy"].home_bytes)
+
+                def storage_failure_stopped():
+                    row = (
+                        f["owner"]
+                        .execute(
+                            "SELECT status FROM workspace_session WHERE id=%s", (lost_mount["id"],)
+                        )
+                        .fetchone()
+                    )
+                    f["owner"].commit()
+                    model = api.get(
+                        config.public_url + "/hub/api/users/" + users["alice"].username
+                    ).json()
+                    return row == ("failed",) and not model.get("servers", {}).get("", {}).get(
+                        "ready"
+                    )
+
+                wait_for(storage_failure_stopped)
+                assert "BOB_SURVIVED_MISSING_MOUNT" in execute(
+                    servers["bob"], tokens["bob"], "print('BOB_SURVIVED_MISSING_MOUNT')"
+                )
+                restarted = api.post(
+                    config.public_url + "/hub/api/users/" + users["alice"].username + "/server",
+                    json={},
+                )
+                assert restarted.status_code in {201, 202}
+                servers["alice"] = wait_for(recovered_ready)["full_url"]
+                assert "REMOUNTED_30" in execute(
+                    servers["alice"],
+                    tokens["alice"],
+                    "exec(open('/home/workspace/study.py').read());"
+                    "assert answer==30;print('REMOUNTED_30')",
+                )
+                evidence["negative_checks"]["missing_mount_stops_only_owner_and_recovers"] = True
                 revoked = api.post(
                     config.public_url + "/hub/api/workspaces",
                     json={"action": "revoke", "target": users["bob"].username},

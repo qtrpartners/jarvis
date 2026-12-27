@@ -17,6 +17,10 @@ from jobs.common.profiles import ProfileIdentity, verify
 from jobs.common.workspaces.models import WorkspaceError
 
 
+class DeadlineExpired(Exception):
+    """Trusted lease timer interrupts even a source activity scan."""
+
+
 def owned_activity(pid: int, uid: int) -> tuple[int, int]:
     # Read the private home as its owner without DAC capabilities. Real/saved UID
     # remain root, so notebook users still cannot signal this watchdog.
@@ -39,6 +43,7 @@ def run(args: list[str]) -> int:
     if remaining <= 0:
         raise WorkspaceError("workspace lease already expired")
     ttl = min(remaining, float(values["ttl_seconds"]))
+    end = time.monotonic() + ttl
     env = {
         k: v
         for k, v in os.environ.items()
@@ -77,11 +82,17 @@ def run(args: list[str]) -> int:
         start_new_session=True,
         umask=0o077,
     )
-    start = last = time.monotonic()
-    observed = owned_activity(child.pid, uid)
+    last = time.monotonic()
     reason = "failed"
     code = 1
+
+    def expire(*_):
+        raise DeadlineExpired
+
+    signal.signal(signal.SIGALRM, expire)
+    signal.setitimer(signal.ITIMER_REAL, max(0.001, end - time.monotonic()))
     try:
+        observed = owned_activity(child.pid, uid)
         while child.poll() is None:
             now = time.monotonic()
             current = owned_activity(child.pid, uid)
@@ -95,7 +106,7 @@ def run(args: list[str]) -> int:
                 reason = "stopped"
                 code = 143
                 break
-            if now - start >= ttl:
+            if now >= end:
                 reason = "ttl"
                 code = 124
                 break
@@ -103,11 +114,14 @@ def run(args: list[str]) -> int:
                 reason = "idle"
                 code = 125
                 break
-            time.sleep(min(1, max(0.001, ttl - (now - start))))
+            time.sleep(min(1, max(0.001, end - now)))
         else:
             reason = "stopped" if child.returncode == 0 else "failed"
             code = 0 if child.returncode == 0 else 1
+    except DeadlineExpired:
+        reason, code = "ttl", 124
     finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
         with suppress(ProcessLookupError):
             os.killpg(child.pid, signal.SIGTERM)
         with suppress(subprocess.TimeoutExpired):

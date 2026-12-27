@@ -129,6 +129,7 @@ class Broker:
             network, hosts = self.networks.ensure(user, policy)
             directory = self.config.root / "sessions" / session["id"]
             directory.mkdir(mode=0o755, parents=True, exist_ok=False)
+            directory.chmod(0o755)
             claims = {
                 "schema_version": 1,
                 "username": username,
@@ -337,6 +338,11 @@ class Broker:
                     )
                     continue
                 user, policy = self.identity(session["username"])
+                try:
+                    self.homes.inspect(user, policy.home_bytes)
+                except WorkspaceError:
+                    self.finish(session, "failed", checkpoint=False)
+                    continue
                 with self.registry() as registry:
                     last = registry.db.execute(
                         (
