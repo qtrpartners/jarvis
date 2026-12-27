@@ -88,6 +88,9 @@ under the same environment row lock as CPU admission. Existing attempts, policy
 keys and daily charges are preserved. Runtime writers retain their current scoped
 DML permissions and receive no DDL, DELETE or quota-refund permission.
 
+The versioned `jobs/common/managed-compute.v1.json` owns GPU geometry and managed
+quotas for both Python admission and Terraform; its full hash includes sizing,
+timeouts and concurrency so those changes cannot reuse an old policy key.
 Managed policy limits one active GPU, 3,600 reserved GPU-seconds per UTC day, two
 active attempts per owner and 172,800 reserved CPU-seconds per owner/day. Existing
 8 CPU/32 GiB aggregate and daily CPU/memory limits apply across CPU and GPU work.

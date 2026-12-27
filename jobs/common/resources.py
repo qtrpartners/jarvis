@@ -27,14 +27,8 @@ from jobs.common.metrics import bounded, emit
 CATALOG = json.loads(Path(__file__).with_name("resource-classes.v1.json").read_text())
 CATALOG_DIGEST = hashlib.sha256(json.dumps(CATALOG, sort_keys=True).encode()).hexdigest()
 GRACE_SECONDS = 30
-GPU_CLASS = {"cpu": 4, "memory_gib": 16, "timeout_seconds": 900, "concurrency": 1}
-MANAGED_POLICY = {
-    "revision": "managed-v1",
-    "max_gpu": 1,
-    "daily_gpu_seconds": 3600,
-    "per_owner_concurrency": 2,
-    "per_owner_cpu_seconds": 172800,
-}
+MANAGED_POLICY = json.loads(Path(__file__).with_name("managed-compute.v1.json").read_text())
+GPU_CLASS = MANAGED_POLICY["classes"]["gpu-l4"]
 MANAGED_DIGEST = hashlib.sha256(json.dumps(MANAGED_POLICY, sort_keys=True).encode()).hexdigest()
 
 

@@ -169,6 +169,27 @@ def test_managed_owner_and_legacy_denial(managed):
         legacy.close()
 
 
+def test_managed_policy_change_never_reuses_old_reservations(managed):
+    config, env = managed
+    ledger = Admission(config, env)
+    try:
+        attempt = ledger.acquire("gpu-l4", cost_labels("gpu-l4", {}))
+        ledger.finish(attempt, "failed")
+        ledger.store.execute(
+            "UPDATE resource_scope SET revision='previous-geometry' WHERE scope=?",
+            ("dev:managed",),
+        )
+        ledger.store.connection.commit()
+        with pytest.raises(ResourceError, match="explicit migration"):
+            ledger.acquire("gpu-l4", cost_labels("gpu-l4", {}))
+        row = ledger.store.execute(
+            "SELECT COUNT(*),SUM(cpu_seconds) FROM resource_attempt"
+        ).fetchone()
+        assert row == (1, 3720)
+    finally:
+        ledger.close()
+
+
 def test_managed_policy_restore_preserves_gpu_charges(managed):
     from jobs.common.resource_recovery import COLUMNS, ResourceRecoveryError, reconcile_receipts
     from jobs.common.resources import CATALOG_DIGEST, MANAGED_DIGEST

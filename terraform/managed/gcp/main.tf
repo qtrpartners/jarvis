@@ -42,10 +42,11 @@ variable "synthetic_qualification" {
   description = "Run the owned temporary database reproduction fixture, never a production workload."
 }
 locals {
+  managed = jsondecode(file("${path.module}/../../../jobs/common/managed-compute.v1.json"))
   classes = jsondecode(file("${path.module}/../../../jobs/common/resource-classes.v1.json")).classes
   targets = merge(
     { for pair in setproduct([for name in keys(var.images) : name if name != "gpu"], keys(local.classes)) : "${pair[0]}-${pair[1]}" => merge(local.classes[pair[1]], { profile = pair[0], gpu = false }) },
-    contains(keys(var.images), "gpu") ? { "gpu-gpu-l4" = { profile = "gpu", cpu = 4, memory_gib = 16, timeout_seconds = 900, gpu = true } } : {}
+    contains(keys(var.images), "gpu") ? { "gpu-gpu-l4" = merge(local.managed.classes["gpu-l4"], { profile = "gpu", gpu = true }) } : {}
   )
 }
 resource "google_cloud_run_v2_job" "profile" {
