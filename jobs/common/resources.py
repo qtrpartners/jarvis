@@ -143,11 +143,6 @@ class Admission:
             self.store.execute(
                 "CREATE INDEX IF NOT EXISTS resource_attempt_scope ON resource_attempt(scope,day)"
             )
-            if self.config.managed:
-                self.store.execute(
-                    "CREATE TABLE IF NOT EXISTS resource_managed_scope "
-                    "(scope TEXT PRIMARY KEY, revision TEXT NOT NULL)"
-                )
             self.store.connection.commit()
         except Exception:
             self.store.connection.rollback()
@@ -191,11 +186,12 @@ class Admission:
                 raise ResourceError("accelerator admission requires the managed schema and policy")
             if self.config.managed:
                 self.store.execute(
-                    "INSERT INTO resource_managed_scope VALUES (?,?) ON CONFLICT(scope) DO NOTHING",
-                    (scope, MANAGED_DIGEST),
+                    "INSERT INTO resource_scope VALUES (?,?) ON CONFLICT(scope) DO NOTHING",
+                    (scope + ":managed", MANAGED_DIGEST),
                 )
                 managed = self.store.execute(
-                    "SELECT revision FROM resource_managed_scope WHERE scope=?" + suffix, (scope,)
+                    "SELECT revision FROM resource_scope WHERE scope=?" + suffix,
+                    (scope + ":managed",),
                 ).fetchone()[0]
                 if managed != MANAGED_DIGEST:
                     raise ResourceError("managed admission policy requires an explicit migration")

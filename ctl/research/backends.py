@@ -163,6 +163,8 @@ class GCP:
                 r"[a-z][a-z0-9-]{0,62}", base
             ):
                 raise ResearchError("profile has no reviewed GCP target")
+        if request.resource_class == "gpu-l4" and self.config["RP_REGION"] != "us-central1":
+            raise ResearchError("GPU v1 region is not qualified")
         name = (
             f"projects/{self.config['RP_PROJECT_ID']}/locations/{self.config['RP_REGION']}/jobs/"
             + cloud_job_name(base, request.resource_class)

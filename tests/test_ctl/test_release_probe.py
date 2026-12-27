@@ -38,3 +38,17 @@ def test_release_probe_rejects_wrong_provider(monkeypatch: MonkeyPatch) -> None:
 
     with raises(RuntimeError, match="provider mismatch"):
         release_probe.run_probe("release-1", "gcp")
+
+
+def test_release_probe_rejects_wrong_profile_and_generic_gpu_rollout(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("RP_CLOUD", "gcp")
+    monkeypatch.setenv("RP_IMAGE_CLOUD", "gcp")
+    monkeypatch.setenv("RP_IMAGE_PROFILE", "quant")
+    with raises(RuntimeError, match="profile"):
+        release_probe.run_probe("release-1", "gcp")
+    monkeypatch.setenv("RP_RUNTIME_PROFILE", "gpu")
+    monkeypatch.setenv("RP_IMAGE_PROFILE", "gpu")
+    with raises(RuntimeError, match="managed-compute"):
+        release_probe.run_probe("release-1", "gcp")

@@ -91,7 +91,7 @@ def managed(request, tmp_path):
         state, env = dict(plugin="sqlite", path=str(tmp_path / "ledger.sqlite")), {}
     config = AdmissionConfig.model_validate(dict(state=state, initialize=True, managed=True))
     owner = Admission(config, env)
-    for table in ("resource_attempt", "resource_scope", "resource_managed_scope"):
+    for table in ("resource_attempt", "resource_scope"):
         owner.store.execute("DELETE FROM " + table)
     owner.store.connection.commit()
     owner.close()
@@ -147,6 +147,46 @@ def test_managed_owner_and_legacy_denial(managed):
             legacy.acquire("gpu-l4", cost_labels("gpu-l4", {}))
     finally:
         legacy.close()
+
+
+def test_managed_policy_restore_preserves_gpu_charges(managed):
+    from jobs.common.resource_recovery import COLUMNS, ResourceRecoveryError, reconcile_receipts
+    from jobs.common.resources import CATALOG_DIGEST, MANAGED_DIGEST
+
+    config, env = managed
+    if config.state.plugin != "postgresql":
+        pytest.skip("native PostgreSQL transaction replay")
+    ledger = Admission(config, env)
+    try:
+        attempt = ledger.acquire("gpu-l4", cost_labels("gpu-l4", {}))
+        ledger.finish(attempt, "cancelled")
+        row = ledger.store.execute(
+            "SELECT " + ",".join(COLUMNS) + " FROM resource_attempt WHERE id=?", (attempt,)
+        ).fetchone()
+        ledger.store.connection.commit()
+        retained = dict(zip(COLUMNS, row, strict=True))
+        with pytest.raises(ResourceRecoveryError, match="exact managed policy"):
+            reconcile_receipts(
+                ledger.store.connection, scope="dev", revision=CATALOG_DIGEST, receipts=[retained]
+            )
+        # Simulate an isolated restore losing its acknowledged terminal row, then replay twice.
+        ledger.store.execute("DELETE FROM resource_attempt WHERE id=?", (attempt,))
+        ledger.store.connection.commit()
+        for expected in (1, 0):
+            result = reconcile_receipts(
+                ledger.store.connection,
+                scope="dev",
+                revision=CATALOG_DIGEST,
+                managed_revision=MANAGED_DIGEST,
+                receipts=[retained],
+            )
+            assert result["inserted"] == expected
+        restored = ledger.store.execute(
+            "SELECT cpu_seconds,memory_seconds,status FROM resource_attempt WHERE id=?", (attempt,)
+        ).fetchone()
+        assert restored == (3720, 14880, "cancelled")
+    finally:
+        ledger.close()
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux runtime /proc contract")

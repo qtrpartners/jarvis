@@ -18,10 +18,10 @@ from pathlib import Path
 from jobs.common.profiles import read, verify
 from jobs.common.research.models import BuildContract, ResearchRequest
 from jobs.common.research.project import sha
-from jobs.common.resources import resource_class
+from jobs.common.resources import Admission, AdmissionConfig, cost_labels, resource_class
 
 
-def qualify(resource: str) -> dict:
+def _qualify(resource: str) -> dict:
     import nbformat
     from nbclient import NotebookClient
 
@@ -203,6 +203,34 @@ def qualify(resource: str) -> dict:
             "manifest_sha256": sha((prefix / "run-manifest.json").read_bytes()),
             "result_sha256": manifest.outputs[0].sha256,
         }
+
+
+def qualify(resource: str) -> dict:
+    # Cloud runs reserve the actual shared PostgreSQL ledger before fixture work.
+    # Local reproduction is explicitly separate and can use its owned SQLite ledger.
+    if os.environ.get("RP_CLOUD") not in {"gcp", "aws", "azure"}:
+        return _qualify(resource)
+    config = AdmissionConfig.from_env()
+    if not config.managed:
+        raise ValueError("native qualification requires managed shared admission")
+    ledger = Admission(config)
+    attempt = None
+    labels = cost_labels(resource)
+    try:
+        attempt = ledger.acquire(resource, labels)
+        result = _qualify(resource)
+        ledger.finish(attempt, "complete")
+        return result | {
+            "shared_postgresql_admission": True,
+            "native_attempt": attempt,
+            "native_cost_labels": labels,
+        }
+    except BaseException:
+        if attempt is not None:
+            ledger.finish(attempt, "failed")
+        raise
+    finally:
+        ledger.close()
 
 
 if __name__ == "__main__":

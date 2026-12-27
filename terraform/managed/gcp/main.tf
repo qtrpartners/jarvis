@@ -32,6 +32,10 @@ variable "runtime_environment" {
   }
 }
 variable "executor_service_account" { type = string }
+variable "admission_ca_secret" {
+  type    = object({ secret = string, version = string })
+  default = null
+}
 variable "synthetic_qualification" {
   type        = bool
   default     = false
@@ -53,7 +57,7 @@ resource "google_cloud_run_v2_job" "profile" {
   labels              = { application = "jarvis", environment = var.environment, runtime_profile = each.value.profile, managed_by = "terraform" }
   lifecycle {
     precondition {
-      condition     = !var.synthetic_qualification || var.environment != "prod"
+      condition     = (!var.synthetic_qualification || var.environment != "prod") && (!contains(keys(var.images), "gpu") || var.region == "us-central1")
       error_message = "Synthetic qualification cannot target production."
     }
   }
@@ -63,7 +67,7 @@ resource "google_cloud_run_v2_job" "profile" {
     template {
       service_account               = var.service_account
       max_retries                   = 0
-      timeout                       = "${each.value.timeout_seconds + 30}s"
+      timeout                       = var.synthetic_qualification ? "930s" : "${each.value.timeout_seconds + 30}s"
       gpu_zonal_redundancy_disabled = each.value.gpu ? true : null
       dynamic "node_selector" {
         for_each = each.value.gpu ? [1] : []
@@ -76,10 +80,30 @@ resource "google_cloud_run_v2_job" "profile" {
           subnetwork = var.subnetwork
         }
       }
+      dynamic "volumes" {
+        for_each = var.admission_ca_secret == null ? [] : [var.admission_ca_secret]
+        content {
+          name = "admission-ca"
+          secret {
+            secret = volumes.value.secret
+            items {
+              version = volumes.value.version
+              path    = "server-ca.pem"
+            }
+          }
+        }
+      }
       containers {
         image   = var.images[each.value.profile]
         command = var.synthetic_qualification ? ["python"] : null
         args    = var.synthetic_qualification ? ["-m", "jobs.common.profile_qualification", "--resource", trimprefix(each.key, "${each.value.profile}-")] : null
+        dynamic "volume_mounts" {
+          for_each = var.admission_ca_secret == null ? [] : [1]
+          content {
+            name       = "admission-ca"
+            mount_path = "/etc/jarvis/admission"
+          }
+        }
         resources {
           limits = merge({ cpu = tostring(each.value.cpu), memory = "${each.value.memory_gib}Gi" }, each.value.gpu ? { "nvidia.com/gpu" = "1" } : {})
         }

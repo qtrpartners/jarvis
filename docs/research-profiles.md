@@ -49,7 +49,10 @@ Entrypoint validation rejects drift. Developer packages are not part of that ima
 Use the protected `staging publication` workflow's `profile` input to build, scan,
 smoke, sign and attest each GCP profile. Retain each exact digest, descriptor,
 SBOM and provenance; promote that digest without rebuilding. CPU and GPU digests
-are separate artifacts in the same release family. PR profile CI covers the three
+are separate artifacts in the same release family. Standard CPU release probing
+requires `RP_RUNTIME_PROFILE` (default `core`) to agree with the image; GPU images
+require the dedicated managed-compute qualification path and cannot pass that CPU
+release probe. PR profile CI covers the three
 CPU profiles for all providers and GCP GPU build/import contracts. Only a native
 GPU execution can close the CUDA runtime gate.
 
@@ -78,19 +81,21 @@ trusting execution overrides to change the machine.
 ## Admission and lifecycle
 
 Existing CPU limits and retained daily charges remain in force. Opt in to managed
-admission with `managed: true` in `RP_RESOURCE_CONFIG`. An administrator runs the
-existing `python -m jobs.common.resources init` migration once; it adds
-`resource_managed_scope` without replacing prior attempts or daily charges. Runtime
-writers need SELECT/INSERT on that table in addition to their existing DML grants;
-they receive no DDL or DELETE permission. The managed policy hash is checked
-under the same environment row lock as CPU admission.
+admission with `managed: true` in `RP_RESOURCE_CONFIG`. Existing initialized
+ledgers need no schema migration or new grant. The additional managed policy hash
+uses a distinct `<environment>:managed` key in `resource_scope`; it is checked
+under the same environment row lock as CPU admission. Existing attempts, policy
+keys and daily charges are preserved. Runtime writers retain their current scoped
+DML permissions and receive no DDL, DELETE or quota-refund permission.
 
 Managed policy limits one active GPU, 3,600 reserved GPU-seconds per UTC day, two
 active attempts per owner and 172,800 reserved CPU-seconds per owner/day. Existing
 8 CPU/32 GiB aggregate and daily CPU/memory limits apply across CPU and GPU work.
 The `gpu-l4` class reserves 4 CPU/16 GiB for 900 seconds plus 30 seconds termination
 grace. Failures, cancellations, retries and short successes retain full charges;
-completion releases concurrency only. Ledger loss, missing managed schema or
+completion releases concurrency only. Receipt replay accepts accelerator and
+interactive terminal outcomes only with the exact managed policy revision, and
+restores its policy key atomically without refunding CPU/memory/GPU charges. Ledger loss, missing ledger schema or
 policy drift denies execution. Review/migrate policy changes explicitly.
 
 For a bounded editor on the Linux host that owns its workspace and private files:
