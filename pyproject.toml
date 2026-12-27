@@ -8,6 +8,7 @@ license = "LicenseRef-Proprietary"
 # Provider SDKs are NOT here. They live in extras so the image contains one
 # cloud's stack rather than three -- see [project.optional-dependencies].
 dependencies = [
+  "tzdata==2026.4",
   # --- data ----------------------------------------------------------------
   "pandas>=2.2",
   "polars>=1.0",

@@ -1142,6 +1142,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   outstanding P5.8 cloud notebook-to-batch/reproduction, point-in-time and EFS
   qualification; exercise all section-12 capabilities in GCP, then AWS and Azure.
   Preserve owner-approved exchange-calendar/corporate-action source contracts.
+  JPR-023's calendar/version/action/universe implementation is
+  [fixture-qualified](docs/point-in-time-qualification-2026-12-26.md) with native
+  PostgreSQL, both notebook formats and detached publication. Source-owner
+  approval and integrated cloud acceptance remain required.
 
 Exit gate: each research delivery-matrix row has retained functional, access,
 recovery and operating evidence; two isolated users complete an authorized shared
@@ -1366,6 +1370,11 @@ Create the first work items in this order:
     remains outside the frozen pilot. [Evidence](docs/tracking-lineage-acceptance-2026-12-26.md).**
 23. `JPR-023` — add point-in-time data helpers and tests for corrections, market
     calendars, time zones, survivorship bias, and look-ahead leakage.
+    **Implemented and synthetic-fixture qualified:** immutable correction
+    selection, source-owned sessions, pinned timezone data, explicit corporate
+    actions and historical populations; future/ambiguous/tampered inputs fail
+    before study execution. [Evidence](docs/point-in-time-qualification-2026-12-26.md).
+    Integrated provider and real source-owner approval remain P8.8 gates.
 24. `JPR-024`–`JPR-030` — deliver required Marimo runtime, authenticated service,
     operational integration and staged recovery/rollback acceptance (REX-001).
 25. `REX-002`–`REX-008` — complete the remaining required research matrix,
