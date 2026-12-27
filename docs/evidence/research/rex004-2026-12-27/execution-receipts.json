@@ -1,0 +1,155 @@
+{
+  "alice": {
+    "completionTime": "2026-12-27T12:54:51.854078Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-27T12:54:10.331078Z",
+        "message": "Started deployed execution in 1m10.49s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Started"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:54:51.854078Z",
+        "message": "Execution completed successfully in 1m43.76s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Completed"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:52:59.579330Z",
+        "message": "Imported container image.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:52:59.840080Z",
+        "message": "Provisioned imported containers.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ResourcesAvailable"
+      }
+    ],
+    "createTime": "2026-12-27T12:52:58.729718Z",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+    "labels": {
+      "application": "jarvis",
+      "cost_owner": "researcher_alice",
+      "cost_project": "rex004",
+      "environment": "stage",
+      "qualification": "rex004"
+    },
+    "max_retries": 0,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-alice/executions/rex004-d395834-alice-6qmgp",
+    "native_allocation": {
+      "limits": {
+        "cpu": "1",
+        "memory": "2Gi"
+      }
+    },
+    "native_job_configuration_sha256": "fcc2f7e36cbf072a782ea659afcd74b443d0ca945f91122700ed458e26bb66ea",
+    "service_account": "rex004-d395834-alice@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "startTime": "2026-12-27T12:53:08.090786Z",
+    "succeededCount": 1,
+    "task_count": 1
+  },
+  "bob": {
+    "completionTime": "2026-12-27T12:55:58.072941Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-27T12:55:31.922683Z",
+        "message": "Started deployed execution in 38.4s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Started"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:55:58.072941Z",
+        "message": "Execution completed successfully in 59.89s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Completed"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:54:53.280741Z",
+        "message": "Imported container image.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:54:53.513387Z",
+        "message": "Provisioned imported containers.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ResourcesAvailable"
+      }
+    ],
+    "createTime": "2026-12-27T12:54:52.500158Z",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+    "labels": {
+      "application": "jarvis",
+      "cost_owner": "researcher_bob",
+      "cost_project": "rex004",
+      "environment": "stage",
+      "qualification": "rex004"
+    },
+    "max_retries": 0,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-bob/executions/rex004-d395834-bob-gbw5w",
+    "native_allocation": {
+      "limits": {
+        "cpu": "1",
+        "memory": "2Gi"
+      }
+    },
+    "native_job_configuration_sha256": "09e75defa4a67a9d49173f51d3cf9ecd127a2b1acb495a9039e8dddc29b165e8",
+    "service_account": "rex004-d395834-bob@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "startTime": "2026-12-27T12:54:58.176345Z",
+    "succeededCount": 1,
+    "task_count": 1
+  },
+  "controller": {
+    "completionTime": "2026-12-27T12:57:18.087398Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-27T12:52:50.521933Z",
+        "message": "Started deployed execution in 1m23.17s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Started"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:57:18.087398Z",
+        "message": "Execution completed successfully in 5m40.29s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "Completed"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:51:27.035058Z",
+        "message": "Imported container image in 2m4.81s.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-12-27T12:51:27.346737Z",
+        "message": "Provisioned imported containers.",
+        "state": "CONDITION_SUCCEEDED",
+        "type": "ResourcesAvailable"
+      }
+    ],
+    "createTime": "2026-12-27T12:49:22.219347Z",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+    "labels": {
+      "application": "jarvis",
+      "cost_owner": "qualification_ops",
+      "cost_project": "rex004",
+      "environment": "stage",
+      "qualification": "rex004"
+    },
+    "max_retries": 0,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-controller/executions/rex004-d395834-controller-mzp5l",
+    "native_allocation": {
+      "limits": {
+        "cpu": "1",
+        "memory": "2Gi"
+      }
+    },
+    "native_job_configuration_sha256": "2935b9dc2bb46a66cf47fd3c6f8358f9830d3398173b065106634f210c9494f2",
+    "service_account": "rex004-d395834-controller@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "startTime": "2026-12-27T12:51:37.787998Z",
+    "succeededCount": 1,
+    "task_count": 1
+  }
+}

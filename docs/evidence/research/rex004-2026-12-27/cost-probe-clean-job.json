@@ -1,0 +1,78 @@
+{
+  "labels": {
+    "application": "jarvis",
+    "cost_owner": "qualification_ops",
+    "cost_project": "rex004",
+    "environment": "stage",
+    "qualification": "rex004"
+  },
+  "template": {
+    "parallelism": 1,
+    "taskCount": 1,
+    "template": {
+      "containers": [
+        {
+          "args": [
+            "-m",
+            "jobs.common.research.meter",
+            "--seconds",
+            "180",
+            "--busy"
+          ],
+          "command": [
+            "python"
+          ],
+          "env": [
+            {
+              "name": "RP_ENV",
+              "value": "stage"
+            },
+            {
+              "name": "RP_CLOUD",
+              "value": "gcp"
+            },
+            {
+              "name": "RP_PROJECT_ID",
+              "value": "qtr-jarvis-stage"
+            },
+            {
+              "name": "RP_REGION",
+              "value": "us-central1"
+            },
+            {
+              "name": "RP_COST_PROJECT",
+              "value": "rex004"
+            },
+            {
+              "name": "RP_COST_OWNER",
+              "value": "qualification_ops"
+            },
+            {
+              "name": "RP_REX004_SOURCE_REVISION",
+              "value": "d3958348f87e9975d624678e598958e6545a61ae"
+            }
+          ],
+          "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "2Gi"
+            }
+          }
+        }
+      ],
+      "maxRetries": 0,
+      "serviceAccount": "rex004-d395834-meter-clean@qtr-jarvis-stage.iam.gserviceaccount.com",
+      "timeout": "240s",
+      "vpcAccess": {
+        "egress": "PRIVATE_RANGES_ONLY",
+        "networkInterfaces": [
+          {
+            "network": "research-stage-vpc",
+            "subnetwork": "research-stage-admission-jobs"
+          }
+        ]
+      }
+    }
+  }
+}

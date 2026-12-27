@@ -1,0 +1,126 @@
+{
+  "new_rows": [
+    [
+      "0ef92f44c62f460598ae643c685ce00c",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798378754.747355,
+      1,
+      2,
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"qualification_ops\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "31edc2ece92d4b5b9770b9bcbd62c19f",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798377808.614094,
+      1,
+      2,
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"qualification_ops\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "373ffed010b54c8bb1132234bd3d3830",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798377922.412551,
+      1,
+      2,
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"researcher_bob\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "4cef08cf75a24dfa8561497bba3ebb71",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798376372.528327,
+      1,
+      2,
+      1830,
+      3660,
+      "failed",
+      "{\"cost_owner\": \"researcher_alice\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "80a8bbed2ec244c0867d45a25a021497",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798379470.86867,
+      1,
+      2,
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"qualification_ops\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "978e91091195490ebc8bce3c49cd5e54",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798377808.623454,
+      1,
+      2,
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"researcher_alice\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ],
+    [
+      "b1335695fd1047bfb03c538a407d26e3",
+      "stage",
+      "small",
+      "2026-12-27",
+      1798376372.521149,
+      1,
+      2,
+      1830,
+      3660,
+      "failed",
+      "{\"cost_owner\": \"qualification_ops\", \"cost_project\": \"rex004\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}"
+    ]
+  ],
+  "original_row_count": 11,
+  "original_rows_sha256": "511e377ecf4096ca1e432b115fce6996cbbaa66b7bf2434df780a39bfd5cda02",
+  "original_rows_unchanged": true,
+  "original_worker_grants_unchanged": true,
+  "refunds": false,
+  "reserved_cpu_seconds": 12810,
+  "reserved_memory_gib_seconds": 25620,
+  "scopes_after": [
+    [
+      "stage",
+      "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a"
+    ],
+    [
+      "stage:managed",
+      "7ee5d1b9b26c70cd41b96475e859bcd58d722510830fda4caacb6fc9b3870266"
+    ]
+  ],
+  "scopes_before": [
+    [
+      "stage",
+      "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a"
+    ],
+    [
+      "stage:managed",
+      "7ee5d1b9b26c70cd41b96475e859bcd58d722510830fda4caacb6fc9b3870266"
+    ]
+  ],
+  "states": {
+    "complete": 5,
+    "failed": 2
+  }
+}

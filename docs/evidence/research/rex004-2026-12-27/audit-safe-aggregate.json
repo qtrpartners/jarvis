@@ -1,0 +1,195 @@
+{
+  "backup": {
+    "bytes": 24475,
+    "row_digest": "62e6e2bd7d608d724dfa4c4414e206e2167d511c932bfaf19a5322231f07d22c",
+    "rows": 36,
+    "sha256": "252ab9e823a80b0f9e16ee060d0607f0d5595f43350cd9c9094172bd788d5ddf"
+  },
+  "denied_restore_cases": {
+    "nonempty": true,
+    "tampered": true,
+    "wrong_environment": true
+  },
+  "events": [
+    {
+      "count": 1,
+      "dataset": "_identity",
+      "event": "completed",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "bad_prices",
+      "event": "completed",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "bad_prices",
+      "event": "failed",
+      "principal": "researcher_alice",
+      "reason": "quality"
+    },
+    {
+      "count": 2,
+      "dataset": "bad_prices",
+      "event": "started",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 3,
+      "dataset": "prices",
+      "event": "completed",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 5,
+      "dataset": "prices",
+      "event": "denied",
+      "principal": "researcher_alice",
+      "reason": "authorization"
+    },
+    {
+      "count": 1,
+      "dataset": "prices",
+      "event": "prepared",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "prices",
+      "event": "read_completed",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 4,
+      "dataset": "prices",
+      "event": "started",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "universe",
+      "event": "completed",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "universe",
+      "event": "started",
+      "principal": "researcher_alice",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "bad_prices",
+      "event": "completed",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "bad_prices",
+      "event": "started",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 2,
+      "dataset": "prices",
+      "event": "completed",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 2,
+      "dataset": "prices",
+      "event": "denied",
+      "principal": "researcher_bob",
+      "reason": "authorization"
+    },
+    {
+      "count": 2,
+      "dataset": "prices",
+      "event": "started",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 2,
+      "dataset": "restricted_prices",
+      "event": "completed",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 2,
+      "dataset": "restricted_prices",
+      "event": "started",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "universe",
+      "event": "completed",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "universe",
+      "event": "started",
+      "principal": "researcher_bob",
+      "reason": "none"
+    },
+    {
+      "count": 1,
+      "dataset": "unknown_prices",
+      "event": "denied",
+      "principal": "researcher_bob",
+      "reason": "authorization"
+    }
+  ],
+  "export_receipts": [
+    {
+      "artifact_bytes": 2361,
+      "artifact_sha256": "fd3e454058f99c429dc6fd57ba95f9cdd6ddb5907d9788fcea4d7d478c6781da",
+      "attempt_id": "96ea7a958a424bdc9715e973d307514b",
+      "dataset": "prices",
+      "destination_hash": "3c958be3fd643c4ff97c6e9711cc7e8bf35acb4228c9c533dcab4427c7386922",
+      "event": "completed",
+      "principal": "researcher_alice"
+    },
+    {
+      "artifact_bytes": 2361,
+      "artifact_sha256": "fd3e454058f99c429dc6fd57ba95f9cdd6ddb5907d9788fcea4d7d478c6781da",
+      "attempt_id": "96ea7a958a424bdc9715e973d307514b",
+      "dataset": "prices",
+      "destination_hash": "3c958be3fd643c4ff97c6e9711cc7e8bf35acb4228c9c533dcab4427c7386922",
+      "event": "prepared",
+      "principal": "researcher_alice"
+    }
+  ],
+  "native_output": {
+    "bytes": 2361,
+    "generation": "1798376061229736",
+    "name": "rex004/d395834/exports/alice/approved.parquet",
+    "output_checksum_matches_terminal_audit": true,
+    "sha256": "fd3e454058f99c429dc6fd57ba95f9cdd6ddb5907d9788fcea4d7d478c6781da"
+  },
+  "restore": {
+    "checksum_verified": true,
+    "row_digest": "62e6e2bd7d608d724dfa4c4414e206e2167d511c932bfaf19a5322231f07d22c",
+    "row_security_restored": true,
+    "rows": 36
+  }
+}

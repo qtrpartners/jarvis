@@ -1,0 +1,230 @@
+{
+  "container/billable_instance_time": {
+    "timeSeries": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/billable_instance_time"
+        },
+        "metricKind": "DELTA",
+        "points": [
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:28:00Z",
+              "startTime": "2026-12-27T13:27:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:27:00Z",
+              "startTime": "2026-12-27T13:26:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:26:00Z",
+              "startTime": "2026-12-27T13:25:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:25:00Z",
+              "startTime": "2026-12-27T13:24:00.001Z"
+            },
+            "value": {
+              "doubleValue": 60.843065791
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:24:00Z",
+              "startTime": "2026-12-27T13:23:00.001Z"
+            },
+            "value": {
+              "doubleValue": 60.561169867
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:23:00Z",
+              "startTime": "2026-12-27T13:22:00.001Z"
+            },
+            "value": {
+              "doubleValue": 36.999781085
+            }
+          }
+        ],
+        "resource": {
+          "labels": {
+            "job_name": "rex004-d395834-meter-clean",
+            "location": "us-central1",
+            "project_id": "qtr-jarvis-stage"
+          },
+          "type": "cloud_run_job"
+        },
+        "valueType": "DOUBLE"
+      }
+    ],
+    "unit": "s"
+  },
+  "container/cpu/allocation_time": {
+    "timeSeries": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/cpu/allocation_time"
+        },
+        "metricKind": "DELTA",
+        "points": [
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:28:00Z",
+              "startTime": "2026-12-27T13:27:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:27:00Z",
+              "startTime": "2026-12-27T13:26:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:26:00Z",
+              "startTime": "2026-12-27T13:25:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:25:00Z",
+              "startTime": "2026-12-27T13:24:00.001Z"
+            },
+            "value": {
+              "doubleValue": 60.843065791000015
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:24:00Z",
+              "startTime": "2026-12-27T13:23:00.001Z"
+            },
+            "value": {
+              "doubleValue": 83.57294884099998
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:23:00Z",
+              "startTime": "2026-12-27T13:22:00.001Z"
+            },
+            "value": {
+              "doubleValue": 73.99956217
+            }
+          }
+        ],
+        "resource": {
+          "labels": {
+            "job_name": "rex004-d395834-meter-clean",
+            "location": "us-central1",
+            "project_id": "qtr-jarvis-stage"
+          },
+          "type": "cloud_run_job"
+        },
+        "valueType": "DOUBLE"
+      }
+    ],
+    "unit": "s{CPU}"
+  },
+  "container/memory/allocation_time": {
+    "timeSeries": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/memory/allocation_time"
+        },
+        "metricKind": "DELTA",
+        "points": [
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:28:00Z",
+              "startTime": "2026-12-27T13:27:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:27:00Z",
+              "startTime": "2026-12-27T13:26:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:26:00Z",
+              "startTime": "2026-12-27T13:25:00.001Z"
+            },
+            "value": {
+              "doubleValue": 0.00034072113436423024
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:25:00Z",
+              "startTime": "2026-12-27T13:24:00.001Z"
+            },
+            "value": {
+              "doubleValue": 121.686131582
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:24:00Z",
+              "startTime": "2026-12-27T13:23:00.001Z"
+            },
+            "value": {
+              "doubleValue": 121.122339734
+            }
+          },
+          {
+            "interval": {
+              "endTime": "2026-12-27T13:23:00Z",
+              "startTime": "2026-12-27T13:22:00.001Z"
+            },
+            "value": {
+              "doubleValue": 73.99956217
+            }
+          }
+        ],
+        "resource": {
+          "labels": {
+            "job_name": "rex004-d395834-meter-clean",
+            "location": "us-central1",
+            "project_id": "qtr-jarvis-stage"
+          },
+          "type": "cloud_run_job"
+        },
+        "valueType": "DOUBLE"
+      }
+    ],
+    "unit": "GiBy.s"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "accepted": false,
+  "audit_backup": {
+    "bytes": 24475,
+    "row_digest": "62e6e2bd7d608d724dfa4c4414e206e2167d511c932bfaf19a5322231f07d22c",
+    "rows": 36,
+    "sha256": "252ab9e823a80b0f9e16ee060d0607f0d5595f43350cd9c9094172bd788d5ddf"
+  },
+  "audit_restore": {
+    "checksum_verified": true,
+    "row_digest": "62e6e2bd7d608d724dfa4c4414e206e2167d511c932bfaf19a5322231f07d22c",
+    "row_security_restored": true,
+    "rows": 36
+  },
+  "budget_usd": 5,
+  "cases": {
+    "alice": {
+      "approved_gcs_export": true,
+      "approved_snapshot": true,
+      "bulk_export_without_approval_denied": true,
+      "changed_destination_denied": true,
+      "existing_source_session_terminated": true,
+      "foreign_export_prefix_denied_by_iam": true,
+      "native_restricted_view_denied": true,
+      "native_write_denied": true,
+      "other_secret_denied_by_iam": true,
+      "quality_failure_denied": true,
+      "revoked_identity_denied": true,
+      "scoped_observability": true,
+      "spoofed_actor_denied": true,
+      "wrong_environment_denied": true
+    },
+    "bob": {
+      "approved_snapshot": true,
+      "foreign_export_prefix_denied_by_iam": true,
+      "native_write_denied": true,
+      "other_secret_denied_by_iam": true,
+      "restricted_identity_read": true,
+      "scoped_observability": true,
+      "spoofed_actor_denied": true,
+      "unknown_classification_denied": true,
+      "wrong_environment_denied": true
+    }
+  },
+  "cleanup": {
+    "errors": [],
+    "owned_jobs_identities_secrets_removed": true,
+    "owned_sql_removed": true,
+    "temporary_owner_removed": true
+  },
+  "executions": {
+    "alice": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-alice/executions/rex004-d395834-alice-6qmgp",
+    "bob": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-bob/executions/rex004-d395834-bob-gbw5w",
+    "controller": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-controller/executions/rex004-d395834-controller-mzp5l"
+  },
+  "failure": {
+    "error_type": "AssertionError",
+    "locations": [
+      {
+        "file": "rex004_native.py",
+        "function": "main",
+        "line": 472
+      },
+      {
+        "file": "rex004_native.py",
+        "function": "cost_evidence",
+        "line": 356
+      }
+    ],
+    "sqlstate": null
+  },
+  "meter": {
+    "cpu_quota": 0.986,
+    "cpu_seconds": 68.995070732,
+    "elapsed_seconds": 70.00031493000003,
+    "memory_limit_bytes": 2147483648,
+    "peak_memory_bytes": 238927872,
+    "schema_version": 1,
+    "source": "cgroup_v1"
+  },
+  "native_revocation": {
+    "audit_attempt": "16baf9199f1b4b67896921224401be84",
+    "authority_disabled": true,
+    "native_logins_disabled": [
+      "rex004_d395834_reader_alice",
+      "rex004_d395834_audit_alice",
+      "rex004_d395834_observer_alice",
+      "rex004_d395834_alice"
+    ],
+    "sessions_terminated": 1
+  },
+  "recovery_denials": {
+    "nonempty": true,
+    "tampered": true,
+    "wrong_environment": true
+  },
+  "scope": "gcp_owned_synthetic_component_engineering",
+  "source": "d3958348f87e9975d624678e598958e6545a61ae"
+}

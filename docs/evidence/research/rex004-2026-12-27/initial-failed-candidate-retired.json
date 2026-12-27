@@ -1,0 +1,40 @@
+{
+  "build_apis_temporarily_kept_for_corrected_candidate": true,
+  "builder_removed": "rex004-1a8d40e-build@qtr-jarvis-stage.iam.gserviceaccount.com",
+  "image_package_removed": "rex004-1a8d40e-core",
+  "native_accepted": false,
+  "native_cleanup": {
+    "errors": [],
+    "owned_jobs_identities_secrets_removed": true,
+    "owned_sql_removed": true,
+    "temporary_owner_removed": true
+  },
+  "objects_removed": [
+    {
+      "generation": "1798373103405679",
+      "name": "rex004/1a8d40e/build/source.tar.gz"
+    },
+    {
+      "generation": "1798373807919893",
+      "name": "rex004/1a8d40e/evidence/core-sbom.spdx.json"
+    },
+    {
+      "generation": "1798373808115017",
+      "name": "rex004/1a8d40e/evidence/core-scan-exit.txt"
+    },
+    {
+      "generation": "1798373808319510",
+      "name": "rex004/1a8d40e/evidence/core-trivy.json"
+    },
+    {
+      "generation": "1798373808414294",
+      "name": "rex004/1a8d40e/evidence/syft-version.txt"
+    },
+    {
+      "generation": "1798373808519461",
+      "name": "rex004/1a8d40e/evidence/trivy-version.txt"
+    }
+  ],
+  "original_charges_preserved": true,
+  "source": "1a8d40ec6b4b90b920beb7179bfa40f0b15f861c"
+}

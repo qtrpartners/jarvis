@@ -1,0 +1,51 @@
+{
+  "accepted": false,
+  "budget_usd": 5,
+  "cases": {},
+  "cleanup": {
+    "errors": [
+      {
+        "error_type": "InsufficientPrivilege",
+        "phase": "sql"
+      },
+      {
+        "error_type": "RuntimeError",
+        "phase": "owner_login"
+      }
+    ],
+    "owned_jobs_identities_secrets_removed": true
+  },
+  "failure": {
+    "error_type": "CalledProcessError",
+    "locations": [
+      {
+        "file": "rex004_native.py",
+        "function": "main",
+        "line": 459
+      },
+      {
+        "file": "rex004_native.py",
+        "function": "provision_jobs",
+        "line": 220
+      },
+      {
+        "file": "rex004_cloud.py",
+        "function": "gc",
+        "line": 10
+      },
+      {
+        "file": "subprocess.py",
+        "function": "check_output",
+        "line": 466
+      },
+      {
+        "file": "subprocess.py",
+        "function": "run",
+        "line": 571
+      }
+    ],
+    "sqlstate": null
+  },
+  "scope": "gcp_owned_synthetic_component_engineering",
+  "source": "1a8d40ec6b4b90b920beb7179bfa40f0b15f861c"
+}

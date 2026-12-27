@@ -260,6 +260,14 @@ Scope a unique job, one task, zero retries and a single execution when the metri
 lacks an execution label. Wait through the documented visibility window and retain
 actual sample intervals; missing/partial counters never become a zero charge.
 
+The [2026-12-27 native qualification](research-governance-qualification-2026-12-27.md)
+passes the access/recovery gates but fails cost accuracy: a clean 180-second CPU
+meter differs by 13.6% against the unchanged 10% limit. Native deployment condition
+intervals also disagree with billable duration. Do not price a queue/deployment
+interval as computation, reinterpret allocation counters without verified units,
+relax the threshold, or present these runs as accepted cost evidence. P8.4 remains
+open until the provider billing/measurement coverage is reconciled.
+
 GCP component staging qualification, actual source-owner approval, native AWS/Azure
 expansion, external source auditing, alert operations, per-user workspaces and the
 integrated P8 operating/production review remain separate evidence gates. The frozen

@@ -1,0 +1,65 @@
+{
+  "accepted": false,
+  "attempt": "0ef92f44c62f460598ae643c685ce00c",
+  "billing_inputs": {
+    "cloud": "gcp",
+    "estimated_billable_seconds": 180.00022618900002,
+    "observed_billable_seconds": 159.435077415,
+    "region": "us-central1",
+    "resource_class": "small",
+    "source": "gcp_cloud_monitoring",
+    "workload_reference": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter/executions/rex004-d395834-meter-7pqb9"
+  },
+  "budget_usd": 5,
+  "cleanup": {
+    "full_charge_retained": true,
+    "identity_removed": true,
+    "job_removed": true
+  },
+  "comparison": {
+    "estimated_usd": "0.00396220",
+    "invoice": false,
+    "observed_allocation_estimate_usd": "0.00350900",
+    "rate_version": "gcp_usc1_reviewed_20261227",
+    "relative_error": "0.1291536050156739811912225705",
+    "state": "outside_tolerance",
+    "tolerance_relative": "0.10"
+  },
+  "execution": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter/executions/rex004-d395834-meter-7pqb9",
+  "failure": {
+    "error_type": "URLError"
+  },
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex004-d395834-core@sha256:c4242f032b97dfaf9a62da35bb1468d02ff7cb4657e1affeb8bb2c997877a3a4",
+  "measurement_coverage": "instrumented fixed busy workload; native deployment timestamps retained separately; not an invoice",
+  "meter": {
+    "cpu_quota": 0.986,
+    "cpu_seconds": 177.46275405999998,
+    "elapsed_seconds": 180.00022618900002,
+    "memory_limit_bytes": 2147483648,
+    "peak_memory_bytes": 26431488,
+    "schema_version": 1,
+    "source": "cgroup_v1"
+  },
+  "native_counter_totals": {
+    "container/billable_instance_time": 159.435077415,
+    "container/cpu/allocation_time": 219.445796698,
+    "container/memory/allocation_time": 318.87015483
+  },
+  "network_interruption_reconciled": true,
+  "rate_card": {
+    "cloud": "gcp",
+    "cpu_second": "0.000018",
+    "currency": "USD",
+    "gpu_second": "0.0001867",
+    "memory_gib_second": "0.000002",
+    "minimum_seconds": 60,
+    "quantum_seconds": "0.1",
+    "region": "us-central1",
+    "source_reference": "gcp_cloud_run_pricing",
+    "version": "gcp_usc1_reviewed_20261227"
+  },
+  "requested_seconds": 180,
+  "scope": "reconciled_single_execution_timed_cpu_meter",
+  "single_execution_verified": true,
+  "source": "d3958348f87e9975d624678e598958e6545a61ae"
+}

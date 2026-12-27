@@ -1,6 +1,9 @@
 # REX-004 bounded staging qualification plan
 
-Status: prepared for owner/budget review; not applied. Scope is component engineering
+Status: user approved execution on 2026-12-27 with the USD 5 ceiling. Execution
+stopped on the unresolved **13.6% native cost discrepancy against 10%**; all owned
+resources are removed. P8.4 remains open; see the
+[qualification record](research-governance-qualification-2026-12-27.md). Scope is component engineering
 in `qtr-jarvis-stage/us-central1`, using owned synthetic publications only. The
 accepted notebook/pilot image, configuration, hosts and schedule remain frozen.
 
@@ -64,9 +67,9 @@ owned output prefix. Source and audit IAM are additional to native SQL grants/RL
 
 ## Cost and stopping rules
 
-Requested ceiling: **USD 5 total incremental GCP cost including cleanup**. This is
-a new request, not reuse of the prior REX-003 budget. No REX-004 paid resource has
-been created while preparing this plan.
+Approved ceiling: **USD 5 total incremental GCP cost including cleanup**. This is
+separate from the prior REX-003 budget. Cost accounting includes failed setup and
+execution work; the corrected candidate retains a new source/image identity.
 
 One E2_HIGHCPU_8 image build capped at 30 minutes costs at most USD 0.468 at the
 [listed USD 0.0156/minute rate](https://cloud.google.com/build/pricing); a separate
@@ -81,6 +84,15 @@ provisional until provider attribution settles.
 Three successful small reservations retain **5,490 CPU-seconds and 10,980
 GiB-seconds**, irrespective of short execution. The live ledger is authoritative;
 check it before launch. Do not reset quotas, delete policy keys or reduce charges.
+The first native controller failed on location-wide operation polling; its two
+reservations remain charged at 3,660 CPU-seconds and 7,320 GiB-seconds. The corrected
+controller polls the owned job's execution, retaining the original narrow IAM scope.
+Per-user views must include this real history rather than assuming a fresh ledger.
+The corrected functional cohort and two isolated CPU meters completed. In total,
+seven new reservations retain 12,810 CPU-seconds and 25,620 GiB-seconds. Neither
+meter's failed qualification refunds its actual completed worker's charge. The
+clean meter kept its identity until confirmed termination and missed the unchanged
+cost gate. No further compute was launched after that result.
 Stop before the ceiling, on an unexplained billing mismatch, failed isolation,
 missing audit/provenance/security evidence, or incomplete cleanup. A failure stays
 visible and cannot be relabelled accepted. Source/operations/security owners retain

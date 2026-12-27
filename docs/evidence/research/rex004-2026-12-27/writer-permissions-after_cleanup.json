@@ -1,0 +1,115 @@
+{
+  "charge_update": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "columns": [
+    [
+      "resource_attempt",
+      "id",
+      null
+    ],
+    [
+      "resource_attempt",
+      "scope",
+      null
+    ],
+    [
+      "resource_attempt",
+      "class",
+      null
+    ],
+    [
+      "resource_attempt",
+      "day",
+      null
+    ],
+    [
+      "resource_attempt",
+      "expires",
+      null
+    ],
+    [
+      "resource_attempt",
+      "cpu",
+      null
+    ],
+    [
+      "resource_attempt",
+      "memory",
+      null
+    ],
+    [
+      "resource_attempt",
+      "cpu_seconds",
+      null
+    ],
+    [
+      "resource_attempt",
+      "memory_seconds",
+      null
+    ],
+    [
+      "resource_attempt",
+      "status",
+      "{jarvis_admission_writer=w/jarvis_admission_owner}"
+    ],
+    [
+      "resource_attempt",
+      "labels",
+      null
+    ],
+    [
+      "resource_scope",
+      "scope",
+      null
+    ],
+    [
+      "resource_scope",
+      "revision",
+      null
+    ]
+  ],
+  "constraints": [
+    [
+      "resource_attempt_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "resource_attempt_scope_check",
+      "CHECK ((scope = 'stage'::text))"
+    ],
+    [
+      "resource_scope_pkey",
+      "PRIMARY KEY (scope)"
+    ],
+    [
+      "resource_scope_scope_check",
+      "CHECK ((scope = ANY (ARRAY['stage'::text, 'stage:managed'::text])))"
+    ]
+  ],
+  "login": [
+    "jarvis_admission_writer",
+    "jarvis_admission_writer"
+  ],
+  "owner_assumption": [
+    false
+  ],
+  "schema_create": [
+    false
+  ],
+  "tables": [
+    [
+      "resource_attempt",
+      "jarvis_admission_owner",
+      "{jarvis_admission_owner=arwdDxt/jarvis_admission_owner,jarvis_admission_writer=ar/jarvis_admission_owner}"
+    ],
+    [
+      "resource_scope",
+      "jarvis_admission_owner",
+      "{jarvis_admission_owner=arwdDxt/jarvis_admission_owner,jarvis_admission_writer=arw/jarvis_admission_owner}"
+    ]
+  ]
+}
