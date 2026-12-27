@@ -65,9 +65,8 @@ async def choose_edit_only(page):
     # Jupyter's maintained notebook factory asks for a kernel even when the
     # server has none. Choose its explicit No Kernel action; never dismiss an
     # unexpected authorization, connection or save error.
-    dialog = page.locator(".jp-Dialog").filter(has=page.get_by_text("Select Kernel", exact=True))
-    if await dialog.is_visible():
-        await dialog.get_by_role("button", name="No Kernel", exact=True).click()
+    # The registered locator handler makes this choice before the next editor
+    # action. Clicking the same button here would race that handler.
 
 
 async def browsers(f, config, evidence, restart):
