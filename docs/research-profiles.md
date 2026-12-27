@@ -102,6 +102,14 @@ and is idempotent. It neither permits another environment nor grants worker DDL.
 Do not delete the managed key or tighten its CHECK after accepting managed
 reservations: retain the policy identity for receipt recovery and rollback.
 
+Verify actual runtime grants before qualification. Older deployments may have
+whole-table UPDATE on `resource_attempt`. The separately approved
+`--harden-runtime-role` operation removes UPDATE from immutable reservation fields
+and retains SELECT, INSERT and UPDATE(status). It preserves every charge, leaves
+other roles untouched, and rejects administrative/owning roles or inherited grants
+that would still permit refunds. A schema-only migration does not authorize this
+grant change.
+
 The versioned `jobs/common/managed-compute.v1.json` owns GPU geometry and managed
 quotas for both Python admission and Terraform; its full hash includes sizing,
 timeouts and concurrency so those changes cannot reuse an old policy key.

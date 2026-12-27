@@ -121,3 +121,40 @@ def test_migration_rejects_another_environment(database):
     owner, _, _ = database
     with pytest.raises(ValueError, match="unrecognized"):
         migrate(owner, "dev")
+
+
+def test_existing_broad_updates_are_narrowed_without_breaking_legacy_workers(database):
+    from scripts.migrate_managed_scope import harden_runtime
+
+    owner, config, env = database
+    role = config.state.user
+    owner.execute(sql.SQL("GRANT UPDATE ON resource_attempt TO {}").format(sql.Identifier(role)))
+    owner.commit()
+    ledger = Admission(config, env)
+    try:
+        old = ledger.acquire("small", cost_labels("small", env))
+        ledger.finish(old, "failed")
+        for _ in range(2):
+            assert harden_runtime(owner, role)["charges_unchanged"]
+            owner.commit()
+        legacy = ledger.acquire("small", cost_labels("small", env))
+        ledger.finish(legacy, "complete")
+        for column in ("cpu_seconds", "memory_seconds", "labels", "expires", "cpu", "scope"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                ledger.store.execute(f"UPDATE resource_attempt SET {column}={column}")
+            ledger.store.connection.rollback()
+        assert ledger.store.execute(
+            "SELECT cpu_seconds,memory_seconds,status FROM resource_attempt WHERE id=?", (old,)
+        ).fetchone() == (1830, 3660, "failed")
+    finally:
+        ledger.close()
+
+
+def test_administrative_runtime_role_is_not_silently_reconfigured(database):
+    from scripts.migrate_managed_scope import harden_runtime
+
+    owner, config, _ = database
+    owner.execute(sql.SQL("ALTER ROLE {} CREATEDB").format(sql.Identifier(config.state.user)))
+    owner.commit()
+    with pytest.raises(ValueError, match="administrative runtime role"):
+        harden_runtime(owner, config.state.user)
