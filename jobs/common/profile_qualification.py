@@ -228,6 +228,8 @@ def _qualify(resource: str) -> dict:
             "metrics": expected,
             "jupyter_marimo_batch_equal": True,
             "manifest_sha256": sha((prefix / "run-manifest.json").read_bytes()),
+            "manifest": manifest.model_dump(mode="json"),
+            "source_sha": build.code_commit,
             "result_sha256": manifest.outputs[0].sha256,
         }
 
