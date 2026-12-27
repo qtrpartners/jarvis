@@ -20,6 +20,10 @@ RUN --mount=type=cache,target=/root/.cache/uv case "$PROFILE" in core) PROFILE_E
     && python -m jobs.common.profiles bake --profile "$PROFILE" --cloud "$CLOUD"
 
 FROM python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea AS runtime
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends libpq5 curl ca-certificates tini \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 50000 app
 ARG CLOUD=gcp
 ARG PROFILE=core
 ARG VCS_REF=unknown
@@ -34,10 +38,6 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 AIRFLOW_HOME=/opt/airflow \
     UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH \
     RP_IMAGE_CLOUD=${CLOUD} RP_IMAGE_PROFILE=${PROFILE} RP_SOURCE_SHA=${VCS_REF} \
     AIRFLOW__OPENLINEAGE__DISABLED=true
-RUN apt-get update && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends libpq5 curl ca-certificates tini \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 50000 app
 COPY --from=builder /usr/local/bin/uv /usr/local/bin/uv
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app /app
