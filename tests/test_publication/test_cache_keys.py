@@ -85,3 +85,18 @@ def test_runtime_change_and_forged_cache_content_are_rejected(draft):
 
     with pytest.raises(ValueError, match="identity or content-address"):
         lookup(Store(), request, "a" * 64)
+
+
+def test_legacy_wire_omits_new_defaults_and_new_modes_require_receipts(draft):
+    from pydantic import ValidationError
+
+    from jobs.common.research.models import ResearchRequest, RunManifest
+
+    legacy = draft.manifest.model_dump(mode="json")
+    assert "result_cache" not in legacy and "cache_mode" not in legacy["request"]
+    assert RunManifest.model_validate(legacy) == draft.manifest
+    modern = copy.deepcopy(legacy)
+    modern["request"]["cache_mode"] = "use"
+    with pytest.raises(ValidationError, match="cache execution evidence"):
+        RunManifest.model_validate(modern)
+    assert ResearchRequest.model_validate(modern["request"]).model_dump()["cache_mode"] == "use"

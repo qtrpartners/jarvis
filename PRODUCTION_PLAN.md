@@ -1145,7 +1145,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   the corrected pricing window without another workload or inferred missing units.
   Provider invoice reconciliation, native AWS/Azure expansion and integrated
   P8/production acceptance remain separate gates.
-- **P8.5 / REX-005 — Reports, cache and retention.** Next planned item. Publish immutable HTML/PDF
+- **P8.5 / REX-005 — Reports, cache and retention.** Implementation and native
+  PostgreSQL qualification in progress in PR #152; see the
+  [publication contract](docs/research-publication.md) and
+  [verification plan](docs/research-publication-plan.md). Publish immutable HTML/PDF
   reports with provenance; qualify deterministic content-addressed result reuse,
   correction invalidation, explicit bypass, and scratch/active/published/regulated
   retention. All market-data reads, including cache reuse, use approved databases.

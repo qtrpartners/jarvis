@@ -121,6 +121,13 @@ def publication(governed_native, derived_database, monkeypatch, tmp_path):
     owner.commit()
     project = tmp_path / "project"
     initialize(project, "test_project", "maintainer")
+    for name, value in (
+        ("user.name", "Synthetic Fixture"),
+        ("user.email", "fixture@example.invalid"),
+    ):
+        subprocess.run(
+            ["git", "-C", str(project), "config", name, value], check=True, capture_output=True
+        )
     path = project / "research.toml"
     path.write_text(
         path.read_text()

@@ -132,6 +132,9 @@ unverified recovery also block deletion. Purge removes payload only; identity,
 SHA-256, provenance metadata, reference edges, hold history and audit tombstones
 remain. Source market databases and arbitrary user workspace/download files are
 never swept. Workspace tenancy/storage lifecycle belongs to REX-006.
+Sealed review copies inherit their live draft/report closure. Their bytes are
+removed only when that closure is gone and the exact review hashes occur in a
+certified restored backup; approval identity and digests remain as tombstones.
 
 ## Backup, recovery and operations
 
