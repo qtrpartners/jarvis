@@ -125,9 +125,13 @@ in an isolated test context. Do not promise lossless round trips or UI equivalen
 This runtime slice retains Jupyter and delivers a staged single-user Marimo service.
 P8.6/P8.7 subsequently deliver required isolated tenancy and Jupyter collaboration;
 P9 delivers desktop/browser IDE workspaces. Public Marimo applications and automatic
-promotion of reactive cells to production jobs remain outside this slice. Browser
-closure may end interactive work; durable computation continues through existing
-job modules and batch services.
+promotion of reactive cells to production jobs remain outside this slice.
+Authenticated live dashboards at shared URLs are separately required under
+[P8.9 / REX-009](marimo-dashboard-project-plan.md), with reviewed releases,
+individual/group grants, governed data identity, isolated viewers and app lifecycle
+acceptance. Existing editor delivery does not establish that publishing service.
+Browser closure may end private interactive work; durable computation continues
+through existing job modules and batch services.
 
 ## 3. Production-template guidance applied
 
@@ -241,7 +245,10 @@ into the launcher without verifying the installed CLI.
 - [Jupyter migration](https://docs.marimo.io/guides/coming_from/jupyter/): migration limitations and format differences.
 - [Exporting](https://docs.marimo.io/guides/exporting/): supported export workflows.
 
-Public run-mode applications remain outside this delivery slice. Required per-user
-isolation/collaboration, provider qualification and notebook-to-batch acceptance
-are owned by P8.6–P8.8. Required general desktop/browser IDE acceptance is P9.
+Authenticated shared run-mode applications are required in the separate
+[dashboard delivery plan](marimo-dashboard-project-plan.md) under P8.9 / REX-009;
+anonymous/public-internet apps remain outside the initial contract. Required
+per-user isolation/collaboration, provider qualification and notebook-to-batch
+acceptance are owned by P8.6–P8.8, with dashboard integration required for REX-008
+exit. Required general desktop/browser IDE acceptance is P9.
 Track their separate receipts rather than treating this editor service as proof.

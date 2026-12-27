@@ -144,6 +144,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Production functionality plan](PRODUCTION_PLAN.md)
 - [Both-editor research and migration](docs/notebook-workflows.md)
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
+- [Live Marimo dashboard publishing plan](docs/marimo-dashboard-project-plan.md) (required; implementation and qualification pending)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)

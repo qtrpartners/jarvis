@@ -32,6 +32,7 @@ requires source/image/configuration identity and an acceptance evidence referenc
 | 16. Retention | REX-005 / operations + data | [Native component qualified](research-publication-qualification-2026-12-27.md): owner-approved scratch/active/published/regulated policies, native expiry, legal holds and reference closure, revoked access, independently verified restore before purge, stale review-backup denial and minimized tombstones. Production periods/backup operations require owner decisions. |
 | 17. Per-user tenancy | REX-006 / workspace + security | [Managed Linux component qualified](research-tenancy-qualification-2026-12-27.md): real individual logins and kernels, separate native UIDs/SQL identities/home/scratch, native quotas, peer denial, explicit source grants, revocation, restart/idle/TTL and verified source recovery. Both PostgreSQL versions pass 36 cases; the full suite passes 1,072. Production cloud IAM/storage rollout and integrated acceptance remain REX-008. |
 | 18. Real-time collaboration | REX-007 / workspace + research | [Managed Linux component qualified](research-collaboration-qualification-2026-12-27.md): two individually authenticated browser clients edit one maintained CRDT notebook, reconcile offline edits, retain authoritative immutable source, revoke a connected collaborator and restore into a new generation with stale-client denial. Shared rooms are edit-only; recovered source executes in a private kernel. PostgreSQL 16/17 each pass 26 cases; full suite passes 1,098. Production/provider integration remains REX-008. |
+| 19. Live Marimo dashboards | REX-009 / workspace + research + security/data + operations | Required, planned: deliver [DASH-001–006](marimo-dashboard-project-plan.md). Reviewed immutable `marimo run` apps have stable authenticated HTTPS URLs, direct-user and group view grants, current membership and active-session revocation, approved read-only app data identity/disclosure, isolated viewer state, bounded quotas/costs, update/unpublish/rollback and host-loss recovery. Two viewers interact independently after the author workspace stops; a third is denied. Require the five-day staging pilot and REX-008 native provider acceptance. |
 | Marimo alongside Jupyter | REX-001 / runtime + workspace | Deliver all JPR-024–030 gates from the [Marimo plan](marimo-project-plan.md), including frozen provider images, authenticated browser interaction, shared-code correctness, supervision, release/rollback and saved-source replacement/restore. |
 
 ## Dependency order
@@ -47,9 +48,14 @@ requires source/image/configuration identity and an acceptance evidence referenc
    support does not establish GPU compatibility.
 4. Build individual identity/storage provisioning once for REX-006 and IDE-004.
    Qualify isolated notebook sessions before enabling collaboration or exposing
-   additional browser IDE backends.
+   additional browser IDE backends. REX-009 reuses that identity/isolation plus
+   REX-001/003/004/005 runtime, admission, governance and publication contracts;
+   it does not depend on completed REX-007 or P9. Qualify its separate run-mode
+   gateway, group authority, data policy and viewer isolation before rollout.
 5. Run the integrated research acceptance workflow in GCP, then qualify AWS and
-   Azure independently. Update the provider capability matrix with actual receipts.
+   Azure independently, including the dashboard publish/view/revoke/recovery journey.
+   REX-008 exit depends on REX-009 despite its later number. Update the provider
+   capability matrix with actual receipts.
 
 P8 is a logical workstream; numbering does not require all AWS/Azure base parity
 to finish before GCP research implementation. P9 consumes the same identity,
@@ -67,6 +73,10 @@ images and metadata databases; they do not become alternative job interpreters.
 
 Per-user tenancy and collaboration are mandatory. The old single-user Marimo
 pilot is an incremental implementation step, with no shared-host tenancy claim.
+Live dashboard publication is also mandatory and remains a separate REX-009
+service: a private editor URL, source-sharing grant or immutable report cannot
+establish dashboard view authority. The stable URL contains no bearer grant;
+current individual/group access and approved app data disclosure are both required.
 Build-time inclusion and eventual live qualification are required even where
 deployment flags keep a service disabled until its rollout gate passes.
 
@@ -79,6 +89,15 @@ correction semantics, code/profile digests and parameters identify the input pla
 Track the run in MLflow, connect its OpenLineage graph, expose its status/cost,
 publish HTML/PDF, and demonstrate deterministic cache reuse and correction bypass.
 
+Publish the reviewed native Marimo app at its stable URL, approve one direct-user
+and one group audience grant and stop the author's private workspace. Two
+authorized viewers change widgets independently; an ungranted third user is
+denied. Show actual input revision/freshness, remove a group member during live
+use, verify denial/connection closure and confirm the other viewer continues.
+Update the app without silently changing an existing session, roll back under
+current grants, replace the app host/restore its registry and verify the same URL
+and exact retained release. Unpublish denies access and releases owned resources.
+
 Destroy the submitting workspace, restore saved source, recover the durable run,
 and reproduce the designated values and provenance. Exercise expiry, a denied
 dataset/export, collaborator revocation, tracking/lineage interruption and retained
@@ -86,7 +105,10 @@ artifact recovery. Native resource checks include CPU, high-memory and accelerat
 profiles. Complete provider-specific acceptance and the required operating review;
 isolated component receipts do not substitute for this integrated scenario.
 
-The production-plan effort table includes remaining work only. Already completed
-P5.8 implementation, shared tenancy, base provider parity and incremental expanded
-provider qualification are not charged twice. The [IDE survey](ide-integration-project-plan.md)
-records separate unmerged Mos/GitHub-broker proposals and their scope boundary.
+The dashboard addition is estimated at 120–200 incremental engineering hours.
+Already completed P5.8 implementation, shared foundations, base provider parity
+and expanded provider qualification are not charged twice. The production table
+explicitly retains its earlier planning baseline rather than claiming a fresh
+estimate of components completed since December 24. The
+[IDE survey](ide-integration-project-plan.md) records separate unmerged
+Mos/GitHub-broker proposals and their scope boundary.

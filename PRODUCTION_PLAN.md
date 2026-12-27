@@ -1,8 +1,9 @@
 # Jarvis production functionality plan
 
 Status: active — see phase-level implementation and live acceptance records.
-Scope updated: 2026-12-24 — research-roadmap additions, desktop/browser IDEs and
-macOS/Windows/Linux support are mandatory for full completion; P8/P9/P10 are planned.
+Scope updated: 2026-12-27 — live Marimo dashboard publishing joins the mandatory
+research, desktop/browser IDE and macOS/Windows/Linux completion scope. See phase
+status for implemented components and remaining acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -68,15 +69,22 @@ functionality using its current security and architecture constraints.
 - copying the reference repository's package list wholesale; and
 - high availability for an individual notebook session.
 
-### Mandatory completion scope (2026-12-24)
+### Mandatory completion scope (updated 2026-12-27)
 
-All 18 research capabilities in section 12, Marimo alongside Jupyter, and local
+All 19 research capabilities in section 12, Marimo alongside Jupyter, and local
 desktop plus browser IDE integration are required deliverables. The former Tier 2
 and conditional Tier 3 descriptions now express delivery order, not optional scope.
 P8, P9 and P10 below define owners, dependencies and acceptance. Earlier single-user
 release receipts retain their original scope; they do not close these new gates.
 The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
 reconciles the unmerged desktop/browser drafts with current production decisions.
+
+P8.9 / REX-009 adds [live Marimo dashboard publishing](docs/marimo-dashboard-project-plan.md):
+reviewed run-mode apps at stable authenticated URLs, explicit individual/group
+audiences, governed data access, isolated viewer sessions and managed release,
+revocation and recovery. This is planned work, separate from private editors,
+immutable HTML/PDF reports and shared notebook editing. Anonymous/public-internet
+dashboard sharing remains outside the initial delivery contract.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
@@ -1190,14 +1198,32 @@ maps every section-12 capability to one accountable work item and acceptance tes
   JPR-023's calendar/version/action/universe implementation is
   [fixture-qualified](docs/point-in-time-qualification-2026-12-26.md) with native
   PostgreSQL, both notebook formats and detached publication. Source-owner
-  approval and integrated cloud acceptance remain required.
+  approval and integrated cloud acceptance remain required. Include the P8.9
+  dashboard publish/view/group-revoke/update/restore journey before closing this
+  integrated exit; milestone numbers do not defer it until after acceptance.
+- **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; planned under the
+  [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
+  Publish reviewed immutable native notebooks through a managed `marimo run`
+  service at a stable HTTPS URL independent of the author's private workspace.
+  Support explicit user/group view grants, fresh membership and active-session
+  revocation, approved read-only data identity/disclosure, isolated viewer state,
+  quotas/costs, health and versioned update/unpublish/rollback/restore. Reuse the
+  Hub login and existing runtime/governance/publication primitives; qualify the
+  distinct gateway and app boundary. Two viewers interact independently, a third
+  is denied, user/group removal closes access, and host replacement recovers the
+  URL and retained release. Require the five-working-day staging pilot and named
+  research/security/data/operations acceptance; qualify providers under REX-008.
+  No dashboard implementation or deployment acceptance is claimed by this addition.
 
 Exit gate: each research delivery-matrix row has retained functional, access,
 recovery and operating evidence; two isolated users complete an authorized shared
 research task; a saved notebook result is reproduced after workspace loss; tracking,
 lineage, report and dataset identities agree; required CPU/high-memory/accelerator
 profiles have native evidence; and each production-labelled provider accepts the
-expanded contract. P6 paging, backup coverage and 30-day reviews remain required.
+expanded contract. A reviewed live dashboard remains usable after the author
+workspace stops, enforces individual/group access and viewer isolation, and passes
+update, active revocation, rollback and host-loss recovery. P6 paging, backup
+coverage and 30-day reviews remain required.
 
 ### Phase 9 — Required desktop and browser IDE integration
 
@@ -1300,6 +1326,7 @@ one successful Linux build cannot close this mandatory full-completion gate.
 | Research reproducibility | notebook execution, template, and manifest schema tests | reproduce a fixture through notebook and batch paths | sampled published-result reproduction and provenance audit |
 | Research access | policy and negative-access tests | per-role dataset/export checks | quarterly entitlement, export, and shared-workspace review |
 | Research additions | locked Marimo/profiles, lineage, report, cache and retention contracts | integrated notebook/batch/tracking/catalog reproduction, accelerator and two-user collaboration | expanded provider qualification, restoration, retention and operating review |
+| Live research dashboards | immutable release/review, audience/group/data-policy and isolated-session contracts | two real viewers, denied third user, widgets, source-policy/group revoke, saturation and author-workspace independence | stable URL, active revocation, update/rollback/unpublish, host/registry restore and provider acceptance |
 | Desktop IDEs | workspace manifest/dev-container and client configuration | VS Code, JetBrains and third-client edit/test/debug; environment and tunnel denial | pinned inspection, extension policy, revocation and workspace recovery |
 | Browser IDEs | gateway route/identity and browser editor contracts | authenticated HTTP/WebSocket, copied-link denial, reconnect, preview and expiry | active-session revocation, backend production denial, upgrades/rollback and restore |
 | Cross-platform clients | native macOS/Windows/Linux CLI, dependency isolation, path/permission/cancellation contracts | actual Desktop/WSL2/Engine and amd64/arm64 common journeys; qualified editor/browser matrix | supported-version evidence, reboot/persistence, upgrade/rollback, performance regression and cleanup |
@@ -1356,7 +1383,7 @@ reproducible build
   -> generic cloud/local data-access plugins and dataset contracts
   -> reproducible research workflow + dataset discovery
   -> observability + 30-day production proving period
-  -> required research additions + isolated notebook collaboration (P8)
+  -> required research additions + isolated collaboration + shared dashboards (P8)
   -> desktop/browser workspace acceptance (P9)
   -> macOS/Windows/Linux lifecycle and architecture acceptance (P10)
   -> independent expanded AWS/Azure qualification + full project completion
@@ -1479,6 +1506,8 @@ The production release should leave behind:
 - qualified Jupyter/Marimo workflows, MLflow and OpenLineage restoration/reconciliation,
   locked CPU/high-memory/GPU profiles, immutable reports, cache and retention evidence;
 - accepted per-user tenancy and collaboration with access/revoke/save/restore proof;
+- reviewed live Marimo dashboard releases, stable authenticated URLs, individual/group
+  audience and data approvals, isolated viewer and update/revoke/rollback/restore evidence;
 - workspace manifests, extension lock and supported desktop/browser client matrix,
   gateway authorization, production inspection and lifecycle/recovery evidence;
 - a versioned macOS/Windows/Linux support matrix, reproducible setup/diagnostics,
@@ -1494,7 +1523,9 @@ The production release should leave behind:
 The [Marimo survey and delivery plan](docs/marimo-project-plan.md) adds required
 Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
 includes the current-code survey, production-template guidance, deployment and
-recovery integration, and explicit acceptance gates. Status: mandatory; not started.
+recovery integration, and explicit acceptance gates. See P8.1 for current component
+and pilot status. The [dashboard plan](docs/marimo-dashboard-project-plan.md) adds
+required live run-mode publication under P8.9 / REX-009; it is planned, not implemented.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks
@@ -1505,9 +1536,10 @@ code, environment, database/query/snapshot identity, parameters, and outputs.
 
 Every numbered capability below is mandatory for full project completion. The tiers
 retain their dependency order: individual research, team governance, then isolated
-multi-user collaboration. P8 maps these requirements to delivery and acceptance;
-P9 adds mandatory desktop and browser IDE integration. Existing local functionality
-is credited, while its remaining live gates still require evidence.
+multi-user collaboration and shared dashboards. P8 maps these requirements to
+delivery and acceptance; P9 adds mandatory desktop and browser IDE integration.
+Existing local functionality is credited, while its remaining live gates still
+require evidence.
 
 ### Tier 1 — Reproducible individual research
 
@@ -1603,6 +1635,15 @@ Tier 1 exit criteria:
     model. Collaboration does not replace Git review, run manifests, or experiment
     tracking, and the same notebook must not be edited concurrently through ordinary
     EFS-backed sessions.
+19. **Publish live interactive Marimo dashboards.** Give a reviewed immutable
+    notebook a stable authenticated URL and explicit individual/group audience.
+    Viewers interact with widgets in isolated sessions using an approved read-only
+    app data identity and disclosure policy, without access to the author's private
+    editor, home or credentials. The managed service survives author disconnect
+    and workspace stop. Deliver publish/review/status/grant/revoke/update/unpublish,
+    tested release rollback, bounded capacity/cost and host-loss recovery under
+    [P8.9 / REX-009](docs/marimo-dashboard-project-plan.md); complete the active
+    group-revocation and two-viewer journey in REX-008 provider acceptance.
 
 Before adopting an additional platform such as a table format, distributed execution
 engine, catalog UI, or feature store, document the measured limitation in the current
@@ -1613,10 +1654,12 @@ not to the mandatory capabilities above.
 
 ## 13. Remaining engineering effort
 
-Planning estimate as of 2026-12-24; person-hours, not committed dates or measured
-time. The original 300–500-hour estimate covered remaining P0–P7 production/provider
-work only. Mandatory research, IDE and cross-platform delivery expands the baseline
-as follows.
+Planning baseline from 2026-12-24, extended on 2026-12-27 for dashboard publishing;
+person-hours, not committed dates or measured time. Existing rows are carried
+forward, not a fresh estimate of components completed since that baseline; phase
+status remains authoritative. The original 300–500-hour estimate covered remaining
+P0–P7 production/provider work only. Mandatory research, IDE and cross-platform
+delivery expands the baseline as follows.
 Shared identity, tenancy, storage, approved-run and provider tooling are counted
 once; each new capability includes its focused verification and documentation.
 
@@ -1628,16 +1671,20 @@ once; each new capability includes its focused verification and documentation.
 | Locked profiles, accelerator and resource observability (P8.3; observability part of P8.4) | 80–140 |
 | Data guardrails, reports, cache and retention (remaining P8.4–P8.5) | 70–120 |
 | Shared per-user tenancy and real-time collaboration (P8.6–P8.7) | 100–180 |
+| Live Marimo dashboard publishing (P8.9; incremental to shared P8 foundations) | 120–200 |
 | Environment/run contract, desktop IDEs, console/gateway and production viewer (P9.1–P9.6) | 220–360 |
 | Expanded research/IDE qualification across providers (P8.8/P9.7; incremental to base parity) | 80–140 |
 | Cross-platform CLI/setup, filesystem/runtime portability and OS qualification (P10; incremental to P8/P9) | 120–220 |
-| **Remaining subtotal** | **1,090–1,870** |
-| **Planning allowance including 20% integration uncertainty, rounded** | **1,300–2,300** |
+| **Carried-forward planning subtotal with dashboards** | **1,210–2,070** |
+| **Planning allowance including 20% integration uncertainty, rounded** | **1,450–2,500** |
 
 These ranges assume approved source schemas, reusable identity/workspace components,
-one qualified browser IDE, one Jupyter collaboration implementation and maintained
-provider services. Re-estimate after the profile/accelerator and IDE qualification
-ADRs and the P10 support/dependency/arm64 feasibility spike. P10 reuses P8/P9
+one qualified browser IDE, one Jupyter collaboration implementation, one managed
+Marimo dashboard service and maintained provider services. Dashboard scope includes
+component verification and the GCP pilot; shared identity/profiles/publication are
+counted once, and expanded AWS/Azure qualification remains in P8.8/P9.7. Re-estimate
+after DASH-001's gateway/data-identity ADR, the profile/accelerator and IDE
+qualification ADRs and the P10 support/dependency/arm64 feasibility spike. P10 reuses P8/P9
 features and counts only incremental OS portability and qualification work.
 Source/model redesign, separate Mos agent-authoring/GitHub broker proposals,
 and unlisted infrastructure platforms are outside these numbers. The required
