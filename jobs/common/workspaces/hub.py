@@ -103,7 +103,8 @@ class WorkspaceSpawner(DockerSpawner):
                 "jarvis.workspace.user": self.user.name,
                 "jarvis.workspace.session": self.workspace_session,
                 "jarvis.workspace.policy": policy_hash(p),
-            },
+            }
+            | value["labels"],
         }
         self.extra_host_config = {
             "read_only": True,
@@ -241,6 +242,22 @@ class WorkspaceHandler(APIHandler):
                     if not latest:
                         raise web.HTTPError(404)
                     raw = registry.payload(actor, latest["id"])
+                    registry.db.execute(
+                        "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                        (
+                            "workspace/"
+                            + broker().config.environment
+                            + "/"
+                            + broker().config.project,
+                        ),
+                    )
+                    user, p = registry.user(actor, commit=False)
+                    if registry.db.execute(
+                        "SELECT 1 FROM workspace_session WHERE username=%s "
+                        "AND status IN ('starting','running','stopping')",
+                        (actor,),
+                    ).fetchone():
+                        raise web.HTTPError(409)
                     home, _ = await asyncio.to_thread(broker().homes.ensure, user, p.home_bytes)
                     from jobs.common.workspaces.archive import restore
 
@@ -317,6 +334,7 @@ def configure(c, config: HubConfig, env=None):
 
     c.JupyterHub.subdomain_hook = subdomain_hook_idna
     c.JupyterHub.admin_access = False
+    c.JupyterHub.cookie_host_prefix_enabled = config.environment != "dev"
     c.JupyterHub.allow_named_servers = False
     c.JupyterHub.cleanup_servers = False
     c.JupyterHub.cookie_secret_file = str(config.root / "hub-cookie-secret")

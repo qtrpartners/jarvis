@@ -128,17 +128,37 @@ class Homes:
         return path, True
 
     @contextmanager
-    def frozen(self, user: WorkspaceUser, limit: int):
-        self.inspect(user, limit)
-        path = self.path(user)
-        command(["fsfreeze", "--freeze", str(path)])
+    def locked(self, user: WorkspaceUser):
+        import fcntl
+
+        directory = self.root / "locks"
+        directory.mkdir(mode=0o700, exist_ok=True)
+        descriptor = os.open(
+            directory / f"{user.uid}.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
+        )
         try:
-            yield path
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
         finally:
-            command(["fsfreeze", "--unfreeze", str(path)])
+            os.close(descriptor)
+
+    @contextmanager
+    def frozen(self, user: WorkspaceUser, limit: int):
+        with self.locked(user):
+            self.inspect(user, limit)
+            path = self.path(user)
+            command(["fsfreeze", "--freeze", str(path)])
+            try:
+                yield path
+            finally:
+                command(["fsfreeze", "--unfreeze", str(path)])
 
     def destroy_fixture(self, user: WorkspaceUser, limit: int):
         """Explicit owner/test cleanup only; never called by ordinary stop or expiry."""
+        with self.locked(user):
+            self._destroy_fixture(user, limit)
+
+    def _destroy_fixture(self, user: WorkspaceUser, limit: int):
         device = self.inspect(user, limit)
         base = self.path(user).parent
         command(["umount", str(base / "fs")])

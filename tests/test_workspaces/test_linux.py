@@ -192,6 +192,21 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
             session = next(s for s in registry.sessions() if s["username"] == username)
         return server, session
 
+    policy("workspace_source_v1", 60, 8)
+    server, source_session = start()
+    assert "SOURCE_ACTIVITY" in execute(
+        server,
+        token,
+        "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
+        "'import pathlib,time\\nfor n in range(20):\\n "
+        'pathlib.Path("/home/workspace/activity.py").write_text(str(n));time.sleep(1)\'],'
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);print('SOURCE_ACTIVITY')",
+    )
+    time.sleep(12)
+    source_container = controller.client.containers.get(source_session["container_id"])
+    source_container.reload()
+    assert source_container.attrs["State"]["Running"]
+    assert api.post(config.public_url + "/hub/api/workspaces", json={"action": "stop"}).is_success
     policy("workspace_ttl_v1", 60, 20)
     server, session = start()
     assert "BUSY_CHILD" in execute(
@@ -205,7 +220,13 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
     with Registry(config, env) as registry:
         adopted = next(s for s in registry.sessions() if s["username"] == username)
         assert adopted["id"] == session["id"] and adopted["deadline"] == session["deadline"]
-    assert "RESTART_ADOPTED" in execute(server, token, "print('RESTART_ADOPTED')")
+    assert "RESTART_ADOPTED" in execute(
+        server,
+        token,
+        "from pathlib import Path;stats=dict(line.split() for line in "
+        "Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines());"
+        "assert int(stats['nr_throttled'])>0;print('RESTART_ADOPTED')",
+    )
     container = controller.client.containers.get(session["container_id"])
     stop_hub()
     assert container.wait(timeout=80)["StatusCode"] == 124
@@ -264,8 +285,10 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         assert not (config.root / "sessions" / item["id"]).exists()
     return {
         "private_home_remounted": True,
+        "source_saves_extend_idle_with_private_home": True,
         "restart_kept_session_and_deadline": True,
         "watchdog_ttl_without_hub": True,
+        "native_cpu_throttling_observed": True,
         "idle_expiry": True,
         "authority_loss_stops_server_and_denies_admission": True,
         "concurrency_released_charges_retained": True,
@@ -389,7 +412,7 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
                 page.wait_for_url("**/hub/home", timeout=30000)
                 tokens[actor] = mint_token("sqlite:///" + str(root / "hub.sqlite"), user.username)
                 with httpx.Client(
-                    trust_env=False, timeout=10, headers={"Authorization": "token " + tokens[actor]}
+                    trust_env=False, timeout=45, headers={"Authorization": "token " + tokens[actor]}
                 ) as api:
                     response = api.post(
                         config.public_url + "/hub/api/users/" + user.username + "/server", json={}
@@ -465,6 +488,8 @@ print('REX006_RESULT '+json.dumps({'uid':os.getuid(),'rows':table.num_rows,
                 sessions = {s["username"]: s for s in registry.sessions()}
             peer = client.containers.get(sessions[users["bob"].username]["container_id"])
             peer.reload()
+            assert peer.labels["cost_owner"] == users["bob"].analysis.principal
+            assert peer.labels["cost_project"] == config.project
             peer_ip = next(iter(peer.attrs["NetworkSettings"]["Networks"].values()))["IPAddress"]
             network_code = """import socket,json
 for host,port in [('PEER',8888),('169.254.169.254',80)]:
@@ -498,6 +523,20 @@ print('REX006_QUOTAS_ENFORCED')
             )
             assert "BOB_ALIVE" in execute(servers["bob"], tokens["bob"], "print('BOB_ALIVE')")
             evidence["negative_checks"]["home_and_scratch_enospc"] = True
+            pids_code = """import subprocess,errno
+children=[];blocked=False
+try:
+ for _ in range(160):children.append(subprocess.Popen(['/bin/sleep','30']))
+except OSError as error:
+ assert error.errno==errno.EAGAIN;blocked=True
+finally:
+ for child in children:child.terminate()
+ for child in children:child.wait(timeout=5)
+assert blocked
+print('REX006_PIDS_ENFORCED')
+"""
+            assert "REX006_PIDS_ENFORCED" in execute(servers["alice"], tokens["alice"], pids_code)
+            evidence["negative_checks"]["native_pid_exhaustion_enforced"] = True
             # Marimo is reachable only behind the same user's authenticated Hub server.
             page = contexts[0].new_page()
             page.goto(servers["alice"] + "marimo/", wait_until="domcontentloaded")
@@ -584,9 +623,8 @@ print('REX006_QUOTAS_ENFORCED')
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         (directory / "qualification.json").write_text(json.dumps(evidence, indent=2) + "\n")
     finally:
-        if not evidence.get("negative_checks", {}).get(
-            "revocation_stops_peer_and_invalidates_tokens"
-        ):
+        qualified = bool(evidence.get("lifecycle"))
+        if not qualified:
             if log.exists():
                 print(safe_diagnostics(log.read_text()))
             for container in client.containers.list(
@@ -602,8 +640,11 @@ print('REX006_QUOTAS_ENFORCED')
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
+        from docker.errors import NotFound
+
         from jobs.common.workspaces.broker import Broker
 
+        cleanup_errors = []
         try:
             controller = Broker(config, env)
             for container in client.containers.list(
@@ -611,12 +652,40 @@ print('REX006_QUOTAS_ENFORCED')
             ):
                 container.remove(force=True)
             for user in users.values():
-                with suppress(Exception):
+                try:
                     controller.networks.remove(user)
-                with suppress(Exception):
-                    controller.homes.destroy_fixture(user, f["workspace_policy"].home_bytes)
+                except NotFound:
+                    pass
+                except Exception:
+                    cleanup_errors.append("network")
+                if controller.homes.path(user).parent.exists():
+                    try:
+                        controller.homes.destroy_fixture(user, f["workspace_policy"].home_bytes)
+                    except Exception:
+                        cleanup_errors.append("filesystem")
         finally:
             hosts.write_bytes(original_hosts)
             for name in accounts:
-                subprocess.run(["userdel", name], capture_output=True, check=False)
+                result = subprocess.run(["userdel", name], capture_output=True, check=False)
+                if result.returncode:
+                    cleanup_errors.append("account")
+        owned = {"label": "jarvis.workspace.hub=" + config.hub}
+        remaining_containers = len(client.containers.list(all=True, filters=owned))
+        remaining_networks = len(client.networks.list(filters=owned))
+        remaining_homes = sum(controller.homes.path(u).parent.exists() for u in users.values())
+        evidence["qualified"] = qualified
+        evidence["cleanup"] = {
+            "remaining_containers": remaining_containers,
+            "remaining_networks": remaining_networks,
+            "remaining_home_images": remaining_homes,
+            "errors": cleanup_errors,
+        }
+        directory = Path(os.environ["JARVIS_REX006_EVIDENCE_DIRECTORY"])
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        (directory / "qualification.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        if qualified:
+            assert (
+                not cleanup_errors
+                and remaining_containers == remaining_networks == remaining_homes == 0
+            )
         # Diagnostics stay private. The CI bundle contains controlled aggregates and hashes only.

@@ -181,6 +181,7 @@ class Broker:
                 "network": network.name,
                 "hosts": hosts,
                 "attempt": attempt,
+                "labels": labels,
                 "last_checkpoint": time.monotonic(),
             }
         except Exception:

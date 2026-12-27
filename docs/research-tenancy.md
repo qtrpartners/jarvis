@@ -67,7 +67,7 @@ the native process state and reservation state.
 A checkpoint freezes the private filesystem while reading bounded, regular
 source files, stores per-file SHA-256 and an immutable publication payload in the
 approved database, and links its index to the native session and owner policy.
-Limits are 10,000 files/directories, 4 MB per file, 10 MB raw source and 16 MB per
+Limits are 10,000 files and 10,000 visited directories, 4 MB per file, 10 MB raw source and 16 MB per
 bundle. Symlinks, hardlinks, special files, path traversal, Windows drive/device
 paths, `.env` names and key/certificate suffixes fail. Runtime caches, local
 package installs and credential/config directories are omitted. Checkpoints are
@@ -132,8 +132,8 @@ python -m jobs.common.workspaces.admin assign-policy USERNAME NEW_POLICY_ID
 ```
 
 Owner provision of individual source/audit/governance identities must precede
-registration. A controller login also needs REX-003 admission SELECT/INSERT and
-status-only UPDATE grants scoped to its deployment; do not grant charge updates.
+registration. A controller login also needs REX-003 admission SELECT/INSERT, UPDATE(scope) for native row locking, and
+status-only UPDATE on attempts, scoped to its deployment; do not grant charge updates.
 Policies and identity bindings cannot be replaced in place. Policy assignment
 requires a stopped server and shares the native admission lock; UIDs and subjects
 stay unchanged. Home-size changes require separately reviewed storage migration,

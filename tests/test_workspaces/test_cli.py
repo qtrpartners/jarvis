@@ -47,3 +47,16 @@ def test_private_bearer_is_sent_only_to_selected_origin_and_never_followed(monke
     monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(linked))
     with pytest.raises(WorkspaceError, match="unsafe"):
         workspace.request("GET", "workspaces")
+
+
+def test_published_workspace_schemas_match_strict_runtime_models():
+    import json
+    from pathlib import Path
+
+    from jobs.common.workspaces.models import HubConfig, WorkspacePolicy, WorkspaceUser
+
+    for name, model in [("hub", HubConfig), ("policy", WorkspacePolicy), ("user", WorkspaceUser)]:
+        assert (
+            json.loads(Path(f"schemas/workspace-{name}.v1.json").read_text())
+            == model.model_json_schema()
+        )

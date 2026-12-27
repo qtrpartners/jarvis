@@ -17,6 +17,16 @@ from jobs.common.profiles import ProfileIdentity, verify
 from jobs.common.workspaces.models import WorkspaceError
 
 
+def owned_activity(pid: int, uid: int) -> tuple[int, int]:
+    # Read the private home as its owner without DAC capabilities. Real/saved UID
+    # remain root, so notebook users still cannot signal this watchdog.
+    try:
+        os.seteuid(uid)
+        return activity(pid, Path("/home/workspace"))
+    finally:
+        os.seteuid(0)
+
+
 def run(args: list[str]) -> int:
     if os.geteuid() != 0:
         raise WorkspaceError("workspace watchdog must remain outside the user signal boundary")
@@ -66,13 +76,13 @@ def run(args: list[str]) -> int:
         umask=0o077,
     )
     start = last = time.monotonic()
-    observed = activity(child.pid, Path("/home/workspace"))
+    observed = owned_activity(child.pid, uid)
     reason = "failed"
     code = 1
     try:
         while child.poll() is None:
             now = time.monotonic()
-            current = activity(child.pid, Path("/home/workspace"))
+            current = owned_activity(child.pid, uid)
             if (
                 current[0] - observed[0] >= max(1, os.sysconf("SC_CLK_TCK") * 0.2)
                 or current[1] != observed[1]

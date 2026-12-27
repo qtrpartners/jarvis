@@ -44,7 +44,9 @@ def activity(pid: int, workspace: Path) -> tuple[int, int]:
     ticks = sum(value[1] for key, value in processes.items() if key in descendants)
     latest = 0
     count = 0
-    for root, directories, files in os.walk(workspace, followlinks=False):
+    for visited, (root, directories, files) in enumerate(os.walk(workspace, followlinks=False), 1):
+        if visited > 10000:
+            raise ResourceError("workspace activity directory scan exceeds its bound")
         directories[:] = [
             d
             for d in directories

@@ -169,7 +169,7 @@ class Registry:
             "UPDATE workspace_session SET status=coalesce(%s,status),"
             "container_id=coalesce(%s,container_id),attempt_id=coalesce(%s,attempt_id),"
             "stopped_at=CASE WHEN %s=ANY(%s) THEN clock_timestamp() ELSE stopped_at END "
-            "WHERE id=%s AND hub=%s",
+            "WHERE id=%s AND hub=%s AND status=ANY(%s)",
             (
                 status,
                 container,
@@ -178,6 +178,7 @@ class Registry:
                 ["stopped", "revoked", "failed", "ttl", "idle"],
                 identifier,
                 self.config.hub,
+                list(LIVE),
             ),
         )
         self.db.commit()

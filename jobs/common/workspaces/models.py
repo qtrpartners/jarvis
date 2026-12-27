@@ -179,4 +179,6 @@ class HubConfig(Model):
             )
         ):
             raise ValueError("OAuth provider endpoints must use verified HTTPS")
+        if self.auth == "oauth" and not self.oauth_client_id:
+            raise ValueError("OAuth client registration is required")
         return self
