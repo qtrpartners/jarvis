@@ -58,7 +58,18 @@ async def eventually(fn, timeout=60):
     raise AssertionError("collaboration did not converge within its bounded qualification")
 
 
+async def choose_edit_only(page):
+    await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
+    # Jupyter's maintained notebook factory asks for a kernel even when the
+    # server has none. Choose its explicit No Kernel action; never dismiss an
+    # unexpected authorization, connection or save error.
+    dialog = page.locator(".jp-Dialog").filter(has=page.get_by_text("Select Kernel", exact=True))
+    if await dialog.is_visible():
+        await dialog.get_by_role("button", name="No Kernel", exact=True).click()
+
+
 async def browsers(f, config, evidence, restart):
+    from playwright.async_api import Error as BrowserError
     from playwright.async_api import async_playwright
 
     from jobs.common.collaboration.broker import CollaborationBroker
@@ -68,6 +79,17 @@ async def browsers(f, config, evidence, restart):
     contexts = []
     pages = []
     tokens = {}
+    interrupted = False
+    bob_routes = []
+    bob_sockets = []
+
+    async def route_bob(route):
+        if interrupted:
+            await route.close(code=1001, reason="qualification transport interruption")
+            return
+        route.connect_to_server()
+        bob_routes.append(route)
+
     failures = Counter()
     evidence["browser_http_failures"] = failures
 
@@ -105,6 +127,14 @@ async def browsers(f, config, evidence, restart):
                 page = await context.new_page()
                 page.on("response", response_failure)
                 pages.append(page)
+                if actor == "bob":
+                    await page.route_web_socket("**/api/collaboration/room/**", route_bob)
+                    page.on(
+                        "websocket",
+                        lambda ws: (
+                            bob_sockets.append(ws) if "/api/collaboration/room/" in ws.url else None
+                        ),
+                    )
                 await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
                 await page.locator('input[name="username"]').fill(user.username)
                 await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
@@ -147,7 +177,7 @@ async def browsers(f, config, evidence, restart):
                         await page.locator(
                             'button[type="submit"],input[type="submit"]'
                         ).first.click()
-                    await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
+                    await choose_edit_only(page)
                 evidence["two_individual_browser_logins"] = True
                 actors = (
                     f["owner"]
@@ -176,6 +206,7 @@ async def browsers(f, config, evidence, restart):
                     ).strip()
 
                 async def insert(index, text, beginning=False):
+                    await choose_edit_only(pages[index])
                     field = pages[index].locator(".jp-CodeCell .cm-content").first
                     header = pages[index].locator(".jp-Dialog-header").first
                     if await header.is_visible():
@@ -212,9 +243,24 @@ async def browsers(f, config, evidence, restart):
                 await asyncio.gather(insert(0, "# ALICE_LIVE\n", True), insert(1, "\n# BOB_LIVE"))
                 live = await eventually(converged)
                 evidence["concurrent_edit_convergence"] = True
+                active = [ws for ws in bob_sockets if not ws.is_closed()]
+                assert active
+                interrupted = True
                 await contexts[1].set_offline(True)
+                for route in list(bob_routes):
+                    with suppress(BrowserError):
+                        await route.close(code=1001, reason="qualification transport interruption")
+
+                async def disconnected():
+                    return all(ws.is_closed() for ws in active)
+
+                await eventually(disconnected)
+                evidence["interrupted_transport_connections"] = len(active)
                 await insert(1, "# BOB_OFFLINE\n", True)
                 await insert(0, "\n# ALICE_ONLINE")
+                assert "BOB_OFFLINE" not in await source(0)
+                assert "ALICE_ONLINE" not in await source(1)
+                interrupted = False
                 await contexts[1].set_offline(False)
 
                 async def reconnected():
@@ -323,6 +369,8 @@ print('DENIED')
                 result = container.exec_run(["python", "-c", probe], user=str(doc.uid))
                 assert result.exit_code == 0 and b"DENIED" in result.output
                 evidence["database_metadata_egress_denied"] = True
+                active = [ws for ws in bob_sockets if not ws.is_closed()]
+                assert active
                 revoked = await api.post(
                     endpoint,
                     json={
@@ -338,8 +386,13 @@ print('DENIED')
                     return response.status_code in {401, 403, 404}
 
                 await eventually(denied_again)
+                await eventually(disconnected)
                 assert (await bob.get(endpoint, params={"snapshot": snapshot})).status_code == 403
-                await insert(1, "\n# REVOKED_UPDATE")
+                refused = await bob.get(
+                    base + "api/collaboration/room/json%3Anotebook%3A" + old_identity["fileId"],
+                    params={"sessionId": old_identity["sessionId"]},
+                )
+                assert refused.status_code == 403
                 await insert(0, "\n# OWNER_CONTINUES")
 
                 async def continued():
@@ -379,7 +432,7 @@ print('DENIED')
                 assert regrant.status_code == 200
                 await asyncio.gather(*(p.reload(wait_until="domcontentloaded") for p in pages))
                 for page in pages:
-                    await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
+                    await choose_edit_only(page)
 
                 async def recovered():
                     a, b = await asyncio.gather(source(0), source(1))

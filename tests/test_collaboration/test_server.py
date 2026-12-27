@@ -129,6 +129,22 @@ def test_presence_attributes_authentically_and_ignores_foreign_updates_and_relay
     assert owners == {123: connection}
 
 
+def test_origin_uses_trusted_public_url_across_the_private_proxy(monkeypatch):
+    pytest.importorskip("jupyter_server_ydoc")
+    from types import SimpleNamespace
+
+    from jobs.common.collaboration import server
+
+    monkeypatch.setenv("JUPYTERHUB_PUBLIC_URL", "https://rtc-study.example/user/rtc_study/")
+    monkeypatch.setattr(server, "safe_event", lambda *_: None)
+    socket = object.__new__(server.GuardedSocket)
+    socket.request = SimpleNamespace(host="172.18.0.2:8888", protocol="http")
+    assert socket.check_origin("https://rtc-study.example")
+    assert not socket.check_origin("https://private-alice.example")
+    assert not socket.check_origin("http://rtc-study.example")
+    assert not socket.check_origin("https://forged@rtc-study.example")
+
+
 def test_barrier_waits_for_prior_updates_and_blocks_later_updates(monkeypatch):
     pytest.importorskip("jupyter_server_ydoc")
     from jobs.common.collaboration import server

@@ -74,7 +74,9 @@ ctl collaboration stop team_study
 
 Open the returned room URL in each participant's individually authenticated
 browser. The initial notebook can be set once, by its owner, before starting the
-room. Owners manage grants; editors can start, edit and request snapshots. `view`
+room. When Jupyter asks for a kernel, choose **No Kernel**. Shared editing exposes
+no kernel choices; execute reviewed snapshots in a private workspace. Owners
+manage grants; editors can start, edit and request snapshots. `view`
 permits retained snapshot downloads only, without a live CRDT connection. Revoking
 a grant removes room scope and is rechecked on every HTTP request, every incoming
 update and queued update, plus a one-second active-connection poll. Authority

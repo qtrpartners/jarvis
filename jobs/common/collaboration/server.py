@@ -296,7 +296,16 @@ class GuardedSocket(YDocWebSocketHandler):
         return 8_000_000
 
     def check_origin(self, origin):
-        allowed = urlsplit(origin).netloc.lower() == self.request.host.lower()
+        public = urlsplit(os.environ.get("JUPYTERHUB_PUBLIC_URL", ""))
+        supplied = urlsplit(origin)
+        expected_host = public.netloc or self.request.host
+        expected_scheme = public.scheme or self.request.protocol
+        allowed = (
+            supplied.netloc.lower() == expected_host.lower()
+            and supplied.scheme == expected_scheme
+            and not supplied.username
+            and not supplied.password
+        )
         if not allowed:
             safe_event(self, "origin")
         return allowed
@@ -394,6 +403,7 @@ class GuardedSocket(YDocWebSocketHandler):
             return message
 
     def on_close(self):
+        self._closed = True
         state(self).connections.discard(self)
         owners = state(self).awareness_owners.get(self._room_id, {})
         removed = [key for key, connection in owners.items() if connection is self]
@@ -423,6 +433,20 @@ class SnapshotHandler(APIHandler):
         barriers = []
         async with runtime.gate:
             try:
+
+                async def closing_drained():
+                    # A closed transport can still have accepted updates in its
+                    # maintained serve loop. Let them drain (or be rejected by
+                    # fresh authorization) before selecting the live barriers.
+                    while any(
+                        getattr(client, "_closed", False)
+                        for room in self.settings["jarvis_ydoc"].ywebsocket_server.rooms.values()
+                        if isinstance(room, DocumentRoom)
+                        for client in room.clients
+                    ):
+                        await asyncio.sleep(0.01)
+
+                await asyncio.wait_for(closing_drained(), timeout=5)
                 sockets = [
                     s
                     for s in runtime.connections
@@ -477,6 +501,12 @@ class EmptyHandler(APIHandler):
         self.finish("[]")
 
 
+class NoKernelsHandler(APIHandler):
+    @web.authenticated
+    async def get(self):
+        self.finish({"default": "", "kernelspecs": {}})
+
+
 class DeniedHandler(APIHandler):
     async def prepare(self, *, _redirect_to_login=True):
         raise web.HTTPError(403, "Editing room surface denied")
@@ -500,7 +530,7 @@ class RoomLogFilter(logging.Filter):
         if not isinstance(code, int) or not 100 <= code <= 599:
             code = 0
         record.jarvis_error = error
-        record.msg = "collaboration_log %s kind=%s event=%s code=%s at=%s:%s"
+        record.msg = "collaboration_log %s kind=%s event=%s http_status=%s at=%s:%s"
         record.args = (record.levelname, error, event, code, record.filename, record.lineno)
         record.exc_info = record.exc_text = record.stack_info = None
         return True
@@ -528,6 +558,7 @@ class CollaborationExtension(YDocExtension):
                 replacements.append((pattern, DeniedHandler))
         self.handlers = replacements + [
             (r"/api/jarvis/snapshot", SnapshotHandler),
+            (r"/api/kernelspecs", NoKernelsHandler),
             (r"/api/(?:kernels|sessions|terminals)", EmptyHandler),
             (r"/(?:proxy|marimo|terminals|nbconvert)(?:/.*)?", DeniedHandler),
         ]
