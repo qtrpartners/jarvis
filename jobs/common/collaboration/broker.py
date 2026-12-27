@@ -20,10 +20,19 @@ class CollaborationBroker(Broker):
     def registry(self):
         return CollaborationRegistry(self.config, self.env)
 
+    def individual_allowed(self, username):
+        try:
+            with RegistryForOwner(self.config, self.env) as registry:
+                user, _ = registry.user(username)
+                return user.issuer == self.config.auth_issuer
+        except Exception:
+            return False
+
     def prepare(self, username):
         with self.registry() as registry:
             session = registry.claim(username)
         attempt = None
+        doc = None
         try:
             doc, policy = self.identity(username)
             self.image(policy)
@@ -87,6 +96,9 @@ class CollaborationBroker(Broker):
             }
         except Exception:
             self.clear_bundle(session["id"])
+            if doc is not None:
+                with suppress(Exception):
+                    self.networks.remove(doc)
             with self.registry() as registry:
                 registry.update(session["id"], status="failed")
             if attempt:
@@ -106,9 +118,19 @@ class CollaborationBroker(Broker):
 
     def initialize_generation(self, doc, home, body=None):
         generation = home / "generations" / str(doc.epoch)
-        if generation.is_symlink():
-            raise WorkspaceError("unsafe collaboration generation")
         source = generation / "source" / doc.filename
+        if any(
+            path.is_symlink()
+            for path in (
+                home,
+                home / "generations",
+                generation,
+                generation / "source",
+                generation / "state",
+                source,
+            )
+        ):
+            raise WorkspaceError("unsafe collaboration generation")
         if source.exists():
             if body is not None:
                 if notebook(source.read_bytes()) != notebook(body):
@@ -248,7 +270,11 @@ class CollaborationBroker(Broker):
                         )
                         continue
                     doc, policy = self.identity(session["username"])
-                    self.homes.inspect(doc, policy.home_bytes)
+                    try:
+                        self.homes.inspect(doc, policy.home_bytes)
+                    except WorkspaceError:
+                        self.finish(session, "failed", checkpoint=False)
+                        continue
                     with self.registry() as registry:
                         last = registry.db.execute(
                             "SELECT created_at FROM collaboration_snapshot WHERE session_id=%s "

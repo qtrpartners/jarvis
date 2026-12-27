@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import hmac
 import json
+import logging
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,7 +51,7 @@ def control(handler):
     return hmac.compare_digest(token, "token " + os.environ["JUPYTERHUB_API_TOKEN"])
 
 
-async def permit(handler):
+async def permit(handler, *, record=False):
     identity = handler.identity_provider
     token = identity.hub_auth.get_token(handler)
     if not token or not handler.current_user:
@@ -59,7 +60,9 @@ async def permit(handler):
     address = os.environ["JUPYTERHUB_API_URL"].rstrip("/")
     request = HTTPRequest(
         address + f"/collaboration/{s['document']}/authorize?epoch={s['epoch']}",
-        headers={"Authorization": "token " + token},
+        method="POST" if record else "GET",
+        headers={"Authorization": "token " + token, "Content-Type": "application/json"},
+        body=b'{"event":"connect"}' if record else None,
         request_timeout=5,
         connect_timeout=2,
         follow_redirects=False,
@@ -303,6 +306,11 @@ class GuardedSocket(YDocWebSocketHandler):
 
     async def open(self, room_id):
         await super().open(room_id)
+        try:
+            await permit(self, record=True)
+        except Exception:
+            self.close(1008, "Collaboration permission ended")
+            return
         state(self).connections.add(self)
         self._revocation = asyncio.create_task(self.watch())
 
@@ -441,8 +449,24 @@ class DeniedHandler(APIHandler):
         raise web.HTTPError(403, "Editing room surface denied")
 
 
+class RoomLogFilter(logging.Filter):
+    """No arbitrary source, protocol bytes, tokens or exception text in room logs."""
+
+    def filter(self, record):
+        error = record.exc_info[0].__name__ if record.exc_info and record.exc_info[0] else "event"
+        record.msg = "collaboration_log %s kind=%s"
+        record.args = (record.levelname, error)
+        record.exc_info = record.exc_text = record.stack_info = None
+        return True
+
+
 class CollaborationExtension(YDocExtension):
     name = "jobs.common.collaboration.server"
+
+    def initialize(self):
+        super().initialize()
+        for handler in self.serverapp.log.handlers:
+            handler.addFilter(RoomLogFilter())
 
     def initialize_handlers(self):
         super().initialize_handlers()

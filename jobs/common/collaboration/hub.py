@@ -37,6 +37,8 @@ def synchronize(db, users):
                 db.add(bot)
                 db.commit()
                 roles.assign_default_roles(db, bot)
+            if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
+                raise WorkspaceError("collaboration account privilege drift")
             users[bot]
             group_name = "rtc-" + doc.id
             group = orm.Group.find(db, group_name)
@@ -52,6 +54,8 @@ def synchronize(db, users):
                 },
             )
             roles.grant_role(db, group, role)
+            if any(other.id != role.id for other in group.roles):
+                raise WorkspaceError("collaboration group privilege drift")
             try:
                 names = registry.editors(doc.id)
             except WorkspaceError:
@@ -61,8 +65,7 @@ def synchronize(db, users):
 
 
 class AuthorizationHandler(APIHandler):
-    @needs_scope("access:servers", post_filter=True)
-    async def get(self, identifier):
+    def authorize(self, identifier, *, record=False):
         actor = self.current_user
         if not isinstance(actor, User):
             raise web.HTTPError(403)
@@ -83,21 +86,32 @@ class AuthorizationHandler(APIHandler):
                 ]
                 if len(sessions) != 1:
                     raise web.HTTPError(403)
-            self.finish({"actor": actor.name, "epoch": epoch, "document": doc.id})
+                if record:
+                    registry.event(actor.name, doc.id, "collaboration_connect", sessions[0]["id"])
+                    registry.db.commit()
+            return {"actor": actor.name, "epoch": epoch, "document": doc.id}
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403) from None
+
+    @needs_scope("access:servers", post_filter=True)
+    async def get(self, identifier):
+        self.finish(self.authorize(identifier))
+
+    @needs_scope("access:servers", post_filter=True)
+    async def post(self, identifier):
+        if len(self.request.body) > 128 or self.get_json_body() != {"event": "connect"}:
+            raise web.HTTPError(400)
+        self.finish(self.authorize(identifier, record=True))
 
 
 class CollaborationHandler(APIHandler):
     def actor(self):
-        from jobs.common.workspaces.hub import broker
-
         user = self.current_user
         scope = "read:users" if self.request.method == "GET" else "servers"
         if (
             not isinstance(user, User)
             or not has_scope(f"{scope}!user={user.name}", self.parsed_scopes, db=self.db)
-            or not broker().allowed(user.name)
+            or not collaboration().individual_allowed(user.name)
         ):
             raise web.HTTPError(403)
         return user.name

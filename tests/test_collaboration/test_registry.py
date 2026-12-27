@@ -19,6 +19,18 @@ def store(f):
     return CollaborationRegistry(f["config"], f["controller_env"])
 
 
+def test_individual_authentication_never_treats_a_room_account_as_a_person(collaboration):
+    from jobs.common.collaboration.broker import CollaborationBroker
+
+    f = collaboration
+    service = object.__new__(CollaborationBroker)
+    service.config, service.env = f["config"], f["controller_env"]
+    assert service.individual_allowed("alice")
+    assert service.individual_allowed("bob")
+    assert not service.individual_allowed(f["document"].username)
+    assert not service.individual_allowed("unknown")
+
+
 def test_native_grants_fresh_revocation_and_protected_facts(collaboration):
     f = collaboration
     doc = f["document"]

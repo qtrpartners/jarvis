@@ -96,7 +96,7 @@ DECLARE d public.collaboration_document; BEGIN
   ON CONFLICT(document_id,username) DO UPDATE SET mode=excluded.mode;
  END IF;
  INSERT INTO public.workspace_event VALUES(replace(gen_random_uuid()::text,'-',''),h,a,did,
- 'collaboration_grant_'||permission,NULL,NULL,clock_timestamp());
+ 'collaboration_grant_'||permission||':'||target||':epoch='||d.epoch,NULL,NULL,clock_timestamp());
 END $$;
 CREATE FUNCTION collaboration_snapshot_put(h TEXT,a TEXT,did TEXT,e BIGINT,sid TEXT,body BYTEA,platform BOOLEAN)
  RETURNS TEXT LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
@@ -160,7 +160,7 @@ DECLARE d public.collaboration_document; BEGIN
  PERFORM public.collaboration_snapshot_get(h,a,did,cid);
  UPDATE public.collaboration_document SET epoch=epoch+1,state='restoring',latest_snapshot=cid WHERE id=did;
  INSERT INTO public.workspace_event VALUES(replace(gen_random_uuid()::text,'-',''),h,a,did,
- 'collaboration_restore_begin',NULL,NULL,clock_timestamp());
+ 'collaboration_restore_begin:epoch='||(d.epoch+1),NULL,NULL,clock_timestamp());
  RETURN d.epoch+1;
 END $$;
 CREATE FUNCTION collaboration_restore_finish(h TEXT,a TEXT,did TEXT,e BIGINT)
@@ -172,7 +172,7 @@ BEGIN
  UPDATE public.collaboration_document SET state='ready' WHERE id=did AND hub=h AND owner=a AND epoch=e AND state='restoring';
  IF NOT FOUND THEN RAISE EXCEPTION 'collaboration restore denied'; END IF;
  INSERT INTO public.workspace_event VALUES(replace(gen_random_uuid()::text,'-',''),h,a,did,
- 'collaboration_restore_finish',NULL,NULL,clock_timestamp());
+ 'collaboration_restore_finish:epoch='||e,NULL,NULL,clock_timestamp());
 END $$;
 DO $$ DECLARE f RECORD; BEGIN
  FOR f IN SELECT oid::regprocedure AS signature FROM pg_proc WHERE pronamespace='public'::regnamespace

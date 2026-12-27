@@ -149,7 +149,7 @@ class CollaborationRegistry(Registry):
             "(%s,%s,%s,%s,%s,%s,%s,%s,'starting',NULL,NULL,NULL)",
             (identifier, doc.id, username, doc.hub, policy.id, doc.epoch, now, deadline),
         )
-        self.event(doc.owner, doc.id, "collaboration_claim", identifier)
+        self.event("platform", doc.id, "collaboration_claim", identifier)
         self.db.commit()
         return {
             "id": identifier,

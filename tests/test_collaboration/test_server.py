@@ -141,3 +141,23 @@ def test_room_handler_preserves_normal_individual_authentication(monkeypatch):
     user = SimpleNamespace(name="alice")
     assert asyncio.run(handler.refresh_auth(user, force=True)) is user
     assert called == [("alice", True)]
+
+
+def test_room_log_filter_drops_freeform_source_and_exception_text():
+    pytest.importorskip("jupyter_server_ydoc")
+    import logging
+
+    from jobs.common.collaboration.server import RoomLogFilter
+
+    record = logging.LogRecord(
+        "rtc",
+        logging.ERROR,
+        __file__,
+        1,
+        "unsafe %s",
+        ("SOURCE_SENTINEL",),
+        (RuntimeError, RuntimeError("EXCEPTION_SENTINEL"), None),
+    )
+    assert RoomLogFilter().filter(record)
+    text = logging.Formatter().format(record)
+    assert "SENTINEL" not in text and "RuntimeError" in text
