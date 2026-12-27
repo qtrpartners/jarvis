@@ -856,10 +856,27 @@ print('REX006_PIDS_ENFORCED')
                     json={"action": "revoke", "target": users["bob"].username},
                 )
                 assert revoked.status_code == 200, revoked.status_code
-                assert api.get(
+                old_server = api.get(
                     servers["bob"] + "api/kernels",
                     headers={"Authorization": "token " + tokens["bob"]},
-                ).status_code in {401, 403, 404, 503}
+                )
+                from docker.errors import NotFound
+
+                with pytest.raises(NotFound):
+                    client.containers.get(peer.id)
+                if old_server.status_code == 302:
+                    from urllib.parse import urljoin, urlparse
+
+                    location = old_server.headers["location"]
+                    redirect = urlparse(urljoin(servers["bob"], location))
+                    assert redirect.netloc in {
+                        urlparse(config.public_url).netloc,
+                        urlparse(servers["bob"]).netloc,
+                    }
+                    assert redirect.path.startswith("/hub/")
+                    assert tokens["bob"] not in location
+                else:
+                    assert old_server.status_code in {401, 403, 404, 503}
                 with httpx.Client(
                     trust_env=False, timeout=10, headers={"Authorization": "token " + tokens["bob"]}
                 ) as revoked_api:
