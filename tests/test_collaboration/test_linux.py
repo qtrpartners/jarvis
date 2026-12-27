@@ -59,6 +59,8 @@ async def eventually(fn, timeout=60):
 
 
 async def choose_edit_only(page):
+    if "/hub/api/oauth2/authorize" in page.url:
+        await page.locator('button[type="submit"],input[type="submit"]').first.click()
     await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
     # Jupyter's maintained notebook factory asks for a kernel even when the
     # server has none. Choose its explicit No Kernel action; never dismiss an
@@ -69,7 +71,6 @@ async def choose_edit_only(page):
 
 
 async def browsers(f, config, evidence, restart):
-    from playwright.async_api import Error as BrowserError
     from playwright.async_api import async_playwright
 
     from jobs.common.collaboration.broker import CollaborationBroker
@@ -79,16 +80,14 @@ async def browsers(f, config, evidence, restart):
     contexts = []
     pages = []
     tokens = {}
-    interrupted = False
-    bob_routes = []
-    bob_sockets = []
 
-    async def route_bob(route):
-        if interrupted:
-            await route.close(code=1001, reason="qualification transport interruption")
-            return
-        route.connect_to_server()
-        bob_routes.append(route)
+    async def active_bob():
+        return await pages[1].evaluate("""() => window.__rex007Sockets
+            .map((socket,index) => socket.readyState === 1 ? index : -1)
+            .filter(index => index >= 0)""")
+
+    async def select_no_kernel(dialog):
+        await dialog.get_by_role("button", name="No Kernel", exact=True).click()
 
     failures = Counter()
     evidence["browser_http_failures"] = failures
@@ -123,18 +122,29 @@ async def browsers(f, config, evidence, restart):
         try:
             for actor, user in f["workspace_users"].items():
                 context = await browser.new_context()
+                if actor == "bob":
+                    await context.add_init_script("""(() => {
+                      const NativeWebSocket = window.WebSocket;
+                      window.__rex007Sockets = [];
+                      window.WebSocket = class extends NativeWebSocket {
+                        constructor(...args) {
+                          super(...args);
+                          if (String(args[0]).includes('/api/collaboration/room/')) {
+                            window.__rex007Sockets.push(this);
+                          }
+                        }
+                      };
+                    })();""")
                 contexts.append(context)
                 page = await context.new_page()
+                await page.add_locator_handler(
+                    page.locator(".jp-Dialog").filter(
+                        has=page.get_by_text("Select Kernel", exact=True)
+                    ),
+                    select_no_kernel,
+                )
                 page.on("response", response_failure)
                 pages.append(page)
-                if actor == "bob":
-                    await page.route_web_socket("**/api/collaboration/room/**", route_bob)
-                    page.on(
-                        "websocket",
-                        lambda ws: (
-                            bob_sockets.append(ws) if "/api/collaboration/room/" in ws.url else None
-                        ),
-                    )
                 await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
                 await page.locator('input[name="username"]').fill(user.username)
                 await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
@@ -243,16 +253,20 @@ async def browsers(f, config, evidence, restart):
                 await asyncio.gather(insert(0, "# ALICE_LIVE\n", True), insert(1, "\n# BOB_LIVE"))
                 live = await eventually(converged)
                 evidence["concurrent_edit_convergence"] = True
-                active = [ws for ws in bob_sockets if not ws.is_closed()]
+                active = await active_bob()
                 assert active
-                interrupted = True
+                await pages[1].evaluate("""() => window.__rex007Sockets
+                    .filter(socket => socket.readyState === 1)
+                    .forEach(socket =>
+                        socket.close(4001,'qualification transport interruption'))""")
                 await contexts[1].set_offline(True)
-                for route in list(bob_routes):
-                    with suppress(BrowserError):
-                        await route.close(code=1001, reason="qualification transport interruption")
 
                 async def disconnected():
-                    return all(ws.is_closed() for ws in active)
+                    return await pages[1].evaluate(
+                        """indices => indices.every(
+                        index => window.__rex007Sockets[index].readyState === 3)""",
+                        active,
+                    )
 
                 await eventually(disconnected)
                 evidence["interrupted_transport_connections"] = len(active)
@@ -260,7 +274,6 @@ async def browsers(f, config, evidence, restart):
                 await insert(0, "\n# ALICE_ONLINE")
                 assert "BOB_OFFLINE" not in await source(0)
                 assert "ALICE_ONLINE" not in await source(1)
-                interrupted = False
                 await contexts[1].set_offline(False)
 
                 async def reconnected():
@@ -279,6 +292,15 @@ async def browsers(f, config, evidence, restart):
                 evidence["authoritative_saved_source_sha256"] = hashlib.sha256(saved).hexdigest()
                 with CollaborationRegistry(config, f["controller_env"]) as registry:
                     original_session = registry.sessions()[0]
+                original_charge = (
+                    f["owner"]
+                    .execute(
+                        "SELECT cpu_seconds,memory_seconds FROM resource_attempt WHERE id=%s",
+                        (original_session["attempt_id"],),
+                    )
+                    .fetchone()
+                )
+                f["owner"].commit()
                 await asyncio.to_thread(restart)
                 with CollaborationRegistry(config, f["controller_env"]) as registry:
                     adopted = registry.sessions()[0]
@@ -369,7 +391,7 @@ print('DENIED')
                 result = container.exec_run(["python", "-c", probe], user=str(doc.uid))
                 assert result.exit_code == 0 and b"DENIED" in result.output
                 evidence["database_metadata_egress_denied"] = True
-                active = [ws for ws in bob_sockets if not ws.is_closed()]
+                active = await active_bob()
                 assert active
                 revoked = await api.post(
                     endpoint,
@@ -486,6 +508,67 @@ print('DENIED')
                 assert result.exit_code == 0 and b"DENIED" in result.output
                 evidence["private_peer_network_denied"] = True
                 assert (await api.post(endpoint, json={"action": "stop"})).status_code == 200
+                assert (
+                    await api.post(
+                        config.public_url + "/hub/api/workspaces", json={"action": "stop"}
+                    )
+                ).status_code == 200
+                from jobs.common.workspaces import admin as workspace_admin
+
+                idle_policy = f["workspace_policy"].model_copy(
+                    update={
+                        "id": "collaboration_idle_v1",
+                        "ttl_seconds": 45,
+                        "idle_seconds": 8,
+                    }
+                )
+                workspace_admin.policy(f["owner"], idle_policy)
+                f["owner"].execute(
+                    "UPDATE collaboration_document SET policy_id=%s WHERE id=%s",
+                    (idle_policy.id, doc.id),
+                )
+                f["owner"].commit()
+                assert (await api.post(endpoint, json={"action": "start"})).status_code == 200
+                await eventually(room_ready, 150)
+
+                async def idle_finished():
+                    result = (
+                        f["owner"]
+                        .execute(
+                            "SELECT status FROM collaboration_session WHERE policy_id=%s",
+                            (idle_policy.id,),
+                        )
+                        .fetchone()
+                    )
+                    f["owner"].commit()
+                    return result == ("idle",)
+
+                await eventually(idle_finished, 60)
+                evidence["idle_shutdown_with_periodic_checkpoints"] = True
+                retained_charge = (
+                    f["owner"]
+                    .execute(
+                        "SELECT cpu_seconds,memory_seconds,status FROM resource_attempt "
+                        "WHERE id=%s",
+                        (original_session["attempt_id"],),
+                    )
+                    .fetchone()
+                )
+                outcomes = (
+                    f["owner"]
+                    .execute(
+                        "SELECT status,count(*) FROM collaboration_session "
+                        "GROUP BY status ORDER BY status"
+                    )
+                    .fetchall()
+                )
+                f["owner"].commit()
+                assert retained_charge[:2] == original_charge and retained_charge[2] == "cancelled"
+                assert all(
+                    status not in {"starting", "running", "stopping"} for status, _ in outcomes
+                )
+                evidence["session_outcomes"] = {status: count for status, count in outcomes}
+                evidence["reserved_charges_retained"] = True
                 evidence["qualified"] = True
         finally:
             for context in contexts:

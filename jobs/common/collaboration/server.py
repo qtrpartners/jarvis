@@ -461,8 +461,6 @@ class SnapshotHandler(APIHandler):
                 )
                 if sockets:
                     room = sockets[0].room
-                    body = notebook(json.dumps(await room._document.aget()).encode())
-                    await room._maybe_save_document(None, save_now=True)
                 else:
                     # A retained room can outlive its last connection. Read that
                     # room if present; never snapshot stale autosave bytes.
@@ -474,25 +472,28 @@ class SnapshotHandler(APIHandler):
                         ),
                         None,
                     )
-                    if room is not None:
-                        body = notebook(json.dumps(await room._document.aget()).encode())
-                        await room._maybe_save_document(None, save_now=True)
-                    else:
-                        body = notebook(
-                            Path(
-                                self.contents_manager.root_dir, settings()["filename"]
-                            ).read_bytes()
-                        )
-                actual = notebook(
-                    Path(self.contents_manager.root_dir, settings()["filename"]).read_bytes()
+                path = Path(self.contents_manager.root_dir, settings()["filename"])
+                body = (
+                    await consistent_source(room, path)
+                    if room is not None
+                    else notebook(path.read_bytes())
                 )
-                if body != actual:
-                    raise web.HTTPError(409, "Room save did not converge")
                 self.set_header("Content-Type", "application/octet-stream")
                 self.finish(body)
             finally:
                 for barrier in barriers:
                     barrier.release.set()
+
+
+async def consistent_source(room, path):
+    body = notebook(json.dumps(await room._document.aget()).encode())
+    # Platform checks must not manufacture source-write activity and defeat the
+    # independent idle watchdog. Flush only a model that differs from disk.
+    if body != notebook(path.read_bytes()):
+        await room._maybe_save_document(None, save_now=True)
+    if body != notebook(path.read_bytes()):
+        raise web.HTTPError(409, "Room save did not converge")
+    return body
 
 
 class EmptyHandler(APIHandler):

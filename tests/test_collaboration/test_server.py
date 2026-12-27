@@ -106,6 +106,27 @@ def test_actual_contents_save_roundtrip_and_file_boundary(tmp_path, monkeypatch)
     asyncio.run(run())
 
 
+def test_unchanged_snapshot_does_not_renew_source_idle_activity(tmp_path):
+    pytest.importorskip("jupyter_server_ydoc")
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from jobs.common.collaboration.server import consistent_source
+
+    model = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("answer=42\n")])
+    raw = notebook(json.dumps(model).encode())
+    path = tmp_path / "study.ipynb"
+    path.write_bytes(raw)
+    before = path.stat().st_mtime_ns
+    save = AsyncMock(side_effect=AssertionError("unchanged source must not be rewritten"))
+    room = SimpleNamespace(
+        _document=SimpleNamespace(aget=AsyncMock(return_value=model)), _maybe_save_document=save
+    )
+    assert asyncio.run(consistent_source(room, path)) == raw
+    assert path.stat().st_mtime_ns == before
+    save.assert_not_called()
+
+
 def test_presence_attributes_authentically_and_ignores_foreign_updates_and_relays():
     pytest.importorskip("jupyter_server_ydoc")
     from pycrdt import Decoder, Encoder, create_awareness_message, read_message
