@@ -309,6 +309,12 @@ def certify_recovery(
         if canonical_json(restored) != raw:
             raise ResearchError("recovery target does not match the trusted backup")
     records = value["tables"]["publication_record"]
+    reviews = value["tables"]["publication_review"]
+    review_hashes = {
+        item["id"]: item["sha256"]
+        for row in reviews["rows"]
+        if (item := dict(zip(reviews["columns"], row, strict=True)))["payload"] is not None
+    }
     with owner(source, env) as connection:
         source_identity = connection.execute(
             "SELECT current_database(),oid,inet_server_addr()::text,inet_server_port() "
@@ -335,8 +341,14 @@ def certify_recovery(
                 raise ResearchError("source changed before recovery certification")
             connection.execute(
                 "INSERT INTO public.publication_recovery VALUES "
-                "(%s,%s,%s,%s,clock_timestamp(),session_user) ON CONFLICT DO NOTHING",
-                (record["id"], record["sha256"], expected_sha256, hashlib.sha256(raw).hexdigest()),
+                "(%s,%s,%s,%s,clock_timestamp(),session_user,%s) ON CONFLICT DO NOTHING",
+                (
+                    record["id"],
+                    record["sha256"],
+                    expected_sha256,
+                    hashlib.sha256(raw).hexdigest(),
+                    Jsonb(review_hashes),
+                ),
             )
             verified.append(record["id"])
     return {

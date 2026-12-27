@@ -138,3 +138,40 @@ def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp
         download_report(report, tmp_path / "unapproved", f["environment"]())
     with pytest.raises(ResearchError, match="not owner-approved"):
         download_report(report, f["downloads"] / ".." / "escaped", f["environment"]())
+
+
+def test_exact_review_revocation_and_download_failure_cleanup(publication, monkeypatch):
+    f = publication
+    uri, _ = f["run"]()
+    draft = prepare_report(uri, f["project"], spec(f), "active_v1", f["environment"]())
+    review = review_report(draft, "published_v1", env=f["environment"]("ops"))
+    with store(f, "ops") as reviewer:
+        sealed = reviewer._call(
+            "SELECT payload FROM publication_review WHERE id=%s", (review["review_id"],)
+        )[0]
+        import json
+
+        value = json.loads(bytes(sealed))
+        value["draft"]["spec"]["title"] = "Changed after approval"
+        with pytest.raises(ResearchError):
+            reviewer.seal_review(review["review_id"], value)
+        reviewer.revoke_review(review["review_id"])
+    with pytest.raises(ResearchError):
+        publish_report(review["review_id"], f["environment"]())
+    fresh = review_report(draft, "published_v1", env=f["environment"]("ops"))
+    report = publish_report(fresh["review_id"], f["environment"]())
+    original = PublicationStore.get
+    calls = 0
+
+    def final_authorization_failure(self, identifier):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise ResearchError("simulated final authorization denial")
+        return original(self, identifier)
+
+    monkeypatch.setattr(PublicationStore, "get", final_authorization_failure)
+    destination = f["downloads"] / "revoked"
+    with pytest.raises(ResearchError, match="final authorization"):
+        download_report(report, destination, f["environment"]())
+    assert not destination.exists()

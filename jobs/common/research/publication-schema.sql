@@ -44,7 +44,9 @@ CREATE TABLE publication_review (
  policy_id TEXT NOT NULL REFERENCES publication_policy(id),
  reserved_at TIMESTAMPTZ NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
  payload BYTEA, sha256 TEXT, sealed_at TIMESTAMPTZ, revoked_at TIMESTAMPTZ,
- CHECK((payload IS NULL)=(sha256 IS NULL) AND (payload IS NULL)=(sealed_at IS NULL)),
+ purged_at TIMESTAMPTZ,
+ CHECK((sha256 IS NULL)=(sealed_at IS NULL)),
+ CHECK((payload IS NULL)=(sealed_at IS NULL OR purged_at IS NOT NULL)),
  CHECK(payload IS NULL OR (octet_length(payload)<=16000000 AND encode(sha256(payload),'hex')=sha256))
 );
 CREATE TABLE publication_hold (
@@ -55,7 +57,8 @@ CREATE TABLE publication_hold (
 CREATE TABLE publication_recovery (
  record_id TEXT NOT NULL REFERENCES publication_record(id), sha256 TEXT NOT NULL,
  backup_sha256 TEXT NOT NULL, restored_digest TEXT NOT NULL, verified_at TIMESTAMPTZ NOT NULL,
- verified_by TEXT NOT NULL, PRIMARY KEY(record_id,backup_sha256)
+ verified_by TEXT NOT NULL, review_hashes JSONB NOT NULL DEFAULT '{}',
+ PRIMARY KEY(record_id,backup_sha256)
 );
 CREATE TABLE publication_event (
  id TEXT PRIMARY KEY, recorded_at TIMESTAMPTZ NOT NULL, environment TEXT NOT NULL,
@@ -140,7 +143,7 @@ BEGIN
  THEN RAISE EXCEPTION 'publication producer run denied'; END IF;
  SELECT * INTO p FROM public.publication_policy WHERE id=pol AND environment=a.environment AND project=a.project FOR SHARE;
  IF NOT FOUND OR octet_length(body)>16000000 OR k NOT IN ('cache','draft','scratch')
- OR p.lifecycle<>CASE WHEN k='scratch' THEN 'scratch' ELSE 'active' END
+ OR p.lifecycle<>(CASE WHEN k='scratch' THEN 'scratch' ELSE 'active' END)
  THEN RAISE EXCEPTION 'publication policy denied'; END IF;
  dg:=encode(sha256(body),'hex'); data:=convert_from(body,'UTF8')::jsonb;
  pins:=CASE WHEN k='cache' THEN data->'identity'->'inputs' WHEN k='draft' THEN data->'manifest'->'inputs' ELSE '[]'::jsonb END;
@@ -202,7 +205,7 @@ BEGIN
  SELECT * INTO p FROM public.publication_policy WHERE id=pol AND environment=a.environment AND project=a.project FOR SHARE;
  IF NOT FOUND OR p.lifecycle NOT IN ('published','regulated') THEN RAISE EXCEPTION 'publication review policy denied'; END IF;
  INSERT INTO public.publication_review VALUES(review_id,draft,a.login,a.principal,p.id,clock_timestamp(),
- clock_timestamp()+ttl*interval '1 second',NULL,NULL,NULL,NULL) RETURNING * INTO v;
+ clock_timestamp()+ttl*interval '1 second',NULL,NULL,NULL,NULL,NULL) RETURNING * INTO v;
  PERFORM public.publication_log('review_reserved',draft,r.sha256,review_id); RETURN v;
 END $$;
 CREATE FUNCTION publication_review_seal(review_id TEXT, body BYTEA) RETURNS TEXT
@@ -213,6 +216,7 @@ BEGIN
  SELECT * INTO v FROM public.publication_review WHERE id=review_id AND reviewer_login=a.login FOR UPDATE;
  IF NOT FOUND OR NOT public.publication_has_capability('review') OR v.expires_at<=clock_timestamp()
  OR v.revoked_at IS NOT NULL
+ OR v.purged_at IS NOT NULL
  OR octet_length(body)>16000000 THEN RAISE EXCEPTION 'publication review sealing denied'; END IF;
  dg:=encode(sha256(body),'hex');
  IF v.payload IS NOT NULL THEN
@@ -317,10 +321,25 @@ BEGIN
  THEN RETURN 'legal_hold'; END IF;
  IF EXISTS(SELECT 1 FROM public.publication_reference f JOIN public.publication_record parent ON parent.id=f.parent
  WHERE f.child=rid AND parent.payload IS NOT NULL) THEN RETURN 'referenced'; END IF;
- IF NOT EXISTS(SELECT 1 FROM public.publication_recovery WHERE record_id=rid AND sha256=r.sha256)
+ IF NOT EXISTS(SELECT 1 FROM public.publication_recovery recovery
+ WHERE recovery.record_id=rid AND recovery.sha256=r.sha256
+ AND NOT EXISTS(SELECT 1 FROM public.publication_review v
+ WHERE v.payload IS NOT NULL AND (v.draft_id=rid OR v.id=r.metadata->>'review_id')
+ AND NOT EXISTS(SELECT 1 FROM public.publication_record d
+   WHERE d.id=v.draft_id AND d.id<>rid AND d.payload IS NOT NULL)
+ AND NOT EXISTS(SELECT 1 FROM public.publication_record pub WHERE pub.kind='report'
+   AND pub.id<>rid AND pub.metadata->>'review_id'=v.id AND pub.payload IS NOT NULL)
+ AND recovery.review_hashes->>v.id IS DISTINCT FROM v.sha256))
  THEN RETURN 'recovery_unverified'; END IF;
  IF dry_run THEN RETURN 'eligible'; END IF;
  UPDATE public.publication_record SET payload=NULL,purged_at=clock_timestamp() WHERE id=rid;
+ -- Review bytes inherit the retained draft/report closure. Keep approval identity
+ -- and digests, but do not leave an ungoverned duplicate after its closure expires.
+ UPDATE public.publication_review v SET payload=NULL,purged_at=clock_timestamp()
+ WHERE v.payload IS NOT NULL AND (v.draft_id=rid OR v.id=r.metadata->>'review_id')
+ AND NOT EXISTS(SELECT 1 FROM public.publication_record d WHERE d.id=v.draft_id AND d.payload IS NOT NULL)
+ AND NOT EXISTS(SELECT 1 FROM public.publication_record pub WHERE pub.kind='report'
+   AND pub.metadata->>'review_id'=v.id AND pub.payload IS NOT NULL);
  PERFORM public.publication_log('purge',rid,r.sha256,'verified_recovery'); RETURN 'purged';
 END $$;
 
