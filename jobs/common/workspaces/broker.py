@@ -166,6 +166,27 @@ class Broker:
                 fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(canonical_json(value))
+            projection = {
+                "schema_version": 1,
+                "uid": user.uid,
+                "environment": policy.environment,
+                "project": policy.project,
+                "principal": user.analysis.principal,
+                "provider": self.config.secret_provider,
+                "expires_at": session["deadline"].isoformat(),
+                "sources": [
+                    hashlib.sha256(s.model_dump_json().encode()).hexdigest() for s in sources
+                ],
+                "credentials": {
+                    key: {
+                        "reference": reference,
+                        "sha256": hashlib.sha256(environment[key].encode()).hexdigest(),
+                    }
+                    for key, reference in user.secret_refs.items()
+                },
+            }
+            (directory / "projection.json").write_bytes(canonical_json(projection))
+            (directory / "projection.json").chmod(0o444)
             ca = self.env.get("RP_WORKSPACE_DATABASE_CA_FILE")
             if ca:
                 path = Path(ca)
@@ -299,7 +320,7 @@ class Broker:
     def clear_bundle(self, session_id):
         directory = self.config.root / "sessions" / session_id
         if directory.exists():
-            for name in ("environment.json", "claims.json", "ca.pem"):
+            for name in ("environment.json", "claims.json", "ca.pem", "projection.json"):
                 path = directory / name
                 if path.is_file() and not path.is_symlink():
                     path.unlink()

@@ -15,6 +15,7 @@ CREATE TABLE workspace_user (
  issuer TEXT NOT NULL, subject TEXT NOT NULL, uid BIGINT NOT NULL UNIQUE CHECK(uid>=100001),
  research_login TEXT NOT NULL UNIQUE REFERENCES research_identity(login),
  policy_id TEXT NOT NULL REFERENCES workspace_policy(id), binding JSONB NOT NULL,
+ binding_exact TEXT NOT NULL CHECK(octet_length(binding_exact)<=200000 AND binding_exact::jsonb=binding),
  enabled BOOLEAN NOT NULL DEFAULT FALSE, revoked_at TIMESTAMPTZ,
  UNIQUE(issuer,subject)
 );

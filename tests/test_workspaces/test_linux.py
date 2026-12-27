@@ -164,6 +164,103 @@ def execute(server, token, code):
     return "".join(output)
 
 
+def qualify_projection(client, image, bundle, uid):
+    """Real unprivileged/read-only mount; no provider request or database read."""
+    from datetime import UTC, datetime, timedelta
+
+    from jobs.common.data_access.models import Source
+
+    bundle.mkdir(mode=0o755)
+    bundle.chmod(0o755)
+    source = Source(
+        plugin="postgresql",
+        host="db.rex006.test",
+        database="projection_probe",
+        user="projection_probe",
+        credential_env="REX006_PROBE",
+    )
+    raw = json.dumps({"password": "synthetic-projection-only"})
+    metadata = {
+        "schema_version": 1,
+        "uid": uid,
+        "environment": "prod",
+        "project": "test_project",
+        "principal": "alice",
+        "provider": "gcp",
+        "expires_at": (datetime.now(UTC) + timedelta(minutes=10)).isoformat(),
+        "sources": [hashlib.sha256(source.model_dump_json().encode()).hexdigest()],
+        "credentials": {
+            "REX006_PROBE": {
+                "reference": "synthetic/no-provider-request",
+                "sha256": hashlib.sha256(raw.encode()).hexdigest(),
+            }
+        },
+    }
+    marker = bundle / "projection.json"
+    marker.write_text(json.dumps(metadata))
+    marker.chmod(0o444)
+    env = {
+        "RP_ENV": "prod",
+        "RP_COST_PROJECT": "test_project",
+        "RP_COST_OWNER": "alice",
+        "REX006_PROBE": raw,
+        "REX006_PROBE_SOURCE": source.model_dump_json(),
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "POLARS_MAX_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+    }
+    code = """import os,json
+from jobs.common.data_access.models import Source,ConfigurationError
+from jobs.common.data_access.adapters import _credentials
+source=Source.model_validate_json(os.environ['REX006_PROBE_SOURCE']);env=dict(os.environ)
+assert _credentials(source,env)==json.loads(env['REX006_PROBE'])
+for changed in [env|{'REX006_PROBE':'{\"password\":\"tampered\"}'},env|{'RP_COST_OWNER':'bob'}]:
+ try:_credentials(source,changed)
+ except ConfigurationError:pass
+ else:raise AssertionError('unverified production credential accepted')
+try:_credentials(source.model_copy(update={'user':'unregistered'}),env)
+except ConfigurationError:pass
+else:raise AssertionError('unregistered source accepted')
+print('VERIFIED_PROJECTION')
+"""
+    args = dict(
+        entrypoint="python",
+        user=f"{uid}:{uid}",
+        working_dir="/tmp",
+        network_mode="none",
+        read_only=True,
+        cap_drop=["ALL"],
+        security_opt=["no-new-privileges:true"],
+        mem_limit="256m",
+        pids_limit=32,
+        nano_cpus=1000000000,
+        volumes={str(bundle): {"bind": "/run/workspace", "mode": "ro"}},
+        environment=env,
+        remove=True,
+        labels={"jarvis.workspace.hub": "rex006", "jarvis.workspace.probe": "projection"},
+    )
+    assert b"VERIFIED_PROJECTION" in client.containers.run(image, ["-c", code], **args)
+    metadata["uid"] = uid + 1
+    marker.chmod(0o600)
+    marker.write_text(json.dumps(metadata))
+    marker.chmod(0o444)
+    denied = """import os
+from jobs.common.data_access.models import Source,ConfigurationError
+from jobs.common.data_access.adapters import _credentials
+try:_credentials(Source.model_validate_json(os.environ['REX006_PROBE_SOURCE']),os.environ)
+except ConfigurationError:print('FOREIGN_PROJECTION_DENIED')
+else:raise AssertionError('foreign UID accepted')
+"""
+    assert b"FOREIGN_PROJECTION_DENIED" in client.containers.run(image, ["-c", denied], **args)
+    return {
+        "production_projection_verified": True,
+        "tamper_and_foreign_source_denied": True,
+        "foreign_uid_denied": True,
+        "provider_requests": 0,
+    }
+
+
 def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub):
     """Actual restart adoption, watchdog expiry without Hub, idle, and authority loss."""
     from docker.errors import NotFound
@@ -397,6 +494,9 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
             wait_for(lambda: public.get(config.public_url + "/hub/login").status_code == 200)
 
     try:
+        evidence["credentials"] = qualify_projection(
+            client, f["workspace_policy"].image, tmp_path / "projection-probe", users["alice"].uid
+        )
         for actor, user in users.items():
             with pytest.raises(KeyError):
                 pwd.getpwnam(user.username)

@@ -13,7 +13,9 @@ username, stable native UID, immutable policy version, individual governed
 PostgreSQL identities and individual secret references. UIDs cannot collide with
 host logins or another registered workspace. A protected controller login cannot
 replace these facts, source grants, publication payloads or reserved charges.
-Registry tables enforce native PostgreSQL row security; users receive no workspace
+Registry tables enforce native PostgreSQL row security. Exact approved policy JSON is retained alongside
+its JSONB representation with a database equality constraint, preserving the
+column order used by existing governance hashes. Users receive no workspace
 DDL or table grants. The controller is a privileged platform component and can
 operate every server in its registered Hub. Host root, the Docker daemon, schema
 owners and approved runtime publishers remain trusted administrators.
@@ -30,7 +32,11 @@ the host kernel: this is container isolation, not a hardware security boundary.
 The owner-approved image digest and complete runtime profile are checked before
 spawn and again inside the server. Only the Hub's own scoped server credentials
 are inherited. The broker projects only the individual's approved database
-credential material. Market-data access continues through the governed database
+credential material. Production environment credentials are accepted only with a
+root-owned, read-only and unexpired projection manifest binding the native UID,
+project/principal, exact source hashes, approved cloud secret references and value
+hashes. Plain environment overrides remain denied; users receive no broker cloud
+identity. Market-data access continues through the governed database
 client and individual native grants. No shared VM metadata identity fallback is
 allowed; metadata, DNS fallback, peer networks and arbitrary internet egress are
 blocked by host rules. Explicit database endpoints and the private Hub API are
@@ -109,7 +115,8 @@ ext4/loop utilities, iptables, PAM or a verified HTTPS OAuth provider, and the
 locked proxy from `docker/workspace/proxy` using `npm ci`. Build the actual shared
 runtime in `docker/Dockerfile` and record its immutable digest/profile. Public
 Hub traffic requires HTTPS and separate per-user DNS subdomains behind a trusted
-frontend; no same-origin user content. The proxy listens on loopback. The private
+frontend, with both `public_url` and `subdomain_host` naming the same Hub origin
+and wildcard user DNS below it; no same-origin user content. The proxy listens on loopback. The private
 Hub API binds the private default Docker bridge interface, and must be reachable only from provisioned server bridges and administrative
 health monitoring. The controller owns only its approved private storage root
 and dedicated bridge/firewall chains; never run it against unrelated workloads.

@@ -81,10 +81,10 @@ def policy(db, value: WorkspacePolicy):
 def user(db, value: WorkspaceUser):
     encoded = value.model_dump(mode="json")
     row = db.execute(
-        "SELECT binding FROM workspace_user WHERE username=%s", (value.username,)
+        "SELECT binding_exact FROM workspace_user WHERE username=%s", (value.username,)
     ).fetchone()
     if row:
-        if row[0] != encoded:
+        if row[0] != value.model_dump_json():
             raise WorkspaceError("workspace identity binding cannot be replaced")
         return
     assert value.analysis.governance is not None
@@ -109,8 +109,8 @@ def user(db, value: WorkspaceUser):
         if bindings.get(alias) != expected:
             raise WorkspaceError("workspace source/audit identity is not individually approved")
     own_names = {s.user for s in [*candidates.values(), value.analysis.governance.authority]}
-    for (binding,) in db.execute("SELECT binding FROM workspace_user").fetchall():
-        other = WorkspaceUser.model_validate(binding)
+    for (binding,) in db.execute("SELECT binding_exact FROM workspace_user").fetchall():
+        other = WorkspaceUser.model_validate_json(binding)
         assert other.analysis.governance is not None
         names = {
             s.user
@@ -125,7 +125,7 @@ def user(db, value: WorkspaceUser):
                 "workspace users cannot share SQL identities or credential references"
             )
     db.execute(
-        "INSERT INTO workspace_user VALUES (%s,%s,%s,%s,%s,%s,%s,%s,TRUE,NULL)",
+        "INSERT INTO workspace_user VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,TRUE,NULL)",
         (
             value.username,
             value.hub,
@@ -135,6 +135,7 @@ def user(db, value: WorkspaceUser):
             native,
             value.policy_id,
             Jsonb(encoded),
+            value.model_dump_json(),
         ),
     )
 
@@ -184,7 +185,7 @@ def assign_policy(db, username: str, policy_id: str):
         ("workspace/" + scope[0] + "/" + scope[1],),
     )
     row = db.execute(
-        "SELECT u.binding FROM workspace_user u JOIN workspace_policy p ON p.hub=u.hub "
+        "SELECT u.binding_exact FROM workspace_user u JOIN workspace_policy p ON p.hub=u.hub "
         "WHERE u.username=%s AND p.id=%s FOR UPDATE OF u",
         (username, policy_id),
     ).fetchone()
@@ -196,11 +197,12 @@ def assign_policy(db, username: str, policy_id: str):
         (username,),
     ).fetchone():
         raise WorkspaceError("stop the workspace before changing its policy")
-    binding = WorkspaceUser.model_validate(row[0])
-    encoded = binding.model_copy(update={"policy_id": policy_id}).model_dump(mode="json")
+    binding = WorkspaceUser.model_validate_json(row[0])
+    changed = binding.model_copy(update={"policy_id": policy_id})
+    encoded = changed.model_dump(mode="json")
     db.execute(
-        "UPDATE workspace_user SET policy_id=%s,binding=%s WHERE username=%s",
-        (policy_id, Jsonb(encoded), username),
+        "UPDATE workspace_user SET policy_id=%s,binding=%s,binding_exact=%s WHERE username=%s",
+        (policy_id, Jsonb(encoded), changed.model_dump_json(), username),
     )
     owner_event(db, binding.hub, username, "policy_assign:" + policy_id)
 

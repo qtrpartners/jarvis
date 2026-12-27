@@ -206,8 +206,15 @@ def test_controller_admits_real_reservation_without_charge_update_permission(wor
 
 def test_native_identity_and_json_binding_must_remain_identical(workspace):
     f = workspace
+    with pytest.raises(psycopg.errors.CheckViolation):
+        f["owner"].execute(
+            "UPDATE workspace_user SET binding=jsonb_set(binding,'{uid}','100002') "
+            "WHERE username='alice'"
+        )
+    f["owner"].rollback()
     f["owner"].execute(
-        "UPDATE workspace_user SET binding=jsonb_set(binding,'{uid}','100002') "
+        "UPDATE workspace_user SET binding=jsonb_set(binding,'{uid}','100002'), "
+        "binding_exact=jsonb_set(binding,'{uid}','100002')::text "
         "WHERE username='alice'"
     )
     f["owner"].commit()
@@ -215,6 +222,26 @@ def test_native_identity_and_json_binding_must_remain_identical(workspace):
         store.user("alice")
     with registry(f) as store:
         assert store.user("bob")[0].uid == 100002
+
+
+def test_roundtrip_preserves_exact_approved_mapping_and_reads_native_source(workspace):
+    from datetime import UTC, date, datetime
+
+    from jobs.common.analysis import client
+
+    f = workspace
+    with registry(f) as store:
+        restored, _ = store.user("alice")
+    expected = f["workspace_users"]["alice"].analysis
+    assert restored.analysis.model_dump_json() == expected.model_dump_json()
+    env = f["env"] | {"RP_ENV": "dev", "RP_ANALYSIS_CONFIG": restored.analysis.model_dump_json()}
+    table, proof = client(env).read_partition(
+        "ohlcv_hourly",
+        date(2026, 12, 20),
+        snapshot="bars1",
+        as_of=datetime(2026, 12, 20, 23, 59, tzinfo=UTC),
+    )
+    assert table.num_rows == 3 and proof["contract_validation"]["verified"]
 
 
 def test_revocation_requires_operator_and_preserves_other_user(workspace):
