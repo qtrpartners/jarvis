@@ -1,0 +1,39 @@
+{
+  "all_new_charge_rows_retained": 7,
+  "api_baseline_restored": true,
+  "blocking_gate": "native cost accuracy: 13.6277602524% exceeds 10%",
+  "native_writer_privileges_unchanged": true,
+  "new_reserved_cpu_seconds": 12810,
+  "new_reserved_memory_gib_seconds": 25620,
+  "original_charge_rows_and_policy_keys_unchanged": true,
+  "original_hosts": [
+    {
+      "name": "research-stage-control",
+      "status": "RUNNING",
+      "zone": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a"
+    },
+    {
+      "name": "research-stage-feed",
+      "status": "RUNNING",
+      "zone": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a"
+    },
+    {
+      "name": "research-stage-notebook",
+      "status": "RUNNING",
+      "zone": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a"
+    },
+    {
+      "name": "research-stage-tracking",
+      "status": "RUNNING",
+      "zone": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a"
+    }
+  ],
+  "original_iam_bindings_preserved": true,
+  "original_sql_users": [
+    "jarvis_admission_writer",
+    "postgres"
+  ],
+  "p84_complete": false,
+  "temporary_jobs_accounts_secrets_databases_images_objects_bindings_remaining": 0,
+  "verified": true
+}

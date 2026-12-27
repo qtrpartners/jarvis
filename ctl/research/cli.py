@@ -26,6 +26,62 @@ app = typer.Typer(no_args_is_help=True, help=__doc__)
 app.command("session")(session)
 
 
+@app.command("observe")
+def observe(
+    start: str = typer.Option(...),
+    end: str = typer.Option(...),
+    receipt: Annotated[list[Path] | None, typer.Option("--receipt")] = None,
+) -> None:
+    """Scoped freshness, quality, compute/cost, queue and dependency coverage."""
+    from jobs.common.analysis import AnalysisPolicy
+    from jobs.common.research.observability import report
+
+    if receipt is None:
+        receipt = []
+    values = dict(os.environ) | config()
+    value = report(
+        AnalysisPolicy.from_env(values),
+        values,
+        date.fromisoformat(start),
+        date.fromisoformat(end),
+        receipts=receipt,
+    )
+    typer.echo(json.dumps(value, sort_keys=True))
+
+
+@app.command("export")
+def export_data(
+    dataset: str,
+    destination: str,
+    destination_environment: str = typer.Option(...),
+    columns: Annotated[list[str] | None, typer.Option("--column")] = None,
+    max_rows: int = 1000,
+    timeout_seconds: float = 30,
+    approval: str | None = None,
+    partition: str | None = None,
+    snapshot: str | None = None,
+) -> None:
+    """Publish a bounded Parquet artifact through individual grants and approvals."""
+    from jobs.common.data_access import Query
+    from jobs.common.research.exports import export
+
+    if columns is None:
+        columns = []
+    values = dict(os.environ) | config()
+    query = Query(
+        dataset=dataset,
+        columns=tuple(columns or ()),
+        max_rows=max_rows,
+        timeout_seconds=timeout_seconds,
+        approval_id=approval,
+        partition=date.fromisoformat(partition) if partition else None,
+        snapshot=snapshot,
+    )
+    typer.echo(
+        json.dumps(export(query, destination, destination_environment, values), sort_keys=True)
+    )
+
+
 @app.command("init")
 def init(destination: Path, name: str = typer.Option(...), owner: str = typer.Option(...)) -> None:
     initialize(destination, name, owner)

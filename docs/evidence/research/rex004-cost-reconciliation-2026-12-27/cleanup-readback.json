@@ -1,0 +1,14 @@
+{
+  "api_baseline_restored": true,
+  "new_cloud_workloads_or_builds": 0,
+  "original_failed_receipts_modified": false,
+  "original_host_states_preserved": true,
+  "original_iam_bindings_preserved": true,
+  "original_sql_users": [
+    "jarvis_admission_writer",
+    "postgres"
+  ],
+  "owned_jobs_accounts_secrets_databases_packages_objects_bindings_remaining": 0,
+  "verified": true,
+  "verified_at_utc": "2026-12-27T14:10:56.688595+00:00"
+}

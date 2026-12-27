@@ -1,0 +1,32 @@
+{
+  "baseline_passwords_rotated": false,
+  "blocking_finding": {
+    "estimated_usd": "0.00396220",
+    "measured_elapsed_seconds": 180.000615998,
+    "method": "180s instrumented stdlib CPU meter; single task/execution, identity preserved through terminal state",
+    "observed_allocation_estimate_usd": "0.00348700",
+    "observed_relative_error": "0.1362776025236593059936908517",
+    "provider_billable_seconds": 158.404016743,
+    "provider_cpu_allocation_seconds": 218.415576802,
+    "provider_memory_gib_seconds": 316.80837420713436,
+    "status": "unresolved; no tolerance relaxation or inferred missing units",
+    "threshold_relative": "0.10",
+    "workload_reference": "projects/qtr-jarvis-stage/locations/us-central1/jobs/rex004-d395834-meter-clean/executions/rex004-d395834-meter-clean-84kcl"
+  },
+  "conservative_cost_usd": "3.488311080660000000000000000",
+  "frozen_pilot_modified": false,
+  "native_access_export_isolation_revocation_passed": true,
+  "native_audit_restore_passed": true,
+  "native_cost_accuracy_passed": false,
+  "original_charges_and_worker_grants_preserved": true,
+  "p84_complete": false,
+  "schema_version": 1,
+  "scope": "gcp_owned_synthetic_component_engineering",
+  "source": "d3958348f87e9975d624678e598958e6545a61ae",
+  "tests": {
+    "full_passed": 961,
+    "github_checks_passed": 34,
+    "skipped": 15,
+    "type_checked_files": 100
+  }
+}

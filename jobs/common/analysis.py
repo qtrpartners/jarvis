@@ -26,6 +26,7 @@ from jobs.common.data_access.models import (
     Source,
 )
 from jobs.common.point_in_time.models import TemporalPolicy
+from jobs.common.research.governance import GovernanceConfig
 
 
 class AnalysisDenied(DataAccessError):
@@ -48,6 +49,7 @@ class AnalysisPolicy(Model):
     audit: Source
     catalog: dict[Name, dict[str, Any]] = Field(default_factory=dict)
     temporal_policy: TemporalPolicy | None = None
+    governance: GovernanceConfig | None = None
 
     @model_validator(mode="after")
     def approved(self) -> AnalysisPolicy:
@@ -224,11 +226,71 @@ class Governance:
         self.policy, self.env = policy, env
 
     @contextmanager
-    def query(self, query: Query) -> Iterator[dict[str, Any]]:
+    def query(
+        self,
+        query: Query,
+        *,
+        metadata: bool = False,
+        export_scope: dict[str, str] | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        from contextlib import ExitStack
+
+        from jobs.common.research.governance import Controls
+
+        with ExitStack() as stack:
+            controlled = {}
+            if export_scope is not None and self.policy.governance is None:
+                raise AnalysisDenied("research exports require individual governance")
+            if self.policy.governance is not None:
+                controls = stack.enter_context(Controls(self.policy, self.env))
+                controlled = stack.enter_context(
+                    controls.access(
+                        query,
+                        "export" if export_scope else "metadata" if metadata else "query",
+                        **(export_scope or {}),
+                    )
+                )
+            evidence = stack.enter_context(self._query(query))
+            evidence.update(controlled)
+            yield evidence
+            controlled.update(evidence)
+
+    def verify_source(self, source: Source, connection: Any) -> None:
+        if self.policy.governance is None:
+            return
+        from jobs.common.research.governance import Controls
+
+        names = [name for name, profile in self.policy.data.sources.items() if profile == source]
+        if len(names) != 1:
+            raise AnalysisDenied("research governance denied: ambiguous_source")
+        with Controls(self.policy, self.env) as controls:
+            controls.source(names[0], source, connection)
+
+    def approve_source(self, source: Source) -> None:
+        if self.policy.governance is None:
+            return
+        from jobs.common.research.governance import Controls
+
+        names = [name for name, profile in self.policy.data.sources.items() if profile == source]
+        if len(names) != 1:
+            raise AnalysisDenied("research governance denied: ambiguous_source")
+        with Controls(self.policy, self.env) as controls:
+            controls.preflight_source(names[0], source)
+
+    @contextmanager
+    def _query(self, query: Query) -> Iterator[dict[str, Any]]:
+        if self.policy.governance is not None:
+            from jobs.common.research.governance import Controls
+
+            with Controls(self.policy, self.env) as controls:
+                controls.preflight_source("audit", self.policy.audit)
         audit = QueryAudit(self.policy.audit, self.env)
         attempt = uuid.uuid4().hex
         evidence: dict[str, Any] = {"analysis_attempt_id": attempt}
         try:
+            if self.policy.governance is not None:
+                with Controls(self.policy, self.env) as controls:
+                    controls.source("audit", self.policy.audit, audit.store.connection)
             try:
                 self.policy.authorize(query)
             except AnalysisDenied:
@@ -252,19 +314,19 @@ class Governance:
             audit.close()
 
 
-def client():
+def client(env: Mapping[str, str] | None = None):
     """One entry point for notebooks and research scripts; same P5.1 Query API."""
     from jobs.common.data_access import DataClient
 
-    env = dict(os.environ) | {"RP_ANALYSIS_MODE": "governed"}
-    return DataClient.from_env(env)
+    environment = dict(os.environ if env is None else env) | {"RP_ANALYSIS_MODE": "governed"}
+    return DataClient.from_env(environment)
 
 
-def catalog() -> dict[str, Any]:
+def catalog(env: Mapping[str, str] | None = None) -> dict[str, Any]:
     from jobs.common.research.models import CatalogEntry
 
-    approved = client()
-    policy = AnalysisPolicy.from_env()
+    approved = client() if env is None else client(env)
+    policy = AnalysisPolicy.from_env(env)
     entries = {}
     for name in approved.datasets():
         mapping = approved.describe(name)

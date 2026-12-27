@@ -1,0 +1,59 @@
+name: research governance
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: research-governance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-contracts:
+    name: PostgreSQL ${{ matrix.version }} governance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '16'
+            image: 'postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa'
+          - version: '17'
+            image: 'postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73'
+    services:
+      postgres:
+        image: ${{ matrix.image }}
+        env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --no-install-package ray
+      - run: uv run --frozen ruff check . && uv run --frozen mypy jobs ctl
+      - name: Exercise authenticated source grants, exports, revocation, observations and restore
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: uv run --frozen pytest -q tests/test_governance
+      - name: Reproduce retained native cost gate at the unchanged ten percent limit
+        run: |
+          uv run --frozen python -m jobs.common.research.cost_evidence \
+            --execution docs/evidence/research/rex004-2026-12-27/cost-probe-clean-execution.json \
+            --events docs/evidence/research/rex004-cost-reconciliation-2026-12-27/clean-provider-runtime-events.json \
+            --candidate docs/evidence/research/rex004-2026-12-27/candidate.json \
+            --rate-card docs/evidence/research/rex004-cost-reconciliation-2026-12-27/reviewed-rate-card.json \
+            --environment stage --cost-project rex004 --cost-owner qualification_ops \
+            --resource-class small
+      - name: Observe actual nonroot Linux CPU and memory counters
+        run: |
+          docker run --rm --network none --read-only --user 50000 --cpus 1 \
+            --memory 2g --memory-swap 2g --cap-drop ALL --security-opt no-new-privileges \
+            --mount type=bind,source="$PWD/jobs/common/research/meter.py",target=/meter.py,readonly \
+            python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea \
+            python /meter.py --seconds 2 --busy > meter.json
+          uv run --frozen python -c 'import json; r=json.load(open("meter.json")); assert r["source"] in {"cgroup_v1","cgroup_v2"} and r["cpu_seconds"]>0 and r["cpu_quota"]==1 and r["memory_limit_bytes"]==2147483648 and r["peak_memory_bytes"]>0'

@@ -1,0 +1,46 @@
+{
+  "all_native_job_deadlines_compute_allowance_usd": "0.076560",
+  "budget_usd": "5",
+  "builds": [
+    {
+      "cost_usd": "0.07144991307999999999999999999",
+      "id": "58486a08-3923-49fc-aeba-b88cc6766dce",
+      "machine_type": "E2_HIGHCPU_8",
+      "seconds": "274.807358",
+      "timeout": "1800s"
+    },
+    {
+      "cost_usd": "0.07475418651999999999999999999",
+      "id": "269c1402-f811-4c4c-bb1a-364dda4b6b31",
+      "machine_type": "E2_HIGHCPU_8",
+      "seconds": "287.516102",
+      "timeout": "1200s"
+    },
+    {
+      "cost_usd": "0.07447141754000000000000000001",
+      "id": "91355602-ca6b-42df-916e-017724143998",
+      "machine_type": "E2_HIGHCPU_8",
+      "seconds": "286.428529",
+      "timeout": "1800s"
+    },
+    {
+      "cost_usd": "0.07107556352000000000000000001",
+      "id": "ede3477d-e06f-4aab-b63b-2177859811e6",
+      "machine_type": "E2_HIGHCPU_8",
+      "seconds": "273.367552",
+      "timeout": "1200s"
+    }
+  ],
+  "conservative_total_usd": "3.488311080660000000000000000",
+  "duplicate_full_month_registry_allowance_usd": "0.50",
+  "full_month_secret_allowance_usd": "1.62",
+  "invoice": false,
+  "secret_versions_created": 27,
+  "sources": [
+    "https://cloud.google.com/build/pricing",
+    "https://cloud.google.com/run/pricing",
+    "https://cloud.google.com/secret-manager/pricing",
+    "https://cloud.google.com/artifact-registry/pricing"
+  ],
+  "storage_network_logging_cleanup_contingency_usd": "1.00"
+}

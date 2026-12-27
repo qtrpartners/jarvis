@@ -99,6 +99,10 @@ docs/             setup, design, notebook, and operations guides
 
 ## Documentation
 
+[Research governance and observability](docs/research-governance.md) adds an
+individual database authority, classified/approved exports and a scoped research
+status CLI; staging/provider/production evidence boundaries remain explicit.
+
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
 - [Notebook storage and cross-machine workflows](docs/notebooks.md)

@@ -1,0 +1,29 @@
+{
+  "accepted": false,
+  "budget_usd": 5,
+  "cases": {},
+  "cleanup": {
+    "errors": [],
+    "owned_jobs_identities_secrets_removed": true,
+    "owned_sql_removed": true,
+    "temporary_owner_removed": true
+  },
+  "failure": {
+    "error_type": "AssertionError",
+    "locations": [
+      {
+        "file": "rex004_native.py",
+        "function": "main",
+        "line": 466
+      },
+      {
+        "file": "rex004_native.py",
+        "function": "run",
+        "line": 274
+      }
+    ],
+    "sqlstate": null
+  },
+  "scope": "gcp_owned_synthetic_component_engineering",
+  "source": "1a8d40ec6b4b90b920beb7179bfa40f0b15f861c"
+}

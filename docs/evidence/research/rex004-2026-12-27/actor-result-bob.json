@@ -1,0 +1,254 @@
+{
+  "actor": "bob",
+  "cases": {
+    "approved_snapshot": true,
+    "foreign_export_prefix_denied_by_iam": true,
+    "native_write_denied": true,
+    "other_secret_denied_by_iam": true,
+    "restricted_identity_read": true,
+    "scoped_observability": true,
+    "spoofed_actor_denied": true,
+    "unknown_classification_denied": true,
+    "wrong_environment_denied": true
+  },
+  "schema_version": 1,
+  "scope": "rex004_owned_synthetic_actor",
+  "source_revision": "d3958348f87e9975d624678e598958e6545a61ae",
+  "usage": {
+    "cloud": "gcp",
+    "cpu_quota": 1.043,
+    "cpu_seconds": 6.449129522,
+    "elapsed_seconds": 17.102551620999975,
+    "gpu_utilization_percent": null,
+    "memory_limit_bytes": 2147483648,
+    "peak_memory_bytes": 295309312,
+    "region": "us-central1",
+    "resource_class": "small",
+    "source": "cgroup_v1"
+  },
+  "view": {
+    "admission": {
+      "attempts": 1,
+      "cost_estimates": [
+        {
+          "attribution": "pricing_scenario_legacy_reservations_lack_provider_region",
+          "cloud": "gcp",
+          "invoice": false,
+          "rate_version": "gcp_usc1_reviewed_20261227",
+          "region": "us-central1",
+          "reserved_resource_scenario_usd": "0.0402600"
+        }
+      ],
+      "reserved_cpu_seconds": 1830,
+      "reserved_gpu_seconds": 0,
+      "reserved_memory_gib_seconds": 3660,
+      "state": "known",
+      "states": {
+        "running": 1
+      }
+    },
+    "cost_basis": "estimated_allocated_resources_not_invoice",
+    "cost_comparisons": {},
+    "datasets": {
+      "bad_prices": {
+        "classification": "internal",
+        "declared_quality": "validated",
+        "fields": {
+          "close": "internal",
+          "dt": "internal",
+          "ingested_at": "internal",
+          "snapshot_id": "internal",
+          "source_ts": "internal",
+          "symbol": "internal"
+        },
+        "freshness": {
+          "age_seconds": 566740.413064,
+          "latest_in_requested_window": "2026-12-20T23:30:00+00:00",
+          "sla_seconds": 3600,
+          "state": "stale"
+        },
+        "policy_revision": "synthetic_owner_v1",
+        "restrictions": []
+      },
+      "prices": {
+        "classification": "internal",
+        "declared_quality": "validated",
+        "fields": {
+          "close": "internal",
+          "dt": "internal",
+          "ingested_at": "internal",
+          "snapshot_id": "internal",
+          "source_ts": "internal",
+          "symbol": "internal"
+        },
+        "freshness": {
+          "age_seconds": 566740.413064,
+          "latest_in_requested_window": "2026-12-20T23:30:00+00:00",
+          "sla_seconds": 3600,
+          "state": "stale"
+        },
+        "policy_revision": "synthetic_owner_v1",
+        "restrictions": []
+      },
+      "restricted_prices": {
+        "classification": "restricted",
+        "declared_quality": "validated",
+        "fields": {
+          "close": "restricted",
+          "dt": "restricted",
+          "ingested_at": "restricted",
+          "snapshot_id": "restricted",
+          "source_ts": "restricted",
+          "symbol": "restricted"
+        },
+        "freshness": {
+          "sla_seconds": 3600,
+          "state": "unknown"
+        },
+        "policy_revision": "synthetic_owner_v1",
+        "restrictions": [
+          "no_export"
+        ]
+      },
+      "universe": {
+        "classification": "internal",
+        "declared_quality": "validated",
+        "fields": {
+          "dt": "internal",
+          "ingested_at": "internal",
+          "snapshot_id": "internal",
+          "source_ts": "internal",
+          "symbol": "internal"
+        },
+        "freshness": {
+          "age_seconds": 653140.413064,
+          "latest_in_requested_window": "2026-12-19T23:30:00+00:00",
+          "sla_seconds": 3600,
+          "state": "stale"
+        },
+        "policy_revision": "synthetic_owner_v1",
+        "restrictions": []
+      }
+    },
+    "environment": "stage",
+    "observed_at": "2026-12-27T12:55:40.413064+00:00",
+    "principal": "researcher_bob",
+    "project": "rex004",
+    "quality": {
+      "basis": "retained_audited_operations_not_all_source_rows",
+      "datasets": {
+        "bad_prices": {
+          "audited_attempts": 1,
+          "denied_operations": 0,
+          "last_quality_failure": null,
+          "quality_failures": 0
+        },
+        "prices": {
+          "audited_attempts": 4,
+          "denied_operations": 2,
+          "last_quality_failure": null,
+          "quality_failures": 0
+        },
+        "restricted_prices": {
+          "audited_attempts": 2,
+          "denied_operations": 0,
+          "last_quality_failure": null,
+          "quality_failures": 0
+        },
+        "universe": {
+          "audited_attempts": 1,
+          "denied_operations": 0,
+          "last_quality_failure": null,
+          "quality_failures": 0
+        },
+        "unknown_prices": {
+          "audited_attempts": 1,
+          "denied_operations": 1,
+          "last_quality_failure": null,
+          "quality_failures": 0
+        }
+      },
+      "state": "known"
+    },
+    "runs": [],
+    "schema_version": 1,
+    "signals": {
+      "dependency:approved_database": {
+        "age_seconds": 162.017016,
+        "observation": {
+          "code": "degraded",
+          "reference": "synthetic_incident",
+          "state": "incident"
+        },
+        "observed_at": "2026-12-27T12:52:58.396048+00:00",
+        "state": "current"
+      },
+      "pricing:gcp_usc1": {
+        "age_seconds": 162.127569,
+        "observation": {
+          "cloud": "gcp",
+          "cpu_second": "0.000018",
+          "currency": "USD",
+          "gpu_second": "0.0001867",
+          "memory_gib_second": "0.000002",
+          "minimum_seconds": 60,
+          "quantum_seconds": "0.1",
+          "region": "us-central1",
+          "source_reference": "gcp_cloud_run_pricing",
+          "version": "gcp_usc1_reviewed_20261227"
+        },
+        "observed_at": "2026-12-27T12:52:58.285495+00:00",
+        "state": "current"
+      },
+      "storage:shared_workspace": {
+        "age_seconds": 161.910164,
+        "observation": {
+          "available_bytes": null,
+          "capacity_bytes": null,
+          "connections": null,
+          "inode_available": null,
+          "mounted": false,
+          "state": "unavailable",
+          "throughput_bytes_per_second": null,
+          "used_percent": null
+        },
+        "observed_at": "2026-12-27T12:52:58.502900+00:00",
+        "state": "current"
+      }
+    },
+    "storage": {
+      "shared_workspace": {
+        "age_seconds": 161.910164,
+        "observation": {
+          "available_bytes": null,
+          "capacity_bytes": null,
+          "connections": null,
+          "inode_available": null,
+          "mounted": false,
+          "state": "unavailable",
+          "throughput_bytes_per_second": null,
+          "used_percent": null
+        },
+        "observed_at": "2026-12-27T12:52:58.502900+00:00",
+        "state": "current"
+      }
+    },
+    "upstream": {
+      "approved_database": {
+        "age_seconds": 162.017016,
+        "observation": {
+          "code": "degraded",
+          "reference": "synthetic_incident",
+          "state": "incident"
+        },
+        "observed_at": "2026-12-27T12:52:58.396048+00:00",
+        "state": "current"
+      }
+    },
+    "usage": {},
+    "window": {
+      "end_exclusive": "2026-12-28",
+      "start": "2026-12-17"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "cloud": "gcp",
+  "cpu_second": "0.000018",
+  "currency": "USD",
+  "gpu_second": "0.0001867",
+  "memory_gib_second": "0.000002",
+  "minimum_seconds": 60,
+  "quantum_seconds": "0.1",
+  "region": "us-central1",
+  "source_reference": "gcp_cloud_run_pricing",
+  "version": "gcp_usc1_reviewed_20261227"
+}

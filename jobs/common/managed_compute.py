@@ -149,8 +149,13 @@ def main() -> int:
     try:
         attempt = admission.acquire(args.resource, labels)
         emit("resource_attempts", 1, job="research", state="admitted", resource_class=args.resource)
+        from jobs.common.research.meter import cgroup_sample
+        from jobs.common.research.observability import record_usage
+
+        observed, started = cgroup_sample(), time.monotonic()
         code, reason = supervise(command, args.workspace, args.ttl, args.idle)
         admission.finish(attempt, reason)
+        record_usage(observed, time.monotonic() - started, args.resource, attempt)
         emit("resource_attempts", 1, job="research", state=reason, resource_class=args.resource)
         print(json.dumps({"attempt": attempt, "outcome": reason, **labels}), flush=True)
         return code

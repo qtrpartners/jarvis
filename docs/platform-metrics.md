@@ -235,3 +235,12 @@ Final local checks: **520 tests passed, 3 skipped** with disposable PostgreSQL;
 Packer validation, ownership/shell checks and exact wheel resource checks passed.
 The real Airflow/consumer Docker smoke passed. These results do not establish live
 cloud ingestion, notification delivery or production SLO compliance.
+
+## Research observations (REX-004)
+
+The [research observability CLI](research-governance.md) combines scoped native
+receipts and typed operations observations. Managed sessions emit bounded CPU/peak
+memory and per-measure availability signals; exact identities remain in protected
+operational records. Missing GPU/cgroup readings are unavailable, never zero
+utilization. Observed consumption, retained admission charges and allocation-priced
+estimates have separate meanings; no metric counter is a billing or refund authority.

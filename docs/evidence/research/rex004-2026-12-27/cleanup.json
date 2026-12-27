@@ -1,0 +1,60 @@
+{
+  "apis_restored_disabled": [
+    "cloudbuild.googleapis.com",
+    "containeranalysis.googleapis.com"
+  ],
+  "builder_removed": "rex004-d395834-build@qtr-jarvis-stage.iam.gserviceaccount.com",
+  "candidate_package_removed": "rex004-d395834-core",
+  "clean_meter_cleanup": {
+    "full_charge_retained": true,
+    "identity_removed": true,
+    "job_removed": true
+  },
+  "frozen_pilot_modified": false,
+  "functional_cohort_cleanup": {
+    "errors": [],
+    "owned_jobs_identities_secrets_removed": true,
+    "owned_sql_removed": true,
+    "temporary_owner_removed": true
+  },
+  "meter_cleanup": {
+    "full_charge_retained": true,
+    "identity_removed": true,
+    "job_removed": true
+  },
+  "original_passwords_rotated": false,
+  "original_worker_grants_and_charges_preserved": true,
+  "owned_objects_removed": [
+    {
+      "generation": "1798374881748051",
+      "name": "rex004/d395834/build/source.tar.gz"
+    },
+    {
+      "generation": "1798375670714493",
+      "name": "rex004/d395834/evidence/core-sbom.spdx.json"
+    },
+    {
+      "generation": "1798375670918896",
+      "name": "rex004/d395834/evidence/core-scan-exit.txt"
+    },
+    {
+      "generation": "1798375671114297",
+      "name": "rex004/d395834/evidence/core-trivy.json"
+    },
+    {
+      "generation": "1798375671213760",
+      "name": "rex004/d395834/evidence/syft-version.txt"
+    },
+    {
+      "generation": "1798375671319515",
+      "name": "rex004/d395834/evidence/trivy-version.txt"
+    },
+    {
+      "generation": "1798376061229736",
+      "name": "rex004/d395834/exports/alice/approved.parquet"
+    }
+  ],
+  "p84_complete": false,
+  "scope": "rex004_owned_only",
+  "stop_reason": "unexplained native cost mismatch exceeds unchanged 10% tolerance"
+}

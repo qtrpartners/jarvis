@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ctl.research.backends import backend
@@ -119,6 +120,38 @@ def status(receipt: Path, config: dict[str, str]) -> dict:
         "manifest_uri": record["output_uri"] + "/run-manifest.json",
         "result_uri": record["output_uri"] + "/result.json",
     }
+
+
+def timing(record: dict, config: dict[str, str]) -> dict:
+    """Provider create-to-start includes provisioning; it is not pure scheduler wait."""
+    unknown = {"queue_seconds": None, "queue_coverage": "native_timestamps_unavailable"}
+    try:
+        provider = backend(record["provider"], config)
+        if not hasattr(provider, "timing"):
+            return unknown
+        created, started, completed = provider.timing(record["identifier"])
+        for value in (created, started, completed):
+            if value is not None and (value.tzinfo is None or value > datetime.now(UTC)):
+                return unknown
+        if created is None or started is None or started < created:
+            return unknown
+        if completed is not None and completed < started:
+            return unknown
+        result: dict = {
+            "queue_seconds": (started - created).total_seconds(),
+            "queue_coverage": "provider_create_to_start_including_provisioning",
+            "native_created_at": created.isoformat(),
+            "native_started_at": started.isoformat(),
+            "native_completed_at": completed.isoformat() if completed else None,
+            "execution_seconds": (completed - started).total_seconds() if completed else None,
+        }
+        if hasattr(provider, "measured_allocation"):
+            result["allocation"] = provider.measured_allocation(
+                record["identifier"], ResearchRequest.model_validate(record["request"])
+            )
+        return result
+    except Exception:
+        return unknown
 
 
 def cancel(receipt: Path, config: dict[str, str]) -> None:

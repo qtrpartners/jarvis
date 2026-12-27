@@ -1,0 +1,818 @@
+{
+  "alice": {
+    "container/billable_instance_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/billable_instance_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0.1
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-alice",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s"
+    },
+    "container/cpu/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/cpu/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0.1
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-alice",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s{CPU}"
+    },
+    "container/memory/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/memory/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0.2
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-alice",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "GiBy.s"
+    }
+  },
+  "bob": {
+    "container/billable_instance_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/billable_instance_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 46.0338860372818
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 13.966113962718197
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-bob",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s"
+    },
+    "container/cpu/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/cpu/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 48.684468916945605
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 27.932226982054402
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-bob",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s{CPU}"
+    },
+    "container/memory/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/memory/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 96.62349489022469
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-bob",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "GiBy.s"
+    }
+  },
+  "controller": {
+    "container/billable_instance_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/billable_instance_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 2.9744089540520235
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 57.89500418994797
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 60.55627727100001
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 61.225326122
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:54:00Z",
+                "startTime": "2026-12-27T12:53:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-controller",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s"
+    },
+    "container/cpu/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/cpu/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 2.9744089540520235
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 57.895004189948
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 60.556277271
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 63.62889688199999
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:54:00Z",
+                "startTime": "2026-12-27T12:53:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-controller",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "s{CPU}"
+    },
+    "container/memory/allocation_time": {
+      "timeSeries": [
+        {
+          "metric": {
+            "type": "run.googleapis.com/container/memory/allocation_time"
+          },
+          "metricKind": "DELTA",
+          "points": [
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:02:00Z",
+                "startTime": "2026-12-27T13:01:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:01:00Z",
+                "startTime": "2026-12-27T13:00:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T13:00:00Z",
+                "startTime": "2026-12-27T12:59:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:59:00Z",
+                "startTime": "2026-12-27T12:58:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:58:00Z",
+                "startTime": "2026-12-27T12:57:00.001Z"
+              },
+              "value": {
+                "doubleValue": 5.948817908104047
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:57:00Z",
+                "startTime": "2026-12-27T12:56:00.001Z"
+              },
+              "value": {
+                "doubleValue": 115.79000837989594
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:56:00Z",
+                "startTime": "2026-12-27T12:55:00.001Z"
+              },
+              "value": {
+                "doubleValue": 121.11255454200003
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:55:00Z",
+                "startTime": "2026-12-27T12:54:00.001Z"
+              },
+              "value": {
+                "doubleValue": 122.450652244
+              }
+            },
+            {
+              "interval": {
+                "endTime": "2026-12-27T12:54:00Z",
+                "startTime": "2026-12-27T12:53:00.001Z"
+              },
+              "value": {
+                "doubleValue": 0
+              }
+            }
+          ],
+          "resource": {
+            "labels": {
+              "job_name": "rex004-d395834-controller",
+              "location": "us-central1",
+              "project_id": "qtr-jarvis-stage"
+            },
+            "type": "cloud_run_job"
+          },
+          "valueType": "DOUBLE"
+        }
+      ],
+      "unit": "GiBy.s"
+    }
+  }
+}
