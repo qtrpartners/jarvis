@@ -1,0 +1,101 @@
+{
+  "core-cancelled": {
+    "cancel_requested": true,
+    "completion_time": "2026-12-27T04:04:22.600223Z",
+    "expected_outcome": "cancelled",
+    "expected_process_exit": 143,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-core-small/executions/research-core-small-stczh",
+    "native_resources": {
+      "cpu": "1",
+      "memory": "2Gi"
+    },
+    "profile": "core",
+    "provider_timeout_seconds": 180,
+    "report": {
+      "attempt": "12bef902faa748fbb0f686583a2c9453",
+      "cost_owner": "qualification",
+      "cost_project": "rex003",
+      "environment": "stage",
+      "outcome": "cancelled",
+      "resource_class": "small",
+      "resource_policy": "resources-v1"
+    },
+    "resource": "small",
+    "started_at": 1798344149.5269902,
+    "verified": true
+  },
+  "gpu-idle": {
+    "completion_time": "2026-12-27T04:45:50.921873Z",
+    "expected_outcome": "idle",
+    "expected_process_exit": 124,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-gpu-gpu-l4/executions/research-gpu-gpu-l4-c8r2h",
+    "native_resources": {
+      "cpu": "4",
+      "memory": "16Gi",
+      "nvidia.com/gpu": "1"
+    },
+    "profile": "gpu",
+    "provider_timeout_seconds": 180,
+    "report": {
+      "attempt": "18af3c488a0f4911a9fca8c11bd6a001",
+      "cost_owner": "qualification",
+      "cost_project": "rex003",
+      "environment": "stage",
+      "outcome": "idle",
+      "resource_class": "gpu-l4",
+      "resource_policy": "resources-v1"
+    },
+    "resource": "gpu-l4",
+    "started_at": 1798346651.5848372,
+    "verified": true
+  },
+  "gpu-ttl": {
+    "completion_time": "2026-12-27T04:48:29.074186Z",
+    "expected_outcome": "ttl",
+    "expected_process_exit": 124,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-gpu-gpu-l4/executions/research-gpu-gpu-l4-2tk5c",
+    "native_resources": {
+      "cpu": "4",
+      "memory": "16Gi",
+      "nvidia.com/gpu": "1"
+    },
+    "profile": "gpu",
+    "provider_timeout_seconds": 180,
+    "report": {
+      "attempt": "625dcb3dae8b40109122fb788da44aa6",
+      "cost_owner": "qualification",
+      "cost_project": "rex003",
+      "environment": "stage",
+      "outcome": "ttl",
+      "resource_class": "gpu-l4",
+      "resource_policy": "resources-v1"
+    },
+    "resource": "gpu-l4",
+    "started_at": 1798346769.213637,
+    "verified": true
+  },
+  "ml-idle": {
+    "completion_time": "2026-12-27T04:43:58.812389Z",
+    "expected_outcome": "idle",
+    "expected_process_exit": 124,
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-ml-large-memory/executions/research-ml-large-memory-k8dmh",
+    "native_resources": {
+      "cpu": "8",
+      "memory": "32Gi"
+    },
+    "profile": "ml",
+    "provider_timeout_seconds": 180,
+    "report": {
+      "attempt": "3d284aadc3ad46fea170ac541cb52255",
+      "cost_owner": "qualification",
+      "cost_project": "rex003",
+      "environment": "stage",
+      "outcome": "idle",
+      "resource_class": "large-memory",
+      "resource_policy": "resources-v1"
+    },
+    "resource": "large-memory",
+    "started_at": 1798346534.1698902,
+    "verified": true
+  }
+}

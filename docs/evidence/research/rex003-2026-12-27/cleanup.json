@@ -1,0 +1,48 @@
+{
+  "candidate_packages_deleted": [
+    "rex003-core",
+    "rex003-quant",
+    "rex003-ml",
+    "rex003-gpu"
+  ],
+  "existing_hosts": [
+    {
+      "name": "research-stage-control",
+      "status": "RUNNING"
+    },
+    {
+      "name": "research-stage-feed",
+      "status": "RUNNING"
+    },
+    {
+      "name": "research-stage-notebook",
+      "status": "RUNNING"
+    },
+    {
+      "name": "research-stage-tracking",
+      "status": "RUNNING"
+    }
+  ],
+  "existing_jobs_preserved": [
+    "jarvis-stage-canary",
+    "research-job",
+    "research-job-large-memory",
+    "research-job-small"
+  ],
+  "existing_local_postgresql_healthy": true,
+  "ledger_charges_preserved": true,
+  "original_sql_users_only": true,
+  "own_local_postgresql_removed": true,
+  "owned_gcs_objects_deleted": 20,
+  "owned_gcs_prefixes_empty": true,
+  "scope_and_grants_preserved": true,
+  "task_created_source_bucket_deleted": true,
+  "temporary_apis_restored_disabled": [
+    "cloudbuild.googleapis.com",
+    "containeranalysis.googleapis.com"
+  ],
+  "temporary_builder_absent": true,
+  "terraform_resources_destroyed": 37,
+  "terraform_state_empty": true,
+  "verified_at": "2026-12-27T04:52:44.329639+00:00"
+}

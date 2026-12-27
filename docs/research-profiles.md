@@ -5,6 +5,10 @@ runtime, research request and run manifest. Existing accepted notebook releases
 and their pilot observer remain unchanged. Integrated P8/provider acceptance is
 tracked separately from these component engineering checks.
 
+The [2026-12-27 qualification record](research-profiles-qualification-2026-12-27.md)
+retains the four exact GCP staging digests, numerical results, native lifecycles,
+SBOMs, signed provenance, immutable charges and cleanup.
+
 ## Profiles and supported targets
 
 | Profile | Capability added to the existing runtime | Allocation |
@@ -167,7 +171,9 @@ CUDA for GPU. An outer reservation uses the actual shared cloud PostgreSQL ledge
 the inner owned synthetic database and local admission remain explicitly separate.
 Native cgroup observations are retained. Cloud Run may reserve platform CPU or hide
 cgroups, so authenticated readback of the exact execution's requested resources is
-also required; a measured quota is never rewritten as the requested class.
+also required; visible CPU must be between 90% and 100% of the requested class,
+and visible memory must match exactly. A measured quota is never rewritten as
+the requested class.
 Temporary local sources/artifacts are removed after manifest/result verification.
 This fixture qualifies shared admission networking/TLS, not production market-source
 grants or a real market publication. PostgreSQL contention/replay tests and existing

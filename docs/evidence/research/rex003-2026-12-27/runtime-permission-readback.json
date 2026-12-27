@@ -1,0 +1,26 @@
+{
+  "purpose": "owned_rex003_migrated_admission_readiness",
+  "cross_environment_policy": "23514",
+  "daily_charges": {
+    "memory_gib_seconds": 0,
+    "cpu_seconds": 0,
+    "gpu_seconds": 0
+  },
+  "worker_ddl": "42501",
+  "scope_checks": [
+    [
+      "CHECK ((scope = ANY (ARRAY['stage'::text, 'stage:managed'::text])))"
+    ]
+  ],
+  "permissions": {
+    "can_refund_cpu": false,
+    "can_assume_owner": false,
+    "can_delete_attempts": false,
+    "can_create_schema_objects": false
+  },
+  "attempt_checks": [
+    [
+      "CHECK ((scope = 'stage'::text))"
+    ]
+  ]
+}
