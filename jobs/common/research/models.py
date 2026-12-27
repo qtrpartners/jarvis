@@ -10,6 +10,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, field_validator, model_validator
 
 from jobs.common.data_access.models import DataAccessError, Model, Name
+from jobs.common.point_in_time.models import TemporalEvidence, TemporalPlan
 from jobs.common.resources import resource_class
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -80,6 +81,7 @@ class ResearchRequest(Model):
     universe_role: Name
     corporate_actions_role: Name | None = None
     inputs: tuple[InputPin, ...] = Field(min_length=2, max_length=3662)
+    point_in_time: TemporalPlan | None = None
 
     @field_validator("known_at")
     @classmethod
@@ -93,13 +95,17 @@ class ResearchRequest(Model):
             raise ValueError("image reference must resolve to the recorded digest")
         if self.known_at > datetime.now(UTC):
             raise ValueError("future research knowledge cutoff")
-        if self.mode == "as_known" and self.known_at.date() > self.run_date:
+        if (
+            self.point_in_time is None
+            and self.mode == "as_known"
+            and self.known_at.date() > self.run_date
+        ):
             raise ValueError("later knowledge requires explicit restatement")
         roles = [item.role for item in self.inputs]
         if len(set(roles)) != len(roles) or self.universe_role not in roles:
             raise ValueError("research needs unique roles and an explicit universe input")
         calendars = {item.documentation.calendar for item in self.inputs}
-        if calendars != {"UTC_calendar"}:
+        if self.point_in_time is None and calendars != {"UTC_calendar"}:
             raise ValueError("research v1 needs explicitly harmonized UTC_calendar sources")
         universe_roles = {self.universe_role} | {
             item.universe_role for item in self.inputs if item.universe_role is not None
@@ -107,7 +113,7 @@ class ResearchRequest(Model):
         if not universe_roles <= set(roles):
             raise ValueError("every data input needs its referenced historical universe")
         by_role = {item.role: item for item in self.inputs}
-        for item in self.inputs:
+        for item in self.inputs if self.point_in_time is None else ():
             if item.role in universe_roles or item.role == self.corporate_actions_role:
                 continue
             universe = by_role[item.universe_role or self.universe_role]
@@ -128,10 +134,18 @@ class ResearchRequest(Model):
                 or item.documentation.calendar == "unspecified"
             ):
                 raise ValueError("future, unqualified or undocumented research input")
-            if item.role == self.universe_role and item.known_at > datetime.combine(
-                self.run_date, datetime.min.time(), UTC
+            if (
+                self.point_in_time is None
+                and item.role == self.universe_role
+                and item.known_at > datetime.combine(self.run_date, datetime.min.time(), UTC)
             ):
                 raise ValueError("universe must be known by the logical day open")
+        if self.point_in_time is not None:
+            decision = self.point_in_time.session(
+                self.point_in_time.decision_calendar, self.run_date
+            )
+            if self.mode == "as_known" and self.known_at > decision.closes_at:
+                raise ValueError("later knowledge requires explicit restatement")
         raw = json.dumps(self.parameters, allow_nan=False)
         if len(raw) > 16384 or any(
             key.lower() in raw.lower()
@@ -168,6 +182,7 @@ class RunManifest(Model):
     inputs: tuple[InputPin, ...]
     metrics: dict[str, float]
     outputs: tuple[OutputReference, ...] = Field(min_length=1)
+    point_in_time: TemporalEvidence | None = None
 
     @field_validator("started_at", "completed_at")
     @classmethod
@@ -193,6 +208,32 @@ class RunManifest(Model):
             raise ValueError("manifest code differs from request")
         if self.inputs != self.request.inputs or self.completed_at < self.started_at:
             raise ValueError("incomplete research lineage or invalid completion time")
+        if self.request.point_in_time is not None:
+            if (
+                self.point_in_time is None
+                or self.point_in_time.policy_hash != self.request.point_in_time.policy_hash
+                or self.point_in_time.tzdata_version != self.request.point_in_time.tzdata_version
+            ):
+                raise ValueError("manifest lacks matching temporal validation evidence")
+            universe_roles = {self.request.universe_role} | {
+                p.universe_role for p in self.inputs if p.universe_role
+            }
+            if {m.role for m in self.point_in_time.memberships} != universe_roles or len(
+                self.point_in_time.memberships
+            ) != len(universe_roles):
+                raise ValueError("manifest membership evidence differs from input roles")
+            for member in self.point_in_time.memberships:
+                sessions = [
+                    self.request.point_in_time.session(p.documentation.calendar, p.partition)
+                    for p in self.inputs
+                    if p.role not in universe_roles
+                    and p.role not in self.request.point_in_time.calendar_inputs.values()
+                    and (p.universe_role or self.request.universe_role) == member.role
+                ]
+                if not sessions or member.as_of != min(s.opens_at for s in sessions):
+                    raise ValueError("manifest historical-membership cutoff differs from request")
+        elif self.point_in_time is not None:
+            raise ValueError("temporal evidence has no corresponding request plan")
         if any(value != value or abs(value) == float("inf") for value in self.metrics.values()):
             raise ValueError("metrics must be finite")
         return self

@@ -1,0 +1,388 @@
+{
+  "$defs": {
+    "CalendarContract": {
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "timezone": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Timezone",
+          "type": "string"
+        },
+        "dataset": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "partition": {
+          "format": "date",
+          "title": "Partition",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "date_column": {
+          "default": "session_date",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Date Column",
+          "type": "string"
+        },
+        "open_column": {
+          "default": "opens_at",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Open Column",
+          "type": "string"
+        },
+        "close_column": {
+          "default": "closes_at",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Close Column",
+          "type": "string"
+        },
+        "is_open_column": {
+          "default": "is_open",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Is Open Column",
+          "type": "string"
+        },
+        "version_column": {
+          "default": "calendar_version",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Version Column",
+          "type": "string"
+        },
+        "open_day_offset": {
+          "default": 0,
+          "enum": [
+            -1,
+            0
+          ],
+          "title": "Open Day Offset",
+          "type": "integer"
+        },
+        "close_day_offset": {
+          "default": 0,
+          "enum": [
+            0,
+            1
+          ],
+          "title": "Close Day Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "owner",
+        "version",
+        "timezone",
+        "dataset",
+        "partition",
+        "role"
+      ],
+      "title": "CalendarContract",
+      "type": "object"
+    },
+    "DatasetSemantics": {
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "observation",
+            "universe",
+            "corporate_actions"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "instrument_column": {
+          "default": "instrument_id",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Instrument Column",
+          "type": "string"
+        },
+        "instrument_identity": {
+          "const": "permanent_id",
+          "title": "Instrument Identity",
+          "type": "string"
+        },
+        "observation_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation Column"
+        },
+        "price_columns": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "Price Columns",
+          "type": "array"
+        },
+        "valid_from_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Column"
+        },
+        "valid_until_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until Column"
+        },
+        "action_id_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id Column"
+        },
+        "action_version_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Version Column"
+        },
+        "action_kind_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Kind Column"
+        },
+        "announced_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Announced Column"
+        },
+        "effective_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Column"
+        },
+        "split_ratio_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split Ratio Column"
+        },
+        "cash_amount_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Amount Column"
+        },
+        "currency_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency Column"
+        },
+        "new_symbol_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Symbol Column"
+        },
+        "cash_currency": {
+          "anyOf": [
+            {
+              "const": "USD",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Currency"
+        },
+        "cash_terms": {
+          "anyOf": [
+            {
+              "const": "per_share_at_effective_time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Terms"
+        },
+        "split_terms": {
+          "anyOf": [
+            {
+              "const": "new_shares_per_old_share",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split Terms"
+        }
+      },
+      "required": [
+        "owner",
+        "kind",
+        "calendar",
+        "instrument_identity"
+      ],
+      "title": "DatasetSemantics",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "decision_calendar": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Decision Calendar",
+      "type": "string"
+    },
+    "calendars": {
+      "maxProperties": 16,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/CalendarContract"
+        }
+      },
+      "title": "Calendars",
+      "type": "object"
+    },
+    "datasets": {
+      "maxProperties": 256,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+          "$ref": "#/$defs/DatasetSemantics"
+        }
+      },
+      "title": "Datasets",
+      "type": "object"
+    }
+  },
+  "required": [
+    "decision_calendar",
+    "calendars",
+    "datasets"
+  ],
+  "title": "TemporalPolicy",
+  "type": "object"
+}

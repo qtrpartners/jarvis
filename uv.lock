@@ -5607,6 +5607,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "tenacity" },
     { name = "typer" },
+    { name = "tzdata" },
 ]
 
 [package.optional-dependencies]
@@ -5755,6 +5756,7 @@ requires-dist = [
     { name = "scipy", marker = "extra == 'runtime'", specifier = ">=1.13" },
     { name = "tenacity", specifier = ">=8.3" },
     { name = "typer", specifier = ">=0.12" },
+    { name = "tzdata", specifier = "==2026.4" },
     { name = "websockets", marker = "extra == 'runtime'", specifier = ">=12.0,<17" },
 ]
 provides-extras = ["qualification", "runtime", "client-gcp", "client-aws", "client-azure", "gcp", "aws", "azure", "dev"]
