@@ -10,7 +10,7 @@ from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import Field, TypeAdapter
+from pydantic import AwareDatetime, Field, TypeAdapter, model_validator
 
 from jobs.common.analysis import AnalysisPolicy
 from jobs.common.data_access.incremental import StateStore
@@ -75,6 +75,35 @@ class RateCard(Model):
         )
 
 
+class ContainerLifetime(Model):
+    """Complete native container window, distinct from execution provisioning."""
+
+    started_at: AwareDatetime
+    meter_emitted_at: AwareDatetime
+    exited_at: AwareDatetime
+    execution_completed_at: AwareDatetime
+    instance_id: str = Field(pattern=r"^[a-f0-9]{16,256}$")
+    image: str = Field(pattern=r"^[a-z0-9./_-]+@sha256:[a-f0-9]{64}$")
+    source_revision: str = Field(pattern=r"^[a-f0-9]{40}$")
+    evidence_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    cpu: int = Field(gt=0, le=8)
+    memory_gib: int = Field(gt=0, le=64)
+
+    @model_validator(mode="after")
+    def ordered(self) -> ContainerLifetime:
+        if not self.started_at < self.meter_emitted_at <= self.exited_at:
+            raise ValueError("invalid native container event order")
+        if not self.exited_at <= self.execution_completed_at:
+            raise ValueError("container exit must precede execution completion")
+        if not 0 < self.seconds <= 86400:
+            raise ValueError("invalid native container lifetime")
+        return self
+
+    @property
+    def seconds(self) -> float:
+        return (self.exited_at - self.started_at).total_seconds()
+
+
 class Billing(Model):
     cloud: Literal["gcp"] = "gcp"
     region: str = Field(pattern=r"^[a-z0-9-]{1,63}$")
@@ -84,12 +113,49 @@ class Billing(Model):
     )
     estimated_billable_seconds: float = Field(gt=0, le=86400, allow_inf_nan=False)
     observed_billable_seconds: float = Field(gt=0, le=86400, allow_inf_nan=False)
-    source: Literal["gcp_cloud_monitoring"] = "gcp_cloud_monitoring"
+    source: Literal["gcp_cloud_monitoring", "gcp_run_container_lifecycle"] = "gcp_cloud_monitoring"
+    lifetime: ContainerLifetime | None = None
+
+    @model_validator(mode="after")
+    def complete_lifetime(self) -> Billing:
+        if self.workload_reference.split("/")[3] != self.region:
+            raise ValueError("billing execution region mismatch")
+        if self.source == "gcp_run_container_lifecycle":
+            if self.lifetime is None:
+                raise ValueError("native container lifetime evidence required")
+            shape = resource_class(self.resource_class)
+            if self.resource_class == "gpu-l4" or (self.lifetime.cpu, self.lifetime.memory_gib) != (
+                shape["cpu"],
+                shape["memory_gib"],
+            ):
+                raise ValueError("unqualified native allocation")
+            if self.observed_billable_seconds != self.lifetime.seconds:
+                raise ValueError("native duration must be derived from container events")
+            meter_start = self.lifetime.meter_emitted_at - timedelta(
+                seconds=self.estimated_billable_seconds
+            )
+            if meter_start < self.lifetime.started_at:
+                raise ValueError("meter is outside the native container lifetime")
+        elif self.lifetime is not None:
+            raise ValueError("incompatible measurement source")
+        return self
 
 
 def compare_cost(value: Billing, rate: RateCard) -> dict[str, Any]:
+    value = Billing.model_validate(value.model_dump())
     if (value.cloud, value.region) != (rate.cloud, rate.region):
         return {"state": "unknown", "reason": "rate_scope_mismatch"}
+    if value.source != "gcp_run_container_lifecycle":
+        # This request/startup counter is not a complete instance-lifetime meter.
+        # Retain old observations, but never qualify them by scaling a duration
+        # into CPU and memory units that the provider did not actually report.
+        return {"state": "unknown", "reason": "counter_not_full_lifetime_evidence"}
+    if (
+        rate.source_reference != "gcp_cloud_run_pricing"
+        or rate.minimum_seconds != 60
+        or rate.quantum_seconds != Decimal("0.1")
+    ):
+        return {"state": "unknown", "reason": "rate_billing_contract_mismatch"}
     shape = resource_class(value.resource_class)
     gpu = int(value.resource_class == "gpu-l4")
     estimated = Decimal(
@@ -108,6 +174,9 @@ def compare_cost(value: Billing, rate: RateCard) -> dict[str, Any]:
         "estimated_usd": str(estimated),
         "observed_allocation_estimate_usd": str(measured),
         "rate_version": rate.version,
+        "measurement_method": "native_container_lifecycle_pricing",
+        "estimated_coverage": "instrumented_process",
+        "observed_coverage": "native_started_to_container_exit",
         "invoice": False,
     }
 

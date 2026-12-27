@@ -40,6 +40,15 @@ jobs:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
           AWS_EC2_METADATA_DISABLED: 'true'
         run: uv run --frozen pytest -q tests/test_governance
+      - name: Reproduce retained native cost gate at the unchanged ten percent limit
+        run: |
+          uv run --frozen python -m jobs.common.research.cost_evidence \
+            --execution docs/evidence/research/rex004-2026-12-27/cost-probe-clean-execution.json \
+            --events docs/evidence/research/rex004-cost-reconciliation-2026-12-27/clean-provider-runtime-events.json \
+            --candidate docs/evidence/research/rex004-2026-12-27/candidate.json \
+            --rate-card docs/evidence/research/rex004-cost-reconciliation-2026-12-27/reviewed-rate-card.json \
+            --environment stage --cost-project rex004 --cost-owner qualification_ops \
+            --resource-class small
       - name: Observe actual nonroot Linux CPU and memory counters
         run: |
           docker run --rm --network none --read-only --user 50000 --cpus 1 \

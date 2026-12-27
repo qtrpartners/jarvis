@@ -9,9 +9,9 @@ import psycopg
 import pytest
 from psycopg import sql
 
+from jobs.common.analysis import AnalysisDenied
 from jobs.common.data_access import Query
 from jobs.common.research.observability import (
-    Billing,
     Dependency,
     RateCard,
     StorageHealth,
@@ -23,6 +23,7 @@ from jobs.common.research.observability import (
     storage_health,
 )
 from tests.test_governance.test_authority import client
+from tests.test_governance.test_cost_evidence import native_billing
 
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
 
@@ -122,6 +123,10 @@ def test_runtime_cannot_forge_health_pricing_billing_or_other_user(governed_nati
     ]:
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             append_observation(source, configuration(f), kind, "forged", payload)
+    with pytest.raises(AnalysisDenied):
+        append_observation(
+            source, configuration(f), "billing", "forged", native_billing(), subject="alice"
+        )
     future = datetime.now(UTC) + timedelta(hours=1)
     append_observation(
         operator(f),
@@ -229,16 +234,10 @@ def test_native_admission_projection_exposes_only_owned_charges_and_refuses_writ
 
 def test_cost_agreement_is_scoped_and_out_of_tolerance_visible(governed_native):
     f = governed_native
-    value = Billing(
-        region="us-central1",
-        resource_class="small",
-        estimated_billable_seconds=70.1,
-        observed_billable_seconds=70.3,
-        workload_reference="projects/test/locations/us-central1/jobs/research/executions/research-one",
-    )
+    value = native_billing(estimated=70.1, observed=70.3)
     assert compare_cost(value, price())["state"] == "within_tolerance"
     assert (
-        compare_cost(value.model_copy(update={"estimated_billable_seconds": 150}), price())["state"]
+        compare_cost(value.model_copy(update={"estimated_billable_seconds": 60}), price())["state"]
         == "outside_tolerance"
     )
     assert (

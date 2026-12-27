@@ -1,0 +1,24 @@
+{
+  "actionlint": "passed",
+  "full_suite": {
+    "duration_seconds": 118.7,
+    "log_sha256": "41cb581a2f692a24a9daef872425ac484a43f80e3c73a81b1b8d4ae3cfe4f4c1",
+    "passed": 998,
+    "skipped": 15
+  },
+  "github_checks": "tracked separately on PR #151; no claim inherited from an older commit",
+  "local_documentation_links_verified": 107,
+  "local_fixture_removed": true,
+  "mypy": {
+    "files": 101,
+    "state": "passed"
+  },
+  "native_local_postgresql_image": "sha256:23af655ba1ddf74eaa002e3deaf5fce022ab8791672336a7c1fb0ef2d57efb7f",
+  "new_cost_tests": 37,
+  "original_evidence_files_verified_unchanged": 38,
+  "original_local_postgresql_containers_healthy": true,
+  "python": "3.12.14",
+  "retained_cli_output_reproduced_byte_for_byte": true,
+  "ruff": "passed",
+  "schema_version": 1
+}

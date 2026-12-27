@@ -1,0 +1,155 @@
+{
+  "analysis_source_files": [
+    {
+      "bytes": 28455,
+      "name": "jobs/common/research/observability.py",
+      "sha256": "b5bcef8e56de6dff36ec7a986ae9c58dbb4b7aba39b1b13569b615dc876e2924"
+    },
+    {
+      "bytes": 10559,
+      "name": "jobs/common/research/cost_evidence.py",
+      "sha256": "9ddc9c2e5ef84b33256982ba6900642a9d8cb6b7c0a3c66db9834c2b21f81d2b"
+    },
+    {
+      "bytes": 11266,
+      "name": "tests/test_governance/test_observability.py",
+      "sha256": "1482a93fcba9d94864b3757aeb415a42ce78b1d1ebb5fca2c4431d47eed9db57"
+    },
+    {
+      "bytes": 11029,
+      "name": "tests/test_governance/test_cost_evidence.py",
+      "sha256": "6049810957837c6d0e9ae2ac0bc6ab8cd6af7f2b6ba493ed60e97e0a34ef7559"
+    },
+    {
+      "bytes": 3101,
+      "name": ".github/workflows/research-governance.yml",
+      "sha256": "a4964b2caaa654f48bca3212e160a246846e6e30b24f7218e1720589f4d44440"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 6653,
+      "name": "README.md",
+      "sha256": "2b59efe574cb734507f8ee2b32c97550e1df56fa835aefbbec672bef524c5238"
+    },
+    {
+      "bytes": 2191,
+      "name": "clean-provider-runtime-events.json",
+      "sha256": "2881d967454e430a54e68d0842d9b08d0097153baf207118b6f6a150ebdb14e4"
+    },
+    {
+      "bytes": 441,
+      "name": "cleanup-readback.json",
+      "sha256": "01a56933b58f924cc92b6aaf0cb07cfb57a2e02175f842ff109567db40172f19"
+    },
+    {
+      "bytes": 2059,
+      "name": "cost-qualification.json",
+      "sha256": "a8d2e3c704725ee7ff20881741cc58fae57bb8e123484b7ec28802ff9bd91e4d"
+    },
+    {
+      "bytes": 3650,
+      "name": "counter-reconciliation.json",
+      "sha256": "360585da6d73938bca1ef0af43578d7dd4c24b83a707425f78d43bac2e82c6fd"
+    },
+    {
+      "bytes": 8862,
+      "name": "late-native-points.json",
+      "sha256": "f031da239ac4e713209dea48ef533b10895ba11ca09477349926c4a5cc029121"
+    },
+    {
+      "bytes": 591,
+      "name": "ledger-readback.json",
+      "sha256": "2d1c7068546b0c601cc2fde33b0414c3076a10b5a94689fabd39b48a10c4349f"
+    },
+    {
+      "bytes": 1374,
+      "name": "measurement-basis.json",
+      "sha256": "e82ffbb7daf07514585cb00fea5136f0307ea5a9d846ba370a39b9f5fcfe1faf"
+    },
+    {
+      "bytes": 3245,
+      "name": "native-metric-descriptors.json",
+      "sha256": "79b627ad4cb71cca06126ed3d2520cb5646bdb6f93cbd2a00dda9ac68b331b8b"
+    },
+    {
+      "bytes": 1720,
+      "name": "qualification-summary.json",
+      "sha256": "e753cf8638551bf09258fe023203441912c450ee0a956601ad599e4d2df979f0"
+    },
+    {
+      "bytes": 304,
+      "name": "reviewed-rate-card.json",
+      "sha256": "c1b45177de3a3fbf856affa285e8c34df97c2af6192bf5da2f8339cff0757531"
+    },
+    {
+      "bytes": 798,
+      "name": "validation.json",
+      "sha256": "e6ec292ad2de5198104c6ddab91bef52e0482150fd5b2cf5137603d292ffb936"
+    }
+  ],
+  "retained_input_references": [
+    {
+      "bytes": 3393,
+      "name": "../rex004-2026-12-27/cost-probe-clean-execution.json",
+      "sha256": "671a5540e9dbf85b7216b9a2466ab9addaab21553ee1f1772558d9afb263ef97"
+    },
+    {
+      "bytes": 269,
+      "name": "../rex004-2026-12-27/candidate.json",
+      "sha256": "800ee7aec39990f148448b64d78c2b0dde6b394612ca0f8cda3cf0f0bdbb83df"
+    },
+    {
+      "bytes": 2306,
+      "name": "../rex004-2026-12-27/cost-probe-clean-result.json",
+      "sha256": "75edeb8b6bd915f9146ee361156a6c59182f17abd3b5381e4c0fcc8d0ba37e98"
+    },
+    {
+      "bytes": 6018,
+      "name": "../rex004-2026-12-27/cost-probe-clean-native-points.json",
+      "sha256": "367451d4487a3c2b2634ad38bcdca274a6ac618c62d0c0c3495f78d628d03a53"
+    },
+    {
+      "bytes": 3121,
+      "name": "../rex004-2026-12-27/native-result.json",
+      "sha256": "e59020c231dba1fd7b5df4e652bead84619636e1c2db0388c442797cef76749f"
+    },
+    {
+      "bytes": 1384,
+      "name": "../rex004-2026-12-27/qualification-summary.json",
+      "sha256": "35017d3de5e7ebd7239dfd3b7ea0b56f4ebfa4aecb4a21ecd1c3c8c479603893"
+    },
+    {
+      "bytes": 6223,
+      "name": "../rex004-2026-12-27/manifest.json",
+      "sha256": "93716e970ede1cd89e56ea73204d0468f844adb2eea3058616482ed2ece51f8a"
+    },
+    {
+      "bytes": 3392,
+      "name": "../rex004-2026-12-27/ledger-preservation.json",
+      "sha256": "4490325c8db1a93e5bb408d0bb59475f923710c7f7ed8d41f98f767f870c8bbb"
+    },
+    {
+      "bytes": 1915,
+      "name": "../rex004-2026-12-27/writer-permissions-after_cleanup.json",
+      "sha256": "8a1fa9d3193968cf7e2bdf0b7671a7a243ee894e639b0a0b5e59f7dc6a416eeb"
+    },
+    {
+      "bytes": 1453,
+      "name": "../rex004-2026-12-27/total-cost-estimate.json",
+      "sha256": "efaeb96b9bd812447114593b4cb7d14aeb2efe024a25de0f4c6ca7f6449a8565"
+    },
+    {
+      "bytes": 1323,
+      "name": "../rex004-2026-12-27/final-readback.json",
+      "sha256": "529961f882ba363aaf6849912370c15a07c38dc1e38f7a5ce751f05f38a991a1"
+    },
+    {
+      "bytes": 970,
+      "name": "../rex004-2026-12-27/supply-chain-gate.json",
+      "sha256": "d8e43ce140690d60121cf4ecf1f374cc32e50b1fcd0ad985937202f7591be475"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "retained_native_component_engineering_cost_reanalysis"
+}

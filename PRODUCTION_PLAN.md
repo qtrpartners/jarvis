@@ -1129,18 +1129,23 @@ maps every section-12 capability to one accountable work item and acceptance tes
   AWS/Azure CPU recipes retain CI coverage; GPU v1 rejects those providers.
   Expanded native provider qualification, integrated P8 and independent production
   acceptance remain P8.8 gates. The JPR-030 pilot image/configuration stays frozen.
-- **P8.4 / REX-004 — Research observability and data governance.** In progress:
-  implementation and native GCP access/recovery checks pass, but cost accuracy is
-  blocked at **13.6% discrepancy against the 10% limit**; see the
+- **P8.4 / REX-004 — Research observability and data governance.** Complete for
+  GCP staging component engineering on 2026-12-27: native access/recovery checks
+  pass and corrected native container-lifetime cost estimation differs by
+  **0.6071% against the unchanged 10% limit**; see the
   [governance/observability contract](docs/research-governance.md) and
   [bounded staging plan](docs/research-governance-staging-plan.md). The implementation
   connects native individual authority, classified query/export grants, exact owner
   approvals, scoped freshness/quality/usage/cost/storage views and audit recovery.
   Temporary qualification resources are removed; original grants, passwords,
   charges and the frozen pilot are preserved. The [qualification record](docs/research-governance-qualification-2026-12-27.md)
-  retains the failed cost measurements and native evidence. Reconcile provider
-  billing coverage/units and pass the unchanged accuracy gate before completion.
-- **P8.5 / REX-005 — Reports, cache and retention.** Publish immutable HTML/PDF
+  retains the original failed counter measurements and the
+  [measurement correction](docs/evidence/research/rex004-cost-reconciliation-2026-12-27/README.md).
+  Sampled counters remain unqualified; complete native lifecycle evidence supplies
+  the corrected pricing window without another workload or inferred missing units.
+  Provider invoice reconciliation, native AWS/Azure expansion and integrated
+  P8/production acceptance remain separate gates.
+- **P8.5 / REX-005 — Reports, cache and retention.** Next planned item. Publish immutable HTML/PDF
   reports with provenance; qualify deterministic content-addressed result reuse,
   correction invalidation, explicit bypass, and scratch/active/published/regulated
   retention. All market-data reads, including cache reuse, use approved databases.

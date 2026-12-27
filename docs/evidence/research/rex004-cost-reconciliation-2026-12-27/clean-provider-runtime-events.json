@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "insertId": "6b3111b90003761e68c728c6",
+      "labels": {
+        "container_name": "worker",
+        "instanceId": "00589257eb25aee0371f74fef73d4bfa9bae892470e93da5232e8adde1fa5d3a4fa218f04f32e9ff6d2e3b51d4c71cfba4a258fdc4c5e4fe1a9bdde75db110d132c532ff629a9261e5ada7d08af086f0157f27aaccab1443b2c2c573",
+        "run.googleapis.com/execution_name": "rex004-d395834-meter-clean-84kcl",
+        "run.googleapis.com/task_attempt": "0",
+        "run.googleapis.com/task_index": "0"
+      },
+      "logName": "projects/qtr-jarvis-stage/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+      "receiveTimestamp": "2026-12-27T13:25:13.231508234Z",
+      "resource": {
+        "labels": {
+          "job_name": "rex004-d395834-meter-clean",
+          "location": "us-central1",
+          "project_id": "qtr-jarvis-stage"
+        },
+        "type": "cloud_run_job"
+      },
+      "severity": "INFO",
+      "textPayload": "Container called exit(0).",
+      "timestamp": "2026-12-27T13:25:13.226799Z"
+    },
+    {
+      "insertId": "6b3111b9000265f2067f980c",
+      "jsonPayload": {
+        "cpu_quota": 0.93,
+        "cpu_seconds": 167.40394516199999,
+        "elapsed_seconds": 180.000615998,
+        "memory_limit_bytes": 2147483648,
+        "peak_memory_bytes": 27246592,
+        "schema_version": 1,
+        "source": "cgroup_v1"
+      },
+      "labels": {
+        "instanceId": "00589257eb25aee0371f74fef73d4bfa9bae892470e93da5232e8adde1fa5d3a4fa218f04f32e9ff6d2e3b51d4c71cfba4a258fdc4c5e4fe1a9bdde75db110d132c532ff629a9261e5ada7d08af086f0157f27aaccab1443b2c2c573",
+        "run.googleapis.com/execution_name": "rex004-d395834-meter-clean-84kcl",
+        "run.googleapis.com/task_attempt": "0",
+        "run.googleapis.com/task_index": "0"
+      },
+      "logName": "projects/qtr-jarvis-stage/logs/run.googleapis.com%2Fstdout",
+      "receiveTimestamp": "2026-12-27T13:25:13.163586296Z",
+      "resource": {
+        "labels": {
+          "job_name": "rex004-d395834-meter-clean",
+          "location": "us-central1",
+          "project_id": "qtr-jarvis-stage"
+        },
+        "type": "cloud_run_job"
+      },
+      "timestamp": "2026-12-27T13:25:13.157170Z"
+    }
+  ]
+}

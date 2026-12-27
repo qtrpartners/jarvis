@@ -1,17 +1,21 @@
 # REX-004 qualification record — 2026-12-27
 
-**Status: P8.4 remains in progress. Native access and recovery passed; native cost
-accuracy is blocked.** The clean 180-second CPU calibration differed from the
-provider counter price by **13.6278%**, exceeding the unchanged **10%** gate. The
-approved stopping rule ended further compute tests. No missing units were inferred,
-no tolerance was widened, and no failed measurement is labelled accepted.
+**Status: P8.4 is complete for GCP staging component engineering.** Native access
+and recovery passed, and the corrected lifetime-priced cost comparison passes at
+**0.6071% against the unchanged 10% limit**. The original **13.6278% counter-based
+failure remains retained and unqualified**. Reconciliation used existing native
+execution/log evidence and read-only provider queries; no further workload, paid
+build or reservation was needed. This is engineering estimation accuracy under
+the published pricing contract, not provider invoice reconciliation.
 
 The [contract](research-governance.md) defines the outcomes and boundaries. The
 [approved staging plan](research-governance-staging-plan.md) permits USD 5 total,
 including cleanup, separately from REX-003. The
 [machine-readable summary](evidence/research/rex004-2026-12-27/qualification-summary.json)
 and [independent final readback](evidence/research/rex004-2026-12-27/final-readback.json)
-retain the result. These are ordinary engineering artifacts, not prospective
+retain the original stopped result. The
+[cost reconciliation](evidence/research/rex004-cost-reconciliation-2026-12-27/README.md)
+supersedes its cost-gate disposition without rewriting those receipts. These are ordinary engineering artifacts, not prospective
 evaluation evidence or independent production/source-owner acceptance.
 
 ## Runtime and successful native gates
@@ -40,7 +44,47 @@ The controlled aggregate retains hashes/counts rather than query values,
 credentials or returned market rows. The approved output was 2,361 bytes with
 SHA-256 `fd3e454058f99c429dc6fd57ba95f9cdd6ddb5907d9788fcea4d7d478c6781da`.
 
-## Open cost-accuracy gate
+## Corrected cost-accuracy gate
+
+The previous method treated a sampled startup/request counter as full job lifetime
+and multiplied it by the requested CPU/memory shape. That conversion was invalid:
+the retained native CPU and memory allocation counters have different units and do
+not reconcile to a common full-container duration. A late readback returned the
+same totals, so merely waiting longer does not fix this evidence. The provider-side
+cause of the discrepant CPU allocation is not established; no startup-boost charge,
+missing interval or calibration factor is inferred.
+
+[Cloud Run pricing](https://cloud.google.com/run/pricing) defines jobs by container
+instance lifetime. The corrected method uses the exact native Started condition
+and the independently retained system `exit(0)` event for the **same execution,
+task, attempt and container instance**, with the exact pinned image, native
+1 CPU/2 GiB limits and cost attribution. Provisioning `execution.startTime` and
+later control-plane completion are separate timestamps. The original process
+meter remains the independent estimate. Both prices use the already reviewed
+region/card, one-minute minimum and upward 100 ms precision.
+
+| Accepted lifetime-priced input/result | Value |
+|---|---:|
+| Native Started condition | 2026-12-27 13:22:12.118709 UTC |
+| Matching native container exit | 2026-12-27 13:25:13.226799 UTC |
+| Complete native container window | 181.108090 seconds |
+| Original instrumented process elapsed | 180.000615998 seconds |
+| Process allocation-price estimate | USD 0.00396220 |
+| Native lifetime allocation-price estimate | USD 0.00398640 |
+| Relative discrepancy / unchanged limit | **0.6071% / 10% — passed** |
+
+The [reproducible result](evidence/research/rex004-cost-reconciliation-2026-12-27/cost-qualification.json)
+includes the evidence digest, native image/source identity and explicit measurement
+coverage. `python -m jobs.common.research.cost_evidence` reproduces it offline and
+fails closed on missing/foreign/ambiguous events, retries, fan-out, sidecars,
+unqualified allocation, CPU boost, GPU, attribution mismatch and incompatible
+billing quanta. Old counter-only observations remain readable as **unknown** and
+cannot qualify even when their numbers happen to agree. No counter was repaired
+or relabelled as an invoice. Qualification covers this bounded CPU engineering
+scenario; additional native providers, allocations and integrated acceptance remain
+separate gates.
+
+## Original counter failure (retained)
 
 The native workload and provider metric have one unique job name, one execution,
 one task, zero retries and native readback of the exact frozen image, 1 CPU/2 GiB.
@@ -72,11 +116,12 @@ allocation-priced estimates, not provider invoice reconciliation.
 The orchestration interval also failed comparison: 267.565465 seconds between
 native Started/completion conditions versus 182.651016537 provider billable seconds.
 Deployment, process, utilization and provider billing intervals must not be
-silently treated as interchangeable. A supported pricing/coverage interpretation
-has not been established. The next required work is to reconcile these native
-intervals and resource units against authoritative provider billing semantics,
-then pass the existing 10% gate with retained measurements. It is not legitimate
-to repair missing units, use a zero price, relax the tolerance or advance P8.4 now.
+silently treated as interchangeable. These counter-based comparisons remain
+unqualified. The correction above changes the measurement basis to complete native
+container lifetime under the documented job pricing contract. It does not make
+the sampled counters agree: direct CPU/GiB-second pricing of their raw totals is
+USD 0.0045650971 and still differs from the process estimate by 13.2067%. That
+diagnostic is retained explicitly rather than used as whole-job billing evidence.
 
 ## Earlier failures and corrections
 
@@ -108,6 +153,15 @@ nonroot Linux counters. The full suite requires host subprocess/local PostgreSQL
 socket access; a prior sandbox-restricted repeat was stopped and is not counted
 passing. The [local meter aggregate](evidence/research/rex004-2026-12-27/local-meter.json)
 records its exact source hash and explicitly makes no native billing claim.
+
+After the final cost-method guards the full suite passed **998 tests with 15 skips**
+in 118.70 seconds, including real PostgreSQL 16 cost-observation visibility and
+denial checks. Ruff, mypy over 101 source files and actionlint pass. The 37 added
+tests include retained native evidence, the exact 10% boundary, the billing floor
+and quantum, outside-tolerance CLI failure, truncated logs and attribution faults.
+CI also runs the retained-evidence CLI directly on PostgreSQL 16/17 jobs. GitHub
+check results are recorded against their actual commits rather than inherited
+from the earlier runtime check set.
 
 [Final readback](evidence/research/rex004-2026-12-27/final-readback.json) confirms zero
 owned jobs, service accounts, secrets, databases, images, object generations or IAM

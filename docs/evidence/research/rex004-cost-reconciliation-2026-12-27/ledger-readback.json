@@ -1,0 +1,15 @@
+{
+  "failure_stage": "SSH public-key authentication before SQL access",
+  "fresh_sql_readback": false,
+  "new_reservations": 0,
+  "new_sql_mutations": 0,
+  "original_native_ledger_receipt": {
+    "path": "../rex004-2026-12-27/ledger-preservation.json",
+    "sha256": "4490325c8db1a93e5bb408d0bb59475f923710c7f7ed8d41f98f767f870c8bbb"
+  },
+  "original_native_privilege_receipt": {
+    "path": "../rex004-2026-12-27/writer-permissions-after_cleanup.json",
+    "sha256": "8a1fa9d3193968cf7e2bdf0b7671a7a243ee894e639b0a0b5e59f7dc6a416eeb"
+  },
+  "task_owned_forwarding_processes_remaining": 0
+}

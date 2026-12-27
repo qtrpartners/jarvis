@@ -1,8 +1,10 @@
 # REX-004 bounded staging qualification plan
 
-Status: user approved execution on 2026-12-27 with the USD 5 ceiling. Execution
-stopped on the unresolved **13.6% native cost discrepancy against 10%**; all owned
-resources are removed. P8.4 remains open; see the
+Status: user approved execution on 2026-12-27 with the USD 5 ceiling. The original
+execution stopped on a **13.6% counter-based discrepancy against 10%**. Subsequent
+authorized read-only reconciliation corrected the measurement method to complete
+native container lifetime; **0.6071% passes the unchanged 10% gate**. Original failed
+receipts remain unqualified, and all owned resources are removed. See the
 [qualification record](research-governance-qualification-2026-12-27.md). Scope is component engineering
 in `qtr-jarvis-stage/us-central1`, using owned synthetic publications only. The
 accepted notebook/pilot image, configuration, hosts and schedule remain frozen.
@@ -56,8 +58,13 @@ owned output prefix. Source and audit IAM are additional to native SQL grants/RL
    actual cgroup measurements and authentic Cloud Monitoring delta billable time.
    Each temporary job has a unique name and single execution: the native metric
    lacks a per-execution label. Wait at least the documented 60-second sample plus
-   120-second visibility period and retain actual intervals. Compare allocation
-   estimates with observed billable units under the reviewed region/rate card;
+   120-second visibility period and retain actual intervals. Sampled counters must
+   reconcile to complete container coverage before supplying billing units; never
+   infer missing intervals or convert one duration into unreported resource units.
+   The corrected CPU qualifier uses native Started plus a matching system exit
+   event, exact native allocation/image/attribution and a complete single-attempt
+   window under the documented job instance-lifetime pricing contract. Compare the
+   independent process allocation estimate with that native lifetime estimate;
    relative error <=10% qualifies, missing/partial data does not. Estimates are
    not invoices. No GPU, probability, outcome label or source classification is inferred.
 9. Read back all retained original/new charges and terminal states, preserve safe

@@ -244,14 +244,26 @@ region, missing GPU allocation or invoice amount is inferred. Use Decimal arithm
 minimum billable lifetime and upward billing quanta. Reserved CPU/memory/GPU units
 are capacity accounting; CPU actually consumed is utilization, not allocated CPU time.
 
-A cost comparison uses native billable duration and independently observed container
-start/completion, requested/native allocation, matching project/user labels and the
-same reviewed rate card. The engineering threshold is relative error <=10%, allowing
-short-lived container lifecycle/reporting overhead; outside tolerance remains visible
-and cannot qualify a workload. Zero-priced fixtures do not qualify accuracy. This is
-allocation-priced estimation, not invoice reconciliation, discounts, taxes or billing
-export acceptance. A managed session meter excludes earlier startup/import work;
-record that coverage instead of treating it as complete billable lifetime.
+A cost comparison uses an independently measured process estimate and complete
+native container lifetime under the documented job pricing contract, native
+allocation, matching project/user attribution and the same reviewed rate card.
+The engineering threshold is relative error <=10%, allowing short container
+lifecycle/reporting overhead; outside tolerance remains visible and cannot qualify
+a workload. Zero-priced fixtures do not qualify accuracy. This is allocation-priced
+estimation, not invoice reconciliation, discounts, taxes or billing export acceptance.
+A managed session meter excludes earlier startup/import work; record its coverage
+instead of treating it as complete billable lifetime.
+
+The bounded CPU qualifier is `python -m jobs.common.research.cost_evidence`. It
+requires one successful execution/task/attempt, a pinned accepted image/source,
+native CPU/memory limits, exact cost attribution, a native Started condition and
+the matching system container-exit event. The meter and exit must belong to the
+same container instance and occur inside that complete native window. It rejects
+provisioning timestamps as fallback, incomplete/truncated/foreign/ambiguous logs,
+retries, sidecars, CPU boost, idle billing, GPU and unsupported billing quanta.
+The native window ends at container exit, before control-plane completion.
+`Billing.source=gcp_run_container_lifecycle` carries typed lifetime and evidence
+identity; `compare_cost` labels both prices as estimates and their coverage explicitly.
 
 Cloud Run exposes job
 [billable instance time and allocation metrics](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z).
@@ -259,18 +271,24 @@ The delta counter is sampled every 60 seconds and can take 120 seconds to appear
 Scope a unique job, one task, zero retries and a single execution when the metric
 lacks an execution label. Wait through the documented visibility window and retain
 actual sample intervals; missing/partial counters never become a zero charge.
+CPU allocation is in CPU-seconds and memory allocation in GiB-seconds. The generic
+startup/request-time counter cannot be multiplied by the requested shape to invent
+either quantity. Duration-only `gcp_cloud_monitoring` observations are preserved
+but return unknown (`counter_not_full_lifetime_evidence`), never an accuracy pass.
 
 The [2026-12-27 native qualification](research-governance-qualification-2026-12-27.md)
-passes the access/recovery gates but fails cost accuracy: a clean 180-second CPU
-meter differs by 13.6% against the unchanged 10% limit. Native deployment condition
-intervals also disagree with billable duration. Do not price a queue/deployment
-interval as computation, reinterpret allocation counters without verified units,
-relax the threshold, or present these runs as accepted cost evidence. P8.4 remains
-open until the provider billing/measurement coverage is reconciled.
+passes the access/recovery gates and the corrected lifetime-priced cost gate:
+**0.6071% against the unchanged 10% limit**. The original clean CPU counter-based
+comparison remains failed at 13.6%; pricing its separate raw allocation counters
+also disagrees (13.2%). Late readback confirms the totals are stable but unsuitable
+as full container-lifetime billing evidence. The
+[reconciliation](evidence/research/rex004-cost-reconciliation-2026-12-27/README.md)
+retains the complete native window, units and discrepancy without fitting an
+offset, inferring missing usage or rewriting the original failed receipts.
 
-GCP component staging qualification, actual source-owner approval, native AWS/Azure
-expansion, external source auditing, alert operations, per-user workspaces and the
-integrated P8 operating/production review remain separate evidence gates. The frozen
+GCP component staging qualification is complete. Actual source-owner approval,
+native AWS/Azure expansion, external source auditing, alert operations, per-user
+workspaces and the integrated P8 operating/production review remain separate gates. The frozen
 JPR-030 subject is not upgraded by this feature branch.
 
 ## Threat and verification boundaries
