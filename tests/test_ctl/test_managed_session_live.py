@@ -124,11 +124,15 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
         with socket.socket() as bound:
             bound.bind(("127.0.0.1", 0))
             port = bound.getsockname()[1]
+        operator_file = tmp_path / "operator.env"
+        operator_file.touch(mode=0o600)
         process = subprocess.Popen(
             [
                 sys.executable,
-                "-m",
-                "ctl.main",
+                "-c",
+                "import sys;from pathlib import Path;from ctl.commands import _util;"
+                "_util.ENV_FILE=Path(sys.argv.pop(1));from ctl.main import main;main()",
+                str(operator_file),
                 "research",
                 "session",
                 str(workspace),
