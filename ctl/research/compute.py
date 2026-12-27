@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from typing import Annotated, Literal
@@ -11,7 +13,7 @@ from typing import Annotated, Literal
 import typer
 
 from ctl.commands._util import private_environment_file
-from ctl.host_platform import local_environment
+from ctl.host_platform import container_user, local_environment
 from jobs.common.analysis import AnalysisPolicy
 from jobs.common.profiles import read
 from jobs.common.resources import AdmissionConfig, cost_labels, resource_class
@@ -35,6 +37,12 @@ def session(
     """
     from ctl.research.cli import config
 
+    if sys.platform != "linux" or os.getuid() == 0:
+        raise typer.BadParameter(
+            "run managed sessions as the non-root owner on the Linux runtime host"
+        )
+    user = container_user()
+    uid, gid = user.split(":")
     values = config()
     identity = read(profile_identity)
     identity.allows(resource)
@@ -83,6 +91,10 @@ def session(
         "--rm",
         "--name",
         name,
+        "--user",
+        user,
+        "--env",
+        "HOME=/home/app",
         "--read-only",
         "--cap-drop",
         "ALL",
@@ -99,7 +111,7 @@ def session(
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=512m",
         "--tmpfs",
-        "/home/app:rw,uid=50000,gid=50000,size=128m",
+        f"/home/app:rw,uid={uid},gid={gid},size=128m",
         "--publish",
         f"127.0.0.1:{port}:{8888 if role == 'jupyter' else 2718}",
         "--mount",
