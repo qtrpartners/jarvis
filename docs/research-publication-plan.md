@@ -54,7 +54,32 @@ Retain hashes and controlled aggregates, never credentials, query rows or privat
 reasoning. Stop destructive operations on missing policy, unresolved publication,
 restore mismatch, legal hold, reference conflict or authorization failure.
 
-Native staging qualification will use only task-owned synthetic metadata on the
-existing staging database/service foundations, with an explicit bounded resource
-plan before execution. No new VM, SQL instance, GPU, production mutation, pilot
-upgrade, merge or unapproved cloud workload is part of local implementation.
+Component qualification uses task-owned PostgreSQL 16/17 databases and synthetic
+inputs in local/CI native engines. It does not claim a new GCP frozen-image or
+Cloud SQL deployment. Installation into existing staging foundations requires a
+separate reviewed owner rollout; integrated provider acceptance remains REX-008.
+No new VM, SQL instance, GPU, production mutation, pilot upgrade, merge or cloud
+workload is part of this component qualification. Cloud resource spend is zero.
+
+## Verification disposition
+
+Risk class: material transactional/data-integrity change. No paid cloud resources
+are authorized or needed for this verification path. The pass rule is every
+blocking row above, focused native failure/concurrency tests, the complete local
+regression suite and PR CI. Stop on unresolved access, recovery or retention
+failure; do not weaken assertions or invent missing owner facts. Migration rollout
+and independent production acceptance remain separate decisions.
+
+| Pass | New evidence | Finding and correction |
+|---|---|---|
+| Renderer and cache identity | Real parsed PDF, escaped HTML, metric selection/order, independent exact provenance and key mutation cases | Retain renderer source/font and complete package inventory separately from analysis runtime; paginate the maximum chart selection |
+| Native PostgreSQL | Separate SQL logins, server functions, RLS, current grants/source hashes, concurrent cache writes and real correction publications | Correct PL/pgSQL CASE syntax; make synthetic Git identity and UTC calendar contracts explicit; preserve existing temporal checks |
+| Workspace loss | Delete project, restore source from retained publication, bypass cache and recompute original approved snapshots | Resolve only internally allocated macOS temporary paths; user symlink and unapproved/relative download paths remain denied |
+| Retention and recovery | Independent empty-database restore, trusted checksum, legal hold/reference closure, stale-backup denial and tombstones | Govern sealed review copies as part of the draft/report closure; require their exact backed-up hashes; remove expired text/metrics from metadata |
+| Final quality gates | Full local native regression plus PostgreSQL 16/17 and repository CI | See the dated qualification record for final counts, file identities and cleanup |
+
+The PostgreSQL production-readiness template informs transaction/search-path/
+role separation, bounded statements and locks, migration aborts, restore checks
+and runbooks. Existing provider networking, TLS, credential rotation, backup
+scheduling, regional failover, capacity/SLO ownership and production rollout are
+inherited operating foundations, not established by these small synthetic tests.

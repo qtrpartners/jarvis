@@ -46,6 +46,9 @@ class PublicationStore:
         try:
             assert self.controls.store is not None
             self.connection = self.controls.store.connection
+            self.connection.execute("SET statement_timeout='30s'")
+            self.connection.execute("SET lock_timeout='5s'")
+            self.connection.execute("SET idle_in_transaction_session_timeout='120s'")
             safe = self.connection.execute(
                 "SELECT count(*)=%s AND coalesce(bool_and(c.relrowsecurity "
                 "AND c.relforcerowsecurity "

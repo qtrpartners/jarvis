@@ -48,7 +48,8 @@ renderer. Metric recomputation bypasses the cache and re-reads the original
 approved database snapshots. If the analysis runtime differs, reproduce through
 the existing pinned batch workflow, then pass its verified manifest with
 `--recomputed-manifest URI`. That run must match the original code, runtime,
-parameters and input pins, and explicitly bypass cache. A missing original runtime
+parameters and input pins, and explicitly bypass cache. Legacy frozen workers that
+predate result caching retain their original uncached wire format. A missing original runtime
 or source snapshot is a failed recovery, never inferred data.
 
 ## Cache
@@ -62,6 +63,10 @@ mode through `ctl research run ... --cache-mode use`:
 deterministic = true
 policy = "owner_approved_active_policy"
 ```
+
+Opt-in cache modes require a runtime built with this implementation. They do not
+upgrade an existing frozen worker or authorize image promotion; legacy workers
+continue using the uncached default until a reviewed runtime rollout.
 
 `use` looks up a result, `refresh` recomputes and checks deterministic agreement,
 `bypass` computes without reading or writing the result cache, and `off` preserves
@@ -109,6 +114,8 @@ flag to deny that use. Revise grants when source-owner policy changes.
 an immutable policy ID to environment, project, lifecycle, minimum duration,
 optional expiry, deletion enablement, approving owner and approved private download
 roots. There are no invented production durations or automatic deletion defaults.
+Download roots must be absolute paths; changing the caller's working directory
+cannot broaden an approval.
 Use a new policy ID to change rules; existing records keep their policy, minimum
 and expiry. Scratch, active, published and regulated states have separate policies.
 Drafts use scratch or active policies; cache writes require active; reviewed publication requires published or
@@ -130,7 +137,9 @@ A live hold on a record or any referencing ancestor blocks deletion. Live incomi
 references, minimum retention, missing approved expiry/deletion enablement and
 unverified recovery also block deletion. Purge removes payload only; identity,
 SHA-256, provenance metadata, reference edges, hold history and audit tombstones
-remain. Source market databases and arbitrary user workspace/download files are
+remain. Purge removes full manifest/spec/result copies from tombstone metadata,
+keeping run/code/image/runtime identities and hashes instead. Source market
+databases and arbitrary user workspace/download files are
 never swept. Workspace tenancy/storage lifecycle belongs to REX-006.
 Sealed review copies inherit their live draft/report closure. Their bytes are
 removed only when that closure is gone and the exact review hashes occur in a
@@ -162,6 +171,12 @@ backup and its recovery target available through the applicable retention/hold
 period. Never destroy the sole certified backup while relying on its receipt.
 
 Monitor immutable `publication_event` operations and non-success purge states.
+Runtime publication connections use a 30-second statement budget, five-second
+lock budget and 120-second idle-transaction budget; owner recovery statements use
+60 seconds with the same lock/idle limits. Lock/timeout failures roll back and do
+not trigger automatic retries. On ambiguous completion, inspect the native scoped
+record/review ID, producer run and exact digest before retrying. Retention mutations
+share the project lock; cache writes additionally lock the exact logical key.
 Policy/capability/source-owner approvals remain reviewable native facts. Audit
 contains operation, identity, record/digest and bounded labels, not query rows.
 Operators inventory live record metadata `manifest` and `inputs` plus

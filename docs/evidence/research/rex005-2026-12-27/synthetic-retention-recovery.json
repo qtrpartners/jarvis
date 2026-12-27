@@ -1,0 +1,42 @@
+{
+  "fixture": "synthetic_only",
+  "backup": {
+    "sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "bytes": 4212,
+    "rows": {
+      "publication_policy": 4,
+      "publication_capability": 3,
+      "publication_dataset": 4,
+      "publication_record": 1,
+      "publication_reference": 0,
+      "publication_review": 0,
+      "publication_hold": 0,
+      "publication_recovery": 0,
+      "publication_event": 1
+    }
+  },
+  "restore": {
+    "sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "restored_digest": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "rows": {
+      "publication_policy": 4,
+      "publication_capability": 3,
+      "publication_dataset": 4,
+      "publication_record": 1,
+      "publication_reference": 0,
+      "publication_review": 0,
+      "publication_hold": 0,
+      "publication_recovery": 0,
+      "publication_event": 1
+    },
+    "row_security_preserved": true
+  },
+  "certificate": {
+    "backup_sha256": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "restored_digest": "f358da8d807de9c05b33bde723d419a39b4d0186953f8df850351f9c3968c603",
+    "certified_records": 1
+  },
+  "recovered_after_source_purge": true,
+  "legal_hold_denied_purge": true,
+  "tombstone_sha256": "23d8be04c3e5cb529ac00b63352b39adb1d3eeb0064d0002ba09619518352754"
+}

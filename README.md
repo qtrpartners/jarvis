@@ -118,6 +118,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Data contracts, snapshots and publication gates](docs/data-contracts.md)
 - [Backfill exercises and recovery](docs/backfills.md)
 - [Reproducible research workflow](docs/research-workflow.md)
+- [Immutable reports, deterministic result cache and retention](docs/research-publication.md)
 - [Service objectives and error-budget policy](docs/service-objectives.md)
 - [Platform metric export and delivery verification](docs/platform-metrics.md)
 - [Dashboards, alert policies and deferred paging gates](docs/dashboards-alerts.md)

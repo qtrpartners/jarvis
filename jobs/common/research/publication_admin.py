@@ -43,6 +43,9 @@ def owner(source: Source, env: dict[str, str]):
             raise ResearchError("publication maintenance requires native PostgreSQL")
         connection = state.connection
         connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        connection.execute("SET statement_timeout='60s'")
+        connection.execute("SET lock_timeout='5s'")
+        connection.execute("SET idle_in_transaction_session_timeout='120s'")
         row = connection.execute(
             "SELECT count(*)=%s AND coalesce(bool_and(pg_has_role(session_user,c.relowner,'USAGE') "
             "AND c.relrowsecurity AND c.relforcerowsecurity),false) FROM pg_class c "

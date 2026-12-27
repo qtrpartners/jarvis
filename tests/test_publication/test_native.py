@@ -138,7 +138,7 @@ def test_immutable_reviewed_html_pdf_and_workspace_loss_reproduction(publication
         )
 
 
-def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp_path):
+def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp_path, monkeypatch):
     f = publication
     uri, _ = f["run"]()
     draft = prepare_report(uri, f["project"], spec(f), "active_v1", f["environment"]())
@@ -154,10 +154,23 @@ def test_reviewer_revocation_and_unapproved_download_are_denied(publication, tmp
     )
     f["owner"].commit()
     report = publish_report(review["review_id"], f["environment"]())
+    short = review_report(draft, "published_v1", ttl_seconds=1, env=f["environment"]("ops"))
+    import time
+
+    time.sleep(1.1)
+    with pytest.raises(ResearchError):
+        publish_report(short["review_id"], f["environment"]())
     with pytest.raises(ResearchError, match="not owner-approved"):
         download_report(report, tmp_path / "unapproved", f["environment"]())
     with pytest.raises(ResearchError, match="not owner-approved"):
         download_report(report, f["downloads"] / ".." / "escaped", f["environment"]())
+    f["owner"].execute(
+        "UPDATE publication_policy SET download_roots='[\".\"]' WHERE id='published_v1'"
+    )
+    f["owner"].commit()
+    monkeypatch.chdir(f["downloads"])
+    with pytest.raises(ResearchError, match="not owner-approved"):
+        download_report(report, Path("relative_escape"), f["environment"]())
 
 
 def test_exact_review_revocation_and_download_failure_cleanup(publication, monkeypatch):

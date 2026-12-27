@@ -171,3 +171,30 @@ def test_source_tampering_missing_metric_and_unsupported_pdf_text_fail(draft, tm
     )
     with pytest.raises(ValueError, match="unsupported"):
         render(unsupported, review(unsupported))
+
+
+def test_maximum_chart_selection_paginates_without_losing_metrics(draft):
+    values = {f"metric_{i:02d}": float(i - 15) for i in range(30)}
+    selected = ReportSpec.model_validate(
+        {
+            "title": "Thirty selected metrics",
+            "sections": [
+                {
+                    "id": "chart",
+                    "title": "Complete chart",
+                    "kind": "bar_chart",
+                    "metrics": [{"key": key, "label": key} for key in values],
+                }
+            ],
+        }
+    )
+    configured = draft.model_copy(
+        update={
+            "manifest": draft.manifest.model_copy(update={"metrics": values}),
+            "spec": selected,
+        }
+    )
+    _, _, files = verify_bundle(render(configured, review(configured)))
+    pdf = PdfReader(io.BytesIO(files["report.pdf"]))
+    text = "\n".join(page.extract_text() for page in pdf.pages)
+    assert len(pdf.pages) >= 3 and all(key in text for key in values)

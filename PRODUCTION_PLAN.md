@@ -1145,13 +1145,19 @@ maps every section-12 capability to one accountable work item and acceptance tes
   the corrected pricing window without another workload or inferred missing units.
   Provider invoice reconciliation, native AWS/Azure expansion and integrated
   P8/production acceptance remain separate gates.
-- **P8.5 / REX-005 — Reports, cache and retention.** Implementation and native
-  PostgreSQL qualification in progress in PR #152; see the
+- **P8.5 / REX-005 — Reports, cache and retention.** Complete for native
+  PostgreSQL component engineering on 2026-12-27 in PR #152; see the
   [publication contract](docs/research-publication.md) and
-  [verification plan](docs/research-publication-plan.md). Publish immutable HTML/PDF
-  reports with provenance; qualify deterministic content-addressed result reuse,
-  correction invalidation, explicit bypass, and scratch/active/published/regulated
-  retention. All market-data reads, including cache reuse, use approved databases.
+  [qualification record](docs/research-publication-qualification-2026-12-27.md).
+  Configurable immutable HTML/PDF with independent exact review and mandatory
+  provenance, deterministic database result caching, correction invalidation,
+  explicit bypass and scratch/active/published/regulated expiry/holds/recovery
+  pass 35 publication cases and the 1,033-pass local regression. PostgreSQL 16/17
+  CI repeats the native boundary. Workspace loss reproduces original approved
+  snapshots, metrics and byte-identical reports. Temporary local resources are
+  removed; no cloud deployment or frozen-pilot change is claimed. Owner-approved
+  rollout, source/backup retention and integrated provider acceptance remain
+  separate operating/REX-008 gates. All market-data reads use approved databases.
 - **P8.6 / REX-006 — Per-user notebooks.** Provide individually authenticated,
   isolated notebook servers with separate identities, home/scratch storage,
   kernels, quotas, revocation and recovery. Qualify JupyterHub or an equivalent

@@ -32,11 +32,13 @@ FONT = Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"
 def renderer_identity() -> RendererIdentity:
     from jobs.common.research.runner import runtime_identity
 
+    runtime, runtime_hash = runtime_identity()
     return RendererIdentity(
         reportlab_version=reportlab.Version,
         font_sha256=hashlib.sha256(FONT.read_bytes()).hexdigest(),
         source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        runtime_hash=runtime_identity()[1],
+        runtime_hash=runtime_hash,
+        runtime=runtime,
     )
 
 
@@ -52,13 +54,23 @@ def _font(text: str) -> None:
 
 
 class Bars(Flowable):
-    def __init__(self, values: list[tuple[str, float]], accent: str):
+    def __init__(self, values: list[tuple[str, float]], accent: str, maximum: float | None = None):
         Flowable.__init__(self)
         self.values, self.accent = values, accent
         self.width, self.height = 460, 26 * len(values) + 12
+        self.maximum = maximum or max((abs(v) for _, v in values), default=1) or 1
+
+    def split(self, availWidth, availHeight):
+        count = min(len(self.values), max(0, int((availHeight - 12) // 26)))
+        if not count or count == len(self.values):
+            return []
+        return [
+            Bars(self.values[:count], self.accent, self.maximum),
+            Bars(self.values[count:], self.accent, self.maximum),
+        ]
 
     def draw(self):
-        maximum = max((abs(v) for _, v in self.values), default=1) or 1
+        maximum = self.maximum
         for index, (label, value) in enumerate(self.values):
             y = self.height - 26 * (index + 1)
             self.canv.setFont("JarvisVera", 8)

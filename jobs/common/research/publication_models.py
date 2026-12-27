@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from jobs.common.data_access.contracts import canonical_json
 from jobs.common.data_access.models import Model, Name
 from jobs.common.research.models import Digest, RunManifest
 
@@ -26,6 +29,8 @@ class RetentionPolicy(Model):
 
     @model_validator(mode="after")
     def retention(self) -> RetentionPolicy:
+        if any(not Path(root).is_absolute() for root in self.download_roots):
+            raise ValueError("approved download roots must be absolute paths")
         if self.expiry_seconds is not None and self.expiry_seconds < self.minimum_seconds:
             raise ValueError("expiry precedes minimum retention")
         if self.delete_enabled and self.expiry_seconds is None:
@@ -79,6 +84,13 @@ class RendererIdentity(Model):
     font_sha256: Digest
     source_sha256: Digest
     runtime_hash: Digest
+    runtime: dict[str, str]
+
+    @model_validator(mode="after")
+    def inventory(self) -> RendererIdentity:
+        if hashlib.sha256(canonical_json(self.runtime)).hexdigest() != self.runtime_hash:
+            raise ValueError("renderer runtime inventory hash mismatch")
+        return self
 
 
 class ReportDraft(Model):

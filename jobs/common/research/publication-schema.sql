@@ -334,7 +334,17 @@ BEGIN
  AND recovery.review_hashes->>v.id IS DISTINCT FROM v.sha256))
  THEN RETURN 'recovery_unverified'; END IF;
  IF dry_run THEN RETURN 'eligible'; END IF;
- UPDATE public.publication_record SET payload=NULL,purged_at=clock_timestamp() WHERE id=rid;
+ UPDATE public.publication_record SET payload=NULL,purged_at=clock_timestamp(),
+ metadata=(metadata-'manifest'-'spec'-'identity')||jsonb_build_object(
+   'identity',jsonb_build_object('source_profile_hashes',metadata#>'{identity,source_profile_hashes}'),
+   'run_provenance',jsonb_build_object(
+     'run_id',metadata#>'{manifest,request,run_id}',
+     'code_commit',metadata#>'{manifest,request,code_commit}',
+     'code_tree_hash',metadata#>'{manifest,request,code_tree_hash}',
+     'dependency_lock_hash',metadata#>'{manifest,request,dependency_lock_hash}',
+     'image_digest',metadata#>'{manifest,request,image_digest}',
+     'runtime_hash',metadata#>'{manifest,runtime_hash}'))
+ WHERE id=rid;
  -- Review bytes inherit the retained draft/report closure. Keep approval identity
  -- and digests, but do not leave an ungoverned duplicate after its closure expires.
  UPDATE public.publication_review v SET payload=NULL,purged_at=clock_timestamp()

@@ -509,13 +509,21 @@
           "pattern": "^[0-9a-f]{64}$",
           "title": "Runtime Hash",
           "type": "string"
+        },
+        "runtime": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Runtime",
+          "type": "object"
         }
       },
       "required": [
         "reportlab_version",
         "font_sha256",
         "source_sha256",
-        "runtime_hash"
+        "runtime_hash",
+        "runtime"
       ],
       "title": "RendererIdentity",
       "type": "object"

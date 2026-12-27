@@ -1,6 +1,9 @@
 """Verified restore, legal holds, reference closure and immutable tombstones."""
 
+import json
+import os
 from contextlib import contextmanager
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -129,6 +132,24 @@ def test_expiry_requires_independent_restore_and_honors_legal_hold(publication, 
         )
         with PublicationStore(policy, f["environment"]()) as recovered:
             assert recovered.get(identifier)["value"] == {"label": "scratch_case"}
+        if evidence := os.environ.get("JARVIS_REX005_EVIDENCE_DIRECTORY"):
+            destination = Path(evidence) / "synthetic-retention-recovery.json"
+            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            destination.write_text(
+                json.dumps(
+                    {
+                        "fixture": "synthetic_only",
+                        "backup": receipt,
+                        "restore": proof,
+                        "certificate": certificate,
+                        "recovered_after_source_purge": True,
+                        "legal_hold_denied_purge": True,
+                        "tombstone_sha256": tombstone["sha256"],
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
 
 
 def test_backup_tampering_wrong_scope_nonempty_restore_and_runtime_owner_denied(
@@ -259,6 +280,10 @@ def test_sealed_review_copy_requires_its_exact_restored_hash_before_expiry(publi
         )
     with store(f, "ops") as operator:
         assert operator.purge(draft, dry_run=False) == "purged"
+        tombstone = operator.get(draft)
+        assert "manifest" not in tombstone["metadata"] and "spec" not in tombstone["metadata"]
+        assert tombstone["metadata"]["run_provenance"]["run_id"]
+        assert "manifest" not in operator.get(report)["metadata"]
     rows = (
         f["owner"]
         .execute(

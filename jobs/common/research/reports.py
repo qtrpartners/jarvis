@@ -51,9 +51,14 @@ def restore_source(draft: ReportDraft, destination: Path) -> None:
     if any(p.is_symlink() for p in (destination, *destination.parents)):
         raise ResearchError("source restore cannot follow a symlink")
     destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    secure_file(destination)
     for name, raw in sources.items():
         path = destination / name
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        for parent in path.parents:
+            if not parent.is_relative_to(destination):
+                break
+            secure_file(parent)
         with path.open("xb") as stream:
             secure_file(path)
             stream.write(raw)
@@ -62,7 +67,7 @@ def restore_source(draft: ReportDraft, destination: Path) -> None:
 
 def _revalidate(draft: ReportDraft, env: dict[str, str]) -> None:
     with tempfile.TemporaryDirectory(prefix="jarvis-report-source-") as directory:
-        source = Path(directory) / "source"
+        source = Path(directory).resolve() / "source"
         restore_source(draft, source)
         evaluate(draft.manifest.request, source, draft.manifest.code, validate_only=True, env=env)
 
@@ -180,7 +185,8 @@ def download_report(record_id: str, destination: Path, env: dict[str, str] | Non
         roots = json.loads(row[0]) if row else []
         target = Path(os.path.abspath(destination))
         if not any(
-            target.is_relative_to(Path(os.path.abspath(root)))
+            Path(root).is_absolute()
+            and target.is_relative_to(Path(os.path.abspath(root)))
             and target != Path(os.path.abspath(root))
             for root in roots
         ):
@@ -255,10 +261,15 @@ def reproduce_report(
 
             _, recomputed = from_manifest(recomputed_manifest)
             excluded = {"run_id", "expected_runtime_hash", "cache_mode"}
+            bypassed = recomputed.request.cache_mode == "bypass" or (
+                draft.manifest.result_cache is None
+                and recomputed.result_cache is None
+                and recomputed.request.cache_mode == "off"
+            )
             if (
                 recomputed.runtime_hash != draft.manifest.runtime_hash
                 or recomputed.inputs != draft.manifest.inputs
-                or recomputed.request.cache_mode != "bypass"
+                or not bypassed
                 or recomputed.request.model_dump(exclude=excluded)
                 != draft.manifest.request.model_dump(exclude=excluded)
                 or recomputed.code != draft.manifest.code
