@@ -94,9 +94,9 @@ cannot claim another connection's client ID. The room has an 8 MB message and
 ## Save and recover
 
 Snapshots pause incoming updates at an explicit queue barrier, capture the
-authoritative maintained CRDT model, force a save, and verify canonical source
-agreement. Merely reading an autosaved file does not establish an authoritative
-snapshot. Periodic checkpoints use the same path. Immutable PostgreSQL
+authoritative maintained CRDT model, flush changed source, and verify canonical
+source agreement. Unchanged source is not rewritten, preserving idle detection.
+Merely reading an autosaved file does not establish an authoritative snapshot. Periodic checkpoints use the same path. Immutable PostgreSQL
 publications retain a source hash, document, generation, session, requester and
 explicit user/platform attribution. They reuse REX-005 policy, hold, recovery and
 purge controls. No notebook bodies, protocol payloads or credentials are copied
@@ -124,9 +124,9 @@ restoration always rotates its generation. Private execution is an explicit user
 action and uses that user's original governed credentials and isolation.
 
 The [verification plan](research-collaboration-plan.md) defines the blocking
-PostgreSQL and real Linux/two-browser gates. Qualification evidence is added only
-after those gates pass. Native cloud IAM, regional storage/backup operations and
-the integrated research workflow remain REX-008.
+PostgreSQL and real Linux/two-browser gates. The [qualification record](research-collaboration-qualification-2026-12-27.md)
+retains their passing native evidence. Native cloud IAM, regional storage/backup
+operations and the integrated research workflow remain REX-008.
 
 ## Maintained implementation references
 

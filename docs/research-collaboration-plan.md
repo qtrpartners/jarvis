@@ -5,10 +5,25 @@ Authority: P8.7 and required research-delivery item 18. Base: PR #153,
 concurrent source integrity and recovery. Use the production-project-template
 verification-loop, threat-model, telemetry and PostgreSQL readiness guides.
 
+Implementation: Codex under Josh's task authorization. Review artifact:
+[PR #154](https://github.com/qtrpartners/jarvis/pull/154). Human review and any
+deployment approval remain pending. The merged baseline also includes main's
+Airflow 3.4 update (`87e7ba5`); qualify the actual frozen candidate image.
+
+Trust the protected schema owner, Linux controller/Docker host and locked image.
+Treat all participants, document contents, HTTP parameters and WebSocket payloads
+as untrusted. A grant authorizes the whole selected notebook; it provides no
+private-user execution, cross-document access or per-cell authorship guarantee.
+Audit connections and snapshot requesters through their native identities, and
+label platform checkpoints explicitly. Already downloaded copies cannot be
+recalled. Provider IAM, regional storage/backups and production rollout are not
+established by this component fixture.
+
 Use maintained Jupyter collaboration on a dedicated collaboration account/server
 for one approved notebook. Preserve every private workspace boundary. Shared
-editing is credentialless and has no executable kernel, terminal, Marimo or proxy
-surface; approved immutable snapshots can be executed in an individual's private
+editing receives no private-user database/cloud credentials and has no executable
+kernel, terminal, Marimo or proxy surface; approved immutable snapshots can be
+executed in an individual's private
 workspace. Marimo collaboration is not exposed. Ordinary shared-filesystem writes
 do not qualify. Per-user cloud IAM/provider rollout remains REX-008.
 
