@@ -177,7 +177,7 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
                     f"http://127.0.0.1:{port}/api/status", timeout=1
                 ) as response:
                     observed |= response.status == 200
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
                 pass
             time.sleep(0.2)
         output = process.communicate(timeout=10)[0]
