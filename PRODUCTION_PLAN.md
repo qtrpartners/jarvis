@@ -1158,11 +1158,18 @@ maps every section-12 capability to one accountable work item and acceptance tes
   removed; no cloud deployment or frozen-pilot change is claimed. Owner-approved
   rollout, source/backup retention and integrated provider acceptance remain
   separate operating/REX-008 gates. All market-data reads use approved databases.
-- **P8.6 / REX-006 — Per-user notebooks.** Provide individually authenticated,
-  isolated notebook servers with separate identities, home/scratch storage,
-  kernels, quotas, revocation and recovery. Qualify JupyterHub or an equivalent
-  implementation after identity and storage foundations; a shared Unix account
-  or ordinary EFS directory is insufficient isolation.
+- **P8.6 / REX-006 — Per-user notebooks.** Complete at the managed Linux component
+  boundary (2026-12-27); see the [operating contract](docs/research-tenancy.md) and
+  [qualification record](docs/research-tenancy-qualification-2026-12-27.md).
+  Maintained JupyterHub/DockerSpawner provides individually authenticated servers,
+  native UIDs and database identities, private home/scratch and kernels, enforced
+  resource quotas, explicit source grants, revocation and verified recovery.
+  The complete native two-user scenario passes, including actual TLS reads,
+  filesystem/PID/CPU limits, missing-mount and failed-provision isolation, unchanged
+  restart deadlines, expiry without Hub, idle expiry and zero-resource cleanup.
+  PostgreSQL 16/17 each pass 36 cases; the full local suite passes 1,072 tests.
+  Production/provider IAM, storage and integrated rollout remain REX-008 gates;
+  the frozen single-user pilot is unchanged. P8.7 / REX-007 is next.
 - **P8.7 / REX-007 — Real-time collaboration.** Deliver an authenticated supported
   Jupyter collaboration path after P8.6, with explicit shared-document grants,
   concurrent-save/reconnect behavior, revocation, audit and restore. Qualify

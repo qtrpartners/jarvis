@@ -76,9 +76,12 @@ def _credentials(source: Source, env: Mapping[str, str]) -> dict[str, str]:
                 secret_env[key] = field
         raw = fetch_secret(source.secret_provider or "", source.secret_id, secret_env)
     elif source.credential_env:
-        if env.get("RP_ENV") == "prod":
-            raise ConfigurationError("production credentials require a cloud secret reference")
         raw = env.get(source.credential_env, "")
+        if env.get("RP_ENV") == "prod":
+            from jobs.common.workspace_credentials import verified_projection
+
+            if not verified_projection(source, env, raw):
+                raise ConfigurationError("production credentials require a cloud secret reference")
     else:
         raise ConfigurationError("PostgreSQL requires an explicit credential reference")
     try:

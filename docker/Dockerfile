@@ -43,6 +43,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app /app
 COPY --from=builder /opt/airflow/dags /opt/airflow/dags
 COPY docker/jupyter/jupyter_server_config.py /etc/jupyter/jupyter_server_config.py
+COPY docker/workspace/jupyter_server_config.py /etc/jarvis/workspace_jupyter.py
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY config/trust/ /etc/jarvis/trust/
 RUN chmod +x /usr/local/bin/entrypoint.sh \

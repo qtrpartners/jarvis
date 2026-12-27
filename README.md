@@ -129,6 +129,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Governed notebook and research data access](docs/analysis-access.md)
 - [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
 - [Locked research profiles and managed compute](docs/research-profiles.md)
+- [Individual notebooks, isolation and recovery](docs/research-tenancy.md)
 - [Derived-job models, validation and replay](docs/derived-jobs.md)
 - [Incremental database consumption and recovery](docs/incremental-consumption.md)
 - [Recovery drills](docs/recovery-drills.md)
