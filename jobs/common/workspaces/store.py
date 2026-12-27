@@ -59,7 +59,7 @@ class Registry:
         self.state.close()
 
     def user(
-        self, username: str, *, require_live: bool = True
+        self, username: str, *, require_live: bool = True, commit: bool = True
     ) -> tuple[WorkspaceUser, WorkspacePolicy]:
         if require_live and self.db.execute(
             "SELECT workspace_live(%s,%s)", (username, self.config.hub)
@@ -84,7 +84,8 @@ class Registry:
             policy.project,
         ):
             raise WorkspaceError("workspace individual policy mismatch")
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return user, policy
 
     def users(self):
@@ -95,11 +96,11 @@ class Registry:
         return [x[0] for x in rows]
 
     def claim(self, username: str) -> dict:
-        user, policy = self.user(username)
         self.db.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
-            ("workspace/" + policy.environment + "/" + policy.project,),
+            ("workspace/" + self.config.environment + "/" + self.config.project,),
         )
+        user, policy = self.user(username, commit=False)
         # Recheck under the admission lock; a disabled identity never consumes a server.
         if self.db.execute("SELECT workspace_live(%s,%s)", (username, policy.hub)).fetchone() != (
             True,

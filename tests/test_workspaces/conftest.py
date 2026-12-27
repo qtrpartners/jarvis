@@ -22,7 +22,7 @@ from tests.test_publication.conftest import publication as publication
 
 
 @pytest.fixture
-def workspace(publication, tmp_path):
+def workspace(publication, tmp_path, request):
     f = publication
     native = os.environ.get("JARVIS_TEST_WORKSPACE_NATIVE") == "1"
     spec = (
@@ -36,6 +36,15 @@ def workspace(publication, tmp_path):
             sql.Identifier(login), sql.Literal("test-controller-only")
         )
     )
+    who = sql.Identifier(login)
+
+    def cleanup_role():
+        db.rollback()
+        db.execute(sql.SQL("DROP OWNED BY {}").format(who))
+        db.commit()
+        f["admin"].execute(sql.SQL("DROP ROLE {}").format(who))
+
+    request.addfinalizer(cleanup_role)
     admin.install(db)
     db.execute(
         "INSERT INTO workspace_controller VALUES (%s,%s,%s,%s,TRUE)",
@@ -189,16 +198,10 @@ def workspace(publication, tmp_path):
     env["RP_WORKSPACE_TEST_SECRETS"] = json.dumps(
         {ref: f["env"][key] for u in users.values() for key, ref in u.secret_refs.items()}
     )
-    try:
-        yield f | {
-            "config": config,
-            "controller_login": login,
-            "controller_env": env,
-            "workspace_users": users,
-            "workspace_policy": policy,
-        }
-    finally:
-        db.rollback()
-        db.execute(sql.SQL("DROP OWNED BY {}").format(who))
-        db.commit()
-        f["admin"].execute(sql.SQL("DROP ROLE {}").format(who))
+    yield f | {
+        "config": config,
+        "controller_login": login,
+        "controller_env": env,
+        "workspace_users": users,
+        "workspace_policy": policy,
+    }

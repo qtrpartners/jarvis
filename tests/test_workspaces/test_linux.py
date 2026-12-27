@@ -127,6 +127,7 @@ def execute(server, token, code):
         "buffers": [],
     }
     output = []
+    replied = idle = False
     try:
         connection.send(json.dumps(message))
         while True:
@@ -141,6 +142,10 @@ def execute(server, token, code):
                 )
             if value["header"]["msg_type"] == "execute_reply":
                 assert value["content"]["status"] == "ok"
+                replied = True
+            if value["header"]["msg_type"] == "status":
+                idle = value["content"].get("execution_state") == "idle"
+            if replied and idle:
                 break
     finally:
         connection.close()

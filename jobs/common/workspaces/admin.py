@@ -12,7 +12,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from jobs.common.data_access.incremental import StateStore
-from jobs.common.data_access.models import Source
+from jobs.common.data_access.models import Name, Source
 from jobs.common.workspaces.models import WorkspaceError, WorkspacePolicy, WorkspaceUser
 from jobs.common.workspaces.store import TABLES
 
@@ -139,6 +139,80 @@ def user(db, value: WorkspaceUser):
     )
 
 
+def share(db, identifier: str, owner: str):
+    row = db.execute(
+        "SELECT hub FROM workspace_user WHERE username=%s AND enabled", (owner,)
+    ).fetchone()
+    if not row:
+        raise WorkspaceError("share owner is not enabled")
+    db.execute("INSERT INTO workspace_share VALUES (%s,%s,%s,0,NULL)", (identifier, row[0], owner))
+    owner_event(db, row[0], owner, "share_create:" + identifier)
+
+
+def share_grant(db, identifier: str, username: str, mode: str):
+    row = db.execute(
+        "SELECT s.hub FROM workspace_share s JOIN workspace_user u ON u.hub=s.hub "
+        "WHERE s.id=%s AND u.username=%s AND u.enabled",
+        (identifier, username),
+    ).fetchone()
+    if not row or mode not in {"read", "write", "revoke"}:
+        raise WorkspaceError("share grant does not match an enabled Hub identity")
+    if mode == "revoke":
+        db.execute(
+            "DELETE FROM workspace_share_grant WHERE share_id=%s AND username=%s",
+            (identifier, username),
+        )
+    else:
+        db.execute(
+            "INSERT INTO workspace_share_grant VALUES (%s,%s,%s) "
+            "ON CONFLICT(share_id,username) DO UPDATE SET mode=excluded.mode",
+            (identifier, username, mode),
+        )
+    owner_event(db, row[0], username, "share_grant_" + mode + ":" + identifier)
+
+
+def assign_policy(db, username: str, policy_id: str):
+    scope = db.execute(
+        "SELECT c.environment,c.project FROM workspace_user u JOIN workspace_controller c "
+        "ON c.hub=u.hub WHERE u.username=%s",
+        (username,),
+    ).fetchone()
+    if not scope:
+        raise WorkspaceError("workspace identity is unavailable")
+    db.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+        ("workspace/" + scope[0] + "/" + scope[1],),
+    )
+    row = db.execute(
+        "SELECT u.binding FROM workspace_user u JOIN workspace_policy p ON p.hub=u.hub "
+        "WHERE u.username=%s AND p.id=%s FOR UPDATE OF u",
+        (username, policy_id),
+    ).fetchone()
+    if not row:
+        raise WorkspaceError("policy assignment must remain in the same Hub")
+    if db.execute(
+        "SELECT 1 FROM workspace_session WHERE username=%s "
+        "AND status IN ('starting','running','stopping')",
+        (username,),
+    ).fetchone():
+        raise WorkspaceError("stop the workspace before changing its policy")
+    binding = WorkspaceUser.model_validate(row[0])
+    encoded = binding.model_copy(update={"policy_id": policy_id}).model_dump(mode="json")
+    db.execute(
+        "UPDATE workspace_user SET policy_id=%s,binding=%s WHERE username=%s",
+        (policy_id, Jsonb(encoded), username),
+    )
+    owner_event(db, binding.hub, username, "policy_assign:" + policy_id)
+
+
+def owner_event(db, hub, target, operation):
+    db.execute(
+        "INSERT INTO workspace_event SELECT replace(gen_random_uuid()::text,'-',''),"
+        "%s,session_user,%s,%s,NULL,NULL,clock_timestamp()",
+        (hub, target, operation),
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -151,6 +225,16 @@ def main(argv=None):
     c.add_argument("environment")
     c.add_argument("project")
     commands.add_parser("operator").add_argument("username")
+    s = commands.add_parser("share")
+    s.add_argument("identifier", type=str)
+    s.add_argument("owner", type=str)
+    g = commands.add_parser("share-grant")
+    g.add_argument("identifier")
+    g.add_argument("username")
+    g.add_argument("mode", choices=["read", "write", "revoke"])
+    a = commands.add_parser("assign-policy")
+    a.add_argument("username")
+    a.add_argument("policy_id")
     args = parser.parse_args(argv)
     env = dict(os.environ)
     source = Source.model_validate_json(env.get("RP_WORKSPACE_OWNER_CONFIG", ""))
@@ -178,6 +262,17 @@ def main(argv=None):
                 grant_controller(db, args.login)
             elif args.action == "operator":
                 db.execute("INSERT INTO workspace_operator VALUES (%s)", (args.username,))
+            elif args.action in {"share", "share-grant", "assign-policy"}:
+                from pydantic import TypeAdapter
+
+                identifier = getattr(args, "identifier", getattr(args, "policy_id", ""))
+                TypeAdapter(Name).validate_python(identifier)
+                if args.action == "share":
+                    share(db, args.identifier, args.owner)
+                elif args.action == "share-grant":
+                    share_grant(db, args.identifier, args.username, args.mode)
+                else:
+                    assign_policy(db, args.username, args.policy_id)
             else:
                 raw = args.path.read_bytes()
                 if len(raw) > 200000:

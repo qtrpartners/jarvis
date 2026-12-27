@@ -123,7 +123,7 @@ def test_owner_approved_read_write_shares_are_scoped_and_versioned(workspace, tm
         assert version == 1
         with pytest.raises(psycopg.Error):
             store.db.execute("SELECT workspace_share_get('rex006','bob','team_notes')")
-    f["owner"].execute("INSERT INTO workspace_share_grant VALUES ('team_notes','bob','read')")
+    admin.share_grant(f["owner"], "team_notes", "bob", "read")
     f["owner"].commit()
     with registry(f) as store:
         shared = bytes(
@@ -141,7 +141,7 @@ def test_owner_approved_read_write_shares_are_scoped_and_versioned(workspace, tm
                 "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
                 ("rex006", "bob", "team_notes", 1, bcid, braw),
             )
-    f["owner"].execute("UPDATE workspace_share_grant SET mode='write' WHERE username='bob'")
+    admin.share_grant(f["owner"], "team_notes", "bob", "write")
     f["owner"].commit()
     with registry(f) as store:
         assert (
@@ -157,10 +157,26 @@ def test_owner_approved_read_write_shares_are_scoped_and_versioned(workspace, tm
                 "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
                 ("rex006", "bob", "team_notes", 1, bcid, braw),
             )
-    f["owner"].execute("DELETE FROM workspace_share_grant WHERE username='bob'")
+    admin.share_grant(f["owner"], "team_notes", "bob", "revoke")
     f["owner"].commit()
     with registry(f) as store, pytest.raises(psycopg.Error):
         store.db.execute("SELECT workspace_share_get('rex006','bob','team_notes')")
+
+
+def test_policy_assignment_preserves_identity_and_cannot_change_active_workspace(workspace):
+    f = workspace
+    changed = f["workspace_policy"].model_copy(update={"id": "workspace_v2", "ttl_seconds": 120})
+    admin.policy(f["owner"], changed)
+    admin.assign_policy(f["owner"], "alice", changed.id)
+    f["owner"].commit()
+    with registry(f) as store:
+        user, selected = store.user("alice")
+        assert user.uid == 100001 and user.policy_id == selected.id == "workspace_v2"
+        session = store.claim("alice")
+        assert session["policy_id"] == changed.id
+    with pytest.raises(WorkspaceError, match="stop"):
+        admin.assign_policy(f["owner"], "alice", "workspace_v1")
+    f["owner"].rollback()
 
 
 def test_revocation_requires_operator_and_preserves_other_user(workspace):

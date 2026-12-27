@@ -83,3 +83,15 @@ def test_tampering_symlinks_hardlinks_and_source_limits_are_denied(tmp_path):
     (home / "directory").symlink_to(tmp_path, target_is_directory=True)
     with pytest.raises(WorkspaceError):
         capture(home, "alice", "a" * 32, "b" * 64)
+
+
+def test_conflicting_archive_paths_fail_before_creating_files(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "a").write_text("source")
+    value = json.loads(capture(home, "alice", "a" * 32, "b" * 64))
+    value["files"]["a/b"] = value["files"]["a"]
+    (home / "a").unlink()
+    with pytest.raises(WorkspaceError, match="conflict"):
+        restore(canonical_json(value), "alice", home, 100001)
+    assert not list(home.iterdir())

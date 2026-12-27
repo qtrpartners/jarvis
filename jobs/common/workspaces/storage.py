@@ -39,16 +39,14 @@ class Homes:
 
     def inspect(self, user: WorkspaceUser, limit: int):
         base = self.path(user).parent
-        data = json.loads((base / "identity.json").read_text())
-        if data != {"username": user.username, "uid": user.uid, "bytes": limit, "hub": user.hub}:
-            raise WorkspaceError("home filesystem identity mismatch")
+        self.validate_image(user, limit)
         image = base / "home.ext4"
         mounted = json.loads(
             command(
                 [
                     "findmnt",
                     "--json",
-                    "--target",
+                    "--mountpoint",
                     str(base / "fs"),
                     "--output",
                     "SOURCE,TARGET,FSTYPE,OPTIONS",
@@ -64,13 +62,29 @@ class Homes:
         loops = json.loads(
             command(["losetup", "--json", "--output", "NAME,BACK-FILE", mounted["source"]])
         )["loopdevices"]
-        if (
-            len(loops) != 1
-            or Path(loops[0]["back-file"]).resolve() != image.resolve()
-            or image.stat().st_size != limit
-        ):
+        if len(loops) != 1 or Path(loops[0]["back-file"]).resolve() != image.resolve():
             raise WorkspaceError("home filesystem quota/device mismatch")
         return mounted["source"]
+
+    def validate_image(self, user: WorkspaceUser, limit: int):
+        base = self.path(user).parent
+        paths = [base, base / "identity.json", base / "home.ext4", base / "fs"]
+        if any(p.is_symlink() for p in paths):
+            raise WorkspaceError("home metadata cannot follow links")
+        data = json.loads((base / "identity.json").read_text())
+        if data != {"username": user.username, "uid": user.uid, "bytes": limit, "hub": user.hub}:
+            raise WorkspaceError("home filesystem identity mismatch")
+        image = base / "home.ext4"
+        if (
+            not image.is_file()
+            or image.stat().st_size != limit
+            or image.stat().st_nlink != 1
+            or image.stat().st_uid != 0
+            or image.stat().st_mode & 0o077
+            or base.stat().st_uid != 0
+            or base.stat().st_mode & 0o077
+        ):
+            raise WorkspaceError("home backing image ownership/quota mismatch")
 
     def ensure(self, user: WorkspaceUser, limit: int) -> tuple[Path, bool]:
         import pwd
@@ -84,6 +98,14 @@ class Homes:
         path = self.path(user)
         base = path.parent
         if base.exists():
+            self.validate_image(user, limit)
+            mounted = subprocess.run(
+                ["findmnt", "--mountpoint", str(path)], capture_output=True, timeout=10
+            )
+            if mounted.returncode:
+                if any(path.iterdir()):
+                    raise WorkspaceError("unmounted home target is not empty")
+                command(["mount", "-o", "loop,nodev,nosuid", str(base / "home.ext4"), str(path)])
             self.inspect(user, limit)
             return path, False
         base.mkdir(mode=0o700, parents=True)

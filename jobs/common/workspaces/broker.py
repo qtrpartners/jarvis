@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import time
+from contextlib import suppress
 from pathlib import Path
 
 from jobs.common.cloud import fetch_secret
@@ -78,20 +79,22 @@ class Broker:
 
     def prepare(self, username):
         user, policy = self.identity(username)
-        self.image(policy)
-        # No implicit internet/DNS/host identity path for database credentials.
-        endpoints = {(e.hostname, e.port) for e in policy.egress}
-        sources = [
-            *user.analysis.data.sources.values(),
-            user.analysis.audit,
-            user.analysis.governance.authority,
-        ]
-        if any((s.host, s.port) not in endpoints for s in sources):
-            raise WorkspaceError("database endpoint is not approved for workspace egress")
         with self.registry() as registry:
             session = registry.claim(username)
         attempt = None
         try:
+            # A policy assignment and admission share the native project lock.
+            # Reload after claiming, so no pre-admission policy can become stale.
+            user, policy = self.identity(username)
+            self.image(policy)
+            endpoints = {(e.hostname, e.port) for e in policy.egress}
+            sources = [
+                *user.analysis.data.sources.values(),
+                user.analysis.audit,
+                user.analysis.governance.authority,
+            ]
+            if any((s.host, s.port) not in endpoints for s in sources):
+                raise WorkspaceError("database endpoint is not approved for workspace egress")
             labels = cost_labels(
                 policy.resource,
                 {
@@ -181,6 +184,11 @@ class Broker:
                 "last_checkpoint": time.monotonic(),
             }
         except Exception:
+            self.clear_bundle(session["id"])
+            # No container is admitted from failed preparation. Preserve any network
+            # still in use and the protected home, while removing projected secrets.
+            with suppress(Exception):
+                self.networks.remove(user)
             with self.registry() as registry:
                 registry.update(session["id"], status="failed")
             if attempt:
@@ -284,7 +292,10 @@ class Broker:
                 )
             finally:
                 ledger.close()
-        directory = self.config.root / "sessions" / session["id"]
+        self.clear_bundle(session["id"])
+
+    def clear_bundle(self, session_id):
+        directory = self.config.root / "sessions" / session_id
         if directory.exists():
             for name in ("environment.json", "claims.json", "ca.pem"):
                 path = directory / name

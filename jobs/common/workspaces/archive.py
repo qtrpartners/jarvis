@@ -49,7 +49,9 @@ def valid_name(name: str) -> None:
 def capture(root: Path, username: str, session: str, profile_hash: str) -> bytes:
     files: dict[str, dict[str, str]] = {}
     total = 0
-    for folder, directories, names in os.walk(root, followlinks=False):
+    for visited, (folder, directories, names) in enumerate(os.walk(root, followlinks=False), 1):
+        if visited > MAX_FILES:
+            raise WorkspaceError("checkpoint directory count exceeded")
         if any((Path(folder) / name).is_symlink() for name in directories if name not in IGNORED):
             raise WorkspaceError("checkpoint source directories cannot be symlinks")
         directories[:] = sorted(
@@ -115,6 +117,9 @@ def decode(raw: bytes, username: str) -> dict[str, bytes]:
         ):
             raise WorkspaceError("checkpoint file integrity mismatch")
         result[name] = body
+    for name in result:
+        if any(parent.as_posix() in result for parent in PurePosixPath(name).parents):
+            raise WorkspaceError("checkpoint file and directory paths conflict")
     return result
 
 

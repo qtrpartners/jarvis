@@ -59,7 +59,7 @@ jobs:
       - name: Prepare a bounded synthetic TLS database and maintained HTTP proxy
         run: |
           npm ci --prefix docker/workspace/proxy --ignore-scripts --no-audit --no-fund
-          .venv/bin/playwright install --with-deps chromium
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" .venv/bin/playwright install --with-deps chromium
           mkdir -p .runtime/tls
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=db.rex006.test' -addext 'subjectAltName=DNS:db.rex006.test,DNS:localhost,IP:127.0.0.1' -keyout .runtime/tls/server.key -out .runtime/tls/server.crt
           sudo chown 999:999 .runtime/tls/server.key
@@ -69,7 +69,7 @@ jobs:
           for workspace_try in $(seq 1 30); do docker exec jarvis-rex006-db pg_isready -U postgres && break; sleep 1; done
       - name: Qualify actual individual authentication, kernels, filesystem/cgroup limits, revocation and source recovery
         run: |
-          sudo env PATH="$PWD/docker/workspace/proxy/node_modules/.bin:$PATH" PYTHONPATH="$PWD" AWS_EC2_METADATA_DISABLED=true JARVIS_TEST_POSTGRES_PORT=15432 JARVIS_TEST_WORKSPACE_NATIVE=1 JARVIS_WORKSPACE_IMAGE_SPEC="$PWD/.runtime/workspace-image.json" RP_WORKSPACE_DATABASE_CA_FILE="$PWD/.runtime/tls/server.crt" JARVIS_REX006_EVIDENCE_DIRECTORY="$PWD/.runtime/workspace-evidence" "$PWD/.venv/bin/python" -m pytest -q tests/test_workspaces/test_linux.py --junitxml=.runtime/workspace-evidence/native-linux-tests.xml
+          sudo env PATH="$PWD/docker/workspace/proxy/node_modules/.bin:$PATH" PYTHONPATH="$PWD" PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" AWS_EC2_METADATA_DISABLED=true JARVIS_TEST_POSTGRES_PORT=15432 JARVIS_TEST_WORKSPACE_NATIVE=1 JARVIS_WORKSPACE_IMAGE_SPEC="$PWD/.runtime/workspace-image.json" RP_WORKSPACE_DATABASE_CA_FILE="$PWD/.runtime/tls/server.crt" JARVIS_REX006_EVIDENCE_DIRECTORY="$PWD/.runtime/workspace-evidence" "$PWD/.venv/bin/python" -m pytest -q --tb=short tests/test_workspaces/test_linux.py --junitxml=.runtime/workspace-evidence/native-linux-tests.xml
       - name: Retain controlled synthetic evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
