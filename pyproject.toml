@@ -39,7 +39,7 @@ gpu = ["research-platform[ml]", "cupy-cuda12x[ctk]>=14,<15; sys_platform == 'lin
 qualification = ["playwright==1.58.0"]
 workspace = ["jupyterhub==6.3.0", "dockerspawner==14.0.0", "docker==7.2.0", "oauthenticator==17.6.0"]
 runtime = [
-  "apache-airflow==3.3.*",
+  "apache-airflow==3.4.*",
   "apache-airflow-providers-postgres>=6.0.0",
   "apache-airflow-providers-openlineage==2.21.2",
   "openlineage-python==1.56.0",
