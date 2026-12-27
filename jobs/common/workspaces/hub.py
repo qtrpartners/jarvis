@@ -13,7 +13,7 @@ from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
-from jupyterhub.scopes import has_scope
+from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
 from tornado import web
@@ -155,6 +155,8 @@ class WorkspaceSpawner(DockerSpawner):
     async def stop(self, now=False):
         with broker().registry() as registry:
             sessions = registry.sessions()
+            clock = registry.db.execute("SELECT clock_timestamp()").fetchone()[0]
+            registry.db.commit()
         session = next((x for x in sessions if x["id"] == self.workspace_session), None)
         if session:
             reason = (
@@ -162,6 +164,15 @@ class WorkspaceSpawner(DockerSpawner):
                 if await asyncio.to_thread(broker().allowed, self.user.name)
                 else "revoked"
             )
+            if reason == "stopped":
+                container = await self.get_object()
+                if clock >= session["deadline"]:
+                    reason = "ttl"
+                elif container is None:
+                    reason = "failed"
+                elif not container["State"]["Running"]:
+                    status = container["State"]["ExitCode"]
+                    reason = {0: "stopped", 124: "ttl", 125: "idle"}.get(status, "failed")
             await asyncio.to_thread(broker().finish, session, reason)
         try:
             await super().stop(now=now)
@@ -189,7 +200,7 @@ class WorkspaceHandler(APIHandler):
             raise web.HTTPError(403)
         return user.name
 
-    @web.authenticated
+    @needs_scope("read:users", post_filter=True)
     async def get(self):
         actor = self.actor()
         with broker().registry() as registry:
@@ -210,7 +221,7 @@ class WorkspaceHandler(APIHandler):
             }
         )
 
-    @web.authenticated
+    @needs_scope("servers", post_filter=True)
     async def post(self):
         actor = self.actor()
         body = self.get_json_body()
@@ -298,7 +309,7 @@ class WorkspaceHandler(APIHandler):
 
 
 class ShareHandler(APIHandler):
-    @web.authenticated
+    @needs_scope("read:users", post_filter=True)
     async def get(self, identifier):
         actor = WorkspaceHandler.actor(self)
         with share_errors(403), broker().registry() as registry:
@@ -310,7 +321,7 @@ class ShareHandler(APIHandler):
         self.set_header("Content-Type", "application/json")
         self.finish(bytes(row[0]))
 
-    @web.authenticated
+    @needs_scope("servers", post_filter=True)
     async def post(self, identifier):
         actor = WorkspaceHandler.actor(self)
         body = self.get_json_body()
