@@ -1,5 +1,12 @@
 # Jarvis: next completion work
 
+> Historical snapshot from 2026-12-24, retained for its evidence and prioritization
+> rationale. Its queue, implementation gaps and recommended next tasks describe
+> that date. For current completion status and remaining work, use
+> [the production plan](../PRODUCTION_PLAN.md),
+> [the research delivery plan](required-research-delivery-plan.md) and
+> [the provider matrix](provider-capabilities.md).
+
 Surveyed 2026-12-24 against upstream main
 `888ce4be89e7e6dac5618ad6c3e1338162bf223c` and the open pull requests.
 This is a prioritization and evidence review, not a new deployment acceptance.
