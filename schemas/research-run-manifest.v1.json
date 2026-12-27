@@ -230,6 +230,39 @@
       "title": "InputPin",
       "type": "object"
     },
+    "MembershipEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "members": {
+          "minimum": 1,
+          "title": "Members",
+          "type": "integer"
+        },
+        "selection_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Selection Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "as_of",
+        "members",
+        "selection_sha256"
+      ],
+      "title": "MembershipEvidence",
+      "type": "object"
+    },
     "OutputReference": {
       "additionalProperties": false,
       "properties": {
@@ -392,6 +425,17 @@
           "minItems": 2,
           "title": "Inputs",
           "type": "array"
+        },
+        "point_in_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalPlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -415,6 +459,176 @@
         "inputs"
       ],
       "title": "ResearchRequest",
+      "type": "object"
+    },
+    "Session": {
+      "additionalProperties": false,
+      "properties": {
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "string"
+        },
+        "trade_date": {
+          "format": "date",
+          "title": "Trade Date",
+          "type": "string"
+        },
+        "opens_at": {
+          "format": "date-time",
+          "title": "Opens At",
+          "type": "string"
+        },
+        "closes_at": {
+          "format": "date-time",
+          "title": "Closes At",
+          "type": "string"
+        },
+        "previous_open_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Open Date"
+        }
+      },
+      "required": [
+        "calendar",
+        "version",
+        "timezone",
+        "trade_date",
+        "opens_at",
+        "closes_at",
+        "previous_open_date"
+      ],
+      "title": "Session",
+      "type": "object"
+    },
+    "TemporalEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "tzdata_version": {
+          "title": "Tzdata Version",
+          "type": "string"
+        },
+        "memberships": {
+          "items": {
+            "$ref": "#/$defs/MembershipEvidence"
+          },
+          "maxItems": 3662,
+          "minItems": 1,
+          "title": "Memberships",
+          "type": "array"
+        },
+        "corporate_actions": {
+          "minimum": 0,
+          "title": "Corporate Actions",
+          "type": "integer"
+        },
+        "corporate_actions_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Corporate Actions Sha256",
+          "type": "string"
+        },
+        "operations": {
+          "default": [],
+          "items": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy_hash",
+        "tzdata_version",
+        "memberships",
+        "corporate_actions",
+        "corporate_actions_sha256"
+      ],
+      "title": "TemporalEvidence",
+      "type": "object"
+    },
+    "TemporalPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "tzdata_version": {
+          "title": "Tzdata Version",
+          "type": "string"
+        },
+        "decision_calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Decision Calendar",
+          "type": "string"
+        },
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/Session"
+          },
+          "maxItems": 3662,
+          "minItems": 1,
+          "title": "Sessions",
+          "type": "array"
+        },
+        "calendar_inputs": {
+          "maxProperties": 16,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          "title": "Calendar Inputs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "policy_hash",
+        "tzdata_version",
+        "decision_calendar",
+        "sessions",
+        "calendar_inputs"
+      ],
+      "title": "TemporalPlan",
       "type": "object"
     }
   },
@@ -475,6 +689,17 @@
       "minItems": 1,
       "title": "Outputs",
       "type": "array"
+    },
+    "point_in_time": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TemporalEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

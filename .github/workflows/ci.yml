@@ -122,4 +122,4 @@ jobs:
       - name: Run real SQLite and PostgreSQL conformance
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: uv run --frozen pytest -q tests/test_data_access tests/test_jobs/test_derived.py tests/test_jobs/test_resources.py tests/test_research
+        run: uv run --frozen pytest -q tests/test_data_access tests/test_jobs/test_derived.py tests/test_jobs/test_resources.py tests/test_research tests/test_point_in_time

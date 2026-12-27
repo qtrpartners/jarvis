@@ -8,9 +8,9 @@ import os
 import subprocess
 import tarfile
 import tempfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -123,8 +123,14 @@ def run(
     seed: int = typer.Option(0),
     parameters: str | None = typer.Option(None),
     resource: str = typer.Option("medium"),
+    known_at: str | None = typer.Option(None),
+    mode: Literal["as_known", "restatement"] = typer.Option("as_known"),
+    input_versions: str | None = typer.Option(None),
 ) -> None:
     values = config()
+    if input_versions is not None and len(input_versions.encode()) > 65536:
+        raise ResearchError("input-version metadata exceeds its byte ceiling")
+    versions = json.loads(input_versions) if input_versions is not None else None
     request = prepare(
         project,
         date.fromisoformat(run_date),
@@ -133,6 +139,9 @@ def run(
         parameters=json.loads(parameters) if parameters else None,
         seed=seed,
         resource=resource,
+        known_at=datetime.fromisoformat(known_at) if known_at is not None else None,
+        mode=mode,
+        selections=versions,
     )
     receipt = project / ".research/runs" / f"{request.run_id}.json"
     record = service.submit(request, image, provider, values, receipt)

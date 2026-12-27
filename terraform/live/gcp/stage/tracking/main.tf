@@ -181,9 +181,9 @@ resource "google_storage_bucket" "artifacts" {
   lifecycle_rule {
     action { type = "Delete" }
     condition {
-      with_state         = "ARCHIVED"
-      age                = 90
-      num_newer_versions = 1
+      with_state                 = "ARCHIVED"
+      days_since_noncurrent_time = 90
+      num_newer_versions         = 1
     }
   }
 }

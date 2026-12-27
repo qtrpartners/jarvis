@@ -25,36 +25,72 @@ def prepare(
     mode: Literal["as_known", "restatement"] = "as_known",
     resource: str = "medium",
     clean: bool = True,
+    selections: dict[str, dict[str, str]] | None = None,
 ) -> ResearchRequest:
     config = configuration(project)
     build = source_contract(project, clean=clean)
     policy = AnalysisPolicy.from_env()
-    cutoff = known_at or datetime.combine(run_date, datetime.max.time(), UTC)
-    inputs = []
-    # A universe must already have been published when each associated day opened.
-    universe_cutoffs = {config["project"]["universe_role"]: run_date}
-    for item in config["inputs"]:
-        role = item.get("universe_role", config["project"]["universe_role"])
-        day = run_date + timedelta(days=item["day_offset"])
-        if item["role"] != role:
-            universe_cutoffs[role] = min(universe_cutoffs.get(role, day), day)
-    for item in config["inputs"]:
-        partition = run_date + timedelta(days=item["day_offset"])
-        selected = (
-            min(cutoff, datetime.combine(universe_cutoffs[item["role"]], datetime.min.time(), UTC))
-            if item["role"] in universe_cutoffs
-            else cutoff
+    if selections:
+        from jobs.common.point_in_time.models import SnapshotSelection
+
+        selections = {
+            role: SnapshotSelection.model_validate(value).model_dump()
+            for role, value in selections.items()
+        }
+        allowed = {item["role"] for item in config["inputs"]}
+        if policy.temporal_policy is not None:
+            allowed.update(c.role for c in policy.temporal_policy.calendars.values())
+        if not set(selections) <= allowed:
+            raise ValueError("snapshot selections refer to unknown roles")
+    temporal_plan = None
+    if policy.temporal_policy is not None:
+        from jobs.common.point_in_time.planner import prepare_inputs
+
+        cutoff, inputs, temporal_plan = prepare_inputs(
+            policy,
+            config["inputs"],
+            run_date,
+            known_at,
+            mode,
+            selections or {},
+            config["project"]["universe_role"],
         )
-        inputs.append(
-            pin(
-                policy,
-                item["dataset"],
-                item["role"],
-                partition,
-                selected,
-                universe_role=item.get("universe_role"),
+    else:
+        cutoff = known_at or datetime.combine(run_date, datetime.max.time(), UTC)
+        inputs = []
+        # A universe must already have been published when each associated day opened.
+        universe_cutoffs = {config["project"]["universe_role"]: run_date}
+        for item in config["inputs"]:
+            role = item.get("universe_role", config["project"]["universe_role"])
+            day = run_date + timedelta(days=item["day_offset"])
+            if item["role"] != role:
+                universe_cutoffs[role] = min(universe_cutoffs.get(role, day), day)
+        for item in config["inputs"]:
+            partition = run_date + timedelta(days=item["day_offset"])
+            selected = (
+                min(
+                    cutoff,
+                    datetime.combine(universe_cutoffs[item["role"]], datetime.min.time(), UTC),
+                )
+                if item["role"] in universe_cutoffs
+                else cutoff
             )
-        )
+            inputs.append(
+                pin(
+                    policy,
+                    item["dataset"],
+                    item["role"],
+                    partition,
+                    selected,
+                    universe_role=item.get("universe_role"),
+                    snapshot=(selections or {})
+                    .get(item["role"], {})
+                    .get("snapshot_id", item.get("snapshot_id")),
+                    source_revision=(selections or {})
+                    .get(item["role"], {})
+                    .get("source_revision", item.get("source_revision")),
+                )
+            )
     return ResearchRequest(
         run_id=uuid.uuid4().hex,
         project=build.project,
@@ -75,6 +111,7 @@ def prepare(
         universe_role=config["project"]["universe_role"],
         corporate_actions_role=config["project"].get("corporate_actions_role"),
         inputs=tuple(inputs),
+        point_in_time=temporal_plan,
     )
 
 

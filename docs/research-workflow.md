@@ -140,19 +140,29 @@ Result retrieval checks the publication receipt, complete inventory, submitted
 request and every referenced output's exact bytes/digest. These hashes detect drift;
 storage IAM, review and retention remain the trust boundary.
 
-Version 1 deliberately accepts only explicitly harmonized `UTC_calendar` sources.
-Exchange-session calendars need an approved upstream database view with documented
-harmonization before they can be used. UTC-aware knowledge cutoffs are mandatory.
-`as_known` cannot use knowledge later than the logical date; the Python API requires
-explicit `mode="restatement"` for later corrections. Future knowledge is rejected.
+Projects without a temporal policy retain the original schema-v1
+`UTC_calendar` restriction. Configure the source-owned
+[point-in-time policy](point-in-time-safeguards.md) for exchange-session calendars,
+holiday/session offsets, overnight dates and pinned timezone semantics. Requests
+then pin actual source sessions and workers independently validate their bounds.
+Aware knowledge cutoffs are mandatory. `as_known` cannot use knowledge after the
+decision-session close (or the logical UTC date in legacy mode); later corrections
+require explicit `mode="restatement"`. Future knowledge is rejected. The CLI offers
+`--known-at`, `--mode` and explicit snapshot/revision pairs through
+`--input-versions`.
 
-Every data input needs a historical symbol universe known by that partition's UTC
-open, dated that day or the prior day. Use `universe_role` on individual input
+Every data input needs a historical universe known by its session open. In legacy
+UTC mode it is dated that day or the prior day; the temporal policy uses the source's
+current/preceding open session and effective intervals over permanent identities.
+Use `universe_role` on individual input
 entries for multi-date studies; a single present-day universe cannot qualify old
 partitions. Empty/duplicate membership and symbols outside the selected universe
-fail. Adjusted prices require a pinned `corporate_actions_role`; all inputs enforce
-source-event and publication cutoffs. Adjustment calculations and canonical symbol
-mapping remain the approved source's documented contract, not a heuristic repair.
+fail. The temporal policy derives adjustments from unadjusted observations and an
+explicit pinned `corporate_actions_role`; opaque pre-adjusted series are rejected.
+All inputs enforce source-event and publication cutoffs. Source owners declare
+split/cash/symbol/delisting terms; maintained helpers preserve those semantics and
+reject unknown or ambiguous events. See the policy contract for supported units
+and research-only quantity limitations.
 Wrong-environment policies, changed metadata/mappings, unplanned database reads and
 unfinished reads prevent publication. Seeds cover Python/NumPy and startup hash
 randomization; additional stochastic libraries must expose and record their seeds
