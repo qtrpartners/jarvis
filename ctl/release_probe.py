@@ -26,6 +26,13 @@ def run_probe(release_id: str, expected_cloud: str) -> dict[str, str]:
             f"expected={expected_cloud} runtime={runtime_cloud} image={image_cloud}"
         )
 
+    profile = os.environ.get("RP_IMAGE_PROFILE", "core")
+    expected_profile = os.environ.get("RP_RUNTIME_PROFILE", "core")
+    if profile != expected_profile or profile == "gpu":
+        raise RuntimeError(
+            "runtime profile mismatch or GPU image requires managed-compute qualification"
+        )
+
     scratch = os.environ.get("RP_SCRATCH_URI", "").rstrip("/")
     if not scratch:
         raise RuntimeError("RP_SCRATCH_URI is required")

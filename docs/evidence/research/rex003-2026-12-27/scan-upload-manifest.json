@@ -1,0 +1,89 @@
+{
+  "objects": [
+    {
+      "bytes": 9690200,
+      "generation": "1798346273218087",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/core-sbom.spdx.json",
+      "sha256": "c9251a5b23d2cc175e2fc53411dc48d974b9189303a5264aeec081d92d2aeffd"
+    },
+    {
+      "bytes": 2,
+      "generation": "1798346273417382",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/core-scan-exit.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1136727,
+      "generation": "1798346273618243",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/core-trivy.json",
+      "sha256": "33b6d8f765db7d0911e1cad933deed894311793411e79df9c7147941c3e9739b"
+    },
+    {
+      "bytes": 10143961,
+      "generation": "1798346273930787",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/gpu-sbom.spdx.json",
+      "sha256": "e8bba51e177e14075ef5fa49c1a02908d9fd1f967628887e8a37f896351c8f25"
+    },
+    {
+      "bytes": 2,
+      "generation": "1798346274113651",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/gpu-scan-exit.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1145742,
+      "generation": "1798346274217498",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/gpu-trivy.json",
+      "sha256": "5b32af7b39395931ade949b12abe8a639b8df7936962475097c8f517c3b21976"
+    },
+    {
+      "bytes": 9721069,
+      "generation": "1798346274516284",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/ml-sbom.spdx.json",
+      "sha256": "014aa2f7aa5f446e389368c9d744bf3e0f77e9591b4623c4a92b80511a4d2c21"
+    },
+    {
+      "bytes": 2,
+      "generation": "1798346274716694",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/ml-scan-exit.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1137778,
+      "generation": "1798346274916856",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/ml-trivy.json",
+      "sha256": "8d112583576531b70651cf9ac077a11720e997075b40cb891c9cb181a9e0058f"
+    },
+    {
+      "bytes": 9729844,
+      "generation": "1798346275117706",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/quant-sbom.spdx.json",
+      "sha256": "e8cdcac6ad30fe8738f1c7368676ac96529d3b7642bf947663f8af3d108a6d35"
+    },
+    {
+      "bytes": 2,
+      "generation": "1798346275218114",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/quant-scan-exit.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1137805,
+      "generation": "1798346275417978",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/quant-trivy.json",
+      "sha256": "1a50130d3cadc82d29e5766770854f6c4979aaaf7e4525438e887096ef9e8139"
+    },
+    {
+      "bytes": 12,
+      "generation": "1798346275518252",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/syft-version.txt",
+      "sha256": "6b873460ea121e284e6111f4ceac7ebfb907cc3af41f27eb157192650058a5b5"
+    },
+    {
+      "bytes": 16,
+      "generation": "1798346275714323",
+      "name": "rex003-evidence/4c28646/c0b5b948d04f/trivy-version.txt",
+      "sha256": "64b2398a1191f37ec4021ba799444e1b7a31e0451f6ec7a2f4adb130b5934b00"
+    }
+  ],
+  "purpose": "rex003_scan_artifacts_uploaded"
+}

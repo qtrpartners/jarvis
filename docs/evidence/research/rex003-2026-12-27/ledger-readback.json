@@ -1,0 +1,88 @@
+{
+  "gpu_quota_denial": "daily accelerator quota exhausted",
+  "policies": [
+    [
+      "stage",
+      "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a"
+    ],
+    [
+      "stage:managed",
+      "7ee5d1b9b26c70cd41b96475e859bcd58d722510830fda4caacb6fc9b3870266"
+    ]
+  ],
+  "purpose": "owned_rex003_charge_readback",
+  "rows": [
+    [
+      "0c58c44869e74a499dae1c7c6c2e4e0f",
+      "medium",
+      7260,
+      29040,
+      "complete",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"medium\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "12bef902faa748fbb0f686583a2c9453",
+      "small",
+      1830,
+      3660,
+      "cancelled",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "18af3c488a0f4911a9fca8c11bd6a001",
+      "gpu-l4",
+      3720,
+      14880,
+      "idle",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"gpu-l4\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "3d284aadc3ad46fea170ac541cb52255",
+      "large-memory",
+      57840,
+      231360,
+      "idle",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"large-memory\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "625dcb3dae8b40109122fb788da44aa6",
+      "gpu-l4",
+      3720,
+      14880,
+      "ttl",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"gpu-l4\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "76ad28abfba24381938b31ad7c3e7afd",
+      "large-memory",
+      57840,
+      231360,
+      "complete",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"large-memory\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "832ab8cd760c478baeb4f3c20528d5f2",
+      "small",
+      1830,
+      3660,
+      "complete",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"small\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ],
+    [
+      "e10de256c6344e5ca78a6ace229f1431",
+      "gpu-l4",
+      3720,
+      14880,
+      "complete",
+      "{\"cost_owner\": \"qualification\", \"cost_project\": \"rex003\", \"environment\": \"stage\", \"resource_class\": \"gpu-l4\", \"resource_policy\": \"resources-v1\"}",
+      "stage"
+    ]
+  ]
+}

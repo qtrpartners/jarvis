@@ -146,6 +146,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ${{ vars.JARVIS_RESEARCH_IMAGE }}
+      # Disposable CI overlay only; published runtime remains non-root and frozen.
+      options: --user 0:0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -154,9 +156,17 @@ jobs:
         env:
           RESEARCH_IMAGE: ${{ vars.JARVIS_RESEARCH_IMAGE }}
         run: test "${RESEARCH_IMAGE#*@sha256:}" != "$RESEARCH_IMAGE"
-      - run: >-
-          uv sync --project /app --frozen --extra dev
-          --extra "$RP_IMAGE_CLOUD" --no-install-package ray
+      - name: Install frozen CI tools while retaining the selected profile
+        run: |
+          case "$RP_IMAGE_PROFILE" in
+            core) PROFILE_EXTRA="" ;;
+            quant|ml|gpu) PROFILE_EXTRA="--extra $RP_IMAGE_PROFILE" ;;
+            *) exit 2 ;;
+          esac
+          uv sync --project /app --frozen --extra dev \\
+            --extra "$RP_IMAGE_CLOUD" --no-install-package ray $PROFILE_EXTRA
+          python -m jobs.common.profiles bake \\
+            --profile "$RP_IMAGE_PROFILE" --cloud "$RP_IMAGE_CLOUD"
       - run: ctl research check .
       - run: python -m pytest -q
 """,

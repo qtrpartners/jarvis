@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from jobs.common.analysis import AnalysisPolicy
+from jobs.common.profiles import ProfileIdentity
 from jobs.common.research.models import ResearchRequest
 from jobs.common.research.project import configuration, source_contract
 from jobs.common.research.runner import evaluate, pin
@@ -23,10 +24,15 @@ def prepare(
     seed: int = 0,
     known_at: datetime | None = None,
     mode: Literal["as_known", "restatement"] = "as_known",
-    resource: str = "medium",
+    resource: str | None = None,
     clean: bool = True,
     selections: dict[str, dict[str, str]] | None = None,
+    runtime_profile: ProfileIdentity | None = None,
 ) -> ResearchRequest:
+    if runtime_profile is None and Path("/app/runtime-profile.json").is_file():
+        from jobs.common.profiles import read
+
+        runtime_profile = read()
     config = configuration(project)
     build = source_contract(project, clean=clean)
     policy = AnalysisPolicy.from_env()
@@ -99,7 +105,13 @@ def prepare(
         run_date=run_date,
         known_at=cutoff,
         mode=mode,
-        resource_class=resource,
+        resource_class=resource
+        or (
+            "gpu-l4"
+            if runtime_profile is not None and runtime_profile.profile == "gpu"
+            else "medium"
+        ),
+        runtime_profile=runtime_profile,
         code_commit=build.code_commit,
         code_tree_hash=build.code_tree_hash,
         dependency_lock_hash=build.dependency_lock_hash,

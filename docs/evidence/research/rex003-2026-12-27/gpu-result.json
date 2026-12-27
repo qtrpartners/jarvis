@@ -1,0 +1,11 @@
+{
+  "metrics": {
+    "sum_squares": 204.0,
+    "slope": 1.9999999999999991,
+    "prediction": 21.000000000000004,
+    "gpu_sum_squares": 204.0,
+    "cuda_driver": 13000.0,
+    "mean_close": 11.5,
+    "instrument_count": 2.0
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "allocation_observations": {
+    "core": {
+      "cpu": 0.93,
+      "kind": "cloud_run_cgroup_with_reserved_cpu_readback_required",
+      "memory_gib": 2
+    },
+    "gpu": {
+      "cpu": 3.721,
+      "kind": "cloud_run_cgroup_with_reserved_cpu_readback_required",
+      "memory_gib": 16
+    },
+    "ml": {
+      "cpu": 7.89,
+      "kind": "cloud_run_cgroup_with_reserved_cpu_readback_required",
+      "memory_gib": 32
+    },
+    "quant": {
+      "cpu": 1.972,
+      "kind": "cloud_run_cgroup_with_reserved_cpu_readback_required",
+      "memory_gib": 8
+    }
+  },
+  "artifacts": {
+    "build-cost-inputs.json.gz": {
+      "bytes": 677,
+      "sha256": "1cafb1ecdebb5df5f01231887bc8fe1d69754e5154c976e89a56d1cdcc9d95c8"
+    },
+    "cleanup.json": {
+      "bytes": 1186,
+      "sha256": "b150f6546f7e192f5d8ab2ad84fdbe68db18d69cb4ca25d40d31e66bd7e1d3d3"
+    },
+    "core-native-report.json.gz": {
+      "bytes": 10011,
+      "sha256": "a849bb4e271f3f70d431552c1201cec66a724341b34d006eeb890686d86779d4"
+    },
+    "core-provenance.json.gz": {
+      "bytes": 23908,
+      "sha256": "5e26f156c0df514886a46b9537255bcedd070664d3c758bed11a7d4477c2bd8d"
+    },
+    "core-result.json": {
+      "bytes": 100,
+      "sha256": "15e9efb6c80fe8245e640c1cab5b6f9cc058992bf5c5b1b0b17a2091a05ad0a2"
+    },
+    "core-sbom.spdx.json.gz": {
+      "bytes": 931074,
+      "sha256": "1cc60ba50c82370eb41212125c1c665e2c05b5eefcdaa0ce9168bacd61269e0c"
+    },
+    "core-trivy.json.gz": {
+      "bytes": 108831,
+      "sha256": "842007006b5e46b9ad888d32a106c1d5096bc55798d6d289bab1a2da630e6b08"
+    },
+    "cost-estimate.json": {
+      "bytes": 1078,
+      "sha256": "1a29c09c26bb956807a27f0c8e208723b7dffb274dcc50ae743e03ea74eb94be"
+    },
+    "gpu-native-report.json.gz": {
+      "bytes": 10530,
+      "sha256": "f9c7e5fff99cf31518deffefbd98b23c0c4c2cc09186be2ef412ed84279388bd"
+    },
+    "gpu-provenance.json.gz": {
+      "bytes": 23915,
+      "sha256": "8ae4a3afd755c2dbfc84a0b3e21e6ebf60379f2ed2ed10469b1a77e7bad28088"
+    },
+    "gpu-result.json": {
+      "bytes": 229,
+      "sha256": "9f4c32468775ee7b6c64f4d4d26eed62deaa8247e975e714cc33c3f484fad1e1"
+    },
+    "gpu-sbom.spdx.json.gz": {
+      "bytes": 956616,
+      "sha256": "3c17d222c200d73d106a0d602de5ca5facce259b308553601b94d281aeefe17e"
+    },
+    "gpu-trivy.json.gz": {
+      "bytes": 109611,
+      "sha256": "5227186db5e4933be703c3a308ba90108eb8974b1224f3c6a1fd36e006aa09c2"
+    },
+    "ledger-readback.json": {
+      "bytes": 2778,
+      "sha256": "35e3c5a1a97581202eb2e0379486874598a794a8698bc403809fa8f65c3ea042"
+    },
+    "lifecycle.json": {
+      "bytes": 3152,
+      "sha256": "fe7a479026f769a4047dff5bb045b8d891d3641f9ce75a906ccc6bda18a0388d"
+    },
+    "ml-native-report.json.gz": {
+      "bytes": 10115,
+      "sha256": "6922ed36a12eb2171b312b583941aae6008270b5d55dc64b45df89113c83624c"
+    },
+    "ml-provenance.json.gz": {
+      "bytes": 23918,
+      "sha256": "9a1ffeaad45ed81230eee72c5d994b84795e857c537c9b25cf918050eff30156"
+    },
+    "ml-result.json": {
+      "bytes": 171,
+      "sha256": "d33b33be1fd53e38805b29d3f0442214f998df1b5c47a0678d5da0e75e47e2dd"
+    },
+    "ml-sbom.spdx.json.gz": {
+      "bytes": 933844,
+      "sha256": "25d2f087b977c22de95169273b62fb66a522bb9b89aaf35bf075c3bcb6e81e11"
+    },
+    "ml-trivy.json.gz": {
+      "bytes": 108924,
+      "sha256": "1698013c3c338a680b1f7fa523c1b3137a4dad49160722e25fe9657903ad93fc"
+    },
+    "native-build-final-full.json.gz": {
+      "bytes": 2465,
+      "sha256": "a987cdc465128022cead9ff25f0e7d2b8c59739cea2f3020e3c2b5dd0dfa4d41"
+    },
+    "quant-native-report.json.gz": {
+      "bytes": 10073,
+      "sha256": "0f0c6fe4fa339cc558b8215f11bd376397d1ead8aa94d832d2b5c2e78c56eae5"
+    },
+    "quant-provenance.json.gz": {
+      "bytes": 23914,
+      "sha256": "4a5cf4041f10d6200fc892dcaaf1fd25f498aae521199df075d1a06b69dc888f"
+    },
+    "quant-result.json": {
+      "bytes": 133,
+      "sha256": "a1bd561f7faab9f4cd7a597bc5718bdfd8904d902a858525d76c71318a1fa586"
+    },
+    "quant-sbom.spdx.json.gz": {
+      "bytes": 933749,
+      "sha256": "b8c1ce159ba6f2034f6db2fb2dbbd4c372959395d45f9e8db46026dd987718b0"
+    },
+    "quant-trivy.json.gz": {
+      "bytes": 108932,
+      "sha256": "af99005e0b131b0e87d1be408fda30d957e0ef6a4aae0a8ffede673c29c13e55"
+    },
+    "runtime-grants.json": {
+      "bytes": 644,
+      "sha256": "23484d06c3cd30ddd8d198ff54dc41fb400a4dba7781a87fb31da72061aacadb"
+    },
+    "runtime-permission-readback.json": {
+      "bytes": 571,
+      "sha256": "cb07e74215f79b6e9d39022da9186d573eba92a2f0e6f4b8e8c96ffcc1d9954b"
+    },
+    "scan-build-final.json.gz": {
+      "bytes": 2859,
+      "sha256": "f31fefca4de6c1844d79ca4ab470fd1a893f5ca537963d919e881dcf2546c2af"
+    },
+    "scan-upload-manifest.json": {
+      "bytes": 3281,
+      "sha256": "d9f3dc7443d2aae8cf51f2a473a063f6075a164f61cb41d75c8640d1cecb48d1"
+    },
+    "scope-migration.json": {
+      "bytes": 733,
+      "sha256": "e7770db076139dfa74a0970ab3f2f7423d97d4f4d02f401a0e37f662e69d201f"
+    },
+    "sql-users-final.json": {
+      "bytes": 82,
+      "sha256": "6618f4f87061c6cbaba90cd06894432d132b0668d00109f7d0a580cf422f5e87"
+    },
+    "syft-version.txt": {
+      "bytes": 12,
+      "sha256": "6b873460ea121e284e6111f4ceac7ebfb907cc3af41f27eb157192650058a5b5"
+    },
+    "trivy-version.txt": {
+      "bytes": 16,
+      "sha256": "64b2398a1191f37ec4021ba799444e1b7a31e0451f6ec7a2f4adb130b5934b00"
+    }
+  },
+  "budget_ceiling_usd": 25,
+  "cleanup_complete": true,
+  "cpu_catalog_sha256": "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a",
+  "estimated_cost_upper_usd": 15,
+  "images": {
+    "core": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex003-core@sha256:7e2722177dde195b4373abd9528ea7b3157ee021370f3091039882cb9bf9fdea",
+    "gpu": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex003-gpu@sha256:86ac9821b2b3203355cff5e872620a31ac96f7ed496237e86e5e8f9687c5a31d",
+    "ml": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex003-ml@sha256:c1f56f5335d559285b892d8de70083b159fb3de781bd89d41e98cda1998bb9f7",
+    "quant": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/rex003-quant@sha256:b14395f283f52b2557a99b481b48762b6caeb597bea92fefc032d1c97d68c23c"
+  },
+  "lock_sha256": "ae7e74eac6659f6df20bfd52cb096779d79189e3ff74c7c93cb1ec287cb2cd73",
+  "managed_policy_sha256": "7ee5d1b9b26c70cd41b96475e859bcd58d722510830fda4caacb6fc9b3870266",
+  "metrics": {
+    "core": {
+      "instrument_count": 2,
+      "mean_close": 11.5,
+      "sum_squares": 204
+    },
+    "gpu": {
+      "cuda_driver": 13000,
+      "gpu_sum_squares": 204,
+      "instrument_count": 2,
+      "mean_close": 11.5,
+      "prediction": 21.000000000000004,
+      "slope": 1.9999999999999991,
+      "sum_squares": 204
+    },
+    "ml": {
+      "instrument_count": 2,
+      "mean_close": 11.5,
+      "prediction": 21.000000000000004,
+      "slope": 1.9999999999999991,
+      "sum_squares": 204
+    },
+    "quant": {
+      "instrument_count": 2,
+      "mean_close": 11.5,
+      "slope": 1.9999999999999991,
+      "sum_squares": 204
+    }
+  },
+  "native_executions": {
+    "core": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-core-small/executions/research-core-small-glkmr",
+    "gpu": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-gpu-gpu-l4/executions/research-gpu-gpu-l4-khcwf",
+    "ml": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-ml-large-memory/executions/research-ml-large-memory-rsfnr",
+    "quant": "projects/qtr-jarvis-stage/locations/us-central1/jobs/research-quant/executions/research-quant-m728c"
+  },
+  "operator_migration_commit": "5e575b789b6bd86f07eacd5122ccfb412823ceeb",
+  "pilot_subject_unchanged": true,
+  "production_acceptance": false,
+  "retained_charges": {
+    "attempts": 8,
+    "cpu_seconds": 137760,
+    "gpu_seconds": 2790,
+    "memory_gib_seconds": 543720
+  },
+  "scans": {
+    "core": {
+      "reported_policy_vulnerabilities": 0,
+      "reported_secrets": 0,
+      "spdx_packages": 1051
+    },
+    "gpu": {
+      "reported_policy_vulnerabilities": 0,
+      "reported_secrets": 0,
+      "spdx_packages": 1067
+    },
+    "ml": {
+      "reported_policy_vulnerabilities": 0,
+      "reported_secrets": 0,
+      "spdx_packages": 1053
+    },
+    "quant": {
+      "reported_policy_vulnerabilities": 0,
+      "reported_secrets": 0,
+      "spdx_packages": 1053
+    }
+  },
+  "schema_version": 1,
+  "scope": "REX-003 GCP staging component engineering; owned synthetic database only",
+  "source_commit": "4c28646e65b855d0d95d04fa11cdf82fc42dbbef"
+}

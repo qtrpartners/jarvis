@@ -228,11 +228,23 @@ with sqlite3.connect("file:/data/feed-state/state.sqlite?mode=ro", uri=True) as 
 fi
 
 docker run --rm "$image" job pull_ohlcv --help >/dev/null
-docker run --rm \
-  --env RP_CLOUD="$cloud" \
-  --env RP_SCRATCH_URI=/tmp/jarvis-release-probe \
-  "$image" release-probe \
-  --release-id "smoke-${cloud}" \
-  --expected-cloud "$cloud" | grep -q '^JARVIS_RELEASE_PROBE='
+profile=$(docker image inspect --format '{{index .Config.Labels "org.qtrpartners.runtime-profile"}}' "$image")
+[[ -n "$profile" && "$profile" != '<no value>' ]] || profile=core
+if [[ "$profile" == gpu ]]; then
+  # Ordinary CPU promotion must reject a GPU image; native GPU has its own gate.
+  if probe_output=$(docker run --rm --env RP_CLOUD="$cloud" --env RP_RUNTIME_PROFILE=gpu \
+    --env RP_SCRATCH_URI=/tmp/jarvis-release-probe "$image" release-probe \
+    --release-id "smoke-${cloud}" --expected-cloud "$cloud" 2>&1); then
+    echo "GPU image incorrectly passed the ordinary CPU release probe" >&2
+    exit 1
+  fi
+  printf '%s\n' "$probe_output" | grep -q 'managed-compute qualification'
+else
+  docker run --rm \
+    --env RP_CLOUD="$cloud" --env RP_RUNTIME_PROFILE="$profile" \
+    --env RP_SCRATCH_URI=/tmp/jarvis-release-probe \
+    "$image" release-probe --release-id "smoke-${cloud}" \
+    --expected-cloud "$cloud" | grep -q '^JARVIS_RELEASE_PROBE='
+fi
 
 echo "all Jarvis roles passed for ${cloud}"

@@ -11,6 +11,7 @@ from pydantic import Field, field_validator, model_validator
 
 from jobs.common.data_access.models import DataAccessError, Model, Name
 from jobs.common.point_in_time.models import TemporalEvidence, TemporalPlan
+from jobs.common.profiles import ProfileIdentity
 from jobs.common.resources import resource_class
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -73,6 +74,7 @@ class ResearchRequest(Model):
     image_digest: ImageDigest
     image_reference: str
     expected_runtime_hash: Digest | None = None
+    runtime_profile: ProfileIdentity | None = None
     entrypoint: str = Field(
         pattern=r"^rp_[a-z0-9_]+\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$"
     )
@@ -91,6 +93,12 @@ class ResearchRequest(Model):
     @model_validator(mode="after")
     def safeguards(self) -> ResearchRequest:
         resource_class(self.resource_class)
+        if self.runtime_profile is not None:
+            self.runtime_profile.allows(self.resource_class)
+            if self.runtime_profile.lock_hash != self.dependency_lock_hash:
+                raise ValueError("research lock differs from runtime profile")
+        elif self.resource_class == "gpu-l4":
+            raise ValueError("accelerator requests require a pinned runtime profile")
         if self.image_reference.rsplit("@", 1)[-1] != self.image_digest:
             raise ValueError("image reference must resolve to the recorded digest")
         if self.known_at > datetime.now(UTC):

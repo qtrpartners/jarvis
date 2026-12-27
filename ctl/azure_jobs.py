@@ -578,6 +578,7 @@ def connected(config: dict[str, str], class_name: str, *, kind: str = "batch") -
     from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
 
     accepted = accepted_job(config, class_name, kind=kind)
+    credential: DefaultAzureCredential | ManagedIdentityCredential
     mode = config.get("RP_AZURE_CONTROLLER_AUTH", "default")
     if mode == "managed-identity":
         credential = ManagedIdentityCredential(
