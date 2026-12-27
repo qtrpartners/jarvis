@@ -1,0 +1,181 @@
+"""Native owner facts, concurrency, immutable recovery and explicit sharing."""
+
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+
+import psycopg
+import pytest
+
+from jobs.common.data_access.contracts import canonical_json
+from jobs.common.workspaces import admin
+from jobs.common.workspaces.archive import capture, decode
+from jobs.common.workspaces.models import WorkspaceError
+from jobs.common.workspaces.store import Registry, policy_hash
+
+pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
+
+
+def registry(f):
+    return Registry(f["config"], f["controller_env"])
+
+
+def body_for(f, tmp_path, actor, session):
+    root = tmp_path / actor
+    root.mkdir(exist_ok=True)
+    (root / "study.py").write_text("answer = 42\n")
+    (root / "private.txt").write_text("private synthetic note")
+    return capture(root, actor, session, policy_hash(f["workspace_policy"]))
+
+
+def test_controller_native_authority_quotas_and_immutable_owner_facts(workspace):
+    f = workspace
+    with registry(f) as store:
+        assert store.user("alice")[0].analysis.principal == "alice"
+        with pytest.raises(WorkspaceError):
+            store.user("unknown")
+
+    def claim(_):
+        try:
+            with registry(f) as store:
+                return store.claim("alice")
+        except WorkspaceError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(claim, range(2)))
+    assert sum(x is not None for x in results) == 1
+    with registry(f) as store:
+        store.claim("bob")
+        assert len(store.sessions()) == 2
+        with pytest.raises(WorkspaceError):
+            store.claim("alice")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            store.db.execute("UPDATE workspace_user SET uid=uid+1")
+    with pytest.raises(WorkspaceError, match="cannot be replaced"):
+        admin.policy(f["owner"], f["workspace_policy"].model_copy(update={"max_cpu": 3}))
+    for actor in ("alice", "bob"):
+        source = f["policies"][actor].governance.authority
+        with (
+            psycopg.connect(
+                host=source.host,
+                port=source.port,
+                dbname=source.database,
+                user=source.user,
+                password="test-only-" + actor,
+            ) as connection,
+            pytest.raises(psycopg.errors.InsufficientPrivilege),
+        ):
+            connection.execute("SELECT * FROM workspace_checkpoint")
+    f["owner"].execute("UPDATE workspace_controller SET enabled=FALSE")
+    f["owner"].commit()
+    with pytest.raises(WorkspaceError), registry(f):
+        pass
+
+
+def test_checkpoints_native_isolation_restore_metadata_and_retention(workspace, tmp_path):
+    f = workspace
+    with registry(f) as store:
+        session = store.claim("alice")
+        body = body_for(f, tmp_path, "alice", session["id"])
+        cid = store.checkpoint("alice", session["id"], body)
+        assert store.latest("alice")["id"] == cid and store.payload("alice", cid) == body
+        with pytest.raises(WorkspaceError):
+            store.payload("bob", cid)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            store.db.execute("DELETE FROM workspace_checkpoint")
+    row = (
+        f["owner"]
+        .execute(
+            "SELECT p.lifecycle,p.sha256,p.payload FROM workspace_checkpoint c "
+            "JOIN publication_record p ON p.id=c.publication_id WHERE c.id=%s",
+            (cid,),
+        )
+        .fetchone()
+    )
+    f["owner"].commit()
+    assert row == ("active", hashlib.sha256(body).hexdigest(), body)
+    # Runtime controller cannot replace a snapshot or approved identity.
+    with registry(f) as store, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        store.db.execute("UPDATE publication_record SET payload=NULL")
+    f["owner"].execute(
+        "UPDATE research_identity SET enabled=FALSE WHERE login=%s", (f["roles"]["alice"],)
+    )
+    f["owner"].commit()
+    with registry(f) as store, pytest.raises(WorkspaceError):
+        store.user("alice")
+
+
+def test_owner_approved_read_write_shares_are_scoped_and_versioned(workspace, tmp_path):
+    f = workspace
+    with registry(f) as store:
+        session = store.claim("alice")
+        raw = body_for(f, tmp_path, "alice", session["id"])
+        cid = store.checkpoint("alice", session["id"], raw)
+        value = json.loads(raw)
+        value["files"] = {"study.py": value["files"]["study.py"]}
+        selected = canonical_json(value)
+        version = store.db.execute(
+            "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
+            ("rex006", "alice", "team_notes", 0, cid, selected),
+        ).fetchone()[0]
+        store.db.commit()
+        assert version == 1
+        with pytest.raises(psycopg.Error):
+            store.db.execute("SELECT workspace_share_get('rex006','bob','team_notes')")
+    f["owner"].execute("INSERT INTO workspace_share_grant VALUES ('team_notes','bob','read')")
+    f["owner"].commit()
+    with registry(f) as store:
+        shared = bytes(
+            store.db.execute("SELECT workspace_share_get('rex006','bob','team_notes')").fetchone()[
+                0
+            ]
+        )
+        store.db.commit()
+        assert set(decode(shared, "alice")) == {"study.py"}
+        bob = store.claim("bob")
+        braw = body_for(f, tmp_path, "bob", bob["id"])
+        bcid = store.checkpoint("bob", bob["id"], braw)
+        with pytest.raises(psycopg.Error):
+            store.db.execute(
+                "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
+                ("rex006", "bob", "team_notes", 1, bcid, braw),
+            )
+    f["owner"].execute("UPDATE workspace_share_grant SET mode='write' WHERE username='bob'")
+    f["owner"].commit()
+    with registry(f) as store:
+        assert (
+            store.db.execute(
+                "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
+                ("rex006", "bob", "team_notes", 1, bcid, braw),
+            ).fetchone()[0]
+            == 2
+        )
+        store.db.commit()
+        with pytest.raises(psycopg.Error):
+            store.db.execute(
+                "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
+                ("rex006", "bob", "team_notes", 1, bcid, braw),
+            )
+    f["owner"].execute("DELETE FROM workspace_share_grant WHERE username='bob'")
+    f["owner"].commit()
+    with registry(f) as store, pytest.raises(psycopg.Error):
+        store.db.execute("SELECT workspace_share_get('rex006','bob','team_notes')")
+
+
+def test_revocation_requires_operator_and_preserves_other_user(workspace):
+    f = workspace
+    with registry(f) as store:
+        store.claim("alice")
+        store.claim("bob")
+        with pytest.raises(psycopg.Error):
+            store.revoke("bob", "alice")
+    with registry(f) as store:
+        store.revoke("alice", "bob")
+        with pytest.raises(WorkspaceError):
+            store.user("bob")
+    with registry(f) as store:
+        assert store.user("alice")[0].username == "alice"
+        assert (
+            len(store.sessions()) == 2
+        )  # controller subsequently stops the revoked container; no quota refund.
