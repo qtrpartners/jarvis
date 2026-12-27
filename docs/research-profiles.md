@@ -87,11 +87,20 @@ trusting execution overrides to change the machine.
 
 Existing CPU limits and retained daily charges remain in force. Opt in to managed
 admission with `managed: true` in `RP_RESOURCE_CONFIG`. Existing initialized
-ledgers need no schema migration or new grant. The additional managed policy hash
+ledgers need no new tables or runtime grants. The additional managed policy hash
 uses a distinct `<environment>:managed` key in `resource_scope`; it is checked
 under the same environment row lock as CPU admission. Existing attempts, policy
 keys and daily charges are preserved. Runtime writers retain their current scoped
 DML permissions and receive no DDL, DELETE or quota-refund permission.
+
+An existing single-environment `resource_scope` CHECK may reject the metadata key.
+Before enabling managed admission, the database owner must review and apply
+[`scripts/migrate_managed_scope.py`](../scripts/migrate_managed_scope.py) to allow
+exactly that environment and its `:managed` key. The bounded transactional helper
+rejects unknown constraints, preserves the attempt-table CHECK and all charges,
+and is idempotent. It neither permits another environment nor grants worker DDL.
+Do not delete the managed key or tighten its CHECK after accepting managed
+reservations: retain the policy identity for receipt recovery and rollback.
 
 The versioned `jobs/common/managed-compute.v1.json` owns GPU geometry and managed
 quotas for both Python admission and Terraform; its full hash includes sizing,
