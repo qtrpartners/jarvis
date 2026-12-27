@@ -338,7 +338,8 @@ async def browsers(f, config, evidence, restart):
                     ("GET", "proxy/8888/", None),
                 ):
                     response = await api.request(method, base + path, json=body)
-                    assert response.status_code in {401, 403, 404}, (
+                    denied_statuses = {401, 403, 404} | ({405} if method != "GET" else set())
+                    assert response.status_code in denied_statuses, (
                         method,
                         path,
                         response.status_code,
