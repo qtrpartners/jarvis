@@ -172,8 +172,13 @@ def actor() -> dict:
     assert view["datasets"]["prices"]["freshness"]["state"] == "stale"
     assert view["storage"]["shared_workspace"]["observation"]["state"] == "unavailable"
     assert view["upstream"]["approved_database"]["observation"]["state"] == "incident"
+    expected_attempts = int(env["RP_REX004_EXPECTED_ATTEMPTS"])
+    assert expected_attempts > 0
+    assert (
+        view["admission"]["state"] == "known"
+        and view["admission"]["attempts"] == expected_attempts
+    )
     if role == "alice":
-        assert view["admission"]["state"] == "known" and view["admission"]["attempts"] == 1
         assert view["quality"]["datasets"]["bad_prices"]["quality_failures"] >= 1
     cases["scoped_observability"] = True
     measured = usage(before, time.monotonic() - started, "small", env)
@@ -257,8 +262,23 @@ def controller() -> dict:
                 flush=True,
             )
             try:
-                operation = run_v2.JobsClient().run_job(name=job, timeout=30)
-                execution = operation.result(timeout=600)
+                operation = run_v2.JobsClient().run_job(name=job, timeout=30, retry=None)
+                execution_name = operation.metadata.name
+                if not execution_name.startswith(job + "/executions/"):
+                    raise RuntimeError("native submission lacks an owned execution reference")
+                # LRO polling needs location-wide run.operations.get. Keep the
+                # controller's read authority on its two job resources instead.
+                executions = run_v2.ExecutionsClient()
+                deadline = time.monotonic() + 600
+                while True:
+                    execution = executions.get_execution(
+                        name=execution_name, timeout=30, retry=None
+                    )
+                    if execution.completion_time:
+                        break
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("owned child execution is unresolved")
+                    time.sleep(2)
                 state = (
                     "complete"
                     if execution.succeeded_count == 1 and not execution.failed_count
