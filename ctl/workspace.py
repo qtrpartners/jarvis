@@ -20,6 +20,8 @@ app = typer.Typer(no_args_is_help=True, help=__doc__)
 def request(method: str, path: str, body: dict | None = None):
     url = os.environ.get("RP_WORKSPACE_URL", "").rstrip("/")
     parsed = urlparse(url)
+    if parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:
+        raise WorkspaceError("workspace URL must be a credential-free Hub origin")
     if parsed.scheme != "https" and not (
         parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
     ):
@@ -29,7 +31,11 @@ def request(method: str, path: str, body: dict | None = None):
         raise WorkspaceError("private RP_WORKSPACE_TOKEN_FILE is required")
     token_path = Path(filename)
     assert_private(token_path)
-    if token_path.is_symlink() or token_path.stat().st_size > 8192:
+    if (
+        any(p.is_symlink() for p in (token_path, *token_path.parents))
+        or not token_path.is_file()
+        or token_path.stat().st_size > 8192
+    ):
         raise WorkspaceError("unsafe token file")
     token = token_path.read_text().strip()
     if not token or "\n" in token:

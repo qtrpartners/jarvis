@@ -179,6 +179,7 @@ def workspace(publication, tmp_path, request):
     with_admission.close()
     who = sql.Identifier(login)
     db.execute(sql.SQL("GRANT SELECT,INSERT ON resource_scope,resource_attempt TO {}").format(who))
+    db.execute(sql.SQL("GRANT UPDATE(scope) ON resource_scope TO {}").format(who))
     db.execute(sql.SQL("GRANT UPDATE(status) ON resource_attempt TO {}").format(who))
     db.commit()
     config = HubConfig(

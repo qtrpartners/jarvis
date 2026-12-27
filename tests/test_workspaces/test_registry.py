@@ -8,6 +8,7 @@ import psycopg
 import pytest
 
 from jobs.common.data_access.contracts import canonical_json
+from jobs.common.resources import Admission, cost_labels
 from jobs.common.workspaces import admin
 from jobs.common.workspaces.archive import capture, decode
 from jobs.common.workspaces.models import WorkspaceError
@@ -177,6 +178,30 @@ def test_policy_assignment_preserves_identity_and_cannot_change_active_workspace
     with pytest.raises(WorkspaceError, match="stop"):
         admin.assign_policy(f["owner"], "alice", "workspace_v1")
     f["owner"].rollback()
+
+
+def test_controller_admits_real_reservation_without_charge_update_permission(workspace):
+    f = workspace
+    admission = Admission(f["config"].admission, f["controller_env"])
+    try:
+        attempt = admission.acquire(
+            "small",
+            cost_labels(
+                "small",
+                {"RP_ENV": "dev", "RP_COST_PROJECT": "test_project", "RP_COST_OWNER": "alice"},
+            ),
+        )
+        admission.finish(attempt, "cancelled")
+        row = admission.store.execute(
+            "SELECT cpu_seconds,memory_seconds,status FROM resource_attempt WHERE id=?", (attempt,)
+        ).fetchone()
+        assert row[0] > 0 and row[1] > 0 and row[2] == "cancelled"
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            admission.store.execute(
+                "UPDATE resource_attempt SET cpu_seconds=0 WHERE id=?", (attempt,)
+            )
+    finally:
+        admission.close()
 
 
 def test_revocation_requires_operator_and_preserves_other_user(workspace):

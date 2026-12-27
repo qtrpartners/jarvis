@@ -12,6 +12,7 @@ from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
+from jupyterhub.scopes import has_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
 from tornado import web
@@ -160,6 +161,9 @@ class WorkspaceHandler(APIHandler):
     def actor(self):
         user = self.current_user
         if not isinstance(user, User):
+            raise web.HTTPError(403)
+        scope = "read:users" if self.request.method == "GET" else "users:servers"
+        if not has_scope(f"{scope}!user={user.name}", self.parsed_scopes, db=self.db):
             raise web.HTTPError(403)
         if not broker().allowed(user.name):
             raise web.HTTPError(403)

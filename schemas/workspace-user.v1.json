@@ -1,0 +1,1193 @@
+{
+  "$defs": {
+    "AccessConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "sources": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/Source"
+            }
+          },
+          "title": "Sources",
+          "type": "object"
+        },
+        "datasets": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/Dataset"
+            }
+          },
+          "title": "Datasets",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sources",
+        "datasets"
+      ],
+      "title": "AccessConfig",
+      "type": "object"
+    },
+    "AnalysisPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "policy_id": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "dev",
+            "stage",
+            "prod"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "principal": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Principal",
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Project",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/AccessConfig"
+        },
+        "grants": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/Grant"
+            }
+          },
+          "title": "Grants",
+          "type": "object"
+        },
+        "audit": {
+          "$ref": "#/$defs/Source"
+        },
+        "catalog": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "additionalProperties": true,
+              "type": "object"
+            }
+          },
+          "title": "Catalog",
+          "type": "object"
+        },
+        "temporal_policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TemporalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "governance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GovernanceConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "policy_id",
+        "environment",
+        "principal",
+        "project",
+        "data",
+        "grants",
+        "audit"
+      ],
+      "title": "AnalysisPolicy",
+      "type": "object"
+    },
+    "CalendarContract": {
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+          "title": "Version",
+          "type": "string"
+        },
+        "timezone": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Timezone",
+          "type": "string"
+        },
+        "dataset": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "partition": {
+          "format": "date",
+          "title": "Partition",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "date_column": {
+          "default": "session_date",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Date Column",
+          "type": "string"
+        },
+        "open_column": {
+          "default": "opens_at",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Open Column",
+          "type": "string"
+        },
+        "close_column": {
+          "default": "closes_at",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Close Column",
+          "type": "string"
+        },
+        "is_open_column": {
+          "default": "is_open",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Is Open Column",
+          "type": "string"
+        },
+        "version_column": {
+          "default": "calendar_version",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Version Column",
+          "type": "string"
+        },
+        "open_day_offset": {
+          "default": 0,
+          "enum": [
+            -1,
+            0
+          ],
+          "title": "Open Day Offset",
+          "type": "integer"
+        },
+        "close_day_offset": {
+          "default": 0,
+          "enum": [
+            0,
+            1
+          ],
+          "title": "Close Day Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "owner",
+        "version",
+        "timezone",
+        "dataset",
+        "partition",
+        "role"
+      ],
+      "title": "CalendarContract",
+      "type": "object"
+    },
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "physical": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Physical",
+          "type": "string"
+        },
+        "dtype": {
+          "enum": [
+            "string",
+            "int64",
+            "float64",
+            "bool",
+            "date",
+            "timestamp"
+          ],
+          "title": "Dtype",
+          "type": "string"
+        },
+        "nullable": {
+          "default": false,
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "unit": {
+          "default": "unspecified",
+          "maxLength": 80,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "physical",
+        "dtype"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Left",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ge",
+            "gt"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "right": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Right",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "op",
+        "right"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "ContractField": {
+      "additionalProperties": false,
+      "properties": {
+        "dtype": {
+          "enum": [
+            "string",
+            "int64",
+            "float64",
+            "bool",
+            "date",
+            "timestamp"
+          ],
+          "title": "Dtype",
+          "type": "string"
+        },
+        "nullable": {
+          "default": false,
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "unit": {
+          "default": "unspecified",
+          "maxLength": 80,
+          "title": "Unit",
+          "type": "string"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        }
+      },
+      "required": [
+        "dtype"
+      ],
+      "title": "ContractField",
+      "type": "object"
+    },
+    "DataContract": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "contract_id": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "raw",
+            "derived"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "columns": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/ContractField"
+            }
+          },
+          "title": "Columns",
+          "type": "object"
+        },
+        "order_by": {
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Order By",
+          "type": "array"
+        },
+        "unique_keys": {
+          "items": {
+            "items": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Unique Keys",
+          "type": "array"
+        },
+        "partition_column": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Partition Column",
+          "type": "string"
+        },
+        "snapshot_column": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Snapshot Column",
+          "type": "string"
+        },
+        "source_timestamp": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Source Timestamp",
+          "type": "string"
+        },
+        "ingestion_timestamp": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Ingestion Timestamp",
+          "type": "string"
+        },
+        "manifest_dataset": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Manifest Dataset",
+          "type": "string"
+        },
+        "min_rows": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Min Rows",
+          "type": "integer"
+        },
+        "max_rows": {
+          "default": 1000000,
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "max_future_seconds": {
+          "default": 30,
+          "maximum": 3600,
+          "minimum": 0,
+          "title": "Max Future Seconds",
+          "type": "number"
+        },
+        "comparisons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Comparison"
+          },
+          "title": "Comparisons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "contract_id",
+        "version",
+        "kind",
+        "owner",
+        "columns",
+        "order_by",
+        "unique_keys",
+        "partition_column",
+        "snapshot_column",
+        "source_timestamp",
+        "ingestion_timestamp",
+        "manifest_dataset"
+      ],
+      "title": "DataContract",
+      "type": "object"
+    },
+    "Dataset": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "table": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Table",
+          "type": "string"
+        },
+        "namespace": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Namespace"
+        },
+        "revision": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Revision",
+          "type": "string"
+        },
+        "kind": {
+          "default": "unclassified",
+          "enum": [
+            "unclassified",
+            "raw",
+            "derived",
+            "operational"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "contract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DataContract"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "columns": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/Column"
+            }
+          },
+          "title": "Columns",
+          "type": "object"
+        },
+        "order_by": {
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Order By",
+          "type": "array"
+        },
+        "time_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Column"
+        },
+        "symbol_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol Column"
+        },
+        "calendar": {
+          "default": "unspecified",
+          "maxLength": 80,
+          "title": "Calendar",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "table",
+        "revision",
+        "columns",
+        "order_by"
+      ],
+      "title": "Dataset",
+      "type": "object"
+    },
+    "DatasetSemantics": {
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "observation",
+            "universe",
+            "corporate_actions"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Calendar",
+          "type": "string"
+        },
+        "instrument_column": {
+          "default": "instrument_id",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Instrument Column",
+          "type": "string"
+        },
+        "instrument_identity": {
+          "const": "permanent_id",
+          "title": "Instrument Identity",
+          "type": "string"
+        },
+        "observation_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation Column"
+        },
+        "price_columns": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "type": "string"
+          },
+          "title": "Price Columns",
+          "type": "array"
+        },
+        "valid_from_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Column"
+        },
+        "valid_until_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until Column"
+        },
+        "action_id_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id Column"
+        },
+        "action_version_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Version Column"
+        },
+        "action_kind_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Kind Column"
+        },
+        "announced_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Announced Column"
+        },
+        "effective_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Column"
+        },
+        "split_ratio_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split Ratio Column"
+        },
+        "cash_amount_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Amount Column"
+        },
+        "currency_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency Column"
+        },
+        "new_symbol_column": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Symbol Column"
+        },
+        "cash_currency": {
+          "anyOf": [
+            {
+              "const": "USD",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Currency"
+        },
+        "cash_terms": {
+          "anyOf": [
+            {
+              "const": "per_share_at_effective_time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Terms"
+        },
+        "split_terms": {
+          "anyOf": [
+            {
+              "const": "new_shares_per_old_share",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split Terms"
+        }
+      },
+      "required": [
+        "owner",
+        "kind",
+        "calendar",
+        "instrument_identity"
+      ],
+      "title": "DatasetSemantics",
+      "type": "object"
+    },
+    "GovernanceConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "authority"
+      ],
+      "title": "GovernanceConfig",
+      "type": "object"
+    },
+    "Grant": {
+      "additionalProperties": false,
+      "properties": {
+        "max_rows": {
+          "default": 100000,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "default": 30,
+          "exclusiveMinimum": 0,
+          "maximum": 300,
+          "title": "Timeout Seconds",
+          "type": "number"
+        }
+      },
+      "title": "Grant",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "plugin": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Plugin",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "port": {
+          "default": 5432,
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "database": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Database"
+        },
+        "user": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User"
+        },
+        "sslmode": {
+          "default": "verify-full",
+          "enum": [
+            "verify-full",
+            "disable"
+          ],
+          "title": "Sslmode",
+          "type": "string"
+        },
+        "sslrootcert": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sslrootcert"
+        },
+        "credential_env": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credential Env"
+        },
+        "secret_provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "gcp",
+                "aws",
+                "azure"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Provider"
+        },
+        "secret_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Id"
+        },
+        "secret_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Region"
+        },
+        "secret_project_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Project Id"
+        },
+        "secret_vault_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secret Vault Uri"
+        },
+        "azure_identity": {
+          "default": false,
+          "title": "Azure Identity",
+          "type": "boolean"
+        },
+        "azure_managed_identity_client_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Azure Managed Identity Client Id"
+        },
+        "connect_timeout_seconds": {
+          "default": 5,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Connect Timeout Seconds",
+          "type": "integer"
+        },
+        "connect_attempts": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Connect Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "plugin"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "TemporalPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "decision_calendar": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+          "title": "Decision Calendar",
+          "type": "string"
+        },
+        "calendars": {
+          "maxProperties": 16,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/CalendarContract"
+            }
+          },
+          "title": "Calendars",
+          "type": "object"
+        },
+        "datasets": {
+          "maxProperties": 256,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+              "$ref": "#/$defs/DatasetSemantics"
+            }
+          },
+          "title": "Datasets",
+          "type": "object"
+        }
+      },
+      "required": [
+        "decision_calendar",
+        "calendars",
+        "datasets"
+      ],
+      "title": "TemporalPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "username": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Username",
+      "type": "string"
+    },
+    "hub": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Hub",
+      "type": "string"
+    },
+    "subject": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Subject",
+      "type": "string"
+    },
+    "issuer": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Issuer",
+      "type": "string"
+    },
+    "uid": {
+      "maximum": 2000000000,
+      "minimum": 100001,
+      "title": "Uid",
+      "type": "integer"
+    },
+    "policy_id": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "analysis": {
+      "$ref": "#/$defs/AnalysisPolicy"
+    },
+    "secret_refs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 32,
+      "title": "Secret Refs",
+      "type": "object"
+    }
+  },
+  "required": [
+    "username",
+    "hub",
+    "subject",
+    "issuer",
+    "uid",
+    "policy_id",
+    "analysis"
+  ],
+  "title": "WorkspaceUser",
+  "type": "object"
+}

@@ -152,6 +152,127 @@ def execute(server, token, code):
     return "".join(output)
 
 
+def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub):
+    """Actual restart adoption, watchdog expiry without Hub, idle, and authority loss."""
+    from docker.errors import NotFound
+
+    from jobs.common.workspaces import admin
+    from jobs.common.workspaces.storage import command
+    from jobs.common.workspaces.store import Registry
+
+    username = f["workspace_users"]["alice"].username
+    endpoint = config.public_url + "/hub/api/users/" + username
+    assert api.post(config.public_url + "/hub/api/workspaces", json={"action": "stop"}).is_success
+    home = f["workspace_users"]["alice"]
+    device = controller.homes.inspect(home, f["workspace_policy"].home_bytes)
+    command(["umount", str(controller.homes.path(home))])
+    # mount -o loop uses autoclear; detach is idempotent for an inactive loop device.
+    command(["losetup", "--detach", device])
+    path, fresh = controller.homes.ensure(home, f["workspace_policy"].home_bytes)
+    assert not fresh and "answer =" in (path / "study.py").read_text()
+
+    def policy(identifier, ttl, idle):
+        selected = f["workspace_policy"].model_copy(
+            update={"id": identifier, "ttl_seconds": ttl, "idle_seconds": idle}
+        )
+        admin.policy(f["owner"], selected)
+        admin.assign_policy(f["owner"], username, identifier)
+        f["owner"].commit()
+
+    def start():
+        response = api.post(endpoint + "/server", json={})
+        assert response.status_code in {201, 202}, response.status_code
+
+        def ready():
+            value = api.get(endpoint).json().get("servers", {}).get("", {})
+            return value if value.get("ready") else None
+
+        server = wait_for(ready)["full_url"]
+        with Registry(config, env) as registry:
+            session = next(s for s in registry.sessions() if s["username"] == username)
+        return server, session
+
+    policy("workspace_ttl_v1", 60, 20)
+    server, session = start()
+    assert "BUSY_CHILD" in execute(
+        server,
+        token,
+        "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
+        "'import time;end=time.monotonic()+100\\nwhile time.monotonic()<end:pass'],"
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);print('BUSY_CHILD')",
+    )
+    restart()
+    with Registry(config, env) as registry:
+        adopted = next(s for s in registry.sessions() if s["username"] == username)
+        assert adopted["id"] == session["id"] and adopted["deadline"] == session["deadline"]
+    assert "RESTART_ADOPTED" in execute(server, token, "print('RESTART_ADOPTED')")
+    container = controller.client.containers.get(session["container_id"])
+    stop_hub()
+    assert container.wait(timeout=80)["StatusCode"] == 124
+    restart()
+
+    def ended(identifier, reason):
+        row = (
+            f["owner"]
+            .execute("SELECT status FROM workspace_session WHERE id=%s", (identifier,))
+            .fetchone()
+        )
+        f["owner"].commit()
+        return row == (reason,)
+
+    wait_for(lambda: ended(session["id"], "ttl"))
+    with pytest.raises(NotFound):
+        controller.client.containers.get(session["container_id"])
+    policy("workspace_idle_v1", 90, 8)
+    _, idle = start()
+    # No CPU-heavy kernel or source writes: the protected watchdog must stop it.
+    wait_for(lambda: ended(idle["id"], "idle"), timeout=110)
+    with pytest.raises(NotFound):
+        controller.client.containers.get(idle["container_id"])
+
+    policy("workspace_outage_v1", 90, 30)
+    _, outage = start()
+    f["owner"].execute("UPDATE workspace_controller SET enabled=FALSE")
+    f["owner"].commit()
+    try:
+
+        def removed():
+            try:
+                controller.client.containers.get(outage["container_id"])
+            except NotFound:
+                return True
+            return False
+
+        wait_for(removed)
+        assert api.get(config.public_url + "/hub/api/workspaces").status_code in {401, 403}
+        response = api.post(endpoint + "/server", json={})
+        assert response.status_code in {400, 403, 500, 503}
+    finally:
+        f["owner"].execute("UPDATE workspace_controller SET enabled=TRUE")
+        f["owner"].commit()
+    wait_for(lambda: ended(outage["id"], "failed"))
+    for item in (session, idle, outage):
+        row = (
+            f["owner"]
+            .execute(
+                "SELECT status,cpu_seconds FROM resource_attempt WHERE id=%s", (item["attempt_id"],)
+            )
+            .fetchone()
+        )
+        f["owner"].commit()
+        assert row and row[0] in {"ttl", "idle", "failed"} and row[1] > 0
+        assert not (config.root / "sessions" / item["id"]).exists()
+    return {
+        "private_home_remounted": True,
+        "restart_kept_session_and_deadline": True,
+        "watchdog_ttl_without_hub": True,
+        "idle_expiry": True,
+        "authority_loss_stops_server_and_denies_admission": True,
+        "concurrency_released_charges_retained": True,
+        "credential_bundles_removed": True,
+    }
+
+
 def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recovery(
     workspace, tmp_path
 ):
@@ -198,6 +319,27 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         "negative_checks": {},
     }
     log = tmp_path / "hub.log"
+
+    def stop_hub():
+        nonlocal process
+        if process is not None and process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=20)
+
+    def restart():
+        nonlocal process
+        stop_hub()
+        with log.open("ab") as output:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_file)],
+                env=env,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        with httpx.Client(trust_env=False, timeout=5) as public:
+            wait_for(lambda: public.get(config.public_url + "/hub/login").status_code == 200)
+
     try:
         for actor, user in users.items():
             with pytest.raises(KeyError):
@@ -432,6 +574,9 @@ print('REX006_QUOTAS_ENFORCED')
                     servers["alice"], tokens["alice"], "print('ALICE_ALIVE')"
                 )
                 evidence["negative_checks"]["revocation_stops_peer_and_invalidates_tokens"] = True
+                evidence["lifecycle"] = qualify_lifecycle(
+                    f, config, env, api, tokens["alice"], controller, restart, stop_hub
+                )
             finally:
                 api.close()
             browser.close()

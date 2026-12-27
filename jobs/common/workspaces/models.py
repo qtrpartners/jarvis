@@ -150,6 +150,9 @@ class HubConfig(Model):
                 or not parsed.hostname
                 or parsed.username
                 or parsed.password
+                or parsed.query
+                or parsed.fragment
+                or parsed.path not in {"", "/"}
             ):
                 raise ValueError("invalid Hub or per-user subdomain URL")
             try:
@@ -158,6 +161,14 @@ class HubConfig(Model):
                 pass
             else:
                 raise ValueError("managed Hub requires distinct per-user DNS subdomains")
+        public, subdomain = urlparse(self.public_url), urlparse(self.subdomain_host)
+        assert public.hostname is not None and subdomain.hostname is not None
+        if (
+            public.scheme != subdomain.scheme
+            or public.port != subdomain.port
+            or not public.hostname.endswith("." + subdomain.hostname)
+        ):
+            raise ValueError("Hub must be a child of the same per-user DNS origin")
         if self.auth == "oauth" and not all(
             value and value.startswith("https://")
             for value in (
