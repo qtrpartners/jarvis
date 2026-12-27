@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "users": {
+    "alice": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100001,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true,
+      "marimo_authenticated_browser": true
+    },
+    "bob": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100002,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    }
+  },
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true,
+    "home_and_scratch_enospc": true,
+    "native_pid_exhaustion_enforced": true,
+    "explicit_selected_source_grants_and_cas": true,
+    "failed_provision_removes_secrets_and_keeps_charge_and_peer": true,
+    "missing_mount_stops_only_owner_and_recovers": true,
+    "revocation_stops_peer_and_invalidates_tokens": true,
+    "fresh_login_after_revocation_denied": true
+  },
+  "runtime": {
+    "image": "sha256:c5584cc595c4132b65a143ba6423bda1b49cf81722fc6dc9d3efac6124ffe431",
+    "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "5018b1430cf83f3e3f3cc9e16952687d9e5e19a7da994770eed537222a1632b7",
+    "inventory_hash": "4c572afbdccd82e7d26fcef3912f255430440b2aa9656b261e0cdb21858cd17e",
+    "source_sha": "c1f27d0af4e3dcba280c8e1c577faba2d293fc1c"
+  },
+  "credentials": {
+    "production_projection_verified": true,
+    "tamper_and_foreign_source_denied": true,
+    "foreign_uid_denied": true,
+    "provider_requests": 0
+  },
+  "recovery": {
+    "checkpoint_id": "aa830a9e149a41dc8177b888c2ab2ab7",
+    "source_hashes": {
+      "private.txt": "02c1099207f09c0e2fade472e722450f9c5190e1468029e55f851b3d77f1bef8",
+      "study.py": "3083d8633da865598071f5ef64d491ef3226ec6a0b8f29e1084063d5b6560fc7"
+    },
+    "actual_kernel_result": 30,
+    "bob_continued": true
+  },
+  "lifecycle": {
+    "private_home_remounted": true,
+    "source_saves_extend_idle_with_private_home": true,
+    "restart_kept_session_and_deadline": true,
+    "watchdog_ttl_without_hub": true,
+    "native_cpu_throttling_observed": true,
+    "idle_expiry": true,
+    "authority_loss_stops_server_and_denies_admission": true,
+    "concurrency_released_charges_retained": true,
+    "credential_bundles_removed": true
+  },
+  "session_outcomes": [
+    {
+      "status": "idle",
+      "policy": "workspace_idle_v1",
+      "count": 1
+    },
+    {
+      "status": "failed",
+      "policy": "workspace_outage_v1",
+      "count": 1
+    },
+    {
+      "status": "stopped",
+      "policy": "workspace_source_v1",
+      "count": 1
+    },
+    {
+      "status": "ttl",
+      "policy": "workspace_ttl_v1",
+      "count": 1
+    },
+    {
+      "status": "failed",
+      "policy": "workspace_v1",
+      "count": 2
+    },
+    {
+      "status": "revoked",
+      "policy": "workspace_v1",
+      "count": 1
+    },
+    {
+      "status": "stopped",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": true,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  }
+}
