@@ -181,6 +181,18 @@ def test_gcp_profile_gpu_requires_reviewed_exact_native_target(submission):
         "RP_REGION": "us-central1",
         "RP_CLOUD": "gcp",
     }
+    source = {
+        "plugin": "postgresql",
+        "host": "admission.example.invalid",
+        "database": "admission",
+        "user": "writer",
+        "sslmode": "verify-full",
+        "credential_env": "TEST_ONLY_AUTH",
+    }
+    policy = json.loads(env["RP_ANALYSIS_CONFIG"])
+    policy["audit"] = source
+    target.config["RP_ANALYSIS_CONFIG"] = json.dumps(policy)
+    target.config["RP_RESOURCE_CONFIG"] = json.dumps({"state": source, "managed": True})
     target.jobs, target.executions = Mock(), Mock()
     with pytest.raises(ResearchError, match="reviewed GCP target"):
         target.submit(request, request.image_reference)
