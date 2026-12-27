@@ -64,3 +64,13 @@ jobs:
       - name: Smoke all workload roles
         env: {CLOUD: '${{ matrix.cloud }}'}
         run: scripts/smoke-image.sh profile:ci "$CLOUD"
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        with: {version: '0.13.4', python-version: '3.12'}
+      - name: Qualify an owned editor session and idle cleanup
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        env: {JARVIS_PROFILE_SESSION_IMAGE: 'profile:ci'}
+        run: |
+          uv sync --frozen --extra dev --extra gcp --no-install-package ray
+          uv run --frozen pytest -q tests/test_ctl/test_managed_session_live.py
