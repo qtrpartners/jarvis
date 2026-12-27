@@ -141,7 +141,7 @@ def test_database_migration_has_one_explicit_owner() -> None:
     assert 'command: ["migration"]' in compose
     assert "migration-preflight" in supervisor
     assert "migration-current" in supervisor
-    assert "apache-airflow==3.3.*" in dependencies
+    assert "apache-airflow==3.4.*" in dependencies
     assert ".env.migration-pending" in Path("ctl/commands/migrate.py").read_text()
     assert ".env.migration-pending" in Path("ctl/commands/deploy.py").read_text()
 
