@@ -27,6 +27,31 @@ from jobs.common.resources import (
 )
 
 
+def allocation(shape: dict[str, int], root: Path = Path("/sys/fs/cgroup")) -> dict:
+    if (root / "cpu.max").exists() and (root / "memory.max").exists():
+        quota, period = (root / "cpu.max").read_text().split()
+        memory = int((root / "memory.max").read_text())
+        kind = "cgroup-v2"
+    elif (root / "cpu/cpu.cfs_quota_us").exists() and (
+        root / "memory/memory.limit_in_bytes"
+    ).exists():
+        quota = (root / "cpu/cpu.cfs_quota_us").read_text().strip()
+        period = (root / "cpu/cpu.cfs_period_us").read_text().strip()
+        memory = int((root / "memory/memory.limit_in_bytes").read_text())
+        kind = "cgroup-v1"
+    elif os.environ.get("CLOUD_RUN_JOB"):
+        # Cloud Run can hide cgroups. No local limit is invented: the controller
+        # must verify this exact execution's native resource specification.
+        return {"kind": "cloud_run_execution_readback_required", "cpu": None, "memory_gib": None}
+    else:
+        raise ValueError("native resource observations are unavailable")
+    if quota == "max" or int(quota) <= 0 or int(quota) / int(period) != shape["cpu"]:
+        raise ValueError("native CPU limit differs from the requested class")
+    if memory != shape["memory_gib"] * 1024**3:
+        raise ValueError("native memory limit differs from the requested class")
+    return {"kind": kind, "cpu": shape["cpu"], "memory_gib": shape["memory_gib"]}
+
+
 def _qualify(resource: str) -> dict:
     import nbformat
     from nbclient import NotebookClient
@@ -40,12 +65,7 @@ def _qualify(resource: str) -> dict:
     verify(identity)
     identity.allows(resource)
     shape = resource_class(resource)
-    cpu = Path("/sys/fs/cgroup/cpu.max").read_text().split()
-    memory = int(Path("/sys/fs/cgroup/memory.max").read_text())
-    if cpu[0] == "max" or int(cpu[0]) / int(cpu[1]) != shape["cpu"]:
-        raise ValueError("native CPU limit differs from the requested class")
-    if memory != shape["memory_gib"] * 1024**3:
-        raise ValueError("native memory limit differs from the requested class")
+    allocation_evidence = allocation(shape)
     with tempfile.TemporaryDirectory(prefix="jarvis-profile-qualification-") as temporary:
         root = Path(temporary)
         env = seed(root / "database", "profiles", "qualification")
@@ -202,8 +222,9 @@ def _qualify(resource: str) -> dict:
             "profile": identity.profile,
             "identity": identity.model_dump(mode="json"),
             "resource": resource,
-            "native_cpu": shape["cpu"],
-            "native_memory_gib": shape["memory_gib"],
+            "requested_cpu": shape["cpu"],
+            "allocation_evidence": allocation_evidence,
+            "requested_memory_gib": shape["memory_gib"],
             "metrics": expected,
             "jupyter_marimo_batch_equal": True,
             "manifest_sha256": sha((prefix / "run-manifest.json").read_bytes()),

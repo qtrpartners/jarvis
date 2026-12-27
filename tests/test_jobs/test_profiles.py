@@ -61,6 +61,26 @@ def test_gpu_allocation_cannot_fall_back_to_cpu():
             pinned.allows(allocation)
 
 
+def test_native_resource_visibility_never_infers_missing_limits(tmp_path, monkeypatch):
+    from jobs.common.profile_qualification import allocation
+
+    shape = {"cpu": 4, "memory_gib": 16}
+    with pytest.raises(ValueError, match="unavailable"):
+        allocation(shape, tmp_path)
+    monkeypatch.setenv("CLOUD_RUN_JOB", "owned-qualification")
+    assert allocation(shape, tmp_path) == {
+        "kind": "cloud_run_execution_readback_required",
+        "cpu": None,
+        "memory_gib": None,
+    }
+    (tmp_path / "cpu.max").write_text("400000 100000")
+    (tmp_path / "memory.max").write_text(str(16 * 1024**3))
+    assert allocation(shape, tmp_path)["kind"] == "cgroup-v2"
+    (tmp_path / "cpu.max").write_text("200000 100000")
+    with pytest.raises(ValueError, match="CPU limit"):
+        allocation(shape, tmp_path)
+
+
 @pytest.mark.parametrize("profile", ["core", "quant", "ml"])
 def test_profile_designated_result(profile):
     result = profiles.workload(profile)
