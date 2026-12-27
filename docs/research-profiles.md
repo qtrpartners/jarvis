@@ -41,10 +41,13 @@ ctl build --cloud gcp --profile quant --platform linux/amd64
 ```
 
 `docker/Dockerfile` is a multi-stage controlled recipe. Its final image excludes
-compilers and Git, runs as UID 50000, and keeps source, dependencies and
+compilers, retains Git for committed research source verification, runs as UID 50000, and keeps source, dependencies and
 `/app/runtime-profile.json` root-owned. The descriptor binds profile, provider,
 architecture, policy hash, lock hash and the exact installed distribution inventory.
-Entrypoint validation rejects drift. Developer packages are not part of that image.
+Entrypoint validation rejects drift. Developer packages are not part of that image. Generated project CI uses a disposable
+root-owned development overlay: frozen tools plus the selected provider/profile extras,
+with a freshly baked descriptor for that overlay. Its mutated container is test-only;
+publish and qualify the original immutable runtime digest.
 
 Use the protected `staging publication` workflow's `profile` input to build, scan,
 smoke, sign and attest each GCP profile. Retain each exact digest, descriptor,

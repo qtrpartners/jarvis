@@ -14,6 +14,7 @@ import uuid
 
 import pytest
 
+from jobs.common.analysis import AnalysisPolicy, QueryAudit
 from jobs.common.research.fixture import seed
 from jobs.common.resources import Admission, AdmissionConfig
 
@@ -115,6 +116,12 @@ def test_owned_editor_idles_out_without_refunding_admission(tmp_path):
                 "managed": True,
             }
         )
+        policy = json.loads(env["RP_ANALYSIS_CONFIG"])
+        policy["audit"] = json.loads(env["RP_RESOURCE_CONFIG"])["state"]
+        env["RP_ANALYSIS_CONFIG"] = AnalysisPolicy.model_validate(policy).model_dump_json()
+        audit = QueryAudit(AnalysisPolicy.from_env(env).audit, env)
+        audit.initialize()
+        audit.close()
         config = AdmissionConfig.from_env(env)
         ledger = Admission(config, env)
         workspace = tmp_path / "workspace"

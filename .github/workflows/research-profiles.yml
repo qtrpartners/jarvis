@@ -57,7 +57,7 @@ jobs:
       - name: Verify immutable profile and runtime-only image
         run: |
           docker run --rm --network none profile:ci python -m jobs.common.profiles verify
-          docker run --rm --network none profile:ci sh -c '! command -v gcc && ! command -v git && test "$(id -u)" = 50000'
+          docker run --rm --network none profile:ci sh -c '! command -v gcc && command -v git && test "$(id -u)" = 50000'
       - name: Exercise CPU numerical contracts
         if: matrix.profile != 'gpu'
         run: docker run --rm --network none profile:ci python -m jobs.common.profiles exercise

@@ -76,13 +76,24 @@ def test_native_resource_visibility_never_infers_missing_limits(tmp_path, monkey
     (tmp_path / "cpu.max").write_text("400000 100000")
     (tmp_path / "memory.max").write_text(str(16 * 1024**3))
     assert allocation(shape, tmp_path)["kind"] == "cgroup-v2"
+    monkeypatch.delenv("CLOUD_RUN_JOB")
     (tmp_path / "cpu.max").write_text("200000 100000")
     with pytest.raises(ValueError, match="CPU limit"):
         allocation(shape, tmp_path)
 
+    monkeypatch.setenv("CLOUD_RUN_JOB", "owned-qualification")
+    (tmp_path / "cpu.max").write_text("372100 100000")
+    observed = allocation(shape, tmp_path)
+    assert observed["cpu"] == 3.721
+    assert observed["kind"] == "cloud_run_cgroup_with_reserved_cpu_readback_required"
+
 
 @pytest.mark.parametrize("profile", ["core", "quant", "ml"])
 def test_profile_designated_result(profile):
+    if profile != "core":
+        pytest.importorskip("statsmodels")
+    if profile == "ml":
+        pytest.importorskip("sklearn")
     result = profiles.workload(profile)
     assert result["sum_squares"] == 204
     if profile != "core":

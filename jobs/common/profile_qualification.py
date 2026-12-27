@@ -12,11 +12,10 @@ import os
 import subprocess
 import sys
 import tempfile
-from datetime import UTC, date, datetime, timedelta
+from datetime import date
 from pathlib import Path
 
 from jobs.common.profiles import read, verify
-from jobs.common.research.models import BuildContract, ResearchRequest
 from jobs.common.research.project import sha
 from jobs.common.resources import (
     MANAGED_DIGEST,
@@ -45,21 +44,31 @@ def allocation(shape: dict[str, int], root: Path = Path("/sys/fs/cgroup")) -> di
         return {"kind": "cloud_run_execution_readback_required", "cpu": None, "memory_gib": None}
     else:
         raise ValueError("native resource observations are unavailable")
-    if quota == "max" or int(quota) <= 0 or int(quota) / int(period) != shape["cpu"]:
-        raise ValueError("native CPU limit differs from the requested class")
+    if quota == "max" or int(quota) <= 0:
+        raise ValueError("native CPU limit is unbounded")
+    measured_cpu = int(quota) / int(period)
+    if measured_cpu != shape["cpu"]:
+        if not os.environ.get("CLOUD_RUN_JOB") or not 0 < measured_cpu < shape["cpu"]:
+            raise ValueError("native CPU limit differs from the requested class")
+        # Cloud Run reserves CPU for its platform (observed 3.721 of a 4-vCPU
+        # allocation). Retain the measured quota; require authenticated execution
+        # specification readback for the allocated/billed class separately.
+        kind = "cloud_run_cgroup_with_reserved_cpu_readback_required"
     if memory != shape["memory_gib"] * 1024**3:
         raise ValueError("native memory limit differs from the requested class")
-    return {"kind": kind, "cpu": shape["cpu"], "memory_gib": shape["memory_gib"]}
+    return {"kind": kind, "cpu": measured_cpu, "memory_gib": shape["memory_gib"]}
 
 
 def _qualify(resource: str) -> dict:
+    import jupytext
     import nbformat
-    from nbclient import NotebookClient
 
+    from ctl.research.scaffold import initialize
     from ctl.research.service import verify_result
-    from jobs.common.analysis import AnalysisPolicy
+    from jobs.common.profiles import workload
+    from jobs.common.research.api import prepare, preview
     from jobs.common.research.fixture import seed
-    from jobs.common.research.runner import pin
+    from jobs.common.research.project import check_notebooks, execute_notebooks, source_contract
 
     identity = read()
     verify(identity)
@@ -74,110 +83,60 @@ def _qualify(resource: str) -> dict:
         env["RP_RESOURCE_CONFIG"] = json.dumps(admission)
         os.environ.update(env)
         project = root / "project"
-        source = project / "src/rp_profiles"
-        source.mkdir(parents=True)
-        (source / "__init__.py").write_text("")
-        (source / "study.py").write_text(
+        initialize(project, "profiles", "qualification")
+        (project / "src/rp_profiles/study.py").write_text(
             "from jobs.common.profiles import workload\n"
             "def run(context):\n"
             f"    result = workload({identity.profile!r})\n"
             "    prices = context.table('prices').column('close').to_pylist()\n"
-            "    return result | {'mean_close': sum(prices) / len(prices)}\n"
+            "    return result | {'mean_close': sum(prices) / len(prices),\n"
+            "                     'instrument_count': float(len(prices))}\n"
         )
-        (project / "research.toml").write_text(
-            'schema_version = 1\n[project]\nname = "profiles"\n'
-            'entrypoint = "rp_profiles.study:run"\nuniverse_role = "universe"\n'
-            '[[inputs]]\nrole = "universe"\ndataset = "universe"\nday_offset = -1\n'
-            '[[inputs]]\nrole = "prices"\ndataset = "prices"\nday_offset = 0\n'
-            '[parameters.schema]\ntype = "object"\nadditionalProperties = false\n'
-        )
-        files = {
-            str(p.relative_to(project)): sha(p.read_bytes())
-            for p in project.rglob("*")
-            if p.is_file()
-        }
-        from jobs.common.data_access.contracts import canonical_json
-
-        build = BuildContract(
-            project="profiles",
-            entrypoint="rp_profiles.study:run",
-            code_commit=os.environ["RP_SOURCE_SHA"],
-            code_tree_hash=sha(canonical_json(files)),
-            dependency_lock_hash=identity.lock_hash,
-            source_files=files,
-        )
-        policy = AnalysisPolicy.from_env()
-        day = date(2026, 12, 20)
-        request = ResearchRequest(
-            run_id=os.urandom(16).hex(),
-            project="profiles",
-            actor="qualification",
-            environment="dev",
-            run_date=day,
-            known_at=datetime.combine(day, datetime.max.time(), UTC),
-            mode="as_known",
-            resource_class=resource,
-            code_commit=build.code_commit,
-            code_tree_hash=build.code_tree_hash,
-            dependency_lock_hash=build.dependency_lock_hash,
-            image_digest=os.environ["RP_IMAGE_DIGEST"],
-            image_reference=os.environ["RP_IMAGE_DIGEST"],
-            runtime_profile=identity,
-            entrypoint=build.entrypoint,
-            parameters={},
-            seed=17,
-            universe_role="universe",
-            inputs=(
-                pin(
-                    policy,
-                    "universe",
-                    "universe",
-                    day - timedelta(days=1),
-                    datetime.combine(day - timedelta(days=1), datetime.max.time(), UTC),
-                ),
-                pin(
-                    policy, "prices", "prices", day, datetime.combine(day, datetime.max.time(), UTC)
-                ),
-            ),
-        )
-        request_file, build_file = root / "request.json", root / "build.json"
-        request_file.write_text(request.model_dump_json())
-        build_file.write_text(build.model_dump_json())
-        common = (
-            "import json\nfrom pathlib import Path\n"
-            "from jobs.common.research.models import ResearchRequest,BuildContract\n"
-            "from jobs.common.research.runner import evaluate\n"
-            f"request=ResearchRequest.model_validate_json(Path({str(request_file)!r}).read_bytes())\n"
-            f"build=BuildContract.model_validate_json(Path({str(build_file)!r}).read_bytes())\n"
-            f"metrics=evaluate(request,Path({str(project)!r}),build)\n"
-        )
-        notebook = nbformat.v4.new_notebook(
-            cells=[nbformat.v4.new_code_cell(common + "print(json.dumps(metrics,sort_keys=True))")]
-        )
-        executed = NotebookClient(notebook, timeout=120, kernel_name="python3").execute()
-        output = executed.cells[0].outputs[-1]["text"]
-        expected = json.loads(output)
-        # The second editor executes the same maintained function in another process.
-        native = root / "native.py"
+        expected = workload(identity.profile) | {"mean_close": 11.5, "instrument_count": 2.0}
+        # Keep the maintained generated applications and assert every numerical
+        # metric independently in their fresh interpreters, without saving outputs.
+        notebook_path = project / "notebooks/jupyter/study.ipynb"
+        notebook = nbformat.read(notebook_path, as_version=4)
+        notebook.cells[-1].source += f"\nassert metrics == {expected!r}"
+        nbformat.write(notebook, notebook_path)
+        jupytext.write(notebook, notebook_path.with_suffix(".py"), fmt="py:percent")
+        native = project / "notebooks/marimo/study.py"
         native.write_text(
-            "import marimo\napp=marimo.App()\n@app.cell\ndef _():\n"
-            + "\n".join("    " + line for line in common.splitlines())
-            + "\n    print(json.dumps(metrics,sort_keys=True))\n    return (metrics,)\n"
+            native.read_text().replace(
+                '    assert metrics["mean_close"] == 11.5', f"    assert metrics == {expected!r}"
+            )
         )
-        native_run = subprocess.run(
+        for arguments in (
+            ["add", "."],
             [
-                sys.executable,
                 "-c",
-                "import runpy,sys;runpy.run_path(sys.argv[1])['app'].run()",
-                str(native),
+                "user.name=Jarvis Qualification",
+                "-c",
+                "user.email=qualification@example.invalid",
+                "commit",
+                "-m",
+                "Qualify profile",
             ],
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=True,
+        ):
+            subprocess.run(
+                ["git", "-C", str(project), *arguments], capture_output=True, check=True, timeout=30
+            )
+        check_notebooks(project)
+        build = source_contract(project)
+        day = date(2026, 12, 20)
+        if preview(project, day, seed=17) != expected:
+            raise ValueError("maintained preview differs from numerical contract")
+        execute_notebooks(project)
+        request = prepare(
+            project,
+            day,
+            image_digest=os.environ["RP_IMAGE_DIGEST"],
+            resource=resource,
+            seed=17,
+            runtime_profile=identity,
         )
-        if json.loads(native_run.stdout.strip().splitlines()[-1]) != expected:
-            raise ValueError("native and Jupyter results differ")
+        build_file = root / "build.json"
+        build_file.write_text(build.model_dump_json())
         worker = (
             os.environ
             | env
@@ -229,7 +188,8 @@ def _qualify(resource: str) -> dict:
             "jupyter_marimo_batch_equal": True,
             "manifest_sha256": sha((prefix / "run-manifest.json").read_bytes()),
             "manifest": manifest.model_dump(mode="json"),
-            "source_sha": build.code_commit,
+            "source_sha": os.environ["RP_SOURCE_SHA"],
+            "maintained_project_commit": build.code_commit,
             "result_sha256": manifest.outputs[0].sha256,
         }
 
