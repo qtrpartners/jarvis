@@ -20,6 +20,10 @@ variables {
 run "native_profiles" {
   command = plan
   assert {
+    condition     = google_cloud_run_v2_job.profile["gpu-gpu-l4"].labels["resource_class"] == "gpu-l4" && google_cloud_run_v2_job.profile["core-medium"].labels["cost_owner"] == "research"
+    error_message = "Native definitions must retain resource and default billing attribution."
+  }
+  assert {
     condition     = length(google_cloud_run_v2_job.profile) == 4
     error_message = "CPU profiles need all classes; GPU gets its explicit class."
   }

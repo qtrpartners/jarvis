@@ -55,7 +55,12 @@ resource "google_cloud_run_v2_job" "profile" {
   location            = var.region
   name                = each.key == "${each.value.profile}-medium" ? "research-${each.value.profile}" : "research-${each.key}"
   deletion_protection = false
-  labels              = { application = "jarvis", environment = var.environment, runtime_profile = each.value.profile, managed_by = "terraform" }
+  labels = {
+    application    = "jarvis", environment = var.environment, runtime_profile = each.value.profile,
+    resource_class = trimprefix(each.key, "${each.value.profile}-"), managed_by = "terraform",
+    cost_project   = lookup(var.runtime_environment, "RP_COST_PROJECT", "jarvis"),
+    cost_owner     = lookup(var.runtime_environment, "RP_COST_OWNER", "research")
+  }
   lifecycle {
     precondition {
       condition     = (!var.synthetic_qualification || var.environment != "prod") && (!contains(keys(var.images), "gpu") || var.region == "us-central1")
