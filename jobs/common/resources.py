@@ -27,6 +27,15 @@ from jobs.common.metrics import bounded, emit
 CATALOG = json.loads(Path(__file__).with_name("resource-classes.v1.json").read_text())
 CATALOG_DIGEST = hashlib.sha256(json.dumps(CATALOG, sort_keys=True).encode()).hexdigest()
 GRACE_SECONDS = 30
+GPU_CLASS = {"cpu": 4, "memory_gib": 16, "timeout_seconds": 900, "concurrency": 1}
+MANAGED_POLICY = {
+    "revision": "managed-v1",
+    "max_gpu": 1,
+    "daily_gpu_seconds": 3600,
+    "per_owner_concurrency": 2,
+    "per_owner_cpu_seconds": 172800,
+}
+MANAGED_DIGEST = hashlib.sha256(json.dumps(MANAGED_POLICY, sort_keys=True).encode()).hexdigest()
 
 
 class ResourceError(RuntimeError):
@@ -34,6 +43,8 @@ class ResourceError(RuntimeError):
 
 
 def resource_class(name: str) -> dict[str, int]:
+    if name == "gpu-l4":
+        return dict(GPU_CLASS)
     if name not in CATALOG["classes"]:
         raise ResourceError(
             "unapproved resource class; accelerators require separate qualification"
@@ -77,6 +88,7 @@ def cloud_job_name(base: str, name: str) -> str:
 class AdmissionConfig(Model):
     state: Source
     initialize: bool = False
+    managed: bool = False
 
     @model_validator(mode="after")
     def database(self) -> AdmissionConfig:
@@ -110,6 +122,7 @@ class Admission:
     """
 
     def __init__(self, config: AdmissionConfig, env: Mapping[str, str] | None = None):
+        self.config = config
         self.store = StateStore(config.state, env)
         if config.initialize:
             self.initialize()
@@ -130,6 +143,11 @@ class Admission:
             self.store.execute(
                 "CREATE INDEX IF NOT EXISTS resource_attempt_scope ON resource_attempt(scope,day)"
             )
+            if self.config.managed:
+                self.store.execute(
+                    "CREATE TABLE IF NOT EXISTS resource_managed_scope "
+                    "(scope TEXT PRIMARY KEY, revision TEXT NOT NULL)"
+                )
             self.store.connection.commit()
         except Exception:
             self.store.connection.rollback()
@@ -169,6 +187,53 @@ class Admission:
                 or sum(row[2] for row in active) + shape["memory_gib"] > CATALOG["max_memory_gib"]
             ):
                 raise ResourceError("resource concurrency or aggregate capacity exhausted")
+            if name == "gpu-l4" and not self.config.managed:
+                raise ResourceError("accelerator admission requires the managed schema and policy")
+            if self.config.managed:
+                self.store.execute(
+                    "INSERT INTO resource_managed_scope VALUES (?,?) ON CONFLICT(scope) DO NOTHING",
+                    (scope, MANAGED_DIGEST),
+                )
+                managed = self.store.execute(
+                    "SELECT revision FROM resource_managed_scope WHERE scope=?" + suffix, (scope,)
+                ).fetchone()[0]
+                if managed != MANAGED_DIGEST:
+                    raise ResourceError("managed admission policy requires an explicit migration")
+                rows = self.store.execute(
+                    "SELECT class,cpu_seconds,cpu,status,expires,labels,day "
+                    "FROM resource_attempt WHERE scope=? "
+                    "AND (day=? OR (status='running' AND expires>?))",
+                    (scope, day, now),
+                ).fetchall()
+                owner = labels["cost_owner"]
+                running = [r for r in rows if r[3] == "running" and r[4] > now]
+                if (
+                    name == "gpu-l4"
+                    and sum(r[0] == name for r in running) >= MANAGED_POLICY["max_gpu"]
+                ):
+                    raise ResourceError("accelerator concurrency exhausted")
+                if (
+                    sum(json.loads(r[5]).get("cost_owner") == owner for r in running)
+                    >= MANAGED_POLICY["per_owner_concurrency"]
+                ):
+                    raise ResourceError("per-owner concurrency exhausted")
+                charged_owner = sum(
+                    r[1]
+                    for r in rows
+                    if r[6] == day and json.loads(r[5]).get("cost_owner") == owner
+                )
+                if (
+                    charged_owner + shape["cpu"] * (shape["timeout_seconds"] + GRACE_SECONDS)
+                    > MANAGED_POLICY["per_owner_cpu_seconds"]
+                ):
+                    raise ResourceError("per-owner daily quota exhausted")
+                charged_gpu = sum(r[1] // r[2] for r in rows if r[6] == day and r[0] == "gpu-l4")
+                if (
+                    name == "gpu-l4"
+                    and charged_gpu + shape["timeout_seconds"] + GRACE_SECONDS
+                    > MANAGED_POLICY["daily_gpu_seconds"]
+                ):
+                    raise ResourceError("daily accelerator quota exhausted")
             charged = self.store.execute(
                 "SELECT COALESCE(SUM(cpu_seconds),0),COALESCE(SUM(memory_seconds),0) "
                 "FROM resource_attempt WHERE scope=? AND day=?",

@@ -291,6 +291,77 @@
       "title": "OutputReference",
       "type": "object"
     },
+    "ProfileIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "profile": {
+          "enum": [
+            "core",
+            "quant",
+            "ml",
+            "gpu"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "cloud": {
+          "enum": [
+            "gcp",
+            "aws",
+            "azure"
+          ],
+          "title": "Cloud",
+          "type": "string"
+        },
+        "architecture": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ],
+          "title": "Architecture",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Hash",
+          "type": "string"
+        },
+        "inventory": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "object"
+        },
+        "inventory_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Inventory Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "cloud",
+        "architecture",
+        "policy_hash",
+        "lock_hash",
+        "inventory",
+        "inventory_hash"
+      ],
+      "title": "ProfileIdentity",
+      "type": "object"
+    },
     "ResearchRequest": {
       "additionalProperties": false,
       "properties": {
@@ -382,6 +453,17 @@
           ],
           "default": null,
           "title": "Expected Runtime Hash"
+        },
+        "runtime_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "entrypoint": {
           "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",

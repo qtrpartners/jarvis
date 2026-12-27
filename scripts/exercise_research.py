@@ -34,7 +34,17 @@ def exercise(base_image: str, report: Path) -> None:
         tag = "jarvis-research-exercise:" + directory.name.rsplit("-", 1)[-1]
         build(project, base_image, tag)
         image = json.loads(backends.command(["docker", "image", "inspect", tag]))[0]["Id"]
-        request = prepare(project, date(2026, 12, 20), image_digest=image, seed=17)
+        from jobs.common.profiles import ProfileIdentity
+
+        metadata = json.loads((project / ".research/build.json").read_text())
+        identity = (
+            ProfileIdentity.model_validate(metadata["runtime_profile"])
+            if metadata.get("runtime_profile")
+            else None
+        )
+        request = prepare(
+            project, date(2026, 12, 20), image_digest=image, seed=17, runtime_profile=identity
+        )
         request_file = directory / "request.json"
         request_file.write_text(request.model_dump_json())
         receipt = directory / "submit.json"

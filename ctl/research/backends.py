@@ -41,6 +41,10 @@ def environment(request: ResearchRequest, config: dict[str, str]) -> dict[str, s
     values = {key: config[key] for key in keys if config.get(key)}
     if config.get("RP_RESEARCH_RESOURCE_CONFIG"):
         values["RP_RESOURCE_CONFIG"] = config["RP_RESEARCH_RESOURCE_CONFIG"]
+    if request.runtime_profile is not None:
+        cloud = config.get("RP_CLOUD")
+        if cloud and cloud != request.runtime_profile.cloud:
+            raise ResearchError("research runtime profile belongs to another provider")
     policy = AnalysisPolicy.from_env(values)
     AdmissionConfig.from_env(values)
     if (policy.environment, policy.project, policy.principal) != (
@@ -100,6 +104,8 @@ class Local:
             "--network",
             self.config.get("RP_RESEARCH_DOCKER_NETWORK", "none"),
         ]
+        if request.resource_class == "gpu-l4":
+            raise ResearchError("GPU v1 requires the qualified GCP backend")
         args += mount_args
         for key, value in cost_labels(request.resource_class, values).items():
             args += ["--label", f"{key}={value}"]
@@ -149,9 +155,17 @@ class GCP:
         )
 
     def submit(self, request: ResearchRequest, image: str) -> str:
+        base = self.config.get("RP_RESEARCH_JOB_NAME", "")
+        if request.runtime_profile is not None:
+            targets = json.loads(self.config.get("RP_RESEARCH_PROFILE_TARGETS", "{}"))
+            base = targets.get(request.runtime_profile.profile)
+            if not isinstance(base, str) or not __import__("re").fullmatch(
+                r"[a-z][a-z0-9-]{0,62}", base
+            ):
+                raise ResearchError("profile has no reviewed GCP target")
         name = (
             f"projects/{self.config['RP_PROJECT_ID']}/locations/{self.config['RP_REGION']}/jobs/"
-            + cloud_job_name(self.config["RP_RESEARCH_JOB_NAME"], request.resource_class)
+            + cloud_job_name(base, request.resource_class)
         )
         job = self.jobs.get_job(name=name, timeout=30)
         if job.template.template.containers[0].image != image:
@@ -163,6 +177,12 @@ class GCP:
             or limits.get("memory") != f"{shape['memory_gib']}Gi"
         ):
             raise ResearchError("research job definition has incorrect resource sizing")
+        if request.resource_class == "gpu-l4" and (
+            limits.get("nvidia.com/gpu") != "1"
+            or job.template.template.node_selector.accelerator != "nvidia-l4"
+            or not job.template.template.gpu_zonal_redundancy_disabled
+        ):
+            raise ResearchError("research job has unqualified accelerator sizing")
         effective = dict(self.config)
         server = {item.name: item.value for item in job.template.template.containers[0].env}
         if server.get("RP_RESOURCE_CONFIG"):

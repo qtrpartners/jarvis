@@ -37,6 +37,11 @@ def submit(
             config = controller_environment(config)
     if image.rsplit("@", 1)[-1] != request.image_digest:
         raise ResearchError("image reference must resolve to the requested digest")
+    if request.runtime_profile is not None:
+        if provider != "local" and request.runtime_profile.cloud != provider:
+            raise ResearchError("research profile belongs to another cloud")
+        if request.resource_class == "gpu-l4" and provider != "gcp":
+            raise ResearchError("GPU v1 is qualified only for GCP")
     if receipt.exists():
         raise ResearchError("submission receipt already exists")
     request = ResearchRequest.model_validate_json(request.model_dump_json())

@@ -1118,7 +1118,11 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [acceptance record](docs/tracking-lineage-acceptance-2026-12-26.md). The frozen
   pilot/shared-runtime rollout, provider parity and integrated P8 production
   acceptance remain separate gates.
-- **P8.3 / REX-003 — Locked profiles and managed compute.** Qualify `core`, `quant`,
+- **P8.3 / REX-003 — Locked profiles and managed compute.** Implementation and
+  qualification are in progress; the [profile and compute contract](docs/research-profiles.md)
+  covers the frozen image family, request identity, shared accelerator/per-owner
+  admission and bounded editor sessions. Native accelerator and final acceptance
+  evidence must be retained before this gate is marked complete. Qualify `core`, `quant`,
   `ml` and `gpu` profiles and CPU/high-memory/accelerator execution, with resource
   admission, cost attribution, idle shutdown and TTL. An accelerator backend must
   be explicitly supported and qualified; the existing CPU-only catalog is not proof.

@@ -1,0 +1,142 @@
+# Locked research profiles and managed compute
+
+REX-003 adds a provider/profile/architecture identity to the existing shared
+runtime, research request and run manifest. Existing accepted notebook releases
+and their pilot observer remain unchanged. Integrated P8/provider acceptance is
+tracked separately from these component engineering checks.
+
+## Profiles and supported targets
+
+| Profile | Capability added to the existing runtime | Allocation |
+|---|---|---|
+| `core` | Existing database, Polars/NumPy/Arrow, Jupyter, Marimo and provider runtime | small, medium, large-memory |
+| `quant` | Statsmodels regression and existing SciPy | CPU classes |
+| `ml` | Quant plus scikit-learn | CPU classes |
+| `gpu` | ML plus CuPy and frozen CUDA 12 user-space components | GCP Linux amd64, one NVIDIA L4, `gpu-l4` |
+
+One resolver-generated `uv.lock` controls all variants. Provider extras remain
+separate from profiles. The host CLI does not require the runtime or GPU extra.
+CPU recipes retain Linux amd64/arm64 capability; exact qualified images and native
+OS/architecture claims are recorded in acceptance evidence and P10, not inferred
+from dependency resolution. AWS/Azure CPU image contracts do not qualify their
+native managed-compute lifecycles. GPU v1 deliberately rejects AWS, Azure and arm64.
+
+The platform/runtime owner maintains the policy in `jobs/common/profiles.py`.
+Support is limited to an exact reviewed image digest and inventory. Any lock,
+profile, hardware or driver change requires qualification before promotion; this
+is not a promise to support moving package versions. Quant/ML dependency versions
+are determined by the committed lock, never installed at editor startup.
+
+[Cloud Run GPU jobs](https://docs.cloud.google.com/run/docs/configuring/jobs/gpu)
+provides the L4 backend with at least 4 CPU and 16 GiB. The
+[CuPy component-wheel installation contract](https://docs.cupy.dev/en/v14.3.0/install.html)
+explains the frozen `[ctk]` user-space dependencies; the attached host driver must
+still be compatible. Runtime qualification checks actual hardware, driver and CUDA
+results; a CPU result is not accelerator evidence.
+
+## Build, identify and publish
+
+```sh
+ctl build --cloud gcp --profile quant --platform linux/amd64
+```
+
+`docker/Dockerfile` is a multi-stage controlled recipe. Its final image excludes
+compilers and Git, runs as UID 50000, and keeps source, dependencies and
+`/app/runtime-profile.json` root-owned. The descriptor binds profile, provider,
+architecture, policy hash, lock hash and the exact installed distribution inventory.
+Entrypoint validation rejects drift. Developer packages are not part of that image.
+
+Use the protected `staging publication` workflow's `profile` input to build, scan,
+smoke, sign and attest each GCP profile. Retain each exact digest, descriptor,
+SBOM and provenance; promote that digest without rebuilding. CPU and GPU digests
+are separate artifacts in the same release family. PR profile CI covers the three
+CPU profiles for all providers and GCP GPU build/import contracts. Only a native
+GPU execution can close the CUDA runtime gate.
+
+A research project image inherits the selected base image and descriptor:
+
+```sh
+ctl research build ./study --base-image '<approved-image>@sha256:<digest>' --tag study:review
+ctl research run ./study --image '<project-image>@sha256:<digest>' --date 2026-12-20
+```
+
+The builder retains the descriptor in `.research/build.json`; submission pins it
+into the request and manifest. For a reviewed remote build, provide its descriptor
+with `--profile-identity runtime-profile.json`. A GPU request also needs
+`--resource gpu-l4`. The worker rejects another inventory, profile, architecture,
+lock or mismatched accelerator allocation before evaluating research code.
+Legacy unprofiled receipts remain readable; they cannot launch GPU work or bypass
+a profiled worker's identity requirement. Notebook preparation inside a profiled
+image binds that image's descriptor automatically.
+
+GCP target selection requires the reviewed non-secret `RP_RESEARCH_PROFILE_TARGETS`
+JSON mapping, for example `{"core":"research-core","quant":"research-quant",
+"ml":"research-ml","gpu":"research-gpu"}`. Unknown or unmapped targets fail.
+The backend verifies the deployed digest, CPU/memory and L4 allocation rather than
+trusting execution overrides to change the machine.
+
+## Admission and lifecycle
+
+Existing CPU limits and retained daily charges remain in force. Opt in to managed
+admission with `managed: true` in `RP_RESOURCE_CONFIG`. An administrator runs the
+existing `python -m jobs.common.resources init` migration once; it adds
+`resource_managed_scope` without replacing prior attempts or daily charges. Runtime
+writers need SELECT/INSERT on that table in addition to their existing DML grants;
+they receive no DDL or DELETE permission. The managed policy hash is checked
+under the same environment row lock as CPU admission.
+
+Managed policy limits one active GPU, 3,600 reserved GPU-seconds per UTC day, two
+active attempts per owner and 172,800 reserved CPU-seconds per owner/day. Existing
+8 CPU/32 GiB aggregate and daily CPU/memory limits apply across CPU and GPU work.
+The `gpu-l4` class reserves 4 CPU/16 GiB for 900 seconds plus 30 seconds termination
+grace. Failures, cancellations, retries and short successes retain full charges;
+completion releases concurrency only. Ledger loss, missing managed schema or
+policy drift denies execution. Review/migrate policy changes explicitly.
+
+For a bounded editor on the Linux host that owns its workspace and private files:
+
+```sh
+ctl research session /owned/workspace --image '<image>@sha256:<digest>' \
+  --profile-identity runtime-profile.json --resource small --ttl 1800 --idle 600
+```
+
+Use the existing authenticated SSH/IAP path to reach the host's loopback port.
+The CLI requires governed analysis identity and managed admission, attributes the
+reservation to that principal/project, verifies the image descriptor, and launches
+a read-only, capability-dropped container with native CPU/memory/PID limits. GPU
+sessions require an explicitly provisioned GCP L4 Docker host with NVIDIA device
+support; this command does not create a VM or claim that such a host was qualified.
+Per-user provisioning/isolation remains REX-006; admission is for trusted platform
+code and is not a sandbox against a hostile host owner.
+
+The interactive supervisor stops the entire process group at idle timeout or
+absolute TTL. Activity means a maintained source save or at least 20% of one core
+in the current observation interval; browser pings and accumulated background
+timer noise do not renew it. A kernel waiting on I/O may therefore be classified
+idle. Busy work cannot extend the absolute deadline. Source survives on the owned
+workspace mount. Ctrl+C removes the CLI-owned container; a disconnected client
+cannot extend the in-container deadline. No restart policy silently recreates it.
+Existing hosts remain infrastructure-owned and can still incur their own charges;
+ending a container does not claim to stop an unrelated VM.
+
+## Native allocation and qualification
+
+`terraform/managed/gcp` provisions digest-bound CPU/high-memory/L4 Cloud Run Jobs
+with private VPC access, explicit execution identity, zero retries and native
+execution deadlines. GPU jobs use non-zonal redundancy and a 930-second timeout.
+Jobs scale to zero at completion; Terraform owns their definitions and IAM.
+The module consumes existing approved network, shared PostgreSQL and storage
+boundaries. It never changes the accepted notebook deployment.
+
+Its explicit `synthetic_qualification` switch runs the owned temporary SQLite
+fixture instead of a user workload and is forbidden for production. This checks
+native cgroup sizing and identical designated results through Jupyter, Marimo and
+a separately supervised research worker, including actual CUDA for GPU. Temporary
+sources/artifacts are removed. This fixture does not qualify a real market source,
+native PostgreSQL networking/TLS or production data grants; native PostgreSQL
+contention/charge tests and existing provider boundaries retain their own evidence.
+
+Stop on wrong allocation, missing provenance, divergent values, failed cleanup or
+budget overrun. Keep the previous accepted CPU image/configuration and the frozen
+JPR-030 pilot subject. Roll back the profile target to its reviewed prior digest;
+never lower or delete existing admission charges during rollback.

@@ -123,6 +123,7 @@ docs/             setup, design, notebook, and operations guides
 - [Operating cadence and UTC calendar](docs/operating-cadence.md), [private review record](docs/operating-review-record.md)
 - [Governed notebook and research data access](docs/analysis-access.md)
 - [Named resource classes, quotas and benchmarks](docs/resource-classes.md)
+- [Locked research profiles and managed compute](docs/research-profiles.md)
 - [Derived-job models, validation and replay](docs/derived-jobs.md)
 - [Incremental database consumption and recovery](docs/incremental-consumption.md)
 - [Recovery drills](docs/recovery-drills.md)

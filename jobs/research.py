@@ -29,6 +29,14 @@ def run(ctx: JobContext) -> JobResult:
         raise ResearchError("research allocation differs from submission")
     if os.environ.get("PYTHONHASHSEED") != str(request.seed):
         raise ResearchError("research worker must start with the recorded hash seed")
+    from jobs.common.profiles import verify
+
+    if Path("/app/runtime-profile.json").exists():
+        if request.runtime_profile is None:
+            raise ResearchError("profiled worker requires a pinned research runtime profile")
+        verify(request.runtime_profile)
+    elif request.runtime_profile is not None:
+        raise ResearchError("worker has no baked runtime profile")
     project = Path(os.environ.get("RP_RESEARCH_PROJECT_ROOT", "/app/research-project"))
     build = BuildContract.model_validate_json(
         Path(os.environ.get("RP_RESEARCH_BUILD_FILE", "/app/research-build.json")).read_text()
