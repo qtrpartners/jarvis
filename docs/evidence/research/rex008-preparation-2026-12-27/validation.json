@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "engineering_preparation_only",
+  "rex008_complete": false,
+  "provider_acceptance": false,
+  "base_revision": "ac67ff476803ae92e5f91294a2182754878fb412",
+  "joined_native_postgresql": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 35.254
+  },
+  "full_local_regression": {
+    "tests": 1116,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 17,
+    "seconds": 264.1
+  },
+  "additional_frozen_image_probe": "Linux CI required; local test skipped",
+  "ruff": "passed",
+  "mypy": {
+    "passed": true,
+    "source_files": 128
+  },
+  "combined_cloud_budget_usd": 25,
+  "new_cloud_resources": 0,
+  "provider_billed_cost_usd": null,
+  "source_sha256": {
+    ".github/workflows/research-integration.yml": "5cc5d30ced16e5c549ffcad1e001a2187e57a598ac52e53ada8440ac5eb55bcf",
+    "ctl/research/scaffold.py": "631b6ad734dbd581094ec1a768017ab0545d170c05f1b359fe55ec2d6763da01",
+    "tests/test_dashboard/__init__.py": "84be5543d9169a6a0cc61acf5070d4ec20a75e4438719049a8d42f9606cce117",
+    "tests/test_dashboard/test_run_mode.py": "059132ad67baef10f923a226280a3d1550b4f1d7c560aaadc821bea2c73d0c5a",
+    "tests/test_research_integration/__init__.py": "cad24a710c8078e0965ac6e40e45d920a0a08cb143785735f925b2b3efe33b2f",
+    "tests/test_research_integration/conftest.py": "fe5ae9618392827157f1a44a7f495c098ac0f006a86c0f0a7237fa47cdb8405a",
+    "tests/test_research_integration/test_journey.py": "3a077995afc9df4df69b970f2f94d229115c9a843f7518f363cf53cbfa31c480"
+  },
+  "evidence_sha256": "a14ab6b501e1a4ccf58cc3e27ad8acde908540b1a47da8f5be4d244e7aa77040",
+  "remaining_gates": [
+    "DASH-001 design and numeric operating acceptance",
+    "DASH-002-005 dashboard implementation and native qualification",
+    "DASH-006 actual five-working-day pilot",
+    "GCP integrated native research journey",
+    "AWS expanded managed resources/EFS/provider acceptance",
+    "Azure expanded managed resources/provider acceptance",
+    "real source/model owner approval",
+    "accountable final operating/provider acceptance"
+  ]
+}

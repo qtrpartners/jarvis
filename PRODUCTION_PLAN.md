@@ -1201,6 +1201,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   approval and integrated cloud acceptance remain required. Include the P8.9
   dashboard publish/view/group-revoke/update/restore journey before closing this
   integrated exit; milestone numbers do not defer it until after acceptance.
+  The [integrated verification plan](docs/research-integrated-acceptance-plan.md)
+  and [bounded staging envelope](docs/research-integrated-staging-budget.md) track
+  engineering preparation; they do not close the provider, dashboard-pilot or
+  owner-acceptance gates.
 - **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; planned under the
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
   Publish reviewed immutable native notebooks through a managed `marimo run`

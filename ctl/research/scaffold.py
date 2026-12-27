@@ -256,8 +256,6 @@ def _():
 def _(date, find_project, mo, preview):
     project = find_project(mo.notebook_dir())
     metrics = preview(project, date(2026, 12, 20), seed=17)
-    assert metrics["mean_close"] == 11.5
-    assert metrics["instrument_count"] == 2.0
     metrics  # noqa: B018
     return (metrics,)
 

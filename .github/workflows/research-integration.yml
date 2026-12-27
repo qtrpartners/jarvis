@@ -1,0 +1,77 @@
+name: research integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: research-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  joined-journey:
+    name: PostgreSQL ${{ matrix.version }} joined research journey
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '16'
+            image: 'postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa'
+          - version: '17'
+            image: 'postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73'
+    services:
+      postgres:
+        image: ${{ matrix.image }}
+        env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --no-install-package ray
+      - run: uv run --frozen ruff check . && uv run --frozen mypy jobs ctl
+      - name: Join both notebooks, native data, worker, catalog, HTTP lineage, reports and recovery
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+          JARVIS_REX008_EVIDENCE_DIRECTORY: .runtime/rex008-evidence
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: uv run --frozen pytest -q --tb=short tests/test_research_integration --junitxml=.runtime/rex008-evidence/tests.xml
+      - name: Retain controlled development integration evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rex008-integration-pg${{ matrix.version }}-${{ github.sha }}
+          path: .runtime/rex008-evidence/
+          retention-days: 30
+          if-no-files-found: error
+  run-mode-prototype:
+    name: Linux frozen-image Marimo run-mode prototype
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --extra qualification --no-install-package ray
+      - name: Build the actual frozen shared core image
+        run: docker build --build-arg CLOUD=gcp --build-arg PROFILE=core --build-arg VCS_REF=${{ github.sha }} -t jarvis-rex008-runtime -f docker/Dockerfile .
+      - run: .venv/bin/playwright install --with-deps chromium
+      - name: Probe maintained run-mode widgets in two separate owned viewer containers
+        env:
+          JARVIS_DASH_PROTOTYPE_IMAGE: jarvis-rex008-runtime
+          JARVIS_REX008_EVIDENCE_DIRECTORY: .runtime/rex008-evidence
+        run: uv run --frozen pytest -q --tb=short tests/test_dashboard --junitxml=.runtime/rex008-evidence/run-mode-tests.xml
+      - name: Retain controlled prerequisite evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rex008-runmode-${{ github.sha }}
+          path: .runtime/rex008-evidence/
+          retention-days: 30
+          if-no-files-found: error
