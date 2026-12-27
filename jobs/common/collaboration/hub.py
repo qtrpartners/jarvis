@@ -45,7 +45,11 @@ def synchronize(db, users):
                 db.add(group)
                 db.commit()
             role = roles.create_role(
-                db, {"name": group_name, "scopes": [f"access:servers!server={doc.username}/"]}
+                db,
+                {
+                    "name": group_name + "-access",
+                    "scopes": [f"access:servers!server={doc.username}/"],
+                },
             )
             roles.grant_role(db, group, role)
             try:
@@ -99,6 +103,8 @@ class CollaborationHandler(APIHandler):
         return user.name
 
     async def refresh_auth(self, user, force=False):
+        if getattr(self, "_starting_account", None) != user.name:
+            return await super().refresh_auth(user, force=force)
         # Only this already-authenticated, native-grant-checked management handler
         # can start a bot. The bot never becomes a PAM/OIDC login identity.
         with collaboration().registry() as registry:
@@ -180,7 +186,11 @@ class CollaborationHandler(APIHandler):
                     raise web.HTTPError(409)
                 if action == "start":
                     if not bot.spawner.ready:
-                        await self.spawn_single_user(bot)
+                        self._starting_account = doc.username
+                        try:
+                            await self.spawn_single_user(bot)
+                        finally:
+                            self._starting_account = None
                     self.finish({"state": "running", "url": bot.url + "lab/tree/" + doc.filename})
                     return
                 if action == "stop":

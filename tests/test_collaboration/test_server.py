@@ -28,10 +28,51 @@ def test_source_normalizes_disk_and_crdt_representation_without_execution_output
     )
     raw = notebook(json.dumps(model).encode())
     model.cells[0].source = ["answer=42", "\n"]
+    model.cells[0].metadata.trusted = True
     assert notebook(json.dumps(model).encode()) == raw
     value = json.loads(raw)
     assert value["cells"][0]["execution_count"] is None
     assert value["cells"][0]["outputs"] == []
+
+
+def test_actual_contents_save_roundtrip_and_file_boundary(tmp_path, monkeypatch):
+    pytest.importorskip("jupyter_server_ydoc")
+    from nbformat.sign import NotebookNotary
+    from tornado.web import HTTPError
+
+    from jobs.common.collaboration.server import SingleNotebookContents
+
+    for key, value in {
+        "RP_COLLABORATION_ID": "study",
+        "RP_COLLABORATION_EPOCH": "1",
+        "RP_COLLABORATION_FILENAME": "study.ipynb",
+        "JUPYTERHUB_USER": "rtc_study",
+    }.items():
+        monkeypatch.setenv(key, value)
+    source = tmp_path / "source"
+    source.mkdir()
+    raw = notebook(
+        json.dumps(
+            nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("answer=42\n")])
+        ).encode()
+    )
+    (source / "study.ipynb").write_bytes(raw)
+    manager = SingleNotebookContents(root_dir=str(source))
+    (tmp_path / "notary").mkdir()
+    manager.notary = NotebookNotary(data_dir=str(tmp_path / "notary"))
+
+    async def run():
+        loaded = await manager.get("study.ipynb")
+        assert notebook(json.dumps(loaded["content"]).encode()) == raw
+        await manager.save(loaded, "study.ipynb")
+        assert notebook((source / "study.ipynb").read_bytes()) == raw
+        listing = await manager.get("")
+        assert [f["path"] for f in listing["content"]] == ["study.ipynb"]
+        for path in ("../state/updates.db", ".secret", "other.ipynb"):
+            with pytest.raises(HTTPError):
+                await manager.get(path)
+
+    asyncio.run(run())
 
 
 def test_presence_uses_authenticated_identity_and_rejects_peer_client_id():
@@ -79,3 +120,24 @@ def test_barrier_waits_for_prior_updates_and_blocks_later_updates(monkeypatch):
         assert await asyncio.wait_for(next_message, timeout=1) == b"later"
 
     asyncio.run(run())
+
+
+def test_room_handler_preserves_normal_individual_authentication(monkeypatch):
+    pytest.importorskip("jupyterhub")
+    from types import SimpleNamespace
+
+    from jupyterhub.apihandlers.base import APIHandler
+
+    from jobs.common.collaboration.hub import CollaborationHandler
+
+    called = []
+
+    async def ordinary(self, user, force=False):
+        called.append((user.name, force))
+        return user
+
+    monkeypatch.setattr(APIHandler, "refresh_auth", ordinary)
+    handler = object.__new__(CollaborationHandler)
+    user = SimpleNamespace(name="alice")
+    assert asyncio.run(handler.refresh_auth(user, force=True)) is user
+    assert called == [("alice", True)]

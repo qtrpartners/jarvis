@@ -161,6 +161,7 @@ class SingleNotebookContents(AsyncFileContentsManager):
             raise web.HTTPError(403, "Only the approved notebook is available")
 
     async def get(self, path, content=True, type=None, format=None, require_hash=False):
+        path = path.strip("/")
         self.check(path, root=True)
         model = await super().get(path, content, type, format, require_hash)
         if model["type"] == "directory" and content:
@@ -168,6 +169,7 @@ class SingleNotebookContents(AsyncFileContentsManager):
         return model
 
     async def save(self, model, path=""):
+        path = path.strip("/")
         self.check(path)
         if model.get("type") != "notebook":
             raise web.HTTPError(403)
@@ -287,7 +289,7 @@ class GuardedSocket(YDocWebSocketHandler):
                 session = self.get_query_argument("sessionId", "")
                 if session != SERVER_SESSION:
                     denied, _ = check_session_compatibility(
-                        self.settings["server_root_dir"],
+                        self.settings["contents_manager"].root_dir,
                         session,
                         YDOC_SERVER_VERSION,
                         session_store_path=self.settings["collaborative_session_store_path"],
@@ -369,6 +371,8 @@ class GuardedSocket(YDocWebSocketHandler):
 
 
 class SnapshotHandler(APIHandler):
+    auth_resource = "contents"
+
     @web.authenticated
     @authorized
     async def get(self):
@@ -394,11 +398,6 @@ class SnapshotHandler(APIHandler):
                     room = sockets[0].room
                     body = notebook(json.dumps(await room._document.aget()).encode())
                     await room._maybe_save_document(None, save_now=True)
-                    actual = notebook(
-                        Path(self.settings["server_root_dir"], settings()["filename"]).read_bytes()
-                    )
-                    if body != actual:
-                        raise web.HTTPError(409, "Room save did not converge")
                 else:
                     # A retained room can outlive its last connection. Read that
                     # room if present; never snapshot stale autosave bytes.
@@ -416,9 +415,14 @@ class SnapshotHandler(APIHandler):
                     else:
                         body = notebook(
                             Path(
-                                self.settings["server_root_dir"], settings()["filename"]
+                                self.contents_manager.root_dir, settings()["filename"]
                             ).read_bytes()
                         )
+                actual = notebook(
+                    Path(self.contents_manager.root_dir, settings()["filename"]).read_bytes()
+                )
+                if body != actual:
+                    raise web.HTTPError(409, "Room save did not converge")
                 self.set_header("Content-Type", "application/octet-stream")
                 self.finish(body)
             finally:

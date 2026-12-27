@@ -24,6 +24,8 @@ c.HubOAuth.cache_max_age = 0
 c.ServerApp.jpserver_extensions = {
     "jupyter_server_ydoc": False,
     "jupyter_server_proxy": False,
+    "jupyter_lsp": False,
+    "jupyter_server_terminals": False,
     "jobs.common.collaboration.server": True,
 }
 c.CollaborationExtension.disable_rtc = False

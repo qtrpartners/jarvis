@@ -41,6 +41,9 @@ def notebook(raw: bytes) -> bytes:
         for cell in value["cells"]:
             if isinstance(cell["source"], list):
                 cell["source"] = "".join(cell["source"])
+            # Jupyter injects this local UI/notary flag on reads and removes it
+            # on saves. It is neither portable source nor retained provenance.
+            cell["metadata"].pop("trusted", None)
             if cell["cell_type"] == "code":
                 cell["outputs"] = []
                 cell["execution_count"] = None
