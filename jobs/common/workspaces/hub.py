@@ -125,7 +125,9 @@ class WorkspaceSpawner(DockerSpawner):
                 ),
             },
         }
-        self.remove = True
+        # Keep native exit status until the broker reconciles idle/TTL/failure.
+        # The broker explicitly removes every stopped session container.
+        self.remove = False
         try:
             result = await super().start()
             await asyncio.to_thread(broker().running, value, self.object_id)

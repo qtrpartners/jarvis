@@ -12,6 +12,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from contextlib import suppress
@@ -342,6 +343,22 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         "negative_checks": {},
     }
     log = tmp_path / "hub.log"
+    diagnostic_stop = threading.Event()
+    container_diagnostics = {}
+
+    def watch_diagnostics():
+        while not diagnostic_stop.wait(0.2):
+            with suppress(Exception):
+                for item in client.containers.list(
+                    all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+                ):
+                    with suppress(Exception):
+                        filtered = safe_diagnostics(item.logs(tail=100).decode(errors="replace"))
+                        if filtered:
+                            container_diagnostics[item.id] = filtered
+
+    diagnostic_thread = threading.Thread(target=watch_diagnostics, daemon=True)
+    diagnostic_thread.start()
 
     def stop_hub():
         nonlocal process
@@ -632,6 +649,10 @@ print('REX006_PIDS_ENFORCED')
             ):
                 with suppress(Exception):
                     print(safe_diagnostics(container.logs(tail=100).decode(errors="replace")))
+            for filtered in container_diagnostics.values():
+                print(filtered)
+        diagnostic_stop.set()
+        diagnostic_thread.join(timeout=5)
         if process is not None:
             with __import__("contextlib").suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGTERM)
