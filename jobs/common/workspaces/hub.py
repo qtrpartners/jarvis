@@ -293,7 +293,7 @@ class WorkspaceHandler(APIHandler):
                     self.finish({"checkpoint_id": latest["id"], "files": result})
                     return
                 raise web.HTTPError(400)
-        except WorkspaceError:
+        except (WorkspaceError, psycopg.Error):
             raise web.HTTPError(409, "Workspace operation denied or unresolved") from None
 
 

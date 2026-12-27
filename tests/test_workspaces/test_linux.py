@@ -314,7 +314,7 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
     config = config.model_copy(
         update={
             "public_url": f"http://hub.rex006.test:{config.port}",
-            "subdomain_host": f"http://rex006.test:{config.port}",
+            "subdomain_host": f"http://hub.rex006.test:{config.port}",
         }
     )
     root = config.root
@@ -327,7 +327,7 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
     process = None
     contexts = []
     domains = ["hub.rex006.test", "rex006.test"] + [
-        subdomain_hook_idna(u.username, "rex006.test", kind="user") for u in users.values()
+        subdomain_hook_idna(u.username, "hub.rex006.test", kind="user") for u in users.values()
     ]
     hosts = Path("/etc/hosts")
     original_hosts = hosts.read_bytes()

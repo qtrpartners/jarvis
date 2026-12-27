@@ -66,13 +66,29 @@ class Registry:
         ).fetchone() != (True,):
             raise WorkspaceError("workspace identity unavailable or revoked")
         row = self.db.execute(
-            "SELECT u.binding,p.policy FROM workspace_user u JOIN workspace_policy p "
+            "SELECT u.binding,p.policy,u.username,u.hub,u.issuer,u.subject,u.uid,"
+            "u.research_login,u.policy_id FROM workspace_user u JOIN workspace_policy p "
             "ON p.id=u.policy_id WHERE u.username=%s AND u.hub=%s",
             (username, self.config.hub),
         ).fetchone()
         if row is None:
             raise WorkspaceError("workspace identity unavailable")
         user, policy = WorkspaceUser.model_validate(row[0]), WorkspacePolicy.model_validate(row[1])
+        assert user.analysis.governance is not None
+        if (
+            tuple(row[2:])
+            != (
+                user.username,
+                user.hub,
+                user.issuer,
+                user.subject,
+                user.uid,
+                user.analysis.governance.authority.user,
+                user.policy_id,
+            )
+            or policy.id != user.policy_id
+        ):
+            raise WorkspaceError("workspace native identity binding drift")
         if (policy.hub, policy.environment, policy.project) != (
             self.config.hub,
             self.config.environment,

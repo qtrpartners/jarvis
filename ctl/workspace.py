@@ -30,13 +30,16 @@ def request(method: str, path: str, body: dict | None = None):
     if not filename:
         raise WorkspaceError("private RP_WORKSPACE_TOKEN_FILE is required")
     token_path = Path(filename)
-    assert_private(token_path)
     if (
         any(p.is_symlink() for p in (token_path, *token_path.parents))
         or not token_path.is_file()
         or token_path.stat().st_size > 8192
     ):
         raise WorkspaceError("unsafe token file")
+    try:
+        assert_private(token_path)
+    except ValueError:
+        raise WorkspaceError("unsafe private token permissions") from None
     token = token_path.read_text().strip()
     if not token or "\n" in token:
         raise WorkspaceError("invalid private user token")

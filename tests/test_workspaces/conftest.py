@@ -190,7 +190,7 @@ def workspace(publication, tmp_path, request):
         authority=authority,
         admission=AdmissionConfig(state=authority, managed=True),
         public_url="http://hub.rex006.test:8000",
-        subdomain_host="http://rex006.test:8000",
+        subdomain_host="http://hub.rex006.test:8000",
         auth="pam",
         auth_issuer="pam:rex006",
         secret_provider="test",

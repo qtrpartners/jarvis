@@ -204,6 +204,19 @@ def test_controller_admits_real_reservation_without_charge_update_permission(wor
         admission.close()
 
 
+def test_native_identity_and_json_binding_must_remain_identical(workspace):
+    f = workspace
+    f["owner"].execute(
+        "UPDATE workspace_user SET binding=jsonb_set(binding,'{uid}','100002') "
+        "WHERE username='alice'"
+    )
+    f["owner"].commit()
+    with registry(f) as store, pytest.raises(WorkspaceError, match="drift"):
+        store.user("alice")
+    with registry(f) as store:
+        assert store.user("bob")[0].uid == 100002
+
+
 def test_revocation_requires_operator_and_preserves_other_user(workspace):
     f = workspace
     with registry(f) as store:

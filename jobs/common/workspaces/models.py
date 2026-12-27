@@ -166,9 +166,9 @@ class HubConfig(Model):
         if (
             public.scheme != subdomain.scheme
             or public.port != subdomain.port
-            or not public.hostname.endswith("." + subdomain.hostname)
+            or public.hostname != subdomain.hostname
         ):
-            raise ValueError("Hub must be a child of the same per-user DNS origin")
+            raise ValueError("Hub public and subdomain origins must match")
         if self.auth == "oauth" and not all(
             value and value.startswith("https://")
             for value in (
