@@ -355,6 +355,11 @@
       ],
       "default": null,
       "title": "Oauth Client Id"
+    },
+    "collaboration": {
+      "default": false,
+      "title": "Collaboration",
+      "type": "boolean"
     }
   },
   "required": [

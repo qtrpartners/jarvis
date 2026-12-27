@@ -1,0 +1,467 @@
+"""Two actual PAM identities, browser CRDT clients and isolated native containers."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import platform
+import pwd
+import signal
+import subprocess
+import sys
+import time
+from contextlib import suppress
+from pathlib import Path
+
+import httpx
+import pytest
+
+from jobs.common.collaboration.models import notebook
+from jobs.common.collaboration.store import CollaborationRegistry
+from tests.test_workspaces.test_linux import execute, port, safe_diagnostics, wait_for
+
+pytestmark = [
+    pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True),
+    pytest.mark.skipif(
+        os.environ.get("JARVIS_TEST_WORKSPACE_NATIVE") != "1",
+        reason="requires owned root Linux fixture",
+    ),
+]
+
+
+def token(database, username):
+    from jupyterhub import orm
+
+    db = orm.new_session_factory(url=database)()
+    try:
+        return orm.APIToken.new(
+            user=orm.User.find(db, username),
+            scopes=["inherit"],
+            note="synthetic collaboration qualification",
+            expires_in=1800,
+        )
+    finally:
+        db.close()
+
+
+async def eventually(fn, timeout=60):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        value = await fn()
+        if value:
+            return value
+        await asyncio.sleep(0.25)
+    raise AssertionError("collaboration did not converge within its bounded qualification")
+
+
+async def browsers(f, config, evidence):
+    from playwright.async_api import async_playwright
+
+    from jobs.common.collaboration.broker import CollaborationBroker
+
+    doc = f["document"]
+    endpoint = config.public_url + "/hub/api/collaboration/" + doc.id
+    contexts = []
+    pages = []
+    tokens = {}
+    runtime = CollaborationBroker(config, f["controller_env"])
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        try:
+            for actor, user in f["workspace_users"].items():
+                context = await browser.new_context()
+                contexts.append(context)
+                page = await context.new_page()
+                pages.append(page)
+                await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
+                await page.locator('input[name="username"]').fill(user.username)
+                await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
+                await page.locator('input[type="submit"],button[type="submit"]').first.click()
+                await page.wait_for_url("**/hub/home", timeout=30000)
+                tokens[actor] = token("sqlite:///" + str(config.root / "hub.sqlite"), user.username)
+            async with (
+                httpx.AsyncClient(
+                    trust_env=False,
+                    timeout=150,
+                    headers={"Authorization": "token " + tokens["alice"]},
+                ) as api,
+                httpx.AsyncClient(
+                    trust_env=False, timeout=30, headers={"Authorization": "token " + tokens["bob"]}
+                ) as bob,
+            ):
+                denied = await bob.get(endpoint)
+                assert denied.status_code == 403
+                granted = await api.post(
+                    endpoint,
+                    json={
+                        "action": "grant",
+                        "target": f["workspace_users"]["bob"].username,
+                        "mode": "edit",
+                    },
+                )
+                assert granted.status_code == 200, granted.status_code
+                started = await api.post(endpoint, json={"action": "start"})
+                assert started.status_code == 200, started.status_code
+
+                async def room_ready():
+                    status = await api.get(endpoint)
+                    return status.json().get("url") if status.status_code == 200 else None
+
+                url = await eventually(room_ready, 150)
+                base = url.split("lab/tree/", 1)[0]
+                await asyncio.gather(*(p.goto(url, wait_until="domcontentloaded") for p in pages))
+                for page in pages:
+                    if "/hub/api/oauth2/authorize" in page.url:
+                        await page.locator(
+                            'button[type="submit"],input[type="submit"]'
+                        ).first.click()
+                    await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
+                evidence["two_individual_browser_logins"] = True
+                old_session = await api.put(
+                    base + "api/collaboration/session/" + doc.filename,
+                    json={"format": "json", "type": "notebook"},
+                )
+                assert old_session.status_code in {200, 201}
+                old_identity = old_session.json()
+
+                async def source(index):
+                    return (
+                        await pages[index].locator(".jp-CodeCell .cm-content").first.inner_text()
+                    ).strip()
+
+                async def insert(index, text, beginning=False):
+                    field = pages[index].locator(".jp-CodeCell .cm-content").first
+                    await field.click()
+                    await field.press("Control+Home" if beginning else "Control+End")
+                    await pages[index].keyboard.insert_text(text)
+
+                async def converged():
+                    a, b = await asyncio.gather(source(0), source(1))
+                    return a if a == b and "ALICE_LIVE" in a and "BOB_LIVE" in a else None
+
+                await asyncio.gather(insert(0, "# ALICE_LIVE\n", True), insert(1, "\n# BOB_LIVE"))
+                live = await eventually(converged)
+                evidence["concurrent_edit_convergence"] = True
+                await contexts[1].set_offline(True)
+                await insert(1, "# BOB_OFFLINE\n", True)
+                await insert(0, "\n# ALICE_ONLINE")
+                await contexts[1].set_offline(False)
+
+                async def reconnected():
+                    a, b = await asyncio.gather(source(0), source(1))
+                    return a if a == b and "BOB_OFFLINE" in a and "ALICE_ONLINE" in a else None
+
+                joined = await eventually(reconnected)
+                assert joined != live
+                evidence["offline_updates_reconnect_without_overwrite"] = True
+                snap = await api.post(endpoint, json={"action": "snapshot"})
+                assert snap.status_code == 200, snap.status_code
+                snapshot = snap.json()["snapshot"]
+                download = await api.get(endpoint, params={"snapshot": snapshot})
+                saved = notebook(json.dumps(download.json()["notebook"]).encode())
+                assert json.loads(saved)["cells"][0]["source"].strip() == joined
+                evidence["authoritative_saved_source_sha256"] = hashlib.sha256(saved).hexdigest()
+                # Active editors cannot execute or escape the single approved file.
+                for method, path, body in (
+                    ("POST", "api/kernels", {"name": "python3"}),
+                    (
+                        "POST",
+                        "api/sessions",
+                        {"path": doc.filename, "type": "notebook", "kernel": {"name": "python3"}},
+                    ),
+                    ("POST", "api/terminals", {}),
+                    (
+                        "PUT",
+                        "api/contents/" + doc.filename,
+                        {"type": "notebook", "content": json.loads(f["source"])},
+                    ),
+                    ("GET", "api/contents/../state/updates.db", None),
+                    ("GET", "files/../state/updates.db", None),
+                    ("GET", "api/jarvis/snapshot", None),
+                    ("GET", "marimo/", None),
+                    ("GET", "proxy/8888/", None),
+                ):
+                    response = await api.request(method, base + path, json=body)
+                    assert response.status_code in {401, 403, 404}, (
+                        method,
+                        path,
+                        response.status_code,
+                    )
+                evidence["execution_contents_state_control_proxy_denied"] = True
+                with CollaborationRegistry(config, f["controller_env"]) as registry:
+                    session = registry.sessions()[0]
+                container = runtime.client.containers.get(session["container_id"])
+                container.reload()
+                variables = dict(
+                    x.split("=", 1) for x in container.attrs["Config"]["Env"] if "=" in x
+                )
+                assert not any(
+                    k.startswith(("REX", "RP_DB_", "JARVIS_DB_", "AWS_", "GOOGLE_", "AZURE_"))
+                    for k in variables
+                )
+                bundle = config.root / "sessions" / session["id"]
+                assert set(p.name for p in bundle.iterdir()) == {"claims.json", "environment.json"}
+                assert set(json.loads((bundle / "environment.json").read_bytes())) == {
+                    "RP_COLLABORATION_ID",
+                    "RP_COLLABORATION_EPOCH",
+                    "RP_COLLABORATION_FILENAME",
+                    "PYTHONHASHSEED",
+                    "RP_ANALYSIS_MODE",
+                }
+                assert str(runtime.homes.path(doc)) in {
+                    m["Source"] for m in container.attrs["Mounts"]
+                }
+                assert not any(
+                    str(runtime.homes.path(u)) in {m["Source"] for m in container.attrs["Mounts"]}
+                    for u in f["workspace_users"].values()
+                )
+                evidence["private_homes_and_credentials_absent"] = True
+                # The host probes as the exact document UID; no execution surface is
+                # exposed to participants. Its egress has no database/metadata rule.
+                probe = """import socket
+for host,port in [('169.254.169.254',80),('db.rex006.test',15432)]:
+ s=socket.socket();s.settimeout(1)
+ try:s.connect((host,port))
+ except OSError:pass
+ else:raise AssertionError('unapproved egress')
+ finally:s.close()
+print('DENIED')
+"""
+                result = container.exec_run(["python", "-c", probe], user=str(doc.uid))
+                assert result.exit_code == 0 and b"DENIED" in result.output
+                evidence["database_metadata_egress_denied"] = True
+                revoked = await api.post(
+                    endpoint,
+                    json={
+                        "action": "grant",
+                        "target": f["workspace_users"]["bob"].username,
+                        "mode": "revoke",
+                    },
+                )
+                assert revoked.status_code == 200
+
+                async def denied_again():
+                    response = await bob.get(base + "api/contents/" + doc.filename)
+                    return response.status_code in {401, 403, 404}
+
+                await eventually(denied_again)
+                assert (await bob.get(endpoint, params={"snapshot": snapshot})).status_code == 403
+                await insert(1, "\n# REVOKED_UPDATE")
+                await insert(0, "\n# OWNER_CONTINUES")
+
+                async def continued():
+                    value = await source(0)
+                    return "OWNER_CONTINUES" in value and "REVOKED_UPDATE" not in value
+
+                await eventually(continued)
+                await asyncio.sleep(2)
+                assert "REVOKED_UPDATE" not in await source(0)
+                evidence["active_editor_revoked_other_editor_continues"] = True
+                # Restore rotates both source and CRDT/file-id/session persistence.
+                before = await api.post(endpoint, json={"action": "snapshot"})
+                assert before.status_code == 200
+                restored = await api.post(
+                    endpoint, json={"action": "restore", "epoch": 1, "snapshot": snapshot}
+                )
+                assert restored.status_code == 200 and restored.json()["epoch"] == 2
+                restarted = await api.post(endpoint, json={"action": "start"})
+                assert restarted.status_code == 200
+                await eventually(room_ready, 150)
+                stale = await api.get(
+                    base + "api/collaboration/room/json%3Anotebook%3A" + old_identity["fileId"],
+                    params={"sessionId": old_identity["sessionId"]},
+                )
+                assert stale.status_code == 409, stale.status_code
+                # Old editor stays open with old file ID/session and cannot apply
+                # its queued state to the restored generation.
+                await asyncio.sleep(3)
+                regrant = await api.post(
+                    endpoint,
+                    json={
+                        "action": "grant",
+                        "target": f["workspace_users"]["bob"].username,
+                        "mode": "edit",
+                    },
+                )
+                assert regrant.status_code == 200
+                await asyncio.gather(*(p.reload(wait_until="domcontentloaded") for p in pages))
+                for page in pages:
+                    await page.wait_for_selector(".jp-CodeCell .cm-content", timeout=60000)
+
+                async def recovered():
+                    a, b = await asyncio.gather(source(0), source(1))
+                    return a == b == joined
+
+                await eventually(recovered)
+                final = await api.post(endpoint, json={"action": "snapshot"})
+                assert final.status_code == 200
+                content = (
+                    await api.get(endpoint, params={"snapshot": final.json()["snapshot"]})
+                ).json()["notebook"]
+                assert notebook(json.dumps(content).encode()) == saved
+                evidence["restore_new_epoch_exact_source_and_stale_client_denial"] = True
+                # Execute only the restored snapshot in Alice's private server.
+                private = (
+                    config.public_url + "/hub/api/users/" + f["workspace_users"]["alice"].username
+                )
+                response = await api.post(private + "/server", json={})
+                assert response.status_code in {201, 202}
+
+                async def private_ready():
+                    response = await api.get(private)
+                    model = response.json().get("servers", {}).get("", {})
+                    return model.get("full_url") if model.get("ready") else None
+
+                server = await eventually(private_ready, 150)
+                code = json.loads(saved)["cells"][0]["source"]
+                output = await asyncio.to_thread(
+                    execute,
+                    server,
+                    tokens["alice"],
+                    code + "\nassert answer==42\nprint('PRIVATE_SNAPSHOT_EXECUTED')",
+                )
+                assert "PRIVATE_SNAPSHOT_EXECUTED" in output
+                assert (await bob.get(server + "api/contents")).status_code in {401, 403, 404}
+                evidence["restored_snapshot_executes_under_private_identity"] = True
+                assert (await api.post(endpoint, json={"action": "stop"})).status_code == 200
+                evidence["qualified"] = True
+        finally:
+            for context in contexts:
+                await context.close()
+            await browser.close()
+
+
+def test_real_time_collaboration_and_recovery(collaboration, tmp_path):
+    assert platform.system() == "Linux" and os.geteuid() == 0
+    from jupyterhub.utils import subdomain_hook_idna
+
+    import docker
+    from jobs.common.workspaces.broker import Broker
+
+    f = collaboration
+    started_at = time.monotonic()
+    config = f["config"].model_copy(update={"port": port(), "api_port": port()})
+    config = config.model_copy(
+        update={
+            "public_url": f"http://hub.rex006.test:{config.port}",
+            "subdomain_host": f"http://hub.rex006.test:{config.port}",
+        }
+    )
+    config.root.mkdir(mode=0o700)
+    config_path = tmp_path / "hub-config.json"
+    config_path.write_text(config.model_dump_json())
+    config_path.chmod(0o600)
+    client = docker.from_env()
+    accounts = []
+    process = None
+    identities = [*f["workspace_users"].values(), f["document"]]
+    domains = ["hub.rex006.test", "rex006.test"] + [
+        subdomain_hook_idna(u.username, "hub.rex006.test", kind="user") for u in identities
+    ]
+    hosts = Path("/etc/hosts")
+    original_hosts = hosts.read_bytes()
+    env = (
+        dict(os.environ)
+        | f["controller_env"]
+        | {"NO_PROXY": ",".join(domains), "no_proxy": ",".join(domains)}
+    )
+    evidence = {
+        "schema_version": 1,
+        "qualified": False,
+        "scope": "synthetic root Linux/PAM/Hub/two-browser CRDT; no deployment/provider IAM claim",
+        "runtime": {
+            "image": f["workspace_policy"].image,
+            "profile": f["workspace_policy"].profile.model_dump(mode="json"),
+            "source_sha": client.images.get(f["workspace_policy"].image).attrs["Config"]["Labels"][
+                "org.opencontainers.image.revision"
+            ],
+        },
+    }
+    log = tmp_path / "hub.log"
+    try:
+        for actor, user in f["workspace_users"].items():
+            with pytest.raises(KeyError):
+                pwd.getpwnam(user.username)
+            subprocess.run(
+                ["useradd", "--no-create-home", "--shell", "/usr/sbin/nologin", user.username],
+                check=True,
+                capture_output=True,
+            )
+            accounts.append(user.username)
+            subprocess.run(
+                ["chpasswd"],
+                input=user.username + ":fixture-" + actor + "-only\n",
+                text=True,
+                check=True,
+                capture_output=True,
+            )
+        hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
+        with log.open("wb") as output:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                env=env,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        with httpx.Client(trust_env=False, timeout=5) as api:
+            wait_for(lambda: api.get(config.public_url + "/hub/login").status_code == 200)
+        asyncio.run(browsers(f, config, evidence))
+    finally:
+        if not evidence["qualified"]:
+            if log.exists():
+                print(safe_diagnostics(log.read_text()))
+            for container in client.containers.list(
+                all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+            ):
+                with suppress(Exception):
+                    print(safe_diagnostics(container.logs(tail=120).decode(errors="replace")))
+        if process is not None:
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+        errors = []
+        controller = Broker(config, env)
+        try:
+            for container in client.containers.list(
+                all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+            ):
+                container.remove(force=True)
+            from docker.errors import NotFound
+
+            for user in identities:
+                with suppress(NotFound):
+                    controller.networks.remove(user)
+                if controller.homes.path(user).parent.exists():
+                    controller.homes.destroy_fixture(user, f["workspace_policy"].home_bytes)
+        except Exception:
+            errors.append("native fixture cleanup")
+        finally:
+            hosts.write_bytes(original_hosts)
+            for account in accounts:
+                if subprocess.run(["userdel", account], capture_output=True).returncode:
+                    errors.append("account cleanup")
+        owned = {"label": "jarvis.workspace.hub=" + config.hub}
+        evidence["cleanup"] = {
+            "containers": len(client.containers.list(all=True, filters=owned)),
+            "networks": len(client.networks.list(filters=owned)),
+            "home_images": sum(controller.homes.path(u).parent.exists() for u in identities),
+            "errors": errors,
+        }
+        evidence["duration_seconds"] = round(time.monotonic() - started_at, 3)
+        directory = Path(os.environ["JARVIS_REX007_EVIDENCE_DIRECTORY"])
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        (directory / "qualification.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        if evidence["qualified"]:
+            assert evidence["cleanup"] == {
+                "containers": 0,
+                "networks": 0,
+                "home_images": 0,
+                "errors": [],
+            }

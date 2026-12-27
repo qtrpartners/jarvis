@@ -57,6 +57,14 @@ class IndividualOAuth(GenericOAuthenticator):
 class WorkspaceSpawner(DockerSpawner):
     prepared = None
     workspace_session = None
+    collaboration_account = False
+
+    def backend(self):
+        if self.collaboration_account:
+            from jobs.common.collaboration.hub import collaboration
+
+            return collaboration()
+        return broker()
 
     @property
     def will_resume(self):
@@ -68,6 +76,7 @@ class WorkspaceSpawner(DockerSpawner):
         super().clear_state()
         self.prepared = None
         self.workspace_session = None
+        self.collaboration_account = False
 
     def get_env(self):
         # Never inherit controller, admission, OAuth-provider or another user's secrets.
@@ -77,16 +86,29 @@ class WorkspaceSpawner(DockerSpawner):
         state = super().get_state()
         if self.workspace_session:
             state["workspace_session"] = self.workspace_session
+        if self.collaboration_account:
+            state["collaboration_account"] = True
         return state
 
     def load_state(self, state):
         super().load_state(state)
         self.workspace_session = state.get("workspace_session")
+        self.collaboration_account = state.get("collaboration_account", False)
 
     async def start(self):
         if self.user_options or self.name:
             raise web.HTTPError(400, "Workspace options and named servers are not permitted")
-        value = await asyncio.to_thread(broker().prepare, self.user.name)
+        if broker().config.collaboration:
+            from jobs.common.collaboration.hub import collaboration
+
+            with collaboration().registry() as registry:
+                self.collaboration_account = registry.db.execute(
+                    "SELECT EXISTS(SELECT 1 FROM collaboration_document "
+                    "WHERE account=%s AND hub=%s)",
+                    (self.user.name, broker().config.hub),
+                ).fetchone()[0]
+        service = self.backend()
+        value = await asyncio.to_thread(service.prepare, self.user.name)
         self.prepared = value
         self.workspace_session = value["session"]["id"]
         self.name_template = "jarvis-ws-" + value["session"]["id"]
@@ -116,6 +138,7 @@ class WorkspaceSpawner(DockerSpawner):
                 "jarvis.workspace.session": self.workspace_session,
                 "jarvis.workspace.policy": policy_hash(p),
             }
+            | ({"jarvis.workspace.collaboration": "true"} if self.collaboration_account else {})
             | value["labels"],
         }
         self.extra_host_config = {
@@ -142,27 +165,26 @@ class WorkspaceSpawner(DockerSpawner):
         self.remove = False
         try:
             result = await super().start()
-            await asyncio.to_thread(broker().running, value, self.object_id)
+            await asyncio.to_thread(service.running, value, self.object_id)
             return result
         except Exception:
             session = value["session"] | {
                 "attempt_id": value["attempt"],
                 "container_id": self.object_id or None,
             }
-            await asyncio.to_thread(broker().finish, session, "failed", checkpoint=False)
+            await asyncio.to_thread(service.finish, session, "failed", checkpoint=False)
             raise
 
     async def stop(self, now=False):
-        with broker().registry() as registry:
+        service = self.backend()
+        with service.registry() as registry:
             sessions = registry.sessions()
             clock = registry.db.execute("SELECT clock_timestamp()").fetchone()[0]
             registry.db.commit()
         session = next((x for x in sessions if x["id"] == self.workspace_session), None)
         if session:
             reason = (
-                "stopped"
-                if await asyncio.to_thread(broker().allowed, self.user.name)
-                else "revoked"
+                "stopped" if await asyncio.to_thread(service.allowed, self.user.name) else "revoked"
             )
             if reason == "stopped":
                 container = await self.get_object()
@@ -173,7 +195,7 @@ class WorkspaceSpawner(DockerSpawner):
                 elif not container["State"]["Running"]:
                     status = container["State"]["ExitCode"]
                     reason = {0: "stopped", 124: "ttl", 125: "idle"}.get(status, "failed")
-            await asyncio.to_thread(broker().finish, session, reason)
+            await asyncio.to_thread(service.finish, session, reason)
         try:
             await super().stop(now=now)
         except Exception:
@@ -181,7 +203,7 @@ class WorkspaceSpawner(DockerSpawner):
                 from docker.errors import NotFound
 
                 try:
-                    broker().client.containers.get(self.object_id)
+                    service.client.containers.get(self.object_id)
                 except NotFound:
                     self.clear_state()
                     return
@@ -438,6 +460,15 @@ def configure(c, config: HubConfig, env=None):
         (r"/api/workspaces", WorkspaceHandler),
         (r"/api/workspaces/shares/([a-z][a-z0-9_]{0,62})", ShareHandler),
     ]
+    if config.collaboration:
+        from jobs.common.collaboration import hub as rtc
+        from jobs.common.collaboration.broker import CollaborationBroker
+
+        rtc.COLLABORATION = CollaborationBroker(config, values, BROKER.client)
+        c.JupyterHub.extra_handlers += [
+            (r"/api/collaboration/([a-z][a-z0-9_]{0,47})/authorize", rtc.AuthorizationHandler),
+            (r"/api/collaboration/([a-z][a-z0-9_]{0,47})", rtc.CollaborationHandler),
+        ]
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 
@@ -450,6 +481,13 @@ class WorkspaceHub(JupyterHub):
                 await asyncio.to_thread(broker().reconcile)
                 with broker().registry() as registry:
                     live = {s["id"] for s in registry.sessions()}
+                if broker().config.collaboration:
+                    from jobs.common.collaboration.hub import collaboration, synchronize
+
+                    await asyncio.to_thread(collaboration().reconcile)
+                    synchronize(self.db, self.users)
+                    with collaboration().registry() as registry:
+                        live.update(s["id"] for s in registry.sessions())
                 for user in list(self.users.values()):
                     spawner = user.spawners.get("")
                     if (

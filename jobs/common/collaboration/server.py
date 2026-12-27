@@ -1,0 +1,463 @@
+"""Maintained RTC with an authenticated edit-only boundary and snapshot barriers.
+
+The database controller stays in the Hub. This process has no database or cloud
+credentials. Every HTTP request and incoming CRDT message is checked by the Hub
+using the participant's own maintained OAuth token.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from jupyter_server.auth.decorator import authorized
+from jupyter_server.base.handlers import APIHandler
+from jupyter_server.services.contents.filemanager import AsyncFileContentsManager
+from jupyter_server_ydoc.app import YDocExtension
+from jupyter_server_ydoc.handlers import DocSessionHandler, YDocWebSocketHandler
+from jupyter_server_ydoc.rooms import DocumentRoom
+from jupyter_server_ydoc.utils import (
+    SERVER_SESSION,
+    YDOC_SERVER_VERSION,
+    check_session_compatibility,
+    decode_file_path,
+    room_id_from_encoded_path,
+)
+from jupyterhub.singleuser.extension import JupyterHubAuthorizer, JupyterHubIdentityProvider
+from pycrdt import Decoder, Encoder, create_awareness_message, read_message
+from tornado import web
+from tornado.httpclient import AsyncHTTPClient, HTTPRequest
+
+from jobs.common.collaboration.models import notebook
+
+
+def settings():
+    return {
+        "document": os.environ["RP_COLLABORATION_ID"],
+        "epoch": int(os.environ["RP_COLLABORATION_EPOCH"]),
+        "filename": os.environ["RP_COLLABORATION_FILENAME"],
+        "account": os.environ["JUPYTERHUB_USER"],
+    }
+
+
+def control(handler):
+    token = handler.request.headers.get("Authorization", "")
+    return hmac.compare_digest(token, "token " + os.environ["JUPYTERHUB_API_TOKEN"])
+
+
+async def permit(handler):
+    identity = handler.identity_provider
+    token = identity.hub_auth.get_token(handler)
+    if not token or not handler.current_user:
+        raise web.HTTPError(403)
+    s = settings()
+    address = os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+    request = HTTPRequest(
+        address + f"/collaboration/{s['document']}/authorize?epoch={s['epoch']}",
+        headers={"Authorization": "token " + token},
+        request_timeout=5,
+        connect_timeout=2,
+        follow_redirects=False,
+    )
+    try:
+        response = await AsyncHTTPClient().fetch(request)
+        facts = json.loads(response.body)
+        if facts.get("actor") != handler.current_user.username or facts.get("epoch") != s["epoch"]:
+            raise ValueError
+        return facts
+    except Exception:
+        raise web.HTTPError(403, "Collaboration permission unavailable") from None
+
+
+def relative(handler):
+    base = os.environ["JUPYTERHUB_SERVICE_PREFIX"].rstrip("/")
+    return handler.request.path.removeprefix(base)
+
+
+class CollaborationIdentityProvider(JupyterHubIdentityProvider):
+    async def get_user(self, handler):
+        user = await super().get_user(handler)
+        if user is None:
+            return None
+        handler.current_user = user
+        path = relative(handler)
+        if (
+            path in {"/api/jarvis/snapshot", "/api", "/api/status"}
+            and control(handler)
+            and user.username == settings()["account"]
+        ):
+            return user
+        # Limit authenticated routes as well as authorizer resources; several
+        # upstream extension/UI handlers do not invoke an Authorizer themselves.
+        reads = (
+            "/api",
+            "/lab",
+            "/lab/",
+            "/static/",
+            "/lab/static/",
+            "/api/contents",
+            "/api/contents/",
+            "/api/collaboration/",
+            "/api/me",
+            "/api/status",
+            "/api/kernelspecs",
+            "/api/kernels",
+            "/api/sessions",
+            "/api/terminals",
+            "/api/config/",
+            "/api/translations/",
+            "/api/settings/",
+            "/lab/api/",
+            "/api/events/",
+            "/api/metrics/v1",
+            "/metrics",
+        )
+        allowed = handler.request.method in {"GET", "HEAD"} and any(
+            path == p or (p.endswith("/") and path.startswith(p)) for p in reads
+        )
+        allowed |= (
+            handler.request.method == "PUT"
+            and path == "/api/collaboration/session/" + settings()["filename"]
+        )
+        # JupyterLab persists layouts/preferences independently of source files.
+        allowed |= handler.request.method in {"PUT", "PATCH"} and path.startswith(
+            ("/lab/api/settings/", "/lab/api/workspaces/")
+        )
+        if not allowed:
+            raise web.HTTPError(403, "Editing room route denied")
+        await permit(handler)
+        return user
+
+
+class CollaborationAuthorizer(JupyterHubAuthorizer):
+    async def is_authorized(self, handler, user, action, resource):
+        if relative(handler) in {"/api/jarvis/snapshot", "/api", "/api/status"} and control(
+            handler
+        ):
+            return control(handler) and user.username == settings()["account"]
+        if not super().is_authorized(handler, user, action, resource):
+            return False
+        await permit(handler)
+        if resource == "contents":
+            return action == "read" or isinstance(handler, GuardedSession)
+        return action == "read" and resource in {
+            "api",
+            "config",
+            "kernelspecs",
+            "identity",
+            "events",
+            "metrics",
+        }
+
+
+class SingleNotebookContents(AsyncFileContentsManager):
+    def check(self, path, *, root=False):
+        if path != settings()["filename"] and not (root and path in {"", "/"}):
+            raise web.HTTPError(403, "Only the approved notebook is available")
+
+    async def get(self, path, content=True, type=None, format=None, require_hash=False):
+        self.check(path, root=True)
+        model = await super().get(path, content, type, format, require_hash)
+        if model["type"] == "directory" and content:
+            model["content"] = [x for x in model["content"] if x["path"] == settings()["filename"]]
+        return model
+
+    async def save(self, model, path=""):
+        self.check(path)
+        if model.get("type") != "notebook":
+            raise web.HTTPError(403)
+        if "content" in model:
+            model = dict(model, content=json.loads(notebook(json.dumps(model["content"]).encode())))
+        return await super().save(model, path)
+
+    async def file_exists(self, path):
+        return path == settings()["filename"] and await super().file_exists(path)
+
+    async def dir_exists(self, path):
+        return path in {"", "/"}
+
+    async def delete_file(self, path):
+        raise web.HTTPError(403)
+
+    async def rename_file(self, old_path, new_path):
+        raise web.HTTPError(403)
+
+    async def new_untitled(self, path="", type="", ext=""):
+        raise web.HTTPError(403)
+
+    async def create_checkpoint(self, path):
+        self.check(path)
+        # Upstream file saves request a local checkpoint; durable checkpoints
+        # are immutable database publications made by the trusted Hub instead.
+        from datetime import UTC, datetime
+
+        return {"id": "retained-by-hub", "last_modified": datetime.now(UTC)}
+
+
+class GuardedSession(DocSessionHandler):
+    @web.authenticated
+    @authorized
+    async def put(self, path):
+        if path != settings()["filename"] or len(self.request.body) > 512:
+            raise web.HTTPError(403)
+        body = json.loads(self.request.body)
+        if body != {"format": "json", "type": "notebook"}:
+            raise web.HTTPError(400)
+        return await super().put(path)
+
+
+@dataclass(eq=False)
+class Barrier:
+    reached: asyncio.Event = field(default_factory=asyncio.Event)
+    release: asyncio.Event = field(default_factory=asyncio.Event)
+
+
+class RoomState:
+    def __init__(self):
+        self.gate = asyncio.Lock()
+        self.connections = set()
+        self.awareness_owners = {}
+
+
+def state(handler):
+    return handler.settings.setdefault("jarvis_collaboration", RoomState())
+
+
+def presence(message, actor, connection, owners):
+    """Bind every awareness identity/client ID to its authenticated connection."""
+    decoder = Decoder(read_message(message[1:]))
+    count = decoder.read_var_uint()
+    if count > 16:
+        raise ValueError("presence count exceeded")
+    output = Encoder()
+    output.write_var_uint(count)
+    for _ in range(count):
+        client = decoder.read_var_uint()
+        clock = decoder.read_var_uint()
+        value = json.loads(decoder.read_var_string())
+        if client in owners and owners[client] is not connection:
+            raise ValueError("presence identity collision")
+        owners[client] = connection
+        if value is not None:
+            if not isinstance(value, dict):
+                raise ValueError
+            value["user"] = {
+                "name": actor,
+                "display_name": actor,
+                "initials": actor[:2].upper(),
+                "color": "#376da3",
+            }
+        output.write_var_uint(client)
+        output.write_var_uint(clock)
+        # pycrdt Encoder.write_var_string currently counts Unicode characters,
+        # not UTF-8 bytes. Escape Unicode so protocol lengths remain byte-exact.
+        output.write_var_string(json.dumps(value, ensure_ascii=True))
+    if decoder.length != 0:
+        raise ValueError
+    return create_awareness_message(output.to_bytes())
+
+
+class GuardedSocket(YDocWebSocketHandler):
+    @property
+    def max_message_size(self):
+        return 8_000_000
+
+    def check_origin(self, origin):
+        return urlsplit(origin).netloc.lower() == self.request.host.lower()
+
+    async def prepare(self):
+        user = await self.identity_provider.get_user(self)
+        if user is None:
+            raise web.HTTPError(403)
+        self.current_user = user
+        await permit(self)
+        room = room_id_from_encoded_path(self.request.path)
+        if room != "JupyterLab:globalAwareness":
+            try:
+                form, kind, fileid = decode_file_path(room)
+                if (form, kind) != ("json", "notebook") or self.settings[
+                    "file_id_manager"
+                ].get_path(fileid) != settings()["filename"]:
+                    raise ValueError
+                session = self.get_query_argument("sessionId", "")
+                if session != SERVER_SESSION:
+                    denied, _ = check_session_compatibility(
+                        self.settings["server_root_dir"],
+                        session,
+                        YDOC_SERVER_VERSION,
+                        session_store_path=self.settings["collaborative_session_store_path"],
+                    )
+                    if denied:
+                        raise ValueError
+            except Exception:
+                raise web.HTTPError(409, "Reload the restored collaboration document") from None
+        await super().prepare()
+        self._message_queue: asyncio.Queue = asyncio.Queue(maxsize=32)
+
+    async def open(self, room_id):
+        await super().open(room_id)
+        state(self).connections.add(self)
+        self._revocation = asyncio.create_task(self.watch())
+
+    async def watch(self):
+        try:
+            while self.ws_connection is not None:
+                await asyncio.sleep(1)
+                await permit(self)
+        except Exception:
+            self.close(1008, "Collaboration permission ended")
+
+    async def on_message(self, message):
+        try:
+            async with state(self).gate:
+                await permit(self)
+                if (
+                    not isinstance(message, bytes)
+                    or not message
+                    or len(message) > self.max_message_size
+                ):
+                    raise ValueError
+                if message[0] == 1:
+                    message = presence(
+                        message,
+                        self.current_user.username,
+                        self,
+                        state(self).awareness_owners.setdefault(self._room_id, {}),
+                    )
+                queued = getattr(self, "_queued_bytes", 0)
+                if self._message_queue.full() or queued + len(message) > 16_000_000:
+                    raise ValueError
+                self._queued_bytes = queued + len(message)
+                await super().on_message(message)
+        except Exception:
+            self.close(1008, "Collaboration update denied")
+
+    async def __anext__(self):
+        while True:
+            message = await self._message_queue.get()
+            if isinstance(message, Barrier):
+                message.reached.set()
+                await message.release.wait()
+                continue
+            if not message:
+                raise StopAsyncIteration
+            self._queued_bytes = max(0, getattr(self, "_queued_bytes", 0) - len(message))
+            try:
+                await permit(self)
+            except Exception:
+                self.close(1008, "Collaboration permission ended")
+                raise StopAsyncIteration from None
+            return message
+
+    def on_close(self):
+        state(self).connections.discard(self)
+        owners = state(self).awareness_owners.get(self._room_id, {})
+        for client in [key for key, connection in owners.items() if connection is self]:
+            del owners[client]
+        task = getattr(self, "_revocation", None)
+        if task:
+            task.cancel()
+        # A full queue must not prevent termination of the maintained serve loop.
+        if self._message_queue.full():
+            self._message_queue.get_nowait()
+        super().on_close()
+
+
+class SnapshotHandler(APIHandler):
+    @web.authenticated
+    @authorized
+    async def get(self):
+        if not control(self) or self.current_user.username != settings()["account"]:
+            raise web.HTTPError(403)
+        runtime = state(self)
+        barriers = []
+        async with runtime.gate:
+            try:
+                sockets = [
+                    s
+                    for s in runtime.connections
+                    if isinstance(s.room, DocumentRoom) and s in s.room.clients
+                ]
+                for socket in sockets:
+                    barrier = Barrier()
+                    barriers.append(barrier)
+                    await asyncio.wait_for(socket._message_queue.put(barrier), timeout=5)
+                await asyncio.wait_for(
+                    asyncio.gather(*(b.reached.wait() for b in barriers)), timeout=10
+                )
+                if sockets:
+                    room = sockets[0].room
+                    body = notebook(json.dumps(await room._document.aget()).encode())
+                    await room._maybe_save_document(None, save_now=True)
+                    actual = notebook(
+                        Path(self.settings["server_root_dir"], settings()["filename"]).read_bytes()
+                    )
+                    if body != actual:
+                        raise web.HTTPError(409, "Room save did not converge")
+                else:
+                    # A retained room can outlive its last connection. Read that
+                    # room if present; never snapshot stale autosave bytes.
+                    room = next(
+                        (
+                            r
+                            for r in self.settings["jarvis_ydoc"].ywebsocket_server.rooms.values()
+                            if isinstance(r, DocumentRoom)
+                        ),
+                        None,
+                    )
+                    if room is not None:
+                        body = notebook(json.dumps(await room._document.aget()).encode())
+                        await room._maybe_save_document(None, save_now=True)
+                    else:
+                        body = notebook(
+                            Path(
+                                self.settings["server_root_dir"], settings()["filename"]
+                            ).read_bytes()
+                        )
+                self.set_header("Content-Type", "application/octet-stream")
+                self.finish(body)
+            finally:
+                for barrier in barriers:
+                    barrier.release.set()
+
+
+class EmptyHandler(APIHandler):
+    @web.authenticated
+    async def get(self):
+        self.finish("[]")
+
+
+class DeniedHandler(APIHandler):
+    async def prepare(self, *, _redirect_to_login=True):
+        raise web.HTTPError(403, "Editing room surface denied")
+
+
+class CollaborationExtension(YDocExtension):
+    name = "jobs.common.collaboration.server"
+
+    def initialize_handlers(self):
+        super().initialize_handlers()
+        self.serverapp.web_app.settings["jarvis_ydoc"] = self
+        replacements = []
+        for spec in self.handlers:  # type: ignore[has-type]
+            pattern, handler, *kwargs = spec
+            if handler is YDocWebSocketHandler:
+                replacements.append((pattern, GuardedSocket, *kwargs))
+            elif handler is DocSessionHandler:
+                replacements.append((pattern, GuardedSession, *kwargs))
+            else:
+                replacements.append((pattern, DeniedHandler))
+        self.handlers = replacements + [
+            (r"/api/jarvis/snapshot", SnapshotHandler),
+            (r"/api/(?:kernels|sessions|terminals)", EmptyHandler),
+            (r"/(?:proxy|marimo|terminals|nbconvert)(?:/.*)?", DeniedHandler),
+        ]
+
+
+def _jupyter_server_extension_points():
+    return [{"module": __name__, "app": CollaborationExtension}]

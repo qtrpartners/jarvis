@@ -129,6 +129,12 @@ class Registry:
             "SELECT username,policy_id FROM workspace_session WHERE hub=%s AND status=ANY(%s)",
             (policy.hub, list(LIVE)),
         ).fetchall()
+        if self.config.collaboration:
+            active += self.db.execute(
+                "SELECT username,policy_id FROM collaboration_session "
+                "WHERE hub=%s AND status=ANY(%s)",
+                (policy.hub, list(LIVE)),
+            ).fetchall()
         if any(x[0] == username for x in active) or len(active) >= policy.max_sessions:
             raise WorkspaceError("workspace concurrency quota exceeded")
         from jobs.common.resources import resource_class

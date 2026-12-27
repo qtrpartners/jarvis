@@ -219,6 +219,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("install")
+    commands.add_parser("collaboration-install")
+    commands.add_parser("collaboration-controller").add_argument("login")
+    commands.add_parser("collaboration-document").add_argument("path", type=Path)
     for name in ("policy", "user"):
         commands.add_parser(name).add_argument("path", type=Path)
     c = commands.add_parser("controller")
@@ -245,7 +248,11 @@ def main(argv=None):
     state = StateStore(source, env)
     try:
         db = state.connection
-        if args.action == "install":
+        if args.action == "collaboration-install":
+            from jobs.common.collaboration.admin import install as install_collaboration
+
+            install_collaboration(db)
+        elif args.action == "install":
             install(db)
         else:
             row = db.execute(
@@ -256,7 +263,18 @@ def main(argv=None):
             ).fetchone()
             if row != (True,):
                 raise WorkspaceError("workspace maintenance requires schema owner")
-            if args.action == "controller":
+            if args.action == "collaboration-controller":
+                from jobs.common.collaboration.admin import grant_controller as grant_collaboration
+
+                grant_collaboration(db, args.login)
+            elif args.action == "collaboration-document":
+                from jobs.common.collaboration.admin import document
+                from jobs.common.collaboration.models import Document
+
+                if args.path.stat().st_size > 8192:
+                    raise WorkspaceError("collaboration policy byte ceiling")
+                document(db, Document.model_validate_json(args.path.read_bytes()))
+            elif args.action == "controller":
                 db.execute(
                     "INSERT INTO workspace_controller VALUES (%s,%s,%s,%s,TRUE)",
                     (args.login, args.hub, args.environment, args.project),
