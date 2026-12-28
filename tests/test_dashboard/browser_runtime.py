@@ -14,7 +14,7 @@ def selected_browser():
     return name
 
 
-def launch_options(name):
+def launch_options(name, *, docker_fixture=False):
     if name == "safari":
         raise ValueError("Native Safari requires SafariDriver; WebKit cannot substitute for it")
     options = {"headless": True}
@@ -27,6 +27,12 @@ def launch_options(name):
             options["executable_path"] = binary
         else:
             options["channel"] = "chrome"
+    if name == "firefox" and docker_fixture:
+        # Cold viewer startup creates host Docker interfaces. Firefox's host
+        # topology notification can abort a healthy pending loopback POST.
+        # Suppress that fixture-only notification in this disposable profile;
+        # real socket failures, CSP, TLS and application readiness still apply.
+        options["firefox_user_prefs"] = {"network.notify.changed": False}
     return options
 
 

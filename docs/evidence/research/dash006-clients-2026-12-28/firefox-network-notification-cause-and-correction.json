@@ -1,0 +1,37 @@
+{
+  "recorded_at": "2026-12-28T22:38:14.834449+00:00",
+  "pre_fix_head": "bbb1c64341cef94a91fa0282f91b9959f8bee8c3",
+  "ci_merge": "8b293af9a719b4d3d224fb90c806f625cbad4262",
+  "native_replay": {
+    "run": 52396233783,
+    "attempt": 2,
+    "job": 162081219668,
+    "artifact_id": 18092988078,
+    "artifact_sha256": "35ebfe980ffd06d5133cdfaa3de2f7b5d8cccee87c52e0a68404f17302bb45b1",
+    "confirmed_browser_failure": "NS_ERROR_ABORT",
+    "trusted_submit": true,
+    "hub_post_exit": 302,
+    "redirect": "dashboard, http, same public port",
+    "cleanup": "zero containers/networks/homes/errors"
+  },
+  "confirmed_mechanism": "Firefox host-network topology notification can retire a healthy pending loopback POST while same-host Docker creates viewer interfaces. Native replay and controlled interface attachment share NS_ERROR_ABORT and retained form DOM.",
+  "controlled_intervention": {
+    "default_no_change": "POST succeeds",
+    "default_with_interface_attachment": "POST aborts NS_ERROR_ABORT",
+    "fixture_pref_with_interface_attachment": "POST succeeds",
+    "fixture_pref_with_real_socket_disconnect": "readiness still fails NS_ERROR_NET_RESET"
+  },
+  "correction": "Set network.notify.changed=false only in the disposable Firefox profile explicitly requested by the native Docker fixture; record the exact preference in evidence. Default browser/component/client profiles remain unchanged.",
+  "scope": "Linux same-host functional fixture, not default client/private GCP/P10 acceptance",
+  "unchanged": [
+    "application runtime",
+    "CSP",
+    "TLS validation",
+    "authentication/authorization",
+    "cold/query/revocation/cleanup gates"
+  ],
+  "focused_tests_passed": 35,
+  "fixed_native_ci": "pending",
+  "reference": "https://bugzilla.mozilla.org/show_bug.cgi?id=1245059",
+  "owner_acceptance": false
+}

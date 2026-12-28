@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-28T22:09:52.693649+00:00",
+  "captured_at": "2026-12-28T22:38:14.835013+00:00",
   "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
@@ -197,6 +197,82 @@
     "windows-provider-block-and-owner-hold.json": {
       "bytes": 701,
       "sha256": "b940a5b8c3e79575e48865e6110407785ec7841d534d68a43431d6ddd4753a56"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "4a495093ed7e231f4175aa336cdea75331df6323440b0c086e2f32fc4479eff5"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-native-load.json": {
+      "bytes": 18072,
+      "sha256": "e22370b6a8f72a6535b7189abb643ee8ba525e3e820806bdfb45abdb9fc43f8f"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-native-slice.json": {
+      "bytes": 26137,
+      "sha256": "b18b407f5d3b757da5ebef0a2fed453a758706e5b140481cad61840924039303"
+    },
+    "linux-control-run_network_change.py.txt": {
+      "bytes": 5065,
+      "sha256": "acc46c910c9ca0720c48a33f2828b6c4336ab671795ccafbc7cec58239268d92"
+    },
+    "linux-control-hosts.singleline.txt": {
+      "bytes": 1052,
+      "sha256": "454e05bf2847b58a2c071a62c43cd3af0139b7e6671533afb325c8f99b0bdf5a"
+    },
+    "linux-firefox-control-result.json": {
+      "bytes": 6448,
+      "sha256": "c8bbd9ddbd6d80437b0dbd4beedbda2ccc961f3321b1f82fb64a127299eda210"
+    },
+    "linux-control-network_change_fixed.py.txt": {
+      "bytes": 6892,
+      "sha256": "0b36e3ad8af12ed85c57eb3cf4ed6ad685980ca172bda68d31464600e44cc0c3"
+    },
+    "linux-control-control.py.txt": {
+      "bytes": 6509,
+      "sha256": "382564e0f88e6b1145490b34d322f2e31e40bd28fadc4d17f88d36a7df3c637a"
+    },
+    "firefox-network-notification-cause-and-correction.json": {
+      "bytes": 1827,
+      "sha256": "233ed1f1f07be481be974f3751aeb2d716d5bf0751d97bc271de8eef49d753fb"
+    },
+    "linux-control-network_change.py.txt": {
+      "bytes": 6415,
+      "sha256": "77a6d58c5f2e584492b9df75ae41341611c3715e795d5baa001b28be24106ae8"
+    },
+    "linux-control-navigation_probe.py.txt": {
+      "bytes": 5737,
+      "sha256": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a"
+    },
+    "playwright-linux-control-image-ownership.json": {
+      "bytes": 276,
+      "sha256": "14eced540bbf385643be1e96b4b9fbb7dab2b75c6bcf7b4aab6f5cacb68e39ad"
+    },
+    "linux-firefox-network-change-result.json": {
+      "bytes": 5974,
+      "sha256": "2cb59fd78807597ebee048f4e4c5414636c43b9341a236d12872d4775c677781"
+    },
+    "linux-firefox-network-change-fixed-result.json": {
+      "bytes": 6368,
+      "sha256": "959475b557866a1364488f9104c51c8e78b97c654ddea9d0371d3c5d3a33133d"
+    },
+    "linux-firefox-singleline-hosts-result.json": {
+      "bytes": 6447,
+      "sha256": "d2121bb6fa8f9b5a9312451c748c031eea42ce94d3b3fbc05190193757e04031"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-release-transaction.json": {
+      "bytes": 13795,
+      "sha256": "959f5550d5f66b4cf888f20ef367166bbf373c3b78d9f493162f936ec8da072e"
+    },
+    "linux-control-run_network_change_fixed.py.txt": {
+      "bytes": 5148,
+      "sha256": "ca1355ce3b3c123390c36bfdb891c0edddf21f47f3efbbd39907b13969d5a727"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-native-slice.json": {
+      "bytes": 26128,
+      "sha256": "30e7f1be9b0bbed5fe1b87fbbfb53994b10e7f6c018088810d81a56d052f766a"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-native-load.json": {
+      "bytes": 43563,
+      "sha256": "85fbaf929d4fe14ede96872bcdb94108f72c79424395d751c50126c3cbf233d3"
     }
   }
 }

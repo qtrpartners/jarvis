@@ -69,8 +69,10 @@ async def browsers(f, config, evidence):
     f["source_admin"].commit()
     async with async_playwright() as playwright:
         name = selected_browser()
-        browser = await engine(playwright, name).launch(**launch_options(name))
+        options = launch_options(name, docker_fixture=True)
+        browser = await engine(playwright, name).launch(**options)
         evidence["client"] = client_identity(name, browser.version)
+        evidence["fixture_browser_preferences"] = options.get("firefox_user_prefs", {})
         evidence["harness"] = harness_identity()
         contexts, pages = [], []
         try:

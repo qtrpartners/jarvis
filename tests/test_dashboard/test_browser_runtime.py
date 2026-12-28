@@ -21,6 +21,15 @@ def test_unknown_browser_and_safari_substitution_rejected(monkeypatch):
     assert "args" not in launch_options("firefox")
 
 
+def test_host_network_notification_isolation_requires_explicit_firefox_fixture():
+    assert "firefox_user_prefs" not in launch_options("firefox")
+    fixture = launch_options("firefox", docker_fixture=True)
+    assert fixture["firefox_user_prefs"] == {"network.notify.changed": False}
+    assert "ignore_https_errors" not in fixture and "bypass_csp" not in fixture
+    for browser in ["chromium", "chrome", "webkit"]:
+        assert launch_options(browser, docker_fixture=True) == launch_options(browser)
+
+
 @pytest.mark.parametrize(
     "url",
     [

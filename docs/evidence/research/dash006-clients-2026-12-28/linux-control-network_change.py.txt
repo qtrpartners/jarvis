@@ -1,0 +1,149 @@
+"""Synthetic cross-origin form controls; no application or provider qualification."""
+
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.async_api import Error as BrowserError
+from playwright.async_api import async_playwright
+
+from navigation_probe import NavigationProbe
+
+
+async def main():
+    current = {}
+    writers = set()
+
+    async def serve(reader, writer):
+        writers.add(writer)
+        case = current
+        try:
+            header = await reader.readuntil(b"\r\n\r\n")
+            lines = header.decode().split("\r\n")
+            method, raw_path, _ = lines[0].split(" ")
+            fields = dict(
+                line.lower().split(": ", 1) for line in lines[1:] if ": " in line
+            )
+            body_bytes = int(fields.get("content-length", "0"))
+            assert body_bytes <= 8192
+            if body_bytes:
+                await reader.readexactly(body_bytes)
+            path = urlsplit(raw_path).path
+            body, status, extra = b"", "200 OK", ""
+            if method == "POST" and path.startswith("/hub/dashboards/"):
+                case["server_post_count"] += 1
+                Path("/signals/post-started").write_text("started")
+                await asyncio.sleep(15)
+                origin = case["hub"] if case["mode"] == "same_origin" else case["app"]
+                status, extra = (
+                    "302 Found",
+                    "Location: " + origin + "/user/fixture/dashboard/\r\n",
+                )
+            elif path.startswith("/hub/dashboards/"):
+                policy = "'self'"
+                if case["mode"] in {"cross_origin_allowed", "oauth_chain_allowed"}:
+                    policy += " " + case["app"]
+                extra = (
+                    "Content-Security-Policy: default-src 'none'; form-action "
+                    + policy
+                    + "; frame-ancestors 'none'\r\n"
+                )
+                body = b'<form method="post"><input type="hidden" name="_xsrf" value="synthetic"><button type="submit">Open dashboard</button></form>'
+            elif path == "/hub/api/oauth2/authorize":
+                if method == "POST":
+                    case["authorized"] = True
+                    status, extra = (
+                        "302 Found",
+                        "Location: " + case["app"] + "/user/fixture/dashboard/\r\n",
+                    )
+                else:
+                    body = b'<form method="post"><button type="submit">Authorize</button></form>'
+            elif path.endswith("/dashboard/"):
+                if case["mode"] == "oauth_chain_allowed" and not case["authorized"]:
+                    status, extra = (
+                        "302 Found",
+                        "Location: " + case["hub"] + "/hub/api/oauth2/authorize\r\n",
+                    )
+                else:
+                    body = b'<input type="range"><p>Ready</p>'
+            response = (
+                "HTTP/1.1 "
+                + status
+                + "\r\nContent-Type: text/html; charset=utf-8\r\n"
+                + extra
+                + "Content-Length: "
+                + str(len(body))
+                + "\r\nConnection: close\r\n\r\n"
+            ).encode() + body
+            writer.write(response)
+            await writer.drain()
+        finally:
+            writer.close()
+            await writer.wait_closed()
+            writers.discard(writer)
+
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    result = {
+        "scope": "controlled synthetic Linux Firefox redirects under Docker amd64 emulation; no GCP acceptance",
+        "cases": [],
+    }
+    try:
+        async with async_playwright() as p, asyncio.timeout(100):
+            browser = await p.firefox.launch(headless=True)
+            result["actual_firefox_version"] = browser.version
+            try:
+                for mode in ["cross_origin_allowed"]:
+                    current = dict(
+                        mode=mode,
+                        hub=f"http://hub.rex006.test:{port}",
+                        app=f"http://app.hub.rex006.test:{port}",
+                        authorized=False,
+                        server_post_count=0,
+                    )
+                    entry = {"mode": mode, "ready": False}
+                    result["cases"].append(entry)
+                    context = await browser.new_context()
+                    try:
+                        page = await context.new_page()
+                        probe = NavigationProbe(entry.setdefault("navigation", {}))
+                        await probe.install(page)
+                        await page.goto(current["hub"] + "/hub/dashboards/demo")
+                        await page.get_by_role(
+                            "button", name="Open dashboard", exact=True
+                        ).click(timeout=30000)
+                        await page.wait_for_url(
+                            lambda u: (
+                                urlsplit(u).path.endswith("/dashboard/")
+                                or urlsplit(u).path == "/hub/api/oauth2/authorize"
+                            ),
+                            wait_until="commit",
+                            timeout=20000,
+                        )
+                        if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
+                            await page.get_by_role(
+                                "button", name="Authorize", exact=True
+                            ).click(timeout=5000)
+                        await page.get_by_role("slider").wait_for(timeout=5000)
+                        entry["ready"] = True
+                    except BrowserError as error:
+                        entry["failure_class"] = type(error).__name__
+                    finally:
+                        entry["server_post_count"] = current["server_post_count"]
+                        await probe.snapshot(page)
+                        await context.close()
+            finally:
+                await browser.close()
+    finally:
+        server.close()
+        await server.wait_closed()
+        for writer in list(writers):
+            writer.close()
+    result["browser_and_listener_closed"] = True
+    result["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    print(json.dumps(result))
+
+
+asyncio.run(main())

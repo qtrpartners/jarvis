@@ -10,9 +10,10 @@ bounded USD 2 Windows qualification plan. #158 merged as `d2a16c9`; #159 now
 targets main. At #159 head `37cb83e`, 48 checks pass, Firefox managed navigation
 fails and macOS Intel is cancelled without runner acquisition. A diagnostic-only
 native pass confirms the trusted form POST reaches the original Hub handler,
-which exits302; Firefox then reports the navigation request failed. A narrowed
-diagnostic captures the engine error symbol, CSP violations and redirect properties
-before a cause-specific correction. No full DASH-006 owner acceptance is recorded.
+which exits302; Firefox then reports the navigation request failed. The narrowed
+replay captures `NS_ERROR_ABORT`, matching a controlled interface-change failure.
+A fixture-only profile correction is implemented and awaits full native CI.
+No full DASH-006 owner acceptance is recorded.
 
 Main `d2a16c9` passes all 46 checks. The approved first Windows create attempt is
 rejected by Google with `windowsVmNotAllowedInFreeTrialProject`. Its temporary
@@ -36,7 +37,7 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
-| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 merged with owner approval and all 46 checks passing. #159 has 48 passes, a Firefox failure and a macOS Intel cancellation; diagnostic trial pending |
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 merged; all 46 main checks pass. #159's first bbb1c64 trial passes all 50 checks, then its bounded diagnostic replay reproduces Firefox NS_ERROR_ABORT. Cause-specific correction awaits full CI |
 | Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Chromium Linux exists; native Safari and Firefox being added; Chromium/WebKit never count as Chrome/Safari |
 | GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Linux Chromium evidence; additional native client paths remain open |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Existing host CLI CI is narrower than dashboard/browser acceptance; owner reports no usable Windows client |
@@ -229,7 +230,7 @@ Component, shared-runner functional and private-GCP evidence are distinct.
 | macOS 15.1 arm64 / Firefox 146.0.1 | Native loopback component pass | Full private-GCP journey and version support decision |
 | macOS arm64 / actual Chrome | Download failed under disk exhaustion; partial files removed | Native browser component and private-GCP journey |
 | macOS Intel / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
-| Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Owner approved the bounded USD 2 Chrome/Firefox + CLI GCP plan; actual execution pending |
+| Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Google rejects Windows VM creation in the free trial; cleanup verified; owner explicitly holds Windows |
 | Windows 11 / WSL2 / declared desktop paths | Owner has no usable Windows client; registered VM is invalid | Suitable client and applicable P10 evidence; Server 2025 cannot close these cells |
 | Linux arm64 / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
 
@@ -249,3 +250,38 @@ The [current #158 CI/review record](evidence/research/dash006-clients-2026-12-28
 supersedes the earlier cancellation blocker. The original failure/review records
 retain their original bytes and timestamps. Owner review/merge and bounded cloud launch approval are recorded separately;
 final DASH-006 acceptance remains pending.
+
+## Confirmed Firefox fixture cause and correction
+
+At `bbb1c64`, the first trial passes all 50 checks. The deliberately bounded
+same-head diagnostic replay then fails the ten-viewer initial navigation with
+`NS_ERROR_ABORT`. Its trusted form submit reaches the original Hub, which exits302
+to the dashboard using HTTP and the same public port. No form-action CSP violation
+is recorded. The original pass and failing replay retain separate artifact IDs,
+digests and source hashes; the pass is not treated as a fix.
+
+Controlled Linux Firefox 146.0.1 experiments reproduce the mechanism: a pending
+synthetic POST succeeds without interface changes; attaching a task-owned network
+interface during that same POST causes `NS_ERROR_ABORT` and leaves the form DOM.
+The same-host native fixture creates Docker interfaces during cold viewer startup.
+Firefox's network-change notification checks existing connections for activity
+and can retire a quiet pending connection, as described in
+[Mozilla's implementation discussion](https://bugzilla.mozilla.org/show_bug.cgi?id=1245059).
+
+The correction sets `network.notify.changed=false` only when the managed native
+Docker fixture explicitly requests a disposable Firefox profile. Its exact
+preference is retained in each report. Default run-mode/component profiles and
+real client settings are unchanged. A controlled repeat with the correction
+survives interface attachment and completes the real POST/302. A separate actual
+server socket disconnect still fails readiness with `NS_ERROR_NET_RESET`.
+
+The controls use the pinned official Playwright Linux image under amd64 emulation
+on this arm64 Mac; they are causal controls, not GCP or native-arm64 qualification.
+All their owned containers and internal networks are removed. Generic same-origin,
+cross-origin, OAuth-chain and long hosts-alias controls also pass without reproducing
+the failure. Scripts, original results and hashes are retained.
+
+No application/runtime, CSP, certificate validation, grant, viewer count, cold,
+query, revocation or cleanup limit changes. Thirty-five focused checks and Ruff
+pass. Full current-head native qualification remains required. This fixture profile
+does not establish default Firefox client, private-GCP or full P10 acceptance.
