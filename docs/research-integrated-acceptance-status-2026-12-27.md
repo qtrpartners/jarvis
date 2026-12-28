@@ -123,3 +123,15 @@ updates to the root controller and records native viewer/release query events
 using the backend's private credential. Browser query-event forgery is denied.
 The total query deadline includes authorization; native release checks reject
 workspace leases broader than their exact reviewed release.
+
+
+The clean `03e76b8` local regression passed **1,125 tests, 19 skips** in
+284.90 seconds. Its second actual-image dashboard run still returned denied
+required requests, with zero owned containers/networks/home images after cleanup.
+The pinned frontend's stream contract accepts a `file` key; the initial gateway
+rejected that key even when it named the exact immutable entrypoint. The third
+pass validates only that exact sealed file identifier and continues rejecting
+foreign files, aliases, duplicate selectors and URL tokens. Nineteen focused
+negative route/origin/parameter/file-key checks pass. Native browser proof is
+still required; no authorization threshold is relaxed. Bounded denial diagnostics
+now fail early enough to preserve the live backend's error context for review.

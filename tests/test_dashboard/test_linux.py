@@ -56,21 +56,58 @@ async def browsers(f, config, evidence):
                             evidence.get("browser_csp_failures", 0) + 1
                         )
 
-                def response(reply):
+                denied = asyncio.Event()
+
+                async def response(reply, denied=denied):
                     if reply.status >= 400:
                         from urllib.parse import urlsplit
 
                         route = urlsplit(reply.url).path
-                        category = (
-                            "dashboard"
-                            if "/dashboard/" in route
-                            else "hub"
-                            if "/hub/" in route
-                            else "other"
+                        known = (
+                            "/dashboard/api/status",
+                            "/dashboard/api/version",
+                            "/dashboard/api/kernel/status",
+                            "/dashboard/ws",
+                            "/dashboard/sse",
+                            "/dashboard/api/kernel/set_ui_element_value",
+                            "/dashboard/",
+                            "/oauth_callback",
                         )
+                        category = next((item for item in known if route.endswith(item)), None)
+                        if category is None:
+                            category = (
+                                "dashboard_assets"
+                                if "/dashboard/assets/" in route
+                                else "hub"
+                                if "/hub/" in route
+                                else "other"
+                            )
                         counts = evidence.setdefault("http_failure_counts", {})
                         key = category + ":" + str(reply.status)
                         counts[key] = counts.get(key, 0) + 1
+                        if reply.status == 403:
+                            raw = await reply.body()
+                            reasons = (
+                                "Dashboard route denied",
+                                "Dashboard host denied",
+                                "Dashboard origin denied",
+                                "Dashboard permission unavailable",
+                                "Dashboard permission",
+                                "not allowed",
+                            )
+                            reason = next(
+                                (text for text in reasons if text.encode() in raw), "unknown"
+                            )
+                            evidence.setdefault("denial_reason_counts", {})[reason] = (
+                                evidence.setdefault("denial_reason_counts", {}).get(reason, 0) + 1
+                            )
+                            if category in {
+                                "dashboard_assets",
+                                "/dashboard/",
+                                "/dashboard/ws",
+                                "/dashboard/sse",
+                            }:
+                                denied.set()
 
                 page.on("console", console)
                 page.on("response", response)
@@ -90,7 +127,23 @@ async def browsers(f, config, evidence):
                 )
                 if "/hub/api/oauth2/authorize" in page.url:
                     await page.locator('button[type="submit"],input[type="submit"]').first.click()
-                await page.get_by_role("slider").wait_for(timeout=120000)
+                widget = asyncio.create_task(page.get_by_role("slider").wait_for(timeout=120000))
+                rejected = asyncio.create_task(denied.wait())
+                try:
+                    done, _ = await asyncio.wait(
+                        {widget, rejected}, return_when=asyncio.FIRST_COMPLETED, timeout=120
+                    )
+                    if rejected in done:
+                        raise AssertionError(
+                            "A required dashboard route returned a denied response"
+                        )
+                    assert widget in done, "dashboard cold readiness exceeded its bound"
+                    await widget
+                finally:
+                    for task in (widget, rejected):
+                        if not task.done():
+                            task.cancel()
+                    await asyncio.gather(widget, rejected, return_exceptions=True)
                 expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
                 await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
                 cold = time.monotonic() - started

@@ -91,3 +91,20 @@ def test_origin_checks_ignore_spoofed_forwarded_identity(monkeypatch):
     request.host = "foreign.example"
     with pytest.raises(web.HTTPError):
         trusted_origin(handler, required=True)
+
+
+def test_frontend_file_key_is_locked_to_exact_sealed_entrypoint():
+    from jobs.common.dashboard.server import fixed_arguments
+
+    entrypoint = "notebooks/marimo/study.py"
+    fixed_arguments({}, entrypoint)
+    fixed_arguments({"file": [b"/run/dashboard-source/notebooks/marimo/study.py"]}, entrypoint)
+    for arguments in (
+        {"file": [b"/home/another_viewer/secret.py"]},
+        {"file": [b"/run/dashboard-source/notebooks/marimo/../../secret.py"]},
+        {"file": [b"/run/dashboard-source/notebooks/marimo/study.py", b"another.py"]},
+        {"filename": [b"study.py"]},
+        {"token": [b"copied"]},
+    ):
+        with pytest.raises(web.HTTPError):
+            fixed_arguments(arguments, entrypoint)

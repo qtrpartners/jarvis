@@ -18,7 +18,7 @@ from tornado import web
 from tornado.httpclient import AsyncHTTPClient, HTTPRequest
 from tornado.ioloop import PeriodicCallback
 
-from jobs.common.dashboard.descriptor import settings
+from jobs.common.dashboard.descriptor import SOURCE, settings
 
 TOKEN = Path("/tmp/jarvis-dashboard-token")
 
@@ -62,6 +62,13 @@ def trusted_origin(handler, *, required=False):
             or actual.fragment
         ):
             raise web.HTTPError(403, "Dashboard origin denied")
+
+
+def fixed_arguments(arguments, entrypoint):
+    if any(key in arguments for key in ("filename", "token", "access_token")):
+        raise web.HTTPError(403, "Dashboard query argument denied")
+    if "file" in arguments and arguments["file"] != [str(SOURCE / entrypoint).encode()]:
+        raise web.HTTPError(403, "Dashboard file selector denied")
 
 
 async def authorize(token, *, person=None):
@@ -137,8 +144,9 @@ class GuardedProxy(SuperviseAndProxyHandler):
         trusted_origin(self, required=socket or self.request.method == "POST")
         if len(self.request.body) > release.limits.widget_bytes or len(self.request.query) > 4096:
             raise web.HTTPError(413)
-        if any(k in self.request.arguments for k in ("file", "filename", "token", "access_token")):
-            raise web.HTTPError(403)
+        # The pinned frontend includes its file key on stream/API requests.
+        # Only the exact sealed entrypoint is accepted, never another file.
+        fixed_arguments(self.request.arguments, release.entrypoint)
         await permit(self)
         if self.request.method == "POST":
             try:
