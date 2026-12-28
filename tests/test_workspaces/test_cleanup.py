@@ -3,12 +3,14 @@
 from types import SimpleNamespace
 
 import pytest
-from docker.errors import APIError, NotFound
-from requests import Response
 
 from jobs.common.workspaces.broker import Broker
 from jobs.common.workspaces.models import WorkspaceError
 from jobs.common.workspaces.network import Networks
+
+errors = pytest.importorskip("docker.errors", reason="requires the workspace optional dependencies")
+APIError, NotFound = errors.APIError, errors.NotFound
+Response = pytest.importorskip("requests").Response
 
 
 def conflict(text):
