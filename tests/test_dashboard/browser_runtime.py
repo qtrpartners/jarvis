@@ -59,6 +59,8 @@ def harness_identity():
             "load_browser.py",
             "load_diagnostics.py",
             "load_qualification.py",
+            "navigation_probe.py",
+            "navigation_hub.py",
         ]
     ]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()

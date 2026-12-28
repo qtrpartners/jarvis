@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-28T20:32:25.429260+00:00",
+  "captured_at": "2026-12-28T21:47:16.519833+00:00",
   "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
@@ -125,6 +125,42 @@
     "shadow-editor-assertion-diagnostic.json": {
       "bytes": 495,
       "sha256": "7bda59f9a4739e51891d9e53cc2bdaadebc3ebe2fc92e88ebae0586e8ed2799f"
+    },
+    "ci-37cb83e-firefox-dashboard-native-load.json": {
+      "bytes": 14765,
+      "sha256": "7ed13da819a5ff1b97bf5d9a737d68925648c6be1ae678f1f99d0c851ad63f84"
+    },
+    "ci-37cb83e-firefox-dashboard-native-slice.json": {
+      "bytes": 16108,
+      "sha256": "52f9a542925d13ca17007676d3931a1c2b914eb8ddf25cc60ad309235f49c5d2"
+    },
+    "ci-37cb83e-firefox-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "015866e3556251bc4ee5a98127e834be76b709045c950462f0ba0ca7dee2fae3"
+    },
+    "ci-37cb83e-macos-intel-annotations.json": {
+      "bytes": 106,
+      "sha256": "7657eb5e216905202e61cf51af814d7ea0e68c85b23a50c08826d322e8668a00"
+    },
+    "ci-37cb83e-macos-intel-cancelled.json": {
+      "bytes": 220,
+      "sha256": "addfa4f9609b9208a6d8902e7552dfaf972cf6f201ce3b636942a9dc7d089f3e"
+    },
+    "ci-37cb83e-managed-integrity-disposition.json": {
+      "bytes": 4567,
+      "sha256": "24892e134d526df35b8123a127979c98d75b878adcb7b312c59e5eca24f68ef3"
+    },
+    "firefox-navigation-diagnostic-plan.json": {
+      "bytes": 936,
+      "sha256": "191e000bb2f1ab06ffff7991fa9c35b82ef205e1abaf874557a2c2e0e8131067"
+    },
+    "owner-authorizations-current.json": {
+      "bytes": 815,
+      "sha256": "7f5558f11ffa3d709bd2954c5ebe528c3178bb26d9a178b8063b241ad54b3cc4"
+    },
+    "pr158-owner-approved-merge.json": {
+      "bytes": 118,
+      "sha256": "bfd06fc5f7fedaad14a15e8658d131e256c511772112ffbedc45338b8b6d2682"
     }
   }
 }

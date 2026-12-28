@@ -29,6 +29,7 @@ from tests.test_dashboard.browser_runtime import (
     selected_browser,
 )
 from tests.test_dashboard.load_browser import activity_diagnostic, wait_for_dashboard_route
+from tests.test_dashboard.navigation_probe import NavigationProbe, serialized_hub_post_counts
 from tests.test_dashboard.test_registry import activate, publish
 from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
 
@@ -75,6 +76,10 @@ async def browsers(f, config, evidence):
                 page = await context.new_page()
                 page.set_default_navigation_timeout(120000)
                 pages.append(page)
+                navigation = NavigationProbe(
+                    evidence.setdefault("navigation", {}).setdefault(actor, {})
+                )
+                await navigation.install(page)
 
                 def console(message):
                     if "form-action" in message.text or "Content Security Policy" in message.text:
@@ -209,6 +214,7 @@ async def browsers(f, config, evidence):
                 try:
                     await wait_for_dashboard_route(page)
                 except Exception:
+                    await navigation.snapshot(page)
                     expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
                     state = await activity_diagnostic(page, 2, expected)
                     state["stage"] = "navigation"
@@ -596,7 +602,13 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
         hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
         with log.open("wb") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_dashboard.navigation_hub",
+                    "--config",
+                    str(config_path),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -625,6 +637,8 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
+        if log.exists():
+            evidence["hub_dashboard_post_counts"] = serialized_hub_post_counts(log.read_text())
         errors = []
         controller = DashboardBroker(config, env)
         try:
