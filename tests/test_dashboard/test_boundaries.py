@@ -64,6 +64,10 @@ def test_run_mode_denies_control_source_export_and_arbitrary_targets(method, pat
 
 def test_run_mode_allows_view_assets_widgets_and_exact_websocket():
     assert route_allowed("GET", "/dashboard/")
+    assert route_allowed("GET", "/dashboard/health")
+    assert route_allowed("HEAD", "/dashboard/healthz")
+    assert not route_allowed("POST", "/dashboard/health")
+    assert not route_allowed("GET", "/dashboard/api/status")
     assert route_allowed("GET", "/dashboard/assets/index.js")
     assert route_allowed("POST", "/dashboard/api/kernel/set_ui_element_value")
     assert route_allowed("GET", "/dashboard/ws", websocket=True)

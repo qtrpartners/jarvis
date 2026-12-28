@@ -64,6 +64,8 @@ async def browsers(f, config, evidence):
 
                         route = urlsplit(reply.url).path
                         known = (
+                            "/dashboard/health",
+                            "/dashboard/healthz",
                             "/dashboard/api/status",
                             "/dashboard/api/version",
                             "/dashboard/api/kernel/status",
@@ -104,6 +106,8 @@ async def browsers(f, config, evidence):
                             if category in {
                                 "dashboard_assets",
                                 "/dashboard/",
+                                "/dashboard/health",
+                                "/dashboard/healthz",
                                 "/dashboard/ws",
                                 "/dashboard/sse",
                             }:

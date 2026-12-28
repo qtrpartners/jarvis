@@ -39,7 +39,12 @@ def route_allowed(method, path, *, websocket=False):
     if websocket:
         return method == "GET" and path == "/dashboard/ws"
     if method in {"GET", "HEAD"}:
-        return path in {"/dashboard/", "/dashboard/api/status", "/dashboard/api/version"} or (
+        return path in {
+            "/dashboard/",
+            "/dashboard/health",
+            "/dashboard/healthz",
+            "/dashboard/api/version",
+        } or (
             path.startswith("/dashboard/assets/")
             and ".." not in path
             and "\\" not in path

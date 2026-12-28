@@ -135,3 +135,14 @@ foreign files, aliases, duplicate selectors and URL tokens. Nineteen focused
 negative route/origin/parameter/file-key checks pass. Native browser proof is
 still required; no authorization threshold is relaxed. Bounded denial diagnostics
 now fail early enough to preserve the live backend's error context for review.
+
+
+After the third failed shared-service pass, the slice was reassessed before
+another correction: 26 denied requests were outside the initial static route
+categories, and no widget readiness was established. Inspection of the exact
+installed frontend showed it awaits a successful `/health` probe before opening
+the interactive session. The gateway rejected that required probe. A bounded
+follow-up permits only protected GET/HEAD health reads, retaining all native
+viewer/release/session checks. It also removes the Marimo editor-status route
+from the viewer allowlist. This is a pinned-contract correction, not a permission
+or 120-second readiness waiver. Native confirmation remains required.
