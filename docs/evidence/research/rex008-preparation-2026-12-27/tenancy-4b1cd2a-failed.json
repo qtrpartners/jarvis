@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true
+  },
+  "session_outcomes": [
+    {
+      "status": "running",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": false,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "source_head": "4b1cd2a22ff7386a2d824d787536393dd02863d9",
+  "ci_merge": "6ff7cd3309e414df74dd5675f7a434cdc2278054",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52212525027",
+  "failure_stage": "45-second kernel readiness at quota case",
+  "original_receipt_sha256": "80627237462ebab8cdffa779d0568640bb874aa7be35f784b07e8c0d21ecd642",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "qualified": false,
+  "scope": "synthetic root Linux/PAM/Hub/two-browser CRDT; no deployment/provider IAM claim",
+  "browser_http_failures": {
+    "other:404": 4,
+    "other:403": 2
+  },
+  "two_individual_browser_logins": true,
+  "individual_connection_audit": true,
+  "concurrent_edit_convergence": true,
+  "interrupted_transport_connections": 2,
+  "expected_offline_http_error_acknowledged": true,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "duration_seconds": 78.211,
+  "source_head": "4b1cd2a22ff7386a2d824d787536393dd02863d9",
+  "ci_merge": "6ff7cd3309e414df74dd5675f7a434cdc2278054",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52212524934",
+  "failure_stage": "deliberate offline dialog acknowledgement; browser cleanup masked original callback error",
+  "original_receipt_sha256": "4452117d20a157ce9347f281631ae73e838f6feb64bbc07d492f0a45ce8066fb",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

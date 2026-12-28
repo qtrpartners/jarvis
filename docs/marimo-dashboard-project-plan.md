@@ -174,14 +174,17 @@ this work; numbering does not put dashboard qualification after final acceptance
 | DASH-006 / 002–005 | Research/security/operations: integrated GCP staging pilot, user guide and REX-008 provider/client matrix | Publish from Marimo, share with an individual and group, stop the author workspace, interact in independent viewer sessions, update/revoke/unpublish, restore and reproduce designated metrics. Qualify declared Chrome/Firefox/Safari and macOS/Windows/Linux browser/CLI paths through existing P10 work. Repeat native AWS/Azure ingress/identity/storage/recovery before claiming provider support. |
 
 Every row requires source/image/lock/config/policy identities and controlled
-acceptance evidence. Proposed engineering targets for DASH-001 ratification:
+acceptance evidence. Joshua Myers approved the synthetic design and engineering
+targets in [ADR 0004](adr/0004-live-dashboard-boundaries.md):
 10 simultaneous viewers on a declared CPU host profile, one in-flight query per
 viewer, 120-second cold readiness, p95 warm synthetic widget response within
 2 seconds, 30-second query timeout and 5-second maximum active-session revocation
-after authoritative removal. Define the fixture, measurement boundary, run count,
-peak/soak duration and overload policy before measurement. Operations must also
-accept numeric availability, RPO/RTO, retention and cost ceilings before the live
-pilot; none is inferred from existing editor targets or fixture performance.
+after authoritative removal. The synthetic fixture, five one-hour windows,
+RPO 5 minutes/RTO 15 minutes, seven-day retention and combined USD 25 cloud cap
+are approved. Actual working dates and full regional cost upper bounds remain
+pending before launch. Declare the measurement boundary, run count, peak/soak
+duration and overload policy before measurement; no target is established by
+existing editor measurements or merely by approving the design.
 
 | Failure/abuse scenario | Required prevention, detection and response |
 |---|---|

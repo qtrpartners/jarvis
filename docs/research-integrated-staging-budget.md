@@ -52,6 +52,8 @@ actions, audience disclosure and source/model approvals remain owner authority.
 Read-only inventories and browser-assisted CLI login renewal succeeded for all
 three configured providers. No task-owned cloud compute/storage/backup resource
 has been created, no prior host started and no provider maturity changed.
-The isolated local PostgreSQL fixture is `jarvis-rex008-pg16`; it is unrelated to
-cloud billing and will be removed after verification. Existing cloud estate
-charges are outside the new cohort and are not represented as zero.
+The isolated local `jarvis-rex008-pg16` fixture was removed after verification;
+both pre-existing PostgreSQL containers remain running and healthy. The
+[controlled cleanup readback](evidence/research/rex008-preparation-2026-12-27/local-cleanup-final-3a5cd7a.json)
+is unrelated to cloud billing. Existing cloud estate charges are outside the new
+cohort and are not represented as zero.

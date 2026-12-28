@@ -117,9 +117,50 @@ checkpoint freezing with stop, skips pause when no checkpoint is requested and
 handles a fresh per-user revocation between reconciliation checks without stopping
 healthy peers. Real PostgreSQL concurrency/race cases and the focused
 workspace/dashboard/collaboration regression pass **84 tests, 3 Linux skips**;
-Ruff and mypy pass. The corrected actual Linux tenancy/dashboard runs are still
-required before treating this regression as resolved. Historical passes do not
-replace those current-head checks.
+Ruff and mypy pass. The corrected
+[actual Linux tenancy workflow](https://github.com/qtrpartners/jarvis/actions/runs/52211339115)
+at `3a5cd7a` passes along with both PostgreSQL authority versions. It proves peer
+survival, recovery, restart adoption, idle/TTL and authority-loss cleanup with
+retained charges and zero owned residue; [its controlled receipt](evidence/research/rex008-preparation-2026-12-27/tenancy-3a5cd7a-qualified.json)
+replaces neither the original failure nor its exact scope. The current
+[collaboration workflow](https://github.com/qtrpartners/jarvis/actions/runs/52211339112)
+also passes all three jobs, including real reconnect/revocation/recovery in
+97.797 seconds; [its receipt](evidence/research/rex008-preparation-2026-12-27/collaboration-3a5cd7a-qualified.json)
+records zero owned cleanup residue.
+
+The full local suite at that corrected revision passed **1,148 tests, 19 platform
+skips** in 308.67 seconds, with [its own JUnit hash](evidence/research/rex008-preparation-2026-12-27/local-regression-3a5cd7a.json).
+The expanded actual dashboard run reached both governed viewers and third-user
+denial but failed a test assumption: an unknown public Host reached Hub's canonical
+302 redirect before the app gateway, rather than the expected 403/404.
+[That failed receipt](evidence/research/rex008-preparation-2026-12-27/dashboard-public-host-3a5cd7a-failed.json)
+is retained with zero residue. The corrected fixture checks that routing response
+and separately proves positive authorized health and negative spoofed Host at the
+actual managed gateway. Foreign origins and missing-origin widget POSTs still
+require 403. [The corrected integration workflow](https://github.com/qtrpartners/jarvis/actions/runs/52212524979)
+passes all four jobs at `4b1cd2a`. The expanded actual gateway case now proves peer
+server/session, Origin/Host and forwarded-identity denial, plus browser query-audit
+forgery denial. Cold readiness was **31.384 and 34.708 seconds**, group revocation
+**1.893 seconds**, and native app-source-policy revocation **1.063 seconds**.
+[The retained receipt](evidence/research/rex008-preparation-2026-12-27/dashboard-live-policy-4b1cd2a-qualified.json)
+records zero owned containers/networks/homes and the exact source/image/profile.
+This remains synthetic Linux slice proof; ten-viewer/load/recovery/provider and
+full dashboard service acceptance are still false.
+
+The same revision's separate [tenancy](evidence/research/rex008-preparation-2026-12-27/tenancy-4b1cd2a-failed.json)
+and [collaboration](evidence/research/rex008-preparation-2026-12-27/collaboration-4b1cd2a-failed.json)
+regressions failed at kernel readiness and the deliberately offline dialog handler.
+Both retained zero owned cleanup residue. Fixture inspection found unclosed probe
+kernels, metadata readiness state discarded on each two-second probe, and async
+work between matching and acknowledging a transient known dialog. The next
+correction closes each owned kernel, correlates delayed metadata replies by their
+actual request ID, and confines one bounded acknowledgement to the exact offline
+dialog and fault window. Source/CPU watchdog probes use deliberately detached
+children so kernel cleanup does not weaken that case. Browser cleanup preserves
+the primary error while still attempting every owned context. Sixty focused local
+checks and Ruff pass; actual Linux confirmation is required. The 45-second kernel
+budget and feature thresholds are unchanged. Earlier native passes cannot hide
+these newer failures.
 
 ## Blocking exit gates
 
@@ -144,7 +185,7 @@ authentication does not qualify runtime identities. Original AWS hosts remain
 stopped; original cloud estate, grants, charges and the frozen pilot remain intact.
 No new paid compute, storage, backup job or staging migration was launched.
 
-The task-owned local `jarvis-rex008-pg16` fixture was recreated for the expanded
-regression and remains running while that check executes. Historical cleanup
-receipts describe earlier removals only. Both pre-existing PostgreSQL containers
-are preserved; a final owned-fixture cleanup readback will be recorded separately.
+The task-owned local `jarvis-rex008-pg16` fixture was removed after the full corrected
+regression, with zero client connections. Both pre-existing PostgreSQL containers
+remain running and healthy. [The final cleanup readback](evidence/research/rex008-preparation-2026-12-27/local-cleanup-final-3a5cd7a.json)
+records that action; earlier cleanup receipts remain historical evidence.

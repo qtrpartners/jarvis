@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "completed_at": "2026-12-28T02:52:47.816063+00:00",
+  "removed_task_owned_fixture": "jarvis-rex008-pg16",
+  "client_connections_before_removal": 0,
+  "protected_containers": {
+    "singapore-swindler-postgres": {
+      "running": true,
+      "health": "healthy"
+    },
+    "dgenerationx-postgres": {
+      "running": true,
+      "health": "healthy"
+    }
+  }
+}
