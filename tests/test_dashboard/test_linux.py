@@ -289,6 +289,26 @@ async def browsers(f, config, evidence):
                 trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
             ) as client:
                 base = pages[0].url.split("/dashboard/", 1)[0]
+                peer = await client.get(pages[1].url)
+                assert peer.status_code == 403
+                for headers, statuses in (
+                    ({"Origin": "http://foreign.invalid"}, {403}),
+                    # A foreign host can also be rejected by the outer
+                    # host-routing proxy before reaching the app gateway.
+                    (
+                        {"Host": "foreign.invalid", "X-Forwarded-Host": urlsplit(base).netloc},
+                        {403, 404},
+                    ),
+                ):
+                    rejected = await client.get(base + "/dashboard/health", headers=headers)
+                    assert rejected.status_code in statuses
+                for headers in ({}, {"Origin": "http://foreign.invalid"}):
+                    rejected = await client.post(
+                        base + "/dashboard/api/kernel/set_ui_element_value",
+                        headers=headers,
+                        json={"objectIds": ["untrusted"], "values": [1]},
+                    )
+                    assert rejected.status_code == 403
                 for method, path, status in (
                     ("POST", "/api/kernels", 403),
                     ("GET", "/api/contents", 403),
@@ -307,6 +327,25 @@ async def browsers(f, config, evidence):
                     json={"event": "query_started", "query": "a" * 32},
                 )
                 assert forged.status_code == 403
+                other = next(
+                    s for s in sessions if s["username"] == f["accounts"]["bob"].username
+                )
+                selected_peer = await client.get(
+                    config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
+                    params={"session": other["id"]},
+                )
+                assert selected_peer.status_code == 403
+            async with httpx.AsyncClient(trust_env=False, timeout=10) as anonymous:
+                spoofed = await anonymous.get(
+                    base + "/dashboard/health",
+                    headers={
+                        "X-Remote-User": f["workspace_users"]["alice"].username,
+                        "X-Forwarded-User": f["workspace_users"]["alice"].username,
+                        "X-Auth-Request-User": f["workspace_users"]["alice"].username,
+                    },
+                )
+                assert spoofed.status_code in {302, 403}
+            evidence["peer_session_origin_host_and_forwarded_identity_denied"] = True
             records = (
                 f["owner"]
                 .execute(
@@ -358,6 +397,33 @@ async def browsers(f, config, evidence):
                 .wait_for(timeout=30000)
             )
             evidence["peer_survives_group_revocation"] = True
+            # Remove the remaining viewer's native app-source grant while the
+            # real browser/socket/container are live. No browser claim may keep
+            # serving a formerly approved disclosure after this policy change.
+            revoked_at = time.monotonic()
+            f["owner"].execute(
+                "DELETE FROM research_dataset_grant WHERE login=%s AND dataset='positions'",
+                (f["accounts"]["alice"].analysis.governance.authority.user,),
+            )
+            f["owner"].commit()
+            end = time.monotonic() + 5
+            while time.monotonic() < end:
+                with Registry(config, f["dashboard_env"]) as registry:
+                    remaining = registry.sessions()
+                if not remaining:
+                    break
+                await asyncio.sleep(0.1)
+            assert not remaining
+            evidence["source_policy_revocation_seconds"] = round(time.monotonic() - revoked_at, 3)
+            assert evidence["source_policy_revocation_seconds"] <= 5
+            async with httpx.AsyncClient(
+                trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
+            ) as client:
+                unavailable = await client.get(
+                    config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
+                    params={"session": own["id"]},
+                )
+                assert unavailable.status_code == 403
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

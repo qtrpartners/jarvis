@@ -9,7 +9,7 @@ for synthetic staging in this task. Synthetic dashboard design and numeric targe
 qualification and final acceptance remain separate decisions.
 Authority: [dashboard plan](../marimo-dashboard-project-plan.md).
 
-## Proposed initial service
+## Approved synthetic service design
 
 Use the exact locked provider/core image and Marimo 0.26.1 `run` command for a
 reviewed immutable application. The installed command defaults to **no token**;
@@ -19,7 +19,8 @@ no sandbox installs, a fixed base path and a bounded disconnect TTL. Omit
 The [installed CLI contract](https://docs.marimo.io/cli/) and
 [authentication guidance](https://docs.marimo.io/guides/deploying/authentication/)
 are reference inputs; exact-image functional/negative tests decide support.
-The launcher and gateway are being implemented; the full service is not yet
+The launcher and gateway have a partial native implementation; an actual
+two-human Hub/widget slice passes at `1552d41`. The full service is not yet
 qualified.
 
 The stable app URL is a protected Hub management route. Native current user/group
@@ -108,8 +109,10 @@ including failures and cleanup, with USD 5 reserved for cleanup.
    [controlled receipt](../evidence/research/rex008-preparation-2026-12-27/run-mode-prototype.json).
    It proves authenticated widgets, base-path/WebSocket operation and independent
    state in two constrained backends, with zero owned-container residue. Actual
-   Hub gateway and native individual/group bindings still require implementation
-   and negative qualification; this prototype supplies no final service acceptance.
+   The later [two-viewer Hub receipt](../evidence/research/rex008-preparation-2026-12-27/dashboard-two-user-qualified.json)
+   proves a native individually authenticated direct/group slice. Complete abuse,
+   lifecycle/load/recovery and provider qualification remain required; neither
+   receipt supplies final service acceptance.
 3. Implement and qualify DASH-002–005 native releases, group authority/gateway,
    governed data reads and lifecycle/recovery under the approved decisions.
 4. Complete DASH-006's actual five-working-day staging pilot, then independent

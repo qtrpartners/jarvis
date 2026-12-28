@@ -1205,7 +1205,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
   and [bounded staging envelope](docs/research-integrated-staging-budget.md) track
   engineering preparation; they do not close the provider, dashboard-pilot or
   owner-acceptance gates.
-- **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; planned under the
+- **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; in progress under the
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
@@ -1217,7 +1217,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   is denied, user/group removal closes access, and host replacement recovers the
   URL and retained release. Require the five-working-day staging pilot and named
   research/security/data/operations acceptance; qualify providers under REX-008.
-  No dashboard implementation or deployment acceptance is claimed by this addition.
+  Draft PR #156 implements a partial native release/group/gateway/data slice;
+  its two-viewer Linux proof does not establish complete service or deployment
+  acceptance. The [engineering checkpoint](docs/research-integrated-acceptance-status-2026-12-27.md)
+  retains exact proof scope and remaining blocking gates.
 
 Exit gate: each research delivery-matrix row has retained functional, access,
 recovery and operating evidence; two isolated users complete an authorized shared
@@ -1529,7 +1532,8 @@ Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
 includes the current-code survey, production-template guidance, deployment and
 recovery integration, and explicit acceptance gates. See P8.1 for current component
 and pilot status. The [dashboard plan](docs/marimo-dashboard-project-plan.md) adds
-required live run-mode publication under P8.9 / REX-009; it is planned, not implemented.
+required live run-mode publication under P8.9 / REX-009. A partial synthetic native
+slice is implemented in draft PR #156; full service/provider acceptance remains open.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks

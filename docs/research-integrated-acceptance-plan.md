@@ -61,17 +61,23 @@ engineering receipt.
 - GCP `qtr-jarvis-stage`: read-only access succeeds; existing control, feed,
   notebook and tracking VMs and three SQL instances are present. They are not
   task-owned disposable resources.
-- AWS `jarvis-stage-operator` and `jarvis-stage`: native authentication fails
-  because the underlying session expired. Interactive renewal is required.
-- Azure: a cached account name is visible, but actual ARM/token operations fail
-  with `AADSTS530035` (security defaults). Interactive renewal is required;
-  weakening those defaults is outside scope.
-- REX-009 remains a plan, not an implemented dashboard service. DASH-001's audience,
-  app data identity/disclosure and operating budgets still require named owners.
+- AWS `jarvis-stage-operator` and `jarvis-stage`: browser-assisted CLI renewal
+  completed and native STS readbacks succeeded. Original hosts remain stopped;
+  human operator authentication does not qualify runtime workload identity.
+- Azure: scoped CLI renewal completed and actual ARM readbacks succeeded with
+  security defaults unchanged. Native expanded workloads remain unqualified.
+- Joshua Myers owns synthetic research/security/data/operations review and
+  approved DASH-001's design and numeric targets in ADR 0004. Actual pilot dates
+  and full regional cost upper bounds remain pending before launch.
+- REX-009 has a partial native release/gateway/data implementation. The
+  two-viewer Linux slice passes at `1552d41`; full lifecycle/load/recovery and
+  five actual dashboard pilot days remain blocking. The current
+  [checkpoint](research-integrated-acceptance-status-2026-12-27.md) separates proof
+  by source/image revision and lists remaining gates.
 - Existing JPR-030 pilot remains 0/5 until its real scheduled dates/observations and
   owner decisions. It cannot stand in for a dashboard pilot.
 
-While cloud access and domain decisions are pending, qualify a joined synthetic
+Before paid provider qualification, qualify a joined synthetic
 PostgreSQL journey through real maintained functions, isolated notebook interpreters,
 independent worker, catalog, authenticated lineage HTTP/SQL, publication/cache and
 workspace-loss reproduction. Retain that narrower result honestly. Build no new
@@ -95,9 +101,9 @@ network, registry, storage, vault and managed job environment. These inventories
 are readiness observations, not native expanded research acceptance.
 
 Joshua Myers subsequently accepted the research/security/data/operations review
-assignments for synthetic staging. This names the accountable reviewer; it does
-not ratify a missing design measurement, actual pilot observation, operating
-RPO/RTO, real source disclosure or final provider acceptance. The proposed
-[dashboard boundary ADR](adr/0004-live-dashboard-boundaries.md) records the next
-review subject. A frozen-image two-backend run-mode probe passed in native Linux CI; it cannot
-substitute for the unimplemented shared gateway/group/data/lifecycle service.
+assignments and the synthetic design and numeric targets in the
+[dashboard boundary ADR](adr/0004-live-dashboard-boundaries.md). Those approvals
+do not supply actual measurements, pilot observations, real source disclosure or
+final provider acceptance. Both the earlier frozen-image run-mode prototype and
+the narrower two-human Hub gateway slice pass; full dashboard service acceptance
+remains open.

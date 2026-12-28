@@ -1,7 +1,11 @@
 # Live Marimo dashboard publishing
 
-Status: required, planned; added 2026-12-27. No dashboard publisher, shared app
-route, group grant, deployment or acceptance is implemented by this plan.
+Status: required, in progress; added 2026-12-27. The synthetic design and numeric
+targets are owner-approved in ADR 0004. A partial native release/group/gateway/data
+implementation and two-viewer Linux slice pass in draft PR #156. Supported owner
+publication operations, complete lifecycle/load/recovery, five actual pilot days
+and service/provider acceptance remain open; see the
+[controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).

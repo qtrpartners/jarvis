@@ -180,3 +180,48 @@ def test_registered_ungranted_third_user_has_no_app_or_raw_source_access(dashboa
         (source.user,),
     ).fetchone() == (False,)
     f["source_admin"].commit()
+
+
+def test_direct_grant_revoke_preserves_independent_group_viewer(dashboard):
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "user", f["workspace_users"]["alice"].username)
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+        assert allowed(f, "alice") and allowed(f, "bob")
+        author.grant(
+            f["app"].hub,
+            f["app"].id,
+            "user",
+            f["workspace_users"]["alice"].username,
+            enabled=False,
+        )
+    assert not allowed(f, "alice") and allowed(f, "bob")
+
+
+@pytest.mark.parametrize("principal", ["viewer", "app_data", "reviewer", "author"])
+def test_disabled_native_identity_denies_affected_live_session(dashboard, principal):
+    from jobs.common.dashboard.store import Registry
+    from jobs.common.workspaces.models import WorkspaceError
+
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    account = f["accounts"]["bob"].username
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        record = registry.account(account)
+        session = registry.claim(account)
+        registry.bind_session(session["id"], account, record)
+        registry.update(session["id"], status="running")
+        registry.authorize_session(f["app"].id, session["id"])
+    if principal == "app_data":
+        login = f["accounts"]["bob"].analysis.governance.authority.user
+    else:
+        login = f["roles"][{"viewer": "bob", "reviewer": "ops", "author": "alice"}[principal]]
+    f["owner"].execute("UPDATE research_identity SET enabled=FALSE WHERE login=%s", (login,))
+    f["owner"].commit()
+    with Registry(f["config"], f["dashboard_env"]) as registry, pytest.raises(WorkspaceError):
+        registry.authorize_session(f["app"].id, session["id"])
