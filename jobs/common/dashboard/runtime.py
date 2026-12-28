@@ -172,11 +172,15 @@ def _query_worker(client):
     def expired(*_):
         raise TimeoutError
 
+    from jobs.common.dashboard.timings import TimingLog
+
+    timings = TimingLog() if os.environ.get("RP_DASHBOARD_PROFILE") == "1" else None
     signal.signal(signal.SIGALRM, expired)
     while raw := sys.stdin.buffer.readline(32769):
         if len(raw) > 32768 or not raw.endswith(b"\n"):
             return 1
         message = json.loads(raw)
+        started, cpu, started_unix = time.monotonic(), time.process_time(), time.time()
         try:
             validate(message["parameters"], release.parameter_schema)
             remaining = message["deadline"] - time.monotonic()
@@ -184,6 +188,7 @@ def _query_worker(client):
                 raise TimeoutError
             signal.setitimer(signal.ITIMER_REAL, remaining)
             permission("query_started", message["id"], client=client)
+            authorized = time.monotonic()
             request = release.manifest.request.model_copy(
                 update={
                     "actor": policy.principal,
@@ -198,7 +203,22 @@ def _query_worker(client):
                 redirect_stderr(sink),
             ):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
+            evaluated = time.monotonic()
             permission("query_finished", message["id"], client=client)
+            finished = time.monotonic()
+            if timings is not None:
+                timings.record(
+                    message["id"],
+                    {
+                        "start_authority_seconds": authorized - started,
+                        "evaluation_seconds": evaluated - authorized,
+                        "finish_authority_seconds": finished - evaluated,
+                        "worker_total_seconds": finished - started,
+                        "worker_cpu_seconds": time.process_time() - cpu,
+                        "worker_start_unix_seconds": started_unix,
+                        "worker_finish_unix_seconds": time.time(),
+                    },
+                )
             result = {"id": message["id"], "metrics": metrics}
         except Exception:
             result = {"id": message.get("id"), "unavailable": True}

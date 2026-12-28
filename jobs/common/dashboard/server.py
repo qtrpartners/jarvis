@@ -135,7 +135,9 @@ async def authorize_request(handler):
     # new handler verifies native authority once. Socket events/rechecks call
     # permit() directly and never reuse this handshake-only marker.
     if not getattr(handler, "_dashboard_request_authorized", False):
+        started = time.monotonic()
         await permit(handler)
+        handler._dashboard_authority_seconds = time.monotonic() - started
         handler._dashboard_request_authorized = True
 
 
@@ -229,10 +231,16 @@ class GuardedProxy(SuperviseAndProxyHandler):
                 connect_timeout=1,
                 follow_redirects=False,
             )
+            activity_started = time.monotonic()
             try:
                 await AsyncHTTPClient().fetch(request)
             except Exception:
                 raise web.HTTPError(403, "Dashboard permission unavailable") from None
+            self.set_header(
+                "Server-Timing",
+                f"dashboard_viewer_auth;dur={self._dashboard_authority_seconds * 1000:.3f}, "
+                f"dashboard_activity;dur={(time.monotonic() - activity_started) * 1000:.3f}",
+            )
 
     def proxy_request_headers(self):
         headers = super().proxy_request_headers()

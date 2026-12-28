@@ -1,0 +1,48 @@
+{
+  "before": {
+    "scope": "isolated warm ten-account Hub ORM only; not native service acceptance",
+    "rounds": 10,
+    "seconds": [
+      0.0615164159971755,
+      0.05587062498671003,
+      0.05373887499445118,
+      0.05602424999233335,
+      0.053132667002500966,
+      0.054182207997655496,
+      0.0562095410132315,
+      0.05585099998279475,
+      0.053878167003858835,
+      0.05512512498535216
+    ],
+    "median_seconds": 0.05548806248407345,
+    "maximum_seconds": 0.0615164159971755,
+    "operations": {
+      "select": 1622,
+      "commits": 200
+    }
+  },
+  "after": {
+    "scope": "isolated warm ten-account Hub ORM only; not native service acceptance",
+    "rounds": 10,
+    "seconds": [
+      0.01568329200381413,
+      0.007946416997583583,
+      0.007674082997255027,
+      0.008856457978254184,
+      0.00855420800508,
+      0.008124749991111457,
+      0.007969458005391061,
+      0.008150999987265095,
+      0.008121332997689024,
+      0.007986958982655779
+    ],
+    "median_seconds": 0.00812304149440024,
+    "maximum_seconds": 0.01568329200381413,
+    "operations": {
+      "select": 140,
+      "commits": 10
+    }
+  },
+  "scope": "isolated warm ten-account SQLite Hub ORM; no native service acceptance",
+  "baseline_revision": "4bfa5874762cf925ea48de4a13dbd7d345315966"
+}

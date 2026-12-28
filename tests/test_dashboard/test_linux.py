@@ -500,6 +500,9 @@ async def browsers(f, config, evidence):
                     # Collect independent functional operations even if the
                     # load metric fails; acceptance still requires this gate.
                     assert evidence["ten_viewer_load"]["warm_p95_seconds"] <= 2
+                    assert len(evidence["repeat_warm_batches"]) == 5
+                    assert all(b["warm_p95_seconds"] <= 2 for b in evidence["repeat_warm_batches"])
+                    assert evidence["load_worker_timings"]["matched_queries"] == 50
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

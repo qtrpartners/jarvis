@@ -14,6 +14,8 @@ app = marimo.App()
 @app.cell
 def _():
     import marimo as mo
+    import os
+    os.environ["RP_DASHBOARD_PROFILE"] = "1"
     from jobs.common.dashboard.runtime import context
     dashboard = context()
     scale = mo.ui.slider(1, 9, value=2, label="Scale")

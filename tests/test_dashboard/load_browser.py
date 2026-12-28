@@ -32,7 +32,8 @@ async def step(page, scale, f, dom=None):
         # observation. Register/start before the original Python input boundary.
         await page.evaluate(
             """expected => {
-          const probe = {started: performance.now(), ready: null};
+          const probe = {started: performance.now(), startedUnix: Date.now()/1000,
+                         ready: null, readyUnix: null};
           const roots = new Set();
           const discover = root => {
             if (roots.has(root)) return;
@@ -50,7 +51,8 @@ async def step(page, scale, f, dom=None):
                 const range = document.createRange(); range.selectNodeContents(element);
                 const box = range.getBoundingClientRect();
                 if (box.width && box.height) {
-                  probe.ready = performance.now(); probe.observer.disconnect(); return;
+                  probe.ready = performance.now(); probe.readyUnix = Date.now()/1000;
+                  probe.observer.disconnect(); return;
                 }
               }
             }
@@ -72,9 +74,15 @@ async def step(page, scale, f, dom=None):
                 value = await page.evaluate("""() => {
                   const probe = window.__jarvisLoadDOM;
                   probe.observer.disconnect(); delete window.__jarvisLoadDOM;
-                  return probe.ready === null ? null : (probe.ready - probe.started) / 1000;
+                  return {seconds: probe.ready === null ? null :
+                            (probe.ready - probe.started) / 1000,
+                          input_unix: probe.startedUnix, ready_unix: probe.readyUnix};
                 }""")
-            dom.append(value)
+            dom.extend(
+                [value["seconds"], value["input_unix"], value["ready_unix"]]
+                if value is not None
+                else [None, None, None]
+            )
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
@@ -161,38 +169,60 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
 
         evidence["load_host"] = load_diagnostics.host()
         evidence["load_authority"] = await load_diagnostics.authority(f, config, sessions)
-        widget_network = []
+        widget_network, proxy_timings, responses = [], [], []
+
+        async def response_timings(request):
+            reply = await request.response()
+            if reply is not None:
+                from tests.test_dashboard.load_diagnostics import server_timing
+
+                proxy_timings.append(server_timing(await reply.header_value("server-timing")))
 
         def finished(request):
             if request.method == "POST" and urlsplit(request.url).path.endswith(
                 "/dashboard/api/kernel/set_ui_element_value"
             ):
                 widget_network.append(round(request.timing["responseEnd"] / 1000, 4))
+                responses.append(asyncio.create_task(response_timings(request)))
 
         for page in pages:
             page.on("requestfinished", finished)
         resources = load_diagnostics.resources(sessions)
         since = load_diagnostics.query_clock(config, f["dashboard_env"])
-        values = await asyncio.gather(*(current(page) for page in pages))
-        dom = [[] for _ in pages]
-        timings = await asyncio.gather(
-            *(
-                step(page, value + 1 if value < 9 else value - 1, f, observed)
-                for page, value, observed in zip(pages, values, dom, strict=True)
+        batches, browser_clocks = [], []
+        for batch_index in range(5):
+            values = await asyncio.gather(*(current(page) for page in pages))
+            dom = [[] for _ in pages]
+            timings = await asyncio.gather(
+                *(
+                    step(page, value + 1 if value < 9 else value - 1, f, observed)
+                    for page, value, observed in zip(pages, values, dom, strict=True)
+                )
             )
+            p95 = sorted(timings)[math.ceil(len(timings) * 0.95) - 1]
+            batch = {
+                "viewer_count": 10,
+                "queries_per_viewer": 1,
+                "warm_seconds": [round(seconds, 3) for seconds in timings],
+                "warm_p95_seconds": p95,
+                "diagnostic_visible_dom_seconds": [
+                    observed[0] if observed else None for observed in dom
+                ],
+            }
+            browser_clocks.append([(row[1], row[2]) for row in dom])
+            batches.append(batch)
+            if batch_index == 0:
+                # Preserve the original first-cohort boundary and gate exactly.
+                evidence["ten_viewer_load"] = batch | {
+                    "cold_seconds": [round(seconds, 3) for _, seconds in opened],
+                    "eleventh_denied": True,
+                }
+            evidence["repeat_warm_batches"] = batches
+        await asyncio.gather(*responses)
+        evidence["load_proxy_authorization_timings"] = proxy_timings
+        evidence["load_worker_timings"] = load_diagnostics.worker_timings(
+            sessions, config, f["dashboard_env"], since, f, browser_clocks
         )
-        p95 = sorted(timings)[math.ceil(len(timings) * 0.95) - 1]
-        evidence["ten_viewer_load"] = {
-            "viewer_count": 10,
-            "queries_per_viewer": 1,
-            "cold_seconds": [round(seconds, 3) for _, seconds in opened],
-            "warm_seconds": [round(seconds, 3) for seconds in timings],
-            "warm_p95_seconds": p95,
-            "eleventh_denied": True,
-            "diagnostic_visible_dom_seconds": [
-                observed[0] if observed else None for observed in dom
-            ],
-        }
         for page in pages:
             page.remove_listener("requestfinished", finished)
         evidence["load_widget_http_seconds"] = sorted(widget_network)

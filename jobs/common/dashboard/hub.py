@@ -40,33 +40,68 @@ def synchronization_records():
 
 
 def apply_synchronization(db, users, records):
-    """Hub ORM state stays on its event loop; routing still checks native grants."""
-    for account, viewer_name, live in records:
-        bot = orm.User.find(db, account)
-        if bot is None:
-            bot = orm.User(name=account)
-            db.add(bot)
-            db.commit()
-            roles.assign_default_roles(db, bot)
-        if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
-            raise WorkspaceError("dashboard account privilege drift")
-        users[bot]
-        group_name = "dash-" + account
-        group = orm.Group.find(db, group_name)
-        if group is None:
-            group = orm.Group(name=group_name)
-            db.add(group)
-            db.commit()
-        role = roles.create_role(
-            db,
-            {"name": group_name + "-access", "scopes": [f"access:servers!server={account}/"]},
-        )
-        roles.grant_role(db, group, role)
-        if any(other.id != role.id for other in group.roles):
-            raise WorkspaceError("dashboard group privilege drift")
-        human = orm.User.find(db, viewer_name)
-        group.users = [human] if human is not None and live else []
+    """Project fresh native grants without repeated ORM expiration on the Hub loop."""
+    from sqlalchemy.orm import selectinload
+
+    names = {name for account, viewer_name, _ in records for name in (account, viewer_name)}
+    group_names = {"dash-" + account for account, _, _ in records}
+    try:
+        people = {
+            person.name: person
+            for person in db.query(orm.User)
+            .filter(orm.User.name.in_(names))
+            .options(selectinload(orm.User.groups), selectinload(orm.User.roles))
+            .populate_existing()
+        }
+        groups = {
+            group.name: group
+            for group in db.query(orm.Group)
+            .filter(orm.Group.name.in_(group_names))
+            .options(selectinload(orm.Group.roles), selectinload(orm.Group.users))
+            .populate_existing()
+        }
+        access_roles = {
+            role.name: role
+            for role in db.query(orm.Role)
+            .filter(orm.Role.name.in_({name + "-access" for name in group_names}))
+            .populate_existing()
+        }
+        for account, viewer_name, live in records:
+            bot = people.get(account)
+            if bot is None:
+                bot = orm.User(name=account)
+                db.add(bot)
+                db.flush()
+                roles.assign_default_roles(db, bot)
+                people[account] = bot
+            if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
+                raise WorkspaceError("dashboard account privilege drift")
+            users[bot]
+            group_name = "dash-" + account
+            group = groups.get(group_name)
+            if group is None:
+                group = orm.Group(name=group_name)
+                db.add(group)
+                db.flush()
+            role_name = group_name + "-access"
+            expected = [f"access:servers!server={account}/"]
+            role = access_roles.get(role_name)
+            if role is None or role.scopes != expected or role.description is not None:
+                role = roles.create_role(db, {"name": role_name, "scopes": expected}, commit=False)
+                db.flush()
+            roles.grant_role(db, group, role, commit=False)
+            if any(other.id != role.id for other in group.roles):
+                raise WorkspaceError("dashboard group privilege drift")
+            human = people.get(viewer_name)
+            desired = [human] if human is not None and live else []
+            if {person.id for person in group.users} != {person.id for person in desired}:
+                group.users = desired
+        # Commit one projection of the current native records. Every HTTP and
+        # socket permission check still reads native authority independently.
         db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 async def synchronize(db, users):
