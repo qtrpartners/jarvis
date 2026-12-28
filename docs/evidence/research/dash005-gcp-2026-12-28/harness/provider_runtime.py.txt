@@ -1,0 +1,485 @@
+"""Root-only synthetic service and browser proof for the approved private host."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import hashlib
+import json
+import os
+import pwd
+import re
+import ssl
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path("/opt/jarvis-dash005")
+PUBLIC = "https://dash005.jarvis.internal"
+
+
+def metadata(path):
+    request = urllib.request.Request(
+        "http://metadata.google.internal/computeMetadata/v1/" + path,
+        headers={"Metadata-Flavor": "Google"},
+    )
+    with urllib.request.urlopen(request, timeout=5) as reply:
+        return reply.read().decode()
+
+
+def world():
+    assert os.geteuid() == 0 and metadata("project/project-id") == "qtr-jarvis-stage"
+    assert metadata("instance/name") == "dash005-20261228"
+    return json.loads((ROOT / "provider/world.json").read_text())
+
+
+def tls():
+    reference = json.loads((ROOT / "tls-reference.json").read_text())
+    version = reference["version"]
+    assert re.fullmatch(
+        r"projects/(?:qtr-jarvis-stage|793552056690)/secrets/dash005-20261228-tls/versions/1",
+        version,
+    )
+    token = json.loads(metadata("instance/service-accounts/default/token"))[
+        "access_token"
+    ]
+    request = urllib.request.Request(
+        "https://secretmanager.googleapis.com/v1/" + version + ":access",
+        headers={"Authorization": "Bearer " + token},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        body = json.load(response)
+    values = json.loads(base64.b64decode(body["payload"]["data"], validate=True))
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+
+    certificate = x509.load_pem_x509_certificate(values["certificate"].encode())
+    key = serialization.load_pem_private_key(
+        values["private_key"].encode(), password=None
+    )
+    assert (
+        certificate.fingerprint(hashes.SHA256()).hex()
+        == reference["certificate_sha256"]
+    )
+    assert (
+        certificate.public_key().public_numbers() == key.public_key().public_numbers()
+    )
+    directory = Path("/run/dash005-tls")
+    directory.mkdir(mode=0o700, exist_ok=True)
+    for name, field in [
+        ("server.pem", "certificate"),
+        ("server.key", "private_key"),
+        ("ca.pem", "ca_certificate"),
+    ]:
+        path = directory / name
+        path.write_text(values[field])
+        path.chmod(0o600)
+    return reference
+
+
+def serve():
+    w = world()
+    tls()
+    users = w["users"]
+    for actor, user in users.items():
+        name = user["username"]
+        assert re.fullmatch("[a-z][a-z0-9_]{0,62}", name) and name not in {
+            "root",
+            "daemon",
+            "nobody",
+        }
+        try:
+            account = pwd.getpwnam(name)
+            assert account.pw_uid >= 1000 and account.pw_shell == "/usr/sbin/nologin"
+        except KeyError:
+            subprocess.run(
+                ["useradd", "--no-create-home", "--shell", "/usr/sbin/nologin", name],
+                check=True,
+                capture_output=True,
+            )
+        subprocess.run(
+            ["chpasswd"],
+            input=name + ":fixture-" + actor + "-only\n",
+            text=True,
+            check=True,
+            capture_output=True,
+        )
+    # This is the only service instance on the new task host. Requests keep their
+    # actual hostname; only the trusted TLS terminator sets forwarded headers.
+    site = Path("/etc/nginx/conf.d/dash005.conf")
+    site.write_text("""map $http_upgrade $dash005_connection { default upgrade; '' close; }
+server { listen 443 ssl default_server; server_name _;
+ ssl_certificate /run/dash005-tls/server.pem; ssl_certificate_key /run/dash005-tls/server.key;
+ access_log off; return 444; }
+server { listen 443 ssl; server_name dash005.jarvis.internal *.dash005.jarvis.internal;
+ ssl_certificate /run/dash005-tls/server.pem; ssl_certificate_key /run/dash005-tls/server.key;
+ ssl_protocols TLSv1.2 TLSv1.3; server_tokens off; access_log off;
+ error_log /var/log/jarvis/dash005-nginx-error.log crit;
+ client_max_body_size 5m;
+ location / { proxy_pass http://127.0.0.1:8000; proxy_http_version 1.1;
+ proxy_set_header Host $http_host; proxy_set_header X-Forwarded-Proto https;
+ proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Real-IP $remote_addr;
+ proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection $dash005_connection;
+ proxy_read_timeout 130s; proxy_buffering off; }
+}
+""")
+    default = Path("/etc/nginx/sites-enabled/default")
+    if default.is_symlink():
+        default.unlink()
+    subprocess.run(["nginx", "-t"], check=True, capture_output=True)
+    subprocess.run(["systemctl", "restart", "nginx"], check=True)
+    environment = dict(os.environ) | w["env"]
+    environment["PATH"] = (
+        str(ROOT / "source/docker/workspace/proxy/node_modules/.bin")
+        + os.pathsep
+        + environment["PATH"]
+    )
+    os.execve(
+        sys.executable,
+        [
+            sys.executable,
+            "-m",
+            "jobs.common.workspaces.hub",
+            "--config",
+            str(ROOT / "provider/hub-config.json"),
+        ],
+        environment,
+    )
+
+
+async def probe(
+    *, bob_denied=False, load=False, hold=False, after_load=None, after_ready=None
+):
+    import httpx
+    from jobs.common.dashboard.models import Release
+    from playwright.async_api import async_playwright
+    from tests.test_dashboard.load_browser import current, step
+
+    w = world()
+    release = Release.model_validate(w["release"])
+    reference = json.loads((ROOT / "tls-reference.json").read_text())
+    context = ssl.create_default_context(cafile="/run/dash005-tls/ca.pem")
+    async with (
+        httpx.AsyncClient(verify=context, trust_env=False, timeout=5) as client,
+        asyncio.timeout(120),
+    ):
+        while True:
+            try:
+                reply = await client.get(PUBLIC + "/hub/login")
+                if reply.status_code == 200:
+                    break
+            except httpx.HTTPError:
+                pass
+            await asyncio.sleep(0.5)
+    elapsed = []
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(
+            headless=True,
+            args=[
+                "--no-sandbox",
+                "--ignore-certificate-errors-spki-list="
+                + reference["spki_sha256_base64"],
+            ],
+        )
+        contexts = []
+        pages = []
+        initial_scales = []
+        diagnostics = []
+        try:
+            for actor in ("alice", "bob"):
+                ctx = await browser.new_context(ignore_https_errors=False)
+                contexts.append(ctx)
+                page = await ctx.new_page()
+                record = {
+                    "actor": actor,
+                    "events": [],
+                    "cookie_blocks": [],
+                    "socket_statuses": [],
+                }
+                diagnostics.append(record)
+
+                def note(kind, value, record=record):
+                    record["events"].append({"kind": kind, "value": value})
+                    record["events"] = record["events"][-100:]
+
+                page.on(
+                    "framenavigated",
+                    lambda frame, note=note, page=page: (
+                        note(
+                            "main_frame",
+                            {
+                                "host": urlsplit(frame.url).hostname,
+                                "path": urlsplit(frame.url).path,
+                            },
+                        )
+                        if frame == page.main_frame
+                        else None
+                    ),
+                )
+                page.on(
+                    "response",
+                    lambda response, note=note: (
+                        note(
+                            "http_error",
+                            {
+                                "status": response.status,
+                                "host": urlsplit(response.url).hostname,
+                                "path": urlsplit(response.url).path,
+                            },
+                        )
+                        if response.status >= 400
+                        else None
+                    ),
+                )
+                page.on(
+                    "pageerror",
+                    lambda error, note=note: note(
+                        "page_error_type", type(error).__name__
+                    ),
+                )
+                cdp = await ctx.new_cdp_session(page)
+                await cdp.send("Network.enable")
+                cdp.on(
+                    "Network.webSocketHandshakeResponseReceived",
+                    lambda event, record=record: record["socket_statuses"].append(
+                        event["response"]["status"]
+                    ),
+                )
+                cdp.on(
+                    "Network.responseReceivedExtraInfo",
+                    lambda event, record=record: record["cookie_blocks"].extend(
+                        {
+                            "direction": "response",
+                            "reasons": cookie.get("blockedReasons", []),
+                        }
+                        for cookie in event.get("blockedCookies", [])
+                    ),
+                )
+                cdp.on(
+                    "Network.requestWillBeSentExtraInfo",
+                    lambda event, record=record: record["cookie_blocks"].extend(
+                        {
+                            "direction": "request",
+                            "name": cookie.get("cookie", {}).get("name"),
+                            "reasons": cookie.get("blockedReasons", []),
+                        }
+                        for cookie in event.get("associatedCookies", [])
+                        if cookie.get("blockedReasons")
+                    ),
+                )
+                page.set_default_navigation_timeout(120000)
+                await page.goto(PUBLIC + "/hub/login?next=%2Fhub%2Fhome")
+                await page.locator('input[name="username"]').fill(
+                    w["users"][actor]["username"]
+                )
+                await page.locator('input[name="password"]').fill(
+                    "fixture-" + actor + "-only"
+                )
+                await page.locator(
+                    'input[type="submit"],button[type="submit"]'
+                ).first.click()
+                await page.wait_for_url("**/hub/home", timeout=30000)
+                started = time.monotonic()
+                response = await page.goto(PUBLIC + "/hub/dashboards/demo")
+                if actor == "bob" and bob_denied:
+                    assert response.status == 403
+                    continue
+                assert response.status == 200
+                print(
+                    json.dumps(
+                        {
+                            "stage": "dashboard-route",
+                            "actor": actor,
+                            "path": urlsplit(page.url).path,
+                        }
+                    ),
+                    flush=True,
+                )
+                if (
+                    "/dashboard/" not in page.url
+                    and "/oauth2/authorize" not in page.url
+                ):
+                    await page.get_by_role(
+                        "button", name="Open dashboard", exact=True
+                    ).click(timeout=120000)
+                await page.wait_for_url(
+                    lambda url: (
+                        "/dashboard/" in str(url) or "/oauth2/authorize" in str(url)
+                    ),
+                    timeout=120000,
+                )
+                # A redirect may reach OAuth after the first app URL is observed.
+                # Complete only the actual Hub consent form; retain the cold bound.
+                async with asyncio.timeout(120):
+                    while not await page.get_by_role("slider").is_visible():
+                        if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
+                            await page.locator(
+                                'button[type="submit"],input[type="submit"]'
+                            ).first.click()
+                        await asyncio.sleep(0.1)
+                scale = await current(page)
+                initial_scales.append(scale)
+                await page.get_by_text(
+                    f"Mean close: {release.manifest.metrics['mean_close'] * scale:.4f}",
+                    exact=True,
+                ).wait_for(timeout=30000)
+                duration = time.monotonic() - started
+                assert duration <= 120, (
+                    "cold readiness exceeded the unchanged 120-second gate"
+                )
+                elapsed.append(duration)
+                assert urlsplit(page.url).scheme == "https"
+                assert urlsplit(page.url).hostname.endswith(".dash005.jarvis.internal")
+                assert urlsplit(page.url).hostname != "dash005.jarvis.internal"
+                pages.append(page)
+            assert len({urlsplit(p.url).hostname for p in pages}) == len(pages)
+            if pages:
+                await step(
+                    pages[0], 3 if initial_scales[0] != 3 else 4, {"release": release}
+                )
+                if len(pages) == 2:
+                    unchanged = (
+                        release.manifest.metrics["mean_close"] * initial_scales[1]
+                    )
+                    await (
+                        pages[1]
+                        .get_by_text(
+                            f"Mean close: {unchanged:.4f}",
+                            exact=True,
+                        )
+                        .wait_for(timeout=30000)
+                    )
+            load_evidence = {}
+            if load:
+                from provider_load import qualify
+
+                await qualify(
+                    browser, contexts, pages, w, release, context, load_evidence
+                )
+                (ROOT / "provider/provider-https-load.json").write_text(
+                    json.dumps(load_evidence, indent=2) + "\n"
+                )
+                if after_load is not None:
+                    await after_load(
+                        browser, contexts, pages, w, release, context, load_evidence
+                    )
+                    (ROOT / "provider/provider-https-load.json").write_text(
+                        json.dumps(load_evidence, indent=2) + "\n"
+                    )
+            result = {
+                "observed_at": datetime.now(UTC).isoformat(),
+                "hostname": "dash005.jarvis.internal",
+                "tls_certificate_sha256": reference["certificate_sha256"],
+                "tls_scoped_pin": True,
+                "distinct_viewer_origins": [urlsplit(p.url).hostname for p in pages],
+                "individual_logins": 2,
+                "allowed_viewers": len(pages),
+                "bob_denied": bob_denied,
+                "independent_widgets": len(pages) == 2,
+                "cold_seconds": elapsed,
+                "registry_release": w["release_id"],
+                "metrics_sha256": hashlib.sha256(
+                    json.dumps(
+                        release.manifest.metrics, sort_keys=True, separators=(",", ":")
+                    ).encode()
+                ).hexdigest(),
+                "instance_id": metadata("instance/id"),
+                "host_boot_id": Path("/proc/sys/kernel/random/boot_id")
+                .read_text()
+                .strip(),
+                "pilot_observation": False,
+                "https_load_batch_p95_seconds": [
+                    row["warm_p95_seconds"]
+                    for row in load_evidence.get("repeat_warm_batches", [])
+                ],
+            }
+            path = (
+                ROOT
+                / "provider"
+                / (
+                    "restored-readiness.json"
+                    if bob_denied
+                    else "initial-readiness.json"
+                )
+            )
+            path.write_text(json.dumps(result, indent=2) + "\n")
+            if after_ready is not None:
+                await after_ready(browser, contexts, pages, w, release, context, result)
+            if hold:
+                while True:
+                    value = await current(pages[0])
+                    await step(
+                        pages[0],
+                        value + 1 if value < 9 else value - 1,
+                        {"release": release},
+                    )
+                    (ROOT / "provider/live-heartbeat.json").write_text(
+                        json.dumps(
+                            {
+                                "observed_at": datetime.now(UTC).isoformat(),
+                                "instance_id": result["instance_id"],
+                                "active_widget_verified": True,
+                                "pilot_observation": False,
+                            }
+                        )
+                        + "\n"
+                    )
+                    await asyncio.sleep(5)
+            return result
+        except BaseException:
+            for record, context in zip(diagnostics, contexts, strict=True):
+                record["cookies"] = [
+                    {key: value for key, value in cookie.items() if key != "value"}
+                    for cookie in await context.cookies()
+                ]
+                for page in context.pages:
+                    record["last_page"] = {
+                        "host": urlsplit(page.url).hostname,
+                        "path": urlsplit(page.url).path,
+                        "title": await page.title(),
+                        "sliders": await page.get_by_role("slider").count(),
+                    }
+                    await page.screenshot(
+                        path=str(
+                            ROOT
+                            / "provider"
+                            / ("readiness-" + record["actor"] + ".png")
+                        ),
+                        full_page=True,
+                    )
+            (ROOT / "provider/readiness-diagnostic.json").write_text(
+                json.dumps(diagnostics, indent=2) + "\n"
+            )
+            raise
+        finally:
+            for ctx in contexts:
+                await ctx.close()
+            await browser.close()
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "action", choices=["serve", "probe", "probe-held", "load", "restored-probe"]
+    )
+    args = parser.parse_args()
+    if args.action == "serve":
+        serve()
+    else:
+        print(
+            json.dumps(
+                asyncio.run(
+                    probe(
+                        bob_denied=args.action == "restored-probe",
+                        load=args.action == "load",
+                        hold=args.action == "probe-held",
+                    )
+                )
+            )
+        )

@@ -1,0 +1,120 @@
+{
+  "started_at": "2026-12-28T16:15:19.507994+00:00",
+  "pilot_observation": false,
+  "working_date": null,
+  "accepted": false,
+  "human_review": "pending",
+  "fixture_reset": {
+    "fixture_reset_at": "2026-12-28T16:15:19.579590+00:00",
+    "scope": "original approved synthetic grants only; new owner action, not backup authority",
+    "bob_personal_raw_grants_removed": true
+  },
+  "release_controls": {
+    "unhealthy_candidate_preserves_release": true,
+    "unhealthy_candidate_seconds": 18.729390913999993,
+    "candidate_cancellation_seconds": 1.148362270000007,
+    "successful_update": true,
+    "current_grant_rollback": true,
+    "final_version": 13
+  },
+  "registry_recovery": {
+    "scope": "owned SQL registry loss on same provider host; physical provider-host RTO is a separate pre-pilot result",
+    "rpo_seconds": 1.181415,
+    "rto_seconds": 68.21791068599998,
+    "service_unavailable_at": "2026-12-28T16:16:43.466560+00:00",
+    "registry_fault_at": "2026-12-28T16:16:45.373768+00:00",
+    "includes_drain_backup_and_reactivation": true,
+    "independent_backup_sha256": "d557e0435f85008f38978b7f1451902c423b262adfbb23563f920f058e076767",
+    "stale_grants_blocked": true,
+    "current_revocation_replayed": true,
+    "reviewed_metric_reproduced": true,
+    "charges_retained": true
+  },
+  "viewers": {
+    "observed_at": "2026-12-28T16:23:24.090994+00:00",
+    "hostname": "dash005.jarvis.internal",
+    "tls_certificate_sha256": "1a1719f65ff5ce2ca158d5813ea5217375397b4a64b34445534bc56bca315059",
+    "tls_scoped_pin": true,
+    "distinct_viewer_origins": [
+      "u-dasha3bc--a209a9c.dash005.jarvis.internal",
+      "u-dashb3bc--4d373b8.dash005.jarvis.internal"
+    ],
+    "individual_logins": 2,
+    "allowed_viewers": 2,
+    "bob_denied": false,
+    "independent_widgets": true,
+    "cold_seconds": [
+      11.26023672499997,
+      29.625723955000012
+    ],
+    "registry_release": "bfed9d8c967848958c3785fe5ae97379",
+    "metrics_sha256": "8b5feed7e98b74517ac847087ca124c6223940ca083314bc6d4979d41ea14d61",
+    "instance_id": "6192284370663884062",
+    "host_boot_id": "652e90f8-5fa8-4477-a7d3-e8eae350383a",
+    "pilot_observation": false,
+    "https_load_batch_p95_seconds": [
+      1.3501983029999565,
+      1.3539997049999783,
+      1.357635822999896,
+      1.3623474089999945,
+      1.3655521050000061
+    ]
+  },
+  "ten_viewer_phase_including_admission_seconds": 331.59375624300003,
+  "absolute_lease": {
+    "configured_ttl_seconds": 900,
+    "active_widget_rounds": 75,
+    "terminal_states": [
+      "ttl",
+      "ttl"
+    ],
+    "cleanup_lag_seconds": [
+      1.856622,
+      2.28164
+    ],
+    "expired_tokens_denied": true,
+    "actual_duration_not_accelerated": true
+  },
+  "final_backup": {
+    "bucket": "qtr-jarvis-stage-dash005-20261228",
+    "name": "snapshots/0767303968494ba8a4a22aa47d9aeb23.tar.gz",
+    "generation": "1798475964691246",
+    "bytes": 2110885,
+    "sha256": "c149928e41782c6e5ce18de75456bec52f0d5c4bc664da7b548af54f8a0ed955",
+    "started_at": "2026-12-28T16:39:23.894560+00:00",
+    "completed_at": "2026-12-28T16:39:24.703503+00:00",
+    "instance_id": "6192284370663884062",
+    "registry_database": "rex004_66f5102525b6",
+    "sql_dump_bytes": 8549671,
+    "hub_metadata": "native PostgreSQL, separate login/database",
+    "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031"
+  },
+  "cleanup": {
+    "finished_at": "2026-12-28T16:39:23.698755+00:00",
+    "instance_id": "6192284370663884062",
+    "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+    "owner_unpublish_and_durable_retry": true,
+    "cleanup": {
+      "containers": 0,
+      "networks": 0,
+      "home_images": 0
+    },
+    "live_registry_sessions": 0,
+    "historical_admission_count": 49,
+    "retained_cpu_seconds": "89670",
+    "retained_memory_seconds": "179340",
+    "elapsed_seconds": 0.3680914419999226,
+    "final_state": "unpublished",
+    "pilot_observation": false,
+    "service_acceptance": false
+  },
+  "completed_at": "2026-12-28T16:39:24.706518+00:00",
+  "checks_passed": true,
+  "harness_sha256": {
+    "provider_pilot.py": "b142816ba83a73892749914edc096ebc574c6d38e16e9cd362d0ed53167ee0f0",
+    "provider_runtime.py": "b18bd52251b1888bc93e8bd840c293fd19c9653476b19c1fb8488faacc4da4a6",
+    "provider_load.py": "afc1d6e292526d1a2f7afe22dfb1c41b48965d3b131a814cef0cab58df748587",
+    "provider_backup.py": "ddf3f5143458a68476bc5300b45d57c067866f9b92d493ac3c46e514c1bde87e",
+    "provider_cleanup.py": "9e2cdfdf76d5b03e8a530fd990907836f980ded05a6816de6e5561fbe0db4e8f"
+  }
+}

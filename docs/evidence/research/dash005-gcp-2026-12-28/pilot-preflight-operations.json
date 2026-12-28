@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-12-28T15:34:22.700176+00:00",
+  "pilot_observation": false,
+  "working_date": null,
+  "accepted": false,
+  "human_review": "pending",
+  "fixture_reset": {
+    "fixture_reset_at": "2026-12-28T15:34:22.770831+00:00",
+    "scope": "original approved synthetic grants only; new owner action, not backup authority",
+    "bob_personal_raw_grants_removed": true
+  },
+  "release_controls": {
+    "unhealthy_candidate_preserves_release": true,
+    "unhealthy_candidate_seconds": 18.5664834910001,
+    "candidate_cancellation_seconds": 1.1315058310001405,
+    "successful_update": true,
+    "current_grant_rollback": true,
+    "final_version": 9
+  },
+  "completed_at": "2026-12-28T15:35:22.829642+00:00",
+  "checks_passed": true
+}

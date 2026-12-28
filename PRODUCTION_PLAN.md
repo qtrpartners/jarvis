@@ -82,8 +82,11 @@ reconciles the unmerged desktop/browser drafts with current production decisions
 P8.9 / REX-009 adds [live Marimo dashboard publishing](docs/marimo-dashboard-project-plan.md):
 reviewed run-mode apps at stable authenticated URLs, explicit individual/group
 audiences, governed data access, isolated viewer sessions and managed release,
-revocation and recovery. This is planned work, separate from private editors,
-immutable HTML/PDF reports and shared notebook editing. Anonymous/public-internet
+revocation and recovery. Implementation and fixed-host load qualification are in progress with an
+[approved GCP deployment and measured recovery record](docs/dashboard-gcp-qualification-2026-12-28.md).
+Human integration, actual pilot observations and explicit acceptance remain open.
+Private editors, immutable HTML/PDF reports and shared notebook editing retain
+their separate scope. Anonymous/public-internet
 dashboard sharing remains outside the initial delivery contract.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
@@ -1209,18 +1212,20 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
   DASH-002's owner workflow, isolated authenticated candidate checks and transactional
   update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
-  at source `a87e7f6`. Registry/controller recovery also passes. The native trial
-  records ten active viewers, 1.986-second warm p95, at most 24.800-second cold
-  readiness, denied eleventh admission and zero owned residue. Repeats miss the
-  two-second target. Stronger `d556b3c` group/source revocation preserves nine/eight
-  peers, but active unpublish finds a cleanup race and leaves two networks/homes.
-  The coordinated cleanup correction at `5165a18` stops all eight peers and leaves
-  zero containers/networks/homes; repeat p95 remains 2.556 seconds, failing. The
-  preparation-cleanup/native SQL batching follow-up needs fresh qualification.
-  The original gate and all passing/failing evidence remain retained.
-  The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
-  28–31 / January 4 dates. Its exact deployment/cost bound, actual observations
-  and final provider, browser and owner gates remain required.
+  at approved source `d50690b`. #154 and #156 merged in order after explicit human
+  approval and passing fixed-host recovery (RPO 31.189 seconds, RTO 355.586 seconds).
+  The resulting main tree exactly matches the qualified source. Five fixed-host
+  native load batches pass at 1.367–1.411 seconds p95; private-TLS batches pass at
+  1.349–1.384 seconds, with the unchanged two-second/ten-viewer gate. Idle cleanup,
+  reconnect and release controls pass. Earlier failures remain retained in the
+  [GCP qualification](docs/dashboard-gcp-qualification-2026-12-28.md).
+  Full observer rehearsal passes registry recovery, live revocation/unpublish and
+  actual 900-second leases. Post-merge shared-runner load CI fails at 2.544 seconds;
+  CI correction/review remains a launch gate. The separate dashboard pilot has approved
+  December 28–31 / January 4 dates, USD 11 GCP cap, USD 5 cleanup reserve, exact
+  private hostname/TLS reference and a USD 10.9595 modeled bound within USD 25.
+  Five actual observations and explicit acceptance remain open; editor evidence
+  is independent.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session
@@ -1231,7 +1236,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
   is denied, user/group removal closes access, and host replacement recovers the
   URL and retained release. Require the five-working-day staging pilot and named
   research/security/data/operations acceptance; qualify providers under REX-008.
-  Draft PR #156 implements the native release/group/gateway/data component slice;
+  Merged PR #156 implements the native release/group/gateway/data component slice;
   its Linux/browser proof does not establish complete service or deployment
   acceptance. The [engineering checkpoint](docs/research-integrated-acceptance-status-2026-12-27.md)
   retains exact proof scope and remaining blocking gates.
@@ -1547,7 +1552,7 @@ includes the current-code survey, production-template guidance, deployment and
 recovery integration, and explicit acceptance gates. See P8.1 for current component
 and pilot status. The [dashboard plan](docs/marimo-dashboard-project-plan.md) adds
 required live run-mode publication under P8.9 / REX-009. A partial synthetic native
-slice is implemented in draft PR #156; full service/provider acceptance remains open.
+slice is integrated through PR #156; full service/provider acceptance remains open.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks

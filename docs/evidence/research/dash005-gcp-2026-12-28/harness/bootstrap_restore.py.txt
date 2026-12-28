@@ -1,0 +1,269 @@
+"""Standard-library restore entry point on the immutable clean bootstrap image."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path("/opt/jarvis-dash005")
+
+
+def metadata(path):
+    request = urllib.request.Request(
+        "http://metadata.google.internal/computeMetadata/v1/" + path,
+        headers={"Metadata-Flavor": "Google"},
+    )
+    with urllib.request.urlopen(request, timeout=5) as reply:
+        return reply.read().decode()
+
+
+def main():
+    assert os.geteuid() == 0 and metadata("project/project-id") == "qtr-jarvis-stage"
+    assert metadata("instance/name") == "dash005-20261228"
+    assert metadata("instance/attributes/dash005-phase") == "run"
+    assert not (ROOT / "source").exists()
+    manifest = json.loads((ROOT / "recovery-manifest.json").read_text())
+    reference = manifest["base"]
+    assert reference["bucket"] == "qtr-jarvis-stage-dash005-20261228"
+    assert reference["name"] == "base/immutable-d50690b.tar.gz"
+    assert 0 < reference["bytes"] <= 1_900_000_000
+    token = json.loads(metadata("instance/service-accounts/default/token"))[
+        "access_token"
+    ]
+    url = (
+        "https://storage.googleapis.com/storage/v1/b/"
+        + reference["bucket"]
+        + "/o/"
+        + urllib.parse.quote(reference["name"], safe="")
+        + "?alt=media&generation="
+        + reference["generation"]
+    )
+    request = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    archive_path = ROOT / "base.tar.gz"
+    total = 0
+    digest = hashlib.sha256()
+    if archive_path.exists():
+        total = archive_path.stat().st_size
+        digest.update(archive_path.read_bytes())
+    else:
+        with (
+            urllib.request.urlopen(request, timeout=120) as reply,
+            archive_path.open("xb") as output,
+        ):
+            while block := reply.read(1024**2):
+                total += len(block)
+                assert total <= reference["bytes"]
+                digest.update(block)
+                output.write(block)
+    assert total == reference["bytes"] and digest.hexdigest() == reference["sha256"]
+    with tarfile.open(archive_path, "r:gz") as archive:
+        # The pinned Node tools copied /usr/local; unused Yarn aliases refer
+        # to an unbundled /opt tree. Exclude exactly those two dangling aliases.
+        members = [
+            m
+            for m in archive.getmembers()
+            if m.name not in {"tools/node/bin/yarn", "tools/node/bin/yarnpkg"}
+        ]
+        for member in members:
+            if member.name == "tools/node/bin/nodejs":
+                assert member.issym() and member.linkname == "/usr/local/bin/node"
+                member.linkname = "node"
+        assert sum(m.size for m in members) <= 20 * 1024**3
+        for member in members:
+            name = Path(member.name)
+            assert not name.is_absolute() and ".." not in name.parts
+            assert member.isfile() or member.isdir() or member.issym() or member.islnk()
+            if member.issym():
+                target = Path(member.linkname)
+                absolute = Path(
+                    os.path.normpath(
+                        target if target.is_absolute() else ROOT / name.parent / target
+                    )
+                )
+                assert absolute.is_relative_to(ROOT)
+                member.linkname = os.path.relpath(absolute, ROOT / name.parent)
+            if member.islnk():
+                target = Path(member.linkname)
+                assert not target.is_absolute() and ".." not in target.parts
+        # The pinned archive has passed path/link/type and complete SHA checks.
+        archive.extractall(ROOT, members=members, filter="data") if hasattr(
+            tarfile, "data_filter"
+        ) else archive.extractall(ROOT, members=members)
+    archive_path.unlink()
+    Path("/run/dash005-empty-apt-lists").mkdir(mode=0o700, exist_ok=True)
+    debs = sorted(str(p) for p in (ROOT / "recovery-debs").glob("*.deb"))
+    assert 0 < len(debs) <= 250
+    subprocess.run(
+        [
+            "apt-get",
+            "-o",
+            "Dir::Etc::sourcelist=/dev/null",
+            "-o",
+            "Dir::Etc::sourceparts=-",
+            "-o",
+            "Dir::State::lists=/run/dash005-empty-apt-lists",
+            "-o",
+            "APT::Sandbox::User=root",
+            "install",
+            "-y",
+            "--no-install-recommends",
+            *debs,
+        ],
+        env=os.environ | {"DEBIAN_FRONTEND": "noninteractive"},
+        check=True,
+        capture_output=True,
+        timeout=120,
+    )
+    shutil.copyfile(
+        ROOT / "host-agent-metrics.yaml", "/etc/google-cloud-ops-agent/config.yaml"
+    )
+    subprocess.run(["systemctl", "restart", "google-cloud-ops-agent"], check=True)
+    image = manifest["runtime_image"]
+    assert image == metadata("instance/attributes/dash005-runtime-image")
+    auth = Path("/run/dash005-registry-auth")
+    auth.mkdir(mode=0o700)
+    environment = os.environ | {"DOCKER_CONFIG": str(auth)}
+    token = json.loads(metadata("instance/service-accounts/default/token"))[
+        "access_token"
+    ]
+    subprocess.run(
+        [
+            "docker",
+            "login",
+            "--username",
+            "oauth2accesstoken",
+            "--password-stdin",
+            "us-central1-docker.pkg.dev",
+        ],
+        input=token.encode(),
+        env=environment,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["docker", "pull", image],
+        env=environment,
+        check=True,
+        capture_output=True,
+        timeout=180,
+    )
+    (auth / "config.json").unlink()
+    auth.rmdir()
+    gateway = subprocess.check_output(
+        [
+            "docker",
+            "network",
+            "inspect",
+            "bridge",
+            "--format",
+            "{{(index .IPAM.Config 0).Gateway}}",
+        ],
+        text=True,
+    ).strip()
+    os.chown(ROOT / "source/.runtime/tls/server.key", 999, 999)
+    (ROOT / "source/.runtime/tls/server.key").chmod(0o600)
+    (ROOT / "source/.runtime/tls/server.crt").chmod(0o644)
+    (ROOT / "source/.runtime/tls").chmod(0o755)
+    data = ROOT / "postgres-data"
+    data.mkdir(mode=0o700)
+    subprocess.run(
+        [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            "jarvis-dashboard-db",
+            "--label",
+            "com.jarvis.task=rex008-dashboard",
+            "--restart=always",
+            "-e",
+            "POSTGRES_DB=postgres",
+            "-e",
+            "POSTGRES_PASSWORD=jarvis-test-only",
+            "-p",
+            "127.0.0.1:15432:5432",
+            "-p",
+            gateway + ":15432:5432",
+            "-v",
+            str(data) + ":/var/lib/postgresql/data",
+            "-v",
+            str(ROOT / "source/.runtime/tls") + ":/certs:ro",
+            "postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa",
+            "-c",
+            "ssl=on",
+            "-c",
+            "ssl_cert_file=/certs/server.crt",
+            "-c",
+            "ssl_key_file=/certs/server.key",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    import time
+
+    ready = False
+    for _ in range(30):
+        if (
+            subprocess.run(
+                [
+                    "docker",
+                    "exec",
+                    "jarvis-dashboard-db",
+                    "pg_isready",
+                    "-U",
+                    "postgres",
+                ],
+                capture_output=True,
+                check=False,
+            ).returncode
+            == 0
+        ):
+            ready = True
+            break
+        time.sleep(1)
+    assert ready
+    python = str(ROOT / "source/.venv/bin/python")
+    environment = os.environ | {
+        "PYTHONPATH": str(ROOT / "source") + ":" + str(ROOT),
+        "PLAYWRIGHT_BROWSERS_PATH": str(ROOT / "browsers"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    subprocess.run(
+        [
+            python,
+            str(ROOT / "provider_backup.py"),
+            "restore",
+            "--manifest",
+            str(ROOT / "recovery-manifest.json"),
+        ],
+        cwd=ROOT / "source",
+        env=environment,
+        check=True,
+    )
+    shutil.copyfile(
+        ROOT / "hub.service", "/etc/systemd/system/jarvis-dash005-hub.service"
+    )
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    subprocess.run(
+        ["systemctl", "enable", "--now", "jarvis-dash005-hub"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [python, str(ROOT / "provider_runtime.py"), "restored-probe"],
+        cwd=ROOT / "source",
+        env=environment,
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    main()

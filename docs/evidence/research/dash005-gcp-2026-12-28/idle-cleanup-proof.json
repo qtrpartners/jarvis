@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-28T15:21:58.843339+00:00",
+  "natural_idle_expiry_seconds": 120,
+  "live_sessions": 0,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0
+  },
+  "publication_still_active": true,
+  "pilot_observation": false
+}

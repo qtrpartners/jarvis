@@ -1,0 +1,286 @@
+"""Remove only this task's retained resources after their approved expiry."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+import plistlib
+import re
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+GC = "/Users/josh/.local/share/jarvis-bootstrap/tools/google-cloud-sdk/bin/gcloud"
+TF = "/Users/josh/.local/share/jarvis-bootstrap/tools/terraform-1.13.3/terraform"
+PROJECT = "qtr-jarvis-stage"
+BUCKET = "qtr-jarvis-stage-dash005-20261228"
+PREFIX = "dash005-20261228"
+UTC = dt.timezone.utc
+
+
+def instant(value):
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def run(args, **kwargs):
+    return subprocess.run(
+        args, check=True, capture_output=True, text=True, timeout=900, **kwargs
+    )
+
+
+def token():
+    return run([GC, "auth", "print-access-token", "--quiet"]).stdout.strip()
+
+
+def api(path, bearer, method="GET"):
+    request = urllib.request.Request(
+        "https://storage.googleapis.com/storage/v1/" + path,
+        headers={"Authorization": "Bearer " + bearer},
+        method=method,
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        body = response.read()
+        return json.loads(body) if body else {}
+
+
+def objects(bearer, *, soft=False):
+    rows, cursor = [], None
+    while True:
+        params = {"maxResults": "1000"}
+        if soft:
+            params["softDeleted"] = "true"
+        if cursor:
+            params["pageToken"] = cursor
+        result = api("b/" + BUCKET + "/o?" + urllib.parse.urlencode(params), bearer)
+        rows.extend(result.get("items", []))
+        assert len(rows) <= 1000
+        cursor = result.get("nextPageToken")
+        if not cursor:
+            return rows
+
+
+def bucket_guard(bearer):
+    data = api("b/" + BUCKET, bearer)
+    assert data["name"] == BUCKET and data["location"].lower() == "us-central1"
+    assert int(data["projectNumber"]) == 793552056690
+    assert int(data["retentionPolicy"]["retentionPeriod"]) == 14 * 86400
+    assert int(data["softDeletePolicy"]["retentionDurationSeconds"]) == 7 * 86400
+    assert not data.get("defaultEventBasedHold", False)
+    return data
+
+
+def infrastructure(plan, apply):
+    state = json.loads((ROOT / "terraform.tfstate").read_text())
+    current = []
+    for resource in state["resources"]:
+        if resource["mode"] != "managed" or resource["type"] == "google_storage_bucket":
+            continue
+        for item in resource["instances"]:
+            address = resource["type"] + "." + resource["name"]
+            if "index_key" in item:
+                address += "[" + json.dumps(item["index_key"]) + "]"
+            current.append(address)
+    assert set(current) <= set(plan["infrastructure_addresses"])
+    if not current:
+        return {"deleted": [], "already_absent": True}
+    bearer = token()
+    bucket_guard(bearer)
+    reply = run(
+        [
+            GC,
+            "compute",
+            "instances",
+            "describe",
+            PREFIX,
+            "--project=" + PROJECT,
+            "--zone=us-central1-a",
+            "--format=json",
+            "--quiet",
+        ]
+    )
+    vm = json.loads(reply.stdout)
+    assert vm["status"] == "TERMINATED" and vm["labels"]["task"] == PREFIX
+    assert all(d["source"].endswith("/" + PREFIX + "-validation") for d in vm["disks"])
+    env = os.environ | {"GOOGLE_OAUTH_ACCESS_TOKEN": bearer}
+    args = [
+        TF,
+        "plan",
+        "-destroy",
+        "-input=false",
+        "-no-color",
+        "-out=retention-infrastructure.tfplan",
+        *["-target=" + x for x in sorted(current)],
+    ]
+    result = run(args, env=env)
+    (ROOT / "retention-infrastructure-plan.txt").write_text(result.stdout)
+    proposed = json.loads(
+        run([TF, "show", "-json", "retention-infrastructure.tfplan"]).stdout
+    )
+    changes = []
+    for item in proposed["resource_changes"]:
+        change = item["change"]
+        if change["actions"] == ["no-op"]:
+            continue
+        assert item["address"] in plan["infrastructure_addresses"]
+        assert change["actions"] == ["delete"]
+        assert PREFIX in json.dumps(change["before"])
+        assert item["type"] != "google_storage_bucket"
+        changes.append(item["address"])
+    if apply:
+        result = run(
+            [
+                TF,
+                "apply",
+                "-input=false",
+                "-no-color",
+                "retention-infrastructure.tfplan",
+            ],
+            env=env,
+        )
+        (ROOT / "retention-infrastructure-apply.txt").write_text(result.stdout)
+    return {
+        "deleted" if apply else "proposed_deletes": changes,
+        "bucket_preserved": True,
+    }
+
+
+def delete_objects(plan, now):
+    bearer = token()
+    bucket_guard(bearer)
+    rows = objects(bearer)
+    assert sum(int(x["size"]) for x in rows) <= 10 * 1024**3
+    # Validate every object/hold before deleting any generation.
+    for row in rows:
+        assert re.fullmatch(
+            r"(?:base/immutable-d50690b\.tar\.gz|snapshots/[a-f0-9]{32}\.tar\.gz|"
+            r"desired/(?:reset-)?[a-f0-9]{32}\.json|operations/recovery-d50690b-[a-f0-9]{32}\.tar\.gz)",
+            row["name"],
+        )
+        born = instant(row["timeCreated"])
+        assert born <= instant(plan["latest_permitted_object_time"])
+        assert now - born >= dt.timedelta(days=14)
+        assert not row.get("temporaryHold", False) and not row.get(
+            "eventBasedHold", False
+        )
+        expiry = row.get("retentionExpirationTime") or row.get("retention", {}).get(
+            "retainUntilTime"
+        )
+        assert not expiry or now >= instant(expiry)
+    for row in rows:
+        encoded = urllib.parse.quote(row["name"], safe="")
+        api(
+            "b/"
+            + BUCKET
+            + "/o/"
+            + encoded
+            + "?"
+            + urllib.parse.urlencode(
+                {
+                    "generation": row["generation"],
+                    "ifGenerationMatch": row["generation"],
+                }
+            ),
+            bearer,
+            "DELETE",
+        )
+    return {"generations_deleted": len(rows), "seven_day_soft_delete_preserved": True}
+
+
+def delete_empty_bucket():
+    bearer = token()
+    try:
+        bucket_guard(bearer)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return {"already_absent": True}
+        raise
+    assert not objects(bearer) and not objects(bearer, soft=True)
+    api("b/" + BUCKET, bearer, "DELETE")
+    return {"empty_bucket_deleted": BUCKET}
+
+
+def main():
+    os.umask(0o077)
+    os.chdir(ROOT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--preview-infrastructure", action="store_true")
+    args = parser.parse_args()
+    plan = json.loads((ROOT / "retention-cleanup-plan.json").read_text())
+    assert plan["combined_cap_usd"] == 25 and plan["cleanup_reserve_usd"] == 5
+    assert (
+        plan["script_sha256"] == hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    )
+    assert not (ROOT / "cleanup-hold.json").exists(), (
+        "Explicit cleanup hold: owner resolution required"
+    )
+    now = dt.datetime.now(UTC)
+    if not args.execute and not args.preview_infrastructure:
+        print(
+            json.dumps(
+                {"mutation": False, "now": now.isoformat(), "phases": plan["phases"]}
+            )
+        )
+        return
+    with (ROOT / ".retention-cleanup.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.preview_infrastructure:
+            print(json.dumps(infrastructure(plan, False)))
+            return
+        for name, due in plan["phases"].items():
+            record = ROOT / ("retention-cleanup-" + name + ".json")
+            if now < instant(due) or record.exists():
+                continue
+            if name == "infrastructure":
+                result = infrastructure(plan, True)
+            elif name == "objects":
+                result = delete_objects(plan, now)
+            else:
+                result = delete_empty_bucket()
+            proof = {
+                "phase": name,
+                "completed_at": dt.datetime.now(UTC).isoformat(),
+                "due_at": due,
+                "result": result,
+                "invoice_cost": "delayed; reconcile separately",
+                "baseline_resources_modified": False,
+            }
+            record.write_text(json.dumps(proof, indent=2) + "\n")
+            print(json.dumps(proof), flush=True)
+
+    if all(
+        (ROOT / ("retention-cleanup-" + name + ".json")).exists()
+        for name in plan["phases"]
+    ):
+        label = plan["launch_agent_label"]
+        assert label == "com.jarvis.dash005.retention-cleanup-20261228"
+        plist = Path.home() / "Library/LaunchAgents" / (label + ".plist")
+        if plist.exists():
+            payload = plistlib.loads(plist.read_bytes())
+            assert payload["Label"] == label
+            assert payload["ProgramArguments"][1:] == [
+                str(Path(__file__).resolve()),
+                "--execute",
+            ]
+            plist.unlink()
+            print(
+                json.dumps({"all_retention_phases_complete": True, "retiring": label}),
+                flush=True,
+            )
+            subprocess.run(
+                ["/bin/launchctl", "bootout", f"gui/{os.getuid()}/{label}"],
+                check=False,
+                capture_output=True,
+                timeout=15,
+            )
+
+
+if __name__ == "__main__":
+    main()

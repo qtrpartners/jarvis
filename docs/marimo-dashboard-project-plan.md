@@ -1,18 +1,15 @@
 # Live Marimo dashboard publishing
 
-Status: required, in progress; added 2026-12-27. The synthetic design and numeric
-targets are owner-approved in ADR 0004. A partial native release/group/gateway/data
-implementation passes in draft PR #156. Supported owner publication, candidate
-readiness, rollback/unpublish, ten active viewers at 1.986-second warm p95 and
-local native registry/controller recovery have
-[exact component evidence](dashboard-release-qualification-2026-12-28.md) at `a87e7f6`.
-The stronger `5165a18` checkpoint confirms eight active viewers stop on owner
-HTTP unpublish, stable retry and zero owned residue. Repeated warm p95 remains
-2.556 seconds against the unchanged two-second target. The native SQL batching /
-preparation cleanup follow-up still needs exact image/browser qualification.
-Sustained operations, full provider recovery, five actual pilot days and final
-service/provider acceptance remain open; see the
-[controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
+Status: required, in progress. Source `d50690b` has 46/46 passing PR checks and
+passes all five unchanged ten-viewer warm p95 batches on the fixed GCP host
+(1.367–1.411 seconds). The exact deployment, USD 11 regional cap and private
+hostname/TLS reference are approved; preserve USD 5 cleanup within USD 25.
+The [fixed GCP qualification](dashboard-gcp-qualification-2026-12-28.md) retains original component reports, the first
+failed full-host recovery (19m44s) and the live clean-host retest. Human-approved #154 and #156 are now
+integrated in order; five actual separate dashboard pilot days and explicit owner
+acceptance remain open. Editor observations remain independent.
+Historical component/failure records remain in the
+[release qualification](dashboard-release-qualification-2026-12-28.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -20,6 +17,17 @@ Baseline: Jarvis main at `3b7ea123909df3f61ede394c01516525f9d1c01b`.
 The platform/workspace maintainer owns delivery; research owns functional review,
 security and data owners accept audience/data access, and operations accepts
 capacity, recovery and rollout. Record named assignees before each milestone.
+
+Current gate: private-TLS ten-viewer load now passes all five unchanged batches
+at 1.349–1.384 seconds p95. Idle cleanup, fresh reconnect and release-control
+preflight also pass. Human-approved #154 and #156 are merged in order with the
+exact qualified source tree. Post-merge shared-runner load CI fails at 2.544 seconds;
+notebook readiness also fails its bounded retry; the macOS retry passes.
+The full observer rehearsal now passes, including actual registry loss, live
+revocation/unpublish and unaccelerated session expiry. CI correction/review
+still gates pilot launch.
+[Current evidence and retained failures](dashboard-gcp-qualification-2026-12-28.md)
+keep engineering results separate from the five actual pilot days and acceptance.
 
 ## Outcome and current gap
 

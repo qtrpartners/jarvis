@@ -1,10 +1,23 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: release management and active-unpublish cleanup pass at `5165a18`;
-the unchanged ten-viewer warm response target still fails. The subsequent
-preparation-cleanup and native SQL batching correction needs fresh qualification.
-Full service/provider deployment, independent provider host recovery, five actual
-dashboard pilot days and explicit acceptance remain open.
+Latest source `d50690b` passes all three native CI cases, five ten-viewer batches
+and 46/46 PR checks. Five repeated fixed-GCP-host batches also pass at
+1.367–1.411 seconds against the unchanged two-second gate. See the
+[approved deployment, public TLS reference and provider recovery record](dashboard-gcp-qualification-2026-12-28.md).
+The first full-host recovery failed at 19m44s; its live retest is separately
+measured. Human review and integration are complete; actual pilot days and acceptance remain open.
+Earlier results below retain their original source and failing/passing scope.
+
+Current gate: private-TLS ten-viewer load now passes all five unchanged batches
+at 1.349–1.384 seconds p95. Idle cleanup, fresh reconnect and release-control
+preflight also pass. Human-approved #154 and #156 are merged in order with the
+exact qualified source tree. Post-merge shared-runner load CI fails at 2.544 seconds;
+notebook readiness also fails its bounded retry; the macOS retry passes.
+The full observer rehearsal now passes, including actual registry loss, live
+revocation/unpublish and unaccelerated session expiry. CI correction/review
+still gates pilot launch.
+[Current evidence and retained failures](dashboard-gcp-qualification-2026-12-28.md)
+keep engineering results separate from the five actual pilot days and acceptance.
 
 ## Confirmed unpublish correction; response gate still open
 

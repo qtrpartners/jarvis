@@ -1,0 +1,77 @@
+{
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "matched_queries": 50,
+  "quantiles_not_additive": true,
+  "phases": {
+    "frontend_dispatch_seconds": {
+      "count": 50,
+      "min": 0.344804,
+      "median": 0.5052875,
+      "p95": 0.604264,
+      "max": 0.653505
+    },
+    "result_delivery_and_dom_seconds": {
+      "count": 50,
+      "min": 0.004663,
+      "median": 0.009239,
+      "p95": 0.019002,
+      "max": 0.025026
+    },
+    "start_authority_seconds": {
+      "count": 50,
+      "min": 0.163957,
+      "median": 0.2487945,
+      "p95": 0.323714,
+      "max": 0.400424
+    },
+    "evaluation_seconds": {
+      "count": 50,
+      "min": 0.397066,
+      "median": 0.49854,
+      "p95": 0.594983,
+      "max": 0.62151
+    },
+    "worker_total_seconds": {
+      "count": 50,
+      "min": 0.753807,
+      "median": 0.904894,
+      "p95": 1.01005,
+      "max": 1.07976
+    },
+    "finish_authority_seconds": {
+      "count": 50,
+      "min": 0.073533,
+      "median": 0.1455595,
+      "p95": 0.206612,
+      "max": 0.238276
+    },
+    "worker_cpu_seconds": {
+      "count": 50,
+      "min": 0.083195,
+      "median": 0.0884805,
+      "p95": 0.091303,
+      "max": 0.093753
+    },
+    "dashboard_viewer_auth_seconds": {
+      "count": 50,
+      "min": 0.121194,
+      "median": 0.177319,
+      "p95": 0.27903500000000003,
+      "max": 0.291072
+    },
+    "dashboard_activity_seconds": {
+      "count": 50,
+      "min": 0.120514,
+      "median": 0.1990555,
+      "p95": 0.271663,
+      "max": 0.28853500000000004
+    },
+    "widget_http_seconds": {
+      "count": 50,
+      "min": 0.2981,
+      "median": 0.4323,
+      "p95": 0.5511,
+      "max": 0.6091
+    }
+  }
+}

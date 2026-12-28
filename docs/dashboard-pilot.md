@@ -1,8 +1,11 @@
 # DASH-006 dashboard pilot
 
-Status: calendar approved; launch blocked on exact deployment qualification and
-regional cost approval. No dashboard observer is registered and no observation
-has been collected. This pilot is separate from JPR-030's frozen editor pilot.
+Status: calendar, exact isolated GCP deployment, USD 11 regional cap and private
+hostname/TLS reference approved. Fixed-host component and private-TLS load,
+clean-host recovery, idle/reconnect and release controls pass. Human-approved
+#154 and #156 are integrated in order. Full observer rehearsal passes; post-merge CI correction and review
+remain open before launch. No dashboard observer is registered and no
+pilot observation has been collected. This pilot is separate from JPR-030's editor pilot.
 
 ## Calendar and authority
 
@@ -32,14 +35,14 @@ provider/region/host/registry/storage/ingress identities and observer hash befor
 registration. Review the prerequisite and implementation PRs under their existing
 merge/release controls. Do not change the frozen editor host or runtime.
 
-The [regional cost readiness worksheet](dashboard-pilot-cost-readiness-2026-12-28.md)
-records checked storage/IP/scan rates and the post-pilot retention horizon. It is
-not a complete deployment quote. The regional upper bound must include provisioning, image publication, all five
-windows, failed attempts, registry/database/disk retention, ingress/network and
-independent restore, within the remaining
-[combined USD 25 envelope](research-integrated-staging-budget.md). Preserve its
-USD 5 cleanup reserve. A calendar approval does not supply this missing quote or
-approve an unselected provider deployment. No paid resource is launched here.
+The [approved complete regional quote](dashboard-pilot-cost-readiness-2026-12-28.md)
+reserves USD 11 for preparation, failures, recovery and all five windows, preserves
+USD 5 cleanup and leaves USD 9 uncommitted within USD 25. Task-owned GCP resources
+have launched for qualification. The [fixed-host and recovery record](dashboard-gcp-qualification-2026-12-28.md)
+keeps those preparation events separate from actual pilot observations.
+The separate dashboard window is planned for 14:00–15:00 Eastern on each approved
+date, after the editor's 10:00 observer. Freeze the qualified deployment and
+observer before registration; no dashboard observer is registered yet.
 
 ## Independent observation record
 

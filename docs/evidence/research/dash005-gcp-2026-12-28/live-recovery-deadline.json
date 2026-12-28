@@ -1,0 +1,7 @@
+{
+  "shared_reservation": "1b59f796c299408b81a58c1f85d302c7",
+  "original_recovery_instance_start": "2026-12-28T05:51:21.470-08:00",
+  "absolute_deadline": "2026-12-28T14:51:21Z",
+  "new_node_hours_reserved": 0,
+  "first_restore_failed_seconds": 1184.029703
+}

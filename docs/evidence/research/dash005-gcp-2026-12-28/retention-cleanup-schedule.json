@@ -1,0 +1,39 @@
+{
+  "registered": true,
+  "label": "com.jarvis.dash005.retention-cleanup-20261228",
+  "plist": "/Users/josh/Library/LaunchAgents/com.jarvis.dash005.retention-cleanup-20261228.plist",
+  "timezone": "America/Indiana/Indianapolis",
+  "local_hours": [
+    {
+      "month": 1,
+      "day": 12,
+      "hour": 7,
+      "minute": 0
+    },
+    {
+      "month": 1,
+      "day": 19,
+      "hour": 7,
+      "minute": 0
+    },
+    {
+      "month": 1,
+      "day": 27,
+      "hour": 7,
+      "minute": 0
+    }
+  ],
+  "phases": {
+    "infrastructure": "2027-01-12T12:00:00Z",
+    "objects": "2027-01-19T12:00:00Z",
+    "bucket": "2027-01-27T12:00:00Z"
+  },
+  "no_early_mutation_verified": true,
+  "four_destructive_guard_tests_passed": true,
+  "infrastructure_preview_deletes": 22,
+  "backup_bucket_preserved_in_infrastructure_phase": true,
+  "requires_operator_mac_awake_connected_authorized": true,
+  "retires_after_all_phases": true,
+  "dashboard_pilot_observer": false,
+  "editor_schedule_modified": false
+}

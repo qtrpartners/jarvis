@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-28T16:34:40.122703+00:00",
+  "scope": "task-owned metadata only; payloads not read; byte counts are not invoice amounts",
+  "backup": {
+    "live_object_count": 46,
+    "live_bytes": 1242197177,
+    "bound_gib_including_soft_deleted": 10
+  },
+  "registry": {
+    "reported_image_objects": 3,
+    "reported_image_bytes": 805926348,
+    "bound_gib": 6,
+    "earliest_image_created_at": "2026-12-28T13:07:05.978703Z"
+  },
+  "disks": [
+    {
+      "name": "dash005-20261228-validation",
+      "id": "4251069726804921512",
+      "gib": 30
+    }
+  ],
+  "approved_cap_usd": 11,
+  "configured_upper_usd": 10.959474808684933,
+  "cleanup_reserve_usd": 5
+}

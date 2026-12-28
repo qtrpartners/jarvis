@@ -1,0 +1,48 @@
+{
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "source_tree": "778908cd7de6292b919e88f0177ae0cb703ca707",
+  "ci_merge_revision": "d9aaada6af9438b2b4369771bbf9f434412e198e",
+  "ci_merge_tree": "778908cd7de6292b919e88f0177ae0cb703ca707",
+  "source_ci_trees_match": true,
+  "workflow_id": 52273221992,
+  "job_id": 161655077437,
+  "artifact_id": 18042575742,
+  "artifact_name": "rex008-dashboard-d9aaada6af9438b2b4369771bbf9f434412e198e",
+  "workflow_url": "https://github.com/qtrpartners/jarvis/actions/runs/52273221992",
+  "artifact_url": "https://github.com/qtrpartners/jarvis/actions/runs/52273221992/artifacts/18042575742",
+  "native_tests": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 483.394
+  },
+  "image": "sha256:6543f5d0b3c45380990404f13ba03dd70d00f6c86eb7c6174a6571dd76937737",
+  "profile": {
+    "schema_version": 1,
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "batch_p95_seconds": [
+    1.5315836959998705,
+    1.4977055300000757,
+    1.9620396169998457,
+    1.9883574850000514,
+    1.4473179879998952
+  ],
+  "gate_seconds": 2,
+  "all_batches_pass": true,
+  "prior_sourcece01_fifth_batch_failed_seconds": 2.025251338,
+  "scope": "one actual four-CPU native CI host; five ten-query batches; no provider or pilot acceptance",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "files": {
+    "dashboard-native-load.json": "a8fa5be5c653bb70d78e7d4565985c682e13aee0e8f3dc006acbbfb34a33a38f",
+    "dashboard-native-slice.json": "6640ced81e28b91bb2e93d908943ebd0705f21bcbddc36a615160eaa34dd6587",
+    "dashboard-release-transaction.json": "56be3275e1cb19ea8e4dd052391599af5e9b949cc01b26c9a58cd5afded1c2c6",
+    "native-linux-tests.xml": "40f2be29a624d0d6ca6a97b9eafabf4a53bd6f6b6206adf297ee21bfaf486e80"
+  }
+}

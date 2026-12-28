@@ -1,0 +1,159 @@
+{
+  "canIpForward": false,
+  "cpuPlatform": "Unknown CPU Platform",
+  "creationTimestamp": "2026-12-28T07:10:42.146-08:00",
+  "deletionProtection": false,
+  "disks": [
+    {
+      "architecture": "X86_64",
+      "autoDelete": false,
+      "boot": true,
+      "deviceName": "persistent-disk-0",
+      "diskSizeGb": "30",
+      "guestOsFeatures": [
+        {
+          "type": "UEFI_COMPATIBLE"
+        },
+        {
+          "type": "VIRTIO_SCSI_MULTIQUEUE"
+        },
+        {
+          "type": "GVNIC"
+        },
+        {
+          "type": "SEV_CAPABLE"
+        },
+        {
+          "type": "SEV_LIVE_MIGRATABLE_V2"
+        },
+        {
+          "type": "SUSPEND_SAFE_FPR"
+        }
+      ],
+      "index": 0,
+      "interface": "SCSI",
+      "kind": "compute#attachedDisk",
+      "licenses": [
+        "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/licenses/debian-12-bookworm"
+      ],
+      "mode": "READ_WRITE",
+      "source": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a/disks/dash005-20261228-validation",
+      "type": "PERSISTENT"
+    }
+  ],
+  "fingerprint": "asPBZCN-4c8=",
+  "id": "6192284370663884062",
+  "kind": "compute#instance",
+  "labelFingerprint": "pQ2fmaZIugE=",
+  "labels": {
+    "application": "jarvis",
+    "component": "dashboard-qualification",
+    "environment": "dev",
+    "goog-terraform-provisioned": "true",
+    "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+    "task": "dash005-20261228"
+  },
+  "lastStartTimestamp": "2026-12-28T08:12:01.141-08:00",
+  "lastStopTimestamp": "2026-12-28T08:40:40.205-08:00",
+  "machineType": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a/machineTypes/e2-standard-16",
+  "metadata": {
+    "fingerprint": "ge9xuwPIKj4=",
+    "items": [
+      {
+        "key": "block-project-ssh-keys",
+        "value": "TRUE"
+      },
+      {
+        "key": "dash005-approved-hostname",
+        "value": "dash005.jarvis.internal"
+      },
+      {
+        "key": "dash005-phase",
+        "value": "run"
+      },
+      {
+        "key": "dash005-runtime-image",
+        "value": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31"
+      },
+      {
+        "key": "dash005-source-revision",
+        "value": "d50690b81d07510b22980cb3d6c93a938ac43031"
+      },
+      {
+        "key": "dash005-tls-secret",
+        "value": "projects/qtr-jarvis-stage/secrets/dash005-20261228-tls/versions/1"
+      },
+      {
+        "key": "disable-legacy-endpoints",
+        "value": "TRUE"
+      },
+      {
+        "key": "enable-oslogin",
+        "value": "TRUE"
+      }
+    ],
+    "kind": "compute#metadata"
+  },
+  "name": "dash005-20261228",
+  "networkInterfaces": [
+    {
+      "accessConfigs": [
+        {
+          "kind": "compute#accessConfig",
+          "name": "external-nat",
+          "networkTier": "PREMIUM",
+          "type": "ONE_TO_ONE_NAT"
+        }
+      ],
+      "fingerprint": "xNXlJwGh0Fo=",
+      "kind": "compute#networkInterface",
+      "name": "nic0",
+      "network": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/global/networks/dash005-20261228",
+      "networkIP": "10.253.120.10",
+      "stackType": "IPV4_ONLY",
+      "subnetwork": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/regions/us-central1/subnetworks/dash005-20261228"
+    }
+  ],
+  "resourceStatus": {
+    "effectiveInstanceMetadata": {
+      "blockProjectSshKeysMetadataValue": true,
+      "enableOsloginMetadataValue": true,
+      "vmDnsSettingMetadataValue": "ZonalOnly"
+    }
+  },
+  "satisfiesPzi": true,
+  "scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a/instances/dash005-20261228",
+  "serviceAccounts": [
+    {
+      "email": "dash005-20261228-run@qtr-jarvis-stage.iam.gserviceaccount.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/cloud-platform"
+      ]
+    }
+  ],
+  "shieldedInstanceConfig": {
+    "enableIntegrityMonitoring": true,
+    "enableSecureBoot": false,
+    "enableVtpm": true
+  },
+  "startRestricted": false,
+  "status": "TERMINATED",
+  "tags": {
+    "fingerprint": "8pF1SoiYRPs=",
+    "items": [
+      "dash005-20261228"
+    ]
+  },
+  "zone": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a"
+}

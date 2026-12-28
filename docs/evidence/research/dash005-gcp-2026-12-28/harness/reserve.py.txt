@@ -1,0 +1,71 @@
+"""Reserve bounded node leases before any separately authorized cloud mutation.
+
+A reservation is cost metadata, never approval or observation evidence.
+"""
+
+import argparse
+import fcntl
+import json
+import os
+import re
+from pathlib import Path
+
+DATES = {"2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04"}
+LIMITS = {
+    "build": 1800,
+    "qualify": 1800,
+    "recovery": 3600,
+    "failure": 3600,
+    "validation": 1800,
+    "observer": 1800,
+}
+
+
+def reserve(path, identifier, phase, date=None):
+    if not re.fullmatch("[0-9a-f]{32}", identifier):
+        raise ValueError("exact operation ID required")
+    if phase == "pilot":
+        if date not in DATES:
+            raise ValueError("date is outside approved calendar")
+        slot, seconds = "pilot/" + date, 3600
+    elif phase in LIMITS and date is None:
+        slot, seconds = phase, LIMITS[phase]
+    else:
+        raise ValueError("unknown reservation slot")
+    path = Path(path)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+") as stream:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        raw = stream.read(32769)
+        if len(raw) > 32768:
+            raise ValueError("invalid reservation file")
+        rows = json.loads(raw) if raw else []
+        for row in rows:
+            if row["id"] == identifier:
+                if row["slot"] != slot or row["seconds"] != seconds:
+                    raise ValueError("operation ID conflict")
+                return row
+            if row["slot"] == slot:
+                raise ValueError(
+                    "slot already reserved; inspect the original operation"
+                )
+        if sum(row["seconds"] for row in rows) + seconds > 32400:
+            raise ValueError("aggregate nine-node-hour cap exceeded")
+        row = {"id": identifier, "slot": slot, "seconds": seconds}
+        rows.append(row)
+        stream.seek(0)
+        stream.write(json.dumps(rows, indent=2) + "\n")
+        stream.truncate()
+        stream.flush()
+        os.fsync(stream.fileno())
+        return row
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("id")
+    parser.add_argument("phase")
+    parser.add_argument("--date")
+    parser.add_argument("--file", required=True)
+    args = parser.parse_args()
+    print(json.dumps(reserve(args.file, args.id, args.phase, args.date)))

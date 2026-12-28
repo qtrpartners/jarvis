@@ -1,0 +1,51 @@
+"""Failure-path tests for the destructive retention guard; no cloud writes."""
+import copy
+import datetime as dt
+import importlib.util
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location('retention_cleanup', Path(__file__).with_name('retention_cleanup.py'))
+cleanup = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(cleanup)
+
+
+class RetentionGuardTest(unittest.TestCase):
+    def test_validates_every_hold_before_any_generation_delete(self):
+        now = dt.datetime(2027, 1, 19, 12, tzinfo=dt.timezone.utc)
+        first = {'name':'snapshots/'+'a'*32+'.tar.gz','size':'100','generation':'123','timeCreated':'2027-01-04T20:00:00Z'}
+        held = copy.deepcopy(first)
+        held.update(name='snapshots/'+'b'*32+'.tar.gz', temporaryHold=True)
+        with patch.object(cleanup,'token',return_value='test-only'), patch.object(cleanup,'bucket_guard'), patch.object(cleanup,'objects',return_value=[first,held]), patch.object(cleanup,'api') as api:
+            with self.assertRaises(AssertionError):
+                cleanup.delete_objects({'latest_permitted_object_time':'2027-01-05T00:00:00Z'},now)
+            api.assert_not_called()
+
+    def test_recent_or_unexpected_object_blocks_all_deletes(self):
+        now=dt.datetime(2027,1,19,12,tzinfo=dt.timezone.utc)
+        for row in [
+            {'name':'snapshots/'+'a'*32+'.tar.gz','size':'100','generation':'1','timeCreated':'2027-01-18T00:00:00Z'},
+            {'name':'unrelated-retained-source','size':'100','generation':'1','timeCreated':'2026-12-28T00:00:00Z'},
+        ]:
+            with self.subTest(name=row['name']), patch.object(cleanup,'token',return_value='test-only'), patch.object(cleanup,'bucket_guard'), patch.object(cleanup,'objects',return_value=[row]), patch.object(cleanup,'api') as api:
+                with self.assertRaises(AssertionError):
+                    cleanup.delete_objects({'latest_permitted_object_time':'2027-01-05T00:00:00Z'},now)
+                api.assert_not_called()
+
+    def test_eligible_generation_is_deleted_with_its_own_precondition(self):
+        now=dt.datetime(2027,1,19,12,tzinfo=dt.timezone.utc)
+        row={'name':'snapshots/'+'a'*32+'.tar.gz','size':'100','generation':'123','timeCreated':'2027-01-04T20:00:00Z'}
+        with patch.object(cleanup,'token',return_value='test-only'), patch.object(cleanup,'bucket_guard'), patch.object(cleanup,'objects',return_value=[row]), patch.object(cleanup,'api') as api:
+            cleanup.delete_objects({'latest_permitted_object_time':'2027-01-05T00:00:00Z'},now)
+            args=api.call_args.args
+            self.assertEqual(args[-1],'DELETE')
+            self.assertIn('generation=123&ifGenerationMatch=123',args[0])
+
+    def test_soft_deleted_objects_block_bucket_removal(self):
+        with patch.object(cleanup,'token',return_value='test-only'), patch.object(cleanup,'bucket_guard'), patch.object(cleanup,'objects',side_effect=[[],[{'generation':'123'}]]), patch.object(cleanup,'api') as api:
+            with self.assertRaises(AssertionError):cleanup.delete_empty_bucket()
+            api.assert_not_called()
+
+
+if __name__=='__main__':unittest.main()

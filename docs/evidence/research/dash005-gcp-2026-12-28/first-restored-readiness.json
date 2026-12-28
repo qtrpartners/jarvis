@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-12-28T14:10:31.024143+00:00",
+  "hostname": "dash005.jarvis.internal",
+  "tls_certificate_sha256": "1a1719f65ff5ce2ca158d5813ea5217375397b4a64b34445534bc56bca315059",
+  "tls_scoped_pin": true,
+  "individual_logins": 2,
+  "allowed_viewers": 1,
+  "bob_denied": true,
+  "independent_widgets": false,
+  "cold_seconds": [
+    30.15442820599992
+  ],
+  "registry_release": "bfed9d8c967848958c3785fe5ae97379",
+  "metrics_sha256": "8b5feed7e98b74517ac847087ca124c6223940ca083314bc6d4979d41ea14d61",
+  "instance_id": "6345320953137846178",
+  "host_boot_id": "82f6e712-8714-44d5-a3e6-0e2735517df7",
+  "pilot_observation": false,
+  "https_load_batch_p95_seconds": []
+}

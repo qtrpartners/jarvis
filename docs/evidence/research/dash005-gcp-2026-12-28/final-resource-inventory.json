@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-12-28T15:00:41.839533+00:00",
+  "project": "qtr-jarvis-stage",
+  "task": "dash005-20261228",
+  "vm_state": "TERMINATED",
+  "retained_disks": 1,
+  "retained_disk_gib": 30,
+  "old_extra_disks_deleted": true,
+  "backup_live_objects": 17,
+  "backup_live_bytes": 1198674539,
+  "backup_bound_bytes": 2147483648,
+  "registry_oci_objects": 3,
+  "registry_summed_image_size_bytes": 805926348,
+  "registry_bound_bytes": 6442450944,
+  "preparation_reservations": 4,
+  "pilot_reservations_used": 0,
+  "cap_usd": 11,
+  "cleanup_reserve_usd": 5,
+  "uncommitted_usd": 9,
+  "combined_cap_usd": 25,
+  "invoice_measurements": "delayed; not represented as zero",
+  "retention_cleanup_registered": true
+}

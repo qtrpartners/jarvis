@@ -1,0 +1,17 @@
+{
+  "proposed_head": "1fbae5c6df96b317f67e66b313abf30b64215d1a",
+  "tested_pr_merge": "b0a360f06238abb9feaba45ebfe9df5a5281e1d6",
+  "dashboard_workflow": 52337308216,
+  "dashboard_job": 161871556900,
+  "artifact": 18069101639,
+  "dashboard_native_conclusion": "success",
+  "notebook_workflow": 52337308336,
+  "notebook_job": 161871549880,
+  "notebook_native_conclusion": "success",
+  "shared_runner_scope": "functional",
+  "performance_qualified": false,
+  "human_approval": "pending",
+  "integrated": false,
+  "pilot_launch_clearance": false,
+  "macos_intel": "cancelled before execution; one targeted retry pending"
+}

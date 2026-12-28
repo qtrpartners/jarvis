@@ -1,0 +1,12 @@
+{
+  "pilot_observation": false,
+  "accepted": false,
+  "instance_id": "6192284370663884062",
+  "hard_stop_at": "2026-12-28T16:42:01.141Z",
+  "unit_state": "ExecMainStatus=0\nActiveState=inactive",
+  "archive_sha256": "ccfd8f6be5b1c806180bac9f77199183078a694f6f759b4c9140f335d9bc54ff",
+  "unit_success": true,
+  "collected_at": "2026-12-28T16:39:47.657802+00:00",
+  "stop_failure": "TimeoutExpired",
+  "completed_at": "2026-12-28T16:41:27.672567+00:00"
+}
