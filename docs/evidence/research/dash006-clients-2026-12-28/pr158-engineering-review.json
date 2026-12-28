@@ -1,0 +1,31 @@
+{
+  "reviewed_at": "2026-12-28T18:57:29.336636+00:00",
+  "reviewer": "Codex engineering review; no human approval",
+  "pr": 158,
+  "head": "e990417eba5bd0fc968fb2d7ccc3425f040006fe",
+  "base": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "scope": "pilot requirement withdrawal, immutable evidence, failure-only diagnostics; application runtime and numeric targets unchanged",
+  "validation": {
+    "focused_privacy_kernel_tests_passed": 12,
+    "ruff": "pass",
+    "qualification_manifest_files_verified": 112,
+    "withdrawal_manifest_files_verified": 13,
+    "manifest_mismatches": 0
+  },
+  "findings": [
+    {
+      "severity": "blocking",
+      "finding": "Current head has 45 successful checks and one macOS 26 cancellation before any steps",
+      "disposition": "Original retained; single targeted rerun requested for job 161947325421 in run 52359454812; pending actual result",
+      "infrastructure_annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; macOS arm64 capacity constraints"
+    },
+    {
+      "severity": "nonblocking",
+      "finding": "Immutable retained failure log has an extra EOF blank line",
+      "disposition": "Preserve original evidence bytes; do not edit for cosmetic diff cleanliness"
+    }
+  ],
+  "human_acceptance": false,
+  "merge_approval": false,
+  "provider_acceptance": false
+}

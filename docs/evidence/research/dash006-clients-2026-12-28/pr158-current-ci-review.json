@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-12-28T20:29:57.512502+00:00",
+  "pr": 158,
+  "head": "e990417eba5bd0fc968fb2d7ccc3425f040006fe",
+  "successful_checks": 46,
+  "failed_checks": 0,
+  "cancelled_checks": 0,
+  "native_macos_run": 52359454812,
+  "attempt": 3,
+  "macos26_job": 162014679627,
+  "native_macos_conclusion": "success",
+  "reason_for_final_targeted_retry": "New evidence that macOS26 capacity was available: exact runner class passed on PR159 head54b62d7",
+  "original_capacity_failures_retained": true,
+  "engineering_review_blockers": 0,
+  "github_human_reviews": 0,
+  "owner_review_and_merge_response": "requested, pending",
+  "owner_acceptance": false,
+  "full_DASH006_complete": false
+}

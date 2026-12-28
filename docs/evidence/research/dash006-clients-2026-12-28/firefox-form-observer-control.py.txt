@@ -1,0 +1,81 @@
+"""Controlled real Firefox form check; not Jarvis or GCP qualification."""
+
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+from tests.test_dashboard.load_browser import wait_for_dashboard_route
+from tests.test_dashboard.navigation_probe import NavigationProbe
+
+
+async def main():
+    posts = 0
+    writers = set()
+
+    async def serve(reader, writer):
+        nonlocal posts
+        writers.add(writer)
+        try:
+            header = await reader.readuntil(b"\r\n\r\n")
+            method, path, _ = header.split(b"\r\n")[0].split(b" ")
+            if method == b"POST":
+                posts += 1
+                response = b"HTTP/1.1 302 Found\r\nLocation: /user/fixture/dashboard/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            else:
+                body = (
+                    b'<form method="post"><button type="submit">Open dashboard</button></form>'
+                    if path == b"/hub/dashboards/demo"
+                    else b'<input type="range"><p>Ready</p>'
+                )
+                response = (
+                    b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
+                    b"Content-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'\r\n"
+                    b"Content-Length: " + str(len(body)).encode()
+                    + b"\r\nConnection: close\r\n\r\n" + body
+                )
+            writer.write(response)
+            await writer.drain()
+        finally:
+            writer.close()
+            await writer.wait_closed()
+            writers.discard(writer)
+
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    evidence = {"scope": "controlled real Firefox form instrumentation; no application acceptance"}
+    try:
+        async with async_playwright() as p:
+            browser = await p.firefox.launch(headless=True)
+            evidence["actual_firefox_version"] = browser.version
+            try:
+                page = await browser.new_page()
+                probe = NavigationProbe(evidence.setdefault("navigation", {}))
+                await probe.install(page)
+                await page.goto(f"http://127.0.0.1:{port}/hub/dashboards/demo")
+                await page.get_by_role("button", name="Open dashboard", exact=True).click()
+                await wait_for_dashboard_route(page)
+                await page.get_by_role("slider").wait_for(timeout=3000)
+                await probe.snapshot(page)
+                evidence["server_received_posts"] = posts
+                assert posts == 1
+                assert evidence["navigation"]["counts"]["trusted_click:dashboard_form"] == 1
+                assert evidence["navigation"]["counts"]["trusted_submit:dashboard_form"] == 1
+                assert evidence["navigation"]["counts"]["response:dashboard_form:302"] == 1
+                assert evidence["navigation"]["final_route"] == "dashboard"
+            finally:
+                await browser.close()
+    finally:
+        server.close()
+        await server.wait_closed()
+        for writer in list(writers):
+            writer.close()
+    evidence["browser_and_listener_closed"] = True
+    evidence["script_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    Path(__file__).with_suffix(".json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(json.dumps(evidence))
+
+
+asyncio.run(main())

@@ -1,0 +1,5 @@
+{
+  "reference": "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914",
+  "preexisting": false,
+  "purpose": "controlled local Linux Firefox redirect experiment; amd64 emulation, not GCP or native-arm64 qualification"
+}

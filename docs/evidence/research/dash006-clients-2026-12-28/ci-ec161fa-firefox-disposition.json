@@ -1,0 +1,15 @@
+{
+  "head": "ec161fa94656278e68c0808f84ff101c145a94dd",
+  "ci_merge": "f6a057286d71c683037182ae0f3f7d15f214c957",
+  "run": 52367063238,
+  "job": 161973350024,
+  "two_viewer_security_journey": "pass",
+  "release_transaction": "pass",
+  "ten_viewer_load": "failed during routing wait for whole-document load before widget readiness",
+  "cleanup": "zero containers/networks/home images; per-load cleanup errors retained separately",
+  "root_cause": "unresolved pending targeted navigation/readiness evidence",
+  "correction": "Observe exact route path at document commit, then require unchanged real slider and governed-query result within original 120-second cold bound; capture bounded navigation failures",
+  "iteration": 3,
+  "on_further_failure": "stop and reassess this slice; do not lower thresholds or repeat unchanged trials",
+  "owner_acceptance": false
+}

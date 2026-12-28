@@ -1,0 +1,13 @@
+{
+  "source_head": "782013ea915d60797cae6bb013437593d2a9e15a",
+  "ci_merge": "324b8ff3c28aa085724e7b33be7cd8e871b40bc4",
+  "run": 52363732247,
+  "job": 161962034578,
+  "failure": "Firefox refuses root launch with inherited runner-owned HOME/XDG_RUNTIME_DIR; both viewer cases fail at browser launch",
+  "release_transaction": "passed independently in the same original job",
+  "cleanup": "original controlled reports retain zero containers/networks/home images",
+  "correction": "Root-only native fixture now runs with HOME=/root and XDG_RUNTIME_DIR removed, matching its actual effective UID; no application, authorization or timing gate change",
+  "new_native_run_required": true,
+  "qualified": false,
+  "owner_acceptance": false
+}

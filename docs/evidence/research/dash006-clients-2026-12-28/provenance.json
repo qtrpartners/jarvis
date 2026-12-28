@@ -1,0 +1,278 @@
+{
+  "captured_at": "2026-12-28T22:38:14.835013+00:00",
+  "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
+  "files": {
+    "chrome-macos-download-attempt1.json": {
+      "bytes": 313,
+      "sha256": "681e54128724f9500c191d355effa68e2329479828e5b125299a77e24a132822"
+    },
+    "ci-54b62d7-firefox-dashboard-native-load.json": {
+      "bytes": 15899,
+      "sha256": "a08e72307c5f7df0998cd95c25b76701ad3866472f2a712dde46327ee5982a3f"
+    },
+    "ci-54b62d7-firefox-dashboard-native-slice.json": {
+      "bytes": 15983,
+      "sha256": "e027d168b49133fd03bfd146c3a14e604aa8ebe74486f9e73ab724533c97f7ff"
+    },
+    "ci-54b62d7-firefox-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "4cc13fe400960eb952d4c3eebb5022c616fbe5d81ce126fb3e6ffcee00168b16"
+    },
+    "ci-54b62d7-firefox-reassessment.json": {
+      "bytes": 1299,
+      "sha256": "ae8f1424d04dbb43e2ed613cd8b2a368c52261e5739d80bf00031650ed3672e4"
+    },
+    "ci-782013e-firefox-disposition.json": {
+      "bytes": 735,
+      "sha256": "d279cbfe093ba5d2455a96b87bbb78bb1fd49260a58e4821630c87cb37d67f0b"
+    },
+    "ci-782013e-firefox-failed-dashboard-native-load.json": {
+      "bytes": 13260,
+      "sha256": "9d1b2c95a8823010a4d2f7c07ae532b0ab15983cc663dc869e9bfca7fa1f8e13"
+    },
+    "ci-782013e-firefox-failed-dashboard-native-slice.json": {
+      "bytes": 13252,
+      "sha256": "679ed4d09f2002cff55baa8ae472e32821bd499750f381924f4d7e4bd6e4fdd9"
+    },
+    "ci-782013e-firefox-failed-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "7571fa0241e4e8a98ce7ec86a2d88ffd146db768a81a483d35e9df5d5763e242"
+    },
+    "ci-782013e-tenancy-attempt1-failed.json": {
+      "bytes": 1316,
+      "sha256": "9553f4c3dde1d515d2e405c8854efc818c56cb2894244fa8b09e98c07a1ed1a1"
+    },
+    "ci-782013e-tenancy-disposition.json": {
+      "bytes": 730,
+      "sha256": "174033f1797a787e1d698bccf2f068792206bb1a687e45239cb65921dddd6e12"
+    },
+    "ci-ec161fa-firefox-dashboard-native-load.json": {
+      "bytes": 15165,
+      "sha256": "a3ac2479546a8fe94d3ec494148ed4e65a6e0a900935cc51e3c92ac9a758890c"
+    },
+    "ci-ec161fa-firefox-dashboard-native-slice.json": {
+      "bytes": 15491,
+      "sha256": "70f59711f2101f332727099c4a91ecbb958b6ae2134d84dcd569c00cea94f2fa"
+    },
+    "ci-ec161fa-firefox-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "abdab3d7bea24f0f1d4a120ddd8d6cb2c09a4122a3130643c44a2c3961a86aad"
+    },
+    "ci-ec161fa-firefox-disposition.json": {
+      "bytes": 863,
+      "sha256": "b8229e195f6ff8cdfd560f777dc3190d890a901ed9d296c47255aef70d5ef27d"
+    },
+    "docker-recovery-cleanup.json": {
+      "bytes": 541,
+      "sha256": "9ba7fa74b5a5e414aeb1d062c173e936f5f484d1e32a87d5c747cd09eb050ca3"
+    },
+    "firefox-load-boundary-diagnostic.json": {
+      "bytes": 555,
+      "sha256": "e18207d2181b1a85e08074f0271006d1031379520b0572b2d75cb2817e8a62c2"
+    },
+    "linux-chrome-dashboard-native-load.json": {
+      "bytes": 33593,
+      "sha256": "7dadf492471422ddf665895dafaaaf923d02167c1afacb6de21eb204fccc8de5"
+    },
+    "linux-chrome-dashboard-native-slice.json": {
+      "bytes": 15478,
+      "sha256": "59589fdbaf93b60196856c25cebda26ee57c02d025d02c117b2a2e95b2d5badf"
+    },
+    "linux-chrome-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "c6cad9f801603eaec97aedf11bbb740ed1fc3fa335fe14ae4412fb5f5a76c6f6"
+    },
+    "linux-chrome-runmode-782013e.json": {
+      "bytes": 1661,
+      "sha256": "c16479074ca72e90d9fa450915db4a36e02375468582d84f10873802dff9a2b4"
+    },
+    "linux-firefox-runmode-782013e.json": {
+      "bytes": 1655,
+      "sha256": "6368a012db23037fa2c376ca32b029506e628e5d7ee68300d6c835aae2423666"
+    },
+    "macos-firefox-component-attempt1.json": {
+      "bytes": 1105,
+      "sha256": "cc555e28d0afafc4979eacad4321c1349a5feb69ba3a51e3d1185f36c19d93d7"
+    },
+    "macos-safari-component-attempt1.json": {
+      "bytes": 1363,
+      "sha256": "d5717690d4cd57dea943b45e84213c45f49cf4e5d71e495aa739009bc1e1a8d6"
+    },
+    "open-client-gates.json": {
+      "bytes": 962,
+      "sha256": "06e9b65fcfbac24868596b7aefbf8086a5b8a09a3c78287f353c6517435b9fd7"
+    },
+    "pr158-engineering-review.json": {
+      "bytes": 1361,
+      "sha256": "9702098604176322c5f2fe32fe0de9543e451964603393645448720c13eda38d"
+    },
+    "pr158-local-macos-arm-cli.json": {
+      "bytes": 370,
+      "sha256": "4c6a87fa19749ab8d91341ceaf396ea8b1ec741731f9f23e2f679779e8840b62"
+    },
+    "runtime-source-equivalence.json": {
+      "bytes": 655,
+      "sha256": "67385542e6e004140cce56e51e8aa0a610827cf49bd5139539337e07a28a59e9"
+    },
+    "firefox-load-boundary-diagnostic.py.txt": {
+      "bytes": 3625,
+      "sha256": "f4a717a3f9624c13b31bc3f46463a2937b68ebb495fc081a9304fc4f9218259c"
+    },
+    "pr158-current-ci-review.json": {
+      "bytes": 690,
+      "sha256": "9d6504f526fcb0df88dbf1414758a523ece782bae9f702c423b5010d79bcc26b"
+    },
+    "shadow-editor-assertion-diagnostic.json": {
+      "bytes": 495,
+      "sha256": "7bda59f9a4739e51891d9e53cc2bdaadebc3ebe2fc92e88ebae0586e8ed2799f"
+    },
+    "ci-37cb83e-firefox-dashboard-native-load.json": {
+      "bytes": 14765,
+      "sha256": "7ed13da819a5ff1b97bf5d9a737d68925648c6be1ae678f1f99d0c851ad63f84"
+    },
+    "ci-37cb83e-firefox-dashboard-native-slice.json": {
+      "bytes": 16108,
+      "sha256": "52f9a542925d13ca17007676d3931a1c2b914eb8ddf25cc60ad309235f49c5d2"
+    },
+    "ci-37cb83e-firefox-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "015866e3556251bc4ee5a98127e834be76b709045c950462f0ba0ca7dee2fae3"
+    },
+    "ci-37cb83e-macos-intel-annotations.json": {
+      "bytes": 106,
+      "sha256": "7657eb5e216905202e61cf51af814d7ea0e68c85b23a50c08826d322e8668a00"
+    },
+    "ci-37cb83e-macos-intel-cancelled.json": {
+      "bytes": 220,
+      "sha256": "addfa4f9609b9208a6d8902e7552dfaf972cf6f201ce3b636942a9dc7d089f3e"
+    },
+    "ci-37cb83e-managed-integrity-disposition.json": {
+      "bytes": 4567,
+      "sha256": "24892e134d526df35b8123a127979c98d75b878adcb7b312c59e5eca24f68ef3"
+    },
+    "firefox-navigation-diagnostic-plan.json": {
+      "bytes": 936,
+      "sha256": "191e000bb2f1ab06ffff7991fa9c35b82ef205e1abaf874557a2c2e0e8131067"
+    },
+    "owner-authorizations-current.json": {
+      "bytes": 815,
+      "sha256": "7f5558f11ffa3d709bd2954c5ebe528c3178bb26d9a178b8063b241ad54b3cc4"
+    },
+    "pr158-owner-approved-merge.json": {
+      "bytes": 118,
+      "sha256": "bfd06fc5f7fedaad14a15e8658d131e256c511772112ffbedc45338b8b6d2682"
+    },
+    "ci-10ce1fc-firefox-dashboard-native-load.json": {
+      "bytes": 17793,
+      "sha256": "418876a63cb9dac5aecb513482c39b66ad245a936f4caec53a86b1cd88f96105"
+    },
+    "ci-10ce1fc-firefox-dashboard-native-slice.json": {
+      "bytes": 17786,
+      "sha256": "b65e77e97d07be0a93b85c3e7972225edca1d198447d06a80787cb9e9161c29e"
+    },
+    "ci-10ce1fc-firefox-dashboard-release-transaction.json": {
+      "bytes": 13794,
+      "sha256": "e3bd3fc7bc5210352e5af2ca59ed8a4a6217fbace5847ca5569bb56864c81174"
+    },
+    "ci-10ce1fc-firefox-diagnostic-disposition.json": {
+      "bytes": 1150,
+      "sha256": "2e6915541977411df9f4fa4d339bdeaaee59638afa5f661447165ed5a18c54ba"
+    },
+    "firefox-form-observer-control.json": {
+      "bytes": 2019,
+      "sha256": "571b2c55d12583cadea42fbb1accc59b4b52299af1e87ee094502a3b5245b9ea"
+    },
+    "firefox-form-observer-control.py.txt": {
+      "bytes": 3468,
+      "sha256": "3c89f6dee7f12e07e5118fa7b370d457757155169874175d025605cc3eca3a7e"
+    },
+    "windows-execution-attempt1.json": {
+      "bytes": 1370,
+      "sha256": "8341d28f9e6f3dfa7a175ef7a0e3d707ca43373b16b0fbb80cd15a1f5decadae"
+    },
+    "main-d2a16c9-ci-clearance.json": {
+      "bytes": 11512,
+      "sha256": "39d6eaa36b8f80aed2f293ce1fceff5924a5dfef33ea6950ea13e82554da0191"
+    },
+    "windows-provider-block-and-owner-hold.json": {
+      "bytes": 701,
+      "sha256": "b940a5b8c3e79575e48865e6110407785ec7841d534d68a43431d6ddd4753a56"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "4a495093ed7e231f4175aa336cdea75331df6323440b0c086e2f32fc4479eff5"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-native-load.json": {
+      "bytes": 18072,
+      "sha256": "e22370b6a8f72a6535b7189abb643ee8ba525e3e820806bdfb45abdb9fc43f8f"
+    },
+    "ci-bbb1c64-firefox-attempt2-failed-dashboard-native-slice.json": {
+      "bytes": 26137,
+      "sha256": "b18b407f5d3b757da5ebef0a2fed453a758706e5b140481cad61840924039303"
+    },
+    "linux-control-run_network_change.py.txt": {
+      "bytes": 5065,
+      "sha256": "acc46c910c9ca0720c48a33f2828b6c4336ab671795ccafbc7cec58239268d92"
+    },
+    "linux-control-hosts.singleline.txt": {
+      "bytes": 1052,
+      "sha256": "454e05bf2847b58a2c071a62c43cd3af0139b7e6671533afb325c8f99b0bdf5a"
+    },
+    "linux-firefox-control-result.json": {
+      "bytes": 6448,
+      "sha256": "c8bbd9ddbd6d80437b0dbd4beedbda2ccc961f3321b1f82fb64a127299eda210"
+    },
+    "linux-control-network_change_fixed.py.txt": {
+      "bytes": 6892,
+      "sha256": "0b36e3ad8af12ed85c57eb3cf4ed6ad685980ca172bda68d31464600e44cc0c3"
+    },
+    "linux-control-control.py.txt": {
+      "bytes": 6509,
+      "sha256": "382564e0f88e6b1145490b34d322f2e31e40bd28fadc4d17f88d36a7df3c637a"
+    },
+    "firefox-network-notification-cause-and-correction.json": {
+      "bytes": 1827,
+      "sha256": "233ed1f1f07be481be974f3751aeb2d716d5bf0751d97bc271de8eef49d753fb"
+    },
+    "linux-control-network_change.py.txt": {
+      "bytes": 6415,
+      "sha256": "77a6d58c5f2e584492b9df75ae41341611c3715e795d5baa001b28be24106ae8"
+    },
+    "linux-control-navigation_probe.py.txt": {
+      "bytes": 5737,
+      "sha256": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a"
+    },
+    "playwright-linux-control-image-ownership.json": {
+      "bytes": 276,
+      "sha256": "14eced540bbf385643be1e96b4b9fbb7dab2b75c6bcf7b4aab6f5cacb68e39ad"
+    },
+    "linux-firefox-network-change-result.json": {
+      "bytes": 5974,
+      "sha256": "2cb59fd78807597ebee048f4e4c5414636c43b9341a236d12872d4775c677781"
+    },
+    "linux-firefox-network-change-fixed-result.json": {
+      "bytes": 6368,
+      "sha256": "959475b557866a1364488f9104c51c8e78b97c654ddea9d0371d3c5d3a33133d"
+    },
+    "linux-firefox-singleline-hosts-result.json": {
+      "bytes": 6447,
+      "sha256": "d2121bb6fa8f9b5a9312451c748c031eea42ce94d3b3fbc05190193757e04031"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-release-transaction.json": {
+      "bytes": 13795,
+      "sha256": "959f5550d5f66b4cf888f20ef367166bbf373c3b78d9f493162f936ec8da072e"
+    },
+    "linux-control-run_network_change_fixed.py.txt": {
+      "bytes": 5148,
+      "sha256": "ca1355ce3b3c123390c36bfdb891c0edddf21f47f3efbbd39907b13969d5a727"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-native-slice.json": {
+      "bytes": 26128,
+      "sha256": "30e7f1be9b0bbed5fe1b87fbbfb53994b10e7f6c018088810d81a56d052f766a"
+    },
+    "ci-bbb1c64-firefox-attempt1-pass-dashboard-native-load.json": {
+      "bytes": 43563,
+      "sha256": "85fbaf929d4fe14ede96872bcdb94108f72c79424395d751c50126c3cbf233d3"
+    }
+  }
+}

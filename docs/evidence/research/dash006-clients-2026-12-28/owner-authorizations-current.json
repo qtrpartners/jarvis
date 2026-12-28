@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-12-28T21:43:10.083817+00:00",
+  "owner": "Joshua Myers, current authorized owner session",
+  "authority": "Current user instruction to diagnose Firefox, approve merging PR158, and approve the bounded USD2 Windows plan",
+  "pr158": {
+    "approved_head": "e990417eba5bd0fc968fb2d7ccc3425f040006fe",
+    "merge_approved": true,
+    "all_46_checks_confirmed_success": true
+  },
+  "windows_client": {
+    "launch_approved": true,
+    "review_manifest_sha256": "964cc0e3962771dcaf226d9dc56b547b715661166cc4cba2a0c6e52015477718",
+    "total_incremental_cap_usd": 2,
+    "maximum_serial_attempts": 2,
+    "maximum_windows_seconds_each": 3600,
+    "maximum_original_linux_seconds_each": 1800,
+    "review_files_verified": 12
+  },
+  "full_DASH006_acceptance": false,
+  "production_rollout": false
+}

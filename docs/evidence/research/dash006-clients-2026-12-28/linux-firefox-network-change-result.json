@@ -1,0 +1,180 @@
+{
+  "scope": "isolated synthetic Linux Firefox interface-change control; no provider qualification",
+  "image": "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914",
+  "cases": [
+    {
+      "scope": "controlled synthetic Linux Firefox redirects under Docker amd64 emulation; no GCP acceptance",
+      "cases": [
+        {
+          "mode": "cross_origin_allowed",
+          "ready": true,
+          "navigation": {
+            "counts": {
+              "request:dashboard_form:GET": 1,
+              "response:dashboard_form:200": 1,
+              "committed:dashboard_form": 1,
+              "csp_other:dashboard_form": 1,
+              "trusted_click:dashboard_form": 1,
+              "trusted_submit:dashboard_form": 1,
+              "request:dashboard_form:POST": 1,
+              "response:dashboard_form:302": 1,
+              "request:dashboard:GET": 1,
+              "response:dashboard:200": 1,
+              "committed:dashboard": 1
+            },
+            "events": [
+              {
+                "kind": "request",
+                "seconds": 0.314,
+                "route": "dashboard_form",
+                "method": "GET"
+              },
+              {
+                "kind": "response",
+                "seconds": 0.393,
+                "route": "dashboard_form",
+                "status": 200
+              },
+              {
+                "kind": "committed",
+                "seconds": 0.54,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "csp_other",
+                "seconds": 0.64,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "trusted_click",
+                "seconds": 1.096,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "trusted_submit",
+                "seconds": 1.099,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "request",
+                "seconds": 1.122,
+                "route": "dashboard_form",
+                "method": "POST"
+              },
+              {
+                "kind": "response",
+                "seconds": 16.146,
+                "route": "dashboard_form",
+                "status": 302
+              },
+              {
+                "kind": "request",
+                "seconds": 16.161,
+                "route": "dashboard",
+                "method": "GET"
+              },
+              {
+                "kind": "response",
+                "seconds": 16.165,
+                "route": "dashboard",
+                "status": 200
+              },
+              {
+                "kind": "committed",
+                "seconds": 16.204,
+                "route": "dashboard"
+              }
+            ],
+            "final_route": "dashboard",
+            "document_ready_state": "complete",
+            "open_button_count": 0
+          },
+          "server_post_count": 1
+        }
+      ],
+      "actual_firefox_version": "146.0.1",
+      "browser_and_listener_closed": true,
+      "script_sha256": "77a6d58c5f2e584492b9df75ae41341611c3715e795d5baa001b28be24106ae8",
+      "interface_attached_while_post_pending": false
+    },
+    {
+      "scope": "controlled synthetic Linux Firefox redirects under Docker amd64 emulation; no GCP acceptance",
+      "cases": [
+        {
+          "mode": "cross_origin_allowed",
+          "ready": false,
+          "navigation": {
+            "counts": {
+              "request:dashboard_form:GET": 1,
+              "response:dashboard_form:200": 1,
+              "committed:dashboard_form": 1,
+              "csp_other:dashboard_form": 1,
+              "trusted_click:dashboard_form": 1,
+              "trusted_submit:dashboard_form": 1,
+              "request:dashboard_form:POST": 1,
+              "request_failed:dashboard_form:NS_ERROR_ABORT": 1
+            },
+            "events": [
+              {
+                "kind": "request",
+                "seconds": 0.273,
+                "route": "dashboard_form",
+                "method": "GET"
+              },
+              {
+                "kind": "response",
+                "seconds": 0.333,
+                "route": "dashboard_form",
+                "status": 200
+              },
+              {
+                "kind": "committed",
+                "seconds": 0.504,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "csp_other",
+                "seconds": 0.616,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "trusted_click",
+                "seconds": 1.072,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "trusted_submit",
+                "seconds": 1.076,
+                "route": "dashboard_form"
+              },
+              {
+                "kind": "request",
+                "seconds": 1.106,
+                "route": "dashboard_form",
+                "method": "POST"
+              },
+              {
+                "kind": "request_failed",
+                "seconds": 7.171,
+                "route": "dashboard_form",
+                "failure": "NS_ERROR_ABORT"
+              }
+            ],
+            "final_route": "dashboard_form",
+            "document_ready_state": "complete",
+            "open_button_count": 1
+          },
+          "failure_class": "TimeoutError",
+          "server_post_count": 1
+        }
+      ],
+      "actual_firefox_version": "146.0.1",
+      "browser_and_listener_closed": true,
+      "script_sha256": "77a6d58c5f2e584492b9df75ae41341611c3715e795d5baa001b28be24106ae8",
+      "interface_attached_while_post_pending": true
+    }
+  ],
+  "cleanup_errors": [],
+  "controller_sha256": "acc46c910c9ca0720c48a33f2828b6c4336ab671795ccafbc7cec58239268d92",
+  "probe_sha256": "77a6d58c5f2e584492b9df75ae41341611c3715e795d5baa001b28be24106ae8"
+}

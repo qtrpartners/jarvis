@@ -1,0 +1,287 @@
+# DASH-006 GCP client qualification and owner handoff
+
+Status: in progress; acceptance is blocked pending required client evidence.
+Owner: Joshua Myers, synthetic research/security/data/operations decision.
+Implementation: Codex under the December 28 instruction to complete qualification.
+
+Current checkpoint: PR #158 has **46 successful checks at e990417**, including
+native macOS 26 after capacity recovered. The owner approved its merge and the
+bounded USD 2 Windows qualification plan. #158 merged as `d2a16c9`; #159 now
+targets main. At #159 head `37cb83e`, 48 checks pass, Firefox managed navigation
+fails and macOS Intel is cancelled without runner acquisition. A diagnostic-only
+native pass confirms the trusted form POST reaches the original Hub handler,
+which exits302; Firefox then reports the navigation request failed. The narrowed
+replay captures `NS_ERROR_ABORT`, matching a controlled interface-change failure.
+A fixture-only profile correction is implemented and awaits full native CI.
+No full DASH-006 owner acceptance is recorded.
+
+Main `d2a16c9` passes all 46 checks. The approved first Windows create attempt is
+rejected by Google with `windowsVmNotAllowedInFreeTrialProject`. Its temporary
+service account and firewall rule are removed and absence verified; no Windows VM
+or original Linux start occurs. The owner explicitly directs: **keep Windows
+blocked; continue Firefox**. Billing remains unchanged and no second attempt runs.
+
+## Subject and blocking rubric
+
+PR #158 subject: `e990417eba5bd0fc968fb2d7ccc3425f040006fe`, based on main
+`86dc67246e012f90b87f0d9b9b92f6c9293e60b9`. Client harness changes are isolated on
+`feat/dash006-client-qualification-20261228` so they do not silently change that
+candidate. Ordinary CI/review and explicit acceptance remain required.
+
+The application subject is the previously qualified synthetic GCP release at
+source `d50690b81d07510b22980cb3d6c93a938ac43031`, runtime
+`us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31`.
+Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
+[build manifest](evidence/research/dash005-gcp-2026-12-28/build-manifest.json) and
+[current acceptance rubric](dashboard-pilot.md).
+
+| Blocking dimension | Required evidence | Current boundary |
+|---|---|---|
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 merged; all 46 main checks pass. #159's first bbb1c64 trial passes all 50 checks, then its bounded diagnostic replay reproduces Firefox NS_ERROR_ABORT. Cause-specific correction awaits full CI |
+| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Chromium Linux exists; native Safari and Firefox being added; Chromium/WebKit never count as Chrome/Safari |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Linux Chromium evidence; additional native client paths remain open |
+| Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Existing host CLI CI is narrower than dashboard/browser acceptance; owner reports no usable Windows client |
+| Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Reuse matching retained evidence; no global trust change or arbitrary permission expansion |
+| Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |
+
+## Verification scope and stop rules
+
+Extend the existing run-mode prototype and managed Linux fixture, keeping original
+readiness, query, revocation, capacity and cleanup assertions. Record actual browser
+version, native OS/build/architecture, image/profile/lock and evidence scope. Add
+isolated Firefox CI lanes without removing the existing Chromium lanes. Native
+Safari uses SafariDriver with certificate validation enabled; a loopback component
+probe does not establish GCP TLS/ingress or multi-user Hub acceptance.
+
+Use at most three evidence-changing corrections per coherent slice before
+reassessing. Stop on disclosure, authority ambiguity, wrong artifact, unbounded
+cost or cleanup failure. Do not weaken thresholds or silently omit a required
+client. A missing Windows machine remains an untested required cell. No replacement
+pilot calendar is introduced.
+
+Reuse the immutable image for local component tests; local emulated amd64 runtime
+execution on an arm64 Mac must be recorded and is not native arm64 image acceptance.
+No GCP VM start or new cloud cohort is authorized by this document. Prepare any
+additional bounded provider run with exact identity, conservative costs, automatic
+stop, retained originals and cleanup before execution under applicable authority.
+
+## Handoff decision
+
+Full DASH-006 completion requires the required technical/client rows and an actual
+owner decision. If required cells remain unavailable, present a narrower GCP
+engineering handoff with those cells explicitly open. A narrower decision cannot
+mark the full milestone complete, change provider maturity or supply JPR-030's
+independent editor acceptance.
+
+Retain browser-setting changes and restoration status in the final handoff. The
+owner approved Safari remote automation, then enabled it directly after the native
+enable command required administrator authentication. No administrator credential
+was collected. No task CA or global browser proxy/trust setting has been changed.
+
+## Initial execution checkpoint (historical)
+
+- PR #158: 45 current-head checks pass. macOS 26 was cancelled before any step
+  executed; its original job is retained and one targeted retry is queued. No
+  cancelled check is counted as success. The focused diagnostic/privacy tests
+  pass (12); all 112 qualification and 13 withdrawal manifest entries verify.
+- macOS 15.1 arm64 / Safari 18.1: native login, real widget recomputation and
+  independent backends pass in 14.51 seconds; zero owned containers remain.
+  The first probe used an insufficient editor selector; its editor-absence claim
+  is superseded by the maintained `.cm-content` assertion in the current harness.
+  A fresh current-harness native run is required before crediting that assertion.
+- macOS 15.1 arm64 / Firefox 146.0.1: the existing authentication, recomputation,
+  viewer isolation and editor-absence component assertions pass in 18.36 seconds;
+  zero owned containers remain. The task-installed Firefox cache was removed
+  after retaining the result to relieve disk pressure.
+- Both local probes used the exact GCP image under Docker Desktop amd64 emulation.
+  They establish loopback components, not private GCP TLS, Hub roles or provider
+  acceptance. Original local reports did not record the dirty harness identity;
+  future runs record Git revision, dirty status and exact harness file hashes.
+- macOS Chrome: download/extraction failed from local disk exhaustion. The
+  partial task directory and archive were removed; no Chrome pass is claimed.
+- New CI adds separate actual Chrome and Firefox lanes for both the run-mode
+  prototype and the full managed Linux dashboard fixture, preserving the existing
+  Chromium check names, assertions and shared-runner functional scope. Results
+  remain pending until actual CI finishes.
+- Windows: the owner reports no usable client. Native host CLI CI passes, while
+  the Windows browser/GCP dashboard journey remains untested and required.
+- Further local native execution is blocked by disk capacity and a Docker daemon
+  error. Removing only this task's pulled image was attempted but timed out;
+  its local-cache disposition is unresolved. No unrelated files were removed.
+- GCP VM remains stopped according to the read-only provider check. No new
+  cloud VM run, rollout, IAM change, global trust change or replacement pilot
+  schedule occurred. Existing retention cleanup remains applicable.
+
+[Controlled client records](evidence/research/dash006-clients-2026-12-28/)
+retain original results and open gates. No full acceptance is recorded.
+
+The retained GitHub cancellation annotations identify hosted macOS arm64 capacity
+constraints and a job never acquired by a runner. This is infrastructure failure,
+not a successful native test. The owner confirmed Safari remote automation was
+**disabled again** after the loopback component run, and explicitly approved a
+Docker Desktop restart followed by removal of only the task-downloaded image.
+The restart/cleanup must still be read back; approval alone is not completion.
+
+Draft implementation PR: [#159](https://github.com/qtrpartners/jarvis/pull/159),
+stacked on [#158](https://github.com/qtrpartners/jarvis/pull/158). Actual Chrome and
+Firefox jobs are scheduled at harness revision `782013ea915d60797cae6bb013437593d2a9e15a`.
+
+## First CI client results and correction
+
+At harness `782013e` / CI merge `324b8ff3`, native Linux Chrome
+**159.0.8154.112** and Firefox **146.0.1** pass the complete run-mode component
+probe with zero owned containers remaining. Each retains its own image identity
+and clean harness hashes; neither is substituted for the earlier GCP image.
+
+The Firefox managed fixture fails before app navigation because root inherited
+runner-owned HOME/XDG runtime-directory settings. Its release transaction passes
+independently; both viewer failures and zero-resource cleanup reports are retained.
+The correction sets HOME=/root and removes XDG_RUNTIME_DIR in the existing root-only
+fixture, matching effective identity. No browser sandbox, app authority, numeric
+threshold or cleanup gate is relaxed. A new native run must prove the correction.
+
+The same candidate's separate tenancy job fails with no shell reply despite
+IOPub status, an idle kernel and HTTP 200. Zero owned resource residue is retained;
+one same-source diagnostic replay is requested. No root cause or runtime fix is
+claimed, and the original failure remains visible.
+
+Local static verification passes repository Ruff and mypy over 146 source files;
+23 focused browser/privacy/kernel checks pass. Runtime/deployment sources match
+qualified GCP source d50690b across jobs, ctl, Docker, schemas, configuration,
+Compose, Packer, Terraform, scripts and dependency/packaging inputs.
+
+## Recovery and current handoff limits
+
+Docker recovery completed after the stalled controller was terminated under the
+owner's explicit restart approval. API version 29.7.2 responds. Only the task-pulled
+image was removed; zero owned run-mode containers remain and approximately 62 GB
+is free. The remote GCP image and unrelated local images/data remain intact.
+Safari remote automation is confirmed disabled by the owner.
+
+Actual Linux Chrome passes both viewer cases and the native release/recovery
+transaction, with zero owned containers/networks/home images. Its ten-viewer
+record remains functional-only, with performance_qualified=false. Original
+Chromium and the tenancy diagnostic replay also pass; retained first failures
+remain separate and no missing-shell root cause is claimed.
+
+PR #158's sole macOS 26 retry is again cancelled by hosted-runner capacity; the
+other 45 checks pass. Twelve local macOS 15.1 arm64 host/CLI tests pass at the exact
+#158 head, but they do not establish macOS 26 support or silently waive its check.
+An owner-approved exact-head infrastructure exception would need an explicit
+rationale, scope and expiry before any merge relying on it. None is granted here.
+
+## Third bounded Firefox correction
+
+At `ec161fa` / CI merge `f6a0572`, Chromium and actual Chrome pass all managed
+cases. Firefox passes the two-viewer security journey (cold 22.026/21.235 seconds)
+and release transaction; its ten-viewer case times out waiting for whole-document
+load during admission. The original report retains an idle session and six
+per-load cleanup errors; final fixture cleanup still records zero owned resources.
+
+The third bounded correction separates exact route commitment from actual
+application readiness, then retains the existing real slider, governed-query
+result and original 120-second total cold bound. The predicate inspects path,
+not matching query text. Navigation and widget failures get bounded booleans/counts
+without URL queries, credentials or widget payloads. Harness hashes now include
+all load-driver files. Twenty-eight focused checks pass. Another failing native
+trial requires reassessment rather than another unchanged retry or lower gate.
+
+## Firefox reassessment after the third trial
+
+At `54b62d7` / CI merge `7d67150`, 49 checks pass, including macOS 26.
+The sole Firefox failure is in the initial viewer pair's whole-document load
+wait, before the additional viewers reach the corrected helper. Its two-viewer
+security case and release transaction pass. Final cleanup reports zero owned
+containers, networks and homes with no errors. Original reports are retained.
+
+The bounded slice was reassessed before another correction. A separate native
+Firefox 146.0.1 loopback experiment serves a visible slider/result while one
+resource remains pending: default URL waiting times out, route-commit waiting
+passes, and load completes after the resource is released. The retained script
+and structured report establish browser behavior, not the exact CI failure cause
+or application acceptance.
+
+The next correction uses one route-commit helper for initial and extra viewers.
+Real slider, governed result, pinned known-at, denial and original total cold
+assertions remain. Initial navigation failures now retain safe booleans/counts.
+This is a harness correction; no application or numeric gate changes. A new native
+run must prove it. No further unchanged retry or capacity claim follows.
+
+Review also corrected native Safari's editor assertion to search open shadow
+roots, matching Playwright's selector behavior. A controlled Firefox DOM diagnostic
+demonstrates that the old light-DOM selector misses a shadow editor, the deep
+selector finds it, and removing it makes the absence assertion pass. Its source
+hash and structured result are retained. Native Safari has not rerun this current
+assertion, and its acceptance cell remains open with automation disabled.
+
+## Declared client matrix and remaining acceptance work
+
+The browser scope comes from DASH-006 in the
+[dashboard project plan](marimo-dashboard-project-plan.md); the host/architecture
+dependencies come from the [P10 support plan](cross-platform-delivery-plan.md).
+Component, shared-runner functional and private-GCP evidence are distinct.
+
+| Actual client cell | Retained result | Remaining requirement |
+|---|---|---|
+| Linux x86_64 / Chromium | Existing fixed-GCP private TLS, capacity and recovery; native CI functional pass | Ordinary review and owner decision on exact subject |
+| Linux x86_64 / actual Chrome 159.0.8154.112 | Full managed fixture and component pass; functional scope | Real private-GCP browser path |
+| Linux x86_64 / Firefox 146.0.1 | Component, two-viewer security and release pass; load failures retained | New current-harness full managed pass, then private-GCP path |
+| macOS 15.1 arm64 / Safari 18.1 | Native loopback widget/isolation component pass; original editor assertion insufficient | Current editor assertion and full private-GCP journey; version support decision |
+| macOS 15.1 arm64 / Firefox 146.0.1 | Native loopback component pass | Full private-GCP journey and version support decision |
+| macOS arm64 / actual Chrome | Download failed under disk exhaustion; partial files removed | Native browser component and private-GCP journey |
+| macOS Intel / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
+| Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Google rejects Windows VM creation in the free trial; cleanup verified; owner explicitly holds Windows |
+| Windows 11 / WSL2 / declared desktop paths | Owner has no usable Windows client; registered VM is invalid | Suitable client and applicable P10 evidence; Server 2025 cannot close these cells |
+| Linux arm64 / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
+
+The prepared Windows proposal permits at most two serial attempts, each using
+three new resources and provider deletion after one hour, with at most 30 minutes
+of original Linux fixture time per attempt. Its total additional cap is USD 2
+within the existing GCP allocation. No new client exists and no provider restart
+has occurred. The owner approved that exact reviewed proposal; it authorizes tests only.
+
+All required untested cells stay open. The broader full P10 and other-provider
+gates remain independent; neither a Windows Server browser pass nor a component
+pass supplies full client or production support. Safari remote automation remains
+disabled per the owner; the listener is stopped. Docker recovery and task-only
+image removal have verified cleanup records. Existing retention dates remain.
+
+The [current #158 CI/review record](evidence/research/dash006-clients-2026-12-28/pr158-current-ci-review.json)
+supersedes the earlier cancellation blocker. The original failure/review records
+retain their original bytes and timestamps. Owner review/merge and bounded cloud launch approval are recorded separately;
+final DASH-006 acceptance remains pending.
+
+## Confirmed Firefox fixture cause and correction
+
+At `bbb1c64`, the first trial passes all 50 checks. The deliberately bounded
+same-head diagnostic replay then fails the ten-viewer initial navigation with
+`NS_ERROR_ABORT`. Its trusted form submit reaches the original Hub, which exits302
+to the dashboard using HTTP and the same public port. No form-action CSP violation
+is recorded. The original pass and failing replay retain separate artifact IDs,
+digests and source hashes; the pass is not treated as a fix.
+
+Controlled Linux Firefox 146.0.1 experiments reproduce the mechanism: a pending
+synthetic POST succeeds without interface changes; attaching a task-owned network
+interface during that same POST causes `NS_ERROR_ABORT` and leaves the form DOM.
+The same-host native fixture creates Docker interfaces during cold viewer startup.
+Firefox's network-change notification checks existing connections for activity
+and can retire a quiet pending connection, as described in
+[Mozilla's implementation discussion](https://bugzilla.mozilla.org/show_bug.cgi?id=1245059).
+
+The correction sets `network.notify.changed=false` only when the managed native
+Docker fixture explicitly requests a disposable Firefox profile. Its exact
+preference is retained in each report. Default run-mode/component profiles and
+real client settings are unchanged. A controlled repeat with the correction
+survives interface attachment and completes the real POST/302. A separate actual
+server socket disconnect still fails readiness with `NS_ERROR_NET_RESET`.
+
+The controls use the pinned official Playwright Linux image under amd64 emulation
+on this arm64 Mac; they are causal controls, not GCP or native-arm64 qualification.
+All their owned containers and internal networks are removed. Generic same-origin,
+cross-origin, OAuth-chain and long hosts-alias controls also pass without reproducing
+the failure. Scripts, original results and hashes are retained.
+
+No application/runtime, CSP, certificate validation, grant, viewer count, cold,
+query, revocation or cleanup limit changes. Thirty-five focused checks and Ruff
+pass. Full current-head native qualification remains required. This fixture profile
+does not establish default Firefox client, private-GCP or full P10 acceptance.

@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-28T19:14:00.101488+00:00",
+  "authority": "explicit owner approval to restart Docker Desktop and remove only this task image",
+  "docker_server": "29.7.2",
+  "task_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "remove_exit": 0,
+  "image_absent": true,
+  "owned_runmode_containers_remaining": 0,
+  "other_images_or_data_deleted": false,
+  "disk_free_bytes": 62268350464,
+  "remote_gcp_image_deleted": false
+}

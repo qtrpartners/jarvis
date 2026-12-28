@@ -21,6 +21,19 @@ import pytest
 from jobs.common.dashboard import admin
 from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.dashboard.store import Registry
+from tests.test_dashboard.browser_runtime import (
+    client_identity,
+    engine,
+    harness_identity,
+    launch_options,
+    selected_browser,
+)
+from tests.test_dashboard.load_browser import activity_diagnostic, wait_for_dashboard_route
+from tests.test_dashboard.navigation_probe import (
+    NavigationProbe,
+    serialized_hub_post_counts,
+    serialized_hub_redirect_counts,
+)
 from tests.test_dashboard.test_registry import activate, publish
 from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
 
@@ -55,7 +68,12 @@ async def browsers(f, config, evidence):
     f["owner"].commit()
     f["source_admin"].commit()
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        name = selected_browser()
+        options = launch_options(name, docker_fixture=True)
+        browser = await engine(playwright, name).launch(**options)
+        evidence["client"] = client_identity(name, browser.version)
+        evidence["fixture_browser_preferences"] = options.get("firefox_user_prefs", {})
+        evidence["harness"] = harness_identity()
         contexts, pages = [], []
         try:
             for actor in ("alice", "bob"):
@@ -64,6 +82,10 @@ async def browsers(f, config, evidence):
                 page = await context.new_page()
                 page.set_default_navigation_timeout(120000)
                 pages.append(page)
+                navigation = NavigationProbe(
+                    evidence.setdefault("navigation", {}).setdefault(actor, {})
+                )
+                await navigation.install(page)
 
                 def console(message):
                     if "form-action" in message.text or "Content Security Policy" in message.text:
@@ -195,15 +217,15 @@ async def browsers(f, config, evidence):
                 await page.get_by_role("button", name="Open dashboard", exact=True).click(
                     timeout=125000
                 )
-                await page.wait_for_url(
-                    lambda url: (
-                        urlsplit(url).path.endswith("/dashboard/")
-                        or urlsplit(url).path == "/hub/api/oauth2/authorize"
-                    ),
-                    timeout=120000,
-                )
-                if "/hub/api/oauth2/authorize" in page.url:
-                    await page.locator('button[type="submit"],input[type="submit"]').first.click()
+                try:
+                    await wait_for_dashboard_route(page)
+                except Exception:
+                    await navigation.snapshot(page)
+                    expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
+                    state = await activity_diagnostic(page, 2, expected)
+                    state["stage"] = "navigation"
+                    evidence.setdefault("initial_readiness_failure", {})[actor] = state
+                    raise
                 widget = asyncio.create_task(page.get_by_role("slider").wait_for(timeout=120000))
                 rejected = asyncio.create_task(denied.wait())
                 try:
@@ -586,7 +608,13 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
         hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
         with log.open("wb") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_dashboard.navigation_hub",
+                    "--config",
+                    str(config_path),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -615,6 +643,11 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
+        if log.exists():
+            evidence["hub_dashboard_post_counts"] = serialized_hub_post_counts(log.read_text())
+            evidence["hub_dashboard_redirect_counts"] = serialized_hub_redirect_counts(
+                log.read_text()
+            )
         errors = []
         controller = DashboardBroker(config, env)
         try:

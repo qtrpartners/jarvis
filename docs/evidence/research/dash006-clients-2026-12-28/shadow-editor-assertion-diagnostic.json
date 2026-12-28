@@ -1,0 +1,11 @@
+{
+  "scope": "controlled DOM assertion diagnostic; no native Safari or GCP qualification",
+  "browser": "Firefox",
+  "actual_version": "146.0.1",
+  "light_dom_selector_misses_shadow_editor": true,
+  "deep_selector_finds_shadow_editor": true,
+  "deep_selector_confirms_absence_after_removal": true,
+  "assertion_harness": "tests/test_dashboard/safari_probe.py",
+  "assertion_harness_sha256": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+  "native_safari_executed": false
+}

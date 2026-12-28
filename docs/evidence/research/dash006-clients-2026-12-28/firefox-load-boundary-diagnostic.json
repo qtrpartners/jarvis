@@ -1,0 +1,14 @@
+{
+  "scope": "controlled loopback Firefox navigation experiment; no application qualification",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "script_sha256": "f4a717a3f9624c13b31bc3f46463a2937b68ebb495fc081a9304fc4f9218259c",
+  "actual_firefox_version": "146.0.1",
+  "slider_visible_before_load": true,
+  "result_visible_before_load": true,
+  "document_loading": true,
+  "default_url_wait_timed_out": true,
+  "commit_wait_seconds": 0.0044,
+  "commit_wait_passed": true,
+  "load_completed_after_resource_release": true,
+  "listeners_and_browser_closed": true
+}

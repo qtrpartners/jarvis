@@ -15,6 +15,18 @@ from jobs.common.resources import Admission, ResourceError, cost_labels
 from tests.test_collaboration.test_linux import token
 
 
+def dashboard_or_consent(url):
+    path = urlsplit(str(url)).path
+    return path.endswith("/dashboard/") or path == "/hub/api/oauth2/authorize"
+
+
+async def wait_for_dashboard_route(page):
+    """Observe routing; callers must still prove real widget/query readiness."""
+    await page.wait_for_url(dashboard_or_consent, wait_until="commit", timeout=120000)
+    if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
+        await page.locator('button[type="submit"],input[type="submit"]').first.click()
+
+
 async def current(page):
     return int(
         await page.get_by_role("slider").evaluate(
@@ -119,21 +131,22 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         await page.locator('input[type="submit"],button[type="submit"]').first.click()
         await page.wait_for_url("**/hub/home", timeout=30000)
         started = time.monotonic()
-        await page.goto(config.public_url + "/hub/dashboards/demo")
-        await page.get_by_role("button", name="Open dashboard", exact=True).click(timeout=120000)
-        await page.wait_for_url(
-            lambda url: "/dashboard/" in str(url) or "/oauth2/authorize" in str(url), timeout=120000
-        )
-        if "/oauth2/authorize" in page.url:
-            await page.locator('button[type="submit"],input[type="submit"]').first.click()
+        stage = "navigation"
         try:
+            await page.goto(config.public_url + "/hub/dashboards/demo")
+            await page.get_by_role("button", name="Open dashboard", exact=True).click(
+                timeout=120000
+            )
+            # Routing and application readiness are separate observations. A
+            # browser's whole-document load event is not widget/query readiness.
+            await wait_for_dashboard_route(page)
+            stage = "widget"
             await page.get_by_role("slider").wait_for(timeout=120000)
         except Exception:
-            evidence.setdefault("load_readiness_failure", {})[str(index)] = {
-                "at_oauth": urlsplit(page.url).path == "/hub/api/oauth2/authorize",
-                "at_dashboard": urlsplit(page.url).path.endswith("/dashboard/"),
-                "slider_count": await page.get_by_role("slider").count(),
-            }
+            expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
+            state = await activity_diagnostic(page, 2, expected)
+            state["stage"] = stage
+            evidence.setdefault("load_readiness_failure", {})[str(index)] = state
             raise
         await page.get_by_text(
             f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}", exact=True

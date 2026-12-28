@@ -1,0 +1,17 @@
+{
+  "scope": "original native Linux tenancy failure on PR159; diagnostic replay pending",
+  "run": 52363732256,
+  "job": 161962034590,
+  "head": "782013ea915d60797cae6bb013437593d2a9e15a",
+  "ci_merge": "324b8ff3c28aa085724e7b33be7cd8e871b40bc4",
+  "failure": "45-second native kernel readiness; 22 probes, shell false, iopub true, zero matched parents; kernel HTTP 200 and idle; proxy EPIPE errors observed",
+  "root_cause": "unresolved; no application correction claimed",
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0
+  },
+  "replay_policy": "one same-source diagnostic replay; original failure remains failure; no budget or assertion changes",
+  "qualified": false,
+  "owner_acceptance": false
+}

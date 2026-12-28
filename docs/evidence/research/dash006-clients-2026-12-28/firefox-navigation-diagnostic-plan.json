@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-12-28T21:47:16.519303+00:00",
+  "scope": "diagnostic-only next native trial, not a claimed fix",
+  "prior_head": "37cb83e3fc6dfe102b5e78de14ad7a7b4b682b9c",
+  "owner_instruction": "determine whether form reaches Hub, fix confirmed cause, rerun qualification",
+  "observations": [
+    "trusted click and submit counts on dashboard form",
+    "document request/response/commit route classes without URLs or bodies",
+    "test-only Hub prepare/post entry/exit counts calling original handlers",
+    "failure page route class, document ready state and button count"
+  ],
+  "unchanged": [
+    "original handler authentication and authorization",
+    "browser security policy",
+    "real widget/query and pinned metric assertions",
+    "cold/query/revocation and cleanup limits"
+  ],
+  "bounded_trial": "one diagnostic pass; retain evidence before choosing a cause-specific correction",
+  "owner_acceptance": false
+}

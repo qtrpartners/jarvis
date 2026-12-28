@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-12-28T19:07:18.284230+00:00",
+  "qualified_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "client_harness_head": "782013ea915d60797cae6bb013437593d2a9e15a",
+  "compared_paths": [
+    "jobs",
+    "ctl",
+    "docker",
+    "schemas",
+    "config",
+    "compose",
+    "packer",
+    "terraform",
+    "scripts",
+    "uv.lock",
+    "pyproject.toml"
+  ],
+  "changed_runtime_or_deployment_paths": [],
+  "runtime_source_equivalent": true,
+  "scope": "source equivalence only; CI image builds and local client probes retain their separate artifact/transport boundaries",
+  "provider_acceptance": false,
+  "human_acceptance": false
+}

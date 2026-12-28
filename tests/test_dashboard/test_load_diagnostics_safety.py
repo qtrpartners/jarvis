@@ -2,7 +2,32 @@
 
 import asyncio
 
-from tests.test_dashboard.load_browser import activity_diagnostic
+import pytest
+
+from tests.test_dashboard.load_browser import activity_diagnostic, dashboard_or_consent
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://fixture.invalid/user/account/dashboard/",
+        "https://fixture.invalid/hub/api/oauth2/authorize?client_id=fixture",
+    ],
+)
+def test_actual_routing_destination_is_observed(url):
+    assert dashboard_or_consent(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://fixture.invalid/hub/login?next=/user/account/dashboard/",
+        "https://fixture.invalid/hub/home?next=/hub/api/oauth2/authorize",
+        "https://fixture.invalid/foreign/oauth2/authorize",
+    ],
+)
+def test_query_text_or_lookalike_path_is_not_destination_readiness(url):
+    assert not dashboard_or_consent(url)
 
 
 class Locator:

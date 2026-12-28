@@ -1,0 +1,145 @@
+{
+  "captured_at": "2026-12-28T20:53:46.183265+00:00",
+  "head": "37cb83e3fc6dfe102b5e78de14ad7a7b4b682b9c",
+  "ci_merge": "1a7fc7acc29ac8cd91499a8e964d0f917c8f9c86",
+  "run": 52379897793,
+  "clients": [
+    {
+      "browser": "chromium",
+      "actual_version": "145.0.7632.6",
+      "os": "Linux",
+      "architecture": "x86_64",
+      "image": "sha256:5ac5fcc765bfb10354c22c2cd129831fa18d5d47dddde75361219791e01210f5",
+      "ci_merge": "1a7fc7acc29ac8cd91499a8e964d0f917c8f9c86",
+      "harness_hashes_match": true,
+      "two_viewer_security_pass": true,
+      "two_viewer_cold_seconds": [
+        16.788,
+        19.405
+      ],
+      "ten_viewer_functional_pass": true,
+      "ten_viewer_cold_seconds": [
+        18.849,
+        20.649
+      ],
+      "release_transaction_pass": true,
+      "candidate_containers_remaining": 0,
+      "projected_credentials_remaining": 0,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "performance_qualified": false,
+      "private_GCP_path_qualified": false,
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "3",
+        "time": "495.714",
+        "timestamp": "2026-12-28T20:38:08.286308+00:00",
+        "hostname": "ip-10-0-139-6"
+      },
+      "initial_readiness_failure": null,
+      "failure_session_states": null
+    },
+    {
+      "browser": "chrome",
+      "actual_version": "159.0.8154.112",
+      "os": "Linux",
+      "architecture": "x86_64",
+      "image": "sha256:82e8c5d52b25d15305515f78fd31e486bd176cdd647bc5540fec898967a4d933",
+      "ci_merge": "1a7fc7acc29ac8cd91499a8e964d0f917c8f9c86",
+      "harness_hashes_match": true,
+      "two_viewer_security_pass": true,
+      "two_viewer_cold_seconds": [
+        27.25,
+        29.523
+      ],
+      "ten_viewer_functional_pass": true,
+      "ten_viewer_cold_seconds": [
+        30.509,
+        28.291
+      ],
+      "release_transaction_pass": true,
+      "candidate_containers_remaining": 0,
+      "projected_credentials_remaining": 0,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "performance_qualified": false,
+      "private_GCP_path_qualified": false,
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "3",
+        "time": "683.446",
+        "timestamp": "2026-12-28T20:40:18.319886+00:00",
+        "hostname": "runnervmdxvd2"
+      },
+      "initial_readiness_failure": null,
+      "failure_session_states": null
+    },
+    {
+      "browser": "firefox",
+      "actual_version": "146.0.1",
+      "os": "Linux",
+      "architecture": "x86_64",
+      "image": "sha256:8639594e611195a2f8b8c3bf6d7538fd01f4ac8af90dcedacda9e82cfec61991",
+      "ci_merge": "1a7fc7acc29ac8cd91499a8e964d0f917c8f9c86",
+      "harness_hashes_match": true,
+      "two_viewer_security_pass": true,
+      "two_viewer_cold_seconds": [
+        19.833,
+        21.186
+      ],
+      "ten_viewer_functional_pass": false,
+      "ten_viewer_cold_seconds": null,
+      "release_transaction_pass": true,
+      "candidate_containers_remaining": 0,
+      "projected_credentials_remaining": 0,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "performance_qualified": false,
+      "private_GCP_path_qualified": false,
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "3",
+        "time": "393.063",
+        "timestamp": "2026-12-28T20:41:11.961063+00:00",
+        "hostname": "runnervmdxvd2"
+      },
+      "initial_readiness_failure": {
+        "alice": {
+          "closed": false,
+          "at_oauth": false,
+          "at_dashboard": false,
+          "document_has_focus": true,
+          "slider_count": 0,
+          "expected_result_visible": false,
+          "stage": "navigation"
+        }
+      },
+      "failure_session_states": []
+    }
+  ],
+  "root_cause_of_firefox_failure": "Unresolved. At timeout the initial actor was neither at OAuth nor dashboard; no session remained. The report does not establish whether a session had previously existed or whether a form POST reached the Hub.",
+  "disposition": "Failed Firefox gate retained; no speculative fifth correction, unchanged replay, gate relaxation or full acceptance",
+  "owner_acceptance": false,
+  "full_DASH006_complete": false
+}

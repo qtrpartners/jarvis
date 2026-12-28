@@ -1,0 +1,141 @@
+"""Compare one pending synthetic POST with and without a task-local link change."""
+
+import hashlib
+import json
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+REF = "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914"
+LABEL = "com.jarvis.task=dash006-firefox-redirect-control"
+
+
+def run(arguments, check=True):
+    return subprocess.run(
+        ["docker", *arguments], capture_output=True, text=True, timeout=40, check=check
+    )
+
+
+def main():
+    identity = uuid.uuid4().hex[:12]
+    networks = [
+        "jarvis-ff-control-" + identity + "-a",
+        "jarvis-ff-control-" + identity + "-b",
+    ]
+    result = {
+        "scope": "isolated synthetic Linux Firefox interface-change control; no provider qualification",
+        "image": REF,
+        "cases": [],
+        "cleanup_errors": [],
+    }
+    try:
+        for name in networks:
+            run(["network", "create", "--internal", "--label", LABEL, name])
+        for change in [False, True]:
+            name = (
+                "jarvis-ff-control-" + identity + ("-change" if change else "-baseline")
+            )
+            signals = ROOT / (
+                "signals-" + identity + ("-change" if change else "-baseline")
+            )
+            signals.mkdir(mode=0o700)
+            arguments = [
+                "docker",
+                "run",
+                "--rm",
+                "--platform",
+                "linux/amd64",
+                "--name",
+                name,
+                "--label",
+                LABEL,
+                "--network",
+                networks[0],
+                "--read-only",
+                "--add-host",
+                "hub.rex006.test:127.0.0.1",
+                "--add-host",
+                "app.hub.rex006.test:127.0.0.1",
+                "--tmpfs",
+                "/tmp:rw,size=536870912,mode=1777",
+                "--tmpfs",
+                "/root:rw,size=134217728,mode=700",
+                "--shm-size",
+                "256m",
+                "--cpus",
+                "2",
+                "--memory",
+                "3g",
+                "--memory-swap",
+                "3g",
+                "--pids-limit",
+                "512",
+                "--cap-drop",
+                "ALL",
+                "--security-opt",
+                "no-new-privileges",
+                "--mount",
+                "type=bind,source=" + str(ROOT) + ",target=/work,readonly",
+                "--mount",
+                "type=bind,source=" + str(signals) + ",target=/signals",
+                "--env",
+                "HOME=/root",
+                "--env",
+                "PYTHONPATH=/work/deps:/work",
+                "--entrypoint",
+                "python",
+                REF,
+                "/work/network_change.py",
+            ]
+            process = subprocess.Popen(
+                arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+            )
+            try:
+                deadline = time.monotonic() + 25
+                signal = signals / "post-started"
+                while not signal.exists():
+                    if process.poll() is not None or time.monotonic() >= deadline:
+                        raise RuntimeError("ControlledPostDidNotStart")
+                    time.sleep(0.2)
+                if change:
+                    assert time.time() - signal.stat().st_mtime < 5
+                    run(["network", "connect", networks[1], name])
+                output, errors = process.communicate(timeout=90)
+                (ROOT / ("network-change-" + str(change) + ".stderr.txt")).write_text(
+                    errors
+                )
+                assert process.returncode == 0
+                payload = json.loads(output)
+                payload["interface_attached_while_post_pending"] = change
+                result["cases"].append(payload)
+            finally:
+                if process.poll() is None:
+                    run(["rm", "--force", name], check=False)
+                    process.communicate(timeout=20)
+    finally:
+        for name in reversed(networks):
+            found = run(["network", "inspect", name], check=False)
+            if found.returncode == 0:
+                record = json.loads(found.stdout)[0]
+                assert (
+                    record["Labels"].get("com.jarvis.task")
+                    == "dash006-firefox-redirect-control"
+                )
+                deleted = run(["network", "rm", name], check=False)
+                if deleted.returncode:
+                    result["cleanup_errors"].append(name)
+        result["controller_sha256"] = hashlib.sha256(
+            Path(__file__).read_bytes()
+        ).hexdigest()
+        result["probe_sha256"] = hashlib.sha256(
+            (ROOT / "network_change.py").read_bytes()
+        ).hexdigest()
+        (ROOT.parent / "linux-firefox-network-change-result.json").write_text(
+            json.dumps(result, indent=2) + "\n"
+        )
+        print(json.dumps(result))
+
+
+main()
