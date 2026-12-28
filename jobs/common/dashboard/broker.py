@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import shutil
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 
 from jobs.common.dashboard.store import Registry
 from jobs.common.data_access.contracts import canonical_json
@@ -37,10 +37,15 @@ class DashboardBroker(Broker):
     def registry(self):
         return Registry(self.config, self.env)
 
-    def individual_allowed(self, username):
+    def individual_allowed(self, username, *, registry=None):
         try:
-            with IndividualRegistry(self.config, self.env) as registry:
-                user, _ = registry.user(username)
+            context = (
+                IndividualRegistry(self.config, self.env)
+                if registry is None
+                else nullcontext(registry)
+            )
+            with context as current:
+                user, _ = IndividualRegistry.user(current, username)
                 return user.issuer == self.config.auth_issuer
         except Exception:
             return False
@@ -63,7 +68,7 @@ class DashboardBroker(Broker):
                             record["version"],
                         ):
                             return False
-                return self.individual_allowed(record["viewer"])
+                return self.individual_allowed(record["viewer"], registry=registry)
         except Exception:
             return False
 

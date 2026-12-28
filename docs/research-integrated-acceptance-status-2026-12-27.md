@@ -2,6 +2,13 @@
 
 ## Latest native release checkpoint — December 28 UTC
 
+Source `98da099` retains passing two-viewer/release/recovery cases and a failed
+4.151-second warm p95. Its new component timings show widget HTTP 0.725–1.042
+seconds, trusted governed-query intervals 1.836–2.269 seconds and no viewer CPU
+throttling. The [retained measurements](dashboard-release-qualification-2026-12-28.md)
+guide bounded per-evaluation PostgreSQL reuse and Hub hot-path corrections;
+their exact-image load run remains required.
+
 Source `6823c05` has 45 passing checks and a failed load check: ten active viewers,
 43.983-second maximum cold readiness, denied eleventh admission, warm p95 7.345
 seconds. Two-viewer, publishing and registry/controller recovery pass again.

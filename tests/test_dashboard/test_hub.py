@@ -11,6 +11,35 @@ from tornado import web
 from jobs.common.dashboard import hub
 
 
+def test_scope_sync_moves_only_native_reads_off_the_hub_event_loop(monkeypatch):
+    async def run():
+        main = threading.get_ident()
+        gate = threading.Event()
+
+        def native():
+            assert threading.get_ident() != main
+            assert gate.wait(1)
+            return [("app", "alice", False)]
+
+        applied = []
+
+        def apply(db, users, records):
+            assert threading.get_ident() == main
+            applied.extend(records)
+
+        monkeypatch.setattr(hub, "synchronization_records", native)
+        monkeypatch.setattr(hub, "apply_synchronization", apply)
+
+        async def responsive():
+            await asyncio.sleep(0)
+            gate.set()
+
+        await asyncio.gather(hub.synchronize(None, None), responsive())
+        assert applied == [("app", "alice", False)]
+
+    asyncio.run(run())
+
+
 def test_native_authorization_overlaps_without_moving_hub_scope_state_to_threads(monkeypatch):
     async def run():
         event_loop_thread = threading.get_ident()
@@ -62,7 +91,7 @@ def test_native_authorization_rechecks_individual_permission_each_time(monkeypat
     live = iter([True, False])
     service = SimpleNamespace(
         registry=lambda: nullcontext(SimpleNamespace(authorize_session=lambda *_: binding.copy())),
-        individual_allowed=lambda _: next(live),
+        individual_allowed=lambda _, **kwargs: next(live),
     )
     monkeypatch.setattr(hub, "dashboards", lambda: service)
     assert hub.authorize_native("demo", "a" * 32) == binding
@@ -85,7 +114,11 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
         monkeypatch.setattr(
             hub, "dashboards", lambda: SimpleNamespace(registry=lambda: nullcontext(registry))
         )
-        monkeypatch.setattr(hub, "synchronize", lambda *_: None)
+
+        async def synchronize(*_):
+            pass
+
+        monkeypatch.setattr(hub, "synchronize", synchronize)
         checks = []
 
         def viewer(*_):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from collections.abc import Mapping
@@ -180,17 +181,21 @@ class PostgreSQLAdapter:
         ):
             raise ConfigurationError("PostgreSQL requires verify-full TLS outside local tests")
         # Keyword parameters avoid DSN interpolation and accidental URI logging.
-        connection = psycopg.connect(
-            host=source.host,
-            port=source.port,
-            dbname=source.database,
-            user=source.user,
-            password=_credentials(source, env)["password"],
-            sslmode=source.sslmode,
-            sslrootcert=source.sslrootcert,
-            connect_timeout=source.connect_timeout_seconds,
-            options="-c default_transaction_read_only=on",
-        )
+        parameters: dict[str, Any] = {
+            "host": source.host,
+            "port": source.port,
+            "dbname": source.database,
+            "user": source.user,
+            "password": _credentials(source, env)["password"],
+            "sslmode": source.sslmode,
+            "sslrootcert": source.sslrootcert,
+            "connect_timeout": source.connect_timeout_seconds,
+            "options": "-c default_transaction_read_only=on",
+        }
+        from jobs.common.data_access.connection_scope import connect
+
+        key = hashlib.sha256(json.dumps(parameters, sort_keys=True).encode()).digest()
+        connection = connect(key, lambda: psycopg.connect(**parameters))
         connection.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
         connection.read_only = True
         return connection

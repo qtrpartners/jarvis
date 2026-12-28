@@ -4,6 +4,43 @@ Status: DASH-002 has native component evidence. Ten active viewers now pass cold
 readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
 remain open; component timing and measured host/resource diagnostics are next.
 
+## Measured hot-path correction
+
+Source `98da099`, CI merge `d3b83ad5274b0a173ef57c60174c10af0f2d2b63`, image
+`sha256:aa1686450b896a4c968d15e2cc22a90a9e56a3cd62c0e3cb3689daf789f4a882`.
+[Workflow 52233683734](https://github.com/qtrpartners/jarvis/actions/runs/52233683734)
+passes two-viewer and release/recovery cases. Its unchanged load gate fails at
+4.151-second warm p95. Ten sessions stay running, all cold starts are within
+30.431 seconds, the eleventh is denied and cleanup is zero.
+[Unchanged reports and provenance](evidence/research/dash002-2026-12-28/source98-provenance.json)
+retain the complete diagnostic result:
+
+| Boundary | Actual measurement |
+|---|---|
+| Runner | Four CPUs/affinity CPUs, 16,759,283,712 bytes RAM |
+| Native authority | 0.0586 seconds singly; 0.1156–0.2483 for ten concurrent requests |
+| Widget HTTP | 0.7252–1.0416 seconds |
+| Ten paired trusted query audit intervals | 1.836–2.269 seconds; includes final event authorization |
+| Viewer CPU | 0.300–0.318 CPU seconds during the measured resource interval; zero cgroup throttling |
+| Viewer memory | 461,737,984–468,414,464 bytes |
+
+Local SQL-only profiling found 22 connections per two-input governed evaluation.
+The correction reuses at most eight idle, matching PostgreSQL connections inside
+one evaluation, resets session state between leases and closes every physical
+connection before final permission/result disclosure. It keeps every native
+identity, role safety, grant, policy and source check; it retains no decision,
+row or connection across evaluations. A real SQL comparison uses four connections
+and produces identical metrics. Native tests also deny changed credentials,
+revoked grants and newly unsafe authority roles on reused connections.
+
+Hub native reads and scope synchronization move off its shared event loop; ORM
+scope updates stay on it. Backend events check the bound account/current viewer
+and write audit in one native transaction. HTTP identity/proxy preparation share
+one fresh request check; new HTTP handlers and socket events/rechecks still
+authorize freshly. The original p95/cold/query/revocation gates remain unchanged.
+The correction needs a new exact-image native run; these SQL results establish
+no passing load, provider or pilot gate.
+
 ## Diagnostic checkpoint
 
 Source `8172a20`, CI merge `3565ad99872145cb4f2b7e17098898d71e82761e`,

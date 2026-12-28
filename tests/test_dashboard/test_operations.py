@@ -1,5 +1,7 @@
 """Shared native capacity and fail-closed owner recovery; no cloud acceptance."""
 
+import json
+import time
 import uuid
 from types import SimpleNamespace
 
@@ -15,6 +17,203 @@ from tests.test_dashboard.test_lifecycle import start
 from tests.test_dashboard.test_registry import activate, allowed, publish
 
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
+
+
+def test_query_connections_reuse_only_idle_matching_logins_and_reset_session_state(dashboard):
+    from jobs.common.data_access.adapters import PostgreSQLAdapter
+    from jobs.common.data_access.connection_scope import connections
+
+    f = dashboard
+    adapter = PostgreSQLAdapter()
+    source = f["accounts"]["alice"].analysis.governance.authority
+    env = f["data_environments"]["alice"]
+    with connections():
+        first = adapter.connect(source, env)
+        second = adapter.connect(source, env)
+        physical = first.execute("SELECT 1").connection
+        pid = first.info.backend_pid
+        assert second.info.backend_pid != pid
+        first.execute("SELECT set_config('application_name','owned_scope_probe',false)")
+        first.commit()
+        first.close()
+        reused = adapter.connect(source, env)
+        assert reused.info.backend_pid == pid
+        assert reused.execute("SHOW application_name").fetchone() != ("owned_scope_probe",)
+        assert reused.read_only is True
+        assert first.closed
+        reused.close()
+        other_source = f["accounts"]["bob"].analysis.governance.authority
+        other = adapter.connect(other_source, f["data_environments"]["bob"])
+        assert other.info.backend_pid != pid
+        assert other.execute("SELECT session_user").fetchone() == (other_source.user,)
+        other.close()
+        second.close()
+    assert physical.closed
+    with connections():
+        fresh = adapter.connect(source, env)
+        assert fresh.info.backend_pid != pid
+        fresh.close()
+
+
+def test_query_connection_reuse_never_accepts_a_changed_invalid_credential(dashboard):
+    from jobs.common.data_access.adapters import PostgreSQLAdapter
+    from jobs.common.data_access.connection_scope import connections
+
+    f = dashboard
+    source = f["accounts"]["alice"].analysis.governance.authority
+    env = f["data_environments"]["alice"]
+    assert source.credential_env
+    bad = env | {source.credential_env: json.dumps({"password": "invalid-owned-fixture-only"})}
+    with connections():
+        good = PostgreSQLAdapter().connect(source, env)
+        good.close()
+        with pytest.raises(psycopg.OperationalError):
+            PostgreSQLAdapter().connect(source, bad)
+
+
+@pytest.mark.parametrize("drift", ["grant", "unsafe_role"])
+def test_reused_query_authority_still_reads_current_grants_and_role_safety(dashboard, drift):
+    from psycopg import sql
+
+    from jobs.common.analysis import AnalysisDenied
+    from jobs.common.data_access.connection_scope import connections
+    from jobs.common.research.governance import Controls
+
+    f = dashboard
+    policy = f["accounts"]["alice"].analysis
+    env = f["data_environments"]["alice"]
+    with connections():
+        with Controls(policy, env) as controls:
+            assert controls.rule("positions")
+            pid = controls.store.connection.info.backend_pid
+        if drift == "grant":
+            f["owner"].execute(
+                "DELETE FROM research_dataset_grant WHERE login=%s AND dataset='positions'",
+                (policy.governance.authority.user,),
+            )
+        else:
+            f["owner"].execute(
+                sql.SQL("GRANT UPDATE ON research_identity TO {}").format(
+                    sql.Identifier(policy.governance.authority.user)
+                )
+            )
+        f["owner"].commit()
+        with pytest.raises(AnalysisDenied), Controls(policy, env) as controls:
+            assert controls.store.connection.info.backend_pid == pid
+            controls.rule("positions")
+
+
+def test_query_connection_capacity_and_exception_close_every_physical_connection(dashboard):
+    from jobs.common.data_access.adapters import PostgreSQLAdapter
+    from jobs.common.data_access.connection_scope import connections
+    from jobs.common.data_access.models import ConfigurationError
+
+    f = dashboard
+    source = f["accounts"]["alice"].analysis.governance.authority
+    env = f["data_environments"]["alice"]
+    physical = []
+    with pytest.raises(RuntimeError, match="owned failure"), connections():
+        for _ in range(8):
+            lease = PostgreSQLAdapter().connect(source, env)
+            physical.append(lease.execute("SELECT 1").connection)
+        with pytest.raises(ConfigurationError, match="capacity"):
+            PostgreSQLAdapter().connect(source, env)
+        raise RuntimeError("owned failure")
+    assert len(physical) == 8 and all(item.closed for item in physical)
+
+
+def test_scoped_governed_evaluation_keeps_metrics_and_closes_all_connections(
+    dashboard, monkeypatch
+):
+    from jobs.common.data_access.connection_scope import connections
+    from jobs.common.research.runner import evaluate
+
+    f = dashboard
+    manifest = f["release"].manifest
+    request = manifest.request.model_copy(update={"actor": "dashboard_demo"})
+    env = f["data_environments"]["alice"]
+    opened = []
+    real_connect = psycopg.connect
+
+    def tracked(*args, **kwargs):
+        connection = real_connect(*args, **kwargs)
+        opened.append(connection)
+        return connection
+
+    monkeypatch.setattr(psycopg, "connect", tracked)
+    started = time.monotonic()
+    baseline = evaluate(request, f["project"], manifest.code, env=env, cache_mode="bypass")
+    baseline_seconds = time.monotonic() - started
+    baseline_count = len(opened)
+    assert all(connection.closed for connection in opened)
+    opened.clear()
+    started = time.monotonic()
+    with connections():
+        assert (
+            evaluate(request, f["project"], manifest.code, env=env, cache_mode="bypass") == baseline
+        )
+    scoped_seconds = time.monotonic() - started
+    assert 1 <= len(opened) <= 8
+    assert all(connection.closed for connection in opened)
+    print(
+        "SQL_ONLY_QUERY_SCOPE "
+        + json.dumps(
+            {
+                "baseline_connections": baseline_count,
+                "scoped_connections": len(opened),
+                "baseline_seconds": baseline_seconds,
+                "scoped_seconds": scoped_seconds,
+                "native_image_or_service_acceptance": False,
+            }
+        )
+    )
+
+
+def test_backend_event_checks_bound_account_and_current_viewer_before_any_audit(
+    dashboard, monkeypatch
+):
+    from tornado import web
+
+    from jobs.common.dashboard import hub
+
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)  # SQL-only session setup; actual SDK audit is a Linux gate.
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, "demo", "user", f["workspace_users"]["alice"].username)
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        account = f["accounts"]["alice"].username
+        record = registry.account(account)
+        session = registry.claim(account)
+        registry.bind_session(session["id"], account, record)
+        registry.update(session["id"], status="running")
+        registry.db.commit()
+    service = object.__new__(DashboardBroker)
+    service.config, service.env = f["config"], f["dashboard_env"]
+    monkeypatch.setattr(hub, "DASHBOARDS", service)
+    body = {"event": "query_started", "query": "a" * 32}
+    for caller in [f["workspace_users"]["alice"].username, f["accounts"]["bob"].username]:
+        with pytest.raises(web.HTTPError):
+            hub.backend_event("demo", session["id"], caller, body)
+    binding = hub.backend_event("demo", session["id"], account, body)
+    assert binding["viewer"] == f["workspace_users"]["alice"].username
+    f["owner"].execute(
+        "UPDATE workspace_user SET enabled=FALSE WHERE username=%s",
+        (binding["viewer"],),
+    )
+    f["owner"].commit()
+    with pytest.raises(WorkspaceError):
+        hub.backend_event("demo", session["id"], account, body | {"query": "b" * 32})
+    rows = (
+        f["owner"]
+        .execute(
+            "SELECT actor,operation FROM workspace_event WHERE session_id=%s "
+            "AND operation LIKE 'dashboard_query_%%'",
+            (session["id"],),
+        )
+        .fetchall()
+    )
+    assert rows == [(binding["viewer"], "dashboard_query_started:" + "a" * 32)]
 
 
 def test_explicit_owner_capacity_shares_global_pool_and_retains_all_charges(dashboard):

@@ -154,6 +154,7 @@ class Context:
 def query_worker():
     from contextlib import redirect_stderr, redirect_stdout
 
+    from jobs.common.data_access.connection_scope import connections
     from jobs.common.research.runner import evaluate
 
     _, _, release = settings()
@@ -185,7 +186,12 @@ def query_worker():
                     "cache_mode": "bypass",
                 }
             )
-            with Path(os.devnull).open("w") as sink, redirect_stdout(sink), redirect_stderr(sink):
+            with (
+                connections(),
+                Path(os.devnull).open("w") as sink,
+                redirect_stdout(sink),
+                redirect_stderr(sink),
+            ):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
             permission("query_finished", message["id"])  # Recheck before disclosing results.
             result = {"id": message["id"], "metrics": metrics}

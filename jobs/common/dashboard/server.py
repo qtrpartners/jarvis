@@ -130,6 +130,15 @@ async def permit(handler):
     return await authorize(token, person=handler.current_user.username)
 
 
+async def authorize_request(handler):
+    # Identity and proxy preparation belong to the same HTTP request. Each
+    # new handler verifies native authority once. Socket events/rechecks call
+    # permit() directly and never reuse this handshake-only marker.
+    if not getattr(handler, "_dashboard_request_authorized", False):
+        await permit(handler)
+        handler._dashboard_request_authorized = True
+
+
 class DashboardIdentityProvider(JupyterHubIdentityProvider):
     async def get_user(self, handler):
         try:
@@ -155,7 +164,7 @@ class DashboardIdentityProvider(JupyterHubIdentityProvider):
         if not route_allowed(handler.request.method, path, websocket=socket):
             raise web.HTTPError(403, "Dashboard route denied")
         trusted_origin(handler, required=socket or handler.request.method == "POST")
-        await permit(handler)
+        await authorize_request(handler)
         return user
 
 
@@ -182,7 +191,7 @@ class GuardedProxy(SuperviseAndProxyHandler):
         # The pinned frontend includes its file key on stream/API requests.
         # Only the exact sealed entrypoint is accepted, never another file.
         fixed_arguments(self.request.arguments, release.entrypoint)
-        await permit(self)
+        await authorize_request(self)
         if self.request.method == "POST":
             try:
                 body = json.loads(self.request.body)

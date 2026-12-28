@@ -1,5 +1,6 @@
 """Bounded parameters and deny-by-default run-mode request boundaries."""
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -7,6 +8,33 @@ from tornado import web
 
 from jobs.common.dashboard.parameters import schema, validate
 from jobs.common.dashboard.server import route_allowed, trusted_origin
+
+
+def test_native_request_check_is_shared_only_within_one_http_handler(monkeypatch):
+    from jobs.common.dashboard import server
+
+    async def run():
+        calls = []
+        denied = False
+
+        async def permit(handler):
+            calls.append(handler)
+            if denied:
+                raise web.HTTPError(403)
+
+        monkeypatch.setattr(server, "permit", permit)
+        first, second = SimpleNamespace(), SimpleNamespace()
+        await server.authorize_request(first)
+        await server.authorize_request(first)
+        await server.authorize_request(second)
+        assert calls == [first, second]
+        denied = True
+        third = SimpleNamespace()
+        with pytest.raises(web.HTTPError):
+            await server.authorize_request(third)
+        assert not getattr(third, "_dashboard_request_authorized", False)
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize(

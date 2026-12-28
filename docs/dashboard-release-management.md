@@ -86,6 +86,21 @@ If a controller dies, the candidate watchdog stops its processes; subsequent
 reconciliation removes expired containers/bundles and closes retained attempts.
 An interrupted cleanup remains nonterminal until it is reconciled.
 
+The managed query worker may reuse up to eight matching PostgreSQL connections
+within one governed evaluation. Login, endpoint, TLS configuration and current
+credential material form the connection key. Busy connections are never shared;
+each return rolls back and discards session state. Every native authorization
+check still executes, and all physical connections close before the final fresh
+permission check and result disclosure. No connection or authorization decision
+survives to the next widget evaluation. Other workloads retain their existing
+connection behavior.
+
+Native scope reads run off the Hub event loop while its ORM writes stay on it.
+Backend query/activity events verify the exact current account/viewer and audit
+in one native transaction. HTTP authentication and proxy preparation share the
+same request's native check; each new request and active socket recheck authorizes
+freshly. This introduces no audience/session cache across requests.
+
 ## Migration and qualification
 
 The schema owner applies `jobs/common/dashboard/migrations/0002_release_readiness.sql`

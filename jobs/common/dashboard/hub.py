@@ -26,43 +26,52 @@ def dashboards():
     return DASHBOARDS
 
 
-def synchronize(db, users):
-    """Each service account exposes only its bound human's single server scope."""
+def synchronization_records():
     service = dashboards()
     with service.registry() as registry:
+        records = []
         for account in registry.users():
             record = registry.account(account, live=False)
-            bot = orm.User.find(db, account)
-            if bot is None:
-                bot = orm.User(name=account)
-                db.add(bot)
-                db.commit()
-                roles.assign_default_roles(db, bot)
-            if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
-                raise WorkspaceError("dashboard account privilege drift")
-            users[bot]
-            group_name = "dash-" + account
-            group = orm.Group.find(db, group_name)
-            if group is None:
-                group = orm.Group(name=group_name)
-                db.add(group)
-                db.commit()
-            role = roles.create_role(
-                db,
-                {"name": group_name + "-access", "scopes": [f"access:servers!server={account}/"]},
-            )
-            roles.grant_role(db, group, role)
-            if any(other.id != role.id for other in group.roles):
-                raise WorkspaceError("dashboard group privilege drift")
-            human = orm.User.find(db, record["viewer"])
-            group.users = (
-                [human]
-                if human is not None
-                and service.individual_allowed(human.name)
-                and registry.allowed(human.name, record["app"])
-                else []
-            )
+            live = service.individual_allowed(
+                record["viewer"], registry=registry
+            ) and registry.allowed(record["viewer"], record["app"])
+            records.append((account, record["viewer"], live))
+        return records
+
+
+def apply_synchronization(db, users, records):
+    """Hub ORM state stays on its event loop; routing still checks native grants."""
+    for account, viewer_name, live in records:
+        bot = orm.User.find(db, account)
+        if bot is None:
+            bot = orm.User(name=account)
+            db.add(bot)
             db.commit()
+            roles.assign_default_roles(db, bot)
+        if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
+            raise WorkspaceError("dashboard account privilege drift")
+        users[bot]
+        group_name = "dash-" + account
+        group = orm.Group.find(db, group_name)
+        if group is None:
+            group = orm.Group(name=group_name)
+            db.add(group)
+            db.commit()
+        role = roles.create_role(
+            db,
+            {"name": group_name + "-access", "scopes": [f"access:servers!server={account}/"]},
+        )
+        roles.grant_role(db, group, role)
+        if any(other.id != role.id for other in group.roles):
+            raise WorkspaceError("dashboard group privilege drift")
+        human = orm.User.find(db, viewer_name)
+        group.users = [human] if human is not None and live else []
+        db.commit()
+
+
+async def synchronize(db, users):
+    records = await asyncio.to_thread(synchronization_records)
+    apply_synchronization(db, users, records)
 
 
 def actor(handler):
@@ -101,7 +110,7 @@ class StartingAccount(BaseHandler):
 
     async def start_viewer(self, identifier):
         account = viewer(self, identifier)
-        synchronize(self.db, self.users)
+        await synchronize(self.db, self.users)
         bot = self.users[account]
         if bot.spawner.pending:
             raise web.HTTPError(409, "Dashboard is starting or stopping")
@@ -148,7 +157,7 @@ class DashboardPage(StartingAccount):
     @web.authenticated
     async def get(self, identifier):
         account = viewer(self, identifier)
-        synchronize(self.db, self.users)
+        await synchronize(self.db, self.users)
         bot = self.users[account]
         destination = urlsplit(bot.url)
         origin = destination.scheme + "://" + destination.netloc
@@ -303,16 +312,29 @@ def authorize_native(identifier, sid):
     service = dashboards()
     with service.registry() as registry:
         binding = registry.authorize_session(identifier, sid)
-    if not service.individual_allowed(binding["viewer"]):
-        raise WorkspaceError("dashboard viewer unavailable")
+        if not service.individual_allowed(binding["viewer"], registry=registry):
+            raise WorkspaceError("dashboard viewer unavailable")
     return binding
 
 
-def query_event(identifier, sid, binding, body):
-    with dashboards().registry() as registry:
-        current = registry.authorize_session(identifier, sid)
-        if current != binding:
+def backend_event(identifier, sid, caller, body):
+    service = dashboards()
+    with service.registry() as registry:
+        binding = registry.authorize_session(identifier, sid)
+        if caller != binding["account"] or not service.individual_allowed(
+            binding["viewer"], registry=registry
+        ):
             raise web.HTTPError(403)
+        if body == {"event": "widget"}:
+            import os
+
+            path = service.config.root / "sessions" / sid / "activity"
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                os.utime(fd)
+            finally:
+                os.close(fd)
+            return binding
         digest = registry.db.execute(
             "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
         ).fetchone()[0]
@@ -324,6 +346,7 @@ def query_event(identifier, sid, binding, body):
             digest,
         )
         registry.db.commit()
+        return binding
 
 
 class AuthorizationHandler(APIHandler):
@@ -350,37 +373,31 @@ class AuthorizationHandler(APIHandler):
 
     @needs_scope("access:servers", post_filter=True)
     async def post(self, identifier):
-        binding = await self.authorize(identifier)
         # Only the bound backend's private API credential may report platform
         # query/activity events. A human browser token cannot forge query audit.
-        if self.current_user.name != binding["account"] or len(self.request.body) > 256:
+        person = self.current_user
+        sid = self.get_query_argument("session", "")
+        if (
+            not isinstance(person, User)
+            or not re.fullmatch(r"[0-9a-f]{32}", sid)
+            or len(self.request.body) > 256
+            or not has_scope(
+                f"access:servers!server={person.name}/", self.parsed_scopes, db=self.db
+            )
+        ):
             raise web.HTTPError(403)
         body = self.get_json_body()
-        if body == {"event": "widget"}:
-            path = (
-                dashboards().config.root
-                / "sessions"
-                / self.get_query_argument("session")
-                / "activity"
-            )
-            import os
-
-            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
-            try:
-                os.utime(fd)
-            finally:
-                os.close(fd)
-        elif (
+        if body != {"event": "widget"} and not (
             isinstance(body, dict)
             and set(body) == {"event", "query"}
             and body["event"] in {"query_started", "query_finished"}
             and isinstance(body["query"], str)
             and re.fullmatch(r"[0-9a-f]{32}", body["query"])
         ):
-            await asyncio.to_thread(
-                query_event, identifier, self.get_query_argument("session"), binding, body
-            )
-        else:
             raise web.HTTPError(400)
+        try:
+            binding = await asyncio.to_thread(backend_event, identifier, sid, person.name, body)
+        except (psycopg.Error, WorkspaceError, ValueError):
+            raise web.HTTPError(403, "Dashboard permission unavailable") from None
         self.set_header("Cache-Control", "no-store")
         self.finish(binding)

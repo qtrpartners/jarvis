@@ -531,7 +531,7 @@ class WorkspaceHub(JupyterHub):
                     from jobs.common.dashboard.hub import synchronize as sync_apps
 
                     await asyncio.to_thread(dashboards().reconcile)
-                    sync_apps(self.db, self.users)
+                    await sync_apps(self.db, self.users)
                     with dashboards().registry() as registry:
                         live.update(s["id"] for s in registry.sessions())
                 for user in list(self.users.values()):
