@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "source_head": "03e76b85550421c1eecf980f98bf0f14ff09c13c",
+  "scope": "local development regression with native disposable PostgreSQL; no provider acceptance",
+  "counts": {
+    "tests": 1144,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 19
+  },
+  "passed": 1125,
+  "xml_sha256": "0942c29037b06194a60d68b291d09721702f9f9f725effab48ee2aba28253a23",
+  "qualified_dashboard_service": false,
+  "provider_acceptance": false,
+  "rex008_complete": false,
+  "recorded_at": "2026-12-28T01:24:41.369819+00:00"
+}

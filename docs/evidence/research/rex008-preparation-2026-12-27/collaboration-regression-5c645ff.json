@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "native local Linux collaboration regression; no cloud/provider acceptance",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52199396534",
+  "source_head": "5c645ff244edab46c3330af56c0ffed8f34ff56f",
+  "ci_merge": "a4bb78b40ef13fd8adf0875249a4d6908a5ecb36",
+  "image": "sha256:fe1099f0b84dfd2ba4c7042ebb3a0d6718ba1f9ce83a68c2b8fc2bc53ad27327",
+  "profile": {
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "qualified_component": true,
+  "concurrent_edit_convergence": true,
+  "offline_updates_reconnect_without_overwrite": true,
+  "authoritative_saved_source_sha256": "d63c2e50c9c2d3f4f202c7a2bafb311b3fce92b3b849dfc53dea49274809e1db",
+  "duration_seconds": 70.827,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "original_receipt_sha256": "f0837c40c3a59d465847fc0413a2e89e0cea8b01198238fd4a0a870d964e7a6f",
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

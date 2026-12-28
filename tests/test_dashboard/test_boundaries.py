@@ -112,3 +112,27 @@ def test_frontend_file_key_is_locked_to_exact_sealed_entrypoint():
     ):
         with pytest.raises(web.HTTPError):
             fixed_arguments(arguments, entrypoint)
+
+
+def test_boundary_logs_drop_tokens_rows_and_exception_text():
+    import logging
+
+    from jobs.common.dashboard.server import BoundaryLogFilter
+
+    error = RuntimeError("SENTINEL_PRIVATE_ROWS_AND_TOKEN")
+    record = logging.LogRecord(
+        "server",
+        logging.WARNING,
+        __file__,
+        1,
+        "SENTINEL_PRIVATE_REQUEST_URL",
+        (),
+        (RuntimeError, error, None),
+    )
+    record.dashboard_stage = "identity"
+    record.dashboard_status = 403
+    assert BoundaryLogFilter().filter(record)
+    text = logging.Formatter().format(record)
+    assert "SENTINEL" not in text
+    assert "RuntimeError" in text and "identity" in text and "403" in text
+    assert record.exc_info is None

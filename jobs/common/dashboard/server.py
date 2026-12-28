@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import os
 import secrets
 import time
@@ -21,6 +22,28 @@ from tornado.ioloop import PeriodicCallback
 from jobs.common.dashboard.descriptor import SOURCE, settings
 
 TOKEN = Path("/tmp/jarvis-dashboard-token")
+
+
+class BoundaryLogFilter(logging.Filter):
+    def filter(self, record):
+        error = record.exc_info[0].__name__ if record.exc_info else "event"
+        stage = getattr(record, "dashboard_stage", "event")
+        status = getattr(record, "dashboard_status", 0)
+        record.msg = "dashboard_boundary %s kind=%s stage=%s status=%s at=%s:%s"
+        record.args = (record.levelname, error, stage, status, record.filename, record.lineno)
+        record.exc_info = record.exc_text = record.stack_info = None
+        return True
+
+
+def rejected(handler, stage, error):
+    handler.log.warning(
+        "dashboard_boundary",
+        exc_info=(type(error), error, error.__traceback__),
+        extra={
+            "dashboard_stage": stage,
+            "dashboard_status": getattr(error, "status_code", getattr(error, "code", 0)),
+        },
+    )
 
 
 def relative(handler):
@@ -109,6 +132,13 @@ async def permit(handler):
 
 class DashboardIdentityProvider(JupyterHubIdentityProvider):
     async def get_user(self, handler):
+        try:
+            return await self._checked_user(handler)
+        except Exception as error:
+            rejected(handler, "identity", error)
+            raise
+
+    async def _checked_user(self, handler):
         user = await super().get_user(handler)
         if user is None:
             return None
@@ -213,8 +243,12 @@ class GuardedProxy(SuperviseAndProxyHandler):
         return {"follow_redirects": False, "connect_timeout": 2, "request_timeout": 32}
 
     async def open(self, path):
-        await permit(self)
-        await super().open(path)
+        try:
+            await permit(self)
+            await super().open(path)
+        except Exception as error:
+            rejected(self, "socket_open", error)
+            raise
 
         async def recheck():
             try:
@@ -254,6 +288,11 @@ def without_backend_cookies(response):
 
 class DashboardExtension(ExtensionApp):
     name = "jobs.common.dashboard.server"
+
+    def initialize(self):
+        super().initialize()
+        for handler in self.serverapp.log.handlers:
+            handler.addFilter(BoundaryLogFilter())
 
     def initialize_handlers(self):
         settings()

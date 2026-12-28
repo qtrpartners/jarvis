@@ -73,9 +73,11 @@ cannot substitute for these gates. No missing measurement, pilot day or approval
 is inferred. PR #154's collaboration prerequisite still requires human merge.
 
 The task-owned local PostgreSQL fixture was removed at the initial checkpoint,
-then recreated for the new native dashboard checks. It remains task-owned and
-must be removed again after current validation; both pre-existing PostgreSQL
-containers remain protected. The initial evidence head is
+then recreated for the new native dashboard checks and removed again after
+the clean-head regression with zero client connections. Both pre-existing
+PostgreSQL containers remain running and healthy; the
+[cleanup receipt](evidence/research/rex008-preparation-2026-12-27/local-cleanup-current.json)
+records that narrower action. The initial evidence head is
 `de11763400ce29f42ce48b4add8de9cd38860151`; its CI merge revision was
 `1e170e1106017843379d14c124e671d30457c2de`. That historical proof is not evidence
 for later implementation changes.
@@ -146,3 +148,13 @@ follow-up permits only protected GET/HEAD health reads, retaining all native
 viewer/release/session checks. It also removes the Marimo editor-status route
 from the viewer allowlist. This is a pinned-contract correction, not a permission
 or 120-second readiness waiver. Native confirmation remains required.
+
+
+The health-contract follow-up removed the 26 HTTP denials, but widget readiness
+still failed. It retained zero owned containers/networks/homes. Reassessment now
+narrows the unresolved gate to session negotiation/application initialization:
+record WebSocket path shapes and frame/error counts without payloads, and static
+boundary stage/error/status metadata without freeform request, row, token or
+exception text. Authentication and route decisions remain unchanged by this
+instrumentation. Twenty focused negative/sanitization checks cover this boundary;
+actual browser readiness and integrated/provider acceptance remain open.

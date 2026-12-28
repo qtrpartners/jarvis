@@ -113,6 +113,33 @@ async def browsers(f, config, evidence):
                             }:
                                 denied.set()
 
+                def socket_created(socket, denied=denied):
+                    import re
+                    from urllib.parse import urlsplit
+
+                    path = urlsplit(socket.url).path
+                    path = re.sub(r"/user/[^/]+", "/user/<account>", path)
+                    path = re.sub(r"[0-9a-f]{16,}", "<id>", path)
+                    path = path[:240]
+                    entry = {"path": path, "received_frames": 0, "sent_frames": 0}
+                    evidence.setdefault("websocket_connections", []).append(entry)
+
+                    def received(_):
+                        entry["received_frames"] += 1
+
+                    def sent(_):
+                        entry["sent_frames"] += 1
+
+                    def failed(error):
+                        entry["error"] = "forbidden" if "403" in str(error) else "connection_error"
+                        denied.set()
+
+                    socket.on("framereceived", received)
+                    socket.on("framesent", sent)
+                    socket.on("socketerror", failed)
+                    socket.on("close", lambda: entry.update(closed=True))
+
+                page.on("websocket", socket_created)
                 page.on("console", console)
                 page.on("response", response)
                 await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")

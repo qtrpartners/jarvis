@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T01:15:45.265897+00:00",
+  "scope": "compute reference rates only; not a workload upper bound",
+  "launch_authorized_by_this_record": false,
+  "gcp": {
+    "region": "us-central1",
+    "instance": "e2-standard-16",
+    "vcpu": 16,
+    "memory_gib": 64,
+    "usd_per_hour": "0.53609136",
+    "source": "https://cloud.google.com/products/compute/pricing/general-purpose"
+  },
+  "aws": {
+    "source": "AWS Pricing GetProducts, AmazonEC2, Linux, Shared, NA, Used, US East (N. Virginia)",
+    "records": [
+      {
+        "sku": "NQPHP68K4VGS8SQ7",
+        "region": "us-east-1",
+        "instance": "m7i.4xlarge",
+        "usd_per_hour": "0.8064000000",
+        "unit": "Hrs",
+        "publication": "2026-12-24T17:23:08Z"
+      }
+    ]
+  },
+  "azure": {
+    "source": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Virtual+Machines%27+and+armRegionName+eq+%27eastus%27+and+armSkuName+eq+%27Standard_D16s_v5%27+and+priceType+eq+%27Consumption%27&currencyCode=USD",
+    "items": [
+      {
+        "productName": "Virtual Machines Dsv5 Series",
+        "skuName": "Standard_D16s_v5",
+        "armRegionName": "eastus",
+        "armSkuName": "Standard_D16s_v5",
+        "retailPrice": 0.768,
+        "unitOfMeasure": "1 Hour",
+        "effectiveStartDate": "2021-11-01T00:00:00Z",
+        "meterId": "fe5cc4b8-fb43-5188-a76d-8780fd6eca98"
+      }
+    ],
+    "next_page": null
+  },
+  "excluded_costs": [
+    "accelerator and additional host hours",
+    "disk/retention/backup/independent restore",
+    "private endpoints/network/IP/egress",
+    "database/build/registry/scan/telemetry",
+    "failures and cleanup"
+  ]
+}
