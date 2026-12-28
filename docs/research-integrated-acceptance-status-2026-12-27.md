@@ -181,3 +181,16 @@ passes it explicitly to Marimo; wildcards, userinfo and query grants are rejecte
 The gateway retains its independent origin/current-authority checks and the
 backend still requires its private bearer token. Native wire confirmation is
 still required; these focused cases do not establish provider acceptance.
+
+
+[Native workflow 52207125926](https://github.com/qtrpartners/jarvis/actions/runs/52207125926)
+now reaches two individually authenticated managed viewers, actual governed
+pinned-input queries and independent widgets. Cold readiness is 26.814 and
+27.128 seconds, within the unchanged 120-second bound; 60 WebSocket frames are
+observed. The case stops at the generic-proxy denial assertion: the disabled
+extension has no registered route and correctly returns 404. Its expectation is
+now specifically 404; registered kernel/source/execute routes still require 403.
+No successful response or permission expansion is accepted. The rest of the case,
+including native query-audit forgery denial and measured live group revocation,
+remains unqualified until the whole native case passes. Cleanup again leaves
+zero owned containers, networks and home images.

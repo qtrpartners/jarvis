@@ -249,15 +249,17 @@ async def browsers(f, config, evidence):
                 trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
             ) as client:
                 base = pages[0].url.split("/dashboard/", 1)[0]
-                for method, path in (
-                    ("POST", "/api/kernels"),
-                    ("GET", "/api/contents"),
-                    ("GET", "/proxy/127.0.0.1:8888/api"),
-                    ("POST", "/dashboard/api/kernel/execute"),
-                    ("GET", "/dashboard/@file/secret"),
+                for method, path, status in (
+                    ("POST", "/api/kernels", 403),
+                    ("GET", "/api/contents", 403),
+                    # The generic proxy extension is disabled and its route
+                    # is absent. Registered control/source routes deny at auth.
+                    ("GET", "/proxy/127.0.0.1:8888/api", 404),
+                    ("POST", "/dashboard/api/kernel/execute", 403),
+                    ("GET", "/dashboard/@file/secret", 403),
                 ):
                     response = await client.request(method, base + path)
-                    assert response.status_code == 403, (method, path, response.status_code)
+                    assert response.status_code == status, (method, path, response.status_code)
                 own = next(s for s in sessions if s["username"] == f["accounts"]["alice"].username)
                 forged = await client.post(
                     config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
