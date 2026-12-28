@@ -497,6 +497,9 @@ async def browsers(f, config, evidence):
                     assert not registry.sessions()
                 if f.get("load"):
                     evidence["unpublish_stops_eight_retained_load_peers"] = True
+                    # Collect independent functional operations even if the
+                    # load metric fails; acceptance still requires this gate.
+                    assert evidence["ten_viewer_load"]["warm_p95_seconds"] <= 2
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

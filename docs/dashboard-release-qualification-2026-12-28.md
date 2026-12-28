@@ -6,6 +6,16 @@ recovery, five actual dashboard pilot days and explicit acceptance remain open.
 
 ## Passing native component checkpoint
 
+Repeat qualification at `3515567` preserves the same application code but fails
+the original warm gate at **2.068 seconds** before the stronger peer cases.
+[Original reports and provenance](evidence/research/dash002-2026-12-28/source351-provenance.json)
+retain this repeat failure; the passing `a87e7f6` result below does not erase it.
+The follow-up collects independent peer/unpublish checks before applying the same
+p95 assertion, so a performance miss cannot suppress functional evidence. It also
+corrects the optional DOM observer to search nested elements/open shadow roots.
+Local pinned-renderer markup calibration verifies that observer; the original
+locator/input metric remains the qualification gate until native comparison.
+
 Source `a87e7f6b2bf9da6cec7b7806e5491ead94b73936`, CI merge
 `426624374165bd26ac041a714899c9773a3d5e9e`, frozen image
 `sha256:7a58bc0b12f69313f482b484382578055ca341d2d8d01d66e060c93f12d07834`.

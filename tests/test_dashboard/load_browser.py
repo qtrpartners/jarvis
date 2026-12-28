@@ -33,17 +33,29 @@ async def step(page, scale, f, dom=None):
         await page.evaluate(
             """expected => {
           const probe = {started: performance.now(), ready: null};
+          const roots = new Set();
+          const discover = root => {
+            if (roots.has(root)) return;
+            roots.add(root); probe.observer.observe(root, {
+              subtree: true, childList: true, characterData: true, attributes: true
+            });
+          };
           const check = () => {
-            if ([...document.querySelectorAll('p')].some(element =>
-                element.textContent.trim() === expected && element.getClientRects().length &&
-                getComputedStyle(element).visibility !== 'hidden')) {
-              probe.ready = performance.now(); probe.observer.disconnect();
+            discover(document.body);
+            for (const root of roots) {
+              for (const element of root.querySelectorAll('*')) {
+                if (element.shadowRoot) discover(element.shadowRoot);
+                if (element.textContent.trim() !== expected ||
+                    getComputedStyle(element).visibility !== 'visible') continue;
+                const range = document.createRange(); range.selectNodeContents(element);
+                const box = range.getBoundingClientRect();
+                if (box.width && box.height) {
+                  probe.ready = performance.now(); probe.observer.disconnect(); return;
+                }
+              }
             }
           };
           probe.observer = new MutationObserver(check);
-          probe.observer.observe(document.body, {
-            subtree: true, childList: true, characterData: true, attributes: true
-          });
           window.__jarvisLoadDOM = probe; check();
         }""",
             expected,
@@ -190,7 +202,6 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         evidence["load_resources"] = load_diagnostics.resource_delta(
             resources, load_diagnostics.resources(sessions)
         )
-        assert p95 <= 2
         for index, page in enumerate(first_pages):
             expected = 3 if index == 0 else 2
             while (value := await current(page)) != expected:
