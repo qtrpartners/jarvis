@@ -32,6 +32,9 @@ class Broker:
     def registry(self):
         return Registry(self.config, self.env)
 
+    def cost_owner(self, user):
+        return user.analysis.principal
+
     def identity(self, username):
         with self.registry() as registry:
             return registry.user(username)
@@ -100,7 +103,7 @@ class Broker:
                 {
                     "RP_ENV": policy.environment,
                     "RP_COST_PROJECT": policy.project,
-                    "RP_COST_OWNER": user.analysis.principal,
+                    "RP_COST_OWNER": self.cost_owner(user),
                 },
             )
             with_admission = Admission(self.config.admission, self.env)
@@ -207,22 +210,50 @@ class Broker:
                 "last_checkpoint": time.monotonic(),
             }
         except Exception:
+            # Keep an interrupted preparation live for reconciliation. A
+            # terminal marker must also prove admission cleanup completed.
+            with self.registry() as registry:
+                registry.update(session["id"], status="stopping")
             self.clear_bundle(session["id"])
+            self.cleanup_resources(session)
             # No container is admitted from failed preparation. Preserve any network
             # still in use and the protected home, while removing projected secrets.
             with suppress(Exception):
                 self.networks.remove(user)
-            with self.registry() as registry:
-                registry.update(session["id"], status="failed")
             if attempt:
                 ledger = Admission(self.config.admission, self.env)
                 try:
                     ledger.finish(attempt, "failed")
                 finally:
                     ledger.close()
+            with self.registry() as registry:
+                registry.update(session["id"], status="failed")
             raise
 
     def checkpoint(self, username, session_id):
+        # A filesystem freeze must finish before stop can pause that container.
+        # Freezing a cgroup with tasks waiting on a frozen filesystem can stall
+        # the runtime. Share the native lock with finish across controllers.
+        from psycopg import sql
+
+        with self.registry() as registry:
+            locked = registry.db.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                ("workspace_finish/" + self.config.hub + "/" + session_id,),
+            ).fetchone()[0]
+            if not locked:
+                raise WorkspaceError("workspace checkpoint is busy")
+            row = registry.db.execute(
+                sql.SQL("SELECT username,status FROM {} WHERE id=%s AND hub=%s").format(
+                    sql.Identifier(self.session_table)
+                ),
+                (session_id, self.config.hub),
+            ).fetchone()
+            if row != (username, "running"):
+                raise WorkspaceError("workspace checkpoint session is not running")
+            return self._checkpoint_owned(username, session_id)
+
+    def _checkpoint_owned(self, username, session_id):
         user, policy = self.identity(username)
         with self.homes.frozen(user, policy.home_bytes) as path:
             body = archive.capture(path, username, session_id, policy_hash(policy))
@@ -255,17 +286,16 @@ class Broker:
             container.remove(force=True)
             raise WorkspaceError("native workspace isolation differs from policy")
         mounts = {x["Destination"]: x for x in cfg["Mounts"]}
-        if set(mounts).union(host.get("Tmpfs", {})) != {
-            "/home/workspace",
-            "/run/workspace",
-            "/tmp",
-            "/scratch",
-        }:
+        expected_mounts = {
+            "/home/workspace": (str(prepared["home"]), True),
+            "/run/workspace": (str(prepared["bundle"]), False),
+        } | self.additional_mounts(prepared)
+        if set(mounts).union(host.get("Tmpfs", {})) != set(expected_mounts) | {"/tmp", "/scratch"}:
             container.remove(force=True)
             raise WorkspaceError("unexpected workspace mount")
-        if (
-            mounts["/home/workspace"]["Source"] != str(prepared["home"])
-            or mounts["/run/workspace"]["RW"]
+        if any(
+            mounts[target]["Source"] != source or bool(mounts[target]["RW"]) != writable
+            for target, (source, writable) in expected_mounts.items()
         ):
             container.remove(force=True)
             raise WorkspaceError("workspace storage boundary differs from policy")
@@ -273,10 +303,48 @@ class Broker:
             registry.update(prepared["session"]["id"], status="running", container=container_id)
         return cfg
 
+    def additional_mounts(self, prepared):
+        """Only specialized trusted brokers may add exact immutable mounts."""
+        return {}
+
+    session_table = "workspace_session"
+
     def finish(self, session: dict, reason="stopped", *, checkpoint=True):
+        from psycopg import sql
+
+        # Nonblocking native lock serializes Hub stop/revocation/reconciliation
+        # across threads and controllers without holding row locks during I/O.
+        with self.registry() as registry:
+            locked = registry.db.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                ("workspace_finish/" + self.config.hub + "/" + session["id"],),
+            ).fetchone()[0]
+            if not locked:
+                return False
+            cursor = registry.db.execute(
+                sql.SQL("SELECT * FROM {} WHERE id=%s AND hub=%s").format(
+                    sql.Identifier(self.session_table)
+                ),
+                (session["id"], self.config.hub),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise WorkspaceError("workspace cleanup target is outside the native registry")
+            actual = dict(zip((c.name for c in cursor.description), row, strict=True))
+            if actual["status"] not in {"starting", "running", "stopping"}:
+                # Terminal state proves every owned resource and lease was
+                # reconciled. A stale snapshot must not repeat destructive I/O.
+                return True
+            self._finish_owned(actual, reason, checkpoint=checkpoint)
+            # Commit terminal state only after ledger, projected credentials and
+            # specialized ephemeral resources are reconciled.
+            registry.update(actual["id"], status=reason)
+            return True
+
+    def _finish_owned(self, session: dict, reason="stopped", *, checkpoint=True):
         from docker.errors import NotFound
 
-        if session.get("container_id"):
+        if checkpoint and session.get("container_id"):
             try:
                 container = self.client.containers.get(session["container_id"])
                 container.reload()
@@ -289,23 +357,22 @@ class Broker:
         # Best effort checkpoint failure never erases the persistent home or refunds a charge.
         if checkpoint and self.allowed(session["username"]):
             try:
-                self.checkpoint(session["username"], session["id"])
+                self._checkpoint_owned(session["username"], session["id"])
             except Exception:
                 with self.registry() as registry:
                     registry.event(
                         session["username"], session["username"], "checkpoint_failed", session["id"]
                     )
                     registry.db.commit()
-        if session.get("container_id"):
-            try:
-                self.client.containers.get(session["container_id"]).remove(force=True)
-            except Exception as error:
-                if not isinstance(error, NotFound):
-                    raise WorkspaceError("workspace stop is unresolved") from None
         with self.registry() as registry:
-            registry.update(session["id"], status=reason)
+            registry.update(session["id"], status="stopping")
+        if session.get("container_id"):
+            self.remove_container(session["container_id"])
+        self.cleanup_resources(session)
+        with self.registry() as registry:
             registry.event(session["username"], session["username"], reason, session["id"])
             registry.db.commit()
+        self.clear_bundle(session["id"])
         if session.get("attempt_id"):
             ledger = Admission(self.config.admission, self.env)
             try:
@@ -315,7 +382,37 @@ class Broker:
                 )
             finally:
                 ledger.close()
-        self.clear_bundle(session["id"])
+
+    def cleanup_resources(self, session):
+        """Specialized ephemeral resources must disappear before lease release."""
+
+    def remove_container(self, identifier):
+        """Confirm absence, including bounded convergence with another remover."""
+        from docker.errors import APIError, NotFound
+
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                container = self.client.containers.get(identifier)
+            except NotFound:
+                return
+            try:
+                container.remove(force=True)
+            except NotFound:
+                return
+            except APIError as error:
+                explanation = str(error.explanation).lower()
+                if error.status_code != 409 or not (
+                    "removal" in explanation and "in progress" in explanation
+                ):
+                    raise WorkspaceError("workspace stop is unresolved") from None
+            try:
+                self.client.containers.get(identifier)
+            except NotFound:
+                return
+            if time.monotonic() >= deadline:
+                raise WorkspaceError("workspace stop is unresolved")
+            time.sleep(0.05)
 
     def clear_bundle(self, session_id):
         directory = self.config.root / "sessions" / session_id
@@ -326,6 +423,11 @@ class Broker:
                     path.unlink()
             directory.rmdir()
 
+    def owns_running_container(self, container):
+        return container.labels.get("jarvis.workspace.kind") == "server" and not (
+            self.config.dashboards and container.labels.get("jarvis.workspace.dashboard") == "true"
+        )
+
     def reconcile(self):
         try:
             with self.registry() as registry:
@@ -333,6 +435,12 @@ class Broker:
                 now = registry.db.execute("SELECT clock_timestamp()").fetchone()[0]
                 registry.db.commit()
             for session in sessions:
+                if session["status"] == "stopping":
+                    # Interrupted cleanup is retried immediately, including
+                    # preparations that never created a container. The native
+                    # finish lock skips an already active cleanup safely.
+                    self.finish(session, "failed", checkpoint=False)
+                    continue
                 if not self.allowed(session["username"]):
                     self.finish(session, "revoked", checkpoint=False)
                     continue
@@ -358,7 +466,17 @@ class Broker:
                         session, {0: "stopped", 124: "ttl", 125: "idle"}.get(code, "failed")
                     )
                     continue
-                user, policy = self.identity(session["username"])
+                try:
+                    user, policy = self.identity(session["username"])
+                except WorkspaceError:
+                    # Revocation can occur after allowed() and the Docker read.
+                    # A fresh denial belongs to this session. Authority failure
+                    # still reaches the global fail-closed path if finish cannot
+                    # open the controller registry.
+                    if not self.allowed(session["username"]):
+                        self.finish(session, "revoked", checkpoint=False)
+                        continue
+                    raise
                 try:
                     self.homes.inspect(user, policy.home_bytes)
                 except WorkspaceError:
@@ -382,11 +500,16 @@ class Broker:
                                 user.username, user.username, "checkpoint_failed", session["id"]
                             )
                             registry.db.commit()
-        except Exception:
+        except Exception as error:
             # Independent in-container watchdog also enforces the original absolute deadline.
             for container in self.client.containers.list(
                 filters={"label": "jarvis.workspace.hub=" + self.config.hub}
             ):
-                if container.labels.get("jarvis.workspace.kind") == "server":
-                    container.remove(force=True)
-            raise WorkspaceError("workspace reconciliation failed closed") from None
+                if self.owns_running_container(container):
+                    # Its list snapshot can already be undergoing removal.
+                    # One unresolved stop must not skip the remaining viewers.
+                    with suppress(Exception):
+                        self.remove_container(container.id)
+            raise WorkspaceError(
+                "workspace reconciliation failed closed (" + type(error).__name__ + ")"
+            ) from None

@@ -264,22 +264,57 @@ async def browsers(f, config, evidence, restart):
                     .filter(socket => socket.readyState === 1)
                     .forEach(socket =>
                         socket.close(4001,'qualification transport interruption'))""")
-                await contexts[1].set_offline(True)
+                # Full browser offline also interrupts Lab's background HTTP
+                # polling. Its exact transport-error dialog is an expected
+                # response to this deliberate fault; other errors remain fatal.
+                offline_dialog = pages[1].get_by_role(
+                    "dialog", name="Cannot open Failed to fetch", exact=True
+                )
+                offline_expected = True
 
-                async def disconnected():
-                    return await pages[1].evaluate(
-                        """indices => indices.every(
-                        index => window.__rex007Sockets[index].readyState === 3)""",
-                        active,
+                async def acknowledge_offline_transport(dialog):
+                    assert offline_expected
+                    # The known transport dialog can disappear on its own.
+                    # Avoid unrelated async work between matching it and the
+                    # one acknowledgement action. State is checked below.
+                    # evaluate_all snapshots the matching buttons without waiting
+                    # for a transient node to reappear. A locator action can race
+                    # with Lab removing/replacing this expected offline dialog.
+                    count = await dialog.evaluate_all(
+                        "dialogs => { if (dialogs.length === 0) return 0; "
+                        "if (dialogs.length !== 1) return -1; "
+                        "const buttons = dialogs[0].querySelectorAll('button'); "
+                        "if (buttons.length === 1) buttons[0].click(); "
+                        "return buttons.length; }"
                     )
+                    assert count in {0, 1}
+                    evidence["expected_offline_http_error_acknowledged"] = count == 1
 
-                await eventually(disconnected)
-                evidence["interrupted_transport_connections"] = len(active)
-                await insert(1, "# BOB_OFFLINE\n", True)
-                await insert(0, "\n# ALICE_ONLINE")
-                assert "BOB_OFFLINE" not in await source(0)
-                assert "ALICE_ONLINE" not in await source(1)
-                await contexts[1].set_offline(False)
+                await pages[1].add_locator_handler(
+                    offline_dialog, acknowledge_offline_transport, no_wait_after=True
+                )
+                try:
+                    await contexts[1].set_offline(True)
+
+                    async def disconnected():
+                        return await pages[1].evaluate(
+                            """indices => indices.every(
+                            index => window.__rex007Sockets[index].readyState === 3)""",
+                            active,
+                        )
+
+                    await eventually(disconnected)
+                    assert not await active_bob()
+                    assert "ALICE_LIVE" in await source(1)
+                    evidence["interrupted_transport_connections"] = len(active)
+                    await insert(1, "# BOB_OFFLINE\n", True)
+                    await insert(0, "\n# ALICE_ONLINE")
+                    assert "BOB_OFFLINE" not in await source(0)
+                    assert "ALICE_ONLINE" not in await source(1)
+                finally:
+                    await pages[1].remove_locator_handler(offline_dialog)
+                    offline_expected = False
+                    await contexts[1].set_offline(False)
 
                 async def reconnected():
                     a, b = await asyncio.gather(source(0), source(1))
@@ -601,9 +636,21 @@ print('DENIED')
                 evidence["reserved_charges_retained"] = True
                 evidence["qualified"] = True
         finally:
+            failed = sys.exc_info()[0] is not None
+            cleanup_errors = 0
             for context in contexts:
-                await context.close()
-            await browser.close()
+                try:
+                    await context.close()
+                except Exception:
+                    cleanup_errors += 1
+            try:
+                await browser.close()
+            except Exception:
+                cleanup_errors += 1
+            if cleanup_errors:
+                evidence["browser_cleanup_errors"] = cleanup_errors
+                if not failed:
+                    raise AssertionError("owned browser cleanup failed")
 
 
 def test_real_time_collaboration_and_recovery(collaboration, tmp_path):

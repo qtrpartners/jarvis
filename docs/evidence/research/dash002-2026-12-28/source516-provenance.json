@@ -1,0 +1,27 @@
+{
+  "scope": "synthetic native Linux component qualification only",
+  "source_revision": "5165a18195e8b1d7b521282431c097c9130ef787",
+  "ci_merge_revision": "72cd468950bda405cb83221a37b3817c7b4fa258",
+  "workflow_run": 52250341510,
+  "job_id": 161579918116,
+  "artifact_name": "rex008-dashboard-72cd468950bda405cb83221a37b3817c7b4fa258",
+  "artifact_id": 18031694289,
+  "image": "sha256:2e09c97294ea883147ce47503092fcd60cf84222f5cd98ff1f4dc3ac3ebfc243",
+  "reports": {
+    "source516-two-viewers.json": "4abf617f960ba14133b78c3a6201f0544871582d5343656dd0bbc62995204214",
+    "source516-load-failed.json": "36a167bf8a50b08e070d7acb56edf49ca2bf3fd61bff0a2c1d983023a9137805",
+    "source516-release-transaction.json": "b4f791cc7a3fb68ea233b15815f406d363bda50279383b117c327b616e86985d"
+  },
+  "warm_p95_seconds": 2.5564981950000174,
+  "active_group_revocation_seconds": 2.347,
+  "active_source_revocation_seconds": 1.048,
+  "unpublish_stops_eight_peers": true,
+  "cleanup_zero": true,
+  "qualified_load_slice": false,
+  "full_local_regression": {
+    "passed": 1189,
+    "skipped": 27,
+    "elapsed_seconds": 403.75
+  },
+  "production_or_provider_acceptance": false
+}

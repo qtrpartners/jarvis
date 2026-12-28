@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "qualified_slice": false,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:41a3329deda1f13650dd7c49675c569b17ab2c3700ce32cfe825c7143d13d5d1",
+  "http_failure_counts": {
+    "dashboard:403": 26
+  },
+  "hub_process_exit_code": null,
+  "failure_session_states": [],
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52200551617",
+  "original_receipt_sha256": "3fdb0c9b5212ab2de7b19b7d27de63858534ccde4716b930e479e2fac771c0ec",
+  "profile": {
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "rex008_complete": false,
+  "source_head": "03e76b85550421c1eecf980f98bf0f14ff09c13c"
+}

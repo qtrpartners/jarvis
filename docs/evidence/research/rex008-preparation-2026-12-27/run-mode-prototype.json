@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "DASH-001 frozen-image run-mode prototype only",
+  "qualified_dashboard_service": false,
+  "image": "sha256:221952f18fec4309a591052a4581501df686d2fe04ae8ce661168479f67b54a9",
+  "source_revision": "1e170e1106017843379d14c124e671d30457c2de",
+  "profile_lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "app_sha256": "6bd5f59ed736b9a917f64e49260139e0b9bed068ccbb2adb5598fffb50e522b2",
+  "authenticated_run_mode": true,
+  "actual_widget_recomputation": true,
+  "separate_viewer_backends": true,
+  "independent_widget_state": true,
+  "no_editor_rendered": true,
+  "websocket_frames_received": true,
+  "owned_containers_remaining": 0
+}

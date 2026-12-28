@@ -1,0 +1,25 @@
+{
+  "scope": "synthetic native Linux component qualification only",
+  "source_revision": "6823c0560bdbce7d5303a2999261ba4f7e0cbd02",
+  "ci_merge_revision": "b77fe47f9235798dcc667c744c4cadaca1a53523",
+  "workflow_run": 52228324433,
+  "job_id": 161510044644,
+  "artifact_name": "rex008-dashboard-b77fe47f9235798dcc667c744c4cadaca1a53523",
+  "artifact_id": 18023074623,
+  "reports": {
+    "source682-two-viewers.json": "dad778de27b7cdab323649c2c5ee7f9beeb7a43cc936f948fcb4f07866581b31",
+    "source682-release-transaction.json": "2a7879c52c78e84e9b1df5967407ac299f1894c7eb79baf291f95cf5809f66db",
+    "source682-load-failed.json": "7efd865db7d48921841faa6c81be0b65967fbb0e797807590bfdb4164553eb80"
+  },
+  "failed_load_gate_retained": true,
+  "production_or_provider_acceptance": false,
+  "tenancy": {
+    "workflow_run": 52228324385,
+    "attempt1_artifact": 18024240093,
+    "attempt1_report": "source682-tenancy-attempt1-failed.json",
+    "attempt1_sha256": "91f3eb4b235e166e922d6f6863e7c01a7521e4f38983dd08dfc44ffaa7028caf",
+    "attempt1_result": "kernel metadata readiness timeout; user network probe not executed; cleanup zero",
+    "attempt2_artifact": 18022479150,
+    "attempt2_result": "passed at the same source, no code change or increased timeout"
+  }
+}

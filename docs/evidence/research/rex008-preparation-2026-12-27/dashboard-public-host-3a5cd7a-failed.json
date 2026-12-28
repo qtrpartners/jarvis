@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "qualified_slice": false,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:5efd0b39a00fd68511ed0db7702685d7d7d3bbbd5926912e86840ed1158c2b45",
+  "profile": {
+    "schema_version": 1,
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "cold_seconds": [
+    31.505,
+    31.578
+  ],
+  "two_individual_browser_logins": true,
+  "app_disclosure_without_personal_raw_grants": true,
+  "registered_ungranted_third_and_copied_route_denied": true,
+  "independent_native_query_widget_state": true,
+  "hub_process_exit_code": null,
+  "failure_session_states": [
+    "running",
+    "running"
+  ],
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "websocket_summary": {
+    "connections": 2,
+    "received_frames": 60,
+    "path_shapes": [
+      "/user/<account>/dashboard/ws"
+    ]
+  },
+  "source_head": "3a5cd7a2272e2b51811edef05da9552b25e91a2a",
+  "ci_merge": "c16c065701a6e62aa83b2751be4e2d42ba343ef6",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52211339205",
+  "original_receipt_sha256": "259ba9b4bcee82ec00caf67d2a9f1c0a639a8378e8f06fc2a817fec09a66160b",
+  "failed_assertion": "Public proxy returned 302 for an unknown Host before managed gateway; test expected 403/404.",
+  "rex008_complete": false
+}

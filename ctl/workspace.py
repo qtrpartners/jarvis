@@ -17,7 +17,9 @@ from jobs.common.workspaces.models import WorkspaceError
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
 
-def request(method: str, path: str, body: dict | None = None):
+def request(method: str, path: str, body: dict | None = None, *, timeout: float = 45):
+    if not 0 < timeout <= 150:
+        raise WorkspaceError("workspace request timeout exceeds its bound")
     url = os.environ.get("RP_WORKSPACE_URL", "").rstrip("/")
     parsed = urlparse(url)
     if parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:
@@ -49,7 +51,7 @@ def request(method: str, path: str, body: dict | None = None):
             url + "/hub/api/" + path,
             headers={"Authorization": "token " + token},
             json=body,
-            timeout=45,
+            timeout=timeout,
             follow_redirects=False,
         )
         if response.status_code not in {200, 201, 202, 204}:

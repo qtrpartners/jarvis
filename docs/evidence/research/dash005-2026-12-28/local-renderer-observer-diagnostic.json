@@ -1,0 +1,33 @@
+{
+  "scope": "local ten-page renderer diagnostic with fixed simulated 0.8s work; not service qualification",
+  "rounds": [
+    {
+      "observer": false,
+      "maximum_locator_seconds": 1.3597324160218704,
+      "ScriptDuration": 0.13977,
+      "TaskDuration": 0.386086,
+      "LayoutDuration": 0.007056
+    },
+    {
+      "observer": true,
+      "maximum_locator_seconds": 1.3343105420062784,
+      "ScriptDuration": 0.068786,
+      "TaskDuration": 0.22234600000000002,
+      "LayoutDuration": 0.003104
+    },
+    {
+      "observer": false,
+      "maximum_locator_seconds": 1.33223591701244,
+      "ScriptDuration": 0.063439,
+      "TaskDuration": 0.22907300000000003,
+      "LayoutDuration": 0.003263
+    },
+    {
+      "observer": true,
+      "maximum_locator_seconds": 1.332530959014548,
+      "ScriptDuration": 0.067388,
+      "TaskDuration": 0.255205,
+      "LayoutDuration": 0.003868
+    }
+  ]
+}

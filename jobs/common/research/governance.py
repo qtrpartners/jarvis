@@ -46,6 +46,23 @@ ELEVATED = (
     "AND pg_has_role(session_user,r.oid,'MEMBER'))"
 )
 SEARCH_PATH = "SET search_path=pg_catalog,public,pg_temp"
+AUTHORITY_SAFETY = (
+    "SELECT session_user,current_user,(" + ELEVATED.removeprefix("SELECT ") + "),"
+    "has_schema_privilege(session_user,'public','CREATE'),"
+    "(SELECT COUNT(*)=%s AND COALESCE(bool_and("
+    "c.relrowsecurity AND c.relforcerowsecurity "
+    "AND NOT pg_has_role(session_user,c.relowner,'MEMBER') "
+    "AND NOT has_table_privilege(session_user,c.oid,"
+    "'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') "
+    "AND NOT has_any_column_privilege(session_user,c.oid,'UPDATE,REFERENCES') "
+    "AND (c.relname IN ('research_governance_event','research_observation') "
+    "OR NOT has_any_column_privilege(session_user,c.oid,'INSERT'))),FALSE) "
+    "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+    "WHERE n.nspname='public' AND c.relname=ANY(%s)),"
+    "EXISTS(SELECT 1 FROM pg_policy p CROSS JOIN LATERAL unnest(p.polroles) r(role_id) "
+    "WHERE p.polname='owner_maintenance' AND r.role_id<>0 "
+    "AND pg_has_role(session_user,r.role_id,'MEMBER'))"
+)
 
 
 def digest(value: Any) -> str:
@@ -144,38 +161,15 @@ class Controls:
             self.store = StateStore(self.policy.governance.authority, self.env)
             connection = self.store.connection
             connection.execute(SEARCH_PATH)
-            login, current = connection.execute("SELECT session_user,current_user").fetchone()
+            login, current, elevated, schema_create, safe, maintenance = connection.execute(
+                AUTHORITY_SAFETY, (len(TABLES), list(TABLES))
+            ).fetchone()
             if login != current:
                 reject("role_assumption")
-            elevated = connection.execute(ELEVATED).fetchone()[0]
-            if (
-                elevated
-                or connection.execute(
-                    "SELECT has_schema_privilege(session_user,'public','CREATE')"
-                ).fetchone()[0]
-            ):
+            if elevated or schema_create:
                 reject("privileged_authority_role")
-            safe = connection.execute(
-                "SELECT COUNT(*)=%s AND COALESCE(bool_and("
-                "c.relrowsecurity AND c.relforcerowsecurity "
-                "AND NOT pg_has_role(session_user,c.relowner,'MEMBER') "
-                "AND NOT has_table_privilege(session_user,c.oid,"
-                "'UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') "
-                "AND NOT has_any_column_privilege(session_user,c.oid,'UPDATE,REFERENCES') "
-                "AND (c.relname IN ('research_governance_event','research_observation') "
-                "OR NOT has_any_column_privilege(session_user,c.oid,'INSERT'))),FALSE) "
-                "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
-                "WHERE n.nspname='public' AND c.relname=ANY(%s)",
-                (len(TABLES), list(TABLES)),
-            ).fetchone()
-            if safe != (True,):
+            if safe is not True:
                 reject("unsafe_or_mutable_authority_tables")
-            maintenance = connection.execute(
-                "SELECT EXISTS(SELECT 1 FROM pg_policy p "
-                "CROSS JOIN LATERAL unnest(p.polroles) r(role_id) "
-                "WHERE p.polname='owner_maintenance' AND r.role_id<>0 "
-                "AND pg_has_role(session_user,r.role_id,'MEMBER'))"
-            ).fetchone()[0]
             if maintenance:
                 reject("authority_maintenance_role_cannot_be_a_research_identity")
             self.identity = self._identity()

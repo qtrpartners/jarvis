@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "qualified": true,
+  "scope": "synthetic root Linux/PAM/Hub/two-browser CRDT; no deployment/provider IAM claim",
+  "runtime": {
+    "image": "sha256:6e3e49c50ffc1c0761e1bbcaa2679f7a99defff93240b88102f94660f493be4e",
+    "profile": {
+      "schema_version": 1,
+      "profile": "core",
+      "cloud": "gcp",
+      "architecture": "amd64",
+      "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+      "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+      "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+    }
+  },
+  "browser_http_failures": {
+    "other:404": 8,
+    "other:403": 4,
+    "/lab/api/workspaces:403": 1,
+    "/api/sessions:403": 1
+  },
+  "two_individual_browser_logins": true,
+  "individual_connection_audit": true,
+  "concurrent_edit_convergence": true,
+  "interrupted_transport_connections": 2,
+  "offline_updates_reconnect_without_overwrite": true,
+  "authoritative_saved_source_sha256": "4ba00a0748e180a711065712e7936bd8880c4a11ba9dac49366e1d6566593fd5",
+  "hub_restart_preserves_session_deadline_and_converges": true,
+  "execution_contents_state_control_proxy_denied": true,
+  "private_homes_and_credentials_absent": true,
+  "database_metadata_egress_denied": true,
+  "active_editor_revoked_other_editor_continues": true,
+  "restore_new_epoch_exact_source_and_stale_client_denial": true,
+  "restored_snapshot_executes_under_private_identity": true,
+  "private_peer_network_denied": true,
+  "idle_shutdown_with_periodic_checkpoints": true,
+  "session_outcomes": {
+    "idle": 1,
+    "revoked": 1,
+    "stopped": 1
+  },
+  "reserved_charges_retained": true,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "duration_seconds": 93.773,
+  "source_head": "d122d436f6af15f21f829cde58f065933934569b",
+  "ci_merge": "e0b63222072008317ed52a78aaa0e38014504928",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52214043143",
+  "original_receipt_sha256": "6fdfeffa6628bbfbaeb28d3a7c8a605d8407f0dcfcb7d6f3baab3ba0c04e2303",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

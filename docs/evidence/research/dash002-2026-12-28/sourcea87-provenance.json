@@ -1,0 +1,35 @@
+{
+  "scope": "synthetic native Linux component qualification only",
+  "source_revision": "a87e7f6b2bf9da6cec7b7806e5491ead94b73936",
+  "ci_merge_revision": "426624374165bd26ac041a714899c9773a3d5e9e",
+  "workflow_run": 52241664887,
+  "job_id": 161552312552,
+  "artifact_name": "rex008-dashboard-426624374165bd26ac041a714899c9773a3d5e9e",
+  "artifact_id": 18028123078,
+  "reports": {
+    "sourcea87-two-viewers.json": "834f5c8ed000f70f68d8bbeb0fea457e0d4a53eb623e5e4d6d3e093926966ddd",
+    "sourcea87-release-transaction.json": "45ca0ef4a9aa70c794a8c3d781d6be1b05a9fb9b4657a75b20f936972fbbbfae",
+    "sourcea87-load-qualified.json": "1ab4b48d7ca69ec5d0d9484b7282a1fd862383c7628d8b8f28789bb101c37bc3"
+  },
+  "native_cases_passed": 3,
+  "original_warm_p95_gate_seconds": 2,
+  "measured_warm_p95_seconds": 1.9863021799999387,
+  "viewer_count": 10,
+  "queries_per_viewer": 1,
+  "diagnostic_dom_measurements": "all null; not used for qualification",
+  "failed_history_retained": true,
+  "production_or_provider_acceptance": false,
+  "dashboard_pilot_days_observed": 0,
+  "dependency_fetch_retries": {
+    "workspace_workflow": 52241664847,
+    "workspace_initial_failed_job": 161552312691,
+    "workspace_attempt2": "success at same source and pins",
+    "image_workflow": 52241664925,
+    "image_initial_failed_job": 161552313085,
+    "image_attempt2": "success at same source and pins",
+    "initial_failure": "public pinned ggstyle fetch returned 403 before tests/build completion; raw logs retained locally"
+  },
+  "source_tree": "a9301efd34f85735df4b032f723d77c9ac49ea75",
+  "ci_merge_tree_matches_source": true,
+  "pr_checks_passed": 46
+}

@@ -1,7 +1,18 @@
 # Live Marimo dashboard publishing
 
-Status: required, planned; added 2026-12-27. No dashboard publisher, shared app
-route, group grant, deployment or acceptance is implemented by this plan.
+Status: required, in progress; added 2026-12-27. The synthetic design and numeric
+targets are owner-approved in ADR 0004. A partial native release/group/gateway/data
+implementation passes in draft PR #156. Supported owner publication, candidate
+readiness, rollback/unpublish, ten active viewers at 1.986-second warm p95 and
+local native registry/controller recovery have
+[exact component evidence](dashboard-release-qualification-2026-12-28.md) at `a87e7f6`.
+The stronger `5165a18` checkpoint confirms eight active viewers stop on owner
+HTTP unpublish, stable retry and zero owned residue. Repeated warm p95 remains
+2.556 seconds against the unchanged two-second target. The native SQL batching /
+preparation cleanup follow-up still needs exact image/browser qualification.
+Sustained operations, full provider recovery, five actual pilot days and final
+service/provider acceptance remain open; see the
+[controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -131,20 +142,21 @@ session at the same URL. Live Python memory/widget state is ephemeral. Registry,
 retention and source backups use existing reviewed operating foundations; a source
 checkpoint alone is not a complete service backup.
 
-Proposed CLI contract, not commands available today:
+Implemented owner CLI; deployment still requires the native rollout gates.
+Data disclosure/audience/readiness settings are sealed in the reviewed configuration:
 
 ```text
-ctl dashboard prepare PROJECT_DIR --entrypoint notebooks/marimo/study.py --name team-study
-ctl dashboard review CANDIDATE_ID --data-policy DATA_POLICY --audience AUDIENCE_POLICY
-ctl dashboard publish REVIEW_ID --environment stage
-ctl dashboard grant APP_ID --user USER_SUBJECT --role view
-ctl dashboard grant APP_ID --group GROUP_ID --role view
+ctl dashboard prepare PROJECT_DIR --manifest MANIFEST_URI --configuration APP_JSON --retention POLICY_ID
+ctl dashboard review RELEASE_ID
+ctl dashboard publish APP_ID REVIEW_ID --expected-version CURRENT_VERSION --request-id REQUEST_ID
+ctl dashboard grant APP_ID HUB --user USER_SUBJECT
+ctl dashboard grant APP_ID HUB --group GROUP_ID
 ctl dashboard open APP_ID
 ctl dashboard status APP_ID
-ctl dashboard revoke APP_ID --group GROUP_ID
-ctl dashboard publish UPDATED_REVIEW_ID --app APP_ID --expected-version CURRENT_VERSION
-ctl dashboard rollback APP_ID --release RELEASE_ID --expected-version CURRENT_VERSION
-ctl dashboard unpublish APP_ID --expected-version CURRENT_VERSION
+ctl dashboard revoke APP_ID HUB --group GROUP_ID
+ctl dashboard publish APP_ID UPDATED_REVIEW_ID --expected-version CURRENT_VERSION --request-id UPDATE_ID
+ctl dashboard rollback APP_ID RETAINED_RELEASE_REVIEW_ID --expected-version CURRENT_VERSION --request-id ROLLBACK_ID
+ctl dashboard unpublish APP_ID --expected-version CURRENT_VERSION --request-id UNPUBLISH_ID
 ```
 
 Grant changes remain limited to the approved audience envelope; expanding it needs
@@ -170,14 +182,21 @@ this work; numbering does not put dashboard qualification after final acceptance
 | DASH-006 / 002–005 | Research/security/operations: integrated GCP staging pilot, user guide and REX-008 provider/client matrix | Publish from Marimo, share with an individual and group, stop the author workspace, interact in independent viewer sessions, update/revoke/unpublish, restore and reproduce designated metrics. Qualify declared Chrome/Firefox/Safari and macOS/Windows/Linux browser/CLI paths through existing P10 work. Repeat native AWS/Azure ingress/identity/storage/recovery before claiming provider support. |
 
 Every row requires source/image/lock/config/policy identities and controlled
-acceptance evidence. Proposed engineering targets for DASH-001 ratification:
+acceptance evidence. Joshua Myers approved the synthetic design and engineering
+targets in [ADR 0004](adr/0004-live-dashboard-boundaries.md):
 10 simultaneous viewers on a declared CPU host profile, one in-flight query per
 viewer, 120-second cold readiness, p95 warm synthetic widget response within
 2 seconds, 30-second query timeout and 5-second maximum active-session revocation
-after authoritative removal. Define the fixture, measurement boundary, run count,
-peak/soak duration and overload policy before measurement. Operations must also
-accept numeric availability, RPO/RTO, retention and cost ceilings before the live
-pilot; none is inferred from existing editor targets or fixture performance.
+after authoritative removal. The synthetic fixture, five one-hour windows,
+RPO 5 minutes/RTO 15 minutes, seven-day retention and combined USD 25 cloud cap
+are approved. Joshua approved December 28–31, 2026 and January 4, 2027 for the
+separate dashboard pilot, matching the editor pilot's dates. Full regional cost
+upper bounds and the exact qualified deployment remain pending before launch.
+The [separate pilot record](dashboard-pilot.md) retains this calendar and its
+unobserved days, launch packet and independent acceptance requirements.
+Declare the measurement boundary, run count, peak/soak
+duration and overload policy before measurement; no target is established by
+existing editor measurements or merely by approving the design.
 
 | Failure/abuse scenario | Required prevention, detection and response |
 |---|---|

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true,
+    "home_and_scratch_enospc": true,
+    "native_pid_exhaustion_enforced": true,
+    "explicit_selected_source_grants_and_cas": true,
+    "failed_provision_removes_secrets_and_keeps_charge_and_peer": true,
+    "missing_mount_stops_only_owner_and_recovers": true,
+    "revocation_stops_peer_and_invalidates_tokens": true,
+    "fresh_login_after_revocation_denied": true
+  },
+  "lifecycle": {
+    "private_home_remounted": true,
+    "source_saves_extend_idle_with_private_home": true,
+    "restart_kept_session_and_deadline": true,
+    "watchdog_ttl_without_hub": true,
+    "native_cpu_throttling_observed": true,
+    "idle_expiry": true,
+    "authority_loss_stops_server_and_denies_admission": true,
+    "concurrency_released_charges_retained": true,
+    "credential_bundles_removed": true
+  },
+  "session_outcomes": [
+    {
+      "status": "idle",
+      "policy": "workspace_idle_v1",
+      "count": 1
+    },
+    {
+      "status": "failed",
+      "policy": "workspace_outage_v1",
+      "count": 1
+    },
+    {
+      "status": "stopped",
+      "policy": "workspace_source_v1",
+      "count": 1
+    },
+    {
+      "status": "ttl",
+      "policy": "workspace_ttl_v1",
+      "count": 1
+    },
+    {
+      "status": "failed",
+      "policy": "workspace_v1",
+      "count": 2
+    },
+    {
+      "status": "revoked",
+      "policy": "workspace_v1",
+      "count": 1
+    },
+    {
+      "status": "stopped",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": true,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "runtime": {
+    "image": "sha256:0aba5c2b6815eef84820783fb2b578c9bf8636d3c8d40321f7b3515a568b6492",
+    "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c"
+  },
+  "source_head": "3a5cd7a2272e2b51811edef05da9552b25e91a2a",
+  "ci_merge": "c16c065701a6e62aa83b2751be4e2d42ba343ef6",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52211339115",
+  "original_receipt_sha256": "c361bde3ff8b02a8e95eed8b74c782aec1c9862ca529d3ae4e3ab0c8bdf2fe7a",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

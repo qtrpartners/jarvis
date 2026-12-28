@@ -360,6 +360,11 @@
       "default": false,
       "title": "Collaboration",
       "type": "boolean"
+    },
+    "dashboards": {
+      "default": false,
+      "title": "Dashboards",
+      "type": "boolean"
     }
   },
   "required": [

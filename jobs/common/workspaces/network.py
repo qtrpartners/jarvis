@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import subprocess
 from urllib.parse import urlparse
 
 from jobs.common.workspaces.models import HubConfig, WorkspaceError, WorkspacePolicy, WorkspaceUser
@@ -127,15 +128,36 @@ class Networks:
         return network, hosts
 
     def remove(self, user: WorkspaceUser):
+        from docker.errors import NotFound
+
         name = self.name(user)
-        network = self.client.networks.get(name)
+        chain = "JWS_" + hashlib.sha256(name.encode()).hexdigest()[:18]
+
+        def present(args):
+            result = subprocess.run(args, capture_output=True, timeout=10)
+            if result.returncode not in {0, 1}:
+                raise WorkspaceError("workspace network cleanup is unresolved")
+            return result.returncode == 0
+
+        try:
+            network = self.client.networks.get(name)
+        except NotFound:
+            if present(["iptables", "-w", "5", "-S", chain]):
+                raise WorkspaceError("workspace firewall cleanup is unresolved") from None
+            return
         network.reload()
+        if network.attrs.get("Labels") != {
+            "jarvis.workspace.hub": user.hub,
+            "jarvis.workspace.user": user.username,
+        }:
+            raise WorkspaceError("workspace network ownership mismatch")
         if network.attrs.get("Containers"):
             raise WorkspaceError("workspace network is still in use")
         subnet = network.attrs["IPAM"]["Config"][0]["Subnet"]
-        chain = "JWS_" + hashlib.sha256(name.encode()).hexdigest()[:18]
         for parent in ("DOCKER-USER", "INPUT"):
-            command(["iptables", "-w", "5", "-D", parent, "-s", subnet, "-j", chain])
-        command(["iptables", "-w", "5", "-F", chain])
-        command(["iptables", "-w", "5", "-X", chain])
+            if present(["iptables", "-w", "5", "-C", parent, "-s", subnet, "-j", chain]):
+                command(["iptables", "-w", "5", "-D", parent, "-s", subnet, "-j", chain])
+        if present(["iptables", "-w", "5", "-S", chain]):
+            command(["iptables", "-w", "5", "-F", chain])
+            command(["iptables", "-w", "5", "-X", chain])
         network.remove()

@@ -1,0 +1,16 @@
+{
+  "scope": "synthetic native Linux component qualification only",
+  "source_revision": "8172a20bec9049f61fdbb421256a9c5df4dc24f8",
+  "ci_merge_revision": "3565ad99872145cb4f2b7e17098898d71e82761e",
+  "workflow_run": 52231655379,
+  "job_id": 161520649246,
+  "artifact_name": "rex008-dashboard-3565ad99872145cb4f2b7e17098898d71e82761e",
+  "artifact_id": 18024723194,
+  "reports": {
+    "source817-two-viewers.json": "d2de90d3606c773191e7f5925943816d6d82d6bb9a84726586c2d7072c766f63",
+    "source817-release-transaction.json": "7d224a07626a9dee4189c251f7819e0fe44e16a048149f53313d39f920a89e7a",
+    "source817-diagnostic-failed.json": "86fb5163ff82bdf538e145d4ec391cdb1cba3b0c058394b0f6917c7f0f841c9f"
+  },
+  "failure": "Diagnostic resource helper used an unsupported DockerClient context manager; widget trial not reached. Original authority measurements retained.",
+  "production_or_provider_acceptance": false
+}

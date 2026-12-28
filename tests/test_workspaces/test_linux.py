@@ -85,15 +85,32 @@ def mint_token(database, username):
         db.close()
 
 
-def execute(server, token, code):
-    import websocket
-
+def execute(server, token, code, *, keep_kernel=False):
     with httpx.Client(
         trust_env=False, timeout=30, headers={"Authorization": "token " + token}
     ) as client:
         response = client.post(server.rstrip("/") + "/api/kernels", json={"name": "python3"})
         assert response.status_code == 201, response.status_code
         kernel = response.json()["id"]
+        try:
+            return execute_kernel(server, token, code, kernel)
+        finally:
+            # Ordinary probes own and remove their kernels. The two explicit
+            # lifetime probes keep theirs under the original container lease.
+            original_failure = sys.exc_info()[0] is not None
+            if not keep_kernel or original_failure:
+                try:
+                    stopped = client.delete(server.rstrip("/") + "/api/kernels/" + kernel)
+                    if not original_failure:
+                        assert stopped.status_code in {204, 404}, stopped.status_code
+                except httpx.HTTPError:
+                    if not original_failure:
+                        raise
+
+
+def execute_kernel(server, token, code, kernel):
+    import websocket
+
     identifier = uuid.uuid4().hex
     completion = "REX006_COMPLETE_" + identifier
     address = (
@@ -143,8 +160,7 @@ def execute(server, token, code):
         # IOPub channels before sending user code; metadata probes are safe to retry.
         deadline = time.monotonic() + 45
         last_probe = 0.0
-        probe = ""
-        info = publication = False
+        probes = {}
         while not ready:
             now = time.monotonic()
             if now >= deadline:
@@ -161,14 +177,20 @@ def execute(server, token, code):
                         }
                     )
                 )
-                info = publication = False
+                probes[probe] = [False, False]
                 last_probe = now
             value = receive()
-            if value is None or value.get("parent_header", {}).get("msg_id") != probe:
+            if value is None:
                 continue
-            info |= value["header"]["msg_type"] == "kernel_info_reply"
-            publication |= value.get("channel") == "iopub"
-            ready = info and publication
+            state = probes.get(value.get("parent_header", {}).get("msg_id"))
+            if state is None:
+                continue
+            # A response to an earlier safe metadata probe can arrive after the
+            # next probe was sent. Correlate both channels to their actual ID;
+            # do not discard that valid readiness proof every two seconds.
+            state[0] |= value["header"]["msg_type"] == "kernel_info_reply"
+            state[1] |= value.get("channel") == "iopub"
+            ready = all(state)
         connection.send(json.dumps(message))
         deadline = time.monotonic() + 45
         while True:
@@ -352,7 +374,9 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
         "'import pathlib,time\\nfor n in range(20):\\n "
         'pathlib.Path("/home/workspace/activity.py").write_text(str(n));time.sleep(1)\'],'
-        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);print('SOURCE_ACTIVITY')",
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
+        "print('SOURCE_ACTIVITY')",
+        keep_kernel=True,
     )
     time.sleep(12)
     source_container = controller.client.containers.get(source_session["container_id"])
@@ -366,7 +390,9 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         token,
         "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
         "'import time;end=time.monotonic()+100\\nwhile time.monotonic()<end:pass'],"
-        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);print('BUSY_CHILD')",
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
+        "print('BUSY_CHILD')",
+        keep_kernel=True,
     )
     restart()
     with Registry(config, env) as registry:

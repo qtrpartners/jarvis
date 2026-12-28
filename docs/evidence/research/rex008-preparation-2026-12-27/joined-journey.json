@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "scope": "native_postgresql_local",
+  "provider_acceptance": false,
+  "same_source_notebooks_and_worker": true,
+  "catalog_lineage_manifest_input_identities_match": true,
+  "lineage_http_authentication_and_outage_replay": true,
+  "lineage_replay_without_duplicate_edges": true,
+  "lineage_events": 3,
+  "explicit_bypass_and_deterministic_hit": true,
+  "correction_miss_original_pins_reproduce": true,
+  "independent_review_and_peer_denial": true,
+  "legal_hold_denies_purge": true,
+  "workspace_and_local_outputs_removed": true,
+  "html_pdf_byte_identical_and_metrics_recomputed": true,
+  "run_id": "21d9c6ec91614af786dd9b9b5666c0bf",
+  "code_tree_hash": "4574314863cafc1071901c5646c91fdeec692b66cb36c5fbc944a3005a3f1a18",
+  "dependency_lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "runtime_hash": "78bef07f03cb9c24d774fc80dc6a9617c95fca32303fd2008c138ad5a5492054",
+  "source_file_count": 17,
+  "report_files": 5,
+  "remaining_gates": [
+    "native_providers",
+    "tracking",
+    "tenancy",
+    "dashboard_pilot",
+    "owner_acceptance"
+  ]
+}

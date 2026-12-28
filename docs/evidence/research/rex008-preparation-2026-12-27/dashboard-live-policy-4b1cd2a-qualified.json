@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "qualified_slice": true,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:e0929f5700000cae596e31f4286981e26d8cf86da3c0693f193004474069db4c",
+  "profile": {
+    "schema_version": 1,
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "cold_seconds": [
+    31.384,
+    34.708
+  ],
+  "two_individual_browser_logins": true,
+  "app_disclosure_without_personal_raw_grants": true,
+  "registered_ungranted_third_and_copied_route_denied": true,
+  "independent_native_query_widget_state": true,
+  "peer_session_origin_host_and_forwarded_identity_denied": true,
+  "native_viewer_query_audit_and_browser_forgery_denial": true,
+  "control_source_and_arbitrary_proxy_denied": true,
+  "live_boundary_counts": {
+    "event:event:0": 239,
+    "upstream_closed:event:0": 1
+  },
+  "group_revocation_seconds": 1.893,
+  "peer_survives_group_revocation": true,
+  "live_boundary_diagnostic_unavailable": true,
+  "source_policy_revocation_seconds": 1.063,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "websocket_summary": {
+    "connections": 3,
+    "received_frames": 71,
+    "path_shapes": [
+      "/user/<account>/dashboard/ws"
+    ]
+  },
+  "source_head": "4b1cd2a22ff7386a2d824d787536393dd02863d9",
+  "ci_merge": "6ff7cd3309e414df74dd5675f7a434cdc2278054",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52212524979",
+  "original_receipt_sha256": "695a846f8177e9c8c1879f6ee20cbfead98604ebe2a64e23cfeef4aa30af2bb5",
+  "rex008_complete": false
+}

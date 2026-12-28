@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source_head": "0279e03c1273f60a581005d3e6c6133ed17795e0",
+  "ci_merge": "294c9ac563d9d4efb074bce940cc2e84fdf7c7e0",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52209423728",
+  "scope": "synthetic two-user Linux tenancy regression",
+  "qualified": false,
+  "failure_stage": "healthy peer kernel returned 503 after other user revocation",
+  "session_outcomes": [
+    {
+      "status": "failed",
+      "policy": "workspace_v1",
+      "count": 3
+    },
+    {
+      "status": "revoked",
+      "policy": "workspace_v1",
+      "count": 1
+    },
+    {
+      "status": "stopped",
+      "policy": "workspace_v1",
+      "count": 1
+    }
+  ],
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "completed_negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true,
+    "home_and_scratch_enospc": true,
+    "native_pid_exhaustion_enforced": true,
+    "explicit_selected_source_grants_and_cas": true,
+    "failed_provision_removes_secrets_and_keeps_charge_and_peer": true,
+    "missing_mount_stops_only_owner_and_recovers": true
+  },
+  "original_receipt_sha256": "3862eb676a85d3b35f65ec48d0ae8a064622a4e2339abc7a9e051e22ceba9ad2",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

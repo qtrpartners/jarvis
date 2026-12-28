@@ -32,21 +32,21 @@ class Registry:
         self.state = StateStore(self.config.authority, self.env)
         self.db = self.state.connection
         try:
-            self.db.execute("SET search_path=pg_catalog,public")
-            self.db.execute("SET statement_timeout='30s'")
-            self.db.execute("SET lock_timeout='5s'")
-            self.db.execute("SET idle_in_transaction_session_timeout='60s'")
+            self.db.execute(
+                "SET search_path=pg_catalog,public; SET statement_timeout='30s'; "
+                "SET lock_timeout='5s'; SET idle_in_transaction_session_timeout='60s'",
+                prepare=False,
+            )
             row = self.db.execute(
                 "SELECT count(*)=%s AND coalesce(bool_and(c.relrowsecurity "
                 "AND c.relforcerowsecurity "
-                "AND NOT pg_has_role(session_user,c.relowner,'MEMBER')),false) FROM pg_class c "
+                "AND NOT pg_has_role(session_user,c.relowner,'MEMBER')),false) "
+                "AND workspace_controlled(%s) FROM pg_class c "
                 "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' "
                 "AND c.relname=ANY(%s)",
-                (len(TABLES), list(TABLES)),
+                (len(TABLES), self.config.hub, list(TABLES)),
             ).fetchone()
-            if row != (True,) or self.db.execute(
-                "SELECT workspace_controlled(%s)", (self.config.hub,)
-            ).fetchone() != (True,):
+            if row != (True,):
                 raise WorkspaceError("workspace controller unavailable or unsafe")
             self.db.commit()
             return self
@@ -61,18 +61,19 @@ class Registry:
     def user(
         self, username: str, *, require_live: bool = True, commit: bool = True
     ) -> tuple[WorkspaceUser, WorkspacePolicy]:
-        if require_live and self.db.execute(
-            "SELECT workspace_live(%s,%s)", (username, self.config.hub)
-        ).fetchone() != (True,):
-            raise WorkspaceError("workspace identity unavailable or revoked")
         row = self.db.execute(
             "SELECT u.binding_exact,p.policy,u.username,u.hub,u.issuer,u.subject,u.uid,"
             "u.research_login,u.policy_id FROM workspace_user u JOIN workspace_policy p "
-            "ON p.id=u.policy_id WHERE u.username=%s AND u.hub=%s",
+            "ON p.id=u.policy_id WHERE u.username=%s AND u.hub=%s"
+            + (" AND workspace_live(u.username,u.hub)" if require_live else ""),
             (username, self.config.hub),
         ).fetchone()
         if row is None:
-            raise WorkspaceError("workspace identity unavailable")
+            raise WorkspaceError(
+                "workspace identity unavailable or revoked"
+                if require_live
+                else "workspace identity unavailable"
+            )
         user, policy = (
             WorkspaceUser.model_validate_json(row[0]),
             WorkspacePolicy.model_validate(row[1]),
@@ -125,6 +126,7 @@ class Registry:
             True,
         ):
             raise WorkspaceError("workspace identity revoked")
+        self.before_claim(user, policy)
         active = self.db.execute(
             "SELECT username,policy_id FROM workspace_session WHERE hub=%s AND status=ANY(%s)",
             (policy.hub, list(LIVE)),
@@ -176,6 +178,9 @@ class Registry:
             "status": "starting",
         }
 
+    def before_claim(self, user, policy):
+        """Specialized services may add constraints under the native project lock."""
+
     def event(self, actor, target, operation, session=None, digest=None):
         self.db.execute(
             "INSERT INTO workspace_event VALUES (%s,%s,%s,%s,%s,%s,%s,clock_timestamp())",
@@ -210,7 +215,12 @@ class Registry:
 
     def sessions(self):
         cursor = self.db.execute(
-            "SELECT * FROM workspace_session WHERE hub=%s AND status=ANY(%s)",
+            "SELECT * FROM workspace_session s WHERE hub=%s AND status=ANY(%s)"
+            + (
+                " AND NOT EXISTS(SELECT 1 FROM dashboard_viewer d WHERE d.account=s.username)"
+                if self.config.dashboards
+                else ""
+            ),
             (self.config.hub, list(LIVE)),
         )
         columns = [x.name for x in cursor.description]

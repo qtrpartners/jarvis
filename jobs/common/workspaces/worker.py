@@ -71,7 +71,9 @@ def run(args: list[str]) -> int:
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, stop)
     config = (
-        "collaboration_jupyter.py"
+        "dashboard_jupyter.py"
+        if values.get("kind") == "dashboard"
+        else "collaboration_jupyter.py"
         if values.get("kind") == "collaboration"
         else "workspace_jupyter.py"
     )
@@ -97,10 +99,16 @@ def run(args: list[str]) -> int:
     signal.signal(signal.SIGALRM, expire)
     signal.setitimer(signal.ITIMER_REAL, max(0.001, end - time.monotonic()))
     try:
-        observed = owned_activity(child.pid, uid)
+
+        def observed_activity():
+            if values.get("kind") == "dashboard":
+                return 0, Path("/run/workspace/activity").stat().st_mtime_ns
+            return owned_activity(child.pid, uid)
+
+        observed = observed_activity()
         while child.poll() is None:
             now = time.monotonic()
-            current = owned_activity(child.pid, uid)
+            current = observed_activity()
             if (
                 current[0] - observed[0] >= max(1, os.sysconf("SC_CLK_TCK") * 0.2)
                 or current[1] != observed[1]

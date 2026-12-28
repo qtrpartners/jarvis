@@ -1,0 +1,7 @@
+{
+  "scope": "owned isolated local Linux Docker permission reproduction only",
+  "root_without_dac_read_denied": true,
+  "owning_uid_read_passes": true,
+  "container_boundary_unchanged": true,
+  "probe_container_removed": true
+}

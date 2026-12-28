@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "qualified_slice": false,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:4256fea042567fb7007aa6e3513d15d2ac9252321978ae63026c11b3441d048f",
+  "profile": {
+    "schema_version": 1,
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "cold_seconds": [
+    26.814,
+    27.128
+  ],
+  "two_individual_browser_logins": true,
+  "independent_native_query_widget_state": true,
+  "hub_process_exit_code": null,
+  "failure_session_states": [
+    "running",
+    "running"
+  ],
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "websocket_summary": {
+    "connections": 2,
+    "received_frames": 60,
+    "sent_frames": 0,
+    "path_shapes": [
+      "/user/<account>/dashboard/ws"
+    ]
+  },
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52207125926",
+  "source_head": "ab3554e7f4e01482d1296e6618c6fa6ee47a7333",
+  "ci_merge": "85a2f9a9090752054fc8373d120a4f495c91b5fe",
+  "original_receipt_sha256": "1fb12e96d57cef8c455a38eae421013859af4fbec47cff50e41e61b1b83be9b1",
+  "rex008_complete": false,
+  "failed_assertion": "Generic proxy route absent (404); expected 403. Registered control and source routes still require 403."
+}

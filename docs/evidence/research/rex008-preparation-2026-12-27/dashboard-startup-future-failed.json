@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "qualified_slice": false,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:a87b7a46ec46dc6dc51322941bc4ae73a34e86d2afa9c7e440158a808b80e54c",
+  "live_boundary_counts": {
+    "event:event:0": 87,
+    "socket_open:HTTPClientError:403": 11,
+    "event:HTTPClientError:0": 11
+  },
+  "hub_process_exit_code": null,
+  "failure_session_states": [],
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52206024107",
+  "source_head": "f32fa89400ac393b71fe516003a0280c5338d119",
+  "original_receipt_sha256": "3d9fc5ebb5ca6d83d31c3e8744728407a09c0bc1a6824b16086ba66ccc6104d6",
+  "profile": {
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+  },
+  "rex008_complete": false,
+  "websocket_summary": {
+    "connections": 11,
+    "received_frames": 0,
+    "sent_frames": 0,
+    "path_shapes": [
+      "/user/<account>/dashboard/ws"
+    ]
+  }
+}

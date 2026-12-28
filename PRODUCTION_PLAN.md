@@ -1201,8 +1201,26 @@ maps every section-12 capability to one accountable work item and acceptance tes
   approval and integrated cloud acceptance remain required. Include the P8.9
   dashboard publish/view/group-revoke/update/restore journey before closing this
   integrated exit; milestone numbers do not defer it until after acceptance.
-- **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; planned under the
+  The [integrated verification plan](docs/research-integrated-acceptance-plan.md)
+  and [bounded staging envelope](docs/research-integrated-staging-budget.md) track
+  engineering preparation; they do not close the provider, dashboard-pilot or
+  owner-acceptance gates.
+- **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; in progress under the
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
+  DASH-002's owner workflow, isolated authenticated candidate checks and transactional
+  update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
+  at source `a87e7f6`. Registry/controller recovery also passes. The native trial
+  records ten active viewers, 1.986-second warm p95, at most 24.800-second cold
+  readiness, denied eleventh admission and zero owned residue. Repeats miss the
+  two-second target. Stronger `d556b3c` group/source revocation preserves nine/eight
+  peers, but active unpublish finds a cleanup race and leaves two networks/homes.
+  The coordinated cleanup correction at `5165a18` stops all eight peers and leaves
+  zero containers/networks/homes; repeat p95 remains 2.556 seconds, failing. The
+  preparation-cleanup/native SQL batching follow-up needs fresh qualification.
+  The original gate and all passing/failing evidence remain retained.
+  The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
+  28–31 / January 4 dates. Its exact deployment/cost bound, actual observations
+  and final provider, browser and owner gates remain required.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session
@@ -1213,7 +1231,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   is denied, user/group removal closes access, and host replacement recovers the
   URL and retained release. Require the five-working-day staging pilot and named
   research/security/data/operations acceptance; qualify providers under REX-008.
-  No dashboard implementation or deployment acceptance is claimed by this addition.
+  Draft PR #156 implements the native release/group/gateway/data component slice;
+  its Linux/browser proof does not establish complete service or deployment
+  acceptance. The [engineering checkpoint](docs/research-integrated-acceptance-status-2026-12-27.md)
+  retains exact proof scope and remaining blocking gates.
 
 Exit gate: each research delivery-matrix row has retained functional, access,
 recovery and operating evidence; two isolated users complete an authorized shared
@@ -1525,7 +1546,8 @@ Marimo alongside Jupyter under P5.8, with backlog JPR-024 through JPR-030. It
 includes the current-code survey, production-template guidance, deployment and
 recovery integration, and explicit acceptance gates. See P8.1 for current component
 and pilot status. The [dashboard plan](docs/marimo-dashboard-project-plan.md) adds
-required live run-mode publication under P8.9 / REX-009; it is planned, not implemented.
+required live run-mode publication under P8.9 / REX-009. A partial synthetic native
+slice is implemented in draft PR #156; full service/provider acceptance remains open.
 
 The research environment should optimize for rapid exploration without allowing a
 notebook session to become the only record of how a result was produced. Notebooks

@@ -1,0 +1,16 @@
+{
+  "scope": "synthetic native Linux component qualification only",
+  "source_revision": "98da099da216ebcdb1de528bb1b8b053ea0b1aaf",
+  "ci_merge_revision": "d3b83ad5274b0a173ef57c60174c10af0f2d2b63",
+  "workflow_run": 52233683734,
+  "job_id": 161527030995,
+  "artifact_name": "rex008-dashboard-d3b83ad5274b0a173ef57c60174c10af0f2d2b63",
+  "artifact_id": 18026530119,
+  "reports": {
+    "source98-two-viewers.json": "1c4884dee7350a515a0e76794a7c647235b125088dfb7cdc5bfaf47d1789ddf4",
+    "source98-release-transaction.json": "ef17a072587df7ebc922e4113315a959f56eb88a6ef487f1ca6705b4f36a6525",
+    "source98-load-failed.json": "d58a56e200de63eec5f55eeee043ae0ebc3ebe861fe76139364d9c135c6d953d"
+  },
+  "failed_warm_p95_seconds": 4.151249185999973,
+  "production_or_provider_acceptance": false
+}

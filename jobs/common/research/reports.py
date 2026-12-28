@@ -8,7 +8,7 @@ import json
 import os
 import tempfile
 from contextlib import suppress
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path
 
 from jobs.common.analysis import AnalysisPolicy
 from jobs.common.data_access.contracts import canonical_json
@@ -22,51 +22,15 @@ from jobs.common.research.runner import evaluate, runtime_identity
 
 
 def _source(draft: ReportDraft) -> dict[str, bytes]:
-    result, total = {}, 0
-    for name, encoded in draft.source.items():
-        path = PurePosixPath(name)
-        if (
-            path.is_absolute()
-            or ".." in path.parts
-            or not path.parts
-            or "\\" in name
-            or ":" in name
-            or PureWindowsPath(name).is_reserved()
-            or ".git" in path.parts
-        ):
-            raise ResearchError("unsafe retained source path")
-        raw = base64.b64decode(encoded, validate=True)
-        total += len(raw)
-        if (
-            total > 5_000_000
-            or hashlib.sha256(raw).hexdigest() != draft.manifest.code.source_files[name]
-        ):
-            raise ResearchError("retained source identity or size mismatch")
-        result[name] = raw
-    return result
+    from jobs.common.research.source_archive import decode
+
+    return decode(draft.source, draft.manifest.code)
 
 
 def restore_source(draft: ReportDraft, destination: Path) -> None:
-    sources = _source(draft)
-    if destination.exists() and any(destination.iterdir()):
-        raise ResearchError("source restore requires an empty destination")
-    if any(p.is_symlink() for p in (destination, *destination.parents)):
-        raise ResearchError("source restore cannot follow a symlink")
-    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
-    secure_file(destination)
-    for name, raw in sources.items():
-        path = destination / name
-        if not path.resolve().is_relative_to(destination.resolve()):
-            raise ResearchError("retained source escapes its recovery destination")
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for parent in path.parents:
-            if not parent.is_relative_to(destination):
-                break
-            secure_file(parent)
-        with path.open("xb") as stream:
-            secure_file(path)
-            stream.write(raw)
-    verify_source(destination, draft.manifest.code)
+    from jobs.common.research.source_archive import restore
+
+    restore(draft.source, draft.manifest.code, destination)
 
 
 def _revalidate(draft: ReportDraft, env: dict[str, str]) -> None:
