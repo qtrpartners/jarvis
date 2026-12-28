@@ -2,7 +2,8 @@
 
 REX-003 adds a provider/profile/architecture identity to the existing shared
 runtime, research request and run manifest. Existing accepted notebook releases
-and their pilot observer remain unchanged. Integrated P8/provider acceptance is
+remain unchanged. Both mandatory five-day pilots and their observer jobs were
+withdrawn on December 28; technical and owner acceptance remain required. Integrated P8/provider acceptance is
 tracked separately from these component engineering checks.
 
 The [2026-12-27 qualification record](research-profiles-qualification-2026-12-27.md)

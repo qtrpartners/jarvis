@@ -1,5 +1,11 @@
 # Tracking, catalog and lineage acceptance — 2026-12-26
 
+Owner amendment — December 28: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+Their observation/review schedules and pilot-dependent handoff watcher are cancelled.
+Technical gates, retention and normal owner acceptance remain. References below
+to the frozen schedule/day count describe the historical checkpoint and are superseded.
+
+
 Engineering scope: JPR-021 and JPR-022 under REX-002/P8.2, native GCP staging.
 Joshua Myers authorized implementation/deployment while the JPR-030 notebook
 pilot remains frozen. This record does not assert independent production or P8

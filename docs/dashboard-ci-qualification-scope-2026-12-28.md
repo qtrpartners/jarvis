@@ -1,5 +1,11 @@
 # Proposed dashboard CI qualification scope
 
+Owner amendment — December 28: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+Their observation/review schedules and pilot-dependent handoff watcher are cancelled.
+Technical gates, retention and normal owner acceptance remain. References below
+to the frozen schedule/day count describe the historical checkpoint and are superseded.
+
+
 Status: proposed release-check scope change requiring explicit human review before
 integration or use to clear the pilot gate. No runtime/image, security policy,
 query timeout, revocation bound or two-second capacity target changes.

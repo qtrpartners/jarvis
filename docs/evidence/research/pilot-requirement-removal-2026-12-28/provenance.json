@@ -1,0 +1,58 @@
+{
+  "captured_at": "2026-12-28T18:34:30.330967+00:00",
+  "scope": "Owner withdrawal of mandatory JPR-030 and DASH-006 pilot durations; no acceptance or measurements fabricated",
+  "files": {
+    "cost-estimate-before.json": {
+      "bytes": 3957,
+      "sha256": "6a28c904fa986584c04b0a7ae12c29acca19218ef03df435693712d378fcb91c"
+    },
+    "cost-estimate.json": {
+      "bytes": 3839,
+      "sha256": "7596742ea0d0878bae92fa5a8ffc3e132f72b193e6abed8e4795d5afa61a91db"
+    },
+    "pilot-dependent-watcher-retired.json": {
+      "bytes": 524,
+      "sha256": "82e0abb8e09cfa7d2b67ef1ea38cc8dd646bbb470b789178f61fd98b1e07d048"
+    },
+    "pilot-requirement-withdrawn.json": {
+      "bytes": 618,
+      "sha256": "5ed4b686d91f6cad481bcef4e5b302df27d79dfb0a24bd32f6732b895210fdb8"
+    },
+    "pilot-retirement-result.json": {
+      "bytes": 1936,
+      "sha256": "a28b597b1cfaa9a11e1380a2a845cf19268a548abd6f787d5b3d08e11f7f8752"
+    },
+    "pilot-withdrawal-final-state.json": {
+      "bytes": 653,
+      "sha256": "b1dbd4460b60eb140164a7d56e092645a5e31552f92f92659869baced30c6679"
+    },
+    "pilot-withdrawal-guards.json": {
+      "bytes": 574,
+      "sha256": "170cfc787ad90672a784093e786560d96ba1a0f2276a394efda676abba546910"
+    },
+    "pilot-withdrawal-verification.json": {
+      "bytes": 495,
+      "sha256": "5e68e74acec005f22b2150159c81257a616bb1badb7a452b65a477d0cac7ec53"
+    },
+    "pilot_observer.py.txt": {
+      "bytes": 21848,
+      "sha256": "eecb92194c92a4f7a5d176546d938f36c7abd73271e74e0aa874fb832fbf42eb"
+    },
+    "pilot_review.py.txt": {
+      "bytes": 13576,
+      "sha256": "1131c63a8d9f1729fd5146b7feaded557157635b38f228c0ad7ff30833465fe4"
+    },
+    "provider-stopped-readback.json": {
+      "bytes": 209,
+      "sha256": "ce00f62598ae0e3e7deeae9bb1d69eff4338915c18ed79323969138a55bc8c96"
+    },
+    "register_dashboard_schedules.py.txt": {
+      "bytes": 3505,
+      "sha256": "203b99b2de7c99f8ac428afb8de45d4731297f1d69920bfd494a10d9c7d9a059"
+    },
+    "reserve.py.txt": {
+      "bytes": 2575,
+      "sha256": "b92a64dfb4a2872f5386524a9a288f283d84b847e2fffdf416ee3e2699ce55f8"
+    }
+  }
+}

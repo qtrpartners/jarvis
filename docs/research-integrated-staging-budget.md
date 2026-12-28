@@ -8,17 +8,16 @@ The earlier USD 425 answer is superseded. Previous work-item caps are not additi
 
 | Allocation | Maximum USD | Execution condition |
 |---|---:|---|
-| GCP DASH-005 cohort, including failures and five windows | 11 | Approved exact task-owned deployment, modeled bound USD 10.9595, nine aggregate node-hours and bounded retention |
+| GCP DASH-005 cohort, including retained failures; pilot slots withdrawn | 11 | Approved exact task-owned deployment, modeled bound USD 7.9835, four aggregate preparation node-hours and bounded retention |
 | Uncommitted remainder | 9 | No AWS/Azure launch allocation; each requires a complete exact quote and applicable approval |
 | Cleanup contingency across all providers | 5 | Always retain until every owned resource and recurring schedule is reconciled |
 | Combined ceiling | 25 | Stop before an allocation or the total would be exceeded |
 
 These are allocations, not price quotes or evidence that all required gates fit.
-Do not launch a five-day pilot, accelerator, image build, backup or restore until
+Do not launch additional compute, an accelerator, image build, backup or restore until
 its configured upper bound and cleanup fit the remaining envelope. The synthetic
-capacity and numeric targets are approved in ADR 0004. The dashboard calendar is
-approved for December 28–31, 2026 and January 4, 2027; its observations remain
-separate from the editor pilot. The selected GCP host and regional bound are
+capacity and numeric targets are approved in ADR 0004. The owner withdrew both mandatory five-day pilots and their calendars;
+[technical and owner acceptance](pilot-requirement-removal-2026-12-28.md) remain separate. The selected GCP host and regional bound are
 approved; other-provider exact quotes remain required. If an estimate cannot fit, prepare the smaller safe cohort and return the unresolved
 funding/scope decision to the owner without weakening acceptance.
 
@@ -41,7 +40,7 @@ inventory before writes. Set hard job deadlines, no unbounded retries, viewer/
 queue/query caps and a cleanup deadline. A budget alert is not a resource stop.
 Preserve every original staging host, durable volume, native grant and retained
 charge. AWS control/notebook/feed hosts are stopped/protected baseline resources;
-do not use starting them as a shortcut. Do not alter the frozen notebook pilot,
+do not use starting them as a shortcut. Do not alter the qualified notebook runtime,
 production roots, default security settings or other users' local databases.
 
 SQL owner migrations and runtime roles remain separate. Approvals for prior

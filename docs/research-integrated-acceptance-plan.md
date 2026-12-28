@@ -1,5 +1,10 @@
 # REX-008 integrated acceptance
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 Status: in progress; no integrated or provider acceptance claimed.
 Authority: P8.8 and the [required research delivery plan](required-research-delivery-plan.md).
 Implementation: Codex under Joshua Myers's task authorization, 2026-12-27.
@@ -21,7 +26,7 @@ submitting workspace. Component tests alone cannot close this milestone.
 | Tenancy/collaboration | Two real individually authenticated users, authorized shared document, reconnect/revoke and source recovery under provider-native identity/storage/network controls |
 | Native resources | CPU/high-memory/accelerator lifecycles, locked qualified images, idle/TTL, native grants, unchanged retained charges and cleanup in each declared provider |
 | Storage | AWS baked AMI/EFS multi-host allow/deny, alarm delivery and independent restore; equivalent provider storage/missing-mount/recovery evidence |
-| Dashboard prerequisite | REX-009 DASH-001–006, including real direct/group viewers, source-policy and membership revoke, update/rollback/host recovery, actual five-working-day pilot and named owner acceptance |
+| Dashboard prerequisite | REX-009 DASH-001–006, including real direct/group viewers, source-policy and membership revoke, update/rollback/host recovery, technical staging qualification and named owner acceptance without a mandatory duration |
 | Final acceptance | GCP first, then independent AWS and Azure native acceptance; real source/model owner approvals and required operating records; update provider maturity only with accountable acceptance |
 
 ## Trust and evidence
@@ -73,11 +78,12 @@ engineering receipt.
   remain pending before launch.
 - REX-009 has a partial native release/gateway/data implementation. The
   two-viewer Linux slice passes at `1552d41`; full lifecycle/load/recovery and
-  five actual dashboard pilot days remain blocking. The current
+  remaining integration/client/provider evidence and owner acceptance remain blocking. The current
   [checkpoint](research-integrated-acceptance-status-2026-12-27.md) separates proof
   by source/image revision and lists remaining gates.
-- Existing JPR-030 pilot remains 0/5 until its real scheduled dates/observations and
-  owner decisions. It cannot stand in for a dashboard pilot.
+- The owner withdrew both mandatory five-day pilots on December 28. JPR-030 and
+  DASH-006 retain their separate technical qualification and owner decisions;
+  neither depends on dated observations or a replacement minimum duration.
 
 Before paid provider qualification, qualify a joined synthetic
 PostgreSQL journey through real maintained functions, isolated notebook interpreters,

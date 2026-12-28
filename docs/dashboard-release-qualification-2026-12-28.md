@@ -1,5 +1,20 @@
 # Dashboard release qualification — December 28 UTC
 
+## Current authority — December 28, 2026
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+No five-date/day-count requirement or January 4 wait remains. The observation jobs
+and pilot-dependent review/handoff jobs are cancelled. Technical qualification,
+normal CI/release controls, retention/cleanup and explicit owner acceptance remain.
+The withdrawal is not a passing observation, acceptance or automatic rollout.
+
+## Historical checkpoints before the withdrawal
+
+The recorded plans, schedules, costs and pending pilot gates below describe their
+pre-withdrawal checkpoint. Their mandatory calendar/duration statements are
+superseded by the decision above; measured results and failures remain retained.
+
+
 Latest source `d50690b` passes all three native CI cases, five ten-viewer batches
 and 46/46 PR checks. Five repeated fixed-GCP-host batches also pass at
 1.367–1.411 seconds against the unchanged two-second gate. See the

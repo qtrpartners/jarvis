@@ -1,5 +1,20 @@
 # JPR-030 recovery and pilot handoff — 2026-12-26
 
+## Current authority — December 28, 2026
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+No five-date/day-count requirement or January 4 wait remains. The observation jobs
+and pilot-dependent review/handoff jobs are cancelled. Technical qualification,
+normal CI/release controls, retention/cleanup and explicit owner acceptance remain.
+The withdrawal is not a passing observation, acceptance or automatic rollout.
+
+## Historical checkpoints before the withdrawal
+
+The recorded plans, schedules, costs and pending pilot gates below describe their
+pre-withdrawal checkpoint. Their mandatory calendar/duration statements are
+superseded by the decision above; measured results and failures remain retained.
+
+
 JPR-030 remains open until five actual approved working-date observations and
 explicit operating/research acceptance are complete. Recovery drills and
 preparation measurements do not stand in for the pilot. Joshua Myers is the

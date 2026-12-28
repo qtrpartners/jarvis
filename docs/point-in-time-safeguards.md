@@ -148,16 +148,13 @@ missing action terms and tampered sessions before the study function is imported
 Real exchange/source-owner approval and integrated provider/production acceptance
 remain separate gates in REX-008/P8.8.
 
-## Frozen pilot and subsequent rollout
+## Editor acceptance and subsequent rollout
 
-The five pilot checks remain December 28–31 and January 4 at 10:00 AM Eastern on
-this Mac. Its existing LaunchAgent, pinned runner files, image and review process
-remain frozen. No test here counts as a pilot day or human review.
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+The 10:00 Eastern editor observation job and hourly pilot-dependent handoff watcher
+are removed. The original editor plan, pinned runner and image remain retained.
+No five-day packet or January 4 wait is required before normal owner review.
 
-A separate hourly local watcher validates the frozen packet after the actual
-observation dates. Once all five real days qualify, it queues this same conversation
-to obtain Joshua Myers's exact-bundle operating/research acceptance and then finish
-the already requested shared-runtime rollout. It never writes acceptance or deploys
-by itself. Rollout still requires current source/CI, exact image/signature and
-configuration identities, migration compatibility and normal protected staging
-approval. The Mac must remain available with its existing IAP/Codex access.
+Rollout still requires current source/CI, exact image/signature and configuration
+identities, migration compatibility and normal protected staging approval. The
+duration withdrawal supplies neither acceptance nor automatic rollout authority.

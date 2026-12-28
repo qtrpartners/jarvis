@@ -1,23 +1,25 @@
 # JPR-030 staging acceptance
 
-## Current checkpoint — 2026-12-26
+## Current checkpoint — 2026-12-28
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+JPR-030 now requires technical qualification and explicit operating/research
+acceptance, with no minimum day count or calendar wait. The 10:00 Eastern editor
+observer and its pilot-dependent review handoff are cancelled. The Mac need not
+remain awake for these withdrawn jobs. Original plans, runner and observations
+remain retained; no acceptance decision is prefilled.
 
 [PR #144](https://github.com/qtrpartners/jarvis/pull/144) is merged. Two-editor
 workspace-preserving host replacement, isolated identity-free snapshot restore,
 current-host restart and forced-unhealthy rollback passed. Both browser reconnects,
 saved-source hashes and both fixtures were verified. Temporary restore resources
 were removed, deletion protection restored and the full Terraform plan is clean.
-The complete preparation memory window passed; preparation counts as **0/5** days.
+The complete preparation memory window passed. Joshua Myers remains the assigned
+operating and research reviewer; review these actual results and unresolved
+findings for explicit acceptance. The [retained recovery record](notebook-pilot-acceptance-2026-12-26.md)
+preserves the earlier checkpoints and failures.
 
-The approved five-day pilot runs from this Mac at **10:00 AM Eastern (15:00 UTC)**
-on December 28–31 and January 4. Keep it awake and connected with IAP access and
-its Eastern timezone. Joshua Myers serves as both operating and research reviewer;
-both decisions remain pending. JPR-030 stays open until five real dated observations
-and explicit acceptance of their exact evidence. See the
-[recovery and scheduled-pilot handoff](notebook-pilot-acceptance-2026-12-26.md)
-for measured results, retained failures, the private review entrypoint and cleanup.
-
-## Earlier checkpoints
+## Historical checkpoints before the withdrawal
 
 The live pilot was opened for preparation. On 2026-12-24, read-only IAP inspection found
 `qtr-jarvis-stage/us-central1-a/research-stage-notebook` running a healthy Jupyter
@@ -60,10 +62,11 @@ observations are filled in. A later native readback confirmed both editors healt
 The initial host upgrade verifies preparation and persistence of its checkpoint.
 The required two-editor restart, replacement, isolated restore and forced-unhealthy
 image/configuration rollback receipts remain open, alongside the full memory
-record and five approved working dates. No pilot day or independent operating
-acceptance is claimed from these initial measurements.
+record. This historical checkpoint preceded the completed recovery/memory results
+and the December 28 duration withdrawal. No independent operating acceptance
+is claimed from these initial measurements.
 
-## Remaining live procedure
+## Technical qualification procedure (no mandatory duration)
 
 ### Notebook transaction recovery — 2026-12-26
 
@@ -82,9 +85,9 @@ and [ADR 0003](adr/0003-disconnect-safe-notebook-deployments.md) for candidate
 identity, retained failure evidence and the whole-host/multi-host limitations.
 
 This closes the reported failed deployment-recovery defect in the qualified
-staging scope. Two-editor replacement, isolated restored-volume validation and
-the five actual working-day observations remain open. No pilot day or independent
-operating/research acceptance is claimed from recovery alone.
+staging scope. Later two-editor replacement and isolated restore results are
+retained in the current checkpoint above. Operating/research acceptance is a
+separate owner decision; no dated pilot observations are required.
 
 The operator and research owner must review the candidate's passing CI, immutable
 release evidence, baked host manifest, configuration diff, rollback subject,
@@ -110,15 +113,14 @@ acceptance must use owned synthetic files through loopback IAP/SSH tunnels. The
 browser runner never records traces, screenshots, login bodies, tokens or signed
 URLs. Generic CI save/reopen results do not establish a live tunnel receipt.
 
-For each approved working date, retain the release subject (source SHA, lock hash,
+For technical qualification, retain the release subject (source SHA, lock hash,
 image digest, configuration fingerprint, host image and fixture hash), host ID,
 readiness time, measured resource limits, 31 or more RSS samples spanning at least
 30 minutes with at most 61 seconds between samples, both timing sets and image
 sizes, fixture result checksums, safety checks and the reviewing operator alias.
-Five samples on one date cannot stand in for five working days. An observation
-from before enablement or for another release cannot count. Agree the calendar,
-including holidays, at pilot start; list any excluded working dates and record
-UTC observation dates explicitly. Undeclared gaps cannot count as a continuous pilot.
+These measurement samples and five comparable Jupyter timings per image are
+technical performance checks, not a five-day requirement. Keep actual timestamps;
+never infer or backfill missing measurements. No working-date calendar is required.
 
 The four drills are separate live gates:
 
@@ -147,17 +149,10 @@ budget stops expansion. Preserve failure receipts and return to the accepted
 subject; do not erase failed observations to make a report green. A source/runtime
 change requires a new reviewed subject and a new observation window.
 
-Use [the evidence schema](../schemas/notebook-pilot.v1.json) and validate the
-retained operator report with the frozen runtime:
-
-```sh
-uv run --frozen python -m scripts.notebook_pilot /private/operator-evidence/pilot.json
-```
-
-The checker fails on missing/duplicate/future days, incomplete sampling, changed
-subjects, unequal fixture results, budget failures, missing drills, a reused
-replacement host, lost source and image/configuration rollback drift. It validates
-the supplied measurements; it does not execute drills or independently attest to
-their truth. Retain provider readbacks and protected workflow/reviewer references
-outside public reports. Independent operator/research-owner review is still the
-acceptance authority. JPR-030 closes only after that review of the full live window.
+Retain exact provider readbacks and protected workflow/reviewer references outside
+public reports. Review the technical findings against the qualified subject and
+record explicit operating/research-owner acceptance. The legacy
+[dated pilot schema](../schemas/notebook-pilot.v1.json) and `scripts.notebook_pilot`
+checker remain available for historical or separately requested reports; their
+five-date predicate is no longer a JPR-030 release or acceptance gate. JPR-030
+closes through owner review of technical evidence, without a mandatory live window.

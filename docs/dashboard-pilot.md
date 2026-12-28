@@ -1,118 +1,65 @@
-# DASH-006 dashboard pilot
+# DASH-006 dashboard integration and operating acceptance
 
-Status: calendar, exact isolated GCP deployment, USD 11 regional cap and private
-hostname/TLS reference approved. Fixed-host component and private-TLS load,
-clean-host recovery, idle/reconnect and release controls pass. Human-approved
-#154 and #156 are integrated in order. Full observer rehearsal passes; approved CI correction #157 is integrated with 46/46 PR checks.
-Fresh main `86dc672` now passes all 46 checks after one retained functional
-widget-timeout replay. The observer rechecks the reviewed main at each launch; no
-pilot observation has been collected. This pilot is separate from JPR-030's editor pilot.
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md)
+on December 28, 2026. DASH-006 requires integrated technical evidence and explicit
+research/security/data/operations acceptance, with no minimum duration, day count
+or January 4 wait. The 14:00–15:00 observations and 15:10 review prompts are
+cancelled. The editor acceptance scope remains independent.
 
-## Calendar and authority
+## Qualification and release subject
 
-Joshua Myers approved the synthetic fixture, operating targets, five one-hour
-windows and research/security/data/operations reviewer assignment in
-[ADR 0004](adr/0004-live-dashboard-boundaries.md). On December 28, he approved the
-same five dates as the editor pilot, in America/Indiana/Indianapolis:
+Human-approved #154 and #156 are integrated in order. Fixed-host and private-TLS
+load, clean-host/registry recovery, release controls, idle/reconnect and the full
+unaccelerated engineering rehearsal pass. Approved CI correction #157 is merged;
+reviewed main `86dc672` passed all 46 checks after a retained functional-timeout
+replay. PR #158 contains evidence, diagnostics and project-plan updates; its
+current checks and ordinary review remain applicable before integration.
 
-| Working date | Dashboard observation | Acceptance |
-|---|---|---|
-| December 28, 2026 | Not observed | Pending |
-| December 29, 2026 | Not observed | Pending |
-| December 30, 2026 | Not observed | Pending |
-| December 31, 2026 | Not observed | Pending |
-| January 4, 2027 | Not observed | Pending |
+Freeze the reviewed source revision, immutable image/profile/lock, app release,
+audience/data bindings and exact provider/host/registry/ingress identities for
+acceptance. Review the [measured GCP qualification](dashboard-gcp-qualification-2026-12-28.md)
+and [release evidence](dashboard-release-qualification-2026-12-28.md), including
+retained failures and the scope of each measurement. Re-run a technical gate only
+when changed code/configuration, a failure or unresolved finding warrants it;
+the duration withdrawal does not qualify an untested subject or provider.
 
-The editor observer remains registered for its existing 10:00 windows. It supplies
-no dashboard observations. Do not record an unlaunched, missed or failed window
-as a successful day; retain its actual state and obtain an explicit revised
-calendar if a replacement date becomes necessary.
+## Technical operating rubric
 
-## Launch packet
+Use only the reviewed synthetic fixture. Exercise publish/status and authenticated
+readiness before activation; stable URL access for direct/group viewers with the
+author workspace stopped; independent widget state; denied third-user/copied routes;
+current membership/data revocation; failed candidate preserving the working release;
+successful update, rollback and unpublish. Check bounded overload, cancellation,
+idle/absolute leases, cleanup and retained charges. Independently restore registry
+and replacement host under current authority and reproduce the reviewed metrics.
 
-Freeze a passing source revision, final image digest/profile/lock, exact app
-release and independent review, native audience/data bindings, shared capacity,
-provider/region/host/registry/storage/ingress identities and observer hash before
-registration. Review the prerequisite and implementation PRs under their existing
-merge/release controls. Do not change the frozen editor host or runtime.
+Keep the existing numeric gates: ten viewers with one in-flight query each;
+120-second cold readiness; two-second warm p95 on the fixed host; 30-second query
+timeout; five-second active-session revocation; registry RPO five minutes and
+service RTO 15 minutes. Shared-runner functional CI supplies no capacity acceptance.
+Keep 900-second absolute leases and the declared resource/admission/query limits.
+Qualify the declared browser/client and provider matrix under DASH-006/REX-008;
+GCP synthetic evidence does not establish AWS/Azure or production support.
 
-The [approved complete regional quote](dashboard-pilot-cost-readiness-2026-12-28.md)
-reserves USD 11 for preparation, failures, recovery and all five windows, preserves
-USD 5 cleanup and leaves USD 9 uncommitted within USD 25. Task-owned GCP resources
-have launched for qualification. The [fixed-host and recovery record](dashboard-gcp-qualification-2026-12-28.md)
-keeps those preparation events separate from actual pilot observations.
-The separate dashboard window is planned for 14:00–15:00 Eastern on each approved
-date, after the editor's 10:00 observer. The qualified deployment/harness and
-local runner are frozen in the [launch plan](evidence/research/dash005-gcp-2026-12-28/pilot-launch-plan.json).
-The [registered local schedule](evidence/research/dash005-gcp-2026-12-28/dashboard-schedules.json)
-checks actual approved #157 integration and all 46 passing main checks before
-any cloud command. Missing/failed clearance records a blocked window with no
-paid launch. A separate two-minute local watcher may integrate only the exact
-approved #157 head against its tested base after all 46 PR checks pass. Both
-jobs depend on an awake, connected, authorized operator Mac. The observer never
-backfills dates or supplies human acceptance.
+Retain source/image/configuration/policy identities, actual timings, aggregate
+results, failures and exact cleanup readbacks. Exclude source contents, query rows,
+widget payloads, credentials and private browser state. Stop owned viewer processes
+and reconcile owned resources after each bounded qualification. Preserve release,
+source/audit retention and legal holds. Failed gates remain failures.
 
-## Independent observation record
+## Owner decision and resources
 
-Use only the reviewed synthetic fixture. Each window is at most 60 minutes,
-including at most 15 minutes at ten viewers. Retain exact start/stop and source/
-image/configuration/policy identities, bounded aggregate timings and failures,
-resource cleanup and cost reservation/measurement status. Exclude source, rows,
-widget payloads, notebook output, credentials and private browser state.
+Joshua Myers reviews the actual retained dashboard evidence and records explicit
+research/security/data/operations acceptance through normal review, without waiting
+for dated observations. No decision is supplied by the duration withdrawal. Normal
+release controls, full relevant CI and distinct production/provider decisions remain.
+The legacy five-day launch/review packet and its acceptance prompt are historical;
+they must not be used to reintroduce a mandatory calendar or manufacture acceptance.
 
-Exercise publish/status, direct/group viewers at the stable URL, stopped author
-workspace, independent widget state, denied third user/copied route, current
-membership/data revocation, unhealthy update preserving service, successful
-update, rollback and unpublish. Check declared overload/cancellation/idle/absolute
-leases and retained charges. Independently restore the registry and replacement
-host under current authority and reproduce the reviewed metrics.
-
-Retain the approved numeric gates: ten viewers with one in-flight query each;
-120-second cold readiness; two-second warm p95; 30-second query timeout;
-five-second active-session revocation; registry RPO five minutes and full service
-RTO 15 minutes. Local controller-root recovery does not measure provider host
-provisioning, managed database recovery or backup custody. Qualify the declared
-browser/client and provider matrix under DASH-006/REX-008.
-
-Stop the owned viewer processes after every window, reconcile all owned resources
-and preserve reviewed release/source/audit retention and holds. A failed gate
-blocks acceptance without lowering a threshold. After all five actual windows,
-Joshua records explicit research/security/data/operations acceptance against the
-retained dashboard evidence. JPR-030 requires its own observations and decision.
-
-
-## Reviewed execution and owner decision
-
-The [PR #158 engineering review](evidence/research/dash005-gcp-2026-12-28/pr158-engineering-review.json)
-corrects the stale ADR approval status, makes provider stop a single asynchronous
-request followed by real TERMINATED readback inside the original window, and
-separates failed attempts from complete observations. Each date retains exact
-launch/main/image/harness identities, the successful CI check metadata, original
-archive hash and stopped-provider proof. A CI receipt is metadata; authority
-remains the separately recorded owner approval, approved date and budget.
-
-The [read-only first-day plan](evidence/research/dash005-gcp-2026-12-28/pilot-day1-preview.json)
-changes only the owned VM to install the 15:00 Eastern stop deadline. It preserves
-the reviewed boot disk, image, shape, hostname/TLS and all other resources.
-No apply or pilot reservation is performed by the preview. The original failed
-CI run and its single passing debug replay are [retained separately](evidence/research/dash005-gcp-2026-12-28/fresh-main-ci-result.json);
-shared-runner performance remains explicitly unqualified. The actual pilot still
-requires every fixed-host two-second batch and all other original gates.
-
-A separate [local review job](evidence/research/dash005-gcp-2026-12-28/pilot-review-schedule.json)
-runs **15:10 Eastern** after each approved window. It validates only real local
-originals and records missing/failed dates as incomplete. After January 4's
-window, five passing dates make the packet eligible for Joshua's explicit
-research/security/data/operations decision on this Mac. The prompt defaults to
-opening the report; acceptance requires choosing **Accept pilot** and typing
-**Joshua Myers**. A cancellation, timeout or missing confirmation supplies no
-acceptance. Decisions retain their original hashes and an audit history; no
-agent-generated acceptance is possible. Deferral can be revisited explicitly.
-
-This decision covers the five-day synthetic GCP staging pilot. Expanded
-provider/client and production acceptance remain separate. The modeled bound is
-USD 10.9595 under USD 11, with USD 5 cleanup preserved; invoice reconciliation
-and retained infrastructure cleanup remain separate. The Mac must be connected
-and awake: temporary caffeine assertions cover actual observer/review lifetimes,
-and today's preparation is held awake through 15:10 without changing global
-power settings. Calendar retirement occurs January 5; no day is backfilled.
+The exact GCP deployment, `dash005.jarvis.internal`/wildcard hostname and
+[scoped private TLS reference](evidence/research/dash005-gcp-2026-12-28/tls-reference.json)
+remain approved. The [revised estimate](dashboard-pilot-cost-readiness-2026-12-28.md)
+removes five unused compute/IP hours and models USD 7.9835; the USD 11 allocation,
+USD 25 total, USD 5 cleanup reserve and USD 9 uncommitted allocation are unchanged.
+No new cloud run follows from the withdrawal. The VM remains stopped. Retention
+cleanup remains scheduled for January 12, 19 and 27; no retention is shortened.

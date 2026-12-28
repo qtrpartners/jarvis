@@ -1,13 +1,18 @@
 # Live Marimo dashboard publishing
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 Status: required, in progress. Source `d50690b` has 46/46 passing PR checks and
 passes all five unchanged ten-viewer warm p95 batches on the fixed GCP host
 (1.367–1.411 seconds). The exact deployment, USD 11 regional cap and private
 hostname/TLS reference are approved; preserve USD 5 cleanup within USD 25.
 The [fixed GCP qualification](dashboard-gcp-qualification-2026-12-28.md) retains original component reports, the first
 failed full-host recovery (19m44s) and the live clean-host retest. Human-approved #154 and #156 are now
-integrated in order; five actual separate dashboard pilot days and explicit owner
-acceptance remain open. Editor observations remain independent.
+integrated in order; explicit owner acceptance and remaining integration/client/provider gates
+remain open. Mandatory pilot durations and calendars were withdrawn for both scopes.
 Historical component/failure records remain in the
 [release qualification](dashboard-release-qualification-2026-12-28.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the
@@ -21,11 +26,10 @@ capacity, recovery and rollout. Record named assignees before each milestone.
 Current launch gate: all fixed-host/private-TLS load, clean-host/registry recovery,
 release controls, idle/reconnect and full unaccelerated observer rehearsal pass.
 Human-approved #154, #156 and the CI correction #157 are integrated; #157 passes
-46/46 PR checks and changes no application runtime source. A registered local
-observer requires all 46 checks on the reviewed main before any cloud command.
+46/46 PR checks and changes no application runtime source. The pilot observer and its review schedule are cancelled; normal CI/release
+controls remain required before integration or a separately authorized launch.
 Fresh main `86dc672` now passes all 46 after a retained functional-timeout replay.
-PR #158 review fixes and bounded privacy diagnostics are prepared; five actual
-dashboard dates and explicit acceptance remain open.
+PR #158 review fixes and bounded privacy diagnostics are prepared; explicit acceptance and remaining technical gates remain open without a calendar wait.
 [Current evidence and retained original CI failures](dashboard-gcp-qualification-2026-12-28.md)
 keep engineering qualification separate from pilot and production acceptance.
 
@@ -49,7 +53,7 @@ Success requires two independently authenticated viewers to use the same URL
 with independent widget state, an ungranted third user to be denied, live user
 and group revocation, and verified update, rollback and host-loss recovery.
 Required evidence appears in the acceptance rubric below. Private editors,
-existing report publications and the frozen JPR-030 pilot keep their scope.
+existing report publications and JPR-030 technical acceptance keep their scope.
 
 Anonymous/public-internet sharing, embedding on other sites, arbitrary user app
 frameworks, shared notebook editing, viewer-supplied Python, production writes
@@ -187,7 +191,7 @@ this work; numbering does not put dashboard qualification after final acceptance
 | DASH-003 / 001,002 | Workspace/security: authenticated shared URL and bounded per-viewer run-mode backend | Two real browser users change widgets concurrently without sharing values, caches, files or credentials. Direct-user and group access pass; an ungranted third user, copied route/cookie/file URL, forged identity, cross-app/environment request, backend bypass and editor/kernel-control request fail. Test websocket reconnect, group membership removal, grant revoke and disabled identity during active use. |
 | DASH-004 / 002,003 | Runtime/data: governed read-only app identity, input/refresh limits, freshness/provenance and query audit | Native approved database queries succeed; author-only, disallowed dataset/column/export, metadata fallback and cross-environment reads fail. A viewer cannot select another principal's session. Source-policy revoke terminates access; database outage/correction and cache invalidation never show another audience's or falsely current result. |
 | DASH-005 / 003,004 | Operations/platform: health, admission, update/drain, unpublish, rollback and restore | Saturate declared viewer/database/queue caps with bounded rejection; cancel/hang/idle/TTL/auth loss release resources and retain charges. Forced unhealthy update preserves prior service; replacement host/registry restore recovers the stable URL and exact release. Rollback under changed grants cannot resurrect access. |
-| DASH-006 / 002–005 | Research/security/operations: integrated GCP staging pilot, user guide and REX-008 provider/client matrix | Publish from Marimo, share with an individual and group, stop the author workspace, interact in independent viewer sessions, update/revoke/unpublish, restore and reproduce designated metrics. Qualify declared Chrome/Firefox/Safari and macOS/Windows/Linux browser/CLI paths through existing P10 work. Repeat native AWS/Azure ingress/identity/storage/recovery before claiming provider support. |
+| DASH-006 / 002–005 | Research/security/operations: integrated GCP staging acceptance, user guide and REX-008 provider/client matrix | Publish from Marimo, share with an individual and group, stop the author workspace, interact in independent viewer sessions, update/revoke/unpublish, restore and reproduce designated metrics. Qualify declared Chrome/Firefox/Safari and macOS/Windows/Linux browser/CLI paths through existing P10 work. Repeat native AWS/Azure ingress/identity/storage/recovery before claiming provider support. |
 
 Every row requires source/image/lock/config/policy identities and controlled
 acceptance evidence. Joshua Myers approved the synthetic design and engineering
@@ -195,13 +199,12 @@ targets in [ADR 0004](adr/0004-live-dashboard-boundaries.md):
 10 simultaneous viewers on a declared CPU host profile, one in-flight query per
 viewer, 120-second cold readiness, p95 warm synthetic widget response within
 2 seconds, 30-second query timeout and 5-second maximum active-session revocation
-after authoritative removal. The synthetic fixture, five one-hour windows,
-RPO 5 minutes/RTO 15 minutes, seven-day retention and combined USD 25 cloud cap
-are approved. Joshua approved December 28–31, 2026 and January 4, 2027 for the
-separate dashboard pilot, matching the editor pilot's dates. Full regional cost
-upper bounds and the exact qualified deployment remain pending before launch.
-The [separate pilot record](dashboard-pilot.md) retains this calendar and its
-unobserved days, launch packet and independent acceptance requirements.
+after authoritative removal. The synthetic fixture, RPO 5 minutes/RTO 15 minutes, retention and combined
+USD 25 cloud cap remain approved. The exact GCP deployment/hostname/TLS and
+USD 11 allocation are approved, preserving USD 5 cleanup. The owner withdrew
+both mandatory pilot calendars and durations on December 28. The
+[acceptance procedure](dashboard-pilot.md) retains technical and owner gates
+without a minimum number of days.
 Declare the measurement boundary, run count, peak/soak
 duration and overload policy before measurement; no target is established by
 existing editor measurements or merely by approving the design.
@@ -233,14 +236,14 @@ policy IDs, outcomes, stable error codes and timings. Exclude query rows, widget
 payloads, notebook outputs, credentials and unrestricted logs. Operations reviews
 authorized/denied session counts, revocation latency, warm/cold readiness, widget
 latency, query failure/freshness, saturation, orphan cleanup and estimated cost
-against the declared budgets daily during a five-working-day staging pilot.
+against the declared budgets during bounded technical qualification and normal operations.
 Retain controlled aggregates with explicit missing observations; no fabricated
 zeroes or inferred successful days. Existing paging deferrals remain in force.
 
-Exit requires all blocking rows, full relevant CI, the actual five-day pilot,
+Exit requires all blocking technical rows, full relevant CI,
 runbooks and named research/security/data/operations acceptance. Revert failed
 rollout by removing app routes/admission and stopping owned sessions, retaining
-source/releases/audit under policy. Existing private editors and the frozen pilot
+source/releases/audit under policy. Existing private editors and editor technical acceptance
 must continue to pass their regressions. A feature flag can stage deployment but
 cannot waive REX-009 delivery.
 
@@ -251,14 +254,14 @@ cannot waive REX-009 delivery.
 | Maintained gateway/Hub OAuth integration, app origin, pinned run-mode behavior and process/container session boundary | Workspace + security / DASH-001 exit |
 | Authoritative group source, freshness/revoke propagation, approved audience and dataset disclosure | Identity + data/security owners / DASH-001 exit |
 | App-specific versus per-viewer native data identity; safe assets/downloads/cache policy | Data + research/security / DASH-001 exit |
-| Measured host capacity, service schedule, SLO, RPO/RTO, retention, budget and on-call ownership | Operations + maintainer / before DASH-006 pilot |
+| Measured host capacity, service schedule, SLO, RPO/RTO, retention, budget and on-call ownership | Operations + maintainer / before DASH-006 acceptance |
 | Provider rollout sequence and native acceptance evidence | Release/operations / each REX-008 provider exit |
 
 Incremental planning allowance: **120–200 engineering hours**, including focused
-component verification, documentation and the GCP dashboard pilot. Shared identity,
+component verification, documentation and GCP dashboard acceptance. Shared identity,
 profiles, reports and tenancy are credited once. AWS/Azure expanded research
 qualification remains charged once in REX-008; re-estimate that existing range
-after DASH-001 if the gateway needs provider-specific work. Pilot days add elapsed
+after DASH-001 if the gateway needs provider-specific work. Optional future observations add elapsed
 time rather than five full engineering days. These are planning estimates, not
 measured effort or delivery commitments.
 

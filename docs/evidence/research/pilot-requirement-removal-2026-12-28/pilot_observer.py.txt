@@ -1,0 +1,587 @@
+"""Run only actual approved dashboard windows; never backfill or accept a day."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+import plistlib
+import shlex
+import subprocess
+import tarfile
+import time
+import uuid
+from contextlib import suppress
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from reserve import reserve
+
+ROOT = Path(__file__).resolve().parent
+GC = "/Users/josh/.local/share/jarvis-bootstrap/tools/google-cloud-sdk/bin/gcloud"
+TF = "/Users/josh/.local/share/jarvis-bootstrap/tools/terraform-1.13.3/terraform"
+PROJECT = "qtr-jarvis-stage"
+NAME = "dash005-20261228"
+FLAGS = ["--project=" + PROJECT, "--zone=us-central1-a", "--quiet"]
+UTC = dt.timezone.utc  # noqa: UP017 - local macOS system Python is 3.9
+DATES = {"2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04"}
+IMAGE = (
+    "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:"
+    "04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31"
+)
+HARNESS_NAMES = {
+    "provider_pilot.py",
+    "provider_runtime.py",
+    "provider_load.py",
+    "provider_backup.py",
+    "provider_cleanup.py",
+    "collect_pilot.py",
+}
+
+
+def window(now):
+    local = now.astimezone(ZoneInfo("America/Indiana/Indianapolis"))
+    date = local.date().isoformat()
+    if date not in DATES:
+        return None
+    beginning = dt.datetime.combine(local.date(), dt.time(14), local.tzinfo)
+    if not beginning <= local <= beginning + dt.timedelta(minutes=5):
+        return None
+    return date, (beginning + dt.timedelta(hours=1)).astimezone(UTC)
+
+
+def run(args, timeout=180, **kwargs):
+    return subprocess.run(
+        args, check=True, capture_output=True, text=True, timeout=timeout, **kwargs
+    )
+
+
+def ssh(command, timeout=90):
+    return run(
+        [
+            GC,
+            "compute",
+            "ssh",
+            NAME,
+            "--tunnel-through-iap",
+            *FLAGS,
+            "--command=" + command,
+        ],
+        timeout=timeout,
+    ).stdout
+
+
+def read_vm(timeout=30):
+    return json.loads(
+        run(
+            [GC, "compute", "instances", "describe", NAME, *FLAGS, "--format=json"],
+            timeout=timeout,
+        ).stdout
+    )
+
+
+def guard_vm(vm, expected_image, deadline=None):
+    assert expected_image == IMAGE
+    assert vm["labels"]["task"] == NAME and vm["machineType"].endswith(
+        "/e2-standard-16"
+    )
+    assert len(vm["disks"]) == 1 and vm["disks"][0]["source"].endswith(
+        "/" + NAME + "-validation"
+    )
+    metadata = {x["key"]: x["value"] for x in vm["metadata"]["items"]}
+    assert metadata["dash005-runtime-image"] == expected_image
+    assert metadata["dash005-approved-hostname"] == "dash005.jarvis.internal"
+    assert (
+        metadata["dash005-source-revision"]
+        == "d50690b81d07510b22980cb3d6c93a938ac43031"
+    )
+    assert vm["scheduling"]["instanceTerminationAction"] == "STOP"
+    if deadline is not None:
+        actual = dt.datetime.fromisoformat(
+            vm["scheduling"]["terminationTime"].replace("Z", "+00:00")
+        )
+        assert actual == deadline
+
+
+def stop_vm(deadline):
+    """Request one stop, then verify provider state within the original window."""
+    vm = read_vm()
+    guard_vm(vm, IMAGE, deadline)
+    if vm["status"] == "TERMINATED":
+        assert dt.datetime.now(UTC) <= deadline
+        return vm
+    if vm["status"] != "STOPPING":
+        run([GC, "compute", "instances", "stop", NAME, *FLAGS, "--async"], timeout=30)
+    while True:
+        remaining = (deadline - dt.datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            raise TimeoutError(
+                "provider stop was not verified within the approved window"
+            )
+        vm = read_vm(timeout=min(30, remaining))
+        guard_vm(vm, IMAGE, deadline)
+        if vm["status"] == "TERMINATED":
+            assert dt.datetime.now(UTC) <= deadline
+            return vm
+        time.sleep(min(5, remaining))
+
+
+def guard_planned_vm(model, deadline):
+    rows = [
+        row
+        for row in model["resource_changes"]
+        if row["address"] == "google_compute_instance.owned"
+    ]
+    assert len(rows) == 1
+    value = rows[0]["change"]["after"]
+    assert value["name"] == NAME and value["machine_type"] == "e2-standard-16"
+    assert value["zone"] == "us-central1-a" and value["labels"]["task"] == NAME
+    assert len(value["boot_disk"]) == 1
+    disk = value["boot_disk"][0]
+    assert disk["source"].endswith("/" + NAME + "-validation")
+    assert disk["auto_delete"] is False
+    metadata = value["metadata"]
+    assert metadata["dash005-runtime-image"] == IMAGE
+    assert metadata["dash005-approved-hostname"] == "dash005.jarvis.internal"
+    assert (
+        metadata["dash005-source-revision"]
+        == "d50690b81d07510b22980cb3d6c93a938ac43031"
+    )
+    schedule = value["scheduling"][0]
+    assert schedule["instance_termination_action"] == "STOP"
+    assert not schedule["automatic_restart"]
+    assert (
+        dt.datetime.fromisoformat(schedule["termination_time"].replace("Z", "+00:00"))
+        == deadline
+    )
+
+
+def require_reviewed_ci():
+    # Created only from an actual later owner decision; existing #154/#156
+    # approval does not authorize a changed required-check interpretation.
+    review = json.loads((ROOT / "pilot-ci-review.json").read_text())
+    assert review["owner_approved"] and review["pr"] == 157
+    assert review["approved_head"] == "1fbae5c6df96b317f67e66b313abf30b64215d1a"
+    head = run(
+        ["gh", "api", "repos/qtrpartners/jarvis/commits/main", "--jq", ".sha"]
+    ).stdout.strip()
+    assert head == review["merge_commit"]
+    checks = json.loads(
+        run(
+            [
+                "gh",
+                "api",
+                "repos/qtrpartners/jarvis/commits/" + head + "/check-runs?per_page=100",
+            ]
+        ).stdout
+    )
+    assert checks["total_count"] == len(checks["check_runs"]) >= 46
+    assert all(
+        row["status"] == "completed" and row["conclusion"] == "success"
+        for row in checks["check_runs"]
+    )
+    return {
+        "checked_at": dt.datetime.now(UTC).isoformat(),
+        "main_revision": head,
+        "approved_ci_head": review["approved_head"],
+        "checks": [
+            {key: row[key] for key in ["id", "name", "status", "conclusion"]}
+            for row in checks["check_runs"]
+        ],
+    }
+
+
+def validate_observation(result, date, plan):
+    assert result["checks_passed"] and result["pilot_observation"]
+    assert result["working_date"] == date
+    assert not result["accepted"] and result["human_review"] == "pending"
+    validate_full_operations(result, plan)
+
+
+def validate_full_operations(result, plan):
+    operations = result["release_controls"]
+    assert all(
+        operations[key]
+        for key in (
+            "unhealthy_candidate_preserves_release",
+            "successful_update",
+            "current_grant_rollback",
+        )
+    )
+    assert 0 <= operations["candidate_cancellation_seconds"] <= 30
+    recovery = result["registry_recovery"]
+    assert 0 <= recovery["rpo_seconds"] <= 300 and 0 <= recovery["rto_seconds"] <= 900
+    assert all(
+        recovery[key]
+        for key in (
+            "stale_grants_blocked",
+            "current_revocation_replayed",
+            "reviewed_metric_reproduced",
+            "charges_retained",
+        )
+    )
+    viewers = result["viewers"]
+    batches = viewers["https_load_batch_p95_seconds"]
+    assert len(batches) == 5 and all(0 <= value <= 2 for value in batches)
+    assert viewers["independent_widgets"] and viewers["allowed_viewers"] == 2
+    assert len(viewers["cold_seconds"]) == 2
+    assert all(0 <= value <= 120 for value in viewers["cold_seconds"])
+    assert 0 <= result["ten_viewer_phase_including_admission_seconds"] <= 900
+    absolute = result["absolute_lease"]
+    assert absolute["configured_ttl_seconds"] == 900
+    assert (
+        absolute["actual_duration_not_accelerated"]
+        and absolute["expired_tokens_denied"]
+    )
+    assert absolute["active_widget_rounds"] > 0 and absolute["terminal_states"] == [
+        "ttl",
+        "ttl",
+    ]
+    assert len(absolute["cleanup_lag_seconds"]) == 2
+    assert all(-1 <= value <= 5 for value in absolute["cleanup_lag_seconds"])
+    cleanup = result["cleanup"]
+    assert cleanup["cleanup"] == {"containers": 0, "networks": 0, "home_images": 0}
+    assert (
+        cleanup["live_registry_sessions"] == 0
+        and cleanup["final_state"] == "unpublished"
+    )
+    for name, digest in result["harness_sha256"].items():
+        assert plan["harness_sha256"][name] == digest
+    assert set(result["harness_sha256"]) == HARNESS_NAMES - {"collect_pilot.py"}
+
+
+def collect(date, output):
+    command = (
+        "sudo env PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
+        "/opt/jarvis-dash005/source/.venv/bin/python "
+        "/opt/jarvis-dash005/collect_pilot.py --date " + shlex.quote(date)
+    )
+    ssh(command)
+    run(
+        [
+            GC,
+            "compute",
+            "scp",
+            NAME + ":/tmp/dash005-pilot-" + date + ".tgz",
+            str(output / "private-originals.tgz"),
+            "--tunnel-through-iap",
+            *FLAGS,
+        ],
+        timeout=90,
+    )
+    archive = output / "private-originals.tgz"
+    archive.chmod(0o600)
+    with tarfile.open(archive) as stream:
+        members = stream.getmembers()
+        assert all(
+            m.isfile()
+            and not Path(m.name).is_absolute()
+            and ".." not in Path(m.name).parts
+            and m.size < 20_000_000
+            for m in members
+        )
+        stream.extractall(output / "private", members=members)
+    for path in (output / "private").rglob("*"):
+        path.chmod(0o700 if path.is_dir() else 0o600)
+    result_path = output / "private" / ("pilot-" + date + ".json")
+    if result_path.exists():
+        return json.loads(result_path.read_text())
+    raise RuntimeError("real pilot did not produce a complete observation")
+
+
+def execute(now):
+    selected = window(now)
+    if selected is None:
+        return {
+            "collected": False,
+            "reason": "outside_approved_start_window",
+            "actual_at": now.isoformat(),
+        }
+    date, deadline = selected
+    require_reviewed_ci()
+    plan = json.loads((ROOT / "pilot-launch-plan.json").read_text())
+    assert (
+        hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        == plan["observer_sha256"]
+    )
+    assert (
+        hashlib.sha256((ROOT / "observer-qualified.json").read_bytes()).hexdigest()
+        == plan["qualification_sha256"]
+    )
+    assert set(plan["infrastructure_sha256"]) == {"main.tf", ".terraform.lock.hcl"}
+    for name, digest in plan["infrastructure_sha256"].items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+    assert (
+        plan["dates"] == sorted(DATES)
+        and plan["gcp_cap_usd"] == 11
+        and plan["cleanup_reserve_usd"] == 5
+    )
+    assert plan["runtime_image"] == IMAGE
+    assert set(plan["harness_sha256"]) == HARNESS_NAMES
+    estimate = json.loads((ROOT / "cost-estimate.json").read_text())
+    assert estimate["upper_with_contingency_usd"] <= 11
+    qualified = json.loads((ROOT / "observer-qualified.json").read_text())
+    assert qualified["checks_passed"] and not qualified["pilot_observation"]
+    assert qualified["absolute_lease"]["expired_tokens_denied"]
+    for name, digest in plan["harness_sha256"].items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+        if name in qualified["harness_sha256"]:
+            assert qualified["harness_sha256"][name] == digest
+    approval = json.loads((ROOT / "integration-result.json").read_text())
+    assert approval["matches_exact_qualified_source_tree"]
+    output = ROOT / "pilot-observations" / date
+    output.mkdir(mode=0o700, parents=True, exist_ok=True)
+    marker = output / "attempt.json"
+    if marker.exists():
+        return {"collected": False, "reason": "attempt_already_recorded", "date": date}
+    vm = read_vm()
+    guard_vm(vm, plan["runtime_image"])
+    assert vm["status"] == "TERMINATED"
+    variables = json.loads((ROOT / "review.auto.tfvars.json").read_text())
+    variables.update(
+        window_seconds=3600, lease_deadline=deadline.isoformat().replace("+00:00", "Z")
+    )
+    (ROOT / "review.auto.tfvars.json").write_text(
+        json.dumps(variables, indent=2) + "\n"
+    )
+    token = run([GC, "auth", "print-access-token"]).stdout.strip()
+    env = os.environ | {"GOOGLE_OAUTH_ACCESS_TOKEN": token}
+    proposal = run(
+        [
+            TF,
+            "plan",
+            "-input=false",
+            "-lock-timeout=5s",
+            "-no-color",
+            "-out=pilot-window.tfplan",
+        ],
+        env=env,
+        timeout=180,
+    )
+    (output / "infrastructure-plan.txt").write_text(proposal.stdout)
+    model = json.loads(run([TF, "show", "-json", "pilot-window.tfplan"]).stdout)
+    changes = {
+        x["address"]: x["change"]["actions"]
+        for x in model["resource_changes"]
+        if x["change"]["actions"] != ["no-op"]
+    }
+    assert not changes or (
+        set(changes) == {"google_compute_instance.owned"}
+        and changes["google_compute_instance.owned"]
+        in [["update"], ["delete", "create"]]
+    )
+    guard_planned_vm(model, deadline)
+    clearance = require_reviewed_ci()
+    identifier = uuid.uuid4().hex
+    receipt = reserve(ROOT / "node-reservations.json", identifier, "pilot", date)
+    marker.write_text(
+        json.dumps(
+            {
+                "operation": identifier,
+                "reservation": receipt,
+                "started_at": dt.datetime.now(UTC).isoformat(),
+                "deadline": deadline.isoformat(),
+                "launch_plan_sha256": hashlib.sha256(
+                    (ROOT / "pilot-launch-plan.json").read_bytes()
+                ).hexdigest(),
+                "observer_sha256": plan["observer_sha256"],
+                "source_revision": plan["source_revision"],
+                "runtime_image": IMAGE,
+                "reviewed_main_revision": clearance["main_revision"],
+                "human_acceptance": False,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    (output / "ci-clearance.json").write_text(json.dumps(clearance, indent=2) + "\n")
+    result = None
+    failure = None
+    cleanup = None
+    try:
+        applied = run(
+            [TF, "apply", "-input=false", "-no-color", "pilot-window.tfplan"],
+            env=env,
+            timeout=180,
+        )
+        (output / "infrastructure-apply.txt").write_text(applied.stdout)
+        vm = read_vm()
+        guard_vm(vm, plan["runtime_image"], deadline)
+        if vm["status"] == "TERMINATED":
+            run([GC, "compute", "instances", "start", NAME, *FLAGS], timeout=180)
+        vm = read_vm()
+        guard_vm(vm, plan["runtime_image"], deadline)
+        assert vm["status"] == "RUNNING"
+        ssh_deadline = time.monotonic() + 120
+        while True:
+            try:
+                ssh("true", timeout=15)
+                break
+            except (subprocess.SubprocessError, OSError):
+                if time.monotonic() >= ssh_deadline:
+                    raise TimeoutError(
+                        "IAP SSH not ready within two-minute startup budget"
+                    ) from None
+                time.sleep(5)
+        run(
+            [
+                GC,
+                "compute",
+                "scp",
+                *[str(ROOT / n) for n in plan["harness_sha256"]],
+                NAME + ":/tmp/",
+                "--tunnel-through-iap",
+                *FLAGS,
+            ],
+            timeout=90,
+        )
+        names = " ".join("/tmp/" + n for n in plan["harness_sha256"])
+        ssh("sudo install -m 600 " + names + " /opt/jarvis-dash005/")
+        script = (
+            "import hashlib,json,pathlib; p=json.loads("
+            + repr(json.dumps(plan["harness_sha256"]))
+            + '); r=pathlib.Path("/opt/jarvis-dash005"); '
+            + "assert all(hashlib.sha256((r/n).read_bytes()).hexdigest()==h "
+            + 'for n,h in p.items()); print("frozen_harness_verified")'
+        )
+        assert "frozen_harness_verified" in ssh(
+            "sudo /usr/bin/python3 -c " + shlex.quote(script)
+        )
+        unit = "jarvis-dash005-pilot-" + date
+        command = (
+            "sudo systemd-run --unit="
+            + unit
+            + " --setenv=PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
+            "--setenv=PLAYWRIGHT_BROWSERS_PATH=/opt/jarvis-dash005/browsers "
+            "--property=WorkingDirectory=/opt/jarvis-dash005/source "
+            "--property=RuntimeMaxSec=3000 "
+            "--property=StandardOutput=append:/opt/jarvis-dash005/pilot-"
+            + date
+            + ".log --property=StandardError=inherit "
+            "/opt/jarvis-dash005/source/.venv/bin/python "
+            "/opt/jarvis-dash005/provider_pilot.py --phase full --pilot-date " + date
+        )
+        ssh(command)
+        while dt.datetime.now(UTC) < deadline - dt.timedelta(seconds=180):
+            state = ssh(
+                "sudo systemctl show " + unit + " -p ActiveState -p ExecMainStatus",
+                timeout=30,
+            )
+            if "ActiveState=active" not in state:
+                assert "ExecMainStatus=0" in state, state
+                break
+            time.sleep(20)
+        else:
+            raise TimeoutError("pilot did not finish with cleanup margin")
+        result = collect(date, output)
+        validate_observation(result, date, plan)
+    except Exception as error:
+        failure = type(error).__name__
+        with suppress(Exception):
+            collect(date, output)
+    finally:
+        try:
+            cleanup = ssh(
+                "sudo systemctl stop jarvis-dash005-backup.timer jarvis-dash005-hub && "
+                "sudo env PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
+                "/opt/jarvis-dash005/source/.venv/bin/python "
+                "/opt/jarvis-dash005/provider_cleanup.py && "
+                "sudo env PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
+                "/opt/jarvis-dash005/source/.venv/bin/python "
+                "/opt/jarvis-dash005/provider_backup.py snapshot",
+                timeout=90,
+            )
+            (output / "final-cleanup-private.txt").write_text(cleanup)
+        except Exception as error:
+            failure = failure or ("Cleanup" + type(error).__name__)
+        try:
+            stopped = stop_vm(deadline)
+            (output / "stopped-instance.json").write_text(
+                json.dumps(stopped, indent=2) + "\n"
+            )
+        except Exception as error:
+            failure = failure or ("Stop" + type(error).__name__)
+    observation = {
+        "working_date": date,
+        "actual_started_at": json.loads(marker.read_text())["started_at"],
+        "actual_completed_at": dt.datetime.now(UTC).isoformat(),
+        "attempted": True,
+        "observed": result is not None,
+        "checks_passed": failure is None,
+        "failure_kind": failure,
+        "accepted": False,
+        "human_review": "pending",
+        "private_originals_sha256": (
+            hashlib.sha256((output / "private-originals.tgz").read_bytes()).hexdigest()
+            if (output / "private-originals.tgz").is_file()
+            else None
+        ),
+        "result": result,
+        "invoice_cost": "delayed; reservations are not invoice measurements",
+    }
+    (output / "observation.json").write_text(json.dumps(observation, indent=2) + "\n")
+    return observation
+
+
+def main():
+    if (ROOT / "pilot-requirement-withdrawn.json").exists():
+        print(json.dumps({
+            "state": "withdrawn_by_owner", "required": False,
+            "collected": False, "accepted": False, "mutation": False,
+        }))
+        return
+    os.umask(0o077)
+    os.chdir(ROOT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
+    if not args.execute:
+        print(
+            json.dumps(
+                {"mutation": False, "window": window(dt.datetime.now(UTC))}, default=str
+            )
+        )
+        return
+    with (ROOT / ".pilot-observer.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        now = dt.datetime.now(UTC)
+        if now.date() > dt.date(2027, 1, 4):
+            label = "com.jarvis.dashboard-pilot-20261228"
+            path = Path.home() / "Library/LaunchAgents" / (label + ".plist")
+            if path.exists():
+                assert plistlib.loads(path.read_bytes())["Label"] == label
+                path.unlink()
+                print(json.dumps({"retired": label}), flush=True)
+                subprocess.run(
+                    [
+                        "/bin/launchctl",
+                        "bootout",
+                        "gui/" + str(os.getuid()) + "/" + label,
+                    ],
+                    check=False,
+                    capture_output=True,
+                )
+            return
+        try:
+            result = execute(now)
+        except Exception as error:
+            result = {
+                "collected": False,
+                "blocked": True,
+                "failure_kind": type(error).__name__,
+                "actual_at": now.isoformat(),
+                "accepted": False,
+            }
+            directory = ROOT / "pilot-observer-blocks"
+            directory.mkdir(mode=0o700, exist_ok=True)
+            (directory / (now.strftime("%Y%m%dT%H%M%SZ") + ".json")).write_text(
+                json.dumps(result, indent=2) + "\n"
+            )
+        print(json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+    main()

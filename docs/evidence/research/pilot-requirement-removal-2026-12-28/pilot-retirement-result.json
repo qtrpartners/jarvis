@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-12-28T18:23:56.011335+00:00",
+  "waiver": {
+    "recorded_at": "2026-12-28T18:23:56.011335+00:00",
+    "authority": "explicit user instruction in this conversation",
+    "instruction": "remove need for both 5 day pilots",
+    "requirements_removed": [
+      "JPR-030 editor five-working-day pilot",
+      "DASH-006 dashboard five-working-day pilot"
+    ],
+    "scheduled_observations_cancelled": true,
+    "technical_qualification_waived": false,
+    "owner_acceptance_granted": false,
+    "automatic_rollout_authorized": false,
+    "existing_evidence_retained": true,
+    "retention_cleanup_unchanged": true,
+    "gcp_cap_usd": 11,
+    "combined_cap_usd": 25,
+    "cleanup_reserve_usd": 5
+  },
+  "cancelled_jobs": [
+    {
+      "label": "com.jarvis.dashboard-pilot-20261228",
+      "before": [
+        "state = not running",
+        "runs = 0",
+        "last exit code = (never exited)"
+      ],
+      "registered_after": false,
+      "original_plist_sha256": "b33c2fbd586ae18d9b55be46c4fbe229d8058f12fc4ef0a4cd14dfdd0e050972",
+      "archived": true
+    },
+    {
+      "label": "com.jarvis.dashboard-pilot-review-20261228",
+      "before": [
+        "state = not running",
+        "runs = 0",
+        "last exit code = (never exited)"
+      ],
+      "registered_after": false,
+      "original_plist_sha256": "969d72e44635f64f980a4b9f95b81477f687d1fb814e6d790dc9e0ac8ec0246e",
+      "archived": true
+    },
+    {
+      "label": "com.qtrpartners.jarvis.jpr030-pilot-20261228",
+      "before": [
+        "state = not running",
+        "runs = 1",
+        "last exit code = 1"
+      ],
+      "registered_after": false,
+      "original_plist_sha256": "ec8af8bd8be983bd25b2ccd4d12b62983dd99b65c28c264968d639c16877f09c",
+      "archived": true
+    }
+  ],
+  "temporary_awake_assertion_released": true,
+  "rollout_watcher_changed": false,
+  "cleanup_label_preserved": "com.jarvis.dash005.retention-cleanup-20261228"
+}

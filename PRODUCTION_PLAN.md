@@ -1,5 +1,10 @@
 # Jarvis production functionality plan
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](docs/pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 Status: active — see phase-level implementation and live acceptance records.
 Scope updated: 2026-12-27 — live Marimo dashboard publishing joins the mandatory
 research, desktop/browser IDE and macOS/Windows/Linux completion scope. See phase
@@ -84,7 +89,8 @@ reviewed run-mode apps at stable authenticated URLs, explicit individual/group
 audiences, governed data access, isolated viewer sessions and managed release,
 revocation and recovery. Implementation and fixed-host load qualification are in progress with an
 [approved GCP deployment and measured recovery record](docs/dashboard-gcp-qualification-2026-12-28.md).
-Human integration, actual pilot observations and explicit acceptance remain open.
+Human-approved #154/#156 integration and fixed-host recovery are complete; remaining
+technical/client/provider gates and explicit acceptance remain open without a pilot duration.
 Private editors, immutable HTML/PDF reports and shared notebook editing retain
 their separate scope. Anonymous/public-internet
 dashboard sharing remains outside the initial delivery contract.
@@ -1100,15 +1106,16 @@ all-provider browser/release gates and shared-code research validation in merged
 save/reopen, authenticated WebSocket, shared-file and deterministic fixture checks.
 [JPR-030](docs/notebook-pilot.md) has passed live two-editor restart, workspace-preserving
 host replacement, isolated identity-free snapshot restore and forced-unhealthy rollback.
-The full preparation memory window passed. Five actual pilot days and explicit
-operating/research acceptance remain open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
+The full preparation memory window passed. The owner withdrew both five-day pilot requirements on December 28; explicit
+operating/research acceptance remains open; see [ADR 0002](docs/adr/0002-marimo-runtime.md).
 The [December 26 recovery record](docs/notebook-deployment-recovery-2026-12-26.md)
 documents verified accepted-state recovery and a native unhealthy-candidate rollback
 after deliberate controller termination. Notebook transactions now execute on the
 host. The [recovery and pilot handoff](docs/notebook-pilot-acceptance-2026-12-26.md)
-records the completed recovery gates and registered local 10:00 AM Eastern checks
-on December 28–31 and January 4. Joshua Myers is assigned both review roles.
-Preparation is 0/5 pilot days; no operating/research acceptance is prefilled.
+records the completed recovery gates and historical scheduling evidence. The
+editor/dashboard observation jobs and pilot-dependent reviews are cancelled.
+Joshua Myers remains assigned both review roles; no acceptance is prefilled.
+See the [owner withdrawal](docs/pilot-requirement-removal-2026-12-28.md).
 Platform maintainer coordinates delivery; research, data, security
 and operations owners accept their respective gates. Named assignees are recorded
 before execution. Reuse P5.8 implementations and qualify their outstanding live
@@ -1139,7 +1146,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
   provenance are evidenced. Temporary qualification resources are removed.
   AWS/Azure CPU recipes retain CI coverage; GPU v1 rejects those providers.
   Expanded native provider qualification, integrated P8 and independent production
-  acceptance remain P8.8 gates. The JPR-030 pilot image/configuration stays frozen.
+  acceptance remain P8.8 gates. The qualified JPR-030 editor image/configuration stays unchanged.
 - **P8.4 / REX-004 — Research observability and data governance.** Complete for
   GCP staging component engineering on 2026-12-27: native access/recovery checks
   pass and corrected native container-lifetime cost estimation differs by
@@ -1223,12 +1230,12 @@ maps every section-12 capability to one accountable work item and acceptance tes
   actual 900-second leases. Post-merge shared-runner load CI fails at 2.544 seconds;
   The explicitly approved CI correction #157 merged with 46/46 PR checks;
   fresh main `86dc672` passes all 46 after one retained functional-timeout replay.
-  The observer rechecks the reviewed main before every window. DASH-006 remains
-  open until five actual dated observations and explicit owner acceptance. The separate dashboard pilot has approved
-  December 28–31 / January 4 dates, USD 11 GCP cap, USD 5 cleanup reserve, exact
-  private hostname/TLS reference and a USD 10.9595 modeled bound within USD 25.
-  Five actual observations and explicit acceptance remain open; editor evidence
-  is independent.
+  DASH-006 remains open for remaining technical/client/provider gates and explicit
+  owner acceptance, without a minimum duration or dated observations. Both pilot
+  calendars and their jobs were withdrawn. The approved exact private hostname/TLS,
+  USD 11 GCP allocation and USD 5 cleanup reserve remain within USD 25; removal
+  of five unused compute/IP hours reduces the modeled bound to USD 7.9835.
+  Editor and dashboard technical acceptance remain independent.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session
@@ -1237,7 +1244,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
   Hub login and existing runtime/governance/publication primitives; qualify the
   distinct gateway and app boundary. Two viewers interact independently, a third
   is denied, user/group removal closes access, and host replacement recovers the
-  URL and retained release. Require the five-working-day staging pilot and named
+  URL and retained release. Require technical staging qualification and named
   research/security/data/operations acceptance; qualify providers under REX-008.
   Merged PR #156 implements the native release/group/gateway/data component slice;
   its Linux/browser proof does not establish complete service or deployment

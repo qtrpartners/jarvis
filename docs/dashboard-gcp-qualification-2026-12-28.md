@@ -1,5 +1,20 @@
 # DASH-005 fixed GCP qualification — December 28, 2026
 
+## Current authority — December 28, 2026
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+No five-date/day-count requirement or January 4 wait remains. The observation jobs
+and pilot-dependent review/handoff jobs are cancelled. Technical qualification,
+normal CI/release controls, retention/cleanup and explicit owner acceptance remain.
+The withdrawal is not a passing observation, acceptance or automatic rollout.
+
+## Historical checkpoints before the withdrawal
+
+The recorded plans, schedules, costs and pending pilot gates below describe their
+pre-withdrawal checkpoint. Their mandatory calendar/duration statements are
+superseded by the decision above; measured results and failures remain retained.
+
+
 Status: fixed-host component and private-TLS ten-viewer load pass at source
 `d50690b81d07510b22980cb3d6c93a938ac43031`. Corrected live clean-host recovery
 passes five-minute RPO and fifteen-minute RTO. Human-approved #154 then #156 are

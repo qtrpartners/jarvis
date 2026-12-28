@@ -26,7 +26,9 @@ AWS, or Azure.
 The pinned [Marimo runtime skeleton](docs/adr/0002-marimo-runtime.md) is also
 available alongside Jupyter. Service deployment, shared-storage supervision,
 browser gates and both-format research templates are implemented. The
-[JPR-030 live pilot](docs/notebook-pilot.md) remains open; see the
+[JPR-030 technical and owner acceptance](docs/notebook-pilot.md) remains open;
+both mandatory five-day pilots were
+[withdrawn on December 28](docs/pilot-requirement-removal-2026-12-28.md). See the
 [notebook fixture](examples/notebook-runtime/README.md).
 
 ## Architecture
@@ -144,7 +146,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Production functionality plan](PRODUCTION_PLAN.md)
 - [Both-editor research and migration](docs/notebook-workflows.md)
 - [Marimo alongside Jupyter: survey and delivery plan](docs/marimo-project-plan.md)
-- [Live Marimo dashboard publishing plan](docs/marimo-dashboard-project-plan.md) (required; repeat load qualification and deployment/pilot open)
+- [Live Marimo dashboard publishing plan](docs/marimo-dashboard-project-plan.md) (required; fixed-host qualification retained; technical/client/provider and owner acceptance open)
 - [Dashboard owner publication and release management](docs/dashboard-release-management.md) (native publication, load and registry/controller recovery qualified)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
