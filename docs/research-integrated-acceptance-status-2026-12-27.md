@@ -86,13 +86,13 @@ native run and are not inferred from this result.
 
 ## Regression and lifecycle evidence
 
-The clean `03e76b8` local suite passed **1,125 tests, 19 platform skips** in
+The clean `03e76b8` local suite passed **1,125 tests, 19 skips** in
 284.90 seconds; [its receipt](evidence/research/rex008-preparation-2026-12-27/local-regression-03e76b8.json)
 is historical proof for that revision. Ruff and mypy over 141 source files passed
 for the subsequent focused boundary changes. New source revisions require their
 own applicable checks.
 
-The later local suite at `ceb0776` passed **1,141 tests, 19 platform skips** in
+The later local suite at `ceb0776` passed **1,141 tests, 19 skips** in
 302.16 seconds; [its controlled receipt](evidence/research/rex008-preparation-2026-12-27/local-regression-ceb0776.json)
 retains the exact revision and JUnit hash. After removing report-publication
 permissions from app query identities, 42 focused dashboard checks pass. Actual
@@ -128,7 +128,7 @@ also passes all three jobs, including real reconnect/revocation/recovery in
 97.797 seconds; [its receipt](evidence/research/rex008-preparation-2026-12-27/collaboration-3a5cd7a-qualified.json)
 records zero owned cleanup residue.
 
-The full local suite at that corrected revision passed **1,148 tests, 19 platform
+The full local suite at that corrected revision passed **1,148 tests, 19
 skips** in 308.67 seconds, with [its own JUnit hash](evidence/research/rex008-preparation-2026-12-27/local-regression-3a5cd7a.json).
 The expanded actual dashboard run reached both governed viewers and third-user
 denial but failed a test assumption: an unknown public Host reached Hub's canonical
@@ -155,12 +155,32 @@ kernels, metadata readiness state discarded on each two-second probe, and async
 work between matching and acknowledging a transient known dialog. The next
 correction closes each owned kernel, correlates delayed metadata replies by their
 actual request ID, and confines one bounded acknowledgement to the exact offline
-dialog and fault window. Source/CPU watchdog probes use deliberately detached
-children so kernel cleanup does not weaken that case. Browser cleanup preserves
+dialog and fault window. The two deliberate source/CPU lifetime probes retain their own kernel under the
+original container lease and use detached children; ordinary probes remove their
+kernels after completion. Browser cleanup preserves
 the primary error while still attempting every owned context. Sixty focused local
-checks and Ruff pass; actual Linux confirmation is required. The 45-second kernel
-budget and feature thresholds are unchanged. Earlier native passes cannot hide
-these newer failures.
+checks and Ruff pass. The 45-second kernel budget and feature thresholds are
+unchanged. The original failures remain retained.
+
+The final corrected source `d122d436f6af15f21f829cde58f065933934569b` passes
+**all 46 PR CI checks**. Both native PostgreSQL versions and the actual Linux
+[tenancy](https://github.com/qtrpartners/jarvis/actions/runs/52214043145),
+[collaboration](https://github.com/qtrpartners/jarvis/actions/runs/52214043143) and
+[joined/dashboard](https://github.com/qtrpartners/jarvis/actions/runs/52214043148)
+workflows pass. Controlled [tenancy](evidence/research/rex008-preparation-2026-12-27/tenancy-d122d43-qualified.json),
+[collaboration](evidence/research/rex008-preparation-2026-12-27/collaboration-d122d43-qualified.json)
+and [dashboard](evidence/research/rex008-preparation-2026-12-27/dashboard-d122d43-qualified.json)
+receipts retain exact image/profile/source identities and zero owned runtime
+residue. The final dashboard cold reads were **28.389/29.775 seconds**, group
+revocation **1.744 seconds** and source-policy revocation **0.934 seconds**.
+The local full-suite receipt enumerates its 19 skips, including separately
+configured recovery cases; those skipped cases supply no acceptance evidence.
+These source checks do not close the service/provider/pilot gates below.
+
+The next engineering slice is authenticated candidate readiness before atomic
+activation and the supported owner publication/status/update/rollback/unpublish
+workflow. Preserve the prior release on an unhealthy candidate, then qualify load,
+failure handling and independent registry/host recovery before scheduling a pilot.
 
 ## Blocking exit gates
 

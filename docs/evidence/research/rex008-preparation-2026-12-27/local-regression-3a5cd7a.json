@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_at": "2026-12-28T02:47:24.104743+00:00",
   "source_head": "3a5cd7a2272e2b51811edef05da9552b25e91a2a",
-  "scope": "local regression with task-owned native PostgreSQL 16; Linux managed-runtime cases skipped on macOS",
+  "scope": "local regression with task-owned native PostgreSQL 16; Linux/image-bound, non-native database variants and separately configured recovery cases skipped as listed",
   "counts": {
     "tests": 1167,
     "failures": 0,
@@ -14,5 +14,20 @@
   "xml_sha256": "90eee7936d8412eaf456a68aeca77723328083d57adc70499509cbf7f7bebc97",
   "service_acceptance": false,
   "provider_acceptance": false,
-  "rex008_complete": false
+  "rex008_complete": false,
+  "skip_reasons": {
+    "Linux runtime /proc contract": 2,
+    "PostgreSQL authentication and table permissions": 1,
+    "PostgreSQL transaction properties": 1,
+    "native PostgreSQL connectivity drill": 1,
+    "native PostgreSQL permission drill": 1,
+    "native PostgreSQL role qualification": 1,
+    "native PostgreSQL transaction replay": 1,
+    "requires an explicitly selected Linux profile image and Docker": 1,
+    "requires dedicated disposable recovery PostgreSQL": 5,
+    "requires owned frozen Linux image and browser": 1,
+    "requires owned root Linux fixture": 2,
+    "requires the owned root Linux dashboard fixture": 1,
+    "set JARVIS_MARIMO_IMAGE to an already built Linux runtime": 1
+  }
 }
