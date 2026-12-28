@@ -111,6 +111,8 @@ def execute(server, token, code, *, keep_kernel=False):
 def execute_kernel(server, token, code, kernel):
     import websocket
 
+    from tests.test_workspaces.kernel_readiness import KernelReadiness
+
     identifier = uuid.uuid4().hex
     completion = "REX006_COMPLETE_" + identifier
     address = (
@@ -160,11 +162,13 @@ def execute_kernel(server, token, code, kernel):
         # IOPub channels before sending user code; metadata probes are safe to retry.
         deadline = time.monotonic() + 45
         last_probe = 0.0
-        probes = {}
+        readiness = KernelReadiness()
         while not ready:
             now = time.monotonic()
             if now >= deadline:
-                raise AssertionError("native kernel readiness exceeded its budget")
+                raise AssertionError(
+                    "native kernel readiness exceeded its budget: " + readiness.diagnostic()
+                )
             if now - last_probe >= 2:
                 probe = uuid.uuid4().hex
                 connection.send(
@@ -177,20 +181,12 @@ def execute_kernel(server, token, code, kernel):
                         }
                     )
                 )
-                probes[probe] = [False, False]
+                readiness.probes.add(probe)
                 last_probe = now
             value = receive()
             if value is None:
                 continue
-            state = probes.get(value.get("parent_header", {}).get("msg_id"))
-            if state is None:
-                continue
-            # A response to an earlier safe metadata probe can arrive after the
-            # next probe was sent. Correlate both channels to their actual ID;
-            # do not discard that valid readiness proof every two seconds.
-            state[0] |= value["header"]["msg_type"] == "kernel_info_reply"
-            state[1] |= value.get("channel") == "iopub"
-            ready = all(state)
+            ready = readiness.observe(value)
         connection.send(json.dumps(message))
         deadline = time.monotonic() + 45
         while True:

@@ -32,3 +32,19 @@ Validation: 16 focused tests pass, including a fast undersized host, slow fifth
 batch, missing viewer/query/batch/proxy evidence, functional false claims and
 unknown scope. Ruff passes. New native CI must pass on this exact PR head before
 integration; the existing main failure remains recorded.
+
+## Native notebook kernel handshake correction
+
+Main's initial and one retry both fail before sending user code, at different
+new-kernel startup points. The harness required shell and IOPub messages to carry
+the same metadata-probe ID. The installed maintained `jupyter_client` instead
+checks a kernel-info shell response and IOPub connectivity independently; startup
+IOPub status may have no probe parent. This proposal follows that channel model
+on the same authenticated, kernel-specific WebSocket: shell replies must match
+one of this connection's safe metadata probes, and IOPub activity must actually
+be received. Neither alone establishes readiness. The original 45-second budget,
+single user-code submission, correlated result/completion checks and kernel
+cleanup remain unchanged. Failure diagnostics add only probe count and two
+channel flags. Nine channel-order/negative tests pass. Native CI is still needed
+to establish whether this resolves the observed failures; no passing rerun or
+root-cause packet capture is claimed in advance.
