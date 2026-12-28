@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "users": {
+    "alice": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100001,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    },
+    "bob": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100002
+    }
+  },
+  "negative_checks": {},
+  "runtime": {
+    "image": "sha256:ea9b313f8a54602c823c71df7a52856d304d4dc7c0aa3ebcc26e38f4c45036a3",
+    "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216",
+    "source_sha": "324b8ff3c28aa085724e7b33be7cd8e871b40bc4"
+  },
+  "credentials": {
+    "production_projection_verified": true,
+    "tamper_and_foreign_source_denied": true,
+    "foreign_uid_denied": true,
+    "provider_requests": 0
+  },
+  "session_outcomes": [
+    {
+      "status": "running",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": false,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  }
+}

@@ -6,5 +6,7 @@
   "local_disk": "Disk full interrupted further native work; unrelated files were not removed",
   "cloud_vm": "Read-only provider check returned TERMINATED; no start or deployment performed",
   "owner_acceptance": false,
-  "full_DASH006_complete": false
+  "full_DASH006_complete": false,
+  "safari_setting_final_state": "Owner explicitly confirmed disabled after qualification; temporary WebDriver listener stopped",
+  "docker_recovery": "Owner approved graceful restart and task-image removal; restart command pending and API readiness check timed out"
 }

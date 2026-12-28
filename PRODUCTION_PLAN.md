@@ -1236,6 +1236,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   USD 11 GCP allocation and USD 5 cleanup reserve remain within USD 25; removal
   of five unused compute/IP hours reduces the modeled bound to USD 7.9835.
   Editor and dashboard technical acceptance remain independent.
+  The [DASH-006 client handoff](docs/dashboard-gcp-client-acceptance-2026-12-28.md)
+  records native macOS Safari/Firefox component results, added Linux Chrome/Firefox
+  qualification lanes and still-open Windows/private-ingress evidence. Full client
+  qualification and owner acceptance remain open; component results do not close them.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session

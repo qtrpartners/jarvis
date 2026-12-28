@@ -1,10 +1,58 @@
 {
-  "captured_at": "2026-12-28T18:58:44.228835+00:00",
-  "scope": "client component observations and unresolved acceptance gates; not provider or owner acceptance",
+  "captured_at": "2026-12-28T19:18:27.081702+00:00",
+  "scope": "client component and Linux functional observations; retained original failures; no full provider/client or owner acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
       "bytes": 313,
       "sha256": "681e54128724f9500c191d355effa68e2329479828e5b125299a77e24a132822"
+    },
+    "ci-782013e-firefox-disposition.json": {
+      "bytes": 735,
+      "sha256": "d279cbfe093ba5d2455a96b87bbb78bb1fd49260a58e4821630c87cb37d67f0b"
+    },
+    "ci-782013e-firefox-failed-dashboard-native-load.json": {
+      "bytes": 13260,
+      "sha256": "9d1b2c95a8823010a4d2f7c07ae532b0ab15983cc663dc869e9bfca7fa1f8e13"
+    },
+    "ci-782013e-firefox-failed-dashboard-native-slice.json": {
+      "bytes": 13252,
+      "sha256": "679ed4d09f2002cff55baa8ae472e32821bd499750f381924f4d7e4bd6e4fdd9"
+    },
+    "ci-782013e-firefox-failed-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "7571fa0241e4e8a98ce7ec86a2d88ffd146db768a81a483d35e9df5d5763e242"
+    },
+    "ci-782013e-tenancy-attempt1-failed.json": {
+      "bytes": 1316,
+      "sha256": "9553f4c3dde1d515d2e405c8854efc818c56cb2894244fa8b09e98c07a1ed1a1"
+    },
+    "ci-782013e-tenancy-disposition.json": {
+      "bytes": 730,
+      "sha256": "174033f1797a787e1d698bccf2f068792206bb1a687e45239cb65921dddd6e12"
+    },
+    "docker-recovery-cleanup.json": {
+      "bytes": 541,
+      "sha256": "9ba7fa74b5a5e414aeb1d062c173e936f5f484d1e32a87d5c747cd09eb050ca3"
+    },
+    "linux-chrome-dashboard-native-load.json": {
+      "bytes": 33593,
+      "sha256": "7dadf492471422ddf665895dafaaaf923d02167c1afacb6de21eb204fccc8de5"
+    },
+    "linux-chrome-dashboard-native-slice.json": {
+      "bytes": 15478,
+      "sha256": "59589fdbaf93b60196856c25cebda26ee57c02d025d02c117b2a2e95b2d5badf"
+    },
+    "linux-chrome-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "c6cad9f801603eaec97aedf11bbb740ed1fc3fa335fe14ae4412fb5f5a76c6f6"
+    },
+    "linux-chrome-runmode-782013e.json": {
+      "bytes": 1661,
+      "sha256": "c16479074ca72e90d9fa450915db4a36e02375468582d84f10873802dff9a2b4"
+    },
+    "linux-firefox-runmode-782013e.json": {
+      "bytes": 1655,
+      "sha256": "6368a012db23037fa2c376ca32b029506e628e5d7ee68300d6c835aae2423666"
     },
     "macos-firefox-component-attempt1.json": {
       "bytes": 1105,
@@ -15,12 +63,20 @@
       "sha256": "d5717690d4cd57dea943b45e84213c45f49cf4e5d71e495aa739009bc1e1a8d6"
     },
     "open-client-gates.json": {
-      "bytes": 695,
-      "sha256": "fc1500ca1cc2588f531f7cf8d6ac7d8aba094543325db4da92cd535fd967e4f6"
+      "bytes": 962,
+      "sha256": "06e9b65fcfbac24868596b7aefbf8086a5b8a09a3c78287f353c6517435b9fd7"
     },
     "pr158-engineering-review.json": {
-      "bytes": 1210,
-      "sha256": "ec53c865723037180ad0811bd3d7945e04feaa0d4a731694a58237be4159fd4d"
+      "bytes": 1361,
+      "sha256": "9702098604176322c5f2fe32fe0de9543e451964603393645448720c13eda38d"
+    },
+    "pr158-local-macos-arm-cli.json": {
+      "bytes": 370,
+      "sha256": "4c6a87fa19749ab8d91341ceaf396ea8b1ec741731f9f23e2f679779e8840b62"
+    },
+    "runtime-source-equivalence.json": {
+      "bytes": 655,
+      "sha256": "67385542e6e004140cce56e51e8aa0a610827cf49bd5139539337e07a28a59e9"
     }
   }
 }

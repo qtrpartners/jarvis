@@ -16,7 +16,8 @@
     {
       "severity": "blocking",
       "finding": "Current head has 45 successful checks and one macOS 26 cancellation before any steps",
-      "disposition": "Original retained; single targeted rerun requested for job 161947325421 in run 52359454812; pending actual result"
+      "disposition": "Original retained; single targeted rerun requested for job 161947325421 in run 52359454812; pending actual result",
+      "infrastructure_annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; macOS arm64 capacity constraints"
     },
     {
       "severity": "nonblocking",

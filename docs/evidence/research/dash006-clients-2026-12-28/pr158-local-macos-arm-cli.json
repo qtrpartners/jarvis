@@ -1,0 +1,12 @@
+{
+  "scope": "local macOS arm64 host CLI at exact PR158 head; not macOS26 support",
+  "head": "e990417eba5bd0fc968fb2d7ccc3425f040006fe",
+  "os": "macOS 15.1",
+  "architecture": "arm64",
+  "tests": "tests/test_host tests/test_workspaces/test_cli.py",
+  "passed": 12,
+  "failed": 0,
+  "elapsed_seconds": 0.86,
+  "macos26_substitute": false,
+  "owner_acceptance": false
+}

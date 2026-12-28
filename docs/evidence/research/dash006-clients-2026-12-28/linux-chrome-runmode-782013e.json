@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "harness": {
+    "git_revision": "324b8ff3c28aa085724e7b33be7cd8e871b40bc4",
+    "dirty": false,
+    "files": {
+      "tests/test_dashboard/browser_runtime.py": "013276949f8dbaf90c8941c085e1e8357a7dfe27163124cd75a6a21524e89bbf",
+      "tests/test_dashboard/safari_probe.py": "12ee298fa86da110c152261cc6660c553b6af0901167f1adae2751adddb3d111",
+      "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+      "tests/test_dashboard/test_linux.py": "8ca3f3556134937bcbf33792975850ce9dc2b851e4b5fcf97fc51e202a48f12c"
+    }
+  },
+  "scope": "DASH-001 frozen-image run-mode prototype only",
+  "qualified_dashboard_service": false,
+  "qualified_component": true,
+  "image": "sha256:1bac7931cb41e3777bb73cb3f2d1ea7ecdc5fbc775d2d4da96f0ae809f453e01",
+  "runtime_architecture": "amd64",
+  "source_revision": "324b8ff3c28aa085724e7b33be7cd8e871b40bc4",
+  "profile_lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "app_sha256": "6bd5f59ed736b9a917f64e49260139e0b9bed068ccbb2adb5598fffb50e522b2",
+  "client": {
+    "browser": "chrome",
+    "browser_version": "159.0.8154.112",
+    "os": "Linux",
+    "os_release": "7.0.0-1020-azure",
+    "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+    "architecture": "x86_64",
+    "native_safari": false,
+    "provider_acceptance": false
+  },
+  "authenticated_run_mode": true,
+  "actual_widget_recomputation": true,
+  "separate_viewer_backends": true,
+  "independent_widget_state": true,
+  "no_editor_rendered": true,
+  "websocket_frames_received": true,
+  "owned_containers_remaining": 0
+}

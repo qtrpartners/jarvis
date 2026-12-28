@@ -97,3 +97,58 @@ was collected. No task CA or global browser proxy/trust setting has been changed
 
 [Controlled client records](evidence/research/dash006-clients-2026-12-28/)
 retain original results and open gates. No full acceptance is recorded.
+
+The retained GitHub cancellation annotations identify hosted macOS arm64 capacity
+constraints and a job never acquired by a runner. This is infrastructure failure,
+not a successful native test. The owner confirmed Safari remote automation was
+**disabled again** after the loopback component run, and explicitly approved a
+Docker Desktop restart followed by removal of only the task-downloaded image.
+The restart/cleanup must still be read back; approval alone is not completion.
+
+Draft implementation PR: [#159](https://github.com/qtrpartners/jarvis/pull/159),
+stacked on [#158](https://github.com/qtrpartners/jarvis/pull/158). Actual Chrome and
+Firefox jobs are scheduled at harness revision `782013ea915d60797cae6bb013437593d2a9e15a`.
+
+## First CI client results and correction
+
+At harness `782013e` / CI merge `324b8ff3`, native Linux Chrome
+**159.0.8154.112** and Firefox **146.0.1** pass the complete run-mode component
+probe with zero owned containers remaining. Each retains its own image identity
+and clean harness hashes; neither is substituted for the earlier GCP image.
+
+The Firefox managed fixture fails before app navigation because root inherited
+runner-owned HOME/XDG runtime-directory settings. Its release transaction passes
+independently; both viewer failures and zero-resource cleanup reports are retained.
+The correction sets HOME=/root and removes XDG_RUNTIME_DIR in the existing root-only
+fixture, matching effective identity. No browser sandbox, app authority, numeric
+threshold or cleanup gate is relaxed. A new native run must prove the correction.
+
+The same candidate's separate tenancy job fails with no shell reply despite
+IOPub status, an idle kernel and HTTP 200. Zero owned resource residue is retained;
+one same-source diagnostic replay is requested. No root cause or runtime fix is
+claimed, and the original failure remains visible.
+
+Local static verification passes repository Ruff and mypy over 146 source files;
+23 focused browser/privacy/kernel checks pass. Runtime/deployment sources match
+qualified GCP source d50690b across jobs, ctl, Docker, schemas, configuration,
+Compose, Packer, Terraform, scripts and dependency/packaging inputs.
+
+## Recovery and current handoff limits
+
+Docker recovery completed after the stalled controller was terminated under the
+owner's explicit restart approval. API version 29.7.2 responds. Only the task-pulled
+image was removed; zero owned run-mode containers remain and approximately 62 GB
+is free. The remote GCP image and unrelated local images/data remain intact.
+Safari remote automation is confirmed disabled by the owner.
+
+Actual Linux Chrome passes both viewer cases and the native release/recovery
+transaction, with zero owned containers/networks/home images. Its ten-viewer
+record remains functional-only, with performance_qualified=false. Original
+Chromium and the tenancy diagnostic replay also pass; retained first failures
+remain separate and no missing-shell root cause is claimed.
+
+PR #158's sole macOS 26 retry is again cancelled by hosted-runner capacity; the
+other 45 checks pass. Twelve local macOS 15.1 arm64 host/CLI tests pass at the exact
+#158 head, but they do not establish macOS 26 support or silently waive its check.
+An owner-approved exact-head infrastructure exception would need an explicit
+rationale, scope and expiry before any merge relying on it. None is granted here.
