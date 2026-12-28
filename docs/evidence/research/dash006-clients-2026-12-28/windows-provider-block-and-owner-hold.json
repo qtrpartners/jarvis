@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-28T22:09:52.692598+00:00",
+  "operation_id": "1d7a96733e09421cb8c9880e58fd19ad",
+  "provider_error": "windowsVmNotAllowedInFreeTrialProject",
+  "native_windows_test_executed": false,
+  "windows_vm_created": false,
+  "original_linux_started": false,
+  "cleanup_verified": true,
+  "owner_decision": "Keep Windows blocked; continue Firefox",
+  "second_attempt_on_hold": true,
+  "billing_account_modified": false,
+  "cap_or_reserve_increased": false,
+  "invoice_cost": "not measured; no Windows VM or Linux start occurred",
+  "official_provider_reference": "https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation",
+  "owner_acceptance": false
+}

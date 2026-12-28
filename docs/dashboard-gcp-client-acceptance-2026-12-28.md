@@ -9,9 +9,16 @@ native macOS 26 after capacity recovered. The owner approved its merge and the
 bounded USD 2 Windows qualification plan. #158 merged as `d2a16c9`; #159 now
 targets main. At #159 head `37cb83e`, 48 checks pass, Firefox managed navigation
 fails and macOS Intel is cancelled without runner acquisition. A diagnostic-only
-native pass now correlates browser form/navigation and original Hub handler
-boundaries before any further cause-specific correction. No full DASH-006 owner
-acceptance is recorded.
+native pass confirms the trusted form POST reaches the original Hub handler,
+which exits302; Firefox then reports the navigation request failed. A narrowed
+diagnostic captures the engine error symbol, CSP violations and redirect properties
+before a cause-specific correction. No full DASH-006 owner acceptance is recorded.
+
+Main `d2a16c9` passes all 46 checks. The approved first Windows create attempt is
+rejected by Google with `windowsVmNotAllowedInFreeTrialProject`. Its temporary
+service account and firewall rule are removed and absence verified; no Windows VM
+or original Linux start occurs. The owner explicitly directs: **keep Windows
+blocked; continue Firefox**. Billing remains unchanged and no second attempt runs.
 
 ## Subject and blocking rubric
 

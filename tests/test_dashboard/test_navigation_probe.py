@@ -6,7 +6,12 @@ from types import SimpleNamespace
 import pytest
 
 from tests.test_dashboard.navigation_hub import observed
-from tests.test_dashboard.navigation_probe import route_kind, serialized_hub_post_counts
+from tests.test_dashboard.navigation_probe import (
+    network_failure_code,
+    route_kind,
+    serialized_hub_post_counts,
+    serialized_hub_redirect_counts,
+)
 
 
 def test_route_observations_exclude_query_credentials_and_actor_names():
@@ -56,3 +61,26 @@ def test_handler_failure_is_not_suppressed(capsys):
     with pytest.raises(PermissionError):
         asyncio.run(observed(denied, "post")(handler))
     assert "private" not in capsys.readouterr().out
+
+
+def test_browser_error_metadata_never_retains_exception_text():
+    assert network_failure_code("NS_ERROR_FAILURE") == "NS_ERROR_FAILURE"
+    assert network_failure_code("net::ERR_ABORTED") == "net::ERR_ABORTED"
+    assert network_failure_code("NS_ERROR_FAILURE https://private/?token=secret") == "other"
+    assert network_failure_code("private credential") == "other"
+
+
+def test_redirect_observation_excludes_origin_actor_and_query(capsys):
+    handler = SimpleNamespace(
+        request=SimpleNamespace(
+            method="POST", path="/hub/dashboards/private", protocol="http", host="hub.private:12345"
+        ),
+        _headers={
+            "Location": "http://private-actor.private:12345/user/private/dashboard/?token=secret"
+        },
+        get_status=lambda: 302,
+    )
+    asyncio.run(observed(lambda handler: None, "post")(handler))
+    output = capsys.readouterr().out
+    assert "private" not in output and "secret" not in output
+    assert serialized_hub_redirect_counts(output) == {"dashboard:http:1": 1}

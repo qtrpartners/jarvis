@@ -29,7 +29,11 @@ from tests.test_dashboard.browser_runtime import (
     selected_browser,
 )
 from tests.test_dashboard.load_browser import activity_diagnostic, wait_for_dashboard_route
-from tests.test_dashboard.navigation_probe import NavigationProbe, serialized_hub_post_counts
+from tests.test_dashboard.navigation_probe import (
+    NavigationProbe,
+    serialized_hub_post_counts,
+    serialized_hub_redirect_counts,
+)
 from tests.test_dashboard.test_registry import activate, publish
 from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
 
@@ -639,6 +643,9 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
                 process.wait()
         if log.exists():
             evidence["hub_dashboard_post_counts"] = serialized_hub_post_counts(log.read_text())
+            evidence["hub_dashboard_redirect_counts"] = serialized_hub_redirect_counts(
+                log.read_text()
+            )
         errors = []
         controller = DashboardBroker(config, env)
         try:

@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-12-28T22:09:21.121473+00:00",
+  "head": "10ce1fcabeef89060fa5b292cd78f526f44e47d2",
+  "ci_merge": "f1c0d8878ccceebf2dfd052898bfacd8caa075f7",
+  "run": 52392560421,
+  "firefox_job": 162060544011,
+  "confirmed": "Real trusted click and submit emit a document POST. Original Hub prepare/post execute and post exits302. Firefox reports the POST navigation request failed around8 seconds later and remains on the form.",
+  "not_confirmed": "Underlying browser failure code and redirect rejection cause are not yet captured; no speculative fix claimed.",
+  "next_observation": "Only standardized browser network-failure symbols, CSP violation counts and bounded server redirect properties. Preserve all original gates and handlers.",
+  "cleanup": "zero owned viewer resources, candidate containers and projected credentials",
+  "windows": {
+    "provider_rejection": "windowsVmNotAllowedInFreeTrialProject",
+    "original_linux_started": false,
+    "new_resources_cleaned": true,
+    "owner_decision": "Keep Windows blocked; continue Firefox",
+    "second_attempt_authorized_to_start_now": false
+  },
+  "owner_acceptance": false
+}

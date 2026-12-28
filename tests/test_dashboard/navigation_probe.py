@@ -25,20 +25,34 @@ def route_kind(value):
     return "other"
 
 
+def network_failure_code(value):
+    # Preserve only the engine's symbolic code, never arbitrary exception text.
+    return (
+        value
+        if re.fullmatch(r"(?:NS_[A-Z0-9_]{1,80}|net::ERR_[A-Z0-9_]{1,80})", value or "")
+        else "other"
+    )
+
+
 class NavigationProbe:
     def __init__(self, evidence):
         self.evidence = evidence
         self.started = time.monotonic()
         evidence.update(counts={}, events=[])
 
-    def note(self, kind, route=None, status=None, method=None):
-        key = ":".join(str(v) for v in (kind, route, status, method) if v is not None)
+    def note(self, kind, route=None, status=None, method=None, failure=None):
+        key = ":".join(str(v) for v in (kind, route, status, method, failure) if v is not None)
         counts = self.evidence["counts"]
         counts[key] = counts.get(key, 0) + 1
         events = self.evidence["events"]
         if len(events) < 32:
             event = {"kind": kind, "seconds": round(time.monotonic() - self.started, 3)}
-            for name, value in [("route", route), ("status", status), ("method", method)]:
+            for name, value in [
+                ("route", route),
+                ("status", status),
+                ("method", method),
+                ("failure", failure),
+            ]:
                 if value is not None:
                     event[name] = value
             events.append(event)
@@ -58,7 +72,11 @@ class NavigationProbe:
 
         def failed(request):
             if document(request):
-                self.note("request_failed", route_kind(request.url))
+                self.note(
+                    "request_failed",
+                    route_kind(request.url),
+                    failure=network_failure_code(request.failure),
+                )
 
         def navigated(frame):
             if frame == page.main_frame:
@@ -70,6 +88,8 @@ class NavigationProbe:
                 "jarvis-dashboard:untrusted-click": "untrusted_click",
                 "jarvis-dashboard:trusted-submit": "trusted_submit",
                 "jarvis-dashboard:untrusted-submit": "untrusted_submit",
+                "jarvis-dashboard:csp-form-action": "csp_form_action",
+                "jarvis-dashboard:csp-other": "csp_other",
             }
             if kind := permitted.get(message.text):
                 self.note(kind, "dashboard_form")
@@ -93,6 +113,10 @@ class NavigationProbe:
             if (active()) console.debug(event.isTrusted ? 'jarvis-dashboard:trusted-submit' :
                                                          'jarvis-dashboard:untrusted-submit');
           }, true);
+          document.addEventListener('securitypolicyviolation', event => {
+            console.debug(event.violatedDirective === 'form-action' ?
+              'jarvis-dashboard:csp-form-action' : 'jarvis-dashboard:csp-other');
+          });
         })();""")
 
     async def snapshot(self, page):
@@ -115,3 +139,11 @@ def hub_post_counts(text):
 
 def serialized_hub_post_counts(text):
     return {":".join(key): value for key, value in hub_post_counts(text).items()}
+
+
+def serialized_hub_redirect_counts(text):
+    entries = re.findall(
+        r"dash_redirect:route=(dashboard|oauth|other) scheme=(http|https|other) same_port=([01])",
+        text,
+    )
+    return {":".join(key): value for key, value in Counter(entries).items()}
