@@ -18,16 +18,14 @@ The platform/workspace maintainer owns delivery; research owns functional review
 security and data owners accept audience/data access, and operations accepts
 capacity, recovery and rollout. Record named assignees before each milestone.
 
-Current gate: private-TLS ten-viewer load now passes all five unchanged batches
-at 1.349–1.384 seconds p95. Idle cleanup, fresh reconnect and release-control
-preflight also pass. Human-approved #154 and #156 are merged in order with the
-exact qualified source tree. Post-merge shared-runner load CI fails at 2.544 seconds;
-notebook readiness also fails its bounded retry; the macOS retry passes.
-The full observer rehearsal now passes, including actual registry loss, live
-revocation/unpublish and unaccelerated session expiry. CI correction/review
-still gates pilot launch.
-[Current evidence and retained failures](dashboard-gcp-qualification-2026-12-28.md)
-keep engineering results separate from the five actual pilot days and acceptance.
+Current launch gate: all fixed-host/private-TLS load, clean-host/registry recovery,
+release controls, idle/reconnect and full unaccelerated observer rehearsal pass.
+Human-approved #154, #156 and the CI correction #157 are integrated; #157 passes
+46/46 PR checks and changes no application runtime source. A registered local
+observer requires all 46 checks on the merged main revision before any cloud
+command. Five actual dashboard dates and explicit acceptance remain open.
+[Current evidence and retained original CI failures](dashboard-gcp-qualification-2026-12-28.md)
+keep engineering qualification separate from pilot and production acceptance.
 
 ## Outcome and current gap
 

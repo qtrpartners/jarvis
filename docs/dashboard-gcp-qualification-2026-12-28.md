@@ -5,7 +5,8 @@ Status: fixed-host component and private-TLS ten-viewer load pass at source
 passes five-minute RPO and fifteen-minute RTO. Human-approved #154 then #156 are
 merged and main exactly matches the qualified tree. Idle cleanup, reconnect and
 release controls and the complete observer rehearsal pass. Post-merge CI
-correction/review remains open before pilot launch. Five actual dashboard observations and explicit final
+correction #157 is now explicitly approved and integrated with all 46 PR checks
+passing. All 46 checks on merged main remain required before pilot launch. Five actual dashboard observations and explicit final
 acceptance remain open. Earlier failing results remain retained.
 
 ## Approved deployment and identities
@@ -355,3 +356,24 @@ clearance or late/missed window stays blocked/missed; dates are never backfilled
 or silently replaced. The observer retires January 5. Registration is not an
 observation: all five dated dashboard observations and explicit acceptance remain
 pending, and the editor's existing observer is unchanged.
+
+
+## Approved CI integration completed
+
+All **46/46** PR checks pass. The conditional watcher integrates the exact
+approved #157 head at **16:59:42 UTC**, merge
+`86dc67246e012f90b87f0d9b9b92f6c9293e60b9`, and verifies tree
+`7781a34afa507710a3600285b42fbe9c1c349f67` exactly matches the approved head.
+[Integration proof](evidence/research/dash005-gcp-2026-12-28/ci-integration-result.json)
+records the actual outcome; no GitHub human review is impersonated. The watcher
+retires successfully. [Schedule readback](evidence/research/dash005-gcp-2026-12-28/dashboard-schedule-current-status.json)
+confirms the separate dashboard and retention jobs remain registered.
+
+[Source comparison](evidence/research/dash005-gcp-2026-12-28/runtime-source-equivalence.json)
+confirms only the approved tests, workflow scope and its explanatory document
+change after the qualified candidate: application runtime, image/profile/data
+policy and the two-second fixed-host/pilot gate are unchanged. The pilot's
+[reviewed integration reference](evidence/research/dash005-gcp-2026-12-28/pilot-ci-review.json)
+requires all 46 checks on the actual merged main revision to pass again before
+any cloud command. Main CI is still running at this checkpoint. Registration and
+successful preparation are not dated observations or final pilot acceptance.

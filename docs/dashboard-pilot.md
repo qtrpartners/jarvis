@@ -3,8 +3,8 @@
 Status: calendar, exact isolated GCP deployment, USD 11 regional cap and private
 hostname/TLS reference approved. Fixed-host component and private-TLS load,
 clean-host recovery, idle/reconnect and release controls pass. Human-approved
-#154 and #156 are integrated in order. Full observer rehearsal passes; post-merge CI correction and review
-remain open before launch. A guarded local dashboard observer is registered; no
+#154 and #156 are integrated in order. Full observer rehearsal passes; approved CI correction #157 is integrated with 46/46 PR checks.
+All 46 checks on merged main must pass before launch. A guarded local dashboard observer is registered; no
 pilot observation has been collected. This pilot is separate from JPR-030's editor pilot.
 
 ## Calendar and authority

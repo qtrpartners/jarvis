@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-12-28T17:00:54.618681+00:00",
+  "schedules": [
+    {
+      "label": "com.jarvis.dash005.integrate-ci-20261228",
+      "registered": false
+    },
+    {
+      "label": "com.jarvis.dashboard-pilot-20261228",
+      "registered": true
+    },
+    {
+      "label": "com.jarvis.dash005.retention-cleanup-20261228",
+      "registered": true
+    }
+  ],
+  "integration_watcher_retired_after_success": true,
+  "pilot_observations": 0,
+  "pilot_acceptance": false
+}

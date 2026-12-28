@@ -1221,7 +1221,8 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [GCP qualification](docs/dashboard-gcp-qualification-2026-12-28.md).
   Full observer rehearsal passes registry recovery, live revocation/unpublish and
   actual 900-second leases. Post-merge shared-runner load CI fails at 2.544 seconds;
-  CI correction/review remains a launch gate. The separate dashboard pilot has approved
+  The explicitly approved CI correction #157 merged with 46/46 PR checks;
+  all 46 checks on merged main remain a launch gate. The separate dashboard pilot has approved
   December 28–31 / January 4 dates, USD 11 GCP cap, USD 5 cleanup reserve, exact
   private hostname/TLS reference and a USD 10.9595 modeled bound within USD 25.
   Five actual observations and explicit acceptance remain open; editor evidence

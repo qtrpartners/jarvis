@@ -1,0 +1,9 @@
+{
+  "owner_approved": true,
+  "pr": 157,
+  "approved_head": "1fbae5c6df96b317f67e66b313abf30b64215d1a",
+  "merge_commit": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "integration_evidence": "ci-integration-result.json",
+  "main_checks_must_pass_again_before_pilot": true,
+  "pilot_acceptance": false
+}

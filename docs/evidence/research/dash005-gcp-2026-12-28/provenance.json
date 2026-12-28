@@ -23,6 +23,10 @@
       "bytes": 547,
       "sha256": "23ef3cbe36f0260a0b457438d36ee888f508fcd85512163d14b400f5d0813214"
     },
+    "ci-integration-result.json": {
+      "bytes": 418,
+      "sha256": "f2a17b64617338da47a889fa2bb71452d699a80c5899b90ced83848ebcb33820"
+    },
     "ci-main-d109/dashboard-native-load.json": {
       "bytes": 33002,
       "sha256": "51ea9431ee4e883da5b45e69abd78f98fd2979a869d0be3c1b5de3711fbfd833"
@@ -98,6 +102,10 @@
     "dashboard-release-transaction.json": {
       "bytes": 13796,
       "sha256": "ea411e5e6d0adf29e5f3dd99087ae7f866871f15303fb7fa2590464f7d5ae709"
+    },
+    "dashboard-schedule-current-status.json": {
+      "bytes": 478,
+      "sha256": "2524f4d1b37b98b1117769d7eb751fc9afcfe5a7bfd222af5801bd7ddd121a4f"
     },
     "dashboard-schedules.json": {
       "bytes": 2202,
@@ -283,6 +291,10 @@
       "bytes": 468,
       "sha256": "499dd7bd22f671f226ab6b8c32cb8b642ec3c9d556b393c7e9f9be430792e70f"
     },
+    "pilot-ci-review.json": {
+      "bytes": 304,
+      "sha256": "035587acfe11fd3f14d22bb13153db7adaffb0ad66904ec2f5408eb1e6057dce"
+    },
     "pilot-launch-plan.json": {
       "bytes": 1956,
       "sha256": "0598c257e97151ef600f84731483727353efa91f3778e883f6b195ef2ad3eb90"
@@ -308,8 +320,8 @@
       "sha256": "fadcfd301e746ac37bf1bfe503abd97c30f33b682e1b01c629fe2caf338f75c3"
     },
     "proposed-ci-result.json": {
-      "bytes": 751,
-      "sha256": "3062d92836a8cdd474d889071f19eaf9924a11b00b9576a4a5f3cfc59a2fa9e3"
+      "bytes": 896,
+      "sha256": "9594a550721ba2a1bd0756a6b4fe3842afd3f17ec35467a82c31f0d4c51b1464"
     },
     "provider-cleanup-proof.json": {
       "bytes": 562,
@@ -330,6 +342,10 @@
     "retention-cleanup-schedule.json": {
       "bytes": 997,
       "sha256": "3c0be826df888e275e17b37462a54890e881bf267ea8e956f8be819a6f1b650f"
+    },
+    "runtime-source-equivalence.json": {
+      "bytes": 773,
+      "sha256": "48b3c2d7f36f9613cd2c85324057876e686401201dbc24a74a7ae774dd56851f"
     },
     "stopped-instance.json": {
       "bytes": 4699,

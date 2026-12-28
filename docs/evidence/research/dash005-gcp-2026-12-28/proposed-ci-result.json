@@ -11,8 +11,12 @@
   "shared_runner_scope": "functional",
   "performance_qualified": false,
   "human_approval": "explicit owner approval of exact head, conditional on all 46 required checks passing",
-  "integrated": false,
+  "integrated": true,
   "pilot_launch_clearance": false,
-  "macos_intel": "cancelled before execution; one targeted retry pending",
-  "conditional_integration_watcher_registered": true
+  "macos_intel": "targeted retry passed",
+  "conditional_integration_watcher_registered": true,
+  "merge_commit": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "merged_at": "2026-12-28T16:59:42Z",
+  "passing_pr_checks": 46,
+  "conditional_integration_watcher_retired": true
 }

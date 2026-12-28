@@ -1,0 +1,12 @@
+{
+  "pr": 157,
+  "approved_head": "1fbae5c6df96b317f67e66b313abf30b64215d1a",
+  "merge_commit": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "merged_at": "2026-12-28T16:59:42Z",
+  "checks_passed": 46,
+  "tree": "7781a34afa507710a3600285b42fbe9c1c349f67",
+  "matches_exact_approved_tree": true,
+  "human_approval_source": "this conversation",
+  "github_approval_review_submitted": false,
+  "pilot_acceptance": false
+}
