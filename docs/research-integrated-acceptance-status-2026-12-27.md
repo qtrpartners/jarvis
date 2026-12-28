@@ -72,7 +72,7 @@ the [last preceding failure](evidence/research/rex008-preparation-2026-12-27/das
 reached both viewers but expected 403 for a disabled generic-proxy route that is
 absent (404). Registered control/source routes continue to require 403.
 
-The expanded actual-image Hub job also passes at `0279e03` in
+All four integration jobs, including the expanded actual-image Hub case, pass at `0279e03` in
 [workflow 52209423797](https://github.com/qtrpartners/jarvis/actions/runs/52209423797).
 A third individually registered human has neither app membership nor raw-table
 SELECT and is denied the stable and copied viewer routes. Both approved viewers
@@ -92,6 +92,13 @@ is historical proof for that revision. Ruff and mypy over 141 source files passe
 for the subsequent focused boundary changes. New source revisions require their
 own applicable checks.
 
+The later local suite at `ceb0776` passed **1,141 tests, 19 platform skips** in
+302.16 seconds; [its controlled receipt](evidence/research/rex008-preparation-2026-12-27/local-regression-ceb0776.json)
+retains the exact revision and JUnit hash. After removing report-publication
+permissions from app query identities, 42 focused dashboard checks pass. Actual
+pipe tests also prove that a partial worker reply cannot block beyond the total
+query deadline; the parent reads bounded chunks instead of blocking on a newline.
+
 Native concurrent cleanup now serializes through a per-session advisory lock,
 retains charges and credential/bundle cleanup before terminal state, and tolerates
 concurrent Hub stop/reconciliation. The
@@ -102,6 +109,17 @@ maintained debounced-save barrier; the
 passes reconnect, snapshot, revocation and recovery with zero owned residue.
 [Its controlled receipt](evidence/research/rex008-preparation-2026-12-27/collaboration-regression-5c645ff.json)
 retains the exact narrower source/image scope.
+
+The newer native tenancy regression at `0279e03` failed when a healthy peer kernel
+returned 503 after revoking the other user; [its failure receipt](evidence/research/rex008-preparation-2026-12-27/tenancy-0279e03-failed.json)
+retains native outcomes and zero cleanup residue. One correction now serializes
+checkpoint freezing with stop, skips pause when no checkpoint is requested and
+handles a fresh per-user revocation between reconciliation checks without stopping
+healthy peers. Real PostgreSQL concurrency/race cases and the focused
+workspace/dashboard/collaboration regression pass **84 tests, 3 Linux skips**;
+Ruff and mypy pass. The corrected actual Linux tenancy/dashboard runs are still
+required before treating this regression as resolved. Historical passes do not
+replace those current-head checks.
 
 ## Blocking exit gates
 

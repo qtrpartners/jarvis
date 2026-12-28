@@ -13,7 +13,7 @@ from jobs.common.analysis import AnalysisPolicy
 from jobs.common.dashboard import admin
 from jobs.common.dashboard.models import App, Release, Viewer
 from jobs.common.dashboard.publication import DashboardStore
-from jobs.common.research.publication_admin import grant_runtime, provision_policy
+from jobs.common.research.publication_admin import provision_policy
 from jobs.common.research.publication_models import RetentionPolicy
 from jobs.common.workspaces import admin as workspace_admin
 from jobs.common.workspaces.models import WorkspaceUser
@@ -163,8 +163,6 @@ def dashboard(workspace):
                     "GRANT INSERT ON research_governance_event,research_observation TO {}"
                 ).format(who)
             )
-            if label != "c":
-                grant_runtime(db, login)
             for dataset, mapping in analysis.data.datasets.items():
                 if label == "c" or dataset not in {"ohlcv_hourly", "positions"}:
                     continue

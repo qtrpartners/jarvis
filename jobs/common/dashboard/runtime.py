@@ -39,6 +39,25 @@ def permission(event=None, query=None):
     return body, claims
 
 
+def bounded_reply(stream, deadline):
+    # A readable pipe may contain only part of a line. Buffered readline()
+    # would then block beyond the query deadline if the worker hangs mid-reply.
+    raw = bytearray()
+    while b"\n" not in raw:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([stream], [], [], remaining)[0]:
+            raise ResearchError("dashboard query timed out")
+        chunk = os.read(stream.fileno(), 32769 - len(raw))
+        if not chunk:
+            raise ResearchError("dashboard data unavailable")
+        raw.extend(chunk)
+        if len(raw) > 32768:
+            raise ResearchError("dashboard result exceeds its bounded reply")
+    if not raw.endswith(b"\n"):
+        raise ResearchError("dashboard data unavailable")
+    return bytes(raw)
+
+
 class Context:
     def __init__(self):
         self.body, self.claims, self.release = settings()
@@ -101,14 +120,7 @@ class Context:
             self.worker.stdin.flush()
             # The subprocess's own signal deadline also bounds computation. The
             # parent kills its whole process group on any missing/invalid reply.
-            ready, _, _ = select.select(
-                [self.worker.stdout], [], [], max(0, deadline - time.monotonic())
-            )
-            if not ready:
-                raise ResearchError("dashboard query timed out")
-            raw = self.worker.stdout.readline(32769)
-            if len(raw) > 32768 or not raw.endswith(b"\n"):
-                raise ResearchError("dashboard result exceeds its bounded reply")
+            raw = bounded_reply(self.worker.stdout, deadline)
             result = json.loads(raw)
             if result.get("id") != identifier or set(result) != {"id", "metrics"}:
                 raise ResearchError("dashboard data unavailable")

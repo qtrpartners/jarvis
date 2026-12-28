@@ -308,3 +308,96 @@ def test_native_finish_lock_prevents_concurrent_stop_and_reconcile_cleanup(works
     # caller's different reason, and remains safe for interrupted ledger cleanup.
     assert service.finish(session, "failed") is True
     assert calls[-1] == (session["id"], "revoked")
+
+
+def test_native_checkpoint_and_stop_share_one_session_lock(workspace):
+    import threading
+
+    from jobs.common.workspaces.broker import Broker
+
+    f = workspace
+    username = f["workspace_users"]["alice"].username
+    with registry(f) as store:
+        session = store.claim(username)
+        store.update(session["id"], status="running")
+    entered, release = threading.Event(), threading.Event()
+    stopped = []
+
+    class Service(Broker):
+        def _checkpoint_owned(self, actor, sid):
+            entered.set()
+            assert release.wait(timeout=10)
+            return "owned-checkpoint"
+
+        def _finish_owned(self, actual, reason, *, checkpoint=True):
+            stopped.append(actual["id"])
+
+    service = Service.__new__(Service)
+    service.config, service.env = f["config"], f["controller_env"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        saving = pool.submit(service.checkpoint, username, session["id"])
+        assert entered.wait(timeout=10)
+        try:
+            assert service.finish(session, "revoked", checkpoint=False) is False
+            assert not stopped
+        finally:
+            release.set()
+        assert saving.result(timeout=10) == "owned-checkpoint"
+    assert service.finish(session, "revoked", checkpoint=False)
+    assert stopped == [session["id"]]
+    with pytest.raises(WorkspaceError, match="not running"):
+        service.checkpoint(username, session["id"])
+
+
+def test_revocation_between_reconcile_checks_preserves_healthy_peer(workspace):
+    from types import SimpleNamespace
+
+    from jobs.common.workspaces.broker import Broker
+
+    f = workspace
+    users = f["workspace_users"]
+    sessions = []
+    with registry(f) as store:
+        for user in users.values():
+            session = store.claim(user.username)
+            store.update(session["id"], status="running", container=user.username)
+            sessions.append(session)
+    removed, finished, reads = [], [], {}
+    containers = {
+        user.username: SimpleNamespace(
+            reload=lambda: None,
+            attrs={"State": {"Running": True}},
+            labels={"jarvis.workspace.kind": "server"},
+            remove=lambda force, name=user.username: removed.append(name),
+        )
+        for user in users.values()
+    }
+
+    class Service(Broker):
+        def identity(self, username):
+            reads[username] = reads.get(username, 0) + 1
+            if username == users["bob"].username and reads[username] == 2:
+                f["owner"].execute(
+                    "UPDATE workspace_user SET enabled=FALSE WHERE username=%s", (username,)
+                )
+                f["owner"].commit()
+            return super().identity(username)
+
+        def checkpoint(self, username, sid):
+            return None
+
+        def _finish_owned(self, actual, reason, *, checkpoint=True):
+            finished.append((actual["username"], reason))
+
+    service = Service.__new__(Service)
+    service.config, service.env = f["config"], f["controller_env"]
+    service.client = SimpleNamespace(
+        containers=SimpleNamespace(get=containers.__getitem__, list=lambda **_: containers.values())
+    )
+    service.homes = SimpleNamespace(inspect=lambda *_: None)
+    service.reconcile()
+    assert finished == [(users["bob"].username, "revoked")]
+    assert not removed
+    with registry(f) as store:
+        remaining = store.sessions()
+    assert [session["username"] for session in remaining] == [users["alice"].username]

@@ -151,6 +151,30 @@ def test_fresh_session_authority_binds_viewer_app_release_and_running_state(dash
         registry.authorize_session(f["app"].id, session["id"])
 
 
+@pytest.mark.parametrize("actor", ["alice", "bob"])
+def test_app_query_identity_cannot_publish_or_mutate_native_records(dashboard, actor):
+    from jobs.common.data_access.incremental import StateStore
+
+    f = dashboard
+    user = f["accounts"][actor]
+    source = user.analysis.governance.authority
+    state = StateStore(source, f["data_environments"][actor])
+    try:
+        db = state.connection
+        assert db.execute(
+            "SELECT has_function_privilege(session_user,"
+            "'publication_put(text,text,bytea,text,text[])','EXECUTE'),"
+            "has_table_privilege(session_user,'publication_record','INSERT,UPDATE,DELETE')"
+        ).fetchone() == (False, False)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute(
+                "SELECT publication_put('scratch','unused',%s,'app',ARRAY[]::text[])", (b"{}",)
+            )
+        db.rollback()
+    finally:
+        state.close()
+
+
 def test_runtime_cannot_exceed_reviewed_release_lease(dashboard):
     f = dashboard
     shorter = f["release"].model_copy(

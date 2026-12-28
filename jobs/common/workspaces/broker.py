@@ -223,6 +223,29 @@ class Broker:
             raise
 
     def checkpoint(self, username, session_id):
+        # A filesystem freeze must finish before stop can pause that container.
+        # Freezing a cgroup with tasks waiting on a frozen filesystem can stall
+        # the runtime. Share the native lock with finish across controllers.
+        from psycopg import sql
+
+        with self.registry() as registry:
+            locked = registry.db.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                ("workspace_finish/" + self.config.hub + "/" + session_id,),
+            ).fetchone()[0]
+            if not locked:
+                raise WorkspaceError("workspace checkpoint is busy")
+            row = registry.db.execute(
+                sql.SQL("SELECT username,status FROM {} WHERE id=%s AND hub=%s").format(
+                    sql.Identifier(self.session_table)
+                ),
+                (session_id, self.config.hub),
+            ).fetchone()
+            if row != (username, "running"):
+                raise WorkspaceError("workspace checkpoint session is not running")
+            return self._checkpoint_owned(username, session_id)
+
+    def _checkpoint_owned(self, username, session_id):
         user, policy = self.identity(username)
         with self.homes.frozen(user, policy.home_bytes) as path:
             body = archive.capture(path, username, session_id, policy_hash(policy))
@@ -311,7 +334,7 @@ class Broker:
     def _finish_owned(self, session: dict, reason="stopped", *, checkpoint=True):
         from docker.errors import NotFound
 
-        if session.get("container_id"):
+        if checkpoint and session.get("container_id"):
             try:
                 container = self.client.containers.get(session["container_id"])
                 container.reload()
@@ -324,7 +347,7 @@ class Broker:
         # Best effort checkpoint failure never erases the persistent home or refunds a charge.
         if checkpoint and self.allowed(session["username"]):
             try:
-                self.checkpoint(session["username"], session["id"])
+                self._checkpoint_owned(session["username"], session["id"])
             except Exception:
                 with self.registry() as registry:
                     registry.event(
@@ -399,7 +422,17 @@ class Broker:
                         session, {0: "stopped", 124: "ttl", 125: "idle"}.get(code, "failed")
                     )
                     continue
-                user, policy = self.identity(session["username"])
+                try:
+                    user, policy = self.identity(session["username"])
+                except WorkspaceError:
+                    # Revocation can occur after allowed() and the Docker read.
+                    # A fresh denial belongs to this session. Authority failure
+                    # still reaches the global fail-closed path if finish cannot
+                    # open the controller registry.
+                    if not self.allowed(session["username"]):
+                        self.finish(session, "revoked", checkpoint=False)
+                        continue
+                    raise
                 try:
                     self.homes.inspect(user, policy.home_bytes)
                 except WorkspaceError:

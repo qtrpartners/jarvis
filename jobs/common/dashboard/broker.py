@@ -119,7 +119,7 @@ class DashboardBroker(Broker):
     def additional_mounts(self, prepared):
         return {"/run/dashboard-source": (str(prepared["dashboard_source"]), False)}
 
-    def checkpoint(self, username, session_id):
+    def _checkpoint_owned(self, username, session_id):
         # Viewer widget state is ephemeral. Native reviewed release source, rather
         # than a mutable viewer home, remains the independent recovery authority.
         return None

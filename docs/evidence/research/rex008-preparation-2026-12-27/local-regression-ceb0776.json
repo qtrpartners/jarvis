@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "completed_at": "2026-12-28T02:34:53.116673+00:00",
+  "source_head": "ceb0776cdf06915fe93e1e675762f373916d343a",
+  "scope": "local regression with task-owned native PostgreSQL 16; Linux managed-runtime cases skipped on macOS",
+  "tests": {
+    "tests": 1160,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 19
+  },
+  "passed": 1141,
+  "seconds": 302.065,
+  "junit_sha256": "9966686b56a72c28061004138bccb4b759ae95d29f77dd9cb51dd4e510e251a8",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}
