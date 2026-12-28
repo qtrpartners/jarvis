@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "qualified": true,
+  "scope": "synthetic root Linux/PAM/Hub/two-browser CRDT; no deployment/provider IAM claim",
+  "runtime": {
+    "image": "sha256:9f4e0819a705d8487d682e3a27ffb421f87e258d9519c74ddbd5ce7c00ebd5d4",
+    "profile": {
+      "schema_version": 1,
+      "profile": "core",
+      "cloud": "gcp",
+      "architecture": "amd64",
+      "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+      "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+      "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216"
+    }
+  },
+  "browser_http_failures": {
+    "other:404": 8,
+    "other:403": 4
+  },
+  "two_individual_browser_logins": true,
+  "individual_connection_audit": true,
+  "concurrent_edit_convergence": true,
+  "interrupted_transport_connections": 2,
+  "offline_updates_reconnect_without_overwrite": true,
+  "authoritative_saved_source_sha256": "ca6c818d7f969a65c6d12e1279e02f31c6ec2caf25bc61ad33471f4451f37a01",
+  "hub_restart_preserves_session_deadline_and_converges": true,
+  "execution_contents_state_control_proxy_denied": true,
+  "private_homes_and_credentials_absent": true,
+  "database_metadata_egress_denied": true,
+  "active_editor_revoked_other_editor_continues": true,
+  "restore_new_epoch_exact_source_and_stale_client_denial": true,
+  "restored_snapshot_executes_under_private_identity": true,
+  "private_peer_network_denied": true,
+  "idle_shutdown_with_periodic_checkpoints": true,
+  "session_outcomes": {
+    "idle": 1,
+    "revoked": 1,
+    "stopped": 1
+  },
+  "reserved_charges_retained": true,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "duration_seconds": 97.797,
+  "source_head": "3a5cd7a2272e2b51811edef05da9552b25e91a2a",
+  "ci_merge": "c16c065701a6e62aa83b2751be4e2d42ba343ef6",
+  "workflow": "https://github.com/qtrpartners/jarvis/actions/runs/52211339112",
+  "original_receipt_sha256": "7a3c23798a603972297ea2f096114b64af7efef891bf605adb5109076a1b4b69",
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "rex008_complete": false
+}

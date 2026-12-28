@@ -289,19 +289,50 @@ async def browsers(f, config, evidence):
                 trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
             ) as client:
                 base = pages[0].url.split("/dashboard/", 1)[0]
+                own = next(s for s in sessions if s["username"] == f["accounts"]["alice"].username)
+                own_health = await client.get(base + "/dashboard/health")
+                assert own_health.status_code == 200
                 peer = await client.get(pages[1].url)
                 assert peer.status_code == 403
-                for headers, statuses in (
-                    ({"Origin": "http://foreign.invalid"}, {403}),
-                    # A foreign host can also be rejected by the outer
-                    # host-routing proxy before reaching the app gateway.
-                    (
-                        {"Host": "foreign.invalid", "X-Forwarded-Host": urlsplit(base).netloc},
-                        {403, 404},
-                    ),
-                ):
-                    rejected = await client.get(base + "/dashboard/health", headers=headers)
-                    assert rejected.status_code in statuses
+                rejected = await client.get(
+                    base + "/dashboard/health", headers={"Origin": "http://foreign.invalid"}
+                )
+                assert rejected.status_code == 403
+                bad_host = {
+                    "Host": "foreign.invalid",
+                    "X-Forwarded-Host": urlsplit(base).netloc,
+                }
+                redirected = await client.get(base + "/dashboard/health", headers=bad_host)
+                if redirected.status_code == 302:
+                    from urllib.parse import urljoin
+
+                    location = redirected.headers["Location"]
+                    destination = urlsplit(urljoin(base, location))
+                    assert destination.scheme == urlsplit(config.public_url).scheme
+                    assert destination.netloc in {
+                        urlsplit(base).netloc,
+                        urlsplit(config.public_url).netloc,
+                    }
+                    assert alice_token not in location
+                else:
+                    assert redirected.status_code in {403, 404}
+                # Unknown public hosts can reach Hub's canonical redirect.
+                # Exercise the actual managed gateway's Host check directly,
+                # still using the same individually bound OAuth identity.
+                import docker
+
+                backend = docker.from_env().containers.get(own["container_id"])
+                backend.reload()
+                networks = backend.attrs["NetworkSettings"]["Networks"]
+                assert len(networks) == 1
+                address = next(iter(networks.values()))["IPAddress"]
+                internal = "http://" + address + ":8888" + urlsplit(base).path
+                own_health = await client.get(
+                    internal + "/dashboard/health", headers={"Host": urlsplit(base).netloc}
+                )
+                assert own_health.status_code == 200
+                rejected = await client.get(internal + "/dashboard/health", headers=bad_host)
+                assert rejected.status_code == 403
                 for headers in ({}, {"Origin": "http://foreign.invalid"}):
                     rejected = await client.post(
                         base + "/dashboard/api/kernel/set_ui_element_value",
@@ -320,7 +351,6 @@ async def browsers(f, config, evidence):
                 ):
                     response = await client.request(method, base + path)
                     assert response.status_code == status, (method, path, response.status_code)
-                own = next(s for s in sessions if s["username"] == f["accounts"]["alice"].username)
                 forged = await client.post(
                     config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
                     params={"session": own["id"]},
