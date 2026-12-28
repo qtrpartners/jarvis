@@ -135,7 +135,7 @@ class Lifecycle:
             {
                 "RP_ENV": policy.environment,
                 "RP_COST_PROJECT": policy.project,
-                "RP_COST_OWNER": user.analysis.principal,
+                "RP_COST_OWNER": candidate["actor"],
             },
         )
         ledger = Admission(self.config.admission, self.env)
@@ -240,8 +240,10 @@ class Lifecycle:
             },
             tmpfs={
                 "/tmp": "rw,nosuid,nodev,size=134217728,mode=1777",
-                "/scratch": "rw,nosuid,nodev,size=" + str(policy.scratch_bytes),
-                "/home/workspace": "rw,nosuid,nodev,size=16777216",
+                "/scratch": "rw,nosuid,nodev,size="
+                + str(policy.scratch_bytes)
+                + f",uid={user.uid},gid={user.uid}",
+                "/home/workspace": f"rw,nosuid,nodev,size=16777216,uid={user.uid},gid={user.uid}",
             },
         )
         container.start()
@@ -309,7 +311,9 @@ class Lifecycle:
             self.cleanup(candidate)
             code = error.stage if isinstance(error, CandidateFailure) else "candidate_unavailable"
             self.call("SELECT dashboard_candidate_fail(%s,%s)", (request_id, code))
-            raise WorkspaceError("dashboard candidate failed; previous release retained") from None
+            raise WorkspaceError(
+                f"dashboard candidate failed ({code}); previous release retained"
+            ) from None
 
     def unpublish(self, actor, app, expected_version, request_id):
         version = self.call(

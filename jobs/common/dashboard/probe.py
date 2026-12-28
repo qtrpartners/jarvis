@@ -111,7 +111,8 @@ def main():
     if not 0 < seconds <= 120 or claims["uid"] < 100001:
         return 1
     for directory in ("/scratch", "/home/workspace"):
-        os.chown(directory, claims["uid"], claims["uid"])
+        if Path(directory).stat().st_uid != claims["uid"]:
+            raise ResearchError("candidate scratch ownership differs from its descriptor")
     env = {key: value for key, value in os.environ.items() if key in {"PATH", "LANG", "LC_ALL"}}
     env.update(json.loads((bundle / "environment.json").read_bytes()))
     env.update(

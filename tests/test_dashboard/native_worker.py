@@ -62,11 +62,11 @@ Path("/outputs/exact-manifest.json").write_bytes(manifest.read_bytes())
 """
 
 
-def manifest(f):
+def manifest(f, notebook=NOTEBOOK):
     import docker
 
     project = f["project"]
-    (project / "notebooks/marimo/study.py").write_text(NOTEBOOK)
+    (project / "notebooks/marimo/study.py").write_text(notebook)
     subprocess.run(
         ["git", "-C", str(project), "add", "notebooks/marimo/study.py"],
         check=True,

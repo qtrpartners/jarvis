@@ -276,6 +276,7 @@ def dashboard(workspace):
             "data_environments": environments,
             "publisher": publisher,
             "controller": controller,
+            "dashboard_roles": roles,
         }
     finally:
         db.rollback()

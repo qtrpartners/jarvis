@@ -105,3 +105,37 @@ eight-CPU environment ceiling and two attempts per cost owner. Do not bypass tho
 controls or silently raise production capacity to make a load test pass. The
 ten-viewer host/admission allocation and viewer cost attribution must be qualified
 explicitly. Existing JPR-030 dates/observations and its frozen runtime are separate.
+
+### Explicit capacity and recovery configuration
+
+The optional owner migration `0003_capacity_and_recovery.sql` creates a read-only
+shared capacity record. `dashboard.admin.capacity` provisions a reviewed environment
+allocation with catalogue identity, CPU/memory/small-concurrency bounds and an owner.
+With no record, existing admission defaults apply. Runtime roles cannot write it.
+This is the same environment ledger and lock used by batch, notebooks and candidates;
+the global allocation affects that shared pool, so review all workloads when sizing
+the host. Daily CPU/memory charges, GPU limits and individual owner limits remain
+in force. No record is provisioned in a real environment by installing this code.
+
+Dashboard ledger labels now identify the actual native human viewer; the app SQL
+principal remains its separate disclosure identity. Candidate checks charge the
+native app owner. A fully occupied pool may deny an update's probe, preserving the
+accepted service; do not bypass admission for maintenance.
+
+Before starting a controller against a restored registry, restore it **offline**
+and invoke schema-owner `recovery_block`. It invalidates active session versions,
+blocks routing/publication and protects the retained source hold. Reconcile current
+identity/group/audience/data policy from its authoritative records, including changes
+newer than the backup. `recovery_reconcile` leaves the app unpublished; a current
+independent exact review and a complete new readiness transaction are still required.
+Rebuild routing at the same app URL only after that transaction. Widget memory and
+private author workspaces are not service backup authorities.
+
+The native fixture destroys only its uniquely named synthetic authority schema,
+restores an independent PostgreSQL dump, blocks stale restored access, reapplies a
+post-backup revocation, discards the old controller root and reproduces retained
+source/query identity on a replacement root. It checks retained admission charges
+and measures restoration plus readiness against the 15-minute target. This is
+local native registry/controller recovery; provider VM, managed SQL/PITR, production
+backup custody and complete host provisioning require their separate native rollout
+receipts. No real cloud migration, capacity increase or paid pilot is launched here.

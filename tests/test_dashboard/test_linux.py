@@ -394,6 +394,10 @@ async def browsers(f, config, evidence):
             }
             evidence["native_viewer_query_audit_and_browser_forgery_denial"] = True
             evidence["control_source_and_arbitrary_proxy_denied"] = True
+            if f.get("load"):
+                from tests.test_dashboard.load_browser import qualify
+
+                await qualify(browser, contexts, pages, f, config, evidence)
             revoked_at = time.monotonic()
             admin.member(
                 f["owner"],
@@ -459,13 +463,19 @@ async def browsers(f, config, evidence):
             await browser.close()
 
 
-def test_native_managed_dashboard_viewers(dashboard, tmp_path):
+@pytest.mark.parametrize("load", [False, True])
+def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
     assert platform.system() == "Linux" and os.geteuid() == 0
     from jupyterhub.utils import subdomain_hook_idna
 
     import docker
 
     f = dashboard
+    if load:
+        from tests.test_dashboard.load_fixture import provision
+
+        provision(f)
+        f["load"] = True
     config = f["config"].model_copy(update={"dashboards": True, "port": port(), "api_port": port()})
     config = config.model_copy(
         update={
@@ -497,7 +507,7 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path):
         "qualified_slice": False,
         "service_acceptance": False,
         "provider_acceptance": False,
-        "scope": "synthetic local Linux Hub and two app viewers",
+        "scope": "synthetic local Linux Hub and " + ("ten" if load else "two") + " app viewers",
         "image": f["workspace_policy"].image,
         "profile": f["workspace_policy"].profile.model_dump(mode="json"),
     }
@@ -580,9 +590,9 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path):
         }
         directory = Path(os.environ["JARVIS_REX008_EVIDENCE_DIRECTORY"])
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        (directory / "dashboard-native-slice.json").write_text(
-            json.dumps(evidence, indent=2) + "\n"
-        )
+        (
+            directory / ("dashboard-native-load.json" if load else "dashboard-native-slice.json")
+        ).write_text(json.dumps(evidence, indent=2) + "\n")
         if evidence["qualified_slice"]:
             assert evidence["cleanup"] == {
                 "containers": 0,
@@ -631,6 +641,9 @@ def test_native_dashboard_publication_update_failure_rollback_and_unpublish(dash
         assert status["active_release"] == original and status["version"] == 1
         assert status["candidates"][0]["state"] == "failed"
         evidence["unhealthy_candidate_preserves_accepted_release"] = True
+        from tests.test_dashboard.fault_fixture import qualify as qualify_faults
+
+        qualify_faults(f, service, review, evidence)
 
         changed = f["release"].model_copy(
             update={"data_disclosure": "Reviewed synthetic release two."}
@@ -647,26 +660,27 @@ def test_native_dashboard_publication_update_failure_rollback_and_unpublish(dash
         )
         with f["publisher"]() as author:
             author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
-        admin.member(
-            f["owner"],
-            f["app"].hub,
-            "demo_group",
-            f["workspace_users"]["bob"].username,
-            enabled=False,
-        )
-        f["owner"].commit()
+        from tests.test_dashboard.recovery_fixture import restore
+
+        broker, recovery_version, recovery_started = restore(f, broker, evidence)
+        service = Lifecycle(broker)
         assert (
-            service.publish(f["app"].owner, f["app"].id, review, 2, uuid.uuid4().hex)["version"]
-            == 3
+            service.publish(
+                f["app"].owner, f["app"].id, review, recovery_version, uuid.uuid4().hex
+            )["version"]
+            == 4
         )
+        evidence["registry_restore"]["rto_seconds"] = time.monotonic() - recovery_started
+        assert evidence["registry_restore"]["rto_seconds"] <= 900
+        assert service.status(f["app"].owner, f["app"].id)["active_release"] == original
         assert f["controller"](
             "SELECT dashboard_allowed(%s,%s,%s)",
             (f["app"].hub, f["workspace_users"]["bob"].username, f["app"].id),
         ) == (False,)
         evidence["rollback_keeps_current_group_revocation"] = True
         unpublish_key = uuid.uuid4().hex
-        assert service.unpublish(f["app"].owner, f["app"].id, 3, unpublish_key)["version"] == 4
-        assert service.unpublish(f["app"].owner, f["app"].id, 3, unpublish_key)["version"] == 4
+        assert service.unpublish(f["app"].owner, f["app"].id, 4, unpublish_key)["version"] == 5
+        assert service.unpublish(f["app"].owner, f["app"].id, 4, unpublish_key)["version"] == 5
         status = service.status(f["app"].owner, f["app"].id)
         assert status["state"] == "unpublished" and status["active_release"] is None
         evidence["qualified_release_transaction"] = True
@@ -676,7 +690,7 @@ def test_native_dashboard_publication_update_failure_rollback_and_unpublish(dash
         candidates = broker.client.containers.list(all=True, filters=owned)
         evidence["owned_candidate_containers_remaining"] = len(candidates)
         assert not candidates
-        assert not list((f["config"].root / "dashboard-candidates").glob("*/environment.json"))
+        assert not list((broker.config.root / "dashboard-candidates").glob("*/environment.json"))
         evidence["projected_credentials_remaining"] = 0
         out = Path(os.environ["JARVIS_REX008_EVIDENCE_DIRECTORY"])
         out.mkdir(mode=0o700, parents=True, exist_ok=True)

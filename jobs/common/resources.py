@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import ValidationError, model_validator
+from pydantic import Field, ValidationError, model_validator
 
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.data_access.models import ConfigurationError, DataAccessError, Model, Source
@@ -34,6 +34,27 @@ MANAGED_DIGEST = hashlib.sha256(json.dumps(MANAGED_POLICY, sort_keys=True).encod
 
 class ResourceError(RuntimeError):
     """Safe admission failure without database/credential details."""
+
+
+class Capacity(Model):
+    """Optional schema-owner allocation of the same shared environment pool."""
+
+    catalogue_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    max_cpu: int = Field(ge=1, le=32)
+    max_memory_gib: int = Field(ge=2, le=128)
+    small_concurrency: int = Field(ge=1, le=16)
+    approved_by: str = Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")
+
+    @model_validator(mode="after")
+    def bounds(self):
+        if self.catalogue_digest != CATALOG_DIGEST:
+            raise ValueError("capacity allocation belongs to another resource catalogue")
+        if (
+            self.small_concurrency > self.max_cpu
+            or self.small_concurrency * 2 > self.max_memory_gib
+        ):
+            raise ValueError("capacity allocation cannot admit its declared small workloads")
+        return self
 
 
 def resource_class(name: str) -> dict[str, int]:
@@ -157,6 +178,23 @@ class Admission:
             ).fetchone()[0]
             if revision != CATALOG_DIGEST:
                 raise ResourceError("admission policy revision requires an explicit migration")
+            max_cpu, max_memory = CATALOG["max_cpu"], CATALOG["max_memory_gib"]
+            concurrency = shape["concurrency"]
+            if (
+                self.store.postgres
+                and self.store.execute(
+                    "SELECT to_regprocedure('public.resource_scope_capacity(text)')"
+                ).fetchone()[0]
+                is not None
+            ):
+                raw = self.store.execute(
+                    "SELECT public.resource_scope_capacity(?)", (scope,)
+                ).fetchone()[0]
+                if raw is not None:
+                    allocation = Capacity.model_validate(raw)
+                    max_cpu, max_memory = allocation.max_cpu, allocation.max_memory_gib
+                    if name == "small":
+                        concurrency = allocation.small_concurrency
             now = (
                 float(
                     self.store.execute("SELECT EXTRACT(EPOCH FROM clock_timestamp())").fetchone()[0]
@@ -171,9 +209,9 @@ class Admission:
                 (scope, now),
             ).fetchall()
             if (
-                sum(row[0] == name for row in active) >= shape["concurrency"]
-                or sum(row[1] for row in active) + shape["cpu"] > CATALOG["max_cpu"]
-                or sum(row[2] for row in active) + shape["memory_gib"] > CATALOG["max_memory_gib"]
+                sum(row[0] == name for row in active) >= concurrency
+                or sum(row[1] for row in active) + shape["cpu"] > max_cpu
+                or sum(row[2] for row in active) + shape["memory_gib"] > max_memory
             ):
                 raise ResourceError("resource concurrency or aggregate capacity exhausted")
             if name == "gpu-l4" and not self.config.managed:

@@ -32,6 +32,9 @@ class Broker:
     def registry(self):
         return Registry(self.config, self.env)
 
+    def cost_owner(self, user):
+        return user.analysis.principal
+
     def identity(self, username):
         with self.registry() as registry:
             return registry.user(username)
@@ -100,7 +103,7 @@ class Broker:
                 {
                     "RP_ENV": policy.environment,
                     "RP_COST_PROJECT": policy.project,
-                    "RP_COST_OWNER": user.analysis.principal,
+                    "RP_COST_OWNER": self.cost_owner(user),
                 },
             )
             with_admission = Admission(self.config.admission, self.env)

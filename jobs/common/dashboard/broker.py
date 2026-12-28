@@ -18,6 +18,10 @@ from jobs.common.workspaces.store import Registry as IndividualRegistry
 
 
 class DashboardBroker(Broker):
+    def cost_owner(self, user):
+        with self.registry() as registry:
+            return registry.account(user.username)["viewer"]
+
     def reconcile(self):
         from jobs.common.dashboard.lifecycle import Lifecycle
 

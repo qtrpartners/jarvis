@@ -21,6 +21,21 @@ The existing JPR-030 LaunchAgent was read back as registered, with zero runs and
 the approved December 28–31 / January 4 observations plus January 5 retirement.
 No observation or reviewer decision was invented or scheduler changed.
 
+The first continuation revision, `56b79bd`, passed the actual Linux collaboration
+and tenancy workflows, confirming the narrow transient-dialog correction. The
+dashboard native lane failed both new candidate paths before publication; its
+[original run](https://github.com/qtrpartners/jarvis/actions/runs/52219910970)
+remains retained. Source inspection found candidate scratch `chown` requiring a
+capability intentionally absent from the watchdog. The correction sets the tmpfs
+UID/GID at creation and verifies it, without adding capabilities. The corrected
+runtime still requires a new native result.
+
+Operations continuation adds an explicit schema-owner shared capacity record,
+individual human ledger attribution, fail-closed registry recovery, ten distinct
+native load identities and actual-image cancellation/hanging/update/restore tests.
+Default admission caps and daily charges are preserved. Native load, p95, recovery
+and final acceptance remain unmeasured until their new lanes finish.
+
 Status: **in progress; incomplete**. No provider acceptance, dashboard pilot day,
 production promotion or final owner acceptance is established by these checks.
 Draft [PR #156](https://github.com/qtrpartners/jarvis/pull/156) is stacked on

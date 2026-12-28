@@ -27,11 +27,71 @@ TABLES = (
 def install(db):
     db.execute(Path(__file__).with_name("schema.sql").read_text())
     upgrade_readiness(db)
+    upgrade_operations(db)
 
 
 def upgrade_readiness(db):
     """Apply once as schema owner, after the original dashboard migration."""
     db.execute((Path(__file__).parent / "migrations/0002_release_readiness.sql").read_text())
+
+
+def upgrade_operations(db):
+    db.execute((Path(__file__).parent / "migrations/0003_capacity_and_recovery.sql").read_text())
+
+
+def capacity(db, environment, *, max_cpu, max_memory_gib, small_concurrency, approved_by):
+    """Schema-owner deployment decision for this existing shared environment pool."""
+    from psycopg.types.json import Jsonb
+
+    from jobs.common.resources import CATALOG_DIGEST, Capacity
+
+    value = Capacity(
+        catalogue_digest=CATALOG_DIGEST,
+        max_cpu=max_cpu,
+        max_memory_gib=max_memory_gib,
+        small_concurrency=small_concurrency,
+        approved_by=approved_by,
+    )
+    db.execute("SELECT scope FROM resource_scope WHERE scope=%s FOR UPDATE", (environment,))
+    body = Jsonb(value.model_dump(mode="json"))
+    db.execute(
+        "INSERT INTO resource_capacity SELECT %s,%s,"
+        "encode(sha256(convert_to(%s::jsonb::text,'UTF8')),'hex')",
+        (environment, body, body),
+    )
+
+
+def recovery_block(db, hub, app):
+    """Restore offline, then fail closed before admitting a replacement controller."""
+    db.execute("SELECT dashboard_lock(%s,TRUE)", (hub,))
+    row = db.execute(
+        "UPDATE dashboard_app SET state='recovery_blocked',version=version+1 "
+        "WHERE hub=%s AND id=%s RETURNING active_release",
+        (hub, app),
+    ).fetchone()
+    if row is None:
+        raise WorkspaceError("dashboard recovery target unavailable")
+    db.execute(
+        "UPDATE dashboard_candidate SET cancel_requested=TRUE WHERE hub=%s "
+        "AND app_id=%s AND state IN ('checking','ready')",
+        (hub, app),
+    )
+    owner_event(db, hub, app, "dashboard_recovery_block")
+    return row[0]
+
+
+def recovery_reconcile(db, hub, app):
+    """Owner reconciles grants/identities/data first; fresh review/readiness still follow."""
+    db.execute("SELECT dashboard_lock(%s,TRUE)", (hub,))
+    row = db.execute(
+        "UPDATE dashboard_app SET state='unpublished' WHERE hub=%s AND id=%s "
+        "AND state='recovery_blocked' RETURNING version",
+        (hub, app),
+    ).fetchone()
+    if row is None:
+        raise WorkspaceError("dashboard recovery is not blocked")
+    owner_event(db, hub, app, "dashboard_recovery_reconcile")
+    return row[0]
 
 
 def grant_controller(db, login):
