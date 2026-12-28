@@ -2,6 +2,14 @@
 
 ## Latest native release checkpoint — December 28 UTC
 
+Source `13c8b19` has 45 passing checks and a failed 2.509-second warm p95. Native
+query intervals improve to 0.920–1.100 seconds and widget HTTP to 0.444–0.629
+seconds; release/recovery, two-viewer access and zero cleanup residue pass again.
+The next correction batches the same fresh safety predicates and reuses one HTTP
+transport; 360 local checks pass, with five prerequisite skips. The original gate
+remains, paired with a diagnostic DOM timestamp; see the
+[latest measurements and calibration](dashboard-release-qualification-2026-12-28.md).
+
 Source `98da099` retains passing two-viewer/release/recovery cases and a failed
 4.151-second warm p95. Its new component timings show widget HTTP 0.725–1.042
 seconds, trusted governed-query intervals 1.836–2.269 seconds and no viewer CPU

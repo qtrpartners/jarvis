@@ -2,7 +2,33 @@
 
 Status: DASH-002 has native component evidence. Ten active viewers now pass cold
 readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
-remain open; component timing and measured host/resource diagnostics are next.
+remain open; the measured hot-path continuation needs its new native result.
+
+## Latest correction checkpoint
+
+Source `13c8b19`, CI merge `4a1eb64a6e6180174e77520bbcfdd9433d3df501`, image
+`sha256:e3ef464428d33273983e46aa2800400ad97d7ae029cacf9c151ee6a33eb586b0`.
+[Workflow 52237881648](https://github.com/qtrpartners/jarvis/actions/runs/52237881648)
+again passes release/recovery and two-viewer cases. Warm p95 improves to **2.509
+seconds**, still failing the unchanged two-second gate. Widget HTTP is 0.444–0.629
+seconds; ten paired governed-query intervals are 0.920–1.100 seconds; viewer CPU
+is 0.191–0.203 seconds with zero throttling. All cold starts meet the target, the
+eleventh admission is denied and cleanup is zero.
+[Original reports/provenance](evidence/research/dash002-2026-12-28/source13-provenance.json)
+retain this failure and exact scope.
+
+The next correction combines the same role/schema/RLS/table/maintenance safety
+predicates into one current SQL statement; identity, grant, policy and source
+rechecks remain. The worker reuses a bounded single HTTP transport while every
+query event still authenticates and checks authority. No row or permission cache
+is introduced. Local regression: 360 passed, five prerequisite skips.
+
+The next report also pairs the original locator time with a read-only visible-DOM
+timestamp. The latter starts in the renderer **before** the original Python input
+boundary; it is diagnostic only and cannot pass the gate. A controlled local
+browser calibration observed a 1.352-second DOM change at 1.792 seconds through
+the locator. Missing DOM measurements remain null. The original response gate
+and all numeric budgets remain unchanged pending native comparison.
 
 ## Measured hot-path correction
 

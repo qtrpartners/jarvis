@@ -91,15 +91,19 @@ within one governed evaluation. Login, endpoint, TLS configuration and current
 credential material form the connection key. Busy connections are never shared;
 each return rolls back and discards session state. Every native authorization
 check still executes, and all physical connections close before the final fresh
-permission check and result disclosure. No connection or authorization decision
+permission check and result disclosure. No SQL connection or authorization decision
 survives to the next widget evaluation. Other workloads retain their existing
-connection behavior.
+connection lifecycle.
 
 Native scope reads run off the Hub event loop while its ORM writes stay on it.
 Backend query/activity events verify the exact current account/viewer and audit
 in one native transaction. HTTP authentication and proxy preparation share the
 same request's native check; each new request and active socket recheck authorizes
 freshly. This introduces no audience/session cache across requests.
+The worker's HTTP transport is bounded to one connection; each event still sends
+its credential and receives a new native authority decision. Governance safety
+predicates execute together in one current SQL statement, with every original
+role, schema, RLS, table-write and maintenance-membership denial retained.
 
 ## Migration and qualification
 

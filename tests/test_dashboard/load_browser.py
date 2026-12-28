@@ -23,15 +23,46 @@ async def current(page):
     )
 
 
-async def step(page, scale, f):
+async def step(page, scale, f, dom=None):
     old = await current(page)
     await page.get_by_role("slider").focus()
+    expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * scale:.4f}"
+    if dom is not None:
+        # Diagnostic only: compare actual visible DOM arrival with locator
+        # observation. Register/start before the original Python input boundary.
+        await page.evaluate(
+            """expected => {
+          const probe = {started: performance.now(), ready: null};
+          const check = () => {
+            if ([...document.querySelectorAll('p')].some(element =>
+                element.textContent.trim() === expected && element.getClientRects().length &&
+                getComputedStyle(element).visibility !== 'hidden')) {
+              probe.ready = performance.now(); probe.observer.disconnect();
+            }
+          };
+          probe.observer = new MutationObserver(check);
+          probe.observer.observe(document.body, {
+            subtree: true, childList: true, characterData: true, attributes: true
+          });
+          window.__jarvisLoadDOM = probe; check();
+        }""",
+            expected,
+        )
     started = time.monotonic()
-    await page.keyboard.press("ArrowRight" if scale > old else "ArrowLeft")
-    await page.get_by_text(
-        f"Mean close: {f['release'].manifest.metrics['mean_close'] * scale:.4f}", exact=True
-    ).wait_for(timeout=30000)
-    return time.monotonic() - started
+    try:
+        await page.keyboard.press("ArrowRight" if scale > old else "ArrowLeft")
+        await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
+        return time.monotonic() - started
+    finally:
+        if dom is not None:
+            value = None
+            with suppress(Exception):
+                value = await page.evaluate("""() => {
+                  const probe = window.__jarvisLoadDOM;
+                  probe.observer.disconnect(); delete window.__jarvisLoadDOM;
+                  return probe.ready === null ? null : (probe.ready - probe.started) / 1000;
+                }""")
+            dom.append(value)
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
@@ -130,10 +161,11 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         resources = load_diagnostics.resources(sessions)
         since = load_diagnostics.query_clock(config, f["dashboard_env"])
         values = await asyncio.gather(*(current(page) for page in pages))
+        dom = [[] for _ in pages]
         timings = await asyncio.gather(
             *(
-                step(page, value + 1 if value < 9 else value - 1, f)
-                for page, value in zip(pages, values, strict=True)
+                step(page, value + 1 if value < 9 else value - 1, f, observed)
+                for page, value, observed in zip(pages, values, dom, strict=True)
             )
         )
         p95 = sorted(timings)[math.ceil(len(timings) * 0.95) - 1]
@@ -144,6 +176,9 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             "warm_seconds": [round(seconds, 3) for seconds in timings],
             "warm_p95_seconds": p95,
             "eleventh_denied": True,
+            "diagnostic_visible_dom_seconds": [
+                observed[0] if observed else None for observed in dom
+            ],
         }
         for page in pages:
             page.remove_listener("requestfinished", finished)

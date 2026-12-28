@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 import uuid
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from pathlib import Path
 
 import httpx
@@ -22,7 +22,7 @@ from jobs.common.dashboard.parameters import validate
 from jobs.common.research.models import ResearchError
 
 
-def permission(event=None, query=None):
+def permission(event=None, query=None, *, client=None):
     body, claims, _ = settings()
     if "candidate" in body:
         # Only the root-written, read-only candidate descriptor selects this
@@ -42,8 +42,13 @@ def permission(event=None, query=None):
             store.close()
         return body, claims
     binding = body["binding"]
-    with httpx.Client(trust_env=False, timeout=2, follow_redirects=False) as client:
-        reply = client.request(
+    transport = (
+        httpx.Client(trust_env=False, timeout=2, follow_redirects=False)
+        if client is None
+        else nullcontext(client)
+    )
+    with transport as active_client:
+        reply = active_client.request(
             "POST" if event else "GET",
             os.environ["JUPYTERHUB_API_URL"].rstrip("/")
             + f"/dashboards/{binding['app']}/authorize",
@@ -151,7 +156,7 @@ class Context:
             os.close(fd)
 
 
-def query_worker():
+def _query_worker(client):
     from contextlib import redirect_stderr, redirect_stdout
 
     from jobs.common.data_access.connection_scope import connections
@@ -178,7 +183,7 @@ def query_worker():
             if not 0 < remaining <= release.limits.query_seconds:
                 raise TimeoutError
             signal.setitimer(signal.ITIMER_REAL, remaining)
-            permission("query_started", message["id"])
+            permission("query_started", message["id"], client=client)
             request = release.manifest.request.model_copy(
                 update={
                     "actor": policy.principal,
@@ -193,7 +198,7 @@ def query_worker():
                 redirect_stderr(sink),
             ):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
-            permission("query_finished", message["id"])  # Recheck before disclosing results.
+            permission("query_finished", message["id"], client=client)
             result = {"id": message["id"], "metrics": metrics}
         except Exception:
             result = {"id": message.get("id"), "unavailable": True}
@@ -202,6 +207,18 @@ def query_worker():
         sys.stdout.write(json.dumps(result, allow_nan=False) + "\n")
         sys.stdout.flush()
     return 0
+
+
+def query_worker():
+    # Transport reuse retains no authority decision. Every request still
+    # authenticates and rechecks the exact viewer/session/release at the Hub.
+    with httpx.Client(
+        trust_env=False,
+        timeout=2,
+        follow_redirects=False,
+        limits=httpx.Limits(max_connections=1, max_keepalive_connections=1, keepalive_expiry=30),
+    ) as client:
+        return _query_worker(client)
 
 
 def context():

@@ -7,10 +7,40 @@ import sys
 import time
 from contextlib import contextmanager
 
+import httpx
 import pytest
 
 from jobs.common.dashboard.runtime import bounded_reply
 from jobs.common.research.models import ResearchError
+
+
+def test_reused_http_transport_rechecks_authority_for_every_query_event(monkeypatch):
+    from jobs.common.dashboard import runtime
+
+    binding = {"app": "demo", "viewer": "alice", "release": "a" * 32, "version": 1}
+    body = {"binding": binding, "account": "app_alice"}
+    claims = {"session_id": "b" * 32}
+    monkeypatch.setattr(runtime, "settings", lambda: (body, claims, None))
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://owned-hub.test/hub/api")
+    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "owned-fixture-token-only")
+    calls = []
+    allowed = True
+
+    def response(request):
+        calls.append(json.loads(request.content))
+        return (
+            httpx.Response(200, json=binding | {"account": "app_alice"})
+            if allowed
+            else httpx.Response(403)
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(response)) as client:
+        runtime.permission("query_started", "c" * 32, client=client)
+        runtime.permission("query_finished", "c" * 32, client=client)
+        allowed = False
+        with pytest.raises(ResearchError):
+            runtime.permission("query_started", "d" * 32, client=client)
+    assert [call["event"] for call in calls] == ["query_started", "query_finished", "query_started"]
 
 
 @contextmanager
