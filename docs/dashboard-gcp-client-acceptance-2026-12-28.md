@@ -4,6 +4,12 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
+Current checkpoint: PR #158 has **46 successful checks at e990417**, including
+native macOS 26 after capacity recovered. Its engineering review has no remaining
+blockers; explicit owner review/merge approval is requested and pending. PR #159
+contains the browser harness and retained failures; its reassessed Firefox
+correction awaits native CI. No full DASH-006 owner acceptance is recorded.
+
 ## Subject and blocking rubric
 
 PR #158 subject: `e990417eba5bd0fc968fb2d7ccc3425f040006fe`, based on main
@@ -20,7 +26,7 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
-| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 has 45 passing checks and a hosted macOS cancellation after one retry; #159's latest run has 49 passing checks and a Firefox load failure |
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 has all 46 checks passing; human review is pending. #159's last completed trial has 49 passes and a Firefox load failure; reassessed correction awaits CI |
 | Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Chromium Linux exists; native Safari and Firefox being added; Chromium/WebKit never count as Chrome/Safari |
 | GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Linux Chromium evidence; additional native client paths remain open |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Existing host CLI CI is narrower than dashboard/browser acceptance; owner reports no usable Windows client |
@@ -61,7 +67,7 @@ owner approved Safari remote automation, then enabled it directly after the nati
 enable command required administrator authentication. No administrator credential
 was collected. No task CA or global browser proxy/trust setting has been changed.
 
-## Execution checkpoint
+## Initial execution checkpoint (historical)
 
 - PR #158: 45 current-head checks pass. macOS 26 was cancelled before any step
   executed; its original job is retained and one targeted retry is queued. No
@@ -189,3 +195,40 @@ Real slider, governed result, pinned known-at, denial and original total cold
 assertions remain. Initial navigation failures now retain safe booleans/counts.
 This is a harness correction; no application or numeric gate changes. A new native
 run must prove it. No further unchanged retry or capacity claim follows.
+
+## Declared client matrix and remaining acceptance work
+
+The browser scope comes from DASH-006 in the
+[dashboard project plan](marimo-dashboard-project-plan.md); the host/architecture
+dependencies come from the [P10 support plan](cross-platform-delivery-plan.md).
+Component, shared-runner functional and private-GCP evidence are distinct.
+
+| Actual client cell | Retained result | Remaining requirement |
+|---|---|---|
+| Linux x86_64 / Chromium | Existing fixed-GCP private TLS, capacity and recovery; native CI functional pass | Ordinary review and owner decision on exact subject |
+| Linux x86_64 / actual Chrome 159.0.8154.112 | Full managed fixture and component pass; functional scope | Real private-GCP browser path |
+| Linux x86_64 / Firefox 146.0.1 | Component, two-viewer security and release pass; load failures retained | New current-harness full managed pass, then private-GCP path |
+| macOS 15.1 arm64 / Safari 18.1 | Native loopback widget/isolation component pass; original editor assertion insufficient | Current editor assertion and full private-GCP journey; version support decision |
+| macOS 15.1 arm64 / Firefox 146.0.1 | Native loopback component pass | Full private-GCP journey and version support decision |
+| macOS arm64 / actual Chrome | Download failed under disk exhaustion; partial files removed | Native browser component and private-GCP journey |
+| macOS Intel / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
+| Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Reviewed temporary Chrome/Firefox + CLI GCP proposal needs separate USD 2 launch approval and actual execution |
+| Windows 11 / WSL2 / declared desktop paths | Owner has no usable Windows client; registered VM is invalid | Suitable client and applicable P10 evidence; Server 2025 cannot close these cells |
+| Linux arm64 / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
+
+The prepared Windows proposal permits at most two serial attempts, each using
+three new resources and provider deletion after one hour, with at most 30 minutes
+of original Linux fixture time per attempt. Its total additional cap is USD 2
+within the existing GCP allocation. No new client exists and no provider restart
+has occurred. Approval of that proposal would authorize tests only.
+
+All required untested cells stay open. The broader full P10 and other-provider
+gates remain independent; neither a Windows Server browser pass nor a component
+pass supplies full client or production support. Safari remote automation remains
+disabled per the owner; the listener is stopped. Docker recovery and task-only
+image removal have verified cleanup records. Existing retention dates remain.
+
+The [current #158 CI/review record](evidence/research/dash006-clients-2026-12-28/pr158-current-ci-review.json)
+supersedes the earlier cancellation blocker. The original failure/review records
+retain their original bytes and timestamps. Owner review, cloud launch approval
+and final DASH-006 acceptance are separate pending decisions.

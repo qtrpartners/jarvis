@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-28T20:26:47.574132+00:00",
+  "captured_at": "2026-12-28T20:29:57.513600+00:00",
   "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
@@ -70,10 +70,6 @@
       "bytes": 555,
       "sha256": "e18207d2181b1a85e08074f0271006d1031379520b0572b2d75cb2817e8a62c2"
     },
-    "firefox-load-boundary-diagnostic.py": {
-      "bytes": 3625,
-      "sha256": "f4a717a3f9624c13b31bc3f46463a2937b68ebb495fc081a9304fc4f9218259c"
-    },
     "linux-chrome-dashboard-native-load.json": {
       "bytes": 33593,
       "sha256": "7dadf492471422ddf665895dafaaaf923d02167c1afacb6de21eb204fccc8de5"
@@ -117,6 +113,14 @@
     "runtime-source-equivalence.json": {
       "bytes": 655,
       "sha256": "67385542e6e004140cce56e51e8aa0a610827cf49bd5139539337e07a28a59e9"
+    },
+    "firefox-load-boundary-diagnostic.py.txt": {
+      "bytes": 3625,
+      "sha256": "f4a717a3f9624c13b31bc3f46463a2937b68ebb495fc081a9304fc4f9218259c"
+    },
+    "pr158-current-ci-review.json": {
+      "bytes": 690,
+      "sha256": "9d6504f526fcb0df88dbf1414758a523ece782bae9f702c423b5010d79bcc26b"
     }
   }
 }
