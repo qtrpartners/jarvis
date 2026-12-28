@@ -13,6 +13,7 @@ from jobs.common.analysis import AnalysisPolicy
 from jobs.common.dashboard import admin
 from jobs.common.dashboard.models import App, Release, Viewer
 from jobs.common.dashboard.publication import DashboardStore
+from jobs.common.data_access.contracts import canonical_json
 from jobs.common.research.publication_admin import provision_policy
 from jobs.common.research.publication_models import RetentionPolicy
 from jobs.common.workspaces import admin as workspace_admin
@@ -247,6 +248,8 @@ def dashboard(workspace):
             data_disclosure=(
                 "Owned synthetic aggregate metrics only; no raw downloads or real-market access."
             ),
+            readiness_parameters=manifest.request.parameters,
+            readiness_metrics_sha256=hashlib.sha256(canonical_json(manifest.metrics)).hexdigest(),
         )
 
         def publisher(actor="alice"):

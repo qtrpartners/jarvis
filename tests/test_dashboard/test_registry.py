@@ -1,5 +1,6 @@
 """Native immutable releases, separate SQL approval, audience and current revocation."""
 
+import os
 import uuid
 
 import psycopg
@@ -25,9 +26,28 @@ def publish(f):
 
 
 def activate(f, review, expected=0, request=None):
+    """SQL authority setup; the Linux fixture uses the real isolated preflight."""
+    request = request or uuid.uuid4().hex
+    if os.environ.get("JARVIS_TEST_DASHBOARD_NATIVE") == "1":
+        from jobs.common.dashboard.broker import DashboardBroker
+        from jobs.common.dashboard.lifecycle import Lifecycle
+
+        return Lifecycle(DashboardBroker(f["config"], f["dashboard_env"])).publish(
+            f["app"].owner, f["app"].id, review, expected, request
+        )["version"]
+    candidate = f["controller"](
+        "SELECT dashboard_candidate_start(%s,%s,%s,%s,%s,%s)",
+        (f["app"].hub, f["app"].owner, f["app"].id, review, expected, request),
+    )[0]
+    if candidate["state"] == "checking" and candidate["created"]:
+        f["controller"]("SELECT dashboard_candidate_attempt(%s,%s)", (request, "sql-fixture-only"))
+        f["controller"](
+            "SELECT dashboard_candidate_finish(%s,%s,TRUE)",
+            (request, f["release"].readiness_metrics_sha256),
+        )
     return f["controller"](
         "SELECT dashboard_activate(%s,%s,%s,%s,%s,%s)",
-        (f["app"].hub, f["app"].owner, f["app"].id, review, expected, request or uuid.uuid4().hex),
+        (f["app"].hub, f["app"].owner, f["app"].id, review, expected, request),
     )[0]
 
 

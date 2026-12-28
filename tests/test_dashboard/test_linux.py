@@ -357,9 +357,7 @@ async def browsers(f, config, evidence):
                     json={"event": "query_started", "query": "a" * 32},
                 )
                 assert forged.status_code == 403
-                other = next(
-                    s for s in sessions if s["username"] == f["accounts"]["bob"].username
-                )
+                other = next(s for s in sessions if s["username"] == f["accounts"]["bob"].username)
                 selected_peer = await client.get(
                     config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
                     params={"session": other["id"]},
@@ -592,3 +590,96 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path):
                 "home_images": 0,
                 "errors": [],
             }
+
+
+def test_native_dashboard_publication_update_failure_rollback_and_unpublish(dashboard):
+    """Actual image/SQL preflight; no readiness function is mocked or pre-attested."""
+    import uuid
+
+    from jobs.common.dashboard.lifecycle import Lifecycle
+    from jobs.common.workspaces.models import WorkspaceError
+
+    f = dashboard
+    f["config"].root.mkdir(mode=0o700)
+    broker = DashboardBroker(f["config"], f["dashboard_env"])
+    service = Lifecycle(broker)
+    original, review = publish(f)
+    started = time.monotonic()
+    key = uuid.uuid4().hex
+    evidence = {
+        "scope": "synthetic native Linux dashboard release transaction",
+        "service_acceptance": False,
+        "provider_acceptance": False,
+        "image": f["release"].manifest.request.image_digest,
+        "profile": f["release"].manifest.request.runtime_profile.model_dump(mode="json"),
+    }
+    try:
+        result = service.publish(f["app"].owner, f["app"].id, review, 0, key)
+        assert result["version"] == 1
+        assert service.publish(f["app"].owner, f["app"].id, review, 0, key) == result
+        evidence["authenticated_initial_publication_seconds"] = time.monotonic() - started
+        assert service.status(f["app"].owner, f["app"].id)["active_release"] == original
+
+        bad = f["release"].model_copy(update={"readiness_metrics_sha256": "f" * 64})
+        with f["publisher"]() as author:
+            bad_id = author.prepare(bad, "dashboard_retention_v1")
+        with f["publisher"]("ops") as reviewer:
+            bad_review = reviewer.review(bad_id)
+        with pytest.raises(WorkspaceError, match="previous release retained"):
+            service.publish(f["app"].owner, f["app"].id, bad_review, 1, uuid.uuid4().hex)
+        status = service.status(f["app"].owner, f["app"].id)
+        assert status["active_release"] == original and status["version"] == 1
+        assert status["candidates"][0]["state"] == "failed"
+        evidence["unhealthy_candidate_preserves_accepted_release"] = True
+
+        changed = f["release"].model_copy(
+            update={"data_disclosure": "Reviewed synthetic release two."}
+        )
+        with f["publisher"]() as author:
+            next_id = author.prepare(changed, "dashboard_retention_v1")
+        with f["publisher"]("ops") as reviewer:
+            next_review = reviewer.review(next_id)
+        assert (
+            service.publish(f["app"].owner, f["app"].id, next_review, 1, uuid.uuid4().hex)[
+                "version"
+            ]
+            == 2
+        )
+        with f["publisher"]() as author:
+            author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+        admin.member(
+            f["owner"],
+            f["app"].hub,
+            "demo_group",
+            f["workspace_users"]["bob"].username,
+            enabled=False,
+        )
+        f["owner"].commit()
+        assert (
+            service.publish(f["app"].owner, f["app"].id, review, 2, uuid.uuid4().hex)["version"]
+            == 3
+        )
+        assert f["controller"](
+            "SELECT dashboard_allowed(%s,%s,%s)",
+            (f["app"].hub, f["workspace_users"]["bob"].username, f["app"].id),
+        ) == (False,)
+        evidence["rollback_keeps_current_group_revocation"] = True
+        unpublish_key = uuid.uuid4().hex
+        assert service.unpublish(f["app"].owner, f["app"].id, 3, unpublish_key)["version"] == 4
+        assert service.unpublish(f["app"].owner, f["app"].id, 3, unpublish_key)["version"] == 4
+        status = service.status(f["app"].owner, f["app"].id)
+        assert status["state"] == "unpublished" and status["active_release"] is None
+        evidence["qualified_release_transaction"] = True
+    finally:
+        service.reconcile()
+        owned = {"label": "jarvis.workspace.hub=" + f["config"].hub}
+        candidates = broker.client.containers.list(all=True, filters=owned)
+        evidence["owned_candidate_containers_remaining"] = len(candidates)
+        assert not candidates
+        assert not list((f["config"].root / "dashboard-candidates").glob("*/environment.json"))
+        evidence["projected_credentials_remaining"] = 0
+        out = Path(os.environ["JARVIS_REX008_EVIDENCE_DIRECTORY"])
+        out.mkdir(mode=0o700, parents=True, exist_ok=True)
+        (out / "dashboard-release-transaction.json").write_text(
+            json.dumps(evidence, indent=2) + "\n"
+        )

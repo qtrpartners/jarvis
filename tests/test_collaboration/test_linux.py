@@ -277,20 +277,21 @@ async def browsers(f, config, evidence, restart):
                     # The known transport dialog can disappear on its own.
                     # Avoid unrelated async work between matching it and the
                     # one acknowledgement action. State is checked below.
-                    from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+                    # evaluate_all snapshots the matching buttons without waiting
+                    # for a transient node to reappear. A locator action can race
+                    # with Lab removing/replacing this expected offline dialog.
+                    count = await dialog.get_by_role(
+                        "button", name="Dismiss", exact=True
+                    ).evaluate_all(
+                        "buttons => { if (buttons.length === 1) buttons[0].click(); "
+                        "return buttons.length; }"
+                    )
+                    assert count in {0, 1}
+                    evidence["expected_offline_http_error_acknowledged"] = count == 1
 
-                    try:
-                        await dialog.get_by_role("button", name="Dismiss", exact=True).evaluate(
-                            "button => button.click()", timeout=1000
-                        )
-                    except PlaywrightTimeoutError:
-                        if await dialog.is_visible():
-                            raise
-                        evidence["expected_offline_prompt_disappeared"] = True
-                    else:
-                        evidence["expected_offline_http_error_acknowledged"] = True
-
-                await pages[1].add_locator_handler(offline_dialog, acknowledge_offline_transport)
+                await pages[1].add_locator_handler(
+                    offline_dialog, acknowledge_offline_transport, no_wait_after=True
+                )
                 try:
                     await contexts[1].set_offline(True)
 

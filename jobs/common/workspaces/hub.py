@@ -502,6 +502,7 @@ def configure(c, config: HubConfig, env=None):
 
         apps.DASHBOARDS = DashboardBroker(config, values, BROKER.client)
         c.JupyterHub.extra_handlers += [
+            (r"/api/dashboards/([a-z][a-z0-9_]{0,31})/releases", apps.ReleaseHandler),
             (r"/api/dashboards/([a-z][a-z0-9_]{0,31})/authorize", apps.AuthorizationHandler),
             (r"/api/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardHandler),
             (r"/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardPage),

@@ -202,6 +202,90 @@ class DashboardHandler(StartingAccount, APIHandler):
         self.finish({"state": "stopped"})
 
 
+class ReleaseHandler(APIHandler):
+    """Owner management is distinct from a dashboard's view grant."""
+
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier):
+        from jobs.common.dashboard.lifecycle import Lifecycle
+
+        person = actor(self)
+        try:
+            result = await asyncio.to_thread(Lifecycle(dashboards()).status, person, identifier)
+        except (WorkspaceError, psycopg.Error, ValueError):
+            raise web.HTTPError(403, "Dashboard management unavailable") from None
+        self.set_header("Cache-Control", "no-store")
+        self.finish(result)
+
+    @needs_scope("servers", post_filter=True)
+    async def post(self, identifier):
+        from jobs.common.dashboard.lifecycle import Lifecycle
+
+        person = actor(self)
+        if len(self.request.body) > 1024:
+            raise web.HTTPError(400)
+        body = self.get_json_body()
+        service = Lifecycle(dashboards())
+        try:
+            if not isinstance(body, dict):
+                raise ValueError
+            action = body.get("action")
+            if action in {"publish", "rollback"}:
+                if set(body) != {"action", "review", "expected_version", "request"}:
+                    raise ValueError
+                if not re.fullmatch(r"[0-9a-f]{32}", body["review"]):
+                    raise ValueError
+            elif action == "unpublish":
+                if set(body) != {"action", "expected_version", "request"}:
+                    raise ValueError
+            elif action == "cancel":
+                if set(body) != {"action", "request"}:
+                    raise ValueError
+            else:
+                raise ValueError
+            if not isinstance(body["request"], str) or not re.fullmatch(
+                r"[0-9a-f]{32}", body["request"]
+            ):
+                raise ValueError
+            if action != "cancel" and (
+                type(body["expected_version"]) is not int
+                or not 0 <= body["expected_version"] <= 2**53
+            ):
+                raise ValueError
+            if action == "cancel":
+                await asyncio.to_thread(
+                    service.call,
+                    "SELECT dashboard_candidate_cancel(%s,%s,%s,%s)",
+                    (service.config.hub, person, identifier, body["request"]),
+                )
+                self.finish({"state": "cancellation_requested", "request": body["request"]})
+            elif action == "unpublish":
+                self.finish(
+                    await asyncio.to_thread(
+                        service.unpublish,
+                        person,
+                        identifier,
+                        body["expected_version"],
+                        body["request"],
+                    )
+                )
+            else:
+                self.finish(
+                    await asyncio.to_thread(
+                        service.publish,
+                        person,
+                        identifier,
+                        body["review"],
+                        body["expected_version"],
+                        body["request"],
+                    )
+                )
+        except (ValueError, TypeError, KeyError):
+            raise web.HTTPError(400, "Invalid dashboard operation") from None
+        except (WorkspaceError, psycopg.Error):
+            raise web.HTTPError(409, "Dashboard operation unresolved; inspect status") from None
+
+
 class AuthorizationHandler(APIHandler):
     async def authorize(self, identifier):
         person = self.current_user

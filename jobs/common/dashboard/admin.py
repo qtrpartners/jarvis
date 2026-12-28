@@ -20,11 +20,18 @@ TABLES = (
     "dashboard_grant",
     "dashboard_session",
     "dashboard_change",
+    "dashboard_candidate",
 )
 
 
 def install(db):
     db.execute(Path(__file__).with_name("schema.sql").read_text())
+    upgrade_readiness(db)
+
+
+def upgrade_readiness(db):
+    """Apply once as schema owner, after the original dashboard migration."""
+    db.execute((Path(__file__).parent / "migrations/0002_release_readiness.sql").read_text())
 
 
 def grant_controller(db, login):
@@ -93,6 +100,14 @@ def viewer(db, value: Viewer):
         raise WorkspaceError("dashboard viewer data binding unavailable or unsafe")
     db.execute(
         "INSERT INTO dashboard_viewer VALUES(%s,%s,%s)", (value.app, value.username, value.account)
+    )
+    login = db.execute(
+        "SELECT research_login FROM workspace_user WHERE username=%s", (value.account,)
+    ).fetchone()[0]
+    db.execute(
+        sql.SQL("GRANT EXECUTE ON FUNCTION dashboard_probe_authorize(TEXT) TO {}").format(
+            sql.Identifier(login)
+        )
     )
     owner_event(db, row[0], value.app, "dashboard_viewer:" + value.username)
 

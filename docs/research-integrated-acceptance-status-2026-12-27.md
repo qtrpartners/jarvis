@@ -1,5 +1,26 @@
 # REX-008 engineering checkpoint — 2026-12-27
 
+## DASH-002 continuation
+
+Dashboard publication/release management is implemented for native qualification;
+see the [owner workflow and transaction contract](dashboard-release-management.md).
+The append-only migration requires authenticated, deterministic, isolated candidate
+readiness and cleanup before activation, with fresh authority/version checks,
+durable request IDs, status/cancellation, current-grant rollback and unpublish.
+Local dashboard/joined/CLI regression: 75 passed, three native-image cases skipped;
+Ruff and mypy over 144 source files pass. These results do not establish native
+image, ten-viewer, recovery, provider or pilot acceptance.
+
+The fresh `dcf0ee7` collaboration run failed during the deliberate offline fault
+when an auto-waiting locator raced a transient dialog. The correction snapshots
+only the exact expected Dismiss buttons without waiting for the dialog to reappear;
+reconnect/convergence/revocation/recovery assertions and budgets are unchanged.
+That correction still requires its actual Linux CI result.
+
+The existing JPR-030 LaunchAgent was read back as registered, with zero runs and
+the approved December 28–31 / January 4 observations plus January 5 retirement.
+No observation or reviewer decision was invented or scheduler changed.
+
 Status: **in progress; incomplete**. No provider acceptance, dashboard pilot day,
 production promotion or final owner acceptance is established by these checks.
 Draft [PR #156](https://github.com/qtrpartners/jarvis/pull/156) is stacked on

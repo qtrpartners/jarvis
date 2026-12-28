@@ -1,0 +1,107 @@
+# Dashboard publication and release management
+
+Status: implemented for native qualification; full service/provider/pilot acceptance
+remains open. Reuses the dashboard registry, individual Hub authentication, sealed
+research releases, governed read-only app data identities and shared admission.
+
+## Owner workflow
+
+Use the existing individual `RP_ANALYSIS_CONFIG` and private credential projection
+for preparation and review. `RP_WORKSPACE_URL` is the trusted HTTPS Hub origin;
+`RP_WORKSPACE_TOKEN_FILE` contains the caller's private, scoped Hub API token.
+
+```sh
+ctl dashboard prepare PROJECT --manifest MANIFEST_URI --configuration app.json --retention POLICY_ID
+ctl dashboard review RELEASE_ID
+ctl dashboard publish APP_ID REVIEW_ID --expected-version 0 --request-id REQUEST_ID
+ctl dashboard status APP_ID
+ctl dashboard open APP_ID
+ctl dashboard publish APP_ID UPDATED_REVIEW_ID --expected-version 1 --request-id NEW_REQUEST_ID
+ctl dashboard rollback APP_ID RETAINED_RELEASE_REVIEW_ID --expected-version 2 --request-id ROLLBACK_REQUEST_ID
+ctl dashboard unpublish APP_ID --expected-version 3 --request-id UNPUBLISH_REQUEST_ID
+ctl dashboard cancel APP_ID REQUEST_ID
+```
+
+The reviewer uses a distinct native database login/principal with review authority.
+The author cannot self-review. Configuration includes the closed
+`readiness_parameters` and SHA-256 of canonical JSON of the expected deterministic
+metrics in `readiness_metrics_sha256`. They are sealed with source, input pins,
+image/profile/lock, resource limits, data bindings, disclosure and audience. Changing
+them requires a new release and exact independent review. A legacy release without
+this contract cannot be retroactively marked ready.
+
+Choose a fresh 32-character lowercase hexadecimal request ID before each change
+and retain it. A retry uses the same ID, review and expected version. A lost HTTP
+response is unresolved: inspect status or retry the same operation. In-flight
+duplicates cannot start another probe. Completed retries return their original
+result without reactivating an old release. Conflicting reuse is denied.
+
+`grant` and `revoke` take `APP_ID HUB --user SUBJECT` or `--group GROUP_ID` and use
+the owner's native authority. Group membership is maintained by the existing
+owner-controlled group source. Expanding a sealed audience or disclosure requires
+a new exact review; a view grant never supplies owner management permission.
+
+## Transaction and session behavior
+
+One native candidate lease per Hub serializes readiness work. A trusted controller
+checks the reviewed image profile, reconstitutes sealed source and starts an
+isolated candidate with the approved app's read-only data identity. It has no
+published port, mutable author home, Docker socket or controller credentials. Its
+root watchdog bounds the whole check to the remaining cold-readiness lease. The
+app process runs as the registered native UID with CPU/memory/PID/scratch limits,
+read-only image/source and existing allowlisted egress.
+
+The candidate tests anonymous denial and authenticated native Marimo run-mode
+readiness, executes the sealed notebook and compares the declared governed query
+with the reviewed expected metrics hash. Native probe authorization binds the
+short-lived candidate to the exact app data login and current authority. It is
+not a simulated Hub permission or a user-selected executable.
+
+After the probe stops, the controller verifies container removal, removes projected
+secrets and unused candidate network/source cache, and closes its admission
+attempt without refunding retained charges. Only then may SQL record readiness.
+Activation checks that the review, source/data policies, identities, audience,
+groups, resource policies and expected app version still match. Readiness expires
+after 30 seconds. An unhealthy, cancelled, expired or stale candidate never
+changes the accepted release.
+
+Deployment uses an explicit reset policy. Existing viewer sessions lose authority
+for the previous release/version and reconnect through the stable app URL. Their
+widget/Python state is ephemeral. The gateway denies old routes immediately and
+the existing watchdog/reconciler removes old sessions. Rollback requalifies retained
+source under current data/audience authority; it cannot restore revoked grants.
+Unpublish immediately denies routing and reconciles owned viewer resources while
+retaining release/source/audit history under policy.
+
+Status exposes bounded candidate states/failure codes and operation IDs. No source,
+tokens, database credentials, query rows or notebook outputs enter this interface.
+If a controller dies, the candidate watchdog stops its processes; subsequent
+reconciliation removes expired containers/bundles and closes retained attempts.
+An interrupted cleanup remains nonterminal until it is reconciled.
+
+## Migration and qualification
+
+The schema owner applies `jobs/common/dashboard/migrations/0002_release_readiness.sql`
+once after the original dashboard schema, using `dashboard.admin.upgrade_readiness`.
+Reapply `grant_controller` for each registered controller. The migration removes
+controller execution of the previous unchecked activation/unpublish functions;
+publishers and app data identities cannot attest readiness or mutate registry rows.
+Existing app data accounts receive only the narrow probe authorization function.
+Do not apply this migration to a live environment without its normal reviewed plan,
+backup/rollback and exact runtime/configuration selection.
+
+Local SQL tests cover missing readiness, direct primitive bypass, contention and
+idempotency, wrong result/authentication, cancellation, expiration, current grant/
+group/source drift, precise app-login binding and cleanup-before-commit. SQL-only
+test attestations are fixture setup, not evidence of an actual image run. The
+Linux CI lane runs the actual candidate transaction, unhealthy update, update,
+current-grant rollback and unpublish in the frozen image, alongside real browser
+viewer isolation. Retain each run's exact source/image/configuration and original
+failures; skipped or missing native cases do not count as a pass.
+
+Ten-viewer/load/recovery and the separate five-day dashboard pilot remain mandatory.
+The current shared `small` admission default is four concurrent jobs, with an
+eight-CPU environment ceiling and two attempts per cost owner. Do not bypass those
+controls or silently raise production capacity to make a load test pass. The
+ten-viewer host/admission allocation and viewer cost attribution must be qualified
+explicitly. Existing JPR-030 dates/observations and its frozen runtime are separate.

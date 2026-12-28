@@ -18,6 +18,12 @@ from jobs.common.workspaces.store import Registry as IndividualRegistry
 
 
 class DashboardBroker(Broker):
+    def reconcile(self):
+        from jobs.common.dashboard.lifecycle import Lifecycle
+
+        Lifecycle(self).reconcile()
+        super().reconcile()
+
     def registry(self):
         return Registry(self.config, self.env)
 

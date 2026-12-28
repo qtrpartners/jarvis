@@ -55,6 +55,8 @@ class Release(Model):
         "Session state resets on reconnect or deployment."
     )
     cache_mode: Literal["bypass"] = "bypass"
+    readiness_parameters: dict = Field(default_factory=dict)
+    readiness_metrics_sha256: Digest | None = None
 
     @model_validator(mode="after")
     def closure(self):
@@ -72,4 +74,9 @@ class Release(Model):
         from jobs.common.dashboard.parameters import schema
 
         schema(self.parameter_schema, maximum=self.limits.max_parameters)
+        from jobs.common.dashboard.parameters import validate
+
+        validate(
+            self.readiness_parameters, self.parameter_schema, byte_limit=self.limits.widget_bytes
+        )
         return self

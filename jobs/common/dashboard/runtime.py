@@ -24,6 +24,23 @@ from jobs.common.research.models import ResearchError
 
 def permission(event=None, query=None):
     body, claims, _ = settings()
+    if "candidate" in body:
+        # Only the root-written, read-only candidate descriptor selects this
+        # path. Native SQL binds this short lease to the app's own data login;
+        # neither an environment flag nor a browser can create probe authority.
+        from jobs.common.data_access.incremental import StateStore
+
+        policy = AnalysisPolicy.from_env()
+        assert policy.governance is not None
+        store = StateStore(policy.governance.authority, os.environ)
+        try:
+            if store.connection.execute(
+                "SELECT dashboard_probe_authorize(%s)", (body["candidate"],)
+            ).fetchone() != (True,):
+                raise ResearchError("dashboard candidate permission unavailable")
+        finally:
+            store.close()
+        return body, claims
     binding = body["binding"]
     with httpx.Client(trust_env=False, timeout=2, follow_redirects=False) as client:
         reply = client.request(
