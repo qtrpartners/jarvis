@@ -1207,6 +1207,11 @@ maps every section-12 capability to one accountable work item and acceptance tes
   owner-acceptance gates.
 - **P8.9 / REX-009 — Publish live Marimo dashboards.** Required; in progress under the
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
+  DASH-002's owner workflow, isolated authenticated candidate checks and transactional
+  update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
+  at source `95e6633`. Its registry/controller recovery also passes. Ten-viewer cold
+  admission/load remains unqualified; the current continuation and final provider,
+  browser/pilot and owner gates still require their own evidence.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session

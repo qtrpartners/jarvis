@@ -61,3 +61,26 @@ def test_release_schema_is_current():
         json.loads(Path("schemas/dashboard-release.v1.json").read_text())
         == Release.model_json_schema()
     )
+
+
+def test_prepare_uses_the_documented_explicit_provenance_options(monkeypatch, tmp_path):
+    configuration = tmp_path / "app.json"
+    configuration.write_text('{"app":"demo"}')
+    calls = []
+    monkeypatch.setattr(dashboard, "prepare_release", lambda *args: calls.append(args) or "a" * 32)
+    result = CliRunner().invoke(
+        app,
+        [
+            "dashboard",
+            "prepare",
+            str(tmp_path),
+            "--manifest",
+            "file:///owned/manifest.json",
+            "--configuration",
+            str(configuration),
+            "--retention",
+            "published_v1",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert calls == [("file:///owned/manifest.json", tmp_path, {"app": "demo"}, "published_v1")]

@@ -1,5 +1,6 @@
 -- Optional owner-approved shared capacity; defaults and daily charges are unchanged.
 BEGIN;
+CREATE INDEX dashboard_query_completion ON workspace_event(session_id,operation);
 CREATE TABLE resource_capacity (
  scope TEXT PRIMARY KEY CHECK(scope IN ('dev','stage','prod')),
  config JSONB NOT NULL, sha256 TEXT NOT NULL

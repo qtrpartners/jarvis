@@ -4,6 +4,8 @@ import asyncio
 import math
 import sys
 import time
+from contextlib import suppress
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -11,6 +13,25 @@ import pytest
 from jobs.common.dashboard.store import Registry
 from jobs.common.resources import Admission, ResourceError, cost_labels
 from tests.test_collaboration.test_linux import token
+
+
+async def current(page):
+    return int(
+        await page.get_by_role("slider").evaluate(
+            "element => element.getAttribute('aria-valuenow') ?? element.value"
+        )
+    )
+
+
+async def step(page, scale, f):
+    old = await current(page)
+    await page.get_by_role("slider").focus()
+    started = time.monotonic()
+    await page.keyboard.press("ArrowRight" if scale > old else "ArrowLeft")
+    await page.get_by_text(
+        f"Mean close: {f['release'].manifest.metrics['mean_close'] * scale:.4f}", exact=True
+    ).wait_for(timeout=30000)
+    return time.monotonic() - started
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
@@ -32,7 +53,15 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         )
         if "/oauth2/authorize" in page.url:
             await page.locator('button[type="submit"],input[type="submit"]').first.click()
-        await page.get_by_role("slider").wait_for(timeout=120000)
+        try:
+            await page.get_by_role("slider").wait_for(timeout=120000)
+        except Exception:
+            evidence.setdefault("load_readiness_failure", {})[str(index)] = {
+                "at_oauth": urlsplit(page.url).path == "/hub/api/oauth2/authorize",
+                "at_dashboard": urlsplit(page.url).path.endswith("/dashboard/"),
+                "slider_count": await page.get_by_role("slider").count(),
+            }
+            raise
         await page.get_by_text(
             f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}", exact=True
         ).wait_for(timeout=30000)
@@ -41,17 +70,37 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         return page, seconds
 
     extra = []
+    activity_lock = asyncio.Lock()
+    stopped = asyncio.Event()
+
+    async def activity():
+        # Cold readiness and idle expiration are independent budgets. Exercise
+        # real widgets while admitting the cohort so earlier viewers stay active.
+        while not stopped.is_set():
+            async with activity_lock:
+                pages = [*first_pages, *extra]
+                values = await asyncio.gather(*(current(page) for page in pages))
+                await asyncio.gather(
+                    *(
+                        step(page, value + 1 if value < 9 else value - 1, f)
+                        for page, value in zip(pages, values, strict=True)
+                    )
+                )
+                evidence["preload_activity_rounds"] = evidence.get("preload_activity_rounds", 0) + 1
+            with suppress(TimeoutError):
+                await asyncio.wait_for(stopped.wait(), timeout=20)
+
+    heartbeat = asyncio.create_task(activity())
     try:
-        tasks = [asyncio.create_task(open_viewer(i)) for i in range(2, 10)]
-        try:
-            opened = await asyncio.gather(*tasks)
-        except BaseException:
-            for task in tasks:
-                if not task.done():
-                    task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            raise
-        extra = [page for page, _ in opened]
+        opened = []
+        for index in range(2, 10):
+            value = await open_viewer(index)
+            opened.append(value)
+            extra.append(value[0])
+            if heartbeat.done():
+                await heartbeat
+        stopped.set()
+        await heartbeat
         with Registry(config, f["dashboard_env"]) as registry:
             sessions = registry.sessions()
             assert len(sessions) == 10
@@ -63,20 +112,13 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         finally:
             ledger.close()
 
-        async def widget(page, expected_scale):
-            await page.get_by_role("slider").focus()
-            started = time.monotonic()
-            await page.keyboard.press("ArrowRight")
-            await page.get_by_text(
-                f"Mean close: {f['release'].manifest.metrics['mean_close'] * expected_scale:.4f}",
-                exact=True,
-            ).wait_for(timeout=30000)
-            return time.monotonic() - started
-
-        # Alice is at three after the preceding isolation check; all others
-        # begin at two. Measure action-to-render, with one query per viewer.
+        pages = [*first_pages, *extra]
+        values = await asyncio.gather(*(current(page) for page in pages))
         timings = await asyncio.gather(
-            *(widget(page, 4 if i == 0 else 3) for i, page in enumerate([*first_pages, *extra]))
+            *(
+                step(page, value + 1 if value < 9 else value - 1, f)
+                for page, value in zip(pages, values, strict=True)
+            )
         )
         p95 = sorted(timings)[math.ceil(len(timings) * 0.95) - 1]
         evidence["ten_viewer_load"] = {
@@ -89,14 +131,26 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         }
         assert p95 <= 2
         for index, page in enumerate(first_pages):
-            await page.keyboard.press("ArrowLeft")
             expected = 3 if index == 0 else 2
-            await page.get_by_text(
-                f"Mean close: {f['release'].manifest.metrics['mean_close'] * expected:.4f}",
-                exact=True,
-            ).wait_for(timeout=30000)
+            while (value := await current(page)) != expected:
+                await step(page, value + 1 if value < expected else value - 1, f)
     finally:
         primary = sys.exc_info()[0]
+        with Registry(config, f["dashboard_env"]) as registry:
+            evidence["load_terminal_state_counts"] = dict(
+                registry.db.execute(
+                    "SELECT status,count(*) FROM workspace_session WHERE hub=%s GROUP BY status",
+                    (config.hub,),
+                ).fetchall()
+            )
+        stopped.set()
+        if not heartbeat.done():
+            heartbeat.cancel()
+        results = await asyncio.gather(heartbeat, return_exceptions=True)
+        if primary is None:
+            for result in results:
+                if isinstance(result, Exception):
+                    raise result
 
         async def stop(index):
             key = token(

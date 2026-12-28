@@ -26,6 +26,7 @@ class Viewer(Model):
 
 class Limits(Model):
     max_viewers: int = Field(default=10, ge=1, le=10)
+    max_starting: int = Field(default=2, ge=1, le=2)
     query_seconds: int = Field(default=30, ge=1, le=30)
     cold_seconds: int = Field(default=120, ge=1, le=120)
     revocation_seconds: int = Field(default=5, ge=1, le=5)

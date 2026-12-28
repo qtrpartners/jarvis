@@ -109,6 +109,8 @@ class StartingAccount(BaseHandler):
             with dashboards().registry() as registry:
                 record = registry.account(account)
                 limit = registry.release(record["release"]).limits.cold_seconds
+                if not registry.cold_capacity(identifier):
+                    raise web.HTTPError(429, "Dashboard cold-start capacity is busy; retry later")
             deadline = asyncio.get_running_loop().time() + limit
             self._starting_account = account
             try:
@@ -123,6 +125,16 @@ class StartingAccount(BaseHandler):
                     raise web.HTTPError(503, "Dashboard readiness unavailable")
             except TimeoutError:
                 raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
+            except (WorkspaceError, web.HTTPError):
+                # The native claim serializes the cap across controllers. A
+                # race after the optimistic precheck still returns bounded busy.
+                viewer(self, identifier)
+                with dashboards().registry() as registry:
+                    if not registry.cold_capacity(identifier):
+                        raise web.HTTPError(
+                            429, "Dashboard cold-start capacity is busy; retry later"
+                        ) from None
+                raise
             finally:
                 self._starting_account = None
         # Recheck after an asynchronous cold start. Revocation during startup

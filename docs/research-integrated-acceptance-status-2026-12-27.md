@@ -1,5 +1,20 @@
 # REX-008 engineering checkpoint — 2026-12-27
 
+## Latest native release checkpoint — December 28 UTC
+
+[The native qualification record](dashboard-release-qualification-2026-12-28.md)
+retains source `95e6633` and its exact CI merge/image identities. The two-viewer
+owner HTTP flow and real release transaction pass, including cancellation,
+hanging-candidate termination, update/rollback/unpublish and independent registry/
+controller recovery with current-grant reconciliation. That revision has 45
+successful checks and a failed ten-viewer cold-start trial. All three controlled
+reports, including the failure, are retained unchanged.
+
+The current continuation adds sealed two-slot cold admission and genuine browser
+widget activity while admitting the ten-viewer cohort. All ten must then query
+simultaneously within the unchanged warm p95 budget. Its native run, provider
+rollout, pilot dates/cost bounds and final owner decisions remain required.
+
 ## DASH-002 continuation
 
 Dashboard publication/release management is implemented for native qualification;
@@ -15,7 +30,8 @@ The fresh `dcf0ee7` collaboration run failed during the deliberate offline fault
 when an auto-waiting locator raced a transient dialog. The correction snapshots
 only the exact expected Dismiss buttons without waiting for the dialog to reappear;
 reconnect/convergence/revocation/recovery assertions and budgets are unchanged.
-That correction still requires its actual Linux CI result.
+The later native collaboration run at `95e6633` passes the actual corrected handler;
+earlier failures remain retained with their original source scope.
 
 The existing JPR-030 LaunchAgent was read back as registered, with zero runs and
 the approved December 28–31 / January 4 observations plus January 5 retirement.

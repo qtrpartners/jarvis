@@ -3,6 +3,8 @@
 Status: implemented for native qualification; full service/provider/pilot acceptance
 remains open. Reuses the dashboard registry, individual Hub authentication, sealed
 research releases, governed read-only app data identities and shared admission.
+See the [dated native qualification](dashboard-release-qualification-2026-12-28.md)
+for exact passing and failed source boundaries.
 
 ## Owner workflow
 
@@ -64,6 +66,11 @@ Activation checks that the review, source/data policies, identities, audience,
 groups, resource policies and expected app version still match. Readiness expires
 after 30 seconds. An unhealthy, cancelled, expired or stale candidate never
 changes the accepted release.
+
+The sealed `limits.max_starting` bounds cold sessions to at most two. A native
+claim holds that slot until a governed query finishes, not merely until the
+container starts. Excess cold requests receive a busy response. The ten-viewer
+active capacity and 120-second cold/two-second warm targets are unchanged.
 
 Deployment uses an explicit reset policy. Existing viewer sessions lose authority
 for the previous release/version and reconnect through the stable app URL. Their

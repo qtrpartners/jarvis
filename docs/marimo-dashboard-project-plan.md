@@ -3,8 +3,10 @@
 Status: required, in progress; added 2026-12-27. The synthetic design and numeric
 targets are owner-approved in ADR 0004. A partial native release/group/gateway/data
 implementation and two-viewer Linux slice pass in draft PR #156. Supported owner
-publication operations, complete lifecycle/load/recovery, five actual pilot days
-and service/provider acceptance remain open; see the
+publication, candidate readiness, rollback/unpublish and local native registry
+recovery have [exact component evidence](dashboard-release-qualification-2026-12-28.md).
+Ten-viewer/load, full provider recovery, five actual pilot days and final
+service/provider acceptance remain open; see the
 [controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
@@ -135,20 +137,21 @@ session at the same URL. Live Python memory/widget state is ephemeral. Registry,
 retention and source backups use existing reviewed operating foundations; a source
 checkpoint alone is not a complete service backup.
 
-Proposed CLI contract, not commands available today:
+Implemented owner CLI; deployment still requires the native rollout gates.
+Data disclosure/audience/readiness settings are sealed in the reviewed configuration:
 
 ```text
-ctl dashboard prepare PROJECT_DIR --entrypoint notebooks/marimo/study.py --name team-study
-ctl dashboard review CANDIDATE_ID --data-policy DATA_POLICY --audience AUDIENCE_POLICY
-ctl dashboard publish REVIEW_ID --environment stage
-ctl dashboard grant APP_ID --user USER_SUBJECT --role view
-ctl dashboard grant APP_ID --group GROUP_ID --role view
+ctl dashboard prepare PROJECT_DIR --manifest MANIFEST_URI --configuration APP_JSON --retention POLICY_ID
+ctl dashboard review RELEASE_ID
+ctl dashboard publish APP_ID REVIEW_ID --expected-version CURRENT_VERSION --request-id REQUEST_ID
+ctl dashboard grant APP_ID HUB --user USER_SUBJECT
+ctl dashboard grant APP_ID HUB --group GROUP_ID
 ctl dashboard open APP_ID
 ctl dashboard status APP_ID
-ctl dashboard revoke APP_ID --group GROUP_ID
-ctl dashboard publish UPDATED_REVIEW_ID --app APP_ID --expected-version CURRENT_VERSION
-ctl dashboard rollback APP_ID --release RELEASE_ID --expected-version CURRENT_VERSION
-ctl dashboard unpublish APP_ID --expected-version CURRENT_VERSION
+ctl dashboard revoke APP_ID HUB --group GROUP_ID
+ctl dashboard publish APP_ID UPDATED_REVIEW_ID --expected-version CURRENT_VERSION --request-id UPDATE_ID
+ctl dashboard rollback APP_ID RETAINED_RELEASE_REVIEW_ID --expected-version CURRENT_VERSION --request-id ROLLBACK_ID
+ctl dashboard unpublish APP_ID --expected-version CURRENT_VERSION --request-id UNPUBLISH_ID
 ```
 
 Grant changes remain limited to the approved audience envelope; expanding it needs

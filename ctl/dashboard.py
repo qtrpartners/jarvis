@@ -6,6 +6,7 @@ import json
 import os
 import re
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -30,7 +31,12 @@ def identifier(value):
 
 
 @app.command()
-def prepare(project: Path, manifest: str, configuration: Path, retention: str):
+def prepare(
+    project: Path,
+    manifest: Annotated[str, typer.Option()],
+    configuration: Annotated[Path, typer.Option()],
+    retention: Annotated[str, typer.Option()],
+):
     if configuration.is_symlink() or configuration.stat().st_size > 1_000_000:
         raise WorkspaceError("dashboard configuration is unsafe or too large")
     result = prepare_release(manifest, project, json.loads(configuration.read_bytes()), retention)

@@ -74,6 +74,28 @@ class Registry(WorkspaceRegistry):
         ).fetchone()[0]
         if count >= release.limits.max_viewers:
             raise WorkspaceError("dashboard viewer capacity exhausted")
+        if not self.cold_capacity(record["app"]):
+            raise WorkspaceError("dashboard cold-start capacity is busy")
+
+    def cold_capacity(self, app):
+        row = self.db.execute(
+            "SELECT active_release FROM dashboard_app WHERE id=%s AND hub=%s AND state='active'",
+            (app, self.config.hub),
+        ).fetchone()
+        if row is None:
+            raise WorkspaceError("dashboard unavailable")
+        release = self.release(row[0])
+        # A container being alive is insufficient: reserve its startup slot
+        # until the first governed query really finishes, or its lease ends.
+        cold = self.db.execute(
+            "SELECT count(*) FROM workspace_session s "
+            "JOIN dashboard_viewer v ON v.account=s.username "
+            "JOIN dashboard_app a ON a.id=v.app_id WHERE a.hub=%s AND s.status=ANY(%s) "
+            "AND NOT EXISTS(SELECT 1 FROM workspace_event e WHERE e.session_id=s.id "
+            "AND e.operation LIKE 'dashboard_query_finished:%%')",
+            (self.config.hub, list(LIVE)),
+        ).fetchone()[0]
+        return cold < release.limits.max_starting
 
     def release(self, identifier):
         raw = self.db.execute("SELECT dashboard_release_get(%s)", (identifier,)).fetchone()

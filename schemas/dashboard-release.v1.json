@@ -301,6 +301,13 @@
           "title": "Max Viewers",
           "type": "integer"
         },
+        "max_starting": {
+          "default": 2,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Max Starting",
+          "type": "integer"
+        },
         "query_seconds": {
           "default": 30,
           "maximum": 30,

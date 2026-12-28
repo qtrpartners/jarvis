@@ -10,6 +10,7 @@ from jobs.common.dashboard import admin
 from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.dashboard.store import Registry
 from jobs.common.resources import Admission, ResourceError, cost_labels
+from jobs.common.workspaces.models import WorkspaceError
 from tests.test_dashboard.test_lifecycle import start
 from tests.test_dashboard.test_registry import activate, allowed, publish
 
@@ -127,3 +128,32 @@ def test_ten_viewer_fixture_provisions_distinct_native_identities_and_sealed_bin
         author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
     for actor in ["bob", *("load_" + str(i) for i in range(2, 10))]:
         assert allowed(f, actor)
+
+
+def test_cold_start_quota_is_serialized_until_a_governed_query_finishes(dashboard):
+    from tests.test_dashboard.load_fixture import provision
+
+    f = dashboard
+    provision(f)
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+        author.grant(f["app"].hub, f["app"].id, "user", f["workspace_users"]["alice"].username)
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        first = registry.claim(f["accounts"]["alice"].username)
+        registry.claim(f["accounts"]["bob"].username)
+        assert not registry.cold_capacity(f["app"].id)
+        with pytest.raises(WorkspaceError, match="cold-start"):
+            registry.claim(f["accounts"]["load_2"].username)
+        # SQL fixture for the trusted SDK's completion event; actual queries
+        # and the browser-forgery denial remain in the Linux lane.
+        registry.event(
+            f["workspace_users"]["alice"].username,
+            f["app"].id,
+            "dashboard_query_finished:" + uuid.uuid4().hex,
+            first["id"],
+        )
+        registry.db.commit()
+        assert registry.cold_capacity(f["app"].id)
+        registry.claim(f["accounts"]["load_2"].username)

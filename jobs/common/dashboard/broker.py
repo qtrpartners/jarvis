@@ -27,8 +27,12 @@ class DashboardBroker(Broker):
     def reconcile(self):
         from jobs.common.dashboard.lifecycle import Lifecycle
 
-        Lifecycle(self).reconcile()
-        super().reconcile()
+        try:
+            Lifecycle(self).reconcile()
+        finally:
+            # A candidate-ledger fault cannot skip the established viewer
+            # reconciler's fail-closed native authority/resource checks.
+            super().reconcile()
 
     def registry(self):
         return Registry(self.config, self.env)

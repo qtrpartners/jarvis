@@ -20,6 +20,7 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
         registry = SimpleNamespace(
             account=lambda _: {"release": "retained"},
             release=lambda _: SimpleNamespace(limits=SimpleNamespace(cold_seconds=1)),
+            cold_capacity=lambda _: True,
         )
         monkeypatch.setattr(
             hub, "dashboards", lambda: SimpleNamespace(registry=lambda: nullcontext(registry))
@@ -59,3 +60,24 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
         assert len(checks) == 2 and handler._starting_account is None
 
     asyncio.run(run())
+
+
+def test_candidate_reconciliation_failure_cannot_skip_viewer_fail_closed_cleanup(monkeypatch):
+    from jobs.common.dashboard.broker import DashboardBroker
+    from jobs.common.dashboard.lifecycle import Lifecycle
+    from jobs.common.workspaces.broker import Broker
+    from jobs.common.workspaces.models import WorkspaceError
+
+    calls = []
+
+    def failed(_):
+        calls.append("candidate_authority_unavailable")
+        raise WorkspaceError("unavailable")
+
+    monkeypatch.setattr(Lifecycle, "reconcile", failed)
+    monkeypatch.setattr(Broker, "reconcile", lambda _: calls.append("viewer_fail_closed_cleanup"))
+    service = object.__new__(DashboardBroker)
+    service.config, service.env = None, {}
+    with pytest.raises(WorkspaceError):
+        service.reconcile()
+    assert calls == ["candidate_authority_unavailable", "viewer_fail_closed_cleanup"]
