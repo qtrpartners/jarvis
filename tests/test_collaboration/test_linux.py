@@ -280,10 +280,11 @@ async def browsers(f, config, evidence, restart):
                     # evaluate_all snapshots the matching buttons without waiting
                     # for a transient node to reappear. A locator action can race
                     # with Lab removing/replacing this expected offline dialog.
-                    count = await dialog.get_by_role(
-                        "button", name="Dismiss", exact=True
-                    ).evaluate_all(
-                        "buttons => { if (buttons.length === 1) buttons[0].click(); "
+                    count = await dialog.evaluate_all(
+                        "dialogs => { if (dialogs.length === 0) return 0; "
+                        "if (dialogs.length !== 1) return -1; "
+                        "const buttons = dialogs[0].querySelectorAll('button'); "
+                        "if (buttons.length === 1) buttons[0].click(); "
                         "return buttons.length; }"
                     )
                     assert count in {0, 1}

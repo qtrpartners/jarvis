@@ -133,7 +133,9 @@ END $$;
 CREATE FUNCTION dashboard_candidate_fail(cid TEXT,code TEXT DEFAULT 'candidate_unavailable') RETURNS VOID LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 BEGIN
- IF code NOT IN ('candidate_unavailable','authority','authentication','notebook','query','result')
+ IF code NOT IN ('candidate_unavailable','identity','image','source','network','admission','bundle',
+ 'container','probe','watchdog','cleanup','attestation','activation',
+ 'authority','authentication','notebook','query','result')
  THEN RAISE EXCEPTION 'invalid dashboard failure code'; END IF;
  UPDATE public.dashboard_candidate SET state='failed',failure_code=code
  WHERE id=cid AND public.workspace_controlled(hub) AND state IN ('checking','ready');

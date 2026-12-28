@@ -20,6 +20,16 @@ $$;
 REVOKE ALL ON FUNCTION resource_scope_capacity(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION resource_scope_capacity(TEXT) TO PUBLIC;
 
+ALTER FUNCTION dashboard_authority_hash(TEXT,TEXT) RENAME TO _dashboard_authority_hash_base;
+CREATE FUNCTION dashboard_authority_hash(rid TEXT,review TEXT) RETURNS TEXT LANGUAGE sql STABLE
+ SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+ SELECT encode(sha256(convert_to(public._dashboard_authority_hash_base(rid,review)||'/'||
+  coalesce(public.resource_scope_capacity(c.environment)::text,'default'),'UTF8')),'hex')
+ FROM public.dashboard_release r JOIN public.dashboard_app a ON a.id=r.app_id
+ JOIN public.workspace_controller c ON c.hub=a.hub WHERE r.id=rid
+$$;
+REVOKE ALL ON FUNCTION dashboard_authority_hash(TEXT,TEXT) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION dashboard_keep_active_hold() RETURNS TRIGGER LANGUAGE plpgsql
  SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 BEGIN

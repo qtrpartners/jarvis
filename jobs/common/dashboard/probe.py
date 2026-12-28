@@ -24,6 +24,29 @@ from jobs.common.research.models import ResearchError
 STAGE = "authority"
 
 
+def error_kind(error):
+    value = type(error).__name__
+    return (
+        value
+        if value
+        in {
+            "PermissionError",
+            "FileNotFoundError",
+            "ResearchError",
+            "WorkspaceError",
+            "ValueError",
+            "TypeError",
+            "KeyError",
+            "AttributeError",
+            "NameError",
+            "OperationalError",
+            "InsufficientPrivilege",
+            "TimeoutError",
+        }
+        else "Unavailable"
+    )
+
+
 def check():
     global STAGE
     from jobs.common.dashboard.runtime import Context, permission
@@ -96,8 +119,8 @@ def main():
     if sys.argv[1:] == ["--child"]:
         try:
             value = check()
-        except Exception:
-            print(json.dumps({"stage": STAGE}), file=sys.stderr)
+        except Exception as error:
+            print(json.dumps({"stage": STAGE, "kind": error_kind(error)}), file=sys.stderr)
             raise SystemExit(1) from None
         print(json.dumps(value, sort_keys=True))
         return 0
@@ -149,4 +172,8 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        print(json.dumps({"stage": "watchdog", "kind": error_kind(error)}), file=sys.stderr)
+        raise SystemExit(1) from None

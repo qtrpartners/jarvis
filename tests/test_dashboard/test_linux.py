@@ -288,6 +288,22 @@ async def browsers(f, config, evidence):
             async with httpx.AsyncClient(
                 trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
             ) as client:
+                management = await client.get(
+                    config.public_url + "/hub/api/dashboards/" + f["app"].id + "/releases"
+                )
+                assert management.status_code == 200
+                assert management.json()["active_release"] == release
+                assert management.json()["version"] == 1
+                bob_token = token(
+                    "sqlite:///" + str(config.root / "hub.sqlite"),
+                    f["workspace_users"]["bob"].username,
+                )
+                peer_management = await client.get(
+                    config.public_url + "/hub/api/dashboards/" + f["app"].id + "/releases",
+                    headers={"Authorization": "token " + bob_token},
+                )
+                assert peer_management.status_code == 403
+                evidence["owner_release_status_and_peer_management_denial"] = True
                 base = pages[0].url.split("/dashboard/", 1)[0]
                 own = next(s for s in sessions if s["username"] == f["accounts"]["alice"].username)
                 own_health = await client.get(base + "/dashboard/health")
@@ -456,6 +472,17 @@ async def browsers(f, config, evidence):
                     params={"session": own["id"]},
                 )
                 assert unavailable.status_code == 403
+                import uuid
+
+                body = {"action": "unpublish", "expected_version": 1, "request": uuid.uuid4().hex}
+                endpoint = config.public_url + "/hub/api/dashboards/" + f["app"].id + "/releases"
+                changed = await client.post(endpoint, json=body, timeout=45)
+                assert changed.status_code == 200 and changed.json()["version"] == 2
+                repeated = await client.post(endpoint, json=body, timeout=45)
+                assert repeated.status_code == 200 and repeated.json()["version"] == 2
+                final = await client.get(endpoint)
+                assert final.status_code == 200 and final.json()["state"] == "unpublished"
+                evidence["owner_http_unpublish_and_idempotent_retry"] = True
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

@@ -78,7 +78,10 @@ def test_viewer_ledger_attribution_uses_the_real_human_without_changing_data_ide
         author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
     broker = SimpleNamespace(registry=lambda: Registry(f["config"], f["dashboard_env"]))
     for actor, user in f["accounts"].items():
-        assert DashboardBroker.cost_owner(broker, user) == f["workspace_users"][actor].username
+        assert (
+            DashboardBroker.cost_owner(broker, user)
+            == f["workspace_users"][actor].analysis.principal
+        )
         assert user.analysis.principal == "dashboard_demo"
 
 

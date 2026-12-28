@@ -114,7 +114,7 @@ def test_bad_candidate_cannot_replace_accepted_service(dashboard, failure):
         assert allowed(f, "alice")
 
 
-@pytest.mark.parametrize("change", ["group", "grant", "data", "expiry"])
+@pytest.mark.parametrize("change", ["group", "grant", "data", "capacity", "expiry"])
 def test_authority_changes_between_readiness_and_switch_fail_closed(dashboard, change):
     f = dashboard
     release, review = publish(f)
@@ -134,6 +134,15 @@ def test_authority_changes_between_readiness_and_switch_fail_closed(dashboard, c
         f["owner"].execute(
             "UPDATE publication_dataset SET allow_report=FALSE WHERE login=%s",
             (f["accounts"]["alice"].analysis.governance.authority.user,),
+        )
+    elif change == "capacity":
+        admin.capacity(
+            f["owner"],
+            "dev",
+            max_cpu=10,
+            max_memory_gib=20,
+            small_concurrency=10,
+            approved_by="synthetic_owner",
         )
     else:
         f["owner"].execute(

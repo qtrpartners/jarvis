@@ -18,8 +18,9 @@ from jobs.common.workspaces.store import Registry as IndividualRegistry
 
 
 class CandidateFailure(WorkspaceError):
-    def __init__(self, stage):
+    def __init__(self, stage, kind="Unavailable"):
         self.stage = stage
+        self.kind = kind
         super().__init__("dashboard candidate readiness failed")
 
 
@@ -27,6 +28,7 @@ class Lifecycle:
     def __init__(self, broker):
         self.broker = broker
         self.config, self.env = broker.config, broker.env
+        self.stage = "identity"
 
     def call(self, statement, values=()):
         with self.broker.registry() as registry:
@@ -111,12 +113,15 @@ class Lifecycle:
         """No stable route, mutable home or controller credential is exposed."""
         from docker.types import LogConfig
 
+        self.stage = "identity"
         with IndividualRegistry(self.config, self.env) as registry:
             user, policy = registry.user(candidate["account"])
+            owner, _ = registry.user(candidate["actor"])
         if hashlib.sha256(user.model_dump_json().encode()).hexdigest() != release.data_bindings.get(
             user.username
         ):
             raise WorkspaceError("dashboard candidate data identity changed")
+        self.stage = "image"
         self.broker.image(policy)
         endpoints = {(endpoint.hostname, endpoint.port) for endpoint in policy.egress}
         if any(
@@ -128,16 +133,19 @@ class Lifecycle:
             ]
         ):
             raise WorkspaceError("dashboard candidate endpoint denied")
+        self.stage = "source"
         source = self.broker.source(candidate["release_id"], release)
+        self.stage = "network"
         network, hosts = self.broker.networks.ensure(user, policy)
         labels = cost_labels(
             policy.resource,
             {
                 "RP_ENV": policy.environment,
                 "RP_COST_PROJECT": policy.project,
-                "RP_COST_OWNER": candidate["actor"],
+                "RP_COST_OWNER": owner.analysis.principal,
             },
         )
+        self.stage = "admission"
         ledger = Admission(self.config.admission, self.env)
         attempt = None
         try:
@@ -150,6 +158,7 @@ class Lifecycle:
             raise
         finally:
             ledger.close()
+        self.stage = "bundle"
         directory = self.config.root / "dashboard-candidates" / candidate["id"]
         directory.parent.mkdir(mode=0o700, exist_ok=True)
         if directory.parent.is_symlink():
@@ -210,6 +219,7 @@ class Lifecycle:
             shutil.copyfile(ca, directory / "ca.pem")
             (directory / "ca.pem").chmod(0o444)
         shape = resource_class(policy.resource)
+        self.stage = "container"
         container = self.broker.client.containers.create(
             policy.image,
             ["-m", "jobs.common.dashboard.probe"],
@@ -247,6 +257,7 @@ class Lifecycle:
             },
         )
         container.start()
+        self.stage = "probe"
         while True:
             if self.call("SELECT dashboard_candidate_live(%s)", (candidate["id"],)) is not True:
                 raise WorkspaceError("dashboard candidate expired or revoked")
@@ -255,12 +266,36 @@ class Lifecycle:
                 if container.attrs["State"]["ExitCode"] != 0:
                     raw = container.logs(stdout=False, stderr=True, tail=1)
                     try:
-                        stage = json.loads(raw)["stage"] if len(raw) <= 256 else None
+                        payload = json.loads(raw) if len(raw) <= 256 else {}
+                        stage = payload.get("stage")
+                        kind = payload.get("kind", "Unavailable")
                     except (ValueError, KeyError, TypeError):
-                        stage = None
-                    if stage not in {"authority", "authentication", "notebook", "query", "result"}:
+                        stage, kind = None, "Unavailable"
+                    if stage not in {
+                        "watchdog",
+                        "authority",
+                        "authentication",
+                        "notebook",
+                        "query",
+                        "result",
+                    }:
                         stage = "candidate_unavailable"
-                    raise CandidateFailure(stage)
+                    if kind not in {
+                        "PermissionError",
+                        "FileNotFoundError",
+                        "ResearchError",
+                        "WorkspaceError",
+                        "ValueError",
+                        "TypeError",
+                        "KeyError",
+                        "AttributeError",
+                        "NameError",
+                        "OperationalError",
+                        "InsufficientPrivilege",
+                        "TimeoutError",
+                    }:
+                        kind = "Unavailable"
+                    raise CandidateFailure(stage, kind)
                 raw = container.logs(stdout=True, stderr=False, tail=1)
                 if len(raw) > 1024:
                     raise WorkspaceError("dashboard candidate reply exceeds its bound")
@@ -295,11 +330,14 @@ class Lifecycle:
             with self.broker.registry() as registry:
                 release = registry.release(candidate["release_id"])
             result = self.probe(candidate, release)
+            self.stage = "cleanup"
             self.cleanup(candidate)
+            self.stage = "attestation"
             self.call(
                 "SELECT dashboard_candidate_finish(%s,%s,%s)",
                 (request_id, result["metrics_sha256"], result["authenticated"]),
             )
+            self.stage = "activation"
             version = self.call(
                 "SELECT dashboard_activate(%s,%s,%s,%s,%s,%s)",
                 (self.config.hub, actor, app, review, expected_version, request_id),
@@ -309,10 +347,32 @@ class Lifecycle:
             # Cleanup must succeed before marking a failed operation terminal.
             # Otherwise its inspectable native lease remains for reconciliation.
             self.cleanup(candidate)
-            code = error.stage if isinstance(error, CandidateFailure) else "candidate_unavailable"
+            code = error.stage if isinstance(error, CandidateFailure) else self.stage
+            kind = error.kind if isinstance(error, CandidateFailure) else type(error).__name__
+            if kind not in {
+                "ResourceError",
+                "WorkspaceError",
+                "StateError",
+                "APIError",
+                "ImageNotFound",
+                "PermissionError",
+                "FileNotFoundError",
+                "ResearchError",
+                "ValueError",
+                "TypeError",
+                "KeyError",
+                "AttributeError",
+                "NameError",
+                "OperationalError",
+                "InsufficientPrivilege",
+                "TimeoutError",
+                "UndefinedFunction",
+                "UniqueViolation",
+            }:
+                kind = "Unavailable"
             self.call("SELECT dashboard_candidate_fail(%s,%s)", (request_id, code))
             raise WorkspaceError(
-                f"dashboard candidate failed ({code}); previous release retained"
+                f"dashboard candidate failed ({code}/{kind}); previous release retained"
             ) from None
 
     def unpublish(self, actor, app, expected_version, request_id):
