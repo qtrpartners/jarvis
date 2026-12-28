@@ -85,7 +85,7 @@ def mint_token(database, username):
         db.close()
 
 
-def execute(server, token, code):
+def execute(server, token, code, *, keep_kernel=False):
     with httpx.Client(
         trust_env=False, timeout=30, headers={"Authorization": "token " + token}
     ) as client:
@@ -95,16 +95,17 @@ def execute(server, token, code):
         try:
             return execute_kernel(server, token, code, kernel)
         finally:
-            # Every probe owns its kernel. Keeping completed kernels accumulates
-            # their threads against the very PID limit exercised by this test.
+            # Ordinary probes own and remove their kernels. The two explicit
+            # lifetime probes keep theirs under the original container lease.
             original_failure = sys.exc_info()[0] is not None
-            try:
-                stopped = client.delete(server.rstrip("/") + "/api/kernels/" + kernel)
-                if not original_failure:
-                    assert stopped.status_code in {204, 404}, stopped.status_code
-            except httpx.HTTPError:
-                if not original_failure:
-                    raise
+            if not keep_kernel or original_failure:
+                try:
+                    stopped = client.delete(server.rstrip("/") + "/api/kernels/" + kernel)
+                    if not original_failure:
+                        assert stopped.status_code in {204, 404}, stopped.status_code
+                except httpx.HTTPError:
+                    if not original_failure:
+                        raise
 
 
 def execute_kernel(server, token, code, kernel):
@@ -375,6 +376,7 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         'pathlib.Path("/home/workspace/activity.py").write_text(str(n));time.sleep(1)\'],'
         "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
         "print('SOURCE_ACTIVITY')",
+        keep_kernel=True,
     )
     time.sleep(12)
     source_container = controller.client.containers.get(source_session["container_id"])
@@ -390,6 +392,7 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         "'import time;end=time.monotonic()+100\\nwhile time.monotonic()<end:pass'],"
         "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
         "print('BUSY_CHILD')",
+        keep_kernel=True,
     )
     restart()
     with Registry(config, env) as registry:
