@@ -289,12 +289,10 @@ def without_backend_cookies(response):
 class DashboardExtension(ExtensionApp):
     name = "jobs.common.dashboard.server"
 
-    def initialize(self):
-        super().initialize()
+    def initialize_handlers(self):
+        assert self.serverapp is not None
         for handler in self.serverapp.log.handlers:
             handler.addFilter(BoundaryLogFilter())
-
-    def initialize_handlers(self):
         settings()
         fd = os.open(TOKEN, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "w") as stream:
