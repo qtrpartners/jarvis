@@ -1,10 +1,50 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: DASH-002 has native component evidence. Ten active viewers now pass cold
-readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
-remain open; the measured hot-path continuation needs its new native result.
+Status: DASH-002 publication/release management and the native ten-viewer component
+gate pass at `a87e7f6`. Full service/provider deployment, independent provider host
+recovery, five actual dashboard pilot days and explicit acceptance remain open.
 
-## Latest correction checkpoint
+## Passing native component checkpoint
+
+Source `a87e7f6b2bf9da6cec7b7806e5491ead94b73936`, CI merge
+`426624374165bd26ac041a714899c9773a3d5e9e`, frozen image
+`sha256:7a58bc0b12f69313f482b484382578055ca341d2d8d01d66e060c93f12d07834`.
+[Workflow 52241664887](https://github.com/qtrpartners/jarvis/actions/runs/52241664887)
+passes all three actual Linux/image/browser cases in 498.54 seconds. The
+[three unchanged reports and hashes](evidence/research/dash002-2026-12-28/sourcea87-provenance.json)
+retain their exact fixture/image/lock/inventory scope.
+All **46 PR checks pass** at this source; the CI merge/source trees match. Two
+initial jobs failed fetching the same pinned public `ggstyle` dependency with
+HTTP 403 before tests/build completion. Each passed its one same-source retry;
+pins, access settings and authentication were unchanged. Their original job/run
+identities remain in provenance.
+
+| Gate | Actual result |
+|---|---|
+| Ten viewers | Ten distinct running native sessions, one simultaneous query each; eleventh shared admission denied |
+| Original warm p95 | **1.98630218 seconds**, passing the unchanged two-second locator/input boundary |
+| Cold readiness | Maximum **24.800 seconds** across the ten-viewer cohort |
+| Post-load group/data revocation | **0.570 / 1.138 seconds** with the two retained viewers; the unaffected peer remains usable |
+| Actual publication | **10.725 seconds**, authenticated notebook and deterministic governed-query readiness before activation |
+| Failure/cancellation | Unhealthy candidate preserves accepted service; cancellation **0.351 seconds**; hanging candidate stopped in **120.328 seconds** |
+| Release management | Owner status, peer-management denial, update, current-grant rollback, unpublish and durable retry pass |
+| Independent registry/controller recovery | **11.399 seconds**; owned schema destroyed/restored, stale grants blocked, post-backup revoke reapplied, controller root replaced and exact source reproduced |
+| Cleanup and charges | Zero owned containers/networks/homes/projected credentials; admission counts and charges retained |
+
+The actual runner has four CPUs/affinity CPUs and 16,464,269,312 bytes RAM.
+Trusted query intervals are 0.601–0.779 seconds; viewer CPU is 0.148–0.158
+seconds with zero throttling. This is one ten-query batch, not a soak or five-day
+pilot. The optional visible-DOM diagnostic is null for all ten native views and
+supplies no measurement; it was not used to pass the original gate. The numeric
+targets, original assertion and all prior failures are retained.
+
+The follow-up fixture retains all ten viewers through group revocation, requires
+nine peers to survive, removes the first viewer's source grant while eight load
+peers survive, then requires owner HTTP unpublish to stop all eight. It uses the
+same five-second revocation and original load gates. This stronger active-peer
+case needs its own new native run; it is not supplied by the `a87e7f6` report.
+
+## Previous correction checkpoint
 
 Source `13c8b19`, CI merge `4a1eb64a6e6180174e77520bbcfdd9433d3df501`, image
 `sha256:e3ef464428d33273983e46aa2800400ad97d7ae029cacf9c151ee6a33eb586b0`.

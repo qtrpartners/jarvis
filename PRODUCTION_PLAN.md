@@ -1209,9 +1209,10 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
   DASH-002's owner workflow, isolated authenticated candidate checks and transactional
   update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
-  at sources `95e6633`, `175a9f5` and `6823c05`. Registry/controller recovery also
-  passes. Ten viewers meet cold readiness and deny an eleventh admission, but warm
-  p95 fails; measured component/runner diagnostics precede another optimization.
+  at source `a87e7f6`. Registry/controller recovery also passes. The native trial
+  proves ten active viewers, 1.986-second warm p95, at most 24.800-second cold
+  readiness, denied eleventh admission, live revocation and zero owned residue.
+  Its original two-second gate and all prior failures remain retained.
   The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
   28–31 / January 4 dates. Its exact deployment/cost bound, actual observations
   and final provider, browser and owner gates remain required.
@@ -1225,8 +1226,8 @@ maps every section-12 capability to one accountable work item and acceptance tes
   is denied, user/group removal closes access, and host replacement recovers the
   URL and retained release. Require the five-working-day staging pilot and named
   research/security/data/operations acceptance; qualify providers under REX-008.
-  Draft PR #156 implements a partial native release/group/gateway/data slice;
-  its two-viewer Linux proof does not establish complete service or deployment
+  Draft PR #156 implements the native release/group/gateway/data component slice;
+  its Linux/browser proof does not establish complete service or deployment
   acceptance. The [engineering checkpoint](docs/research-integrated-acceptance-status-2026-12-27.md)
   retains exact proof scope and remaining blocking gates.
 

@@ -2,6 +2,18 @@
 
 ## Latest native release checkpoint — December 28 UTC
 
+Source `a87e7f6` passes all three actual Linux/image/browser dashboard cases:
+ten active viewers, original warm p95 **1.986 seconds**, maximum cold **24.800
+seconds**, denied eleventh admission, group/source revocation **0.570/1.138
+seconds**, candidate cancellation and hanging-candidate termination, working
+release preservation, update/rollback/unpublish and independent registry/controller
+recovery **11.399 seconds**. All owned resource/credential cleanup is zero and
+charges remain retained. The optional DOM diagnostic remains null and is not
+qualification evidence. [Exact unchanged reports](dashboard-release-qualification-2026-12-28.md)
+retain source, CI merge, image/lock/inventory, all prior failures and one-batch scope.
+Full provider/host acceptance, five actual dashboard observations and explicit
+acceptance remain open; calendar approval alone supplies none of these events.
+
 Source `13c8b19` has 45 passing checks and a failed 2.509-second warm p95. Native
 query intervals improve to 0.920–1.100 seconds and widget HTTP to 0.444–0.629
 seconds; release/recovery, two-viewer access and zero cleanup residue pass again.

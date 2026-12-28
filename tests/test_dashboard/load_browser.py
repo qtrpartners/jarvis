@@ -122,6 +122,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
                 await asyncio.wait_for(stopped.wait(), timeout=20)
 
     heartbeat = asyncio.create_task(activity())
+    retained = False
     try:
         opened = []
         for index in range(2, 10):
@@ -194,6 +195,8 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             expected = 3 if index == 0 else 2
             while (value := await current(page)) != expected:
                 await step(page, value + 1 if value < expected else value - 1, f)
+        retained = True
+        evidence["load_peers_retained_for_revocation_and_unpublish"] = True
     finally:
         primary = sys.exc_info()[0]
         with Registry(config, f["dashboard_env"]) as registry:
@@ -225,9 +228,12 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
                 )
                 assert reply.status_code == 200
 
-        cleanup = await asyncio.gather(*(stop(i) for i in range(2, 10)), return_exceptions=True)
-        evidence["load_cleanup_errors"] = sum(isinstance(value, BaseException) for value in cleanup)
-        if primary is None:
-            assert evidence["load_cleanup_errors"] == 0
-            with Registry(config, f["dashboard_env"]) as registry:
-                assert len(registry.sessions()) == 2
+        if not retained:
+            cleanup = await asyncio.gather(*(stop(i) for i in range(2, 10)), return_exceptions=True)
+            evidence["load_cleanup_errors"] = sum(
+                isinstance(value, BaseException) for value in cleanup
+            )
+            if primary is None:
+                assert evidence["load_cleanup_errors"] == 0
+                with Registry(config, f["dashboard_env"]) as registry:
+                    assert len(registry.sessions()) == 2

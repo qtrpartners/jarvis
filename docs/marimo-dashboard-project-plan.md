@@ -2,10 +2,11 @@
 
 Status: required, in progress; added 2026-12-27. The synthetic design and numeric
 targets are owner-approved in ADR 0004. A partial native release/group/gateway/data
-implementation and two-viewer Linux slice pass in draft PR #156. Supported owner
-publication, candidate readiness, rollback/unpublish and local native registry
-recovery have [exact component evidence](dashboard-release-qualification-2026-12-28.md).
-Ten-viewer/load, full provider recovery, five actual pilot days and final
+implementation passes in draft PR #156. Supported owner publication, candidate
+readiness, rollback/unpublish, ten active viewers at 1.986-second warm p95 and
+local native registry/controller recovery have
+[exact component evidence](dashboard-release-qualification-2026-12-28.md) at `a87e7f6`.
+Sustained operations, full provider recovery, five actual pilot days and final
 service/provider acceptance remain open; see the
 [controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
 Authority: P8.9 / REX-009 and section 12 item 19 of the

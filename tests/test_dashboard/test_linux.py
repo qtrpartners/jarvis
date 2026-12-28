@@ -435,6 +435,9 @@ async def browsers(f, config, evidence):
             assert not any(s["username"] == f["accounts"]["bob"].username for s in remaining)
             evidence["group_revocation_seconds"] = round(time.monotonic() - revoked_at, 3)
             assert evidence["group_revocation_seconds"] <= 5
+            if f.get("load"):
+                assert len(remaining) == 9
+                evidence["group_revocation_preserves_nine_live_peers"] = True
             await pages[0].get_by_role("slider").focus()
             await pages[0].keyboard.press("ArrowRight")
             await (
@@ -458,10 +461,17 @@ async def browsers(f, config, evidence):
             while time.monotonic() < end:
                 with Registry(config, f["dashboard_env"]) as registry:
                     remaining = registry.sessions()
-                if not remaining:
+                if not any(s["username"] == f["accounts"]["alice"].username for s in remaining):
                     break
                 await asyncio.sleep(0.1)
-            assert not remaining
+            assert not any(s["username"] == f["accounts"]["alice"].username for s in remaining)
+            if f.get("load"):
+                assert {s["username"] for s in remaining} == {
+                    f["accounts"]["load_" + str(index)].username for index in range(2, 10)
+                }
+                evidence["source_revocation_preserves_eight_live_peers"] = True
+            else:
+                assert not remaining
             evidence["source_policy_revocation_seconds"] = round(time.monotonic() - revoked_at, 3)
             assert evidence["source_policy_revocation_seconds"] <= 5
             async with httpx.AsyncClient(
@@ -483,6 +493,10 @@ async def browsers(f, config, evidence):
                 final = await client.get(endpoint)
                 assert final.status_code == 200 and final.json()["state"] == "unpublished"
                 evidence["owner_http_unpublish_and_idempotent_retry"] = True
+                with Registry(config, f["dashboard_env"]) as registry:
+                    assert not registry.sessions()
+                if f.get("load"):
+                    evidence["unpublish_stops_eight_retained_load_peers"] = True
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

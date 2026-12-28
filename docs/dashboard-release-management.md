@@ -1,7 +1,8 @@
 # Dashboard publication and release management
 
-Status: implemented for native qualification; full service/provider/pilot acceptance
-remains open. Reuses the dashboard registry, individual Hub authentication, sealed
+Status: publication/release management and the native ten-viewer component gate
+pass at `a87e7f6`; full service/provider/pilot acceptance remains open. Reuses the
+dashboard registry, individual Hub authentication, sealed
 research releases, governed read-only app data identities and shared admission.
 See the [dated native qualification](dashboard-release-qualification-2026-12-28.md)
 for exact passing and failed source boundaries.
@@ -125,7 +126,9 @@ current-grant rollback and unpublish in the frozen image, alongside real browser
 viewer isolation. Retain each run's exact source/image/configuration and original
 failures; skipped or missing native cases do not count as a pass.
 
-Ten-viewer/load/recovery and the separate five-day dashboard pilot remain mandatory.
+The declared ten-viewer component trial and registry/controller recovery pass in
+the dated qualification. Full provider host/registry recovery, sustained operations
+and the separate five-day dashboard pilot remain mandatory.
 The current shared `small` admission default is four concurrent jobs, with an
 eight-CPU environment ceiling and two attempts per cost owner. Do not bypass those
 controls or silently raise production capacity to make a load test pass. The
