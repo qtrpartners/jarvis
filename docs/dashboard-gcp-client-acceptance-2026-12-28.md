@@ -152,3 +152,19 @@ other 45 checks pass. Twelve local macOS 15.1 arm64 host/CLI tests pass at the e
 #158 head, but they do not establish macOS 26 support or silently waive its check.
 An owner-approved exact-head infrastructure exception would need an explicit
 rationale, scope and expiry before any merge relying on it. None is granted here.
+
+## Third bounded Firefox correction
+
+At `ec161fa` / CI merge `f6a0572`, Chromium and actual Chrome pass all managed
+cases. Firefox passes the two-viewer security journey (cold 22.026/21.235 seconds)
+and release transaction; its ten-viewer case times out waiting for whole-document
+load during admission. The original report retains an idle session and six
+per-load cleanup errors; final fixture cleanup still records zero owned resources.
+
+The third bounded correction separates exact route commitment from actual
+application readiness, then retains the existing real slider, governed-query
+result and original 120-second total cold bound. The predicate inspects path,
+not matching query text. Navigation and widget failures get bounded booleans/counts
+without URL queries, credentials or widget payloads. Harness hashes now include
+all load-driver files. Twenty-eight focused checks pass. Another failing native
+trial requires reassessment rather than another unchanged retry or lower gate.

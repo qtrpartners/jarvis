@@ -51,7 +51,15 @@ def harness_identity():
     root = Path(__file__).resolve().parents[2]
     files = [
         "tests/test_dashboard/" + name
-        for name in ["browser_runtime.py", "safari_probe.py", "test_run_mode.py", "test_linux.py"]
+        for name in [
+            "browser_runtime.py",
+            "safari_probe.py",
+            "test_run_mode.py",
+            "test_linux.py",
+            "load_browser.py",
+            "load_diagnostics.py",
+            "load_qualification.py",
+        ]
     ]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     dirty = subprocess.check_output(

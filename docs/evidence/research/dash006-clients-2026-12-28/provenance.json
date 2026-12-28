@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-12-28T19:18:27.081702+00:00",
-  "scope": "client component and Linux functional observations; retained original failures; no full provider/client or owner acceptance",
+  "captured_at": "2026-12-28T19:46:27.504217+00:00",
+  "scope": "client and Linux functional observations with original failures; no full provider/client or owner acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
       "bytes": 313,
@@ -29,6 +29,22 @@
     "ci-782013e-tenancy-disposition.json": {
       "bytes": 730,
       "sha256": "174033f1797a787e1d698bccf2f068792206bb1a687e45239cb65921dddd6e12"
+    },
+    "ci-ec161fa-firefox-dashboard-native-load.json": {
+      "bytes": 15165,
+      "sha256": "a3ac2479546a8fe94d3ec494148ed4e65a6e0a900935cc51e3c92ac9a758890c"
+    },
+    "ci-ec161fa-firefox-dashboard-native-slice.json": {
+      "bytes": 15491,
+      "sha256": "70f59711f2101f332727099c4a91ecbb958b6ae2134d84dcd569c00cea94f2fa"
+    },
+    "ci-ec161fa-firefox-dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "abdab3d7bea24f0f1d4a120ddd8d6cb2c09a4122a3130643c44a2c3961a86aad"
+    },
+    "ci-ec161fa-firefox-disposition.json": {
+      "bytes": 863,
+      "sha256": "b8229e195f6ff8cdfd560f777dc3190d890a901ed9d296c47255aef70d5ef27d"
     },
     "docker-recovery-cleanup.json": {
       "bytes": 541,
