@@ -20,6 +20,13 @@ def dashboard_or_consent(url):
     return path.endswith("/dashboard/") or path == "/hub/api/oauth2/authorize"
 
 
+async def wait_for_dashboard_route(page):
+    """Observe routing; callers must still prove real widget/query readiness."""
+    await page.wait_for_url(dashboard_or_consent, wait_until="commit", timeout=120000)
+    if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
+        await page.locator('button[type="submit"],input[type="submit"]').first.click()
+
+
 async def current(page):
     return int(
         await page.get_by_role("slider").evaluate(
@@ -132,9 +139,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             )
             # Routing and application readiness are separate observations. A
             # browser's whole-document load event is not widget/query readiness.
-            await page.wait_for_url(dashboard_or_consent, wait_until="commit", timeout=120000)
-            if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
-                await page.locator('button[type="submit"],input[type="submit"]').first.click()
+            await wait_for_dashboard_route(page)
             stage = "widget"
             await page.get_by_role("slider").wait_for(timeout=120000)
         except Exception:

@@ -1,0 +1,21 @@
+{
+  "head": "54b62d752f1642a81ba5d4fef4c14e6e2cd0e61c",
+  "ci_merge": "7d671502b75a83564bfb3fbc06d4d860de97bf92",
+  "run": 52371909475,
+  "job": 161990010531,
+  "ci_summary": {
+    "success": 49,
+    "failure": 1,
+    "macos_26": "success"
+  },
+  "two_viewer_security_journey": "pass",
+  "release_transaction": "pass",
+  "ten_viewer_load": "failed in initial actor routing; test_linux.browsers still used default whole-document load wait",
+  "cleanup": "final fixture reports zero owned containers/networks/home images and no cleanup errors",
+  "reassessment": "Three bounded corrections exhausted. Retained failure, inspected initial and extra viewer paths, and ran a separate controlled native Firefox navigation experiment before further correction.",
+  "new_evidence": "Firefox 146.0.1 loopback experiment: visible slider/result with pending resource; default URL wait times out, commit wait succeeds; load finishes after resource release. This is not proof of the exact CI root cause or application qualification.",
+  "next_correction": "Use one route-commit helper for both initial and extra viewers; retain real readiness/query assertions, total cold bound and safe initial-navigation diagnostics.",
+  "runtime_changed": false,
+  "numeric_gates_changed": false,
+  "owner_acceptance": false
+}

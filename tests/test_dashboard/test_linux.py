@@ -28,6 +28,7 @@ from tests.test_dashboard.browser_runtime import (
     launch_options,
     selected_browser,
 )
+from tests.test_dashboard.load_browser import activity_diagnostic, wait_for_dashboard_route
 from tests.test_dashboard.test_registry import activate, publish
 from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
 
@@ -205,15 +206,14 @@ async def browsers(f, config, evidence):
                 await page.get_by_role("button", name="Open dashboard", exact=True).click(
                     timeout=125000
                 )
-                await page.wait_for_url(
-                    lambda url: (
-                        urlsplit(url).path.endswith("/dashboard/")
-                        or urlsplit(url).path == "/hub/api/oauth2/authorize"
-                    ),
-                    timeout=120000,
-                )
-                if "/hub/api/oauth2/authorize" in page.url:
-                    await page.locator('button[type="submit"],input[type="submit"]').first.click()
+                try:
+                    await wait_for_dashboard_route(page)
+                except Exception:
+                    expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
+                    state = await activity_diagnostic(page, 2, expected)
+                    state["stage"] = "navigation"
+                    evidence.setdefault("initial_readiness_failure", {})[actor] = state
+                    raise
                 widget = asyncio.create_task(page.get_by_role("slider").wait_for(timeout=120000))
                 rejected = asyncio.create_task(denied.wait())
                 try:

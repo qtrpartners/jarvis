@@ -1,10 +1,26 @@
 {
-  "captured_at": "2026-12-28T19:46:27.504217+00:00",
-  "scope": "client and Linux functional observations with original failures; no full provider/client or owner acceptance",
+  "captured_at": "2026-12-28T20:26:47.574132+00:00",
+  "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
       "bytes": 313,
       "sha256": "681e54128724f9500c191d355effa68e2329479828e5b125299a77e24a132822"
+    },
+    "ci-54b62d7-firefox-dashboard-native-load.json": {
+      "bytes": 15899,
+      "sha256": "a08e72307c5f7df0998cd95c25b76701ad3866472f2a712dde46327ee5982a3f"
+    },
+    "ci-54b62d7-firefox-dashboard-native-slice.json": {
+      "bytes": 15983,
+      "sha256": "e027d168b49133fd03bfd146c3a14e604aa8ebe74486f9e73ab724533c97f7ff"
+    },
+    "ci-54b62d7-firefox-dashboard-release-transaction.json": {
+      "bytes": 13797,
+      "sha256": "4cc13fe400960eb952d4c3eebb5022c616fbe5d81ce126fb3e6ffcee00168b16"
+    },
+    "ci-54b62d7-firefox-reassessment.json": {
+      "bytes": 1299,
+      "sha256": "ae8f1424d04dbb43e2ed613cd8b2a368c52261e5739d80bf00031650ed3672e4"
     },
     "ci-782013e-firefox-disposition.json": {
       "bytes": 735,
@@ -49,6 +65,14 @@
     "docker-recovery-cleanup.json": {
       "bytes": 541,
       "sha256": "9ba7fa74b5a5e414aeb1d062c173e936f5f484d1e32a87d5c747cd09eb050ca3"
+    },
+    "firefox-load-boundary-diagnostic.json": {
+      "bytes": 555,
+      "sha256": "e18207d2181b1a85e08074f0271006d1031379520b0572b2d75cb2817e8a62c2"
+    },
+    "firefox-load-boundary-diagnostic.py": {
+      "bytes": 3625,
+      "sha256": "f4a717a3f9624c13b31bc3f46463a2937b68ebb495fc081a9304fc4f9218259c"
     },
     "linux-chrome-dashboard-native-load.json": {
       "bytes": 33593,

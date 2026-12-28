@@ -20,7 +20,7 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
-| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 checks running at start of this work |
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 has 45 passing checks and a hosted macOS cancellation after one retry; #159's latest run has 49 passing checks and a Firefox load failure |
 | Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Chromium Linux exists; native Safari and Firefox being added; Chromium/WebKit never count as Chrome/Safari |
 | GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Linux Chromium evidence; additional native client paths remain open |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Existing host CLI CI is narrower than dashboard/browser acceptance; owner reports no usable Windows client |
@@ -168,3 +168,24 @@ not matching query text. Navigation and widget failures get bounded booleans/cou
 without URL queries, credentials or widget payloads. Harness hashes now include
 all load-driver files. Twenty-eight focused checks pass. Another failing native
 trial requires reassessment rather than another unchanged retry or lower gate.
+
+## Firefox reassessment after the third trial
+
+At `54b62d7` / CI merge `7d67150`, 49 checks pass, including macOS 26.
+The sole Firefox failure is in the initial viewer pair's whole-document load
+wait, before the additional viewers reach the corrected helper. Its two-viewer
+security case and release transaction pass. Final cleanup reports zero owned
+containers, networks and homes with no errors. Original reports are retained.
+
+The bounded slice was reassessed before another correction. A separate native
+Firefox 146.0.1 loopback experiment serves a visible slider/result while one
+resource remains pending: default URL waiting times out, route-commit waiting
+passes, and load completes after the resource is released. The retained script
+and structured report establish browser behavior, not the exact CI failure cause
+or application acceptance.
+
+The next correction uses one route-commit helper for initial and extra viewers.
+Real slider, governed result, pinned known-at, denial and original total cold
+assertions remain. Initial navigation failures now retain safe booleans/counts.
+This is a harness correction; no application or numeric gate changes. A new native
+run must prove it. No further unchanged retry or capacity claim follows.
