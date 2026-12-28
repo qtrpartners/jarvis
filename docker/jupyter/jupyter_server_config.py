@@ -21,6 +21,9 @@ c.ServerApp.allow_remote_access = False
 # authentication boundary. Never publish this container port on 0.0.0.0.
 c.IdentityProvider.token = ""
 c.ServerApp.password = ""
+c.YDocExtension.disable_rtc = True
+c.ServerApp.jpserver_extensions = {"jupyter_server_ydoc": False}
+c.ServerApp.tornado_settings = {"page_config_data": {"disableRTC": True}}
 
 c.MappingKernelManager.cull_idle_timeout = 3600
 c.MappingKernelManager.cull_interval = 300

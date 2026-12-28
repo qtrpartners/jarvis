@@ -128,6 +128,7 @@ class HubConfig(Model):
     oauth_token_url: str | None = None
     oauth_userdata_url: str | None = None
     oauth_client_id: str | None = None
+    collaboration: bool = False
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:

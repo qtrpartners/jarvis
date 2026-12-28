@@ -70,8 +70,13 @@ def run(args: list[str]) -> int:
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, stop)
+    config = (
+        "collaboration_jupyter.py"
+        if values.get("kind") == "collaboration"
+        else "workspace_jupyter.py"
+    )
     child = subprocess.Popen(
-        ["jupyterhub-singleuser", "--config=/etc/jarvis/workspace_jupyter.py", *args],
+        ["jupyterhub-singleuser", "--config=/etc/jarvis/" + config, *args],
         env=env,
         user=uid,
         group=uid,

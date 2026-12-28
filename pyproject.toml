@@ -47,6 +47,7 @@ runtime = [
   "duckdb>=1.0",
   "websockets>=12.0,<17",
   "jupyterlab>=4.2",
+  "jupyter-collaboration==5.0.4",
   "jupyterhub==6.3.0",
   "jupyter-server-proxy==4.6.1",
   "matplotlib>=3.9",

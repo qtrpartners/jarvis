@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]{0,47}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "hub": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Hub",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Owner",
+      "type": "string"
+    },
+    "uid": {
+      "maximum": 2000000000,
+      "minimum": 100001,
+      "title": "Uid",
+      "type": "integer"
+    },
+    "policy_id": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "filename": {
+      "pattern": "^[a-z][a-z0-9_]{0,47}\\.ipynb$",
+      "title": "Filename",
+      "type": "string"
+    },
+    "epoch": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Epoch",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "hub",
+    "owner",
+    "uid",
+    "policy_id",
+    "filename"
+  ],
+  "title": "Document",
+  "type": "object"
+}

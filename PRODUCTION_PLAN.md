@@ -1177,11 +1177,20 @@ maps every section-12 capability to one accountable work item and acceptance tes
   restart deadlines, expiry without Hub, idle expiry and zero-resource cleanup.
   PostgreSQL 16/17 each pass 36 cases; the full local suite passes 1,072 tests.
   Production/provider IAM, storage and integrated rollout remain REX-008 gates;
-  the frozen single-user pilot is unchanged. P8.7 / REX-007 is next.
-- **P8.7 / REX-007 — Real-time collaboration.** Deliver an authenticated supported
-  Jupyter collaboration path after P8.6, with explicit shared-document grants,
-  concurrent-save/reconnect behavior, revocation, audit and restore. Qualify
-  Marimo collaboration only if exposed; Marimo editor delivery remains required.
+  the frozen single-user pilot is unchanged.
+- **P8.7 / REX-007 — Real-time collaboration.** Complete at the managed Linux
+  component boundary (2026-12-27) in PR #154; see the
+  [operating contract](docs/research-collaboration.md) and
+  [qualification record](docs/research-collaboration-qualification-2026-12-27.md).
+  Maintained Jupyter collaboration uses individually authenticated participants,
+  explicit document grants and a separate edit-only account/UID/server. Actual
+  two-browser concurrent edits, interrupted transport/reconnect, live revocation,
+  native audit, authoritative immutable snapshots, generation-safe restore and
+  private execution pass. Native idle shutdown preserves reserved charges and
+  cleanup leaves zero owned resources. PostgreSQL 16/17 each pass 26 cases; the
+  full local suite passes 1,098 tests. Marimo remains private; its collaboration
+  is not exposed. Production/provider rollout remains separate. P8.8 / REX-008
+  is next; the frozen single-user pilot is unchanged.
 - **P8.8 / REX-008 — Integrated research/provider acceptance.** Complete the
   outstanding P5.8 cloud notebook-to-batch/reproduction, point-in-time and EFS
   qualification; exercise all section-12 capabilities in GCP, then AWS and Azure.

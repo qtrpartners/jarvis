@@ -13,6 +13,9 @@ c.ServerApp.authorizer_class = "jupyterhub.singleuser.extension.JupyterHubAuthor
 c.HubOAuth.cache_max_age = 0
 c.ServerApp.disable_check_xsrf = False
 c.MappingKernelManager.cull_idle_timeout = 0
+c.YDocExtension.disable_rtc = True
+c.ServerApp.jpserver_extensions = {"jupyter_server_ydoc": False}
+c.ServerApp.tornado_settings = {"page_config_data": {"disableRTC": True}}
 
 
 c.ServerProxy.host_allowlist = ["127.0.0.1", "localhost"]

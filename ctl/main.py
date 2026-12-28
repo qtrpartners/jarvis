@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import typer
 
+from ctl.collaboration import app as collaboration_app
 from ctl.commands import azure, build, configuration, deploy, logs, migrate, release, run, shell
 from ctl.notebook_deploy import deployment_status
 from ctl.research.cli import app as research_app
@@ -36,6 +37,7 @@ app.command("shell")(shell.shell)
 app.command("run")(run.run)
 app.add_typer(research_app, name="research")
 app.add_typer(workspace_app, name="workspace")
+app.add_typer(collaboration_app, name="collaboration")
 app.add_typer(azure.app, name="azure")
 
 
