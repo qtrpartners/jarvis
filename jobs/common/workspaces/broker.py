@@ -273,7 +273,39 @@ class Broker:
             registry.update(prepared["session"]["id"], status="running", container=container_id)
         return cfg
 
+    session_table = "workspace_session"
+
     def finish(self, session: dict, reason="stopped", *, checkpoint=True):
+        from psycopg import sql
+
+        # Nonblocking native lock serializes Hub stop/revocation/reconciliation
+        # across threads and controllers without holding row locks during I/O.
+        with self.registry() as registry:
+            locked = registry.db.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                ("workspace_finish/" + self.config.hub + "/" + session["id"],),
+            ).fetchone()[0]
+            if not locked:
+                return False
+            cursor = registry.db.execute(
+                sql.SQL("SELECT * FROM {} WHERE id=%s AND hub=%s").format(
+                    sql.Identifier(self.session_table)
+                ),
+                (session["id"], self.config.hub),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise WorkspaceError("workspace cleanup target is outside the native registry")
+            actual = dict(zip((c.name for c in cursor.description), row, strict=True))
+            if actual["status"] not in {"starting", "running", "stopping"}:
+                reason, checkpoint = actual["status"], False
+            self._finish_owned(actual, reason, checkpoint=checkpoint)
+            # Commit terminal state only after ledger, projected credentials and
+            # specialized ephemeral resources are reconciled.
+            registry.update(actual["id"], status=reason)
+            return True
+
+    def _finish_owned(self, session: dict, reason="stopped", *, checkpoint=True):
         from docker.errors import NotFound
 
         if session.get("container_id"):
@@ -296,6 +328,8 @@ class Broker:
                         session["username"], session["username"], "checkpoint_failed", session["id"]
                     )
                     registry.db.commit()
+        with self.registry() as registry:
+            registry.update(session["id"], status="stopping")
         if session.get("container_id"):
             try:
                 self.client.containers.get(session["container_id"]).remove(force=True)
@@ -303,7 +337,6 @@ class Broker:
                 if not isinstance(error, NotFound):
                     raise WorkspaceError("workspace stop is unresolved") from None
         with self.registry() as registry:
-            registry.update(session["id"], status=reason)
             registry.event(session["username"], session["username"], reason, session["id"])
             registry.db.commit()
         if session.get("attempt_id"):

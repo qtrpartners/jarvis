@@ -195,7 +195,11 @@ class WorkspaceSpawner(DockerSpawner):
                 elif not container["State"]["Running"]:
                     status = container["State"]["ExitCode"]
                     reason = {0: "stopped", 124: "ttl", 125: "idle"}.get(status, "failed")
-            await asyncio.to_thread(service.finish, session, reason)
+            end = asyncio.get_running_loop().time() + 40
+            while await asyncio.to_thread(service.finish, session, reason) is False:
+                if asyncio.get_running_loop().time() >= end:
+                    raise WorkspaceError("workspace cleanup remains in progress")
+                await asyncio.sleep(0.1)
         try:
             await super().stop(now=now)
         except Exception:

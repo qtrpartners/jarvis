@@ -200,7 +200,9 @@ class CollaborationBroker(Broker):
         with self.registry() as registry:
             return registry.snapshot(actor, doc, sessions[0]["id"], body, platform=platform)
 
-    def finish(self, session, reason="stopped", *, checkpoint=True):
+    session_table = "collaboration_session"
+
+    def _finish_owned(self, session, reason="stopped", *, checkpoint=True):
         from docker.errors import NotFound
 
         if checkpoint and self.allowed(session["username"]):
@@ -217,15 +219,11 @@ class CollaborationBroker(Broker):
                         session["id"],
                     )
                     registry.db.commit()
+        with self.registry() as registry:
+            registry.update(session["id"], status="stopping")
         if session.get("container_id"):
             with suppress(NotFound):
                 self.client.containers.get(session["container_id"]).remove(force=True)
-        with self.registry() as registry:
-            registry.update(session["id"], status=reason)
-            registry.event(
-                "platform", session["document_id"], "collaboration_" + reason, session["id"]
-            )
-            registry.db.commit()
         if session.get("attempt_id"):
             ledger = Admission(self.config.admission, self.env)
             try:
@@ -236,6 +234,11 @@ class CollaborationBroker(Broker):
             finally:
                 ledger.close()
         self.clear_bundle(session["id"])
+        with self.registry() as registry:
+            registry.event(
+                "platform", session["document_id"], "collaboration_" + reason, session["id"]
+            )
+            registry.db.commit()
 
     def reconcile(self):
         try:

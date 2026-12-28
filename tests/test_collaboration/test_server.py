@@ -231,3 +231,41 @@ def test_room_log_filter_drops_freeform_source_and_exception_text():
     assert RoomLogFilter().filter(record)
     text = logging.Formatter().format(record)
     assert "SENTINEL" not in text and "RuntimeError" in text
+
+
+def test_changed_snapshot_uses_maintained_manual_save_and_cancels_pending_debounce(tmp_path):
+    from types import MethodType, SimpleNamespace
+
+    from jupyter_server_ydoc.rooms import DocumentRoom
+
+    from jobs.common.collaboration.server import consistent_source
+
+    model = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("answer=43\n")])
+    raw = notebook(json.dumps(model).encode())
+    path = tmp_path / "study.ipynb"
+    path.write_bytes(notebook(json.dumps(nbformat.v4.new_notebook()).encode()))
+
+    async def run():
+        old = asyncio.create_task(asyncio.sleep(30))
+        await asyncio.sleep(0)
+
+        async def get():
+            return model
+
+        async def flush(previous, save_now=False):
+            assert previous is old and save_now
+            previous.cancel()
+            await asyncio.sleep(0)
+            path.write_bytes(raw)
+
+        room = SimpleNamespace(
+            _document=SimpleNamespace(aget=get),
+            _saving_document=old,
+            _update_lock=asyncio.Lock(),
+            _maybe_save_document=flush,
+        )
+        room._save_to_disc = MethodType(DocumentRoom._save_to_disc, room)
+        assert await consistent_source(room, path) == raw
+        assert old.cancelled()
+
+    asyncio.run(run())

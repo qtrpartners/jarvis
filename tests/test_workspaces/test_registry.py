@@ -271,3 +271,40 @@ def test_revocation_requires_operator_and_preserves_other_user(workspace):
         assert (
             len(store.sessions()) == 2
         )  # controller subsequently stops the revoked container; no quota refund.
+
+
+def test_native_finish_lock_prevents_concurrent_stop_and_reconcile_cleanup(workspace):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from jobs.common.workspaces.broker import Broker
+    from jobs.common.workspaces.store import Registry
+
+    f = workspace
+    username = f["workspace_users"]["alice"].username
+    with Registry(f["config"], f["controller_env"]) as registry:
+        session = registry.claim(username)
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+
+    class Finisher(Broker):
+        def _finish_owned(self, actual, reason, *, checkpoint=True):
+            calls.append((actual["id"], reason))
+            entered.set()
+            assert release.wait(timeout=10)
+            with self.registry() as registry:
+                registry.update(actual["id"], status=reason)
+
+    service = Finisher.__new__(Finisher)
+    service.config, service.env = f["config"], f["controller_env"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(service.finish, session, "revoked")
+        assert entered.wait(timeout=10)
+        assert service.finish(session, "failed") is False
+        release.set()
+        assert first.result(timeout=10) is True
+    assert calls == [(session["id"], "revoked")]
+    # Retrying after completion uses the native terminal outcome, never a stale
+    # caller's different reason, and remains safe for interrupted ledger cleanup.
+    assert service.finish(session, "failed") is True
+    assert calls[-1] == (session["id"], "revoked")

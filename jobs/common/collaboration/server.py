@@ -490,7 +490,13 @@ async def consistent_source(room, path):
     # Platform checks must not manufacture source-write activity and defeat the
     # independent idle watchdog. Flush only a model that differs from disk.
     if body != notebook(path.read_bytes()):
-        await room._maybe_save_document(None, save_now=True)
+        # Use the maintained manual-save entry point: it cancels/drains the
+        # pending debounced save through FileLoader's shielded write/lock.
+        # A direct parallel _maybe_save_document(None) can race that task.
+        task = room._save_to_disc()
+        if task is None:
+            raise web.HTTPError(409, "Room source is still initializing")
+        await asyncio.wait_for(task, timeout=10)
     if body != notebook(path.read_bytes()):
         raise web.HTTPError(409, "Room save did not converge")
     return body
