@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-28T18:58:44.228835+00:00",
+  "scope": "client component observations and unresolved acceptance gates; not provider or owner acceptance",
+  "files": {
+    "chrome-macos-download-attempt1.json": {
+      "bytes": 313,
+      "sha256": "681e54128724f9500c191d355effa68e2329479828e5b125299a77e24a132822"
+    },
+    "macos-firefox-component-attempt1.json": {
+      "bytes": 1105,
+      "sha256": "cc555e28d0afafc4979eacad4321c1349a5feb69ba3a51e3d1185f36c19d93d7"
+    },
+    "macos-safari-component-attempt1.json": {
+      "bytes": 1363,
+      "sha256": "d5717690d4cd57dea943b45e84213c45f49cf4e5d71e495aa739009bc1e1a8d6"
+    },
+    "open-client-gates.json": {
+      "bytes": 695,
+      "sha256": "fc1500ca1cc2588f531f7cf8d6ac7d8aba094543325db4da92cd535fd967e4f6"
+    },
+    "pr158-engineering-review.json": {
+      "bytes": 1210,
+      "sha256": "ec53c865723037180ad0811bd3d7945e04feaa0d4a731694a58237be4159fd4d"
+    }
+  }
+}

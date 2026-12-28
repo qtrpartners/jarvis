@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "scope": "DASH-001 frozen-image run-mode prototype only",
+  "qualified_dashboard_service": false,
+  "qualified_component": true,
+  "image": "sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "runtime_architecture": "amd64",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "profile_lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "app_sha256": "6bd5f59ed736b9a917f64e49260139e0b9bed068ccbb2adb5598fffb50e522b2",
+  "client": {
+    "browser": "firefox",
+    "browser_version": "146.0.1",
+    "os": "Darwin",
+    "os_release": "24.1.0",
+    "os_version": "Darwin Kernel Version 24.1.0: Thu Oct 10 21:03:15 PDT 2024; root:xnu-11215.41.3~2/RELEASE_ARM64_T6000",
+    "architecture": "arm64",
+    "native_safari": false,
+    "provider_acceptance": false
+  },
+  "authenticated_run_mode": true,
+  "actual_widget_recomputation": true,
+  "separate_viewer_backends": true,
+  "independent_widget_state": true,
+  "no_editor_rendered": true,
+  "websocket_frames_received": true,
+  "owned_containers_remaining": 0
+}

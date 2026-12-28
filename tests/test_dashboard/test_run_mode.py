@@ -14,6 +14,14 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.test_dashboard.browser_runtime import (
+    client_identity,
+    engine,
+    harness_identity,
+    launch_options,
+    selected_browser,
+)
+
 IMAGE = os.environ.get("JARVIS_DASH_PROTOTYPE_IMAGE")
 pytestmark = pytest.mark.skipif(not IMAGE, reason="requires owned frozen Linux image and browser")
 
@@ -77,9 +85,12 @@ def test_frozen_run_mode_auth_widgets_and_separate_viewer_containers(tmp_path):
     names, processes, logs = [], [], []
     evidence = {
         "schema_version": 1,
+        "harness": harness_identity(),
         "scope": "DASH-001 frozen-image run-mode prototype only",
         "qualified_dashboard_service": False,
+        "qualified_component": False,
         "image": identity["Id"],
+        "runtime_architecture": identity["Architecture"],
         "source_revision": identity["Config"]["Labels"]["org.opencontainers.image.revision"],
         "profile_lock_hash": profile["lock_hash"],
         "app_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -175,49 +186,61 @@ def test_frozen_run_mode_auth_widgets_and_separate_viewer_containers(tmp_path):
             assert native["HostConfig"]["Memory"] == 1073741824
             assert native["Image"] == identity["Id"]
             urls.append(url)
-        with sync_playwright() as browser_runtime:
-            browser = browser_runtime.chromium.launch(headless=True, args=["--no-sandbox"])
-            try:
-                contexts, pages, frames = [], [], []
-                for url in urls:
-                    context = browser.new_context()
-                    contexts.append(context)
-                    page = context.new_page()
-                    page.on(
-                        "websocket",
-                        lambda socket: socket.on("framereceived", lambda _: frames.append(True)),
-                    )
-                    page.goto(url)
-                    assert "/auth/login" in page.url
-                    page.locator('input[type="password"]').fill(token)
-                    page.locator('button[type="submit"]').click()
-                    page.wait_for_url(url)
-                    page.get_by_role("slider").wait_for(timeout=60000)
-                    page.get_by_text("Result: 4", exact=False).wait_for()
-                    assert page.locator(".cm-content").count() == 0
-                    pages.append(page)
-                pages[0].get_by_role("slider").focus()
-                pages[0].keyboard.press("ArrowRight")
-                pages[0].get_by_text("Result: 9", exact=False).wait_for()
-                assert "Result: 4" in pages[1].locator("body").inner_text()
-                pages[1].get_by_role("slider").focus()
-                pages[1].keyboard.press("ArrowRight")
-                pages[1].keyboard.press("ArrowRight")
-                pages[1].get_by_text("Result: 16", exact=False).wait_for()
-                assert "Result: 9" in pages[0].locator("body").inner_text()
-                assert frames
-                for context in contexts:
-                    context.close()
-            finally:
-                browser.close()
-        evidence.update(
-            authenticated_run_mode=True,
-            actual_widget_recomputation=True,
-            separate_viewer_backends=True,
-            independent_widget_state=True,
-            no_editor_rendered=True,
-            websocket_frames_received=True,
-        )
+        browser_name = selected_browser()
+        if browser_name == "safari":
+            from tests.test_dashboard.safari_probe import probe
+
+            evidence.update(probe(urls, token, os.environ["JARVIS_SAFARI_DRIVER_URL"]))
+        else:
+            with sync_playwright() as browser_runtime:
+                browser = engine(browser_runtime, browser_name).launch(
+                    **launch_options(browser_name)
+                )
+                evidence["client"] = client_identity(browser_name, browser.version)
+                try:
+                    contexts, pages, frames = [], [], []
+                    for url in urls:
+                        context = browser.new_context()
+                        contexts.append(context)
+                        page = context.new_page()
+                        page.on(
+                            "websocket",
+                            lambda socket: socket.on(
+                                "framereceived", lambda _: frames.append(True)
+                            ),
+                        )
+                        page.goto(url)
+                        assert "/auth/login" in page.url
+                        page.locator('input[type="password"]').fill(token)
+                        page.locator('button[type="submit"]').click()
+                        page.wait_for_url(url)
+                        page.get_by_role("slider").wait_for(timeout=60000)
+                        page.get_by_text("Result: 4", exact=False).wait_for()
+                        assert page.locator(".cm-content").count() == 0
+                        pages.append(page)
+                    pages[0].get_by_role("slider").focus()
+                    pages[0].keyboard.press("ArrowRight")
+                    pages[0].get_by_text("Result: 9", exact=False).wait_for()
+                    assert "Result: 4" in pages[1].locator("body").inner_text()
+                    pages[1].get_by_role("slider").focus()
+                    pages[1].keyboard.press("ArrowRight")
+                    pages[1].keyboard.press("ArrowRight")
+                    pages[1].get_by_text("Result: 16", exact=False).wait_for()
+                    assert "Result: 9" in pages[0].locator("body").inner_text()
+                    assert frames
+                    for context in contexts:
+                        context.close()
+                finally:
+                    browser.close()
+            evidence.update(
+                authenticated_run_mode=True,
+                actual_widget_recomputation=True,
+                separate_viewer_backends=True,
+                independent_widget_state=True,
+                no_editor_rendered=True,
+                websocket_frames_received=True,
+            )
+        evidence["qualified_component"] = True
     finally:
         for name in names:
             try:

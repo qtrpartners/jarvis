@@ -1,0 +1,7 @@
+{
+  "download_source": "Google official Chrome for Testing stable mac-arm64 manifest",
+  "outcome": "extraction_failed_disk_full",
+  "qualified": false,
+  "archive_sha256": "5e17989f49537c43cc79c976d395f59fdae24d3e5c819922fd7ead662d9ad743",
+  "cleanup": "task-created partial Chrome directory and archive only"
+}

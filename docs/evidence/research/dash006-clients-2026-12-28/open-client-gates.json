@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-28T18:57:29.337073+00:00",
+  "windows": "Owner reports no usable Windows client; registered Windows VM invalid; dashboard journey untested",
+  "safari": "Owner enabled remote automation directly; native session creation and loopback component pass; private GCP ingress/Hub journey untested",
+  "chrome_macos": "Official signed distribution extraction failed due disk full; partial files removed; not qualified",
+  "local_disk": "Disk full interrupted further native work; unrelated files were not removed",
+  "cloud_vm": "Read-only provider check returned TERMINATED; no start or deployment performed",
+  "owner_acceptance": false,
+  "full_DASH006_complete": false
+}

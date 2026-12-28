@@ -21,6 +21,13 @@ import pytest
 from jobs.common.dashboard import admin
 from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.dashboard.store import Registry
+from tests.test_dashboard.browser_runtime import (
+    client_identity,
+    engine,
+    harness_identity,
+    launch_options,
+    selected_browser,
+)
 from tests.test_dashboard.test_registry import activate, publish
 from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
 
@@ -55,7 +62,10 @@ async def browsers(f, config, evidence):
     f["owner"].commit()
     f["source_admin"].commit()
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        name = selected_browser()
+        browser = await engine(playwright, name).launch(**launch_options(name))
+        evidence["client"] = client_identity(name, browser.version)
+        evidence["harness"] = harness_identity()
         contexts, pages = [], []
         try:
             for actor in ("alice", "bob"):

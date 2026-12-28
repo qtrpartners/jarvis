@@ -50,7 +50,19 @@ jobs:
           retention-days: 30
           if-no-files-found: error
   run-mode-prototype:
-    name: Linux frozen-image Marimo run-mode prototype
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            name: Linux frozen-image Marimo run-mode prototype
+          - browser: chrome
+            name: Linux Chrome frozen-image Marimo run-mode prototype
+          - browser: firefox
+            name: Linux Firefox frozen-image Marimo run-mode prototype
+    env:
+      JARVIS_DASHBOARD_BROWSER: ${{ matrix.browser }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -61,7 +73,7 @@ jobs:
       - run: uv sync --frozen --extra dev --extra gcp --extra qualification --no-install-package ray
       - name: Build the actual frozen shared core image
         run: docker build --build-arg CLOUD=gcp --build-arg PROFILE=core --build-arg VCS_REF=${{ github.sha }} -t jarvis-rex008-runtime -f docker/Dockerfile .
-      - run: .venv/bin/playwright install --with-deps chromium
+      - run: .venv/bin/playwright install --with-deps "$JARVIS_DASHBOARD_BROWSER"
       - name: Probe maintained run-mode widgets in two separate owned viewer containers
         env:
           JARVIS_DASH_PROTOTYPE_IMAGE: jarvis-rex008-runtime
@@ -71,19 +83,30 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rex008-runmode-${{ github.sha }}
+          name: rex008-runmode-${{ matrix.browser }}-${{ github.sha }}
           path: .runtime/rex008-evidence/
           retention-days: 30
           if-no-files-found: error
 
   managed-dashboard:
-    name: Linux managed dashboard native slice
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            name: Linux managed dashboard native slice
+          - browser: chrome
+            name: Linux Chrome managed dashboard native slice
+          - browser: firefox
+            name: Linux Firefox managed dashboard native slice
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     # Shared runners retain all ten-viewer functional operations and timings.
     # Capacity/SLO acceptance remains a separate fixed-host gate.
     env:
       JARVIS_DASHBOARD_QUALIFICATION_SCOPE: functional
+      JARVIS_DASHBOARD_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
@@ -100,7 +123,7 @@ jobs:
       - name: Prepare a bounded synthetic TLS database and maintained HTTP proxy
         run: |
           npm ci --prefix docker/workspace/proxy --ignore-scripts --no-audit --no-fund
-          PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" .venv/bin/playwright install --with-deps chromium
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" .venv/bin/playwright install --with-deps "$JARVIS_DASHBOARD_BROWSER"
           mkdir -p .runtime/tls
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=db.rex006.test' -addext 'subjectAltName=DNS:db.rex006.test,DNS:localhost,IP:127.0.0.1' -keyout .runtime/tls/server.key -out .runtime/tls/server.crt
           sudo chown 999:999 .runtime/tls/server.key
@@ -110,7 +133,7 @@ jobs:
           for workspace_try in $(seq 1 30); do docker exec jarvis-dashboard-db pg_isready -U postgres && break; sleep 1; done
       - name: Qualify the native immutable source worker and actual isolated dashboard viewers
         run: |
-          sudo env JARVIS_DASHBOARD_QUALIFICATION_SCOPE="$JARVIS_DASHBOARD_QUALIFICATION_SCOPE" PATH="$PWD/docker/workspace/proxy/node_modules/.bin:$PATH" PYTHONPATH="$PWD" PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" AWS_EC2_METADATA_DISABLED=true JARVIS_TEST_POSTGRES_PORT=15432 JARVIS_TEST_WORKSPACE_NATIVE=1 JARVIS_TEST_DASHBOARD_NATIVE=1 JARVIS_WORKSPACE_IMAGE_SPEC="$PWD/.runtime/workspace-image.json" RP_WORKSPACE_DATABASE_CA_FILE="$PWD/.runtime/tls/server.crt" JARVIS_REX008_EVIDENCE_DIRECTORY="$PWD/.runtime/dashboard-evidence" "$PWD/.venv/bin/python" -m pytest -q --tb=short tests/test_dashboard/test_linux.py --junitxml=.runtime/dashboard-evidence/native-linux-tests.xml
+          sudo env JARVIS_DASHBOARD_BROWSER="$JARVIS_DASHBOARD_BROWSER" JARVIS_DASHBOARD_QUALIFICATION_SCOPE="$JARVIS_DASHBOARD_QUALIFICATION_SCOPE" PATH="$PWD/docker/workspace/proxy/node_modules/.bin:$PATH" PYTHONPATH="$PWD" PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" AWS_EC2_METADATA_DISABLED=true JARVIS_TEST_POSTGRES_PORT=15432 JARVIS_TEST_WORKSPACE_NATIVE=1 JARVIS_TEST_DASHBOARD_NATIVE=1 JARVIS_WORKSPACE_IMAGE_SPEC="$PWD/.runtime/workspace-image.json" RP_WORKSPACE_DATABASE_CA_FILE="$PWD/.runtime/tls/server.crt" JARVIS_REX008_EVIDENCE_DIRECTORY="$PWD/.runtime/dashboard-evidence" "$PWD/.venv/bin/python" -m pytest -q --tb=short tests/test_dashboard/test_linux.py --junitxml=.runtime/dashboard-evidence/native-linux-tests.xml
       - name: Make only the controlled evidence readable by the artifact owner
         if: always()
         run: |
@@ -119,7 +142,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rex008-dashboard-${{ github.sha }}
+          name: rex008-dashboard-${{ matrix.browser }}-${{ github.sha }}
           path: .runtime/dashboard-evidence/
           retention-days: 30
           if-no-files-found: error
