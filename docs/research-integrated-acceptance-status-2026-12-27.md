@@ -170,3 +170,14 @@ revoked during startup; all 22 targeted boundary/slow-start cases and mypy pass.
 The browser fixture now matches actual URL paths rather than dashboard text in
 an OAuth/pending query. Bounded upstream close-code snapshots preserve diagnosis
 before idle expiry. Native confirmation still governs the service gate.
+
+
+The pinned backend's `WebSocketOriginMiddleware` rejects the public browser origin
+when the proxy's upstream host is loopback unless that exact public origin is
+configured. Three actual maintained-middleware cases reproduce the default
+rejection, accept the exact trusted app origin and reject a foreign origin.
+The launcher now derives only that origin from the trusted Hub environment and
+passes it explicitly to Marimo; wildcards, userinfo and query grants are rejected.
+The gateway retains its independent origin/current-authority checks and the
+backend still requires its private bearer token. Native wire confirmation is
+still required; these focused cases do not establish provider acceptance.

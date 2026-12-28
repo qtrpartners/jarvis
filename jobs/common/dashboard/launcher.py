@@ -3,9 +3,25 @@
 import argparse
 import os
 import sys
+from urllib.parse import urlsplit
 
 from jobs.common.dashboard.descriptor import SOURCE, settings
 from jobs.common.research.project import verify_source
+
+
+def public_origin(value):
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "*" in parsed.netloc
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("dashboard public origin is invalid")
+    return parsed.scheme + "://" + parsed.netloc
 
 
 def main():
@@ -40,6 +56,8 @@ def main():
             args.token_file,
             "--no-sandbox",
             "--no-show-tracebacks",
+            "--allow-origins",
+            public_origin(os.environ["JUPYTERHUB_PUBLIC_URL"]),
             "--base-url",
             base,
             "--session-ttl",
