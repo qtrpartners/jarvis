@@ -3,6 +3,7 @@
 import asyncio
 import os
 import time
+from contextlib import closing
 from pathlib import Path
 
 import httpx
@@ -28,7 +29,7 @@ def host():
 def resources(sessions):
     import docker
 
-    with docker.from_env() as client:
+    with closing(docker.from_env()) as client:
         result = {}
         for session in sessions:
             stats = client.containers.get(session["container_id"]).stats(

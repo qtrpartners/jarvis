@@ -4,6 +4,20 @@ Status: DASH-002 has native component evidence. Ten active viewers now pass cold
 readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
 remain open; component timing and measured host/resource diagnostics are next.
 
+## Diagnostic checkpoint
+
+Source `8172a20`, CI merge `3565ad99872145cb4f2b7e17098898d71e82761e`,
+[workflow 52231655379](https://github.com/qtrpartners/jarvis/actions/runs/52231655379):
+two-viewer and transaction cases pass again; 45 checks pass and the diagnostic
+load case fails before its widget trial. Actual runner: four CPUs/affinity CPUs,
+16,760,320,000 bytes RAM. Native Hub authority takes 0.0852 seconds singly and
+0.1543–0.3159 seconds for ten concurrent requests. The diagnostic used an
+unsupported DockerClient context manager. `contextlib.closing` fixes this; the
+exact pinned SDK's stats collection/closing was verified on the task-owned local
+container before rerun. No missing widget/worker/CPU measurement is inferred.
+[The unchanged reports and artifact provenance](evidence/research/dash002-2026-12-28/source817-provenance.json)
+retain this fixture failure separately from the warm p95 failures below.
+
 ## Performance reassessment after three load attempts
 
 Source `6823c0560bdbce7d5303a2999261ba4f7e0cbd02`, CI merge
