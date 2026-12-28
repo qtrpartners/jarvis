@@ -85,6 +85,7 @@ for (let n = 0; n < roots.length; n++) {
 return null;
 """
 SLIDER = DEEP.replace("MATCH", "element.getAttribute('role') === 'slider'")
+EDITOR = DEEP.replace("MATCH", "element.classList.contains('cm-content')")
 RESULT = DEEP.replace(
     "MATCH", "element.textContent.trim() === arguments[0] && element.getClientRects().length > 0"
 )
@@ -115,7 +116,7 @@ def probe(urls, token, endpoint):
             driver.call("/element/" + key + "/click", {})
             driver.until(SLIDER, timeout=120)
             driver.until(RESULT, "Result: 4")
-            assert not driver.execute("return !!document.querySelector('.cm-content')")
+            assert driver.execute(EDITOR) is None
         for index, presses, result in [(0, 1, "Result: 9"), (1, 2, "Result: 16")]:
             driver.call("/window", {"handle": windows[index]})
             element = driver.until(SLIDER)

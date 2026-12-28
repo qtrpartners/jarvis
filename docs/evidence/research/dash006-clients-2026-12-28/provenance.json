@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-28T20:29:57.513600+00:00",
+  "captured_at": "2026-12-28T20:32:25.429260+00:00",
   "scope": "controlled client evidence, retained original failures and diagnostic experiment; no full acceptance",
   "files": {
     "chrome-macos-download-attempt1.json": {
@@ -121,6 +121,10 @@
     "pr158-current-ci-review.json": {
       "bytes": 690,
       "sha256": "9d6504f526fcb0df88dbf1414758a523ece782bae9f702c423b5010d79bcc26b"
+    },
+    "shadow-editor-assertion-diagnostic.json": {
+      "bytes": 495,
+      "sha256": "7bda59f9a4739e51891d9e53cc2bdaadebc3ebe2fc92e88ebae0586e8ed2799f"
     }
   }
 }

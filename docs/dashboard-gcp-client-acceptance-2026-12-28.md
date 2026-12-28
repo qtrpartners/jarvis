@@ -196,6 +196,13 @@ assertions remain. Initial navigation failures now retain safe booleans/counts.
 This is a harness correction; no application or numeric gate changes. A new native
 run must prove it. No further unchanged retry or capacity claim follows.
 
+Review also corrected native Safari's editor assertion to search open shadow
+roots, matching Playwright's selector behavior. A controlled Firefox DOM diagnostic
+demonstrates that the old light-DOM selector misses a shadow editor, the deep
+selector finds it, and removing it makes the absence assertion pass. Its source
+hash and structured result are retained. Native Safari has not rerun this current
+assertion, and its acceptance cell remains open with automation disabled.
+
 ## Declared client matrix and remaining acceptance work
 
 The browser scope comes from DASH-006 in the
