@@ -30,6 +30,16 @@ capability intentionally absent from the watchdog. The correction sets the tmpfs
 UID/GID at creation and verifies it, without adding capabilities. The corrected
 runtime still requires a new native result.
 
+Reassessment after the early native failures: a separate, network-isolated local
+container using the same Docker limits reproduced an engine start rejection:
+the `local` log driver enables compression by default and rejects `max-file=1`
+with compression enabled. Explicit `compress=false` preserves the 64 KiB/one-file
+bound. The corrected container starts and proves both tmpfs ownership and a
+successful child under the native UID with only SETUID/SETGID/KILL capabilities.
+This is a Docker-option/watchdog check using an existing local image, not current
+frozen-image dashboard acceptance. The native rerun remains required. Safe phase
+and exception-kind diagnostics now distinguish controller setup from app checks.
+
 Operations continuation adds an explicit schema-owner shared capacity record,
 individual human ledger attribution, fail-closed registry recovery, ten distinct
 native load identities and actual-image cancellation/hanging/update/restore tests.

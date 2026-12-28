@@ -243,7 +243,9 @@ class Lifecycle:
             mem_limit=shape["memory_gib"] * 1024**3,
             memswap_limit=shape["memory_gib"] * 1024**3,
             pids_limit=policy.pids,
-            log_config=LogConfig(type="local", config={"max-size": "64k", "max-file": "1"}),
+            log_config=LogConfig(
+                type="local", config={"max-size": "64k", "max-file": "1", "compress": "false"}
+            ),
             volumes={
                 str(directory): {"bind": "/run/workspace", "mode": "ro"},
                 str(source): {"bind": "/run/dashboard-source", "mode": "ro"},

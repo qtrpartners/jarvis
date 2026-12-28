@@ -90,7 +90,7 @@ def manifest(f, notebook=NOTEBOOK):
         "PYTHONHASHSEED": "17",
     }
     ca = Path(os.environ["RP_WORKSPACE_DATABASE_CA_FILE"])
-    output = project.parent / "native-worker-output"
+    output = project.parent / ("native-worker-output-" + uuid.uuid4().hex[:12])
     output.mkdir(mode=0o700)
     os.chown(output, 50000, 50000)
     client = docker.from_env()
