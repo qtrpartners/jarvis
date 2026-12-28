@@ -57,3 +57,30 @@ Provider provisioning, independent backup custody, the five actual dashboard
 working dates, browser matrix and explicit owner decisions remain separate gates.
 No actual observation, provider recovery or paid resource is established by this
 engineering benchmark or CI fixture.
+
+## First profiled native result
+
+Source `ce01fbc`, CI merge `a14029329b9f76b70b7349f4e229a29d687eb194`,
+[workflow 52269148612](https://github.com/qtrpartners/jarvis/actions/runs/52269148612).
+The unchanged first-cohort p95 improves to **1.946 seconds**. Five same-host
+batches record **1.946 / 1.536 / 1.981 / 1.954 / 2.025 seconds**; the fifth still
+fails two seconds. Visible-DOM maxima remain below 1.602 seconds. Two-viewer and
+release-transaction cases pass. Full local suite: **1,200 passed, 27 skipped**.
+[Original reports and hashes](evidence/research/dash005-2026-12-28/sourcece01-provenance.json)
+retain both the improvement and the miss. No repeatable qualification is claimed.
+
+The collector then fails reading its private timing file: container root lacks
+DAC override, while the app UID owns mode-0600 scratch data. An actual isolated
+Docker reproduction confirms root is denied and the exact owner UID succeeds.
+Read the file as that UID, preserving the existing capability boundary. The
+maintained proxy also rebuilds headers after prepare; inject Server-Timing through
+its response rewrite hook instead. Regressions cover the owner-scoped read, fifty
+trusted completion correlations and preservation of the root timing/header cookie
+boundary. Diagnostic failures remain failed gates but no longer suppress independent
+revocation/unpublish evidence.
+
+A separate local ten-page maintained-renderer experiment with fixed simulated
+0.8-second work records essentially identical 1.332-second locator maxima with
+and without the existing observer after warmup. This isolates observer overhead;
+it is not service qualification and does not justify changing the original gate.
+The owned loopback renderer/browser and Docker permission probe were stopped.

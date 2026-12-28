@@ -236,10 +236,9 @@ class GuardedProxy(SuperviseAndProxyHandler):
                 await AsyncHTTPClient().fetch(request)
             except Exception:
                 raise web.HTTPError(403, "Dashboard permission unavailable") from None
-            self.set_header(
-                "Server-Timing",
+            self.request._dashboard_proxy_timing = (
                 f"dashboard_viewer_auth;dur={self._dashboard_authority_seconds * 1000:.3f}, "
-                f"dashboard_activity;dur={(time.monotonic() - activity_started) * 1000:.3f}",
+                f"dashboard_activity;dur={(time.monotonic() - activity_started) * 1000:.3f}"
             )
 
     def proxy_request_headers(self):
@@ -305,10 +304,14 @@ class DashboardProcess(ServerProcess):
         return GuardedProxy, {"state": {}}
 
 
-def without_backend_cookies(response):
+def without_backend_cookies(response, request=None):
     # The maintained backend's token cookie is unnecessary behind trusted
     # per-request header injection. Keep all backend grants out of the browser.
     response.headers.pop("Set-Cookie", None)
+    timing = getattr(request, "_dashboard_proxy_timing", None)
+    if timing is not None:
+        # The maintained proxy rebuilds response headers after prepare().
+        response.headers["Server-Timing"] = timing
 
 
 class DashboardExtension(ExtensionApp):

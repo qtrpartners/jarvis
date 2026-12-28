@@ -99,3 +99,75 @@ def test_profiled_worker_keeps_reply_and_both_fresh_permission_checks(tmp_path, 
     }
     assert b"PRIVATE_RESULT_KEY" not in path.read_bytes()
     assert len(json.loads(path.read_bytes())) == 1
+
+
+def test_proxy_rewrite_keeps_platform_timing_after_backend_headers_are_rebuilt():
+    from types import SimpleNamespace
+
+    from jobs.common.dashboard.server import without_backend_cookies
+
+    response = SimpleNamespace(
+        headers={"Set-Cookie": "PRIVATE_BACKEND_COOKIE", "Server-Timing": "forged"}
+    )
+    request = SimpleNamespace(_dashboard_proxy_timing="dashboard_viewer_auth;dur=50.000")
+    without_backend_cookies(response, request)
+    assert response.headers == {"Server-Timing": "dashboard_viewer_auth;dur=50.000"}
+
+
+def test_worker_collection_reads_as_file_owner_and_correlates_fifty_queries(monkeypatch):
+    import sys
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from tests.test_dashboard import load_diagnostics as diagnostics
+
+    actors = ["alice", "bob", *("load_" + str(i) for i in range(2, 10))]
+    accounts = {
+        actor: SimpleNamespace(username="app_" + actor, uid=100001 + i)
+        for i, actor in enumerate(actors)
+    }
+    sessions = [
+        {"id": str(i), "container_id": str(i), "username": accounts[a].username}
+        for i, a in enumerate(actors)
+    ]
+    expected = [(str(i), f"{i:02x}{b:030x}") for i in range(10) for b in range(5)]
+    cursor = SimpleNamespace(fetchall=lambda: expected)
+    monkeypatch.setattr(
+        diagnostics,
+        "Registry",
+        lambda *a: nullcontext(SimpleNamespace(db=SimpleNamespace(execute=lambda *a: cursor))),
+    )
+    users = []
+
+    class Container:
+        def __init__(self, index):
+            self.index = int(index)
+
+        def exec_run(self, command, *, user):
+            users.append(user)
+            assert "read(32769)" in command[-1]
+            records = []
+            for b in range(5):
+                records.append(
+                    {
+                        "id": f"{self.index:02x}{b:030x}",
+                        "start_authority_seconds": 0.1,
+                        "evaluation_seconds": 0.7,
+                        "finish_authority_seconds": 0.2,
+                        "worker_total_seconds": 1,
+                        "worker_cpu_seconds": 0.1,
+                        "worker_start_unix_seconds": 2e9 + b * 2,
+                        "worker_finish_unix_seconds": 2e9 + b * 2 + 1,
+                    }
+                )
+            return 0, json.dumps(records).encode()
+
+    client = SimpleNamespace(containers=SimpleNamespace(get=Container), close=lambda: None)
+    monkeypatch.setitem(sys.modules, "docker", SimpleNamespace(from_env=lambda: client))
+    clocks = [[(2e9 + b * 2 - 0.4, 2e9 + b * 2 + 1.3)] * 10 for b in range(5)]
+    result = diagnostics.worker_timings(
+        sessions, SimpleNamespace(hub="owned"), {}, None, {"accounts": accounts}, clocks
+    )
+    assert result["matched_queries"] == 50
+    assert users == [f"{100001 + i}:{100001 + i}" for i in range(10)]
+    assert result["result_delivery_and_dom_seconds"] == [0.3] * 50

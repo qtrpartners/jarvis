@@ -499,10 +499,15 @@ async def browsers(f, config, evidence):
                     evidence["unpublish_stops_eight_retained_load_peers"] = True
                     # Collect independent functional operations even if the
                     # load metric fails; acceptance still requires this gate.
+                    assert "load_worker_timing_error" not in evidence
                     assert evidence["ten_viewer_load"]["warm_p95_seconds"] <= 2
                     assert len(evidence["repeat_warm_batches"]) == 5
                     assert all(b["warm_p95_seconds"] <= 2 for b in evidence["repeat_warm_batches"])
                     assert evidence["load_worker_timings"]["matched_queries"] == 50
+                    assert len(evidence["load_proxy_authorization_timings"]) == 50
+                    assert all(
+                        len(row) == 2 for row in evidence["load_proxy_authorization_timings"]
+                    )
             evidence["qualified_slice"] = True
         finally:
             for context in contexts:

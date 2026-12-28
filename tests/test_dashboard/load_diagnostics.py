@@ -149,7 +149,12 @@ def worker_timings(sessions, config, env, since, f, browser_clocks):
                     "-c",
                     "import sys;sys.stdout.buffer.write("
                     "open('/scratch/dashboard-timings.json','rb').read(32769))",
-                ]
+                ],
+                user=next(
+                    f"{u.uid}:{u.uid}"
+                    for u in f["accounts"].values()
+                    if u.username == session["username"]
+                ),
             )
             assert code == 0 and len(raw) <= 32768
             records = json.loads(raw)

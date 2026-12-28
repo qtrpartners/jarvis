@@ -1,0 +1,36 @@
+{
+  "scope": "controlled native Linux development qualification; not service/provider/pilot acceptance",
+  "source_revision": "ce01fbc521eae93e5c406b01fb9502b6836299bf",
+  "ci_merge_revision": "a14029329b9f76b70b7349f4e229a29d687eb194",
+  "image": "sha256:5637624d948d8baf2d58601b8fbf15b713c95b69b18cf0d1cd9b3ea16a96d0b7",
+  "workflow_run": 52269148612,
+  "job_id": 161641499822,
+  "artifact_id": 18040410557,
+  "artifact_name": "rex008-dashboard-a14029329b9f76b70b7349f4e229a29d687eb194",
+  "reports": {
+    "sourcece01-two-viewers.json": "0abf41ad5fcf1373fc1f24ae3c80a92c0267c709aed67f935a91f7e8a20b9a5a",
+    "sourcece01-repeat-load-failed.json": "6b586ceba09afc71c10b9233231426926f5700f980ece840e62cf4b18638bc7d",
+    "sourcece01-release-transaction.json": "109c83338fe76e67f0d2fedc1a325ff5f49a02f734eeb58a16a5cc92232ae56b"
+  },
+  "first_batch_p95_seconds": 1.946462396999948,
+  "five_batch_p95_seconds": [
+    1.946462396999948,
+    1.536177180999971,
+    1.9810650390000433,
+    1.9535636979999822,
+    2.0252513379999755
+  ],
+  "limit_seconds": 2,
+  "diagnostic_collection_failed": true,
+  "failure_reason": "container root without DAC cannot read app-owned private timing file; collection corrected to exact owning UID",
+  "native_cases": {
+    "passed": 2,
+    "failed": 1,
+    "elapsed_seconds": 491.44
+  },
+  "full_local_regression": {
+    "passed": 1200,
+    "skipped": 27,
+    "elapsed_seconds": 394.27
+  }
+}

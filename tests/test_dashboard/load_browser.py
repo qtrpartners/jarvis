@@ -220,9 +220,14 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             evidence["repeat_warm_batches"] = batches
         await asyncio.gather(*responses)
         evidence["load_proxy_authorization_timings"] = proxy_timings
-        evidence["load_worker_timings"] = load_diagnostics.worker_timings(
-            sessions, config, f["dashboard_env"], since, f, browser_clocks
-        )
+        try:
+            evidence["load_worker_timings"] = load_diagnostics.worker_timings(
+                sessions, config, f["dashboard_env"], since, f, browser_clocks
+            )
+        except Exception as error:
+            # Diagnostic failure remains a failed gate but cannot suppress
+            # independent functional revocation/unpublish evidence.
+            evidence["load_worker_timing_error"] = type(error).__name__
         for page in pages:
             page.remove_listener("requestfinished", finished)
         evidence["load_widget_http_seconds"] = sorted(widget_network)
