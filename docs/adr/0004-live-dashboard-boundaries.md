@@ -52,6 +52,37 @@ explicit old-session drain/reset, current-grant rollback and owner-controlled
 unpublish. Protect release/source closure against expiry and verify independent
 registry/host recovery at the same URL and exact retained release.
 
+## Concrete synthetic pilot proposal requiring owner ratification
+
+Initial app: `rex008_dashboard_fixture`, with reviewed source closure and a private
+synthetic staging policy. Use only owned `ohlcv_hourly` and `positions` fixture
+publications, labelled `synthetic_fixture_only`; no market, production or
+researcher's private data. The app data login can SELECT only the approved read-only
+views. Approved display is the fixture's aggregate metrics and actual input
+revision/freshness; no raw download, external calls, writes or job submission.
+
+Audience: three individually authenticated owned synthetic users. One receives a
+direct `view` grant; the second receives `view` through one owner-controlled demo
+group; the third remains ungranted. Test direct/user-group removal and source-policy
+revocation during actual use. Source/data-policy and release/audience widening
+require a new exact independent review. Native provider ingress/identity bindings
+must be reviewed for their actual names before rollout.
+
+Proposed pilot schedule: one bounded 60-minute observation window on each of five
+explicitly approved working dates, with at most 15 minutes at the declared
+10-viewer load per window; stop owned viewer processes between windows. Use
+120-second cold readiness and viewer idle expiry, a 15-minute viewer absolute
+lease, at most 1 CPU/2 GiB/128 PIDs per viewer and transactionally enforced
+host/project caps. No always-on compute commitment follows from a stable URL.
+Keep immutable source/releases, input references and controlled audit for seven
+days after the pilot, subject to any hold; source-owner policy may require longer
+retention. Proposed registry/release RPO is 5 minutes and service RTO 15 minutes;
+qualify them under an actual independent restore, including full provisioning time.
+Viewer widget state is ephemeral and explicitly resets on backend replacement.
+The actual calendar, measured host profile and per-run regional cost upper bounds
+must fit the approved USD 25 cap before launch. None of these targets is measured
+or accepted merely by writing it here.
+
 ## Proposed acceptance budgets requiring owner ratification
 
 The delivery plan proposes 10 viewers, one active query per viewer, 120-second
@@ -66,8 +97,13 @@ including failures and cleanup, with USD 5 reserved for cleanup.
 
 1. Assign the named research/security/data/operations reviewers, ratify audience/
    identity/disclosure and numeric operating targets for the synthetic pilot.
-2. Prove the proposed maintained run-mode API/flags, widgets, HTTP/WebSocket base
-   paths and chosen per-viewer execution model in the exact frozen image.
+2. The first maintained run-mode prototype passes in the exact frozen image:
+   [workflow 52191165659](https://github.com/qtrpartners/jarvis/actions/runs/52191165659),
+   [controlled receipt](../evidence/research/rex008-preparation-2026-12-27/run-mode-prototype.json).
+   It proves authenticated widgets, base-path/WebSocket operation and independent
+   state in two constrained backends, with zero owned-container residue. Actual
+   Hub gateway and native individual/group bindings still require implementation
+   and negative qualification; this prototype supplies no final service acceptance.
 3. Implement and qualify DASH-002–005 native releases, group authority/gateway,
    governed data reads and lifecycle/recovery under the approved decisions.
 4. Complete DASH-006's actual five-working-day staging pilot, then independent

@@ -18,7 +18,7 @@
     "skipped": 17,
     "seconds": 264.1
   },
-  "additional_frozen_image_probe": "Linux CI required; local test skipped",
+  "additional_frozen_image_probe": "passed in native Linux CI; locally skipped",
   "ruff": "passed",
   "mypy": {
     "passed": true,
@@ -46,5 +46,37 @@
     "Azure expanded managed resources/provider acceptance",
     "real source/model owner approval",
     "accountable final operating/provider acceptance"
-  ]
+  ],
+  "engineering_head_revision": "de11763400ce29f42ce48b4add8de9cd38860151",
+  "workflow_source_revision": "1e170e1106017843379d14c124e671d30457c2de",
+  "workflow_run": "https://github.com/qtrpartners/jarvis/actions/runs/52191165659",
+  "native_tests": {
+    "postgresql16": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 21.908
+    },
+    "run_mode": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 16.863
+    },
+    "postgresql17": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 28.819
+    }
+  },
+  "run_mode_evidence_sha256": "37aaac832f06262e702e3db530943caba614a6db178b92f4eb451aafa7bd3b16",
+  "local_cleanup": {
+    "task_postgresql_removed": true,
+    "remaining_test_connections": 0,
+    "baseline_postgresql_containers_running_healthy": 2
+  }
 }

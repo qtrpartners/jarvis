@@ -99,5 +99,5 @@ assignments for synthetic staging. This names the accountable reviewer; it does
 not ratify a missing design measurement, actual pilot observation, operating
 RPO/RTO, real source disclosure or final provider acceptance. The proposed
 [dashboard boundary ADR](adr/0004-live-dashboard-boundaries.md) records the next
-review subject. A frozen-image two-backend run-mode probe is in CI; it cannot
+review subject. A frozen-image two-backend run-mode probe passed in native Linux CI; it cannot
 substitute for the unimplemented shared gateway/group/data/lifecycle service.

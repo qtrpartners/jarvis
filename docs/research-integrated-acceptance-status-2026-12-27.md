@@ -32,9 +32,16 @@ The [controlled journey receipt](evidence/research/rex008-preparation-2026-12-27
 and [validation manifest](evidence/research/rex008-preparation-2026-12-27/validation.json)
 record the narrower scope, hashes, counts and remaining gates. The joined case
 passes; the local regression passes **1,099 tests with 17 skips**, Ruff passes and
-mypy passes over 128 source files. A separate frozen-image run-mode widget probe
-requires Linux CI and is skipped on the local macOS host. It is an API/isolation
-prototype, not an implemented individually authenticated shared dashboard gateway.
+mypy passes over 128 source files. [Native workflow 52191165659](https://github.com/qtrpartners/jarvis/actions/runs/52191165659)
+passes the joined case on both PostgreSQL 16 (21.908 seconds) and 17 (28.819 seconds)
+with zero skips/failures/errors. Its actual shared-image run-mode widget prototype
+passes in 16.863 seconds. Two separate nonroot, read-only, CPU/memory/PID-bounded
+containers require authentication, exchange actual WebSocket frames and maintain
+independent widget values without an editor. No owned container remains, and the
+token is absent from backend logs. The [controlled prototype receipt](evidence/research/rex008-preparation-2026-12-27/run-mode-prototype.json)
+records the exact image/source/lock. This is an API/isolation prototype, not an
+implemented individually authenticated shared dashboard gateway. It is skipped
+on the local macOS host.
 
 GCP inventory, renewed AWS STS and Azure ARM access were checked read-only.
 Browser login alone initially left CLI sessions expired; the correct CLI flows
@@ -44,9 +51,8 @@ change or frozen-pilot mutation was performed.
 
 ## Blocking exit gates
 
-REX-008 explicitly depends on REX-009 despite its later number. DASH-001 needs
-an exact-image run-mode proof and accepted audience/data identity, group authority
-and numeric operating budgets. DASH-002–005 need the actual immutable publisher,
+REX-008 explicitly depends on REX-009 despite its later number. The exact-image run-mode prototype passes. DASH-001 still needs
+accepted audience/data identity, group authority and numeric operating budgets. DASH-002–005 need the actual immutable publisher,
 shared gateway/group revocation, governed app data and release/recovery service.
 DASH-006 requires five real working-day observations and accountable acceptance.
 There are no dashboard pilot observations at this checkpoint. The separate
@@ -58,3 +64,10 @@ MLflow/run/result linkage after replacement and real source/model approvals
 remain open. Local/CI component evidence and authenticated account inventories
 cannot substitute for these gates. No missing measurement, pilot day or approval
 is inferred. PR #154's collaboration prerequisite still requires human merge.
+
+The task-owned local PostgreSQL fixture was removed after confirming zero test
+connections. Both pre-existing PostgreSQL containers remain running and healthy.
+The initial evidence head is `de11763400ce29f42ce48b4add8de9cd38860151`;
+CI built PR merge revision `1e170e1106017843379d14c124e671d30457c2de`.
+Later documentation-only updates preserve the recorded source hashes. Current-head
+CI and human review remain required before merging this engineering preparation.
