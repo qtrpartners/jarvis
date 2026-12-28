@@ -269,6 +269,14 @@ class GuardedProxy(SuperviseAndProxyHandler):
         super().on_message(message)
 
     def on_close(self):
+        upstream = getattr(self, "ws", None)
+        self.log.warning(
+            "dashboard_boundary",
+            extra={
+                "dashboard_stage": "upstream_closed",
+                "dashboard_status": getattr(upstream, "close_code", 0) or 0,
+            },
+        )
         timer = getattr(self, "_authority_timer", None)
         if timer:
             timer.stop()

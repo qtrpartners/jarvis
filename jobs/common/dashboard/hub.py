@@ -106,9 +106,23 @@ class StartingAccount(BaseHandler):
         if bot.spawner.pending:
             raise web.HTTPError(409, "Dashboard is starting or stopping")
         if not bot.spawner.ready:
+            with dashboards().registry() as registry:
+                record = registry.account(account)
+                limit = registry.release(record["release"]).limits.cold_seconds
+            deadline = asyncio.get_running_loop().time() + limit
             self._starting_account = account
             try:
+                # The maintained call can return at slow_spawn_timeout while
+                # its supervised startup/proxy future is still pending.
                 await self.spawn_single_user(bot)
+                future = bot.spawner._spawn_future
+                if future is not None:
+                    remaining = max(0, deadline - asyncio.get_running_loop().time())
+                    await asyncio.wait_for(asyncio.shield(future), timeout=remaining)
+                if not bot.spawner.ready:
+                    raise web.HTTPError(503, "Dashboard readiness unavailable")
+            except TimeoutError:
+                raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
             finally:
                 self._starting_account = None
         # Recheck after an asynchronous cold start. Revocation during startup

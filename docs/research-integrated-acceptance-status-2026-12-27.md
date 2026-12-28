@@ -158,3 +158,15 @@ boundary stage/error/status metadata without freeform request, row, token or
 exception text. Authentication and route decisions remain unchanged by this
 instrumentation. Twenty focused negative/sanitization checks cover this boundary;
 actual browser readiness and integrated/provider acceptance remain open.
+
+
+The session diagnostic observed eleven `/dashboard/ws` connections closing
+without receiving frames; no payloads were retained. The next correction waits
+for JupyterHub's supervised startup/proxy future: its maintained spawn call may
+return early at `slow_spawn_timeout`, which is insufficient readiness for the
+viewer redirect. A final current-grant check follows the full startup wait.
+Two focused asynchronous cases prove no early URL and denial when a grant is
+revoked during startup; all 22 targeted boundary/slow-start cases and mypy pass.
+The browser fixture now matches actual URL paths rather than dashboard text in
+an OAuth/pending query. Bounded upstream close-code snapshots preserve diagnosis
+before idle expiry. Native confirmation still governs the service gate.

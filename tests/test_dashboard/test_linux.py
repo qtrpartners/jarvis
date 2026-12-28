@@ -13,6 +13,7 @@ import sys
 import time
 from contextlib import suppress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -48,6 +49,7 @@ async def browsers(f, config, evidence):
                 context = await browser.new_context()
                 contexts.append(context)
                 page = await context.new_page()
+                page.set_default_navigation_timeout(120000)
                 pages.append(page)
 
                 def console(message):
@@ -60,8 +62,6 @@ async def browsers(f, config, evidence):
 
                 async def response(reply, denied=denied):
                     if reply.status >= 400:
-                        from urllib.parse import urlsplit
-
                         route = urlsplit(reply.url).path
                         known = (
                             "/dashboard/health",
@@ -115,7 +115,6 @@ async def browsers(f, config, evidence):
 
                 def socket_created(socket, denied=denied):
                     import re
-                    from urllib.parse import urlsplit
 
                     path = urlsplit(socket.url).path
                     path = re.sub(r"/user/[^/]+", "/user/<account>", path)
@@ -123,6 +122,30 @@ async def browsers(f, config, evidence):
                     path = path[:240]
                     entry = {"path": path, "received_frames": 0, "sent_frames": 0}
                     evidence.setdefault("websocket_connections", []).append(entry)
+
+                    async def capture_boundary():
+                        import re
+
+                        import docker
+
+                        def collect():
+                            counts = {}
+                            for container in docker.from_env().containers.list(
+                                all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+                            ):
+                                text = container.logs(tail=120).decode(errors="replace")
+                                for kind, stage, status in re.findall(
+                                    r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+)",
+                                    text,
+                                ):
+                                    key = stage + ":" + kind + ":" + status
+                                    counts[key] = counts.get(key, 0) + 1
+                            return counts
+
+                        try:
+                            evidence["live_boundary_counts"] = await asyncio.to_thread(collect)
+                        except Exception:
+                            evidence["live_boundary_diagnostic_unavailable"] = True
 
                     def received(_):
                         entry["received_frames"] += 1
@@ -137,7 +160,12 @@ async def browsers(f, config, evidence):
                     socket.on("framereceived", received)
                     socket.on("framesent", sent)
                     socket.on("socketerror", failed)
-                    socket.on("close", lambda: entry.update(closed=True))
+
+                    def closed():
+                        entry["closed"] = True
+                        asyncio.create_task(capture_boundary())
+
+                    socket.on("close", closed)
 
                 page.on("websocket", socket_created)
                 page.on("console", console)
@@ -151,9 +179,14 @@ async def browsers(f, config, evidence):
                 await page.wait_for_url("**/hub/home", timeout=30000)
                 started = time.monotonic()
                 await page.goto(config.public_url + "/hub/dashboards/" + f["app"].id)
-                await page.get_by_role("button", name="Open dashboard", exact=True).click()
+                await page.get_by_role("button", name="Open dashboard", exact=True).click(
+                    timeout=125000
+                )
                 await page.wait_for_url(
-                    lambda url: "/dashboard/" in url or "/hub/api/oauth2/authorize" in url,
+                    lambda url: (
+                        urlsplit(url).path.endswith("/dashboard/")
+                        or urlsplit(url).path == "/hub/api/oauth2/authorize"
+                    ),
                     timeout=120000,
                 )
                 if "/hub/api/oauth2/authorize" in page.url:
