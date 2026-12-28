@@ -1,0 +1,13 @@
+{
+  "scope": "owned SQL registry loss on same provider host; physical provider-host RTO is a separate pre-pilot result",
+  "rpo_seconds": 1.181415,
+  "rto_seconds": 68.21791068599998,
+  "service_unavailable_at": "2026-12-28T16:16:43.466560+00:00",
+  "registry_fault_at": "2026-12-28T16:16:45.373768+00:00",
+  "includes_drain_backup_and_reactivation": true,
+  "independent_backup_sha256": "d557e0435f85008f38978b7f1451902c423b262adfbb23563f920f058e076767",
+  "stale_grants_blocked": true,
+  "current_revocation_replayed": true,
+  "reviewed_metric_reproduced": true,
+  "charges_retained": true
+}

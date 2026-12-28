@@ -1,0 +1,28 @@
+{
+  "jobs": [
+    {
+      "label": "com.jarvis.dashboard-pilot-20261228",
+      "registered": false
+    },
+    {
+      "label": "com.jarvis.dashboard-pilot-review-20261228",
+      "registered": false
+    },
+    {
+      "label": "com.qtrpartners.jarvis.jpr030-pilot-20261228",
+      "registered": false
+    },
+    {
+      "label": "com.qtrpartners.jarvis.rollout-after-pilot",
+      "registered": false
+    },
+    {
+      "label": "com.jarvis.dash005.retention-cleanup-20261228",
+      "registered": true
+    }
+  ],
+  "existing_preparation_reservations": 6,
+  "reserved_preparation_seconds": 14400,
+  "pilot_reservations": 0,
+  "ledger_changed": false
+}

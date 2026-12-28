@@ -1,0 +1,185 @@
+"""Integrate only the owner's exact approved revision after all 46 checks pass."""
+
+from __future__ import annotations
+
+import datetime as dt
+import fcntl
+import json
+import os
+import plistlib
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+GH = "/opt/homebrew/bin/gh"
+HEAD = "1fbae5c6df96b317f67e66b313abf30b64215d1a"
+BASE = "d109dbb594c75d17907590fd6308163c9c6577c7"
+LABEL = "com.jarvis.dash005.integrate-ci-20261228"
+UTC = dt.timezone.utc  # noqa: UP017 - operator Python is 3.9
+
+
+def run(args):
+    return subprocess.run(
+        args, check=True, capture_output=True, text=True, timeout=45
+    ).stdout
+
+
+def read_pr():
+    return json.loads(
+        run(
+            [
+                GH,
+                "pr",
+                "view",
+                "157",
+                "--repo",
+                "qtrpartners/jarvis",
+                "--json",
+                "headRefOid,baseRefOid,state,mergeCommit,mergedAt,statusCheckRollup",
+            ]
+        )
+    )
+
+
+def ready(pr):
+    assert pr["headRefOid"] == HEAD
+    assert pr["baseRefOid"] == BASE
+    checks = pr["statusCheckRollup"]
+    return len(checks) == 46 and all(
+        row.get("conclusion") == "SUCCESS" for row in checks
+    )
+
+
+def retire():
+    path = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
+    if path.exists():
+        assert plistlib.loads(path.read_bytes())["Label"] == LABEL
+        path.unlink()
+        subprocess.run(
+            ["/bin/launchctl", "bootout", "gui/" + str(os.getuid()) + "/" + LABEL],
+            capture_output=True,
+            check=False,
+        )
+
+
+def execute():
+    approval = json.loads((ROOT / "human-ci-approval.json").read_text())
+    assert approval["pr"] == 157 and approval["approved_head"] == HEAD
+    assert (
+        approval["decision"]
+        == "Approve this exact revision, subject to all required checks passing"
+    )
+    assert approval["required_checks"] == 46 and not approval["pilot_acceptance"]
+    if dt.datetime.now(UTC) > dt.datetime(2027, 1, 5, tzinfo=UTC):
+        return {"blocked": True, "reason": "pilot_calendar_finished", "retire": True}
+    pr = read_pr()
+    assert pr["headRefOid"] == HEAD
+    if pr["state"] == "OPEN":
+        if not ready(pr):
+            return {
+                "integrated": False,
+                "reason": "all_46_checks_not_yet_successful",
+                "successes": sum(
+                    x.get("conclusion") == "SUCCESS" for x in pr["statusCheckRollup"]
+                ),
+            }
+        marker = ROOT / "ci-integration-attempt.json"
+        if marker.exists():
+            return {
+                "blocked": True,
+                "reason": "prior_integration_attempt_requires_inspection",
+            }
+        marker.write_text(
+            json.dumps(
+                {"approved_head": HEAD, "actual_at": dt.datetime.now(UTC).isoformat()}
+            )
+            + "\n"
+        )
+        run(
+            [
+                GH,
+                "pr",
+                "merge",
+                "157",
+                "--repo",
+                "qtrpartners/jarvis",
+                "--merge",
+                "--match-head-commit",
+                HEAD,
+            ]
+        )
+        pr = read_pr()
+    assert pr["state"] == "MERGED"
+    merge = pr["mergeCommit"]["oid"]
+    actual_tree = json.loads(
+        run([GH, "api", "repos/qtrpartners/jarvis/git/commits/" + merge])
+    )["tree"]["sha"]
+    expected_tree = run(
+        [
+            "git",
+            "-C",
+            "/Users/josh/Projects/jarvis-dashboard-ci-qualification",
+            "rev-parse",
+            HEAD + "^{tree}",
+        ]
+    ).strip()
+    assert actual_tree == expected_tree
+    assert len(pr["statusCheckRollup"]) == 46
+    assert all(x.get("conclusion") == "SUCCESS" for x in pr["statusCheckRollup"])
+    evidence = {
+        "pr": 157,
+        "approved_head": HEAD,
+        "merge_commit": merge,
+        "merged_at": pr["mergedAt"],
+        "checks_passed": 46,
+        "tree": actual_tree,
+        "matches_exact_approved_tree": True,
+        "human_approval_source": "this conversation",
+        "github_approval_review_submitted": False,
+        "pilot_acceptance": False,
+    }
+    (ROOT / "ci-integration-result.json").write_text(
+        json.dumps(evidence, indent=2) + "\n"
+    )
+    (ROOT / "pilot-ci-review.json").write_text(
+        json.dumps(
+            {
+                "owner_approved": True,
+                "pr": 157,
+                "approved_head": HEAD,
+                "merge_commit": merge,
+                "integration_evidence": "ci-integration-result.json",
+                "main_checks_must_pass_again_before_pilot": True,
+                "pilot_acceptance": False,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    evidence["retire"] = True
+    return evidence
+
+
+def main():
+    os.umask(0o077)
+    with (ROOT / ".ci-integration.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            result = execute()
+        except Exception as error:
+            result = {
+                "integrated": False,
+                "blocked": True,
+                "failure_kind": type(error).__name__,
+            }
+        result["observed_at"] = dt.datetime.now(UTC).isoformat()
+        (ROOT / "ci-integration-status.json").write_text(
+            json.dumps(result, indent=2) + "\n"
+        )
+        print(json.dumps(result), flush=True)
+        if result.get("retire"):
+            retire()
+
+
+if __name__ == "__main__":
+    main()

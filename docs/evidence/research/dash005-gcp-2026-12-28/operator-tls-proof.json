@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-28T14:38:48.893987+00:00",
+  "operator_client": "macOS curl",
+  "hostname": "dash005.jarvis.internal",
+  "transport": "IAP SSH forward bound to 127.0.0.1 only",
+  "http_status": 200,
+  "ssl_verify_result": 0,
+  "trust": "explicit task CA; full hostname validation; no global trust change",
+  "certificate_sha256": "1a1719f65ff5ce2ca158d5813ea5217375397b4a64b34445534bc56bca315059",
+  "public_ingress": false,
+  "pilot_observation": false
+}

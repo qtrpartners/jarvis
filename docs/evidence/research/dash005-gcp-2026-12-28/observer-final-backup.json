@@ -1,0 +1,14 @@
+{
+  "bucket": "qtr-jarvis-stage-dash005-20261228",
+  "name": "snapshots/0767303968494ba8a4a22aa47d9aeb23.tar.gz",
+  "generation": "1798475964691246",
+  "bytes": 2110885,
+  "sha256": "c149928e41782c6e5ce18de75456bec52f0d5c4bc664da7b548af54f8a0ed955",
+  "started_at": "2026-12-28T16:39:23.894560+00:00",
+  "completed_at": "2026-12-28T16:39:24.703503+00:00",
+  "instance_id": "6192284370663884062",
+  "registry_database": "rex004_66f5102525b6",
+  "sql_dump_bytes": 8549671,
+  "hub_metadata": "native PostgreSQL, separate login/database",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031"
+}

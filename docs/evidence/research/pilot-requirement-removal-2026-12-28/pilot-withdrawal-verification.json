@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "entrypoint": "pilot_observer.py",
+      "blocked_before_external_action": true
+    },
+    {
+      "entrypoint": "pilot_review.py",
+      "blocked_before_external_action": true
+    },
+    {
+      "entrypoint": "reserve.py",
+      "unused_slot_rejected_and_ledger_unchanged": true
+    },
+    {
+      "entrypoint": "register_dashboard_schedules.py",
+      "registration_blocked": true
+    }
+  ],
+  "passed": true,
+  "runtime_or_provider_qualification_claimed": false
+}

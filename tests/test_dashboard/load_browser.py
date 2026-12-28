@@ -23,6 +23,28 @@ async def current(page):
     )
 
 
+async def activity_diagnostic(page, requested, expected):
+    """Failure-only booleans/counts; no URL queries, widget values or payloads."""
+    state = {"closed": page.is_closed()}
+    if state["closed"]:
+        return state
+    try:
+        async with asyncio.timeout(2):
+            path = urlsplit(page.url).path
+            state["at_oauth"] = path == "/hub/api/oauth2/authorize"
+            state["at_dashboard"] = path.endswith("/dashboard/")
+            state["document_has_focus"] = await page.evaluate("document.hasFocus()")
+            state["slider_count"] = await page.get_by_role("slider").count()
+            if state["slider_count"] == 1:
+                state["at_requested_slider_value"] = await current(page) == requested
+            state["expected_result_visible"] = await page.get_by_text(
+                expected, exact=True
+            ).is_visible()
+    except Exception as error:
+        state["diagnostic_error"] = type(error).__name__
+    return state
+
+
 async def step(page, scale, f, dom=None):
     old = await current(page)
     await page.get_by_role("slider").focus()
@@ -131,12 +153,24 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             async with activity_lock:
                 pages = [*first_pages, *extra]
                 values = await asyncio.gather(*(current(page) for page in pages))
-                await asyncio.gather(
-                    *(
-                        step(page, value + 1 if value < 9 else value - 1, f)
-                        for page, value in zip(pages, values, strict=True)
+                targets = [value + 1 if value < 9 else value - 1 for value in values]
+                try:
+                    await asyncio.gather(
+                        *(step(page, value, f) for page, value in zip(pages, targets, strict=True))
                     )
-                )
+                except Exception:
+                    mean = f["release"].manifest.metrics["mean_close"]
+                    evidence["preload_activity_failure"] = await asyncio.gather(
+                        *(
+                            activity_diagnostic(
+                                page,
+                                target,
+                                f"Mean close: {mean * target:.4f}",
+                            )
+                            for page, target in zip(pages, targets, strict=True)
+                        )
+                    )
+                    raise
                 evidence["preload_activity_rounds"] = evidence.get("preload_activity_rounds", 0) + 1
             with suppress(TimeoutError):
                 await asyncio.wait_for(stopped.wait(), timeout=20)

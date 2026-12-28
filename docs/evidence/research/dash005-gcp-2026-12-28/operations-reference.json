@@ -1,0 +1,54 @@
+{
+  "frozen_at": "2026-12-28T14:39:51.895886+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "scope": "synthetic private-TLS/recovery harness; no keys, SQL, world or Terraform state",
+  "files": {
+    "bootstrap_restore.py": {
+      "bytes": 8891,
+      "sha256": "3c64ad95e5e389136b15ac59398e5887ee010708d58e98ac2043dcd61f064e6e"
+    },
+    "provider_backup.py": {
+      "bytes": 12746,
+      "sha256": "bc708d980bc44835997e31890b5bdadf329eb20d5d8460c2dd1064d2d7ebb122"
+    },
+    "provider_runtime.py": {
+      "bytes": 13231,
+      "sha256": "d51959af5cd00d379e7d12b55c1272e29a07973c1466bda6cec5d19079659bfd"
+    },
+    "provider_load.py": {
+      "bytes": 2673,
+      "sha256": "e348fd8ed8ad121fa15e289086b21e990a6af7df36a58df211f6d5754e3c4337"
+    },
+    "hub.service": {
+      "bytes": 693,
+      "sha256": "213f201da7f0b1b8a4ebc8ac7f686126ff267ac27ae0603aebb6943b260a26bd"
+    },
+    "tls-reference.json": {
+      "bytes": 646,
+      "sha256": "9d60eb2ebe1862c29df04eaa427c087cef66f537a8b7de9385124e54f958a627"
+    },
+    "recovery-manifest.json": {
+      "bytes": 1430,
+      "sha256": "eae056a8d5d3b70da44b37494cdfb1fdba98f0ff7532ff4b86d29c070e1d7fd6"
+    },
+    "backup.service": {
+      "bytes": 612,
+      "sha256": "0d4fb9ef7829f176b7bb352181520266b06f7bb4cc579f120d8dfb9b0cf2a938"
+    },
+    "backup.timer": {
+      "bytes": 201,
+      "sha256": "0e10caa6d273fff129076d50275850113267101dfebb2270b4fb061a84af4362"
+    },
+    "backup-failure.sh": {
+      "bytes": 256,
+      "sha256": "10b2284f26aca83f5dbc10e3ecc7caa44aa3af7045c8ab845f71c8d068542caf"
+    }
+  },
+  "object": {
+    "bucket": "qtr-jarvis-stage-dash005-20261228",
+    "name": "operations/recovery-d50690b-653e4907805b44529c6512e0385bbd1d.tar.gz",
+    "generation": "1798468792219752",
+    "bytes": 12841,
+    "sha256": "72c2baa18170d1b2c93066d3b726436d6e6ec5051709b1964427d167df352142"
+  }
+}

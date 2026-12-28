@@ -1,8 +1,15 @@
 # ADR 0004: Synthetic live dashboard trust boundaries
 
-Status: synthetic design and targets approved by Joshua Myers in this task;
-implementation qualification, actual pilot calendar/cost bounds and final owner
-acceptance remain open.
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](../pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
+Status: synthetic design/targets and the exact isolated GCP deployment/hostname/TLS
+reference are approved. Fixed-host engineering qualification passes. Both mandatory
+five-day pilot requirements and calendars were withdrawn by Joshua Myers on
+December 28; remaining technical gates and final owner acceptance remain open.
+See the [measured GCP record](../dashboard-gcp-qualification-2026-12-28.md).
 Date: 2026-12-27. Implementation preparer: Codex under the REX-008 instruction.
 Research/security/data/operations reviewer: Joshua Myers, explicitly assigned
 for synthetic staging in this task. Synthetic dashboard design and numeric targets are approved; implementation
@@ -56,7 +63,7 @@ explicit old-session drain/reset, current-grant rollback and owner-controlled
 unpublish. Protect release/source closure against expiry and verify independent
 registry/host recovery at the same URL and exact retained release.
 
-## Approved synthetic design and targets; pilot calendar/cost review pending
+## Approved synthetic design, targets and bounded pilot
 
 Initial app: `rex008_dashboard_fixture`, with reviewed source closure and a private
 synthetic staging policy. Use only owned `ohlcv_hourly` and `positions` fixture
@@ -78,12 +85,12 @@ explicitly approved working dates, with at most 15 minutes at the declared
 120-second cold readiness and viewer idle expiry, a 15-minute viewer absolute
 lease, at most 1 CPU/2 GiB/128 PIDs per viewer and transactionally enforced
 host/project caps. No always-on compute commitment follows from a stable URL.
-Keep immutable source/releases, input references and controlled audit for seven
-days after the pilot, subject to any hold; source-owner policy may require longer
-retention. Proposed registry/release RPO is 5 minutes and service RTO 15 minutes;
+Keep immutable source/releases, input references and controlled audit under
+the original retention horizon and any hold; source-owner policy may require
+longer retention. The duration withdrawal does not shorten scheduled retention. Proposed registry/release RPO is 5 minutes and service RTO 15 minutes;
 qualify them under an actual independent restore, including full provisioning time.
 Viewer widget state is ephemeral and explicitly resets on backend replacement.
-The actual calendar, measured host profile and per-run regional cost upper bounds
+The measured host profile and per-run regional cost upper bounds
 must fit the approved USD 25 cap before launch. None of these targets is measured
 or accepted merely by writing it here.
 
@@ -91,13 +98,19 @@ or accepted merely by writing it here.
 
 The owner-approved targets are 10 viewers, one active query per viewer, 120-second
 cold readiness, p95 warm widget response within 2 seconds, 30-second query timeout
-and active-session revocation within 5 seconds. The synthetic fixture, five
-one-hour windows, recovery/retention targets and
-Joshua Myers as reviewer are approved above. On December 28, Joshua approved
-the separate dashboard pilot on the editor pilot's same five working dates:
-December 28–31, 2026 and January 4, 2027, in America/Indiana/Indianapolis.
-Dashboard observations and explicit acceptance remain separate from editor evidence.
-Regional cost upper bounds still need approval before launch. Editor component evidence
+and active-session revocation within 5 seconds. The synthetic fixture,
+recovery/retention targets and Joshua Myers as reviewer remain approved. The
+previous December 28–31 / January 4 calendar and five one-hour windows were
+withdrawn on December 28. No minimum duration or dated observations are required;
+technical qualification and explicit owner acceptance remain separate scopes for
+editor and dashboard. The isolated GCP regional cap remains USD 11, preserving
+USD 5 cleanup and USD 9 uncommitted within USD 25. The
+[revised estimate](../dashboard-pilot-cost-readiness-2026-12-28.md) is USD 7.9835
+with five unused compute/IP hours removed; original retention remains unchanged.
+The approved private hostname is `dash005.jarvis.internal`; the
+[public TLS reference](../evidence/research/dash005-gcp-2026-12-28/tls-reference.json)
+pins its dedicated certificate and scoped client trust. No public service
+ingress or global trust change is approved. Editor component evidence
 does not establish dashboard measurements. The current task's combined cloud
 cap is USD 25,
 including failures and cleanup, with USD 5 reserved for cleanup.
@@ -105,8 +118,8 @@ including failures and cleanup, with USD 5 reserved for cleanup.
 ## Required next evidence and release decision
 
 1. Joshua Myers is the assigned research/security/data/operations reviewer and
-   approved the synthetic design and targets in this task. Retain actual pilot
-   calendar/cost approval and final acceptance separately.
+   approved the synthetic design and targets in this task. Retain cost/deployment
+   approval and final acceptance separately from the duration withdrawal.
 2. The first maintained run-mode prototype passes in the exact frozen image:
    [workflow 52191165659](https://github.com/qtrpartners/jarvis/actions/runs/52191165659),
    [controlled receipt](../evidence/research/rex008-preparation-2026-12-27/run-mode-prototype.json).
@@ -118,12 +131,14 @@ including failures and cleanup, with USD 5 reserved for cleanup.
    receipt supplies final service acceptance.
 3. Implement and qualify DASH-002–005 native releases, group authority/gateway,
    governed data reads and lifecycle/recovery under the approved decisions.
-4. Complete DASH-006's actual five-working-day staging pilot, then independent
-   GCP/AWS/Azure expanded acceptance as required by REX-008.
+4. Complete DASH-006 technical integration/operating evidence and explicit owner
+   acceptance without a duration gate, then independent GCP/AWS/Azure expanded
+   acceptance as required by REX-008.
 
-No provider rollout, real-market access, security-default weakening or milestone
-waiver is approved by this synthetic design decision. Private editors, reports and the
-frozen JPR-030 pilot retain their existing scope. The source-controlled plan and
+No provider rollout, real-market access or security-default weakening is approved
+by this synthetic design decision. Only the separate owner amendment withdraws
+the pilot duration/calendar gates. Private editors, reports and JPR-030 technical
+acceptance retain their scope. The source-controlled plan and
 accountable owner acceptance, rather than the implementer's tests, govern closure.
 
 ### Native identity refinement

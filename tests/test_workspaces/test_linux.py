@@ -166,8 +166,28 @@ def execute_kernel(server, token, code, kernel):
         while not ready:
             now = time.monotonic()
             if now >= deadline:
+                state = {"readiness": readiness.diagnostic()}
+                try:
+                    with httpx.Client(
+                        trust_env=False, timeout=3, headers={"Authorization": "token " + token}
+                    ) as client:
+                        response = client.get(server.rstrip("/") + "/api/kernels/" + kernel)
+                    state["kernel_http_status"] = response.status_code
+                    if response.status_code == 200:
+                        value = response.json()
+                        execution = value.get("execution_state")
+                        state["execution_state"] = (
+                            execution
+                            if execution in {"starting", "busy", "idle", "dead"}
+                            else "other"
+                        )
+                        count = value.get("connections")
+                        state["connections"] = count if isinstance(count, int) else None
+                except (httpx.HTTPError, ValueError) as error:
+                    state["diagnostic_error"] = type(error).__name__
                 raise AssertionError(
-                    "native kernel readiness exceeded its budget: " + readiness.diagnostic()
+                    "native kernel readiness exceeded its budget: "
+                    + json.dumps(state, sort_keys=True)
                 )
             if now - last_probe >= 2:
                 probe = uuid.uuid4().hex

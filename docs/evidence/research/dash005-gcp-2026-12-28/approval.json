@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-12-28T12:48:15.815053+00:00",
+  "authority": "user instruction in this conversation",
+  "approved_gcp_cap_usd": 11,
+  "combined_cap_usd": 25,
+  "cleanup_reserve_usd": 5,
+  "uncommitted_usd": 9,
+  "approved_plan_sha256": "393d892d8419fb8eee18d99db90e37966c665aec4bc8f80085740544639be941",
+  "hostname": "dash005.jarvis.internal",
+  "tls_selection": "new dedicated private pilot certificate and cohort Secret Manager secret",
+  "working_dates": [
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-04"
+  ],
+  "human_pr_review_completed": true,
+  "final_pilot_acceptance": false,
+  "human_pr_review_authority": "explicit user approval of exact revisions; separately recorded in human-integration-approval.json"
+}

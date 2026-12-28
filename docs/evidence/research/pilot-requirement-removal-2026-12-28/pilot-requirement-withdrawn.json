@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-12-28T18:23:56.011335+00:00",
+  "authority": "explicit user instruction in this conversation",
+  "instruction": "remove need for both 5 day pilots",
+  "requirements_removed": [
+    "JPR-030 editor five-working-day pilot",
+    "DASH-006 dashboard five-working-day pilot"
+  ],
+  "scheduled_observations_cancelled": true,
+  "technical_qualification_waived": false,
+  "owner_acceptance_granted": false,
+  "automatic_rollout_authorized": false,
+  "existing_evidence_retained": true,
+  "retention_cleanup_unchanged": true,
+  "gcp_cap_usd": 11,
+  "combined_cap_usd": 25,
+  "cleanup_reserve_usd": 5
+}

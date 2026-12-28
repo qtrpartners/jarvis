@@ -1,25 +1,24 @@
 # REX-008 bounded staging execution envelope
 
-Status: preparation only; no paid qualification cohort launched.
+Status: isolated GCP DASH-005 cohort approved and launched December 28, 2026.
+See the [complete approved regional quote](dashboard-pilot-cost-readiness-2026-12-28.md);
+actual billing is delayed. The earlier preparation-only inventory remains historical.
 Authorization: Joshua Myers corrected this task's combined ceiling to **USD 25**.
 The earlier USD 425 answer is superseded. Previous work-item caps are not additive.
 
 | Allocation | Maximum USD | Execution condition |
 |---|---:|---|
-| GCP first-provider cohort, including failures | 8 | Accepted exact candidate, approved synthetic identities/data and a conservative duration/storage/build estimate that fits |
-| AWS expanded cohort, including failures | 6 | Passing GCP integrated journey, qualified target/AMI/image and current operator/runtime authority |
-| Azure expanded cohort, including failures | 6 | Passing prior-provider journey, qualified private target/image and current operator/runtime authority |
+| GCP DASH-005 cohort, including retained failures; pilot slots withdrawn | 11 | Approved exact task-owned deployment, modeled bound USD 7.9835, four aggregate preparation node-hours and bounded retention |
+| Uncommitted remainder | 9 | No AWS/Azure launch allocation; each requires a complete exact quote and applicable approval |
 | Cleanup contingency across all providers | 5 | Always retain until every owned resource and recurring schedule is reconciled |
 | Combined ceiling | 25 | Stop before an allocation or the total would be exceeded |
 
 These are allocations, not price quotes or evidence that all required gates fit.
-Do not launch a five-day pilot, accelerator, image build, backup or restore until
+Do not launch additional compute, an accelerator, image build, backup or restore until
 its configured upper bound and cleanup fit the remaining envelope. The synthetic
-capacity and numeric targets are approved in ADR 0004. The dashboard calendar is
-approved for December 28–31, 2026 and January 4, 2027; its observations remain
-separate from the editor pilot. The selected host profile and full regional cost
-upper bounds remain required. If the
-estimate cannot fit, prepare the smaller safe cohort and return the unresolved
+capacity and numeric targets are approved in ADR 0004. The owner withdrew both mandatory five-day pilots and their calendars;
+[technical and owner acceptance](pilot-requirement-removal-2026-12-28.md) remain separate. The selected GCP host and regional bound are
+approved; other-provider exact quotes remain required. If an estimate cannot fit, prepare the smaller safe cohort and return the unresolved
 funding/scope decision to the owner without weakening acceptance.
 
 Use provider list prices without assuming free credits, discounts or refunds;
@@ -41,7 +40,7 @@ inventory before writes. Set hard job deadlines, no unbounded retries, viewer/
 queue/query caps and a cleanup deadline. A budget alert is not a resource stop.
 Preserve every original staging host, durable volume, native grant and retained
 charge. AWS control/notebook/feed hosts are stopped/protected baseline resources;
-do not use starting them as a shortcut. Do not alter the frozen notebook pilot,
+do not use starting them as a shortcut. Do not alter the qualified notebook runtime,
 production roots, default security settings or other users' local databases.
 
 SQL owner migrations and runtime roles remain separate. Approvals for prior
@@ -50,7 +49,7 @@ change arbitrary existing worker grants. Review exact migration/configuration
 changes and rollback before applying them. Real exchange calendars, corporate
 actions, audience disclosure and source/model approvals remain owner authority.
 
-## Current observation
+## Historical preparation observation (before GCP approval)
 
 Read-only inventories and browser-assisted CLI login renewal succeeded for all
 three configured providers. No task-owned cloud compute/storage/backup resource

@@ -1,0 +1,18 @@
+{
+  "state": "withdrawn_by_owner",
+  "guarded_scripts": [
+    "pilot_observer.py",
+    "pilot_review.py",
+    "register_dashboard_schedules.py",
+    "reserve.py"
+  ],
+  "editor_frozen_runner_and_plan_unchanged": true,
+  "editor_execution_disabled_by_removing_observer_and_followup_jobs": true,
+  "originals_retained": true,
+  "upper_with_contingency_usd": 7.9834723286849325,
+  "cancelled_unused_pilot_hours": 5,
+  "technical_qualification_waived": false,
+  "owner_acceptance_granted": false,
+  "retention_cleanup_unchanged": true,
+  "automatic_rollout_authorized": false
+}

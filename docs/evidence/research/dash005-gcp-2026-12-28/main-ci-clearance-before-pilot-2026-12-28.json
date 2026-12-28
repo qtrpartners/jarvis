@@ -1,0 +1,283 @@
+{
+  "checked_at": "2026-12-28T17:37:05.379718+00:00",
+  "main_revision": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "approved_ci_head": "1fbae5c6df96b317f67e66b313abf30b64215d1a",
+  "checks": [
+    {
+      "id": 161904112289,
+      "name": "PostgreSQL 17 joined research journey",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161904036395,
+      "name": "Linux frozen-image Marimo run-mode prototype",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161904035495,
+      "name": "PostgreSQL 16 joined research journey",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161904033264,
+      "name": "Linux managed dashboard native slice",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161901856932,
+      "name": "host CLI (windows-2025)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161901788046,
+      "name": "host CLI (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161901786564,
+      "name": "host CLI (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161901785461,
+      "name": "host CLI (ubuntu-24.04-arm)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161901783770,
+      "name": "host CLI (macos-26)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161892712936,
+      "name": "centralized validation / image-test (aws)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161892712869,
+      "name": "centralized validation / image-test (gcp)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161892712828,
+      "name": "centralized validation / image-test (azure)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889804753,
+      "name": "centralized validation / host-image-template",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889804704,
+      "name": "centralized validation / terraform",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889804624,
+      "name": "centralized validation / security",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889804590,
+      "name": "centralized validation / lint-and-test",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889299035,
+      "name": "database plugin conformance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889299026,
+      "name": "AWS foundation Terraform contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889299013,
+      "name": "centralized validation / authorize caller",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889298477,
+      "name": "AWS runtime contract (SDK fixtures)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889298358,
+      "name": "PostgreSQL 16 collaboration authority",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889298308,
+      "name": "Linux real-time collaboration and recovery",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889298268,
+      "name": "PostgreSQL 17 collaboration authority",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297583,
+      "name": "images (gcp, core)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297516,
+      "name": "images (gcp, gpu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297510,
+      "name": "images (aws, ml)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297481,
+      "name": "images (gcp, ml)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297429,
+      "name": "images (azure, ml)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297362,
+      "name": "images (gcp, quant)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297346,
+      "name": "images (azure, core)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297292,
+      "name": "compose",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297265,
+      "name": "images (aws, quant)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297232,
+      "name": "images (azure, quant)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297220,
+      "name": "PostgreSQL 17 reports cache retention",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297206,
+      "name": "images (aws, core)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297204,
+      "name": "infrastructure",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889297155,
+      "name": "lineage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296842,
+      "name": "Linux two-user notebook isolation and recovery",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296780,
+      "name": "PostgreSQL 16 workspace authority",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296763,
+      "name": "PostgreSQL 16 reports cache retention",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296747,
+      "name": "contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296636,
+      "name": "tracking",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296606,
+      "name": "client",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296274,
+      "name": "PostgreSQL 16 governance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296235,
+      "name": "PostgreSQL 17 workspace authority",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 161889296088,
+      "name": "PostgreSQL 17 governance",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

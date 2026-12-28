@@ -1,5 +1,11 @@
 # REX-003 profile and managed-compute qualification — 2026-12-27
 
+Owner amendment — December 28: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+Their observation/review schedules and pilot-dependent handoff watcher are cancelled.
+Technical gates, retention and normal owner acceptance remain. References below
+to the frozen schedule/day count describe the historical checkpoint and are superseded.
+
+
 P8.3 / REX-003 is implemented and qualified for GCP staging component engineering.
 The exact image identities, source, lock, package inventories, results, signed build provenance,
 resource observations and admission receipts are retained in

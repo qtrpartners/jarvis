@@ -1,0 +1,42 @@
+{
+  "scope": "exact task-owned retention cleanup; no launch or baseline mutation",
+  "combined_cap_usd": 25,
+  "approved_gcp_cap_usd": 11,
+  "cleanup_reserve_usd": 5,
+  "phases": {
+    "infrastructure": "2027-01-12T12:00:00Z",
+    "objects": "2027-01-19T12:00:00Z",
+    "bucket": "2027-01-27T12:00:00Z"
+  },
+  "latest_permitted_object_time": "2027-01-05T00:00:00Z",
+  "infrastructure_addresses": [
+    "google_artifact_registry_repository.owned",
+    "google_artifact_registry_repository_iam_member.builder",
+    "google_artifact_registry_repository_iam_member.runner",
+    "google_compute_address.internal",
+    "google_compute_disk.validation",
+    "google_compute_firewall.iap_ssh",
+    "google_compute_instance.owned",
+    "google_compute_network.owned",
+    "google_compute_subnetwork.owned",
+    "google_dns_managed_zone.owned",
+    "google_dns_record_set.owned[\"*.dash005.jarvis.internal.\"]",
+    "google_dns_record_set.owned[\"dash005.jarvis.internal.\"]",
+    "google_project_iam_member.telemetry[\"build_logging\"]",
+    "google_project_iam_member.telemetry[\"build_metrics\"]",
+    "google_project_iam_member.telemetry[\"run_logging\"]",
+    "google_project_iam_member.telemetry[\"run_metrics\"]",
+    "google_secret_manager_secret.tls",
+    "google_secret_manager_secret_iam_member.tls",
+    "google_service_account.builder",
+    "google_service_account.runner",
+    "google_storage_bucket_iam_member.backup[\"roles/storage.objectCreator\"]",
+    "google_storage_bucket_iam_member.backup[\"roles/storage.objectViewer\"]"
+  ],
+  "script_sha256": "9f905d0ba94cd9b9d53d3920f92c72387ac4346776662e7bbcb0c7fafddb0498",
+  "clock": "America/Indiana/Indianapolis; operator Mac local LaunchAgent 07:00",
+  "run_dependency": "operator Mac awake, connected and authorized; failures remain failures, not successful cleanup",
+  "hold_marker": "cleanup-hold.json blocks every phase",
+  "launch_agent_label": "com.jarvis.dash005.retention-cleanup-20261228",
+  "backup_bound_gib": 10
+}

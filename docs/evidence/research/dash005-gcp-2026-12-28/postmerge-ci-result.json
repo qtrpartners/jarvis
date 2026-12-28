@@ -1,0 +1,30 @@
+{
+  "source_revision": "d109dbb594c75d17907590fd6308163c9c6577c7",
+  "tree_matches_approved_candidate": true,
+  "dashboard": {
+    "workflow": 52322077847,
+    "job": 161819111373,
+    "artifact": 18061423062,
+    "conclusion": "failure",
+    "first_batch_warm_p95_seconds": 2.543967330999976,
+    "threshold_seconds": 2,
+    "rerun_attempted": false
+  },
+  "notebook": {
+    "workflow": 52322077781,
+    "initial_job": 161819287826,
+    "retry_job": 161864074285,
+    "conclusion": "failure",
+    "retry_conclusion": "failure",
+    "initial_failure": "new-kernel readiness before PID-pressure code submission",
+    "retry_failure": "restored new-kernel readiness before RECOVERED_30 code submission",
+    "further_retry_authorized_or_started": false
+  },
+  "macos_26": {
+    "workflow": 52322077920,
+    "initial": "cancelled",
+    "retry": "success"
+  },
+  "pilot_launch_clearance": false,
+  "pilot_acceptance": false
+}

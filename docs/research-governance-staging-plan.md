@@ -7,7 +7,9 @@ native container lifetime; **0.6071% passes the unchanged 10% gate**. Original f
 receipts remain unqualified, and all owned resources are removed. See the
 [qualification record](research-governance-qualification-2026-12-27.md). Scope is component engineering
 in `qtr-jarvis-stage/us-central1`, using owned synthetic publications only. The
-accepted notebook/pilot image, configuration, hosts and schedule remain frozen.
+accepted notebook image, configuration and hosts remain unchanged. Both mandatory
+five-day pilots and their schedules were withdrawn on December 28; technical and
+owner acceptance remain required.
 
 ## Resource and authority scope
 

@@ -1,10 +1,38 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: release management and active-unpublish cleanup pass at `5165a18`;
-the unchanged ten-viewer warm response target still fails. The subsequent
-preparation-cleanup and native SQL batching correction needs fresh qualification.
-Full service/provider deployment, independent provider host recovery, five actual
-dashboard pilot days and explicit acceptance remain open.
+## Current authority — December 28, 2026
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+No five-date/day-count requirement or January 4 wait remains. The observation jobs
+and pilot-dependent review/handoff jobs are cancelled. Technical qualification,
+normal CI/release controls, retention/cleanup and explicit owner acceptance remain.
+The withdrawal is not a passing observation, acceptance or automatic rollout.
+
+## Historical checkpoints before the withdrawal
+
+The recorded plans, schedules, costs and pending pilot gates below describe their
+pre-withdrawal checkpoint. Their mandatory calendar/duration statements are
+superseded by the decision above; measured results and failures remain retained.
+
+
+Latest source `d50690b` passes all three native CI cases, five ten-viewer batches
+and 46/46 PR checks. Five repeated fixed-GCP-host batches also pass at
+1.367–1.411 seconds against the unchanged two-second gate. See the
+[approved deployment, public TLS reference and provider recovery record](dashboard-gcp-qualification-2026-12-28.md).
+The first full-host recovery failed at 19m44s; its live retest is separately
+measured. Human review and integration are complete; actual pilot days and acceptance remain open.
+Earlier results below retain their original source and failing/passing scope.
+
+Current launch gate: all fixed-host/private-TLS load, clean-host/registry recovery,
+release controls, idle/reconnect and full unaccelerated observer rehearsal pass.
+Human-approved #154, #156 and the CI correction #157 are integrated; #157 passes
+46/46 PR checks and changes no application runtime source. A registered local
+observer requires all 46 checks on the reviewed main before any cloud command.
+Fresh main `86dc672` now passes all 46 after a retained functional-timeout replay.
+PR #158 review fixes and bounded privacy diagnostics are prepared; five actual
+dashboard dates and explicit acceptance remain open.
+[Current evidence and retained original CI failures](dashboard-gcp-qualification-2026-12-28.md)
+keep engineering qualification separate from pilot and production acceptance.
 
 ## Confirmed unpublish correction; response gate still open
 

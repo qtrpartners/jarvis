@@ -1,17 +1,40 @@
 # REX-008 engineering checkpoint — 2026-12-27
 
-Latest dashboard checkpoint: `5165a18` fixes active unpublish: all eight retained
-peers stop, retry preserves its version, and owned containers/networks/homes are
-zero. Group/source revocation preserves nine/eight peers in 2.347 / 1.048 seconds.
-The unchanged load gate still fails at 2.556 seconds p95; visible-DOM maximum is
-2.166 seconds. Native release/registry recovery and two-viewer cases pass. Full
-sequential local regression passes 1,189 tests with 27 skips. The next preparation
-cleanup / native SQL batching correction requires a new image/browser run.
-[Exact retained reports](dashboard-release-qualification-2026-12-28.md) preserve
-all passing and failed checkpoints. Provider deployment/recovery, regional cost
-approval, actual separate pilot observations and explicit acceptance remain open.
+## Current authority — December 28, 2026
+
+The owner [withdrew both mandatory five-day pilots](pilot-requirement-removal-2026-12-28.md).
+No five-date/day-count requirement or January 4 wait remains. The observation jobs
+and pilot-dependent review/handoff jobs are cancelled. Technical qualification,
+normal CI/release controls, retention/cleanup and explicit owner acceptance remain.
+The withdrawal is not a passing observation, acceptance or automatic rollout.
+
+## Historical checkpoints before the withdrawal
+
+The recorded plans, schedules, costs and pending pilot gates below describe their
+pre-withdrawal checkpoint. Their mandatory calendar/duration statements are
+superseded by the decision above; measured results and failures remain retained.
 
 
+Latest dashboard checkpoint (December 28): source `d50690b` has 46/46 passing
+checks and five repeated fixed-GCP-host warm p95 batches at 1.367–1.411 seconds.
+The exact deployment, USD 11 regional cap and private hostname/TLS reference are
+approved; USD 5 cleanup is preserved within USD 25.
+[Provider qualification](dashboard-gcp-qualification-2026-12-28.md) retains the
+first failed full-host recovery (19m44s) and corrected live retest. Human-approved #154 and #156 are
+integrated in order. Five actual separate dashboard observations and explicit
+acceptance remain open. The editor pilot is independent.
+Historical source-specific checkpoints below are retained.
+
+Current launch gate: all fixed-host/private-TLS load, clean-host/registry recovery,
+release controls, idle/reconnect and full unaccelerated observer rehearsal pass.
+Human-approved #154, #156 and the CI correction #157 are integrated; #157 passes
+46/46 PR checks and changes no application runtime source. A registered local
+observer requires all 46 checks on the reviewed main before any cloud command.
+Fresh main `86dc672` now passes all 46 after a retained functional-timeout replay.
+PR #158 review fixes and bounded privacy diagnostics are prepared; five actual
+dashboard dates and explicit acceptance remain open.
+[Current evidence and retained original CI failures](dashboard-gcp-qualification-2026-12-28.md)
+keep engineering qualification separate from pilot and production acceptance.
 
 ## Latest native release checkpoint — December 28 UTC
 

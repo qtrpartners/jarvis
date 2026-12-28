@@ -1,0 +1,73 @@
+{
+  "registered": [
+    {
+      "label": "com.jarvis.dash005.integrate-ci-20261228",
+      "plist": "/Users/josh/Library/LaunchAgents/com.jarvis.dash005.integrate-ci-20261228.plist",
+      "plist_sha256": "e4b5fddcb3f07e6e58f04821a15954bd30a24c4dfc06e37c97413ad1914426f5",
+      "script": "complete_ci_integration.py",
+      "script_sha256": "e8ca83e522a68b2a8ea930d8d5997fdf2f6833d893c65abb2808beea78730c44",
+      "registered": true,
+      "calendar": {
+        "StartInterval": 120,
+        "RunAtLoad": true
+      }
+    },
+    {
+      "label": "com.jarvis.dashboard-pilot-20261228",
+      "plist": "/Users/josh/Library/LaunchAgents/com.jarvis.dashboard-pilot-20261228.plist",
+      "plist_sha256": "88d9742d4aacb4febb2c0765e77a3dc78014f7dedff613177ec83cf6fc9f346d",
+      "script": "pilot_observer.py",
+      "script_sha256": "9dde8e34392afb2bc3c5746059fc92295a743c0b37adef5fb1c70af9eca2339d",
+      "registered": true,
+      "calendar": {
+        "RunAtLoad": false,
+        "StartCalendarInterval": [
+          {
+            "Month": 12,
+            "Day": 28,
+            "Hour": 14,
+            "Minute": 0
+          },
+          {
+            "Month": 12,
+            "Day": 29,
+            "Hour": 14,
+            "Minute": 0
+          },
+          {
+            "Month": 12,
+            "Day": 30,
+            "Hour": 14,
+            "Minute": 0
+          },
+          {
+            "Month": 12,
+            "Day": 31,
+            "Hour": 14,
+            "Minute": 0
+          },
+          {
+            "Month": 1,
+            "Day": 4,
+            "Hour": 14,
+            "Minute": 0
+          },
+          {
+            "Month": 1,
+            "Day": 5,
+            "Hour": 7,
+            "Minute": 0
+          }
+        ]
+      }
+    }
+  ],
+  "operator_clock": "America/Indiana/Indianapolis",
+  "dependency": "operator Mac awake, connected and authorized",
+  "integration_requires": "exact user-approved PR #157 head and base plus all 46 successful checks",
+  "pilot_requires": "actual approved CI integration and all 46 successful main checks before any cloud command",
+  "gcp_cap_usd": 11,
+  "cleanup_reserve_usd": 5,
+  "pilot_observations_collected": 0,
+  "pilot_acceptance": false
+}

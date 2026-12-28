@@ -1,0 +1,140 @@
+{
+  "scope": "user-approved isolated GCP DASH-005 qualification plus five pilot windows; infrastructure applied",
+  "project": "qtr-jarvis-stage",
+  "region": "us-central1",
+  "zone": "us-central1-a",
+  "machine": "e2-standard-16",
+  "bootstrap_image_id": "465107010870868871",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "rates_checked": "2026-12-28",
+  "rows": [
+    {
+      "item": "compute_e2_standard_16",
+      "maximum_quantity": 9,
+      "unit_rate_usd": 0.53609136,
+      "subtotal_usd": 4.8248222400000005
+    },
+    {
+      "item": "balanced_disk_gib_hours",
+      "maximum_quantity": 10800,
+      "unit_rate_usd": 0.000136986,
+      "subtotal_usd": 1.4794488
+    },
+    {
+      "item": "replacement_disk_gib_hours",
+      "maximum_quantity": 30,
+      "unit_rate_usd": 0.000136986,
+      "subtotal_usd": 0.00410958
+    },
+    {
+      "item": "registry_gib_hours",
+      "maximum_quantity": 2160,
+      "unit_rate_usd": 0.000136986,
+      "subtotal_usd": 0.29588976
+    },
+    {
+      "item": "backup_overlay_gib_hours_with_soft_delete",
+      "maximum_quantity": 7200,
+      "unit_rate_usd": 2.7397e-05,
+      "subtotal_usd": 0.1972584
+    },
+    {
+      "item": "ephemeral_ipv4_hours",
+      "maximum_quantity": 9,
+      "unit_rate_usd": 0.005,
+      "subtotal_usd": 0.045
+    },
+    {
+      "item": "private_dns_zone_months",
+      "maximum_quantity": 0.4931506849315068,
+      "unit_rate_usd": 0.2,
+      "subtotal_usd": 0.09863013698630137
+    },
+    {
+      "item": "private_dns_query_allowance",
+      "maximum_quantity": 1,
+      "unit_rate_usd": 0.05,
+      "subtotal_usd": 0.05
+    },
+    {
+      "item": "two_new_image_scans",
+      "maximum_quantity": 2,
+      "unit_rate_usd": 0.26,
+      "subtotal_usd": 0.52
+    },
+    {
+      "item": "egress_gib_upper_rate",
+      "maximum_quantity": 2,
+      "unit_rate_usd": 0.2,
+      "subtotal_usd": 0.4
+    },
+    {
+      "item": "logging_gib",
+      "maximum_quantity": 0.5,
+      "unit_rate_usd": 0.5,
+      "subtotal_usd": 0.25
+    },
+    {
+      "item": "monitoring_allowance",
+      "maximum_quantity": 6,
+      "unit_rate_usd": 0.258,
+      "subtotal_usd": 1.548
+    },
+    {
+      "item": "storage_operation_allowance",
+      "maximum_quantity": 1,
+      "unit_rate_usd": 0.1,
+      "subtotal_usd": 0.1
+    },
+    {
+      "item": "secret_versions_and_access_allowance",
+      "maximum_quantity": 1,
+      "unit_rate_usd": 0.15,
+      "subtotal_usd": 0.15
+    }
+  ],
+  "subtotal_usd": 9.963158916986302,
+  "tax_and_price_contingency_fraction": 0.1,
+  "upper_with_contingency_usd": 10.959474808684933,
+  "proposed_gcp_cap_usd": 11,
+  "combined_cap_usd": 25,
+  "cleanup_reserve_usd": 5,
+  "remaining_other_provider_allowance_usd": 9,
+  "node_hour_reservations": {
+    "image_build": 0.5,
+    "qualification": 0.5,
+    "independent_recovery": 1,
+    "failed_attempt": 1,
+    "pilot_windows": 5,
+    "private_tls_validation": 0.5,
+    "observer_rehearsal": 0.5
+  },
+  "retention_hours": {
+    "disk_and_registry": 360,
+    "backup_including_soft_delete": 720
+  },
+  "calendar": [
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-04"
+  ],
+  "prerequisites": [
+    "frozen accepted image/profile/lock and per-request source identity",
+    "current owner source/audience/native-role and retention approvals",
+    "no ambiguous existing task resources",
+    "price/tax check fits upper bound",
+    "strict aggregate node-hour and byte reservation before mutation"
+  ],
+  "baseline_resources_modified": false,
+  "retention_days": {
+    "backup_minimum": 14,
+    "backup_soft_delete": 7
+  },
+  "approved_gcp_cap_usd": 11,
+  "revision_reason": "Bounded same-image observer rehearsal and conservative backup growth allowance, within approved USD 11; all original reservations retained and five pilot windows unchanged.",
+  "revised_at": "2026-12-28T15:47:01.611294+00:00",
+  "backup_bound_gib": 10,
+  "maximum_sql_dump_bytes": 50000000
+}

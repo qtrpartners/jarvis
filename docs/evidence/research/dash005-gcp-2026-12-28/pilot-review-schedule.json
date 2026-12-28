@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-12-28T17:35:12.651381+00:00",
+  "label": "com.jarvis.dashboard-pilot-review-20261228",
+  "registered": true,
+  "plist_sha256": "969d72e44635f64f980a4b9f95b81477f687d1fb814e6d790dc9e0ac8ec0246e",
+  "reviewer_sha256": "659fa18f3391fa590175b1b63adbab84ca9e29b4a6193eb2a0917f71e75194f0",
+  "acceptance_prompt_sha256": "7d8dac775b23c1ac1e3ff204a5f4e8b40e4b2564ab619046a07133398cbda313",
+  "actual_observations_required": 5,
+  "automatic_acceptance": false,
+  "named_owner_confirmation_required": true,
+  "scope": "five-day synthetic GCP pilot only; no broader provider/client or production acceptance",
+  "operator_mac_required": true
+}

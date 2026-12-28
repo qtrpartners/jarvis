@@ -1,0 +1,17 @@
+{
+  "observed_at": "2026-12-28T17:28:33.979293+00:00",
+  "apply_performed": false,
+  "changes": {
+    "google_compute_instance.owned": [
+      "delete",
+      "create"
+    ]
+  },
+  "planned_stop_at": "2026-12-28T20:00:00Z",
+  "host": "e2-standard-16",
+  "disk": "dash005-20261228-validation",
+  "frozen_runtime_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "plan_sha256": "4ddd233ba24012eb62d6df514898ad47fb4f8e66c1064ffb2f60d7a0c643d8a7",
+  "pilot_launch_still_requires_all_46_main_checks": true
+}

@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-28T13:07:06.401635+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image_id": "sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "runtime_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "uncompressed_image_bytes": 3923418659,
+  "python": "Python 3.12.14",
+  "uv": "uv 0.13.4 (x86_64-unknown-linux-musl)",
+  "node": "v22.24.0",
+  "disk_free_bytes": 10579140608
+}

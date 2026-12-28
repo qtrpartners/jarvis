@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-28T18:26:27.361569+00:00",
+  "label": "com.qtrpartners.jarvis.rollout-after-pilot",
+  "registered_after": false,
+  "source_sha256": "65920c5c6e9590aa6cbc72b56c1a9f7e2de336cb9412351202f66f6f07514f5f",
+  "verified_dependency": "only the withdrawn JPR-030 five-date pilot packet; no deployment actions in watcher",
+  "pilot_plan": "/Users/josh/Projects/jarvis-disconnect-safe-deploy/.runtime/jpr030/scheduled-plan.json",
+  "source_unchanged": true,
+  "unrelated_rollout_or_service_changed": false
+}

@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-28T15:03:08.574264+00:00",
+  "authority": "Joshua Myers explicit approval in this conversation",
+  "approved_revisions": [
+    {
+      "pr": 154,
+      "sha": "ac67ff476803ae92e5f91294a2182754878fb412"
+    },
+    {
+      "pr": 156,
+      "sha": "d50690b81d07510b22980cb3d6c93a938ac43031"
+    }
+  ],
+  "merge_order": [
+    154,
+    156
+  ],
+  "condition": "fixed-host recovery passes",
+  "condition_result": {
+    "rpo_seconds": 31.18902,
+    "rto_seconds": 355.586076,
+    "passed": true
+  },
+  "github_approval_review_submitted": false,
+  "dashboard_pilot_acceptance": false,
+  "private_tls_ten_viewer_readiness": "unresolved; pilot launch remains blocked"
+}

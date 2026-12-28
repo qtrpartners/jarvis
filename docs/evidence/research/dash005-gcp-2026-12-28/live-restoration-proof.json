@@ -1,0 +1,14 @@
+{
+  "restored_at": "2026-12-28T14:33:16.640950+00:00",
+  "instance_id": "6932748118452587709",
+  "snapshot_sha256": "47165f7d41adf1c343112423686c3e02140dff1dd28779fa4d1a7a521ac3d36f",
+  "old_grants_blocked_before_reconciliation": true,
+  "desired_revocations_reapplied": 1,
+  "retained_admission_counts_and_charges": true,
+  "reconciled_version": 4,
+  "service_acceptance": false,
+  "fresh_review_and_readiness_before_reactivation": true,
+  "reactivated_at": "2026-12-28T14:33:37.265082+00:00",
+  "reactivated_version": 5,
+  "bob_denied_under_current_authority": true
+}

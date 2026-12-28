@@ -1,0 +1,681 @@
+"""Real synthetic pilot controls; every observation remains unreviewed."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import psycopg
+from docker.errors import NotFound
+from jobs.common.analysis import AnalysisPolicy
+from jobs.common.dashboard import admin
+from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.dashboard.lifecycle import Lifecycle
+from jobs.common.dashboard.models import Release
+from jobs.common.dashboard.publication import DashboardStore
+from jobs.common.dashboard.store import Registry
+from jobs.common.data_access.contracts import canonical_json
+from jobs.common.workspaces.models import HubConfig, WorkspaceError
+from psycopg import sql
+
+from provider_runtime import ROOT, metadata, world
+
+
+def service(w):
+    return Lifecycle(DashboardBroker(HubConfig.model_validate(w["config"]), w["env"]))
+
+
+def owner(w):
+    assert w["registry_database"].startswith("rex004_")
+    return psycopg.connect(**w["params"], dbname=w["registry_database"])
+
+
+def publication(w, release=None, identifier=None):
+    if release is not None:
+        # Reuse exact immutable release bytes; every review/activation remains fresh.
+        digest = hashlib.sha256(
+            canonical_json(release.model_dump(mode="json"))
+        ).hexdigest()
+        with Registry(HubConfig.model_validate(w["config"]), w["env"]) as registry:
+            known = registry.db.execute(
+                "SELECT id FROM dashboard_release WHERE app_id='demo' AND sha256=%s "
+                "ORDER BY created_at LIMIT 1",
+                (digest,),
+            ).fetchone()
+        if known:
+            identifier = known[0]
+        actor = w["publishers"]["alice"]
+        with DashboardStore(
+            AnalysisPolicy.model_validate(actor["policy"]), actor["env"]
+        ) as store:
+            if identifier is None:
+                identifier = store.prepare(release, "dashboard_retention_v1")
+            assert store.get_release(identifier).model_dump(
+                mode="json"
+            ) == release.model_dump(mode="json")
+    reviewer = w["publishers"]["ops"]
+    with DashboardStore(
+        AnalysisPolicy.model_validate(reviewer["policy"]), reviewer["env"]
+    ) as store:
+        review = store.review(identifier)
+    return identifier, review
+
+
+def reset_fixture():
+    """A new owner action resets only the explicitly approved synthetic fault fixture."""
+    w = world()
+    login = w["accounts"]["alice"]["analysis"]["governance"]["authority"]["user"]
+    assert login.startswith("dash_") or login.startswith("rex")
+    columns = [
+        "login",
+        "dataset",
+        "operations",
+        "columns_json",
+        "max_rows",
+        "bulk_rows",
+    ]
+    with owner(w) as db:
+        if "pilot_baseline_grants" not in w:
+            rows = db.execute(
+                "SELECT login,dataset,operations,columns_json,max_rows,bulk_rows "
+                "FROM research_dataset_grant WHERE login=%s AND dataset='positions'",
+                (login,),
+            ).fetchall()
+            assert len(rows) == 1
+            w["pilot_baseline_grants"] = [
+                dict(zip(columns, row, strict=True)) for row in rows
+            ]
+            temporary = ROOT / "provider" / (".world-" + uuid.uuid4().hex + ".json")
+            with temporary.open("x") as output:
+                output.write(json.dumps(w, indent=2) + "\n")
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(temporary, ROOT / "provider/world.json")
+        for row in w["pilot_baseline_grants"]:
+            assert row["login"] == login and row["dataset"] == "positions"
+            db.execute(
+                "INSERT INTO research_dataset_grant("
+                "login,dataset,operations,columns_json,max_rows,bulk_rows) "
+                "VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(login,dataset) DO UPDATE SET "
+                "operations=EXCLUDED.operations,columns_json=EXCLUDED.columns_json,"
+                "max_rows=EXCLUDED.max_rows,bulk_rows=EXCLUDED.bulk_rows",
+                tuple(row[c] for c in columns),
+            )
+        admin.member(
+            db,
+            w["config"]["hub"],
+            "demo_group",
+            w["users"]["bob"]["username"],
+            enabled=True,
+        )
+        db.execute(
+            "DELETE FROM research_dataset_grant WHERE login=%s", (w["roles"]["bob"],)
+        )
+    for source in w["users"]["bob"]["analysis"]["data"]["sources"].values():
+        # Source database names differ from the authority database. Bind writes
+        # to the approved connection on the wholly task-owned local cluster.
+        assert source["host"] == "db.rex006.test"
+        assert source["port"] == w["params"]["port"]
+        assert source["database"] not in {"postgres", "template0", "template1"}
+        owned = service(w).broker
+        assert (
+            owned.client.containers.get("jarvis-dashboard-db").labels["com.jarvis.task"]
+            == "rex008-dashboard"
+        )
+        owned.client.close()
+        with psycopg.connect(**w["params"], dbname=source["database"]) as db:
+            db.execute(
+                sql.SQL(
+                    "REVOKE SELECT ON derived_bars,derived_positions,derived_publications FROM {}"
+                ).format(sql.Identifier(source["user"]))
+            )
+    return {
+        "fixture_reset_at": datetime.now(UTC).isoformat(),
+        "scope": "original approved synthetic grants only; new owner action, not backup authority",
+        "bob_personal_raw_grants_removed": True,
+    }
+
+
+def release_controls():
+    w = world()
+    api = service(w)
+    actor = w["users"]["alice"]["username"]
+    base = Release.model_validate(w["release"])
+    status = api.status(actor, "demo")
+    if status["state"] == "unpublished":
+        _, review = publication(w, identifier=w["release_id"])
+        api.publish(actor, "demo", review, status["version"], uuid.uuid4().hex)
+    status = api.status(actor, "demo")
+    version = status["version"]
+    assert status["active_release"] == w["release_id"]
+    bad = base.model_copy(update={"readiness_metrics_sha256": "f" * 64})
+    _, bad_review = publication(w, release=bad)
+    started = time.monotonic()
+    bad_request = uuid.uuid4().hex
+    try:
+        api.publish(actor, "demo", bad_review, version, bad_request)
+    except WorkspaceError as error:
+        assert "previous release retained" in str(error)
+    else:
+        raise AssertionError("unhealthy candidate unexpectedly committed")
+    failed = api.status(actor, "demo")
+    assert failed["version"] == version and failed["active_release"] == w["release_id"]
+    assert any(
+        c["id"] == bad_request
+        and c["state"] == "failed"
+        and c["failure_code"] == "result"
+        for c in failed["candidates"]
+    ), failed["candidates"]
+    evidence = {
+        "unhealthy_candidate_preserves_release": True,
+        "unhealthy_candidate_seconds": time.monotonic() - started,
+    }
+    _, review = publication(w, identifier=w["release_id"])
+    request = uuid.uuid4().hex
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(api.publish, actor, "demo", review, version, request)
+        deadline = time.monotonic() + 120
+        while True:
+            if future.done():
+                future.result()
+                raise AssertionError("candidate completed before cancellation fault")
+            try:
+                container = api.broker.client.containers.get(api.name(request))
+                container.reload()
+                if container.attrs["State"]["Running"]:
+                    break
+            except NotFound:
+                pass
+            assert time.monotonic() < deadline
+            time.sleep(0.1)
+        started = time.monotonic()
+        api.call(
+            "SELECT dashboard_candidate_cancel(%s,%s,%s,%s)",
+            (w["config"]["hub"], actor, "demo", request),
+        )
+        try:
+            future.result(timeout=30)
+        except WorkspaceError as error:
+            assert "previous release retained" in str(error)
+        else:
+            raise AssertionError("cancelled candidate unexpectedly committed")
+        evidence["candidate_cancellation_seconds"] = time.monotonic() - started
+        assert evidence["candidate_cancellation_seconds"] <= 30
+    changed = base.model_copy(
+        update={
+            "data_disclosure": (
+                "Reviewed synthetic pilot release update; "
+                "unchanged code, data and audience."
+            )
+        }
+    )
+    changed_id, changed_review = publication(w, release=changed)
+    updated = api.publish(actor, "demo", changed_review, version, uuid.uuid4().hex)
+    assert (
+        updated["version"] == version + 1
+        and api.status(actor, "demo")["active_release"] == changed_id
+    )
+    _, review = publication(w, identifier=w["release_id"])
+    rolled = api.publish(actor, "demo", review, updated["version"], uuid.uuid4().hex)
+    assert (
+        rolled["version"] == version + 2
+        and api.status(actor, "demo")["active_release"] == w["release_id"]
+    )
+    evidence.update(
+        successful_update=True,
+        current_grant_rollback=True,
+        final_version=rolled["version"],
+    )
+    api.broker.client.close()
+    return evidence
+
+
+def registry_recovery():
+    """Lose only this task's owned SQL cluster; restore from independent GCS."""
+    from provider_backup import restore, revoke_bob, snapshot
+
+    w = world()
+    api = service(w)
+    actor = w["users"]["alice"]["username"]
+    status = api.status(actor, "demo")
+    unavailable = datetime.now(UTC)
+    started = time.monotonic()
+    if status["state"] == "active":
+        api.unpublish(actor, "demo", status["version"], uuid.uuid4().hex)
+    with api.broker.registry() as registry:
+        assert not registry.sessions()
+    subprocess.run(
+        ["systemctl", "stop", "jarvis-dash005-backup.timer", "jarvis-dash005-hub"],
+        check=True,
+    )
+    reference = snapshot()
+    desired = revoke_bob()
+    manifest = json.loads((ROOT / "recovery-manifest.json").read_text())
+    manifest.update(snapshot=reference, desired=[desired])
+    fault = datetime.now(UTC)
+    assert (
+        fault - datetime.fromisoformat(reference["started_at"])
+    ).total_seconds() <= 300
+    inspect = api.broker.client.containers.get("jarvis-dashboard-db")
+    assert inspect.labels["com.jarvis.task"] == "rex008-dashboard"
+    mounts = inspect.attrs["Mounts"]
+    assert any(
+        m["Source"] == str(ROOT / "postgres-data")
+        and m["Destination"] == "/var/lib/postgresql/data"
+        for m in mounts
+    )
+    inspect.stop(timeout=5)
+    inspect.remove()
+    old_data = ROOT / ("postgres-data-old-" + uuid.uuid4().hex)
+    (ROOT / "postgres-data").rename(old_data)
+    (ROOT / "postgres-data").mkdir(mode=0o700)
+    gateway = json.loads(
+        subprocess.check_output(["docker", "network", "inspect", "bridge"])
+    )[0]["IPAM"]["Config"][0]["Gateway"]
+    subprocess.run(
+        [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            "jarvis-dashboard-db",
+            "--label",
+            "com.jarvis.task=rex008-dashboard",
+            "--restart=always",
+            "-e",
+            "POSTGRES_DB=postgres",
+            "-e",
+            "POSTGRES_PASSWORD=jarvis-test-only",
+            "-p",
+            "127.0.0.1:15432:5432",
+            "-p",
+            gateway + ":15432:5432",
+            "-v",
+            str(ROOT / "postgres-data") + ":/var/lib/postgresql/data",
+            "-v",
+            str(ROOT / "source/.runtime/tls") + ":/certs:ro",
+            "postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa",
+            "-c",
+            "ssl=on",
+            "-c",
+            "ssl_cert_file=/certs/server.crt",
+            "-c",
+            "ssl_key_file=/certs/server.key",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    for _ in range(30):
+        if (
+            subprocess.run(
+                [
+                    "docker",
+                    "exec",
+                    "jarvis-dashboard-db",
+                    "pg_isready",
+                    "-U",
+                    "postgres",
+                ],
+                check=False,
+                capture_output=True,
+            ).returncode
+            == 0
+        ):
+            break
+        time.sleep(1)
+    else:
+        raise AssertionError("fresh owned SQL cluster not ready")
+    old_provider = ROOT / ("provider-old-" + uuid.uuid4().hex)
+    (ROOT / "provider").rename(old_provider)
+    old_restore = None
+    if (ROOT / "restore").exists():
+        old_restore = ROOT / ("restore-old-" + uuid.uuid4().hex)
+        (ROOT / "restore").rename(old_restore)
+    proof = restore(manifest)
+    subprocess.run(["systemctl", "start", "jarvis-dash005-hub"], check=True)
+    subprocess.run(
+        [sys.executable, str(ROOT / "provider_runtime.py"), "restored-probe"],
+        check=True,
+        timeout=300,
+    )
+    elapsed = time.monotonic() - started
+    assert elapsed <= 900
+    ready = json.loads((ROOT / "provider/restored-readiness.json").read_text())
+    assert ready["bob_denied"] and ready["allowed_viewers"] == 1
+    snapshot()
+    subprocess.run(["systemctl", "start", "jarvis-dash005-backup.timer"], check=True)
+    for path in [old_data, old_provider, old_restore]:
+        if path is not None:
+            assert path.parent == ROOT and not path.is_symlink()
+            shutil.rmtree(path)
+    api.broker.client.close()
+    result = {
+        "scope": (
+            "owned SQL registry loss on same provider host; "
+            "physical provider-host RTO is a separate pre-pilot result"
+        ),
+        "rpo_seconds": (
+            fault - datetime.fromisoformat(reference["started_at"])
+        ).total_seconds(),
+        "rto_seconds": elapsed,
+        "service_unavailable_at": unavailable.isoformat(),
+        "registry_fault_at": fault.isoformat(),
+        "includes_drain_backup_and_reactivation": True,
+        "independent_backup_sha256": reference["sha256"],
+        "stale_grants_blocked": proof["old_grants_blocked_before_reconciliation"],
+        "current_revocation_replayed": True,
+        "reviewed_metric_reproduced": True,
+        "charges_retained": proof["retained_admission_counts_and_charges"],
+    }
+    (ROOT / "registry-pilot-recovery.json").write_text(
+        json.dumps(result, indent=2) + "\n"
+    )
+    return result
+
+
+async def after_load(browser, contexts, pages, w, release, ssl_context, evidence):
+    from tests.test_collaboration.test_linux import token
+    from tests.test_dashboard.load_browser import current, step
+
+    api = service(w)
+    config = api.config
+    accounts = w["accounts"]
+    peers = [ctx.pages[0] for ctx in contexts if ctx.pages]
+    assert len(peers) == 10
+    third = await browser.new_context()
+    page = await third.new_page()
+    await page.goto("https://dash005.jarvis.internal/hub/login?next=%2Fhub%2Fhome")
+    await page.locator('input[name="username"]').fill(w["users"]["third"]["username"])
+    await page.locator('input[name="password"]').fill("fixture-third-only")
+    await page.locator('input[type="submit"],button[type="submit"]').first.click()
+    await page.wait_for_url("**/hub/home", timeout=30000)
+    denied = await page.goto("https://dash005.jarvis.internal/hub/dashboards/demo")
+    assert denied.status == 403
+    await third.close()
+    evidence["registered_ungranted_third_denied"] = True
+
+    async def count(expected):
+        deadline = time.monotonic() + 5
+        while True:
+            with api.broker.registry() as registry:
+                sessions = registry.sessions()
+            if len(sessions) == expected:
+                return sessions
+            assert time.monotonic() < deadline
+            await asyncio.sleep(0.1)
+
+    with owner(w) as db:
+        started = time.monotonic()
+        admin.member(
+            db, config.hub, "demo_group", w["users"]["bob"]["username"], enabled=False
+        )
+    remaining = await count(9)
+    evidence["group_revocation_seconds"] = time.monotonic() - started
+    assert evidence["group_revocation_seconds"] <= 5
+    assert accounts["bob"]["username"] not in {s["username"] for s in remaining}
+    value = await current(peers[0])
+    await step(peers[0], value + 1 if value < 9 else value - 1, {"release": release})
+    login = accounts["alice"]["analysis"]["governance"]["authority"]["user"]
+    with owner(w) as db:
+        started = time.monotonic()
+        db.execute(
+            "DELETE FROM research_dataset_grant WHERE login=%s AND dataset='positions'",
+            (login,),
+        )
+    remaining = await count(8)
+    evidence["source_revocation_seconds"] = time.monotonic() - started
+    assert evidence["source_revocation_seconds"] <= 5
+    assert {s["username"] for s in remaining} == {
+        accounts["load_" + str(i)]["username"] for i in range(2, 10)
+    }
+    values = await asyncio.gather(*(current(p) for p in peers[2:]))
+    await asyncio.gather(
+        *(
+            step(p, v + 1 if v < 9 else v - 1, {"release": release})
+            for p, v in zip(peers[2:], values, strict=True)
+        )
+    )
+    evidence["nine_then_eight_peers_survive"] = True
+    owner_token = token(
+        w["env"]["RP_WORKSPACE_HUB_DATABASE_URL"], w["users"]["alice"]["username"]
+    )
+    third_token = token(
+        w["env"]["RP_WORKSPACE_HUB_DATABASE_URL"], w["users"]["third"]["username"]
+    )
+    async with httpx.AsyncClient(
+        verify=ssl_context, trust_env=False, timeout=45
+    ) as client:
+        copied = await client.get(
+            peers[2].url, headers={"Authorization": "token " + third_token}
+        )
+        assert copied.status_code == 403
+        evidence["ungranted_copied_route_denied"] = True
+        endpoint = "https://dash005.jarvis.internal/hub/api/dashboards/demo/releases"
+        headers = {"Authorization": "token " + owner_token}
+        status = (await client.get(endpoint, headers=headers)).json()
+        body = {
+            "action": "unpublish",
+            "expected_version": status["version"],
+            "request": uuid.uuid4().hex,
+        }
+        first = await client.post(endpoint, headers=headers, json=body)
+        second = await client.post(endpoint, headers=headers, json=body)
+        assert (
+            first.status_code == second.status_code == 200
+            and first.json() == second.json()
+        )
+    await count(0)
+    evidence["owner_http_unpublish_and_durable_retry"] = True
+    api.broker.client.close()
+
+
+async def absolute_soak():
+    """Keep two real viewers active until their original 900-second leases expire."""
+    from tests.test_dashboard.load_browser import current, step
+
+    from provider_runtime import probe
+
+    reset_fixture()
+    w = world()
+    api = service(w)
+    actor = w["users"]["alice"]["username"]
+    status = api.status(actor, "demo")
+    assert status["state"] == "unpublished"
+    _, review = publication(w, identifier=w["release_id"])
+    api.publish(actor, "demo", review, status["version"], uuid.uuid4().hex)
+
+    async def observe(
+        _browser, _contexts, pages, current_world, release, ssl_context, _result
+    ):
+        with api.broker.registry() as registry:
+            initial = registry.sessions()
+        assert len(initial) == 2
+        mapping = {
+            current_world["accounts"][name]["username"]: page
+            for name, page in zip(("alice", "bob"), pages, strict=True)
+        }
+        for row in initial:
+            assert (row["deadline"] - row["created_at"]).total_seconds() == 900
+        latest = max(row["deadline"] for row in initial)
+        rounds = 0
+        while datetime.now(UTC) < latest + timedelta(seconds=5):
+            now = datetime.now(UTC)
+            with api.broker.registry() as registry:
+                active = {row["id"] for row in registry.sessions()}
+            for row in initial:
+                if now < row["deadline"] - timedelta(seconds=5):
+                    assert row["id"] in active, (
+                        "viewer stopped before its original absolute deadline"
+                    )
+                    page = mapping[row["username"]]
+                    value = await current(page)
+                    await step(
+                        page,
+                        value + 1 if value < 9 else value - 1,
+                        {"release": release},
+                    )
+                elif now >= row["deadline"] + timedelta(seconds=5):
+                    assert row["id"] not in active
+            rounds += 1
+            await asyncio.sleep(
+                min(
+                    10,
+                    max(
+                        0.1,
+                        (
+                            latest + timedelta(seconds=5) - datetime.now(UTC)
+                        ).total_seconds(),
+                    ),
+                )
+            )
+        with owner(current_world) as db:
+            terminal = db.execute(
+                "SELECT id,status,stopped_at,deadline FROM workspace_session WHERE id=ANY(%s)",
+                ([row["id"] for row in initial],),
+            ).fetchall()
+        assert len(terminal) == 2 and all(row[1] == "ttl" for row in terminal)
+        lag = [(row[2] - row[3]).total_seconds() for row in terminal]
+        assert all(-1 <= value <= 5 for value in lag)
+        from tests.test_collaboration.test_linux import token
+
+        async with httpx.AsyncClient(
+            verify=ssl_context, trust_env=False, timeout=5
+        ) as client:
+            for row in initial:
+                human = next(
+                    name
+                    for name, account in current_world["accounts"].items()
+                    if account["username"] == row["username"]
+                )
+                key = token(
+                    current_world["env"]["RP_WORKSPACE_HUB_DATABASE_URL"],
+                    current_world["users"][human]["username"],
+                )
+                denied = await client.get(
+                    "https://dash005.jarvis.internal/hub/api/dashboards/demo/authorize",
+                    params={"session": row["id"]},
+                    headers={"Authorization": "token " + key},
+                )
+                assert denied.status_code == 403
+        evidence = {
+            "configured_ttl_seconds": 900,
+            "active_widget_rounds": rounds,
+            "terminal_states": [row[1] for row in terminal],
+            "cleanup_lag_seconds": lag,
+            "expired_tokens_denied": True,
+            "actual_duration_not_accelerated": True,
+        }
+        (ROOT / "absolute-lease-proof.json").write_text(
+            json.dumps(evidence, indent=2) + "\n"
+        )
+
+    await probe(after_ready=observe)
+    subprocess.run(
+        [sys.executable, str(ROOT / "provider_cleanup.py")], check=True, timeout=90
+    )
+    api.broker.client.close()
+    return json.loads((ROOT / "absolute-lease-proof.json").read_text())
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--phase", choices=["operations", "registry", "full"], default="full"
+    )
+    parser.add_argument("--pilot-date")
+    parser.add_argument("--absolute-soak", action="store_true")
+    args = parser.parse_args()
+    os.umask(0o077)
+    assert metadata("instance/attributes/dash005-phase") == "run"
+    assert metadata("instance/attributes/dash005-runtime-image").endswith(
+        "@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31"
+    )
+    observed = datetime.now(UTC)
+    if args.pilot_date:
+        assert args.pilot_date in {
+            "2026-12-28",
+            "2026-12-29",
+            "2026-12-30",
+            "2026-12-31",
+            "2027-01-04",
+        }
+        assert (
+            observed.date().isoformat() == args.pilot_date and 19 <= observed.hour < 20
+        )
+    result = {
+        "started_at": observed.isoformat(),
+        "pilot_observation": bool(args.pilot_date),
+        "working_date": args.pilot_date,
+        "accepted": False,
+        "human_review": "pending",
+    }
+    if args.phase in {"operations", "full"}:
+        result["fixture_reset"] = reset_fixture()
+        result["release_controls"] = release_controls()
+    if args.phase in {"registry", "full"}:
+        result["registry_recovery"] = registry_recovery()
+    if args.phase == "full":
+        from provider_runtime import probe
+
+        reset_fixture()
+        load_started = time.monotonic()
+        result["viewers"] = asyncio.run(probe(load=True, after_load=after_load))
+        result["ten_viewer_phase_including_admission_seconds"] = (
+            time.monotonic() - load_started
+        )
+        assert result["ten_viewer_phase_including_admission_seconds"] <= 900
+        subprocess.run(
+            [sys.executable, str(ROOT / "provider_cleanup.py")], check=True, timeout=90
+        )
+        if args.pilot_date or args.absolute_soak:
+            result["absolute_lease"] = asyncio.run(absolute_soak())
+        from provider_backup import snapshot
+
+        result["final_backup"] = snapshot()
+    if args.pilot_date:
+        assert datetime.now(UTC).date().isoformat() == args.pilot_date
+        assert datetime.now(UTC).hour < 20
+    if args.phase == "full":
+        result["cleanup"] = json.loads(
+            (ROOT / "provider-cleanup-proof.json").read_text()
+        )
+        assert result["cleanup"]["cleanup"] == {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+        }
+    result["completed_at"] = datetime.now(UTC).isoformat()
+    result["checks_passed"] = True
+    result["harness_sha256"] = {
+        name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        for name in [
+            "provider_pilot.py",
+            "provider_runtime.py",
+            "provider_load.py",
+            "provider_backup.py",
+            "provider_cleanup.py",
+        ]
+    }
+    output = ROOT / (
+        "pilot-" + args.pilot_date + ".json"
+        if args.pilot_date
+        else "pilot-preflight-" + args.phase + ".json"
+    )
+    output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+    main()

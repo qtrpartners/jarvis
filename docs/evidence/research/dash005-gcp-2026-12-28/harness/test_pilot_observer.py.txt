@@ -1,0 +1,172 @@
+"""Pre-launch guards must reject scope/capacity drift before paid mutation."""
+
+import copy
+import datetime as dt
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import pilot_observer as p
+
+
+class PilotGuards(unittest.TestCase):
+    def model(self):
+        return {
+            "resource_changes": [
+                {
+                    "address": "google_compute_instance.owned",
+                    "change": {
+                        "after": {
+                            "name": p.NAME,
+                            "machine_type": "e2-standard-16",
+                            "zone": "us-central1-a",
+                            "labels": {"task": p.NAME},
+                            "boot_disk": [
+                                {
+                                    "source": "/disks/" + p.NAME + "-validation",
+                                    "auto_delete": False,
+                                }
+                            ],
+                            "metadata": {
+                                "dash005-runtime-image": p.IMAGE,
+                                "dash005-approved-hostname": "dash005.jarvis.internal",
+                                "dash005-source-revision": (
+                                    "d50690b81d07510b22980cb3d6c93a938ac43031"
+                                ),
+                            },
+                            "scheduling": [
+                                {
+                                    "instance_termination_action": "STOP",
+                                    "automatic_restart": False,
+                                    "termination_time": "2026-12-28T20:00:00Z",
+                                }
+                            ],
+                        }
+                    },
+                }
+            ]
+        }
+
+    def test_fixed_plan_accepts_only_declared_host(self):
+        deadline = dt.datetime(2026, 12, 28, 20, tzinfo=p.UTC)
+        original = self.model()
+        p.guard_planned_vm(original, deadline)
+        changes = [("machine_type", "e2-standard-32"), ("zone", "us-east1-b")]
+        for field, value in changes:
+            with self.subTest(field=field):
+                model = copy.deepcopy(original)
+                model["resource_changes"][0]["change"]["after"][field] = value
+                with self.assertRaises(AssertionError):
+                    p.guard_planned_vm(model, deadline)
+        for field, value in [("auto_delete", True), ("source", "/disks/unowned")]:
+            with self.subTest(field=field):
+                model = copy.deepcopy(original)
+                model["resource_changes"][0]["change"]["after"]["boot_disk"][0][
+                    field
+                ] = value
+                with self.assertRaises(AssertionError):
+                    p.guard_planned_vm(model, deadline)
+        for field, value in [
+            ("automatic_restart", True),
+            ("instance_termination_action", "DELETE"),
+            ("termination_time", "2026-12-28T21:00:00Z"),
+        ]:
+            with self.subTest(field=field):
+                model = copy.deepcopy(original)
+                model["resource_changes"][0]["change"]["after"]["scheduling"][0][
+                    field
+                ] = value
+                with self.assertRaises(AssertionError):
+                    p.guard_planned_vm(model, deadline)
+
+    def test_missing_new_review_blocks_before_any_cloud_command(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(p, "ROOT", Path(directory)),
+            patch.object(p, "run") as run,
+        ):
+            with self.assertRaises(FileNotFoundError):
+                p.execute(dt.datetime(2026, 12, 28, 19, tzinfo=p.UTC))
+            run.assert_not_called()
+
+    def test_only_approved_start_windows(self):
+        for date in p.DATES:
+            now = dt.datetime.fromisoformat(date + "T19:00:00+00:00")
+            self.assertEqual(p.window(now)[0], date)
+            self.assertIsNone(p.window(now + dt.timedelta(minutes=6)))
+        self.assertIsNone(p.window(dt.datetime(2027, 1, 5, 19, tzinfo=p.UTC)))
+
+
+class StopGuards(unittest.TestCase):
+    def vm(self, status, deadline):
+        return {
+            "status": status,
+            "labels": {"task": p.NAME},
+            "machineType": "/machineTypes/e2-standard-16",
+            "disks": [{"source": "/disks/" + p.NAME + "-validation"}],
+            "metadata": {
+                "items": [
+                    {"key": "dash005-runtime-image", "value": p.IMAGE},
+                    {
+                        "key": "dash005-approved-hostname",
+                        "value": "dash005.jarvis.internal",
+                    },
+                    {
+                        "key": "dash005-source-revision",
+                        "value": "d50690b81d07510b22980cb3d6c93a938ac43031",
+                    },
+                ]
+            },
+            "scheduling": {
+                "instanceTerminationAction": "STOP",
+                "terminationTime": deadline.isoformat(),
+            },
+        }
+
+    def test_one_async_request_and_actual_terminal_readback(self):
+        deadline = dt.datetime.now(p.UTC) + dt.timedelta(minutes=1)
+        states = [
+            self.vm(status, deadline)
+            for status in ["RUNNING", "STOPPING", "TERMINATED"]
+        ]
+        with (
+            patch.object(p, "read_vm", side_effect=states),
+            patch.object(p, "run") as run,
+            patch.object(p.time, "sleep"),
+        ):
+            result = p.stop_vm(deadline)
+        self.assertEqual(result["status"], "TERMINATED")
+        run.assert_called_once()
+        self.assertIn("--async", run.call_args.args[0])
+
+    def test_already_terminal_requires_no_second_stop(self):
+        deadline = dt.datetime.now(p.UTC) + dt.timedelta(minutes=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("TERMINATED", deadline)),
+            patch.object(p, "run") as run,
+        ):
+            self.assertEqual(p.stop_vm(deadline)["status"], "TERMINATED")
+        run.assert_not_called()
+
+    def test_stop_request_alone_is_not_terminal_proof(self):
+        deadline = dt.datetime.now(p.UTC) - dt.timedelta(seconds=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("RUNNING", deadline)),
+            patch.object(p, "run") as run,
+            self.assertRaises(TimeoutError),
+        ):
+            p.stop_vm(deadline)
+        run.assert_called_once()
+
+    def test_late_terminal_readback_cannot_credit_an_earlier_window(self):
+        deadline = dt.datetime.now(p.UTC) - dt.timedelta(seconds=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("TERMINATED", deadline)),
+            self.assertRaises(AssertionError),
+        ):
+            p.stop_vm(deadline)
+
+
+if __name__ == "__main__":
+    unittest.main()

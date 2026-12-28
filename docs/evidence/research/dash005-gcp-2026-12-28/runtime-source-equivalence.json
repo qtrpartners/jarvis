@@ -1,0 +1,18 @@
+{
+  "qualified_runtime_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "merged_candidate": "d109dbb594c75d17907590fd6308163c9c6577c7",
+  "approved_ci_integration": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "changed_paths_since_candidate": [
+    ".github/workflows/research-integration.yml",
+    "docs/dashboard-ci-qualification-scope-2026-12-28.md",
+    "tests/test_dashboard/load_qualification.py",
+    "tests/test_dashboard/test_linux.py",
+    "tests/test_dashboard/test_load_qualification.py",
+    "tests/test_workspaces/kernel_readiness.py",
+    "tests/test_workspaces/test_kernel_readiness.py",
+    "tests/test_workspaces/test_linux.py"
+  ],
+  "application_runtime_changes": [],
+  "qualified_frozen_gcp_image_unchanged": true,
+  "pilot_acceptance": false
+}

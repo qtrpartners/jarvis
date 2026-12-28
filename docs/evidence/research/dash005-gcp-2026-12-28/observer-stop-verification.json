@@ -1,0 +1,12 @@
+{
+  "verified_at": "2026-12-28T16:46:18.503908+00:00",
+  "provider_last_stop_at": "2026-12-28T08:40:40.205-08:00",
+  "status": "TERMINATED",
+  "instance_id": "6192284370663884062",
+  "original_cli_stop_wait": "TimeoutExpired; original collection result retained",
+  "provider_stop_timestamp_before_hard_deadline": true,
+  "hard_deadline": "2026-12-28T16:42:01.141000+00:00",
+  "external_nat_ip": null,
+  "pilot_observation": false,
+  "accepted": false
+}

@@ -1,0 +1,46 @@
+{
+  "scope": "approved separate dashboard pilot; actual observations and explicit final acceptance still required",
+  "dates": [
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-04"
+  ],
+  "timezone": "America/Indiana/Indianapolis",
+  "window_local": "14:00-15:00",
+  "gcp_cap_usd": 11,
+  "cleanup_reserve_usd": 5,
+  "combined_cap_usd": 25,
+  "configured_upper_usd": 10.959474808684933,
+  "runtime_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "qualified_source_tree": "778908cd7de6292b919e88f0177ae0cb703ca707",
+  "harness_sha256": {
+    "collect_pilot.py": "c82964ecd89c014e1fdbe93d6d7c0ce5401394cf95631f59c9139b11505bc64c",
+    "provider_backup.py": "ddf3f5143458a68476bc5300b45d57c067866f9b92d493ac3c46e514c1bde87e",
+    "provider_cleanup.py": "9e2cdfdf76d5b03e8a530fd990907836f980ded05a6816de6e5561fbe0db4e8f",
+    "provider_load.py": "afc1d6e292526d1a2f7afe22dfb1c41b48965d3b131a814cef0cab58df748587",
+    "provider_pilot.py": "b142816ba83a73892749914edc096ebc574c6d38e16e9cd362d0ed53167ee0f0",
+    "provider_runtime.py": "b18bd52251b1888bc93e8bd840c293fd19c9653476b19c1fb8488faacc4da4a6"
+  },
+  "observer_sha256": "dd54680588d140a867a8737f012db1a7db5101799371aeb6f60965a803b3d51d",
+  "qualification_sha256": "c9d3f788966fdc64a92b69eb2e0e76a762cc6f34d0375ca2efc386b0e4c6a09d",
+  "infrastructure_sha256": {
+    "main.tf": "84bd53c2dbf0ea6a1605bac468a53e4c93bf2db9eaae8690261fbffe8510df76",
+    ".terraform.lock.hcl": "66ef42b2512ee3732cb08ce3b318a05c4f32185d25b90d617d2f87c304772dc8"
+  },
+  "aggregate_node_seconds_cap": 32400,
+  "pilot_slot_seconds": 3600,
+  "ten_viewer_phase_maximum_seconds": 900,
+  "warm_p95_seconds_target": 2,
+  "requires_actual_reviewed_ci_integration": true,
+  "observer_registered": true,
+  "pilot_acceptance": false,
+  "keep_awake_during_observation": true,
+  "observer_revision_reason": "verified async provider shutdown, distinct attempt/complete-observation status and exact launch identity; runtime and targets unchanged",
+  "reviewer_sha256": "659fa18f3391fa590175b1b63adbab84ca9e29b4a6193eb2a0917f71e75194f0",
+  "acceptance_prompt_sha256": "7d8dac775b23c1ac1e3ff204a5f4e8b40e4b2564ab619046a07133398cbda313",
+  "review_local_time": "15:10 after each actual approved window; named owner acceptance only after January 4",
+  "reviewer_role": "Joshua Myers: research/security/data/operations, explicit typed confirmation required"
+}

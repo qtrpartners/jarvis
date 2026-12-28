@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-28T13:33:38.625042+00:00",
+  "scope": "fixed GCP host component qualification; loopback native Hub/browser; provider ingress and replacement recovery separate",
+  "instance_id": "5560068375853391398",
+  "instance_name": "dash005-20261228",
+  "zone": "projects/793552056690/zones/us-central1-a",
+  "machine_type": "projects/793552056690/machineTypes/e2-standard-16",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "hostname": "dash005.jarvis.internal",
+  "runtime_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "host_boot_id": "fa7b4ba1-b971-44e9-843d-2cafa18fb6e9",
+  "five_batch_p95_seconds": [
+    1.3666777979999551,
+    1.4113955110000234,
+    1.3919701010000836,
+    1.3884737219999579,
+    1.3820376180000267
+  ],
+  "pilot_observation": false,
+  "service_acceptance": false
+}

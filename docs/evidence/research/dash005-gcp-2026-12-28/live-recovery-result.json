@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-12-28T14:28:25.021128+00:00",
+  "started_monotonic": 160767.330784833,
+  "shared_reservation": "1b59f796c299408b81a58c1f85d302c7",
+  "new_node_hours_reserved": 0,
+  "absolute_deadline": "2026-12-28T14:51:21Z",
+  "old_instance_id": "6345320953137846178",
+  "snapshot_started_at": "2026-12-28T14:27:53.832108+00:00",
+  "rpo_seconds_at_fault": 31.18902,
+  "last_verified_widget_at": "2026-12-28T14:27:53.989067+00:00",
+  "changes": {
+    "google_compute_disk.validation": [
+      "create"
+    ],
+    "google_compute_instance.owned": [
+      "delete",
+      "create"
+    ]
+  },
+  "prior_failed_rto_seconds": 1184.029703,
+  "completed_at": "2026-12-28T14:34:20.607204+00:00",
+  "authenticated_ready_rto_seconds": 355.586076,
+  "conservative_client_receipt_elapsed_seconds": 485.88999637498637,
+  "rpo_pass": true,
+  "rto_pass": true,
+  "ntp_synchronized": true,
+  "new_instance_id": "6932748118452587709",
+  "new_boot_id": "61a06ec5-cabb-4603-beda-53d907d8d3f4",
+  "old_disk_unavailable_during_restore": true,
+  "current_revocation_preserved": true,
+  "reviewed_metrics_reproduced": true,
+  "service_acceptance": false,
+  "pilot_observation": false
+}

@@ -1,0 +1,61 @@
+"""Register the approved conditional integration and separate dashboard calendar."""
+import hashlib
+import json
+import os
+import plistlib
+import subprocess
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+os.umask(0o077)
+launch = Path.home() / 'Library/LaunchAgents'
+launch.mkdir(exist_ok=True)
+common = {'WorkingDirectory': str(root), 'EnvironmentVariables': {
+    'PATH': '/opt/homebrew/bin:/Users/josh/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
+    'TZ': 'America/Indiana/Indianapolis',
+    'CLOUDSDK_PYTHON': '/opt/homebrew/bin/python3.13',
+}, 'Umask': 63}
+# Date authority and numeric bounds are checked again by the runner before mutation.
+plan = json.loads((root/'pilot-launch-plan.json').read_text())
+assert plan['gcp_cap_usd']==11 and plan['cleanup_reserve_usd']==5
+assert plan['observer_sha256']==hashlib.sha256((root/'pilot_observer.py').read_bytes()).hexdigest()
+rows = [
+ ('com.jarvis.dash005.integrate-ci-20261228', 'complete_ci_integration.py',
+  {'StartInterval': 120, 'RunAtLoad': True}),
+ ('com.jarvis.dashboard-pilot-20261228', 'pilot_observer.py',
+  {'RunAtLoad': False, 'StartCalendarInterval': [
+      *[{'Month':12,'Day':day,'Hour':14,'Minute':0} for day in (28,29,30,31)],
+      {'Month':1,'Day':4,'Hour':14,'Minute':0},
+      {'Month':1,'Day':5,'Hour':7,'Minute':0},
+  ]}),
+]
+proof=[]
+for label,script,calendar in rows:
+    args=['/usr/bin/python3',str(root/script)]
+    if script=='pilot_observer.py':
+        args=['/usr/bin/caffeinate','-i','-s',*args,'--execute']
+    payload=common|{'Label':label,'ProgramArguments':args,
+                   'StandardOutPath':str(root/(label+'.stdout.log')),
+                   'StandardErrorPath':str(root/(label+'.stderr.log'))}|calendar
+    path=launch/(label+'.plist')
+    if path.exists():assert plistlib.loads(path.read_bytes())==payload
+    else:path.write_bytes(plistlib.dumps(payload))
+    path.chmod(0o600)
+    service='gui/'+str(os.getuid())+'/'+label
+    registered=subprocess.run(['/bin/launchctl','print',service],capture_output=True).returncode==0
+    if not registered:
+        subprocess.run(['/bin/launchctl','bootstrap','gui/'+str(os.getuid()),str(path)],check=True,capture_output=True)
+    subprocess.run(['/bin/launchctl','print',service],check=True,capture_output=True)
+    proof.append({'label':label,'plist':str(path),'plist_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+                  'script':script,'script_sha256':hashlib.sha256((root/script).read_bytes()).hexdigest(),
+                  'registered':True,'calendar':calendar})
+plan['observer_registered']=True
+(root/'pilot-launch-plan.json').write_text(json.dumps(plan,indent=2)+'\n')
+result={'registered':proof,'operator_clock':'America/Indiana/Indianapolis',
+        'dependency':'operator Mac awake, connected and authorized',
+        'integration_requires':'exact user-approved PR #157 head and base plus all 46 successful checks',
+        'pilot_requires':'actual approved CI integration and all 46 successful main checks before any cloud command',
+        'gcp_cap_usd':11,'cleanup_reserve_usd':5,'pilot_observations_collected':0,'pilot_acceptance':False}
+(root/'dashboard-schedules.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps({'registered_labels':[x['label'] for x in proof],'pilot_observations_collected':0,
+                  'paid_launch_still_gated':True}))

@@ -1,0 +1,13 @@
+{
+  "scope": "additional private-TLS browser load preflight, not the fixed-host loopback qualification",
+  "first_attempt": "Bob widget readiness timeout; late OAuth consent page observed",
+  "second_attempt": "Alice widget readiness timeout after observed successful OAuth exchange; no ten-viewer metric reached",
+  "http_access_diagnostic": "fresh diagnosis reaches real Authorize access form with no HTTP errors; insufficient to establish the complete remaining root cause",
+  "ten_viewer_batches_completed": 0,
+  "qualified": false,
+  "pilot_launch_blocked": true,
+  "rpo_rto_result_unchanged": true,
+  "no_extra_node_hours_reserved": true,
+  "application_image_or_threshold_changed": false,
+  "further_host_launch_performed": false
+}

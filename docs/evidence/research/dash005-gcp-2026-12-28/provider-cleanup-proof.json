@@ -1,0 +1,19 @@
+{
+  "finished_at": "2026-12-28T14:48:58.416113+00:00",
+  "instance_id": "6932748118452587709",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "owner_unpublish_and_durable_retry": true,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0
+  },
+  "live_registry_sessions": 0,
+  "historical_admission_count": 13,
+  "retained_cpu_seconds": "23790",
+  "retained_memory_seconds": "47580",
+  "elapsed_seconds": 0.39734607300010794,
+  "final_state": "unpublished",
+  "pilot_observation": false,
+  "service_acceptance": false
+}

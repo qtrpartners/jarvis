@@ -1,0 +1,14 @@
+{
+  "hostname": "dash005.jarvis.internal",
+  "dns_sans": [
+    "dash005.jarvis.internal",
+    "*.dash005.jarvis.internal"
+  ],
+  "secret": "projects/qtr-jarvis-stage/secrets/dash005-20261228-tls",
+  "version": "projects/793552056690/secrets/dash005-20261228-tls/versions/1",
+  "certificate_sha256": "1a1719f65ff5ce2ca158d5813ea5217375397b4a64b34445534bc56bca315059",
+  "ca_sha256": "907943bfcc7c8c1e82f7618c57643b14ff09ac9ecebebfb8a20c5b290a60185a",
+  "spki_sha256_base64": "EwSmCUZR4oYl66XiRqwSWJJGCyX41/nWXc8xIuj+DOc=",
+  "expires_at": "2027-01-11T12:48:15+00:00",
+  "client_trust": "task-scoped certificate/CA only; no global trust changes"
+}

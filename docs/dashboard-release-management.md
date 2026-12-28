@@ -127,13 +127,14 @@ viewer isolation. Retain each run's exact source/image/configuration and origina
 failures; skipped or missing native cases do not count as a pass.
 
 The declared ten-viewer component trial and registry/controller recovery pass in
-the dated qualification. Full provider host/registry recovery, sustained operations
-and the separate five-day dashboard pilot remain mandatory.
+the dated qualification. Technical provider host/registry recovery, bounded operations and explicit owner
+acceptance remain mandatory. Both five-day pilot requirements were withdrawn on
+December 28; see the [current acceptance procedure](dashboard-pilot.md).
 The current shared `small` admission default is four concurrent jobs, with an
 eight-CPU environment ceiling and two attempts per cost owner. Do not bypass those
 controls or silently raise production capacity to make a load test pass. The
 ten-viewer host/admission allocation and viewer cost attribution must be qualified
-explicitly. Existing JPR-030 dates/observations and its frozen runtime are separate.
+explicitly. JPR-030 technical acceptance and its qualified runtime remain separate.
 
 ### Explicit capacity and recovery configuration
 

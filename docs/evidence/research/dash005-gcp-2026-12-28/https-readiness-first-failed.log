@@ -1,0 +1,33 @@
+{"stage": "dashboard-route", "actor": "alice", "path": "/user/dash_a_3bc5ae48/dashboard/"}
+{"stage": "viewer-route", "actor": "alice", "path": "/user/dash_a_3bc5ae48/dashboard/"}
+{"stage": "dashboard-route", "actor": "bob", "path": "/hub/dashboards/demo"}
+{"stage": "viewer-route", "actor": "bob", "path": "/user/dash_b_3bc5ae48/dashboard/"}
+Traceback (most recent call last):
+  File "/opt/jarvis-dash005/provider_runtime.py", line 329, in <module>
+    asyncio.run(
+  File "/opt/jarvis-dash005/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/jarvis-dash005/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/jarvis-dash005/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/jarvis-dash005/provider_runtime.py", line 229, in probe
+    await page.get_by_role("slider").wait_for(timeout=120000)
+  File "/opt/jarvis-dash005/source/.venv/lib/python3.12/site-packages/playwright/async_api/_generated.py", line 17993, in wait_for
+    await self._impl_obj.wait_for(timeout=timeout, state=state)
+  File "/opt/jarvis-dash005/source/.venv/lib/python3.12/site-packages/playwright/_impl/_locator.py", line 710, in wait_for
+    await self._frame.wait_for_selector(
+  File "/opt/jarvis-dash005/source/.venv/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 369, in wait_for_selector
+    await self._channel.send(
+  File "/opt/jarvis-dash005/source/.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/jarvis-dash005/source/.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 120000ms exceeded.
+Call log:
+  - waiting for get_by_role("slider") to be visible
+

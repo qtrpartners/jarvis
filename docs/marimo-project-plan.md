@@ -1,12 +1,17 @@
 # Marimo alongside Jupyter: survey and delivery plan
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 Status: mandatory delivery under P8.1; JPR-024–027 are implemented and locally
 qualified on 2026-12-24. The three provider image checks for PR #135 passed before
 merge. JPR-028 browser/release gates and JPR-029 both-format research workflows
 passed all three provider image/browser gates in #141, which is merged. The GCP
 staging publication and live tunneled browser checks also pass. JPR-030 recovery
-drills and full preparation passed on December 26; the five actual pilot dates
-and explicit operating/research acceptance remain open. See the
+drills and full preparation passed on December 26; explicit operating/research acceptance remains open; the mandatory pilot
+duration and calendar were withdrawn on December 28. See the
 [recovery and pilot handoff](notebook-pilot-acceptance-2026-12-26.md). See [deployment and operations](marimo-operations.md).
 Original survey: 2026-12-18. Scope updated: 2026-12-22.
 Baseline: GitHub `qtrpartners/jarvis` main at
@@ -172,12 +177,12 @@ and the maintained fixture tests for evidence and remaining artifact/live gates.
 | JPR-027 / 026 | Share effective Compose selection across deploy, `ctl/release.py`, shell/logs and baked `jarvis-compose`; add authenticated editor readiness probe and explicit enabled-service inventory. | Existing Jupyter CLI defaults pass; Marimo shell/log selection works; disabled Marimo omitted from health; a running but unresponsive Marimo fails readiness; failed candidate restores prior digest AND prior configuration/service set. Probe has timeout and no notebook execution. | Platform maintainer / M2 |
 | JPR-028 / 027 | Extend `scripts/smoke-image.sh`, relevant tests and pinned reusable CI in `jarvis-automation`; update release/staging evidence and baked-host artifact inputs. | All three image variants start both editors; unauthenticated Marimo access denied; tunneled HTTP/WebSocket interaction and save/reopen work; both services use identical release identity; no credentials in logs/evidence. Update reusable workflow full SHA in Jarvis if it changes. | CI/release maintainer / M3 |
 | JPR-029 / 025 | Extend JPR-018 research-template design for both notebook types; add format-specific hygiene and a conversion guide for user-selected migrations; update README, notebook, configuration and reproducibility documentation. | Fresh research example imports shared code from both interfaces; clean execution matches fixture result; outputs/metadata reviewed; conversion preserves original and documents unsupported cases. Document exact frozen commands, stop/start and tunnel steps. | Research maintainer / M3 |
-| JPR-030 / 028,029 | Required, separately approved GCP stage pilot; restart, host replacement/restore and rollback drills; review metrics before wider enablement. | Retained evidence binds source SHA, lock hash, image digest, config fingerprint, host image, fixture checksum and both results. Saved files survive replacement; each editor reconnects; forced unhealthy candidate rolls back; agreed budgets pass. | Operator and research owner / M4 |
+| JPR-030 / 028,029 | Required GCP staging technical qualification and owner acceptance; restart, host replacement/restore and rollback drills; review metrics before wider enablement. | Retained evidence binds source SHA, lock hash, image digest, config fingerprint, host image, fixture checksum and both results. Saved files survive replacement; each editor reconnects; forced unhealthy candidate rolls back; agreed budgets pass. | Operator and research owner / M4 |
 
 M0 is a qualification spike; M1 is the local walking skeleton; M2 completes
 operations; M3 qualifies artifacts and workflows; M4 is a separately evidenced
-live pilot. The production plan records a remaining-effort estimate. The approved
-pilot calendar is conditional on real readiness and does not itself complete M4. JPR-024
+technical qualification. The production plan records a remaining-effort estimate.
+No minimum pilot duration or calendar is required; normal owner acceptance completes M4. JPR-024
 through JPR-030 extend, rather than replace, JPR-018 through JPR-023. Basic editor
 support need not wait for experiment tracking, catalog, or a future research CLI.
 
@@ -215,8 +220,8 @@ Top failure cases and required checks:
 Emit bounded service startup/readiness/shutdown outcomes and error codes with
 service, image and configuration identity; exclude notebook contents, outputs,
 tokens, signed URLs and private paths. Reuse existing log collection and retention.
-During a five-working-day stage pilot the operator reviews readiness latency,
-restart failures, memory and Jupyter regressions daily. A missing mount, exposure,
+During bounded staging qualification and normal operations, review readiness
+latency, restart failures, memory and Jupyter regressions. A missing mount, exposure,
 data loss, failed rollback or exceeded agreed resource limit stops expansion.
 
 Rollback: save/commit private source, disable the overlay in reviewed policy,

@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-12-28T14:28:25.021128+00:00",
+  "started_monotonic": 160767.330784833,
+  "shared_reservation": "1b59f796c299408b81a58c1f85d302c7",
+  "new_node_hours_reserved": 0,
+  "absolute_deadline": "2026-12-28T14:51:21Z",
+  "old_instance_id": "6345320953137846178",
+  "snapshot_started_at": "2026-12-28T14:27:53.832108+00:00",
+  "rpo_seconds_at_fault": 31.18902,
+  "last_verified_widget_at": "2026-12-28T14:27:53.989067+00:00",
+  "changes": {
+    "google_compute_disk.validation": [
+      "create"
+    ],
+    "google_compute_instance.owned": [
+      "delete",
+      "create"
+    ]
+  },
+  "prior_failed_rto_seconds": 1184.029703
+}

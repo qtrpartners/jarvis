@@ -1,0 +1,62 @@
+"""Stop the task's published synthetic service and retain measured cleanup."""
+
+import json
+import os
+import time
+import uuid
+from datetime import UTC, datetime
+
+from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.dashboard.lifecycle import Lifecycle
+from jobs.common.workspaces.models import HubConfig, WorkspaceUser
+
+from provider_runtime import ROOT, world
+
+os.umask(0o077)
+w = world()
+config = HubConfig.model_validate(w["config"])
+broker = DashboardBroker(config, w["env"])
+service = Lifecycle(broker)
+actor = w["users"]["alice"]["username"]
+started = time.monotonic()
+status = service.status(actor, "demo")
+key = uuid.uuid4().hex
+assert status["state"] in {"active", "unpublished"}
+if status["state"] == "active":
+    result = service.unpublish(actor, "demo", status["version"], key)
+    assert service.unpublish(actor, "demo", status["version"], key) == result
+broker.reconcile()
+owned = {"label": "jarvis.workspace.hub=" + config.hub}
+counts = {
+    "containers": len(broker.client.containers.list(all=True, filters=owned)),
+    "networks": len(broker.client.networks.list(filters=owned)),
+    "home_images": sum(
+        broker.homes.path(WorkspaceUser.model_validate(x)).parent.exists()
+        for x in w["accounts"].values()
+    ),
+}
+with broker.registry() as registry:
+    live = len(registry.sessions())
+    attempts = registry.db.execute(
+        "SELECT count(*),sum(cpu_seconds),sum(memory_seconds) FROM resource_attempt"
+    ).fetchone()
+assert counts == {"containers": 0, "networks": 0, "home_images": 0}, counts
+assert live == 0
+proof = {
+    "finished_at": datetime.now(UTC).isoformat(),
+    "instance_id": __import__("provider_runtime").metadata("instance/id"),
+    "source_revision": w["source_revision"],
+    "owner_unpublish_and_durable_retry": status["state"] == "active",
+    "cleanup": counts,
+    "live_registry_sessions": live,
+    "historical_admission_count": attempts[0],
+    "retained_cpu_seconds": str(attempts[1]),
+    "retained_memory_seconds": str(attempts[2]),
+    "elapsed_seconds": time.monotonic() - started,
+    "final_state": service.status(actor, "demo")["state"],
+    "pilot_observation": False,
+    "service_acceptance": False,
+}
+assert proof["final_state"] == "unpublished"
+(ROOT / "provider-cleanup-proof.json").write_text(json.dumps(proof, indent=2) + "\n")
+print(json.dumps(proof))

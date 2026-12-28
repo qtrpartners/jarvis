@@ -1,0 +1,48 @@
+"""Collect bounded pilot originals; private logs never become public observations."""
+
+import argparse
+import json
+import os
+import re
+import tarfile
+from pathlib import Path
+
+r = Path("/opt/jarvis-dash005")
+os.umask(0o077)
+assert os.geteuid() == 0
+p = argparse.ArgumentParser()
+p.add_argument("--date", required=True)
+date = p.parse_args().date
+assert re.fullmatch(r"202[67]-\d{2}-\d{2}", date)
+names = [
+    "pilot-" + date + ".json",
+    "pilot-" + date + ".log",
+    "provider/provider-https-load.json",
+    "provider/initial-readiness.json",
+    "provider/restored-readiness.json",
+    "registry-pilot-recovery.json",
+    "absolute-lease-proof.json",
+    "provider-cleanup-proof.json",
+    "last-backup.json",
+    "provider/hub.log",
+    "provider/backup.log",
+]
+path = Path("/tmp/dash005-pilot-" + date + ".tgz")
+with tarfile.open(path, "w:gz") as t:
+    for name in names:
+        f = r / name
+        if f.exists():
+            assert f.is_file() and not f.is_symlink() and f.stat().st_size < 20_000_000
+            t.add(f, arcname=name, recursive=False)
+assert path.stat().st_size < 25_000_000
+os.chown(path, int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
+path.chmod(0o600)
+print(
+    json.dumps(
+        {
+            "archive": str(path),
+            "bytes": path.stat().st_size,
+            "contains_private_logs": True,
+        }
+    )
+)

@@ -1,0 +1,121 @@
+{
+  "observed_at": "2026-12-28T17:41:57.534393+00:00",
+  "registered": [
+    {
+      "label": "com.jarvis.dashboard-pilot-20261228",
+      "plist": "/Users/josh/Library/LaunchAgents/com.jarvis.dashboard-pilot-20261228.plist",
+      "plist_sha256": "b33c2fbd586ae18d9b55be46c4fbe229d8058f12fc4ef0a4cd14dfdd0e050972",
+      "script": "pilot_observer.py",
+      "script_sha256": "dd54680588d140a867a8737f012db1a7db5101799371aeb6f60965a803b3d51d",
+      "registered": true,
+      "calendar": [
+        {
+          "Day": 28,
+          "Hour": 14,
+          "Minute": 0,
+          "Month": 12
+        },
+        {
+          "Day": 29,
+          "Hour": 14,
+          "Minute": 0,
+          "Month": 12
+        },
+        {
+          "Day": 30,
+          "Hour": 14,
+          "Minute": 0,
+          "Month": 12
+        },
+        {
+          "Day": 31,
+          "Hour": 14,
+          "Minute": 0,
+          "Month": 12
+        },
+        {
+          "Day": 4,
+          "Hour": 14,
+          "Minute": 0,
+          "Month": 1
+        },
+        {
+          "Day": 5,
+          "Hour": 7,
+          "Minute": 0,
+          "Month": 1
+        }
+      ],
+      "program_arguments": [
+        "/usr/bin/caffeinate",
+        "-i",
+        "-s",
+        "/usr/bin/python3",
+        "/Users/josh/jarvis-dash005-gcp-deployment-2026-12-28/pilot_observer.py",
+        "--execute"
+      ]
+    },
+    {
+      "label": "com.jarvis.dashboard-pilot-review-20261228",
+      "plist": "/Users/josh/Library/LaunchAgents/com.jarvis.dashboard-pilot-review-20261228.plist",
+      "plist_sha256": "969d72e44635f64f980a4b9f95b81477f687d1fb814e6d790dc9e0ac8ec0246e",
+      "script": "pilot_review.py",
+      "script_sha256": "659fa18f3391fa590175b1b63adbab84ca9e29b4a6193eb2a0917f71e75194f0",
+      "registered": true,
+      "calendar": [
+        {
+          "Day": 28,
+          "Hour": 15,
+          "Minute": 10,
+          "Month": 12
+        },
+        {
+          "Day": 29,
+          "Hour": 15,
+          "Minute": 10,
+          "Month": 12
+        },
+        {
+          "Day": 30,
+          "Hour": 15,
+          "Minute": 10,
+          "Month": 12
+        },
+        {
+          "Day": 31,
+          "Hour": 15,
+          "Minute": 10,
+          "Month": 12
+        },
+        {
+          "Day": 4,
+          "Hour": 15,
+          "Minute": 10,
+          "Month": 1
+        },
+        {
+          "Day": 5,
+          "Hour": 7,
+          "Minute": 0,
+          "Month": 1
+        }
+      ],
+      "program_arguments": [
+        "/usr/bin/caffeinate",
+        "-i",
+        "-s",
+        "/usr/bin/python3",
+        "/Users/josh/jarvis-dash005-gcp-deployment-2026-12-28/pilot_review.py",
+        "--execute"
+      ]
+    }
+  ],
+  "integration_watcher": "successfully retired after approved #157 integration",
+  "dependency": "operator Mac awake, connected and authorized; caffeinate wraps actual runs",
+  "pilot_requires": "reviewed current main and all successful checks (at least 46), exact frozen plan and approved date/budget",
+  "owner_acceptance_requires": "five actual complete passing observations, unchanged originals and explicit typed named confirmation after final window",
+  "gcp_cap_usd": 11,
+  "cleanup_reserve_usd": 5,
+  "pilot_observations_collected": 0,
+  "pilot_acceptance": false
+}

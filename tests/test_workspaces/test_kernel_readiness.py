@@ -62,4 +62,23 @@ def test_one_channel_or_unrelated_reply_cannot_establish_readiness(messages):
 def test_failure_diagnostic_contains_only_counts_and_channel_flags():
     ready = KernelReadiness()
     ready.probes.add("private-message-id")
-    assert ready.diagnostic() == "probes=1, shell=False, iopub=False"
+    assert ready.diagnostic() == (
+        "probes=1, shell=False, iopub=False, matched_parents=0, messages={}"
+    )
+
+
+def test_diagnostic_classifies_reply_routing_without_message_content():
+    ready = KernelReadiness()
+    ready.probes.add("private-message-id")
+    ready.observe(
+        {
+            "channel": "control",
+            "header": {"msg_type": "kernel_info_reply"},
+            "parent_header": {"msg_id": "private-message-id"},
+            "content": {"private": "must-not-be-recorded"},
+        }
+    )
+    ready.observe({"channel": "private-channel", "header": {"msg_type": "private-type"}})
+    diagnostic = ready.diagnostic()
+    assert "control/kernel_info_reply" in diagnostic and "matched_parents=1" in diagnostic
+    assert "other/other" in diagnostic and "private" not in diagnostic

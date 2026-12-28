@@ -1,5 +1,10 @@
 # ADR 0002: Pinned Marimo runtime and single-user authentication
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](../pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 - Status: implemented for local qualification; deployment acceptance pending
 - Date: 2026-12-24
 - Implementation: Codex under the maintainer's JPR-024/025 instruction
@@ -62,7 +67,7 @@ are thresholds, not observed service levels.
 The Compose overlay must bind **host loopback only** and mount the token outside
 the durable workspace. No service is enabled or cloud resource provisioned by
 this runtime change. Authenticated browser save/reopen, host replacement, restore,
-rollback and five-day pilot remain JPR-026–030 acceptance; P8 tenancy and P9 IDE
+rollback and technical staging qualification remain JPR-026–030 acceptance; P8 tenancy and P9 IDE
 gates remain separate. A running process alone is not readiness.
 
 Rollback before enablement is the prior accepted image; no database migration is

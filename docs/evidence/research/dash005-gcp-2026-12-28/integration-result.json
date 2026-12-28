@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-28T15:12:21.346977+00:00",
+  "authority": "user explicitly approved the exact revisions, subject to passing fixed-host recovery",
+  "recovery_passed": true,
+  "rto_seconds": 355.586076,
+  "merges": [
+    {
+      "pr": 154,
+      "approved_head": "ac67ff476803ae92e5f91294a2182754878fb412",
+      "merge_commit": "9906e0e588866b38f16cbb9019f93ecbebdb3532",
+      "merged_at": "2026-12-28T15:03:42Z",
+      "passing_pr_checks": 42
+    },
+    {
+      "pr": 156,
+      "approved_head": "d50690b81d07510b22980cb3d6c93a938ac43031",
+      "merge_commit": "d109dbb594c75d17907590fd6308163c9c6577c7",
+      "merged_at": "2026-12-28T15:06:19Z",
+      "passing_pr_checks": 46
+    }
+  ],
+  "resulting_main_tree": "778908cd7de6292b919e88f0177ae0cb703ca707",
+  "matches_exact_qualified_source_tree": true,
+  "github_approval_review_submitted": false,
+  "human_approval_source": "this conversation; no GitHub review impersonated",
+  "pilot_acceptance": false
+}

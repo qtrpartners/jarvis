@@ -1,0 +1,16 @@
+{
+  "source_revision": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "initial_result": "44 success, dashboard functional failure, macOS cancelled before execution",
+  "dashboard_initial_artifact": 18071086327,
+  "dashboard_initial_failure": "30-second widget heartbeat timeout during cohort admission, before p95 measurement",
+  "bounded_debug_replay_job": 161904033264,
+  "dashboard_replay_artifact": 18072950956,
+  "dashboard_replay_result": "success; functional only; performance_qualified=false",
+  "macos_cancelled_retry": "success",
+  "latest_main_checks": 46,
+  "all_successful": true,
+  "original_failure_retained": true,
+  "underlying_intermittency": "not claimed resolved; diagnostics proposed in PR #158",
+  "pilot_performance_target_seconds": 2,
+  "pilot_performance_host": "approved e2-standard-16; actual fixed-host qualification remains separate"
+}

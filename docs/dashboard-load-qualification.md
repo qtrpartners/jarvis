@@ -1,5 +1,10 @@
 # DASH-005 measured load qualification
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 Status: renewed qualification in progress. The current `4bfa587` native result is
 45/46 CI checks, with original ten-viewer warm p95 2.563 seconds versus two.
 It is not repeatable service capacity. Native unpublish, live peer revocation,
@@ -51,10 +56,11 @@ Budget the complete provider pilot/recovery/retention within the combined USD 25
 retaining USD 5 cleanup reserve. Obtain the actual regional cost/deployment
 approval before launch. The staging project has private DNS, with no public
 zone returned; approved pilot hostname and TLS certificate/reference are pending.
-The editor host, accepted runtime and registered observer stay frozen.
+The editor host and accepted runtime stay unchanged; its pilot observer is cancelled.
 
-Provider provisioning, independent backup custody, the five actual dashboard
-working dates, browser matrix and explicit owner decisions remain separate gates.
+Provider provisioning, independent backup custody, browser matrix and explicit
+owner decisions remain separate technical gates. The owner withdrew both mandatory
+five-day pilots; no dated observation calendar remains a release prerequisite.
 No actual observation, provider recovery or paid resource is established by this
 engineering benchmark or CI fixture.
 

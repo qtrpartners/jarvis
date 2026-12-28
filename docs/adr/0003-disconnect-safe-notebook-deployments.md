@@ -1,5 +1,10 @@
 # ADR 0003: Host-owned notebook deployment transactions
 
+Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](../pilot-requirement-removal-2026-12-28.md).
+JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
+with no mandatory duration or dated observation calendar. Earlier pilot scheduling
+references below are historical; cleanup, retention and technical targets remain.
+
 - Status: implemented; native qualification recorded in the recovery report
 - Date: 2026-12-26
 - Scope: existing accepted GCP notebook deployments
@@ -55,4 +60,5 @@ health checks, stale/tampered inputs, conflicting submissions, failed recovery,
 finite child lifetime, repeated completed operations and uncertain submission.
 Native staged evidence and browser/file readbacks belong in
 [the December 26 recovery report](../notebook-deployment-recovery-2026-12-26.md).
-The five-day JPR-030 pilot and provider production acceptance remain separate.
+JPR-030 technical/owner acceptance and provider production acceptance remain separate;
+the owner withdrew the mandatory five-day pilot requirement on December 28.

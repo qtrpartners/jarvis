@@ -1,0 +1,11 @@
+{
+  "deleted_at": "2026-12-28T14:44:06.537797+00:00",
+  "disk": "dash005-20261228-recovery",
+  "reason": "post-restoration diagnostic copy verified; extra overlap disk removed",
+  "changes": {
+    "google_compute_disk.recovery": [
+      "delete"
+    ]
+  },
+  "baseline_resources_modified": false
+}

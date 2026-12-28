@@ -1,0 +1,109 @@
+"""Run the unchanged load metric with real private TLS and native Hub metadata.
+
+Only transport configuration and the actual Hub database location differ from
+the CI fixture. Every HTTP call and token comes from the real maintained client
+and database; no readiness, authorization decision or result is synthesized.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+from urllib.parse import urlsplit
+
+
+async def qualify(browser, contexts, pages, w, release, ssl_context, evidence):
+    import httpx
+    from jobs.common.workspaces.models import HubConfig, WorkspaceUser
+    from tests.test_dashboard import load_browser, load_diagnostics
+
+    original_browser_token = load_browser.token
+    original_diagnostic_token = load_diagnostics.token
+    original_browser_http = load_browser.httpx
+    original_diagnostic_http = load_diagnostics.httpx
+
+    def token(_ci_location, username):
+        return original_diagnostic_token(
+            w["env"]["RP_WORKSPACE_HUB_DATABASE_URL"], username
+        )
+
+    def client(*args, **kwargs):
+        assert "verify" not in kwargs
+        return httpx.AsyncClient(*args, verify=ssl_context, **kwargs)
+
+    transport = SimpleNamespace(AsyncClient=client)
+    f = {
+        "release": release,
+        "workspace_users": {
+            k: WorkspaceUser.model_validate(v) for k, v in w["users"].items()
+        },
+        "accounts": {
+            k: WorkspaceUser.model_validate(v) for k, v in w["accounts"].items()
+        },
+        "dashboard_env": w["env"],
+        "load": True,
+    }
+    consent_tasks = set()
+
+    async def finish_late_consent(page):
+        # Allow the unchanged fixture's immediate consent handler to finish first.
+        await asyncio.sleep(2)
+        if (
+            not page.is_closed()
+            and urlsplit(page.url).path == "/hub/api/oauth2/authorize"
+        ):
+            await page.locator(
+                'button[type="submit"],input[type="submit"]'
+            ).first.click(timeout=5000)
+
+    async def new_context(*args, **kwargs):
+        context = await browser.new_context(*args, **kwargs)
+
+        def new_page(page):
+            def navigated(frame):
+                if (
+                    frame == page.main_frame
+                    and urlsplit(frame.url).path == "/hub/api/oauth2/authorize"
+                ):
+                    task = asyncio.create_task(finish_late_consent(page))
+                    consent_tasks.add(task)
+
+            page.on("framenavigated", navigated)
+
+        context.on("page", new_page)
+        return context
+
+    real_browser_transport = SimpleNamespace(new_context=new_context)
+    try:
+        load_browser.token = load_diagnostics.token = token
+        load_browser.httpx = load_diagnostics.httpx = transport
+        await load_browser.qualify(
+            real_browser_transport,
+            contexts,
+            pages,
+            f,
+            HubConfig.model_validate(w["config"]),
+            evidence,
+        )
+    finally:
+        for task in consent_tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*consent_tasks, return_exceptions=True)
+        load_browser.token = original_browser_token
+        load_diagnostics.token = original_diagnostic_token
+        load_browser.httpx = original_browser_http
+        load_diagnostics.httpx = original_diagnostic_http
+    assert "load_worker_timing_error" not in evidence
+    assert len(evidence["repeat_warm_batches"]) == 5
+    assert all(row["warm_p95_seconds"] <= 2 for row in evidence["repeat_warm_batches"])
+    assert evidence["load_worker_timings"]["matched_queries"] == 50
+    assert len(evidence["load_proxy_authorization_timings"]) == 50
+    evidence["provider_transport"] = {
+        "tls": "full hostname verification with only task CA",
+        "hub_metadata": "actual separate native PostgreSQL database",
+        "metric": "unchanged input-to-visible-locator boundary",
+        "threshold_seconds": 2,
+        "authorization_decisions_mocked": False,
+        "late_oauth_consent": "real Hub form completed after observed redirect; metric and authorization unchanged",
+    }

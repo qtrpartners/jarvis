@@ -1,0 +1,14 @@
+{
+  "configured_ttl_seconds": 900,
+  "active_widget_rounds": 75,
+  "terminal_states": [
+    "ttl",
+    "ttl"
+  ],
+  "cleanup_lag_seconds": [
+    1.856622,
+    2.28164
+  ],
+  "expired_tokens_denied": true,
+  "actual_duration_not_accelerated": true
+}
