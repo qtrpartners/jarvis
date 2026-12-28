@@ -7,9 +7,11 @@ The [verification plan](research-integrated-acceptance-plan.md) follows the
 production project's verification-loop, threat-model, telemetry and PostgreSQL
 readiness guides. The [budget envelope](research-integrated-staging-budget.md)
 records the corrected USD 25 combined ceiling. Joshua Myers is the named
-research/security/data/operations reviewer for synthetic staging; actual design,
-operating and final acceptance remain separate decisions. The
-[proposed dashboard boundary ADR](adr/0004-live-dashboard-boundaries.md) is unratified.
+research/security/data/operations reviewer for synthetic staging and explicitly
+approved the synthetic dashboard design and numeric targets in
+[ADR 0004](adr/0004-live-dashboard-boundaries.md). Actual pilot dates and regional
+cost upper bounds still require approval before launch; qualification and final
+acceptance remain separate decisions.
 
 ## Delivered engineering
 
@@ -51,9 +53,14 @@ change or frozen-pilot mutation was performed.
 
 ## Blocking exit gates
 
-REX-008 explicitly depends on REX-009 despite its later number. The exact-image run-mode prototype passes. DASH-001 still needs
-accepted audience/data identity, group authority and numeric operating budgets. DASH-002–005 need the actual immutable publisher,
-shared gateway/group revocation, governed app data and release/recovery service.
+REX-008 explicitly depends on REX-009 despite its later number. The exact-image run-mode prototype passes. DASH-001 has owner-approved synthetic design and targets; actual shared-service
+qualification remains required. DASH-002–005 now have an implementation slice
+for immutable native releases/reviews, owner-controlled direct/group authority,
+individually bound Hub routes and managed run-mode backends with governed pinned
+queries. Local negative/native authority tests pass, but the Linux shared-service
+slice is not yet qualified. Readiness-before-activation, full query/use audit,
+third-user/peer abuse, load/timeout/failure and independent service recovery still
+require implementation or qualification.
 DASH-006 requires five real working-day observations and accountable acceptance.
 There are no dashboard pilot observations at this checkpoint. The separate
 JPR-030 editor pilot cannot supply them.
@@ -65,9 +72,38 @@ remain open. Local/CI component evidence and authenticated account inventories
 cannot substitute for these gates. No missing measurement, pilot day or approval
 is inferred. PR #154's collaboration prerequisite still requires human merge.
 
-The task-owned local PostgreSQL fixture was removed after confirming zero test
-connections. Both pre-existing PostgreSQL containers remain running and healthy.
-The initial evidence head is `de11763400ce29f42ce48b4add8de9cd38860151`;
-CI built PR merge revision `1e170e1106017843379d14c124e671d30457c2de`.
-Later documentation-only updates preserve the recorded source hashes. Current-head
-CI and human review remain required before merging this engineering preparation.
+The task-owned local PostgreSQL fixture was removed at the initial checkpoint,
+then recreated for the new native dashboard checks. It remains task-owned and
+must be removed again after current validation; both pre-existing PostgreSQL
+containers remain protected. The initial evidence head is
+`de11763400ce29f42ce48b4add8de9cd38860151`; its CI merge revision was
+`1e170e1106017843379d14c124e671d30457c2de`. That historical proof is not evidence
+for later implementation changes.
+
+## Synthetic design implementation checkpoint
+
+The approved design preserves the existing prohibition on shared workspace SQL
+credentials: viewers receive distinct app-scoped read-only identities with exact
+native binding hashes. Source/image/profile/inputs/audience/parameters/disclosure
+are sealed in an immutable app release, with a separate native reviewer. Group
+membership remains owner-controlled; current data-policy, user and app release
+checks bind every authorized running session. Widget queries use explicit cache
+bypass, immutable input pins and one bounded in-flight query per viewer.
+
+The focused local dashboard/publication/workspace regression passed **98 tests,
+2 platform skips**; Ruff and mypy over **141 source files** passed. These counts
+are engineering checks, not measured shared-service acceptance. A new Linux job
+must produce the source manifest using the actual frozen image before testing
+the actual Hub/two-browser dashboard journey. It cannot relabel a host-only
+fixture manifest as native image proof. No new cloud resource has been launched.
+
+Joined qualification exposed concurrent Hub stop/reconciliation cleanup of the
+same session. Commit `2768ac4` serializes that cleanup through a native advisory
+lock and finalizes terminal state after ledger/credential cleanup. Its
+[Linux tenancy workflow](https://github.com/qtrpartners/jarvis/actions/runs/52197529115)
+passes, including both native PostgreSQL versions. The collaboration manual-save
+entry point was corrected to use the maintained debounced-save barrier; the new
+Linux collaboration run encountered the expected offline HTTP-error dialog
+before reaching that barrier and remains unqualified. The fixture now acknowledges
+only that exact deliberate-offline transport error; other dialogs remain fatal.
+Current-head CI and human review remain required before merge.

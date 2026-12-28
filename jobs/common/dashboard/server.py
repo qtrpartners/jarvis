@@ -1,0 +1,256 @@
+"""Fixed run-mode proxy with fresh native grants and no editor/control routes."""
+
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import secrets
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from jupyter_server.extension.application import ExtensionApp
+from jupyter_server_proxy.config import ServerProcess
+from jupyter_server_proxy.handlers import SuperviseAndProxyHandler
+from jupyterhub.singleuser.extension import JupyterHubAuthorizer, JupyterHubIdentityProvider
+from tornado import web
+from tornado.httpclient import AsyncHTTPClient, HTTPRequest
+from tornado.ioloop import PeriodicCallback
+
+from jobs.common.dashboard.descriptor import settings
+
+TOKEN = Path("/tmp/jarvis-dashboard-token")
+
+
+def relative(handler):
+    prefix = os.environ["JUPYTERHUB_SERVICE_PREFIX"].rstrip("/")
+    return handler.request.path.removeprefix(prefix)
+
+
+def control(handler):
+    return hmac.compare_digest(
+        handler.request.headers.get("Authorization", ""),
+        "token " + os.environ["JUPYTERHUB_API_TOKEN"],
+    )
+
+
+def route_allowed(method, path, *, websocket=False):
+    if websocket:
+        return method == "GET" and path == "/dashboard/ws"
+    if method in {"GET", "HEAD"}:
+        return path in {"/dashboard/", "/dashboard/api/status", "/dashboard/api/version"} or (
+            path.startswith("/dashboard/assets/")
+            and ".." not in path
+            and "\\" not in path
+            and "%" not in path
+        )
+    return method == "POST" and path == "/dashboard/api/kernel/set_ui_element_value"
+
+
+def trusted_origin(handler, *, required=False):
+    expected = urlsplit(os.environ["JUPYTERHUB_PUBLIC_URL"])
+    origin = handler.request.headers.get("Origin")
+    if handler.request.host.lower() != expected.netloc.lower():
+        raise web.HTTPError(403, "Dashboard host denied")
+    if required or origin is not None:
+        actual = urlsplit(origin or "")
+        if (
+            (actual.scheme, actual.netloc.lower()) != (expected.scheme, expected.netloc.lower())
+            or actual.path not in {"", "/"}
+            or actual.query
+            or actual.fragment
+        ):
+            raise web.HTTPError(403, "Dashboard origin denied")
+
+
+async def authorize(token, *, person=None):
+    body, claims, _ = settings()
+    binding = body["binding"]
+    if person is not None and person != binding["viewer"]:
+        raise web.HTTPError(403)
+    request = HTTPRequest(
+        os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+        + f"/dashboards/{binding['app']}/authorize?session={claims['session_id']}",
+        headers={"Authorization": "token " + token},
+        request_timeout=2,
+        connect_timeout=1,
+        follow_redirects=False,
+    )
+    try:
+        result = json.loads((await AsyncHTTPClient().fetch(request)).body)
+        if result != binding | {"account": body["account"]}:
+            raise ValueError
+        return result
+    except Exception:
+        raise web.HTTPError(403, "Dashboard permission unavailable") from None
+
+
+async def permit(handler):
+    if handler.current_user is None:
+        raise web.HTTPError(403)
+    token = handler.identity_provider.hub_auth.get_token(handler)
+    if not token:
+        raise web.HTTPError(403)
+    return await authorize(token, person=handler.current_user.username)
+
+
+class DashboardIdentityProvider(JupyterHubIdentityProvider):
+    async def get_user(self, handler):
+        user = await super().get_user(handler)
+        if user is None:
+            return None
+        handler.current_user = user
+        body, _, _ = settings()
+        path = relative(handler)
+        if (
+            path in {"/api", "/api/status"}
+            and control(handler)
+            and user.username == body["account"]
+        ):
+            return user
+        socket = handler.request.headers.get("Upgrade", "").lower() == "websocket"
+        if not route_allowed(handler.request.method, path, websocket=socket):
+            raise web.HTTPError(403, "Dashboard route denied")
+        trusted_origin(handler, required=socket or handler.request.method == "POST")
+        await permit(handler)
+        return user
+
+
+class DashboardAuthorizer(JupyterHubAuthorizer):
+    async def is_authorized(self, handler, user, action, resource):
+        if relative(handler) in {"/api", "/api/status"} and control(handler):
+            return user.username == settings()[0]["account"]
+        # No Jupyter API resource is required by the maintained Marimo proxy.
+        return False
+
+
+class GuardedProxy(SuperviseAndProxyHandler):
+    async def prepare(self, *args, **kwargs):
+        await super().prepare(*args, **kwargs)
+        if self._finished:
+            return
+        _, _, release = settings()
+        socket = self.request.headers.get("Upgrade", "").lower() == "websocket"
+        if not route_allowed(self.request.method, relative(self), websocket=socket):
+            raise web.HTTPError(403)
+        trusted_origin(self, required=socket or self.request.method == "POST")
+        if len(self.request.body) > release.limits.widget_bytes or len(self.request.query) > 4096:
+            raise web.HTTPError(413)
+        if any(k in self.request.arguments for k in ("file", "filename", "token", "access_token")):
+            raise web.HTTPError(403)
+        await permit(self)
+        if self.request.method == "POST":
+            try:
+                body = json.loads(self.request.body)
+                identifiers, values = body["objectIds"], body["values"]
+                if (
+                    set(body) != {"objectIds", "values"}
+                    or not isinstance(identifiers, list)
+                    or not isinstance(values, list)
+                    or not 1 <= len(identifiers) == len(values) <= release.limits.max_parameters
+                    or any(not isinstance(x, str) or len(x) > 128 for x in identifiers)
+                    or any(type(x) not in {str, bool, int, float} for x in values)
+                ):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError):
+                raise web.HTTPError(400, "Unsupported dashboard widget payload") from None
+            # One queued widget request per viewer and a bounded burst. The
+            # governed SDK separately owns the actual one-query execution lock.
+            now = time.monotonic()
+            if now - self.state.get("widget_at", 0) < 0.1:
+                raise web.HTTPError(429, "Dashboard is busy")
+            self.state["widget_at"] = now
+            fd = os.open("/run/workspace/activity", os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                os.utime(fd)
+            finally:
+                os.close(fd)
+
+    def proxy_request_headers(self):
+        headers = super().proxy_request_headers()
+        for name in list(headers):
+            if name.lower() in {
+                "cookie",
+                "authorization",
+                "forwarded",
+                "host",
+            } or name.lower().startswith(("x-forwarded-", "x-remote-", "x-auth-")):
+                del headers[name]
+        headers["Authorization"] = "Bearer " + TOKEN.read_text()
+        headers["Host"] = "127.0.0.1:" + str(self.port)
+        return headers
+
+    def proxy_request_options(self):
+        return {"follow_redirects": False, "connect_timeout": 2, "request_timeout": 32}
+
+    async def open(self, path):
+        await permit(self)
+        await super().open(path)
+
+        async def recheck():
+            try:
+                await permit(self)
+            except Exception:
+                self.close(code=1008, reason="Dashboard permission unavailable")
+
+        self._authority_timer = PeriodicCallback(recheck, 1000)
+        self._authority_timer.start()
+
+    async def on_message(self, message):
+        # The maintained viewer stream carries output; query/widget input uses
+        # the separately bounded HTTP route. Do not forward browser commands.
+        await permit(self)
+        if message not in {"ping", "pong"}:
+            self.close(code=1008, reason="Unsupported dashboard message")
+            return
+        super().on_message(message)
+
+    def on_close(self):
+        timer = getattr(self, "_authority_timer", None)
+        if timer:
+            timer.stop()
+        super().on_close()
+
+
+class DashboardProcess(ServerProcess):
+    def get_proxy_base_class(self):
+        return GuardedProxy, {"state": {}}
+
+
+def without_backend_cookies(response):
+    # The maintained backend's token cookie is unnecessary behind trusted
+    # per-request header injection. Keep all backend grants out of the browser.
+    response.headers.pop("Set-Cookie", None)
+
+
+class DashboardExtension(ExtensionApp):
+    name = "jobs.common.dashboard.server"
+
+    def initialize_handlers(self):
+        settings()
+        fd = os.open(TOKEN, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w") as stream:
+            stream.write(secrets.token_urlsafe(48))
+        process = DashboardProcess(
+            name="dashboard",
+            command=[
+                "python",
+                "-m",
+                "jobs.common.dashboard.launcher",
+                "--port",
+                "{port}",
+                "--token-file",
+                str(TOKEN),
+            ],
+            absolute_url=True,
+            timeout=120,
+            update_last_activity=False,
+            rewrite_response=without_backend_cookies,
+        )
+        handler, kwargs = process.make_proxy_handler()
+        self.handlers = [(r"/dashboard/(.*)", handler, kwargs)]
+
+
+def _jupyter_server_extension_points():
+    return [{"module": __name__, "app": DashboardExtension}]

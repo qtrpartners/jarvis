@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "hub": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Hub",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+      "title": "Owner",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "hub",
+    "owner"
+  ],
+  "title": "App",
+  "type": "object"
+}

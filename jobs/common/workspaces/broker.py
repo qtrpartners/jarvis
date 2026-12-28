@@ -255,23 +255,26 @@ class Broker:
             container.remove(force=True)
             raise WorkspaceError("native workspace isolation differs from policy")
         mounts = {x["Destination"]: x for x in cfg["Mounts"]}
-        if set(mounts).union(host.get("Tmpfs", {})) != {
-            "/home/workspace",
-            "/run/workspace",
-            "/tmp",
-            "/scratch",
-        }:
+        expected_mounts = {
+            "/home/workspace": (str(prepared["home"]), True),
+            "/run/workspace": (str(prepared["bundle"]), False),
+        } | self.additional_mounts(prepared)
+        if set(mounts).union(host.get("Tmpfs", {})) != set(expected_mounts) | {"/tmp", "/scratch"}:
             container.remove(force=True)
             raise WorkspaceError("unexpected workspace mount")
-        if (
-            mounts["/home/workspace"]["Source"] != str(prepared["home"])
-            or mounts["/run/workspace"]["RW"]
+        if any(
+            mounts[target]["Source"] != source or bool(mounts[target]["RW"]) != writable
+            for target, (source, writable) in expected_mounts.items()
         ):
             container.remove(force=True)
             raise WorkspaceError("workspace storage boundary differs from policy")
         with self.registry() as registry:
             registry.update(prepared["session"]["id"], status="running", container=container_id)
         return cfg
+
+    def additional_mounts(self, prepared):
+        """Only specialized trusted brokers may add exact immutable mounts."""
+        return {}
 
     session_table = "workspace_session"
 
@@ -359,6 +362,11 @@ class Broker:
                     path.unlink()
             directory.rmdir()
 
+    def owns_running_container(self, container):
+        return container.labels.get("jarvis.workspace.kind") == "server" and not (
+            self.config.dashboards and container.labels.get("jarvis.workspace.dashboard") == "true"
+        )
+
     def reconcile(self):
         try:
             with self.registry() as registry:
@@ -420,6 +428,6 @@ class Broker:
             for container in self.client.containers.list(
                 filters={"label": "jarvis.workspace.hub=" + self.config.hub}
             ):
-                if container.labels.get("jarvis.workspace.kind") == "server":
+                if self.owns_running_container(container):
                     container.remove(force=True)
             raise WorkspaceError("workspace reconciliation failed closed") from None

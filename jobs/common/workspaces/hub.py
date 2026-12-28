@@ -58,8 +58,13 @@ class WorkspaceSpawner(DockerSpawner):
     prepared = None
     workspace_session = None
     collaboration_account = False
+    dashboard_account = False
 
     def backend(self):
+        if self.dashboard_account:
+            from jobs.common.dashboard.hub import dashboards
+
+            return dashboards()
         if self.collaboration_account:
             from jobs.common.collaboration.hub import collaboration
 
@@ -77,6 +82,7 @@ class WorkspaceSpawner(DockerSpawner):
         self.prepared = None
         self.workspace_session = None
         self.collaboration_account = False
+        self.dashboard_account = False
 
     def get_env(self):
         # Never inherit controller, admission, OAuth-provider or another user's secrets.
@@ -88,11 +94,14 @@ class WorkspaceSpawner(DockerSpawner):
             state["workspace_session"] = self.workspace_session
         if self.collaboration_account:
             state["collaboration_account"] = True
+        if self.dashboard_account:
+            state["dashboard_account"] = True
         return state
 
     def load_state(self, state):
         super().load_state(state)
         self.workspace_session = state.get("workspace_session")
+        self.dashboard_account = state.get("dashboard_account", False)
         self.collaboration_account = state.get("collaboration_account", False)
 
     async def start(self):
@@ -107,6 +116,13 @@ class WorkspaceSpawner(DockerSpawner):
                     "WHERE account=%s AND hub=%s)",
                     (self.user.name, broker().config.hub),
                 ).fetchone()[0]
+        if broker().config.dashboards:
+            from jobs.common.dashboard.hub import dashboards
+
+            with dashboards().registry() as registry:
+                self.dashboard_account = self.user.name in registry.users()
+        if self.dashboard_account and self.collaboration_account:
+            raise WorkspaceError("ambiguous service account")
         service = self.backend()
         value = await asyncio.to_thread(service.prepare, self.user.name)
         self.prepared = value
@@ -128,6 +144,12 @@ class WorkspaceSpawner(DockerSpawner):
             str(value["home"]): {"bind": "/home/workspace", "mode": "rw"},
             str(value["bundle"]): {"bind": "/run/workspace", "mode": "ro"},
         }
+        self.volumes.update(
+            {
+                source: {"bind": target, "mode": "rw" if writable else "ro"}
+                for target, (source, writable) in service.additional_mounts(value).items()
+            }
+        )
         self.extra_create_kwargs = {
             "user": "0:0",
             "working_dir": "/app",
@@ -139,6 +161,7 @@ class WorkspaceSpawner(DockerSpawner):
                 "jarvis.workspace.policy": policy_hash(p),
             }
             | ({"jarvis.workspace.collaboration": "true"} if self.collaboration_account else {})
+            | ({"jarvis.workspace.dashboard": "true"} if self.dashboard_account else {})
             | value["labels"],
         }
         self.extra_host_config = {
@@ -473,6 +496,16 @@ def configure(c, config: HubConfig, env=None):
             (r"/api/collaboration/([a-z][a-z0-9_]{0,47})/authorize", rtc.AuthorizationHandler),
             (r"/api/collaboration/([a-z][a-z0-9_]{0,47})", rtc.CollaborationHandler),
         ]
+    if config.dashboards:
+        from jobs.common.dashboard import hub as apps
+        from jobs.common.dashboard.broker import DashboardBroker
+
+        apps.DASHBOARDS = DashboardBroker(config, values, BROKER.client)
+        c.JupyterHub.extra_handlers += [
+            (r"/api/dashboards/([a-z][a-z0-9_]{0,31})/authorize", apps.AuthorizationHandler),
+            (r"/api/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardHandler),
+            (r"/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardPage),
+        ]
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 
@@ -491,6 +524,14 @@ class WorkspaceHub(JupyterHub):
                     await asyncio.to_thread(collaboration().reconcile)
                     synchronize(self.db, self.users)
                     with collaboration().registry() as registry:
+                        live.update(s["id"] for s in registry.sessions())
+                if broker().config.dashboards:
+                    from jobs.common.dashboard.hub import dashboards
+                    from jobs.common.dashboard.hub import synchronize as sync_apps
+
+                    await asyncio.to_thread(dashboards().reconcile)
+                    sync_apps(self.db, self.users)
+                    with dashboards().registry() as registry:
                         live.update(s["id"] for s in registry.sessions())
                 for user in list(self.users.values()):
                     spawner = user.spawners.get("")

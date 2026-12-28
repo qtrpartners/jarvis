@@ -33,14 +33,14 @@ jobs:
         with: {persist-credentials: false}
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         with: {version: '0.13.4', python-version: '3.12'}
-      - run: uv sync --frozen --extra dev --extra gcp --no-install-package ray
+      - run: uv sync --frozen --extra dev --extra gcp --extra workspace --no-install-package ray
       - run: uv run --frozen ruff check . && uv run --frozen mypy jobs ctl
       - name: Join both notebooks, native data, worker, catalog, HTTP lineage, reports and recovery
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
           JARVIS_REX008_EVIDENCE_DIRECTORY: .runtime/rex008-evidence
           AWS_EC2_METADATA_DISABLED: 'true'
-        run: uv run --frozen pytest -q --tb=short tests/test_research_integration --junitxml=.runtime/rex008-evidence/tests.xml
+        run: uv run --frozen pytest -q --tb=short tests/test_research_integration tests/test_dashboard/test_registry.py tests/test_dashboard/test_boundaries.py --junitxml=.runtime/rex008-evidence/tests.xml
       - name: Retain controlled development integration evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -66,7 +66,7 @@ jobs:
         env:
           JARVIS_DASH_PROTOTYPE_IMAGE: jarvis-rex008-runtime
           JARVIS_REX008_EVIDENCE_DIRECTORY: .runtime/rex008-evidence
-        run: uv run --frozen pytest -q --tb=short tests/test_dashboard --junitxml=.runtime/rex008-evidence/run-mode-tests.xml
+        run: uv run --frozen pytest -q --tb=short tests/test_dashboard/test_run_mode.py --junitxml=.runtime/rex008-evidence/run-mode-tests.xml
       - name: Retain controlled prerequisite evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -75,3 +75,50 @@ jobs:
           path: .runtime/rex008-evidence/
           retention-days: 30
           if-no-files-found: error
+
+  managed-dashboard:
+    name: Linux managed dashboard native slice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --extra workspace --extra qualification --no-install-package ray
+      - name: Build the actual shared core runtime and retain its identity
+        run: |
+          docker build --build-arg CLOUD=gcp --build-arg PROFILE=core --build-arg VCS_REF=${{ github.sha }} -t jarvis-dashboard-runtime -f docker/Dockerfile .
+          mkdir -p .runtime
+          docker image inspect jarvis-dashboard-runtime --format '{{.Id}}' > .runtime/workspace-image-id
+          docker run --rm --network none --entrypoint cat jarvis-dashboard-runtime /app/runtime-profile.json > .runtime/workspace-profile.json
+          .venv/bin/python -c 'import json,pathlib; p=pathlib.Path(".runtime"); (p/"workspace-image.json").write_text(json.dumps({"image":(p/"workspace-image-id").read_text().strip(),"profile":json.loads((p/"workspace-profile.json").read_text())}))'
+      - name: Prepare a bounded synthetic TLS database and maintained HTTP proxy
+        run: |
+          npm ci --prefix docker/workspace/proxy --ignore-scripts --no-audit --no-fund
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" .venv/bin/playwright install --with-deps chromium
+          mkdir -p .runtime/tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=db.rex006.test' -addext 'subjectAltName=DNS:db.rex006.test,DNS:localhost,IP:127.0.0.1' -keyout .runtime/tls/server.key -out .runtime/tls/server.crt
+          sudo chown 999:999 .runtime/tls/server.key
+          sudo chmod 600 .runtime/tls/server.key
+          workspace_gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
+          docker run -d --name jarvis-dashboard-db --label com.jarvis.task=rex008-dashboard -e POSTGRES_DB=jarvis_test -e POSTGRES_PASSWORD=jarvis-test-only -p 127.0.0.1:15432:5432 -p "$workspace_gateway:15432:5432" -v "$PWD/.runtime/tls:/certs:ro" postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key
+          for workspace_try in $(seq 1 30); do docker exec jarvis-dashboard-db pg_isready -U postgres && break; sleep 1; done
+      - name: Qualify the native immutable source worker and actual isolated dashboard viewers
+        run: |
+          sudo env PATH="$PWD/docker/workspace/proxy/node_modules/.bin:$PATH" PYTHONPATH="$PWD" PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/playwright" AWS_EC2_METADATA_DISABLED=true JARVIS_TEST_POSTGRES_PORT=15432 JARVIS_TEST_WORKSPACE_NATIVE=1 JARVIS_TEST_DASHBOARD_NATIVE=1 JARVIS_WORKSPACE_IMAGE_SPEC="$PWD/.runtime/workspace-image.json" RP_WORKSPACE_DATABASE_CA_FILE="$PWD/.runtime/tls/server.crt" JARVIS_REX008_EVIDENCE_DIRECTORY="$PWD/.runtime/dashboard-evidence" "$PWD/.venv/bin/python" -m pytest -q --tb=short tests/test_dashboard/test_linux.py --junitxml=.runtime/dashboard-evidence/native-linux-tests.xml
+      - name: Make only the controlled evidence readable by the artifact owner
+        if: always()
+        run: |
+          if test -d .runtime/dashboard-evidence; then sudo chown -R "$(id -u):$(id -g)" .runtime/dashboard-evidence; fi
+      - name: Retain controlled synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rex008-dashboard-${{ github.sha }}
+          path: .runtime/dashboard-evidence/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove task-owned database fixture
+        if: always()
+        run: docker rm -f jarvis-dashboard-db || true

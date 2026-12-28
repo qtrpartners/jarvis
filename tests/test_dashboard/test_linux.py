@@ -1,0 +1,281 @@
+"""Actual native Hub, isolated viewers and maintained run-mode widgets."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import platform
+import pwd
+import signal
+import subprocess
+import sys
+import time
+from contextlib import suppress
+from pathlib import Path
+
+import httpx
+import pytest
+
+from jobs.common.dashboard import admin
+from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.dashboard.store import Registry
+from tests.test_dashboard.test_registry import activate, publish
+from tests.test_workspaces.test_linux import port, safe_diagnostics, wait_for
+
+pytestmark = [
+    pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True),
+    pytest.mark.skipif(
+        os.environ.get("JARVIS_TEST_DASHBOARD_NATIVE") != "1",
+        reason="requires the owned root Linux dashboard fixture",
+    ),
+]
+
+
+async def browsers(f, config, evidence):
+    from playwright.async_api import async_playwright
+
+    release, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "user", f["workspace_users"]["alice"].username)
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+        contexts, pages = [], []
+        try:
+            for actor in ("alice", "bob"):
+                context = await browser.new_context()
+                contexts.append(context)
+                page = await context.new_page()
+                pages.append(page)
+                await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
+                await page.locator('input[name="username"]').fill(
+                    f["workspace_users"][actor].username
+                )
+                await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
+                await page.locator('input[type="submit"],button[type="submit"]').first.click()
+                await page.wait_for_url("**/hub/home", timeout=30000)
+                started = time.monotonic()
+                await page.goto(config.public_url + "/hub/dashboards/" + f["app"].id)
+                await page.get_by_role("button", name="Open dashboard", exact=True).click()
+                if "/hub/api/oauth2/authorize" in page.url:
+                    await page.locator('button[type="submit"],input[type="submit"]').first.click()
+                await page.get_by_role("slider").wait_for(timeout=120000)
+                expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
+                await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
+                cold = time.monotonic() - started
+                assert cold <= 120
+                evidence.setdefault("cold_seconds", []).append(round(cold, 3))
+            evidence["two_individual_browser_logins"] = True
+            await pages[0].get_by_role("slider").focus()
+            await pages[0].keyboard.press("ArrowRight")
+            await (
+                pages[0]
+                .get_by_text(
+                    f"Mean close: {f['release'].manifest.metrics['mean_close'] * 3:.4f}", exact=True
+                )
+                .wait_for(timeout=30000)
+            )
+            assert (
+                await pages[1]
+                .get_by_text(
+                    f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}", exact=True
+                )
+                .count()
+                == 1
+            )
+            evidence["independent_native_query_widget_state"] = True
+            from tests.test_collaboration.test_linux import token
+
+            alice_token = token(
+                "sqlite:///" + str(config.root / "hub.sqlite"),
+                f["workspace_users"]["alice"].username,
+            )
+            with Registry(config, f["dashboard_env"]) as registry:
+                sessions = registry.sessions()
+                assert len(sessions) == 2
+                for session in sessions:
+                    assert (
+                        registry.authorize_session(f["app"].id, session["id"])["release"] == release
+                    )
+            async with httpx.AsyncClient(
+                trust_env=False, timeout=10, headers={"Authorization": "token " + alice_token}
+            ) as client:
+                base = pages[0].url.split("/dashboard/", 1)[0]
+                for method, path in (
+                    ("POST", "/api/kernels"),
+                    ("GET", "/api/contents"),
+                    ("GET", "/proxy/127.0.0.1:8888/api"),
+                    ("POST", "/dashboard/api/kernel/execute"),
+                    ("GET", "/dashboard/@file/secret"),
+                ):
+                    response = await client.request(method, base + path)
+                    assert response.status_code == 403, (method, path, response.status_code)
+            evidence["control_source_and_arbitrary_proxy_denied"] = True
+            revoked_at = time.monotonic()
+            admin.member(
+                f["owner"],
+                config.hub,
+                "demo_group",
+                f["workspace_users"]["bob"].username,
+                enabled=False,
+            )
+            f["owner"].commit()
+            # Observe the real session/container removal, not just an allow()
+            # decision. Alice's independent backend remains available.
+            end = time.monotonic() + 5
+            while time.monotonic() < end:
+                with Registry(config, f["dashboard_env"]) as registry:
+                    remaining = registry.sessions()
+                if not any(s["username"] == f["accounts"]["bob"].username for s in remaining):
+                    break
+                await asyncio.sleep(0.1)
+            assert not any(s["username"] == f["accounts"]["bob"].username for s in remaining)
+            evidence["group_revocation_seconds"] = round(time.monotonic() - revoked_at, 3)
+            assert evidence["group_revocation_seconds"] <= 5
+            await pages[0].get_by_role("slider").focus()
+            await pages[0].keyboard.press("ArrowRight")
+            await (
+                pages[0]
+                .get_by_text(
+                    f"Mean close: {f['release'].manifest.metrics['mean_close'] * 4:.4f}", exact=True
+                )
+                .wait_for(timeout=30000)
+            )
+            evidence["peer_survives_group_revocation"] = True
+            evidence["qualified_slice"] = True
+        finally:
+            for context in contexts:
+                await context.close()
+            await browser.close()
+
+
+def test_native_managed_dashboard_viewers(dashboard, tmp_path):
+    assert platform.system() == "Linux" and os.geteuid() == 0
+    from jupyterhub.utils import subdomain_hook_idna
+
+    import docker
+
+    f = dashboard
+    config = f["config"].model_copy(update={"dashboards": True, "port": port(), "api_port": port()})
+    config = config.model_copy(
+        update={
+            "public_url": f"http://hub.rex006.test:{config.port}",
+            "subdomain_host": f"http://hub.rex006.test:{config.port}",
+        }
+    )
+    config.root.mkdir(mode=0o700)
+    config_path = tmp_path / "hub-config.json"
+    config_path.write_text(config.model_dump_json())
+    config_path.chmod(0o600)
+    identities = [*f["workspace_users"].values(), *f["accounts"].values()]
+    domains = ["hub.rex006.test", "rex006.test"] + [
+        subdomain_hook_idna(u.username, "hub.rex006.test", kind="user") for u in identities
+    ]
+    hosts = Path("/etc/hosts")
+    original_hosts = hosts.read_bytes()
+    env = (
+        dict(os.environ)
+        | f["dashboard_env"]
+        | {"NO_PROXY": ",".join(domains), "no_proxy": ",".join(domains)}
+    )
+    log = tmp_path / "hub.log"
+    client = docker.from_env()
+    process = None
+    accounts = []
+    evidence = {
+        "schema_version": 1,
+        "qualified_slice": False,
+        "service_acceptance": False,
+        "provider_acceptance": False,
+        "scope": "synthetic local Linux Hub and two app viewers",
+        "image": f["workspace_policy"].image,
+        "profile": f["workspace_policy"].profile.model_dump(mode="json"),
+    }
+    try:
+        for actor, user in f["workspace_users"].items():
+            with pytest.raises(KeyError):
+                pwd.getpwnam(user.username)
+            subprocess.run(
+                ["useradd", "--no-create-home", "--shell", "/usr/sbin/nologin", user.username],
+                check=True,
+                capture_output=True,
+            )
+            accounts.append(user.username)
+            subprocess.run(
+                ["chpasswd"],
+                input=user.username + ":fixture-" + actor + "-only\n",
+                text=True,
+                check=True,
+                capture_output=True,
+            )
+        hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
+        with log.open("wb") as output:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                env=env,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        with httpx.Client(trust_env=False, timeout=5) as client_http:
+            wait_for(lambda: client_http.get(config.public_url + "/hub/login").status_code == 200)
+        asyncio.run(browsers(f, config, evidence))
+    finally:
+        if not evidence["qualified_slice"]:
+            if log.exists():
+                print(safe_diagnostics(log.read_text()))
+            for container in client.containers.list(
+                all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+            ):
+                with suppress(Exception):
+                    print(safe_diagnostics(container.logs(tail=120).decode(errors="replace")))
+        if process is not None:
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+        errors = []
+        controller = DashboardBroker(config, env)
+        try:
+            for container in client.containers.list(
+                all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
+            ):
+                container.remove(force=True)
+            from docker.errors import NotFound
+
+            for user in identities:
+                with suppress(NotFound):
+                    controller.networks.remove(user)
+                if controller.homes.path(user).parent.exists():
+                    controller.homes.destroy_fixture(user, f["workspace_policy"].home_bytes)
+        except Exception:
+            errors.append("native fixture cleanup")
+        finally:
+            hosts.write_bytes(original_hosts)
+            for account in accounts:
+                if subprocess.run(["userdel", account], capture_output=True).returncode:
+                    errors.append("account cleanup")
+        owned = {"label": "jarvis.workspace.hub=" + config.hub}
+        evidence["cleanup"] = {
+            "containers": len(client.containers.list(all=True, filters=owned)),
+            "networks": len(client.networks.list(filters=owned)),
+            "home_images": sum(controller.homes.path(u).parent.exists() for u in identities),
+            "errors": errors,
+        }
+        directory = Path(os.environ["JARVIS_REX008_EVIDENCE_DIRECTORY"])
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        (directory / "dashboard-native-slice.json").write_text(
+            json.dumps(evidence, indent=2) + "\n"
+        )
+        if evidence["qualified_slice"]:
+            assert evidence["cleanup"] == {
+                "containers": 0,
+                "networks": 0,
+                "home_images": 0,
+                "errors": [],
+            }

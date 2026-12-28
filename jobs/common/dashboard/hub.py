@@ -1,0 +1,213 @@
+"""Current native viewer grants and individually scoped managed app routes."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+
+import psycopg
+from jupyterhub import orm, roles
+from jupyterhub.apihandlers.base import APIHandler
+from jupyterhub.handlers.base import BaseHandler
+from jupyterhub.scopes import has_scope, needs_scope
+from jupyterhub.user import User
+from tornado import web
+
+from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.workspaces.models import WorkspaceError
+
+DASHBOARDS: DashboardBroker | None = None
+
+
+def dashboards():
+    if DASHBOARDS is None:
+        raise web.HTTPError(404)
+    return DASHBOARDS
+
+
+def synchronize(db, users):
+    """Each service account exposes only its bound human's single server scope."""
+    service = dashboards()
+    with service.registry() as registry:
+        for account in registry.users():
+            record = registry.account(account, live=False)
+            bot = orm.User.find(db, account)
+            if bot is None:
+                bot = orm.User(name=account)
+                db.add(bot)
+                db.commit()
+                roles.assign_default_roles(db, bot)
+            if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
+                raise WorkspaceError("dashboard account privilege drift")
+            users[bot]
+            group_name = "dash-" + account
+            group = orm.Group.find(db, group_name)
+            if group is None:
+                group = orm.Group(name=group_name)
+                db.add(group)
+                db.commit()
+            role = roles.create_role(
+                db,
+                {"name": group_name + "-access", "scopes": [f"access:servers!server={account}/"]},
+            )
+            roles.grant_role(db, group, role)
+            if any(other.id != role.id for other in group.roles):
+                raise WorkspaceError("dashboard group privilege drift")
+            human = orm.User.find(db, record["viewer"])
+            group.users = (
+                [human]
+                if human is not None
+                and service.individual_allowed(human.name)
+                and registry.allowed(human.name, record["app"])
+                else []
+            )
+            db.commit()
+
+
+def actor(handler):
+    user = handler.current_user
+    scope = "read:users" if handler.request.method == "GET" else "servers"
+    if (
+        not isinstance(user, User)
+        or not has_scope(f"{scope}!user={user.name}", handler.parsed_scopes, db=handler.db)
+        or not dashboards().individual_allowed(user.name)
+    ):
+        raise web.HTTPError(403)
+    return user.name
+
+
+def viewer(handler, identifier):
+    person = actor(handler)
+    try:
+        with dashboards().registry() as registry:
+            return registry.viewer_account(person, identifier)
+    except (WorkspaceError, psycopg.Error):
+        raise web.HTTPError(403, "Dashboard unavailable") from None
+
+
+class StartingAccount(BaseHandler):
+    async def refresh_auth(self, user, force=False):
+        if getattr(self, "_starting_account", None) != user.name:
+            return await super().refresh_auth(user, force=force)
+        # Only an authenticated human, checked against fresh native grants, may
+        # start their bound app account. It never becomes a PAM/OIDC identity.
+        person = actor(self)
+        with dashboards().registry() as registry:
+            record = registry.account(user.name)
+            if record["viewer"] != person:
+                raise web.HTTPError(403)
+        return user
+
+    async def start_viewer(self, identifier):
+        account = viewer(self, identifier)
+        synchronize(self.db, self.users)
+        bot = self.users[account]
+        if bot.spawner.pending:
+            raise web.HTTPError(409, "Dashboard is starting or stopping")
+        if not bot.spawner.ready:
+            self._starting_account = account
+            try:
+                await self.spawn_single_user(bot)
+            finally:
+                self._starting_account = None
+        # Recheck after an asynchronous cold start. Revocation during startup
+        # never yields an authorized route from an earlier decision.
+        if viewer(self, identifier) != account:
+            raise web.HTTPError(403)
+        return bot.url + "dashboard/"
+
+
+class DashboardPage(StartingAccount):
+    @web.authenticated
+    async def get(self, identifier):
+        account = viewer(self, identifier)
+        bot = self.users.get(account)
+        self.set_header("Cache-Control", "no-store")
+        self.set_header(
+            "Content-Security-Policy",
+            "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
+        )
+        if bot and bot.spawner.ready:
+            self.redirect(bot.url + "dashboard/")
+            return
+        self.set_header("Content-Type", "text/html; charset=utf-8")
+        self.finish(
+            "<!doctype html><meta charset=utf-8><title>Research dashboard</title>"
+            "<h1>Research dashboard</h1><p>Session state resets on reconnect or deployment.</p>"
+            '<form method="post">'
+            + self.xsrf_form_html()
+            + '<button type="submit">Open dashboard</button></form>'
+        )
+
+    @web.authenticated
+    async def post(self, identifier):
+        if len(self.request.body) > 8192:
+            raise web.HTTPError(400)
+        self.redirect(await self.start_viewer(identifier))
+
+
+class DashboardHandler(StartingAccount, APIHandler):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier):
+        account = viewer(self, identifier)
+        with dashboards().registry() as registry:
+            record = registry.account(account)
+            release = registry.release(record["release"])
+        bot = self.users.get(account)
+        self.set_header("Cache-Control", "no-store")
+        self.finish(
+            {
+                "app": identifier,
+                "release": record["release"],
+                "version": record["version"],
+                "state": "running" if bot and bot.spawner.ready else "stopped",
+                "state_notice": release.state_notice,
+                "data_disclosure": release.data_disclosure,
+                "url": "/hub/dashboards/" + identifier,
+            }
+        )
+
+    @needs_scope("servers", post_filter=True)
+    async def post(self, identifier):
+        body = self.get_json_body()
+        if len(self.request.body) > 256 or body not in ({"action": "start"}, {"action": "stop"}):
+            raise web.HTTPError(400)
+        if body["action"] == "start":
+            self.finish({"state": "running", "url": await self.start_viewer(identifier)})
+            return
+        account = viewer(self, identifier)
+        bot = self.users.get(account)
+        if bot and bot.spawner.pending:
+            raise web.HTTPError(409)
+        if bot and bot.spawner.ready:
+            await self.stop_single_user(bot)
+        self.finish({"state": "stopped"})
+
+
+class AuthorizationHandler(APIHandler):
+    @needs_scope("access:servers", post_filter=True)
+    async def get(self, identifier):
+        person = self.current_user
+        sid = self.get_query_argument("session", "")
+        if not isinstance(person, User) or not re.fullmatch(r"[0-9a-f]{32}", sid):
+            raise web.HTTPError(403)
+        try:
+            with dashboards().registry() as registry:
+                binding = registry.authorize_session(identifier, sid)
+                account = binding["account"]
+                if (
+                    person.name not in {binding["viewer"], account}
+                    or not has_scope(
+                        f"access:servers!server={account}/", self.parsed_scopes, db=self.db
+                    )
+                    or not await asyncio.to_thread(
+                        dashboards().individual_allowed, binding["viewer"]
+                    )
+                ):
+                    raise web.HTTPError(403)
+                # Bot API tokens are usable solely by that viewer's trusted SDK;
+                # browser OAuth must still resolve to the bound human identity.
+                self.set_header("Cache-Control", "no-store")
+                self.finish(binding)
+        except (psycopg.Error, WorkspaceError, ValueError):
+            raise web.HTTPError(403, "Dashboard permission unavailable") from None

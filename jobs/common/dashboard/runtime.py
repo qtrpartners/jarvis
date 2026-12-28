@@ -1,0 +1,170 @@
+"""Governed immutable-input queries with one bounded in-flight query per viewer."""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import select
+import signal
+import subprocess
+import sys
+import uuid
+from contextlib import suppress
+from pathlib import Path
+
+import httpx
+
+from jobs.common.analysis import AnalysisPolicy
+from jobs.common.dashboard.descriptor import SOURCE, settings
+from jobs.common.dashboard.parameters import validate
+from jobs.common.research.models import ResearchError
+
+
+def permission():
+    body, claims, _ = settings()
+    binding = body["binding"]
+    with httpx.Client(trust_env=False, timeout=2, follow_redirects=False) as client:
+        reply = client.get(
+            os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+            + f"/dashboards/{binding['app']}/authorize",
+            params={"session": claims["session_id"]},
+            headers={"Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"]},
+        )
+        if reply.status_code != 200 or reply.json() != binding | {"account": body["account"]}:
+            raise ResearchError("dashboard permission unavailable")
+    return body, claims
+
+
+class Context:
+    def __init__(self):
+        self.body, self.claims, self.release = settings()
+        self.worker = None
+        self.provenance = {
+            "state": "pinned_inputs",
+            "release": self.body["binding"]["release"],
+            "code_tree_hash": self.release.manifest.code.code_tree_hash,
+            "known_at": self.release.manifest.request.known_at.isoformat(),
+            "inputs": [
+                {
+                    "dataset": pin.dataset,
+                    "snapshot": pin.snapshot_id,
+                    "revision": pin.source_revision,
+                }
+                for pin in self.release.manifest.inputs
+            ],
+            "notice": self.release.state_notice,
+        }
+
+    def close(self):
+        if self.worker is not None:
+            with suppress(ProcessLookupError):
+                os.killpg(self.worker.pid, signal.SIGKILL)
+            self.worker.wait(timeout=5)
+            for stream in (self.worker.stdin, self.worker.stdout):
+                if stream is not None:
+                    stream.close()
+            self.worker = None
+
+    def query(self, parameters):
+        validate(
+            parameters, self.release.parameter_schema, byte_limit=self.release.limits.widget_bytes
+        )
+        permission()
+        fd = os.open("/scratch/dashboard-query.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ResearchError("dashboard is busy") from None
+            if self.worker is None or self.worker.poll() is not None:
+                self.close()
+                self.worker = subprocess.Popen(
+                    [sys.executable, "-m", "jobs.common.dashboard.runtime", "--query-worker"],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                    cwd=SOURCE,
+                )
+            identifier = uuid.uuid4().hex
+            assert self.worker.stdin is not None and self.worker.stdout is not None
+            self.worker.stdin.write(
+                (json.dumps({"id": identifier, "parameters": parameters}) + "\n").encode()
+            )
+            self.worker.stdin.flush()
+            # The subprocess's own signal deadline also bounds computation. The
+            # parent kills its whole process group on any missing/invalid reply.
+            ready, _, _ = select.select(
+                [self.worker.stdout], [], [], self.release.limits.query_seconds
+            )
+            if not ready:
+                raise ResearchError("dashboard query timed out")
+            raw = self.worker.stdout.readline(32769)
+            if len(raw) > 32768 or not raw.endswith(b"\n"):
+                raise ResearchError("dashboard result exceeds its bounded reply")
+            result = json.loads(raw)
+            if result.get("id") != identifier or set(result) != {"id", "metrics"}:
+                raise ResearchError("dashboard data unavailable")
+            permission()  # Discard results if authority changed during the query.
+            return result["metrics"]
+        except Exception:
+            self.close()
+            raise
+        finally:
+            os.close(fd)
+
+
+def query_worker():
+    from contextlib import redirect_stderr, redirect_stdout
+
+    from jobs.common.research.runner import evaluate
+
+    _, _, release = settings()
+    policy = AnalysisPolicy.from_env()
+    if policy.principal != "dashboard_" + release.app or any(
+        grant.timeout_seconds > release.limits.query_seconds for grant in policy.grants.values()
+    ):
+        raise ResearchError("dashboard data policy exceeds its reviewed envelope")
+
+    def expired(*_):
+        raise TimeoutError
+
+    signal.signal(signal.SIGALRM, expired)
+    while raw := sys.stdin.buffer.readline(32769):
+        if len(raw) > 32768 or not raw.endswith(b"\n"):
+            return 1
+        message = json.loads(raw)
+        try:
+            validate(message["parameters"], release.parameter_schema)
+            permission()
+            request = release.manifest.request.model_copy(
+                update={
+                    "actor": policy.principal,
+                    "parameters": message["parameters"],
+                    "cache_mode": "bypass",
+                }
+            )
+            signal.setitimer(signal.ITIMER_REAL, release.limits.query_seconds)
+            with Path(os.devnull).open("w") as sink, redirect_stdout(sink), redirect_stderr(sink):
+                metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
+            result = {"id": message["id"], "metrics": metrics}
+        except Exception:
+            result = {"id": message.get("id"), "unavailable": True}
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        sys.stdout.write(json.dumps(result, allow_nan=False) + "\n")
+        sys.stdout.flush()
+    return 0
+
+
+def context():
+    # Published applications always need the root descriptor. Private author
+    # preview uses the existing research API explicitly, never this authority.
+    return Context()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--query-worker"]:
+        raise SystemExit("fixed dashboard query worker only")
+    raise SystemExit(query_worker())

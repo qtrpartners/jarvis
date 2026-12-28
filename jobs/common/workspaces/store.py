@@ -125,6 +125,7 @@ class Registry:
             True,
         ):
             raise WorkspaceError("workspace identity revoked")
+        self.before_claim(user, policy)
         active = self.db.execute(
             "SELECT username,policy_id FROM workspace_session WHERE hub=%s AND status=ANY(%s)",
             (policy.hub, list(LIVE)),
@@ -176,6 +177,9 @@ class Registry:
             "status": "starting",
         }
 
+    def before_claim(self, user, policy):
+        """Specialized services may add constraints under the native project lock."""
+
     def event(self, actor, target, operation, session=None, digest=None):
         self.db.execute(
             "INSERT INTO workspace_event VALUES (%s,%s,%s,%s,%s,%s,%s,clock_timestamp())",
@@ -210,7 +214,12 @@ class Registry:
 
     def sessions(self):
         cursor = self.db.execute(
-            "SELECT * FROM workspace_session WHERE hub=%s AND status=ANY(%s)",
+            "SELECT * FROM workspace_session s WHERE hub=%s AND status=ANY(%s)"
+            + (
+                " AND NOT EXISTS(SELECT 1 FROM dashboard_viewer d WHERE d.account=s.username)"
+                if self.config.dashboards
+                else ""
+            ),
             (self.config.hub, list(LIVE)),
         )
         columns = [x.name for x in cursor.description]

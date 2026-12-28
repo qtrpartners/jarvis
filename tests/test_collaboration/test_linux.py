@@ -264,6 +264,20 @@ async def browsers(f, config, evidence, restart):
                     .filter(socket => socket.readyState === 1)
                     .forEach(socket =>
                         socket.close(4001,'qualification transport interruption'))""")
+                # Full browser offline also interrupts Lab's background HTTP
+                # polling. Its exact transport-error dialog is an expected
+                # response to this deliberate fault; other errors remain fatal.
+                offline_dialog = pages[1].get_by_role(
+                    "dialog", name="Cannot open Failed to fetch", exact=True
+                )
+
+                async def acknowledge_offline_transport(dialog):
+                    assert not await active_bob()
+                    assert "ALICE_LIVE" in await source(1)
+                    evidence["expected_offline_http_error_acknowledged"] = True
+                    await dialog.get_by_role("button", name="Dismiss", exact=True).click()
+
+                await pages[1].add_locator_handler(offline_dialog, acknowledge_offline_transport)
                 await contexts[1].set_offline(True)
 
                 async def disconnected():
@@ -280,6 +294,7 @@ async def browsers(f, config, evidence, restart):
                 assert "BOB_OFFLINE" not in await source(0)
                 assert "ALICE_ONLINE" not in await source(1)
                 await contexts[1].set_offline(False)
+                await pages[1].remove_locator_handler(offline_dialog)
 
                 async def reconnected():
                     a, b = await asyncio.gather(source(0), source(1))

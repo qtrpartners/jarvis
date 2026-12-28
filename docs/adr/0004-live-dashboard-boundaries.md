@@ -1,23 +1,26 @@
-# ADR 0004: Proposed live dashboard trust boundaries
+# ADR 0004: Synthetic live dashboard trust boundaries
 
-Status: proposed; DASH-001 and owner acceptance remain open.
+Status: synthetic design and targets approved by Joshua Myers in this task;
+implementation qualification, actual pilot calendar/cost bounds and final owner
+acceptance remain open.
 Date: 2026-12-27. Implementation preparer: Codex under the REX-008 instruction.
 Research/security/data/operations reviewer: Joshua Myers, explicitly assigned
-for synthetic staging in this task. Dashboard-specific design, numeric targets
-and final acceptance remain separate decisions.
+for synthetic staging in this task. Synthetic dashboard design and numeric targets are approved; implementation
+qualification and final acceptance remain separate decisions.
 Authority: [dashboard plan](../marimo-dashboard-project-plan.md).
 
 ## Proposed initial service
 
 Use the exact locked provider/core image and Marimo 0.26.1 `run` command for a
 reviewed immutable application. The installed command defaults to **no token**;
-explicitly enable authentication, quiet output, a private token through stdin,
+explicitly enable authentication, quiet output, a private token file,
 no sandbox installs, a fixed base path and a bounded disconnect TTL. Omit
 `--include-code`, remote notebook URLs, file watching and user-selected executables.
 The [installed CLI contract](https://docs.marimo.io/cli/) and
 [authentication guidance](https://docs.marimo.io/guides/deploying/authentication/)
 are reference inputs; exact-image functional/negative tests decide support.
-This proposal is not an implemented or qualified application launcher.
+The launcher and gateway are being implemented; the full service is not yet
+qualified.
 
 The stable app URL is a protected Hub management route. Native current user/group
 membership and release/data grants select one separately isolated viewer backend.
@@ -52,7 +55,7 @@ explicit old-session drain/reset, current-grant rollback and owner-controlled
 unpublish. Protect release/source closure against expiry and verify independent
 registry/host recovery at the same URL and exact retained release.
 
-## Concrete synthetic pilot proposal requiring owner ratification
+## Approved synthetic design and targets; pilot calendar/cost review pending
 
 Initial app: `rex008_dashboard_fixture`, with reviewed source closure and a private
 synthetic staging policy. Use only owned `ohlcv_hourly` and `positions` fixture
@@ -83,20 +86,23 @@ The actual calendar, measured host profile and per-run regional cost upper bound
 must fit the approved USD 25 cap before launch. None of these targets is measured
 or accepted merely by writing it here.
 
-## Proposed acceptance budgets requiring owner ratification
+## Approved engineering targets; measurements remain required
 
-The delivery plan proposes 10 viewers, one active query per viewer, 120-second
+The owner-approved targets are 10 viewers, one active query per viewer, 120-second
 cold readiness, p95 warm widget response within 2 seconds, 30-second query timeout
-and active-session revocation within 5 seconds. Retain these as proposed targets;
-operations must choose the schedule, fixture/load duration, RPO/RTO, retention,
-on-call ownership and cost ceiling before the pilot. Do not infer those choices
-from editor component evidence. The current task's combined cloud cap is USD 25,
+and active-session revocation within 5 seconds. The synthetic fixture, five
+one-hour windows, recovery/retention targets and
+Joshua Myers as reviewer are approved above. Actual working dates and regional
+cost upper bounds still need approval before launch. Editor component evidence
+does not establish dashboard measurements. The current task's combined cloud
+cap is USD 25,
 including failures and cleanup, with USD 5 reserved for cleanup.
 
 ## Required next evidence and release decision
 
-1. Assign the named research/security/data/operations reviewers, ratify audience/
-   identity/disclosure and numeric operating targets for the synthetic pilot.
+1. Joshua Myers is the assigned research/security/data/operations reviewer and
+   approved the synthetic design and targets in this task. Retain actual pilot
+   calendar/cost approval and final acceptance separately.
 2. The first maintained run-mode prototype passes in the exact frozen image:
    [workflow 52191165659](https://github.com/qtrpartners/jarvis/actions/runs/52191165659),
    [controlled receipt](../evidence/research/rex008-preparation-2026-12-27/run-mode-prototype.json).
@@ -110,6 +116,15 @@ including failures and cleanup, with USD 5 reserved for cleanup.
    GCP/AWS/Azure expanded acceptance as required by REX-008.
 
 No provider rollout, real-market access, security-default weakening or milestone
-waiver is approved by this proposed decision. Private editors, reports and the
+waiver is approved by this synthetic design decision. Private editors, reports and the
 frozen JPR-030 pilot retain their existing scope. The source-controlled plan and
 accountable owner acceptance, rather than the implementer's tests, govern closure.
+
+### Native identity refinement
+
+The existing workspace owner registry rejects shared SQL identities or credential
+references. Preserve that boundary: use distinct per-viewer, app-scoped read-only
+SQL logins/secret references with the same narrow app disclosure policy, instead
+of weakening it to share a single login across viewers. They remain app data
+identities, never personal researcher/controller credentials. Native permission,
+peer and audit tests must qualify this narrower identity arrangement before rollout.
