@@ -1,0 +1,68 @@
+# DASH-006 dashboard pilot
+
+Status: calendar approved; launch blocked on exact deployment qualification and
+regional cost approval. No dashboard observer is registered and no observation
+has been collected. This pilot is separate from JPR-030's frozen editor pilot.
+
+## Calendar and authority
+
+Joshua Myers approved the synthetic fixture, operating targets, five one-hour
+windows and research/security/data/operations reviewer assignment in
+[ADR 0004](adr/0004-live-dashboard-boundaries.md). On December 28, he approved the
+same five dates as the editor pilot, in America/Indiana/Indianapolis:
+
+| Working date | Dashboard observation | Acceptance |
+|---|---|---|
+| December 28, 2026 | Not observed | Pending |
+| December 29, 2026 | Not observed | Pending |
+| December 30, 2026 | Not observed | Pending |
+| December 31, 2026 | Not observed | Pending |
+| January 4, 2027 | Not observed | Pending |
+
+The editor observer remains registered for its existing 10:00 windows. It supplies
+no dashboard observations. Do not record an unlaunched, missed or failed window
+as a successful day; retain its actual state and obtain an explicit revised
+calendar if a replacement date becomes necessary.
+
+## Launch packet
+
+Freeze a passing source revision, final image digest/profile/lock, exact app
+release and independent review, native audience/data bindings, shared capacity,
+provider/region/host/registry/storage/ingress identities and observer hash before
+registration. Review the prerequisite and implementation PRs under their existing
+merge/release controls. Do not change the frozen editor host or runtime.
+
+The regional upper bound must include provisioning, image publication, all five
+windows, failed attempts, registry/database/disk retention, ingress/network and
+independent restore, within the remaining
+[combined USD 25 envelope](research-integrated-staging-budget.md). Preserve its
+USD 5 cleanup reserve. A calendar approval does not supply this missing quote or
+approve an unselected provider deployment. No paid resource is launched here.
+
+## Independent observation record
+
+Use only the reviewed synthetic fixture. Each window is at most 60 minutes,
+including at most 15 minutes at ten viewers. Retain exact start/stop and source/
+image/configuration/policy identities, bounded aggregate timings and failures,
+resource cleanup and cost reservation/measurement status. Exclude source, rows,
+widget payloads, notebook output, credentials and private browser state.
+
+Exercise publish/status, direct/group viewers at the stable URL, stopped author
+workspace, independent widget state, denied third user/copied route, current
+membership/data revocation, unhealthy update preserving service, successful
+update, rollback and unpublish. Check declared overload/cancellation/idle/absolute
+leases and retained charges. Independently restore the registry and replacement
+host under current authority and reproduce the reviewed metrics.
+
+Retain the approved numeric gates: ten viewers with one in-flight query each;
+120-second cold readiness; two-second warm p95; 30-second query timeout;
+five-second active-session revocation; registry RPO five minutes and full service
+RTO 15 minutes. Local controller-root recovery does not measure provider host
+provisioning, managed database recovery or backup custody. Qualify the declared
+browser/client and provider matrix under DASH-006/REX-008.
+
+Stop the owned viewer processes after every window, reconcile all owned resources
+and preserve reviewed release/source/audit retention and holds. A failed gate
+blocks acceptance without lowering a threshold. After all five actual windows,
+Joshua records explicit research/security/data/operations acceptance against the
+retained dashboard evidence. JPR-030 requires its own observations and decision.

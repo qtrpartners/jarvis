@@ -184,8 +184,12 @@ viewer, 120-second cold readiness, p95 warm synthetic widget response within
 2 seconds, 30-second query timeout and 5-second maximum active-session revocation
 after authoritative removal. The synthetic fixture, five one-hour windows,
 RPO 5 minutes/RTO 15 minutes, seven-day retention and combined USD 25 cloud cap
-are approved. Actual working dates and full regional cost upper bounds remain
-pending before launch. Declare the measurement boundary, run count, peak/soak
+are approved. Joshua approved December 28–31, 2026 and January 4, 2027 for the
+separate dashboard pilot, matching the editor pilot's dates. Full regional cost
+upper bounds and the exact qualified deployment remain pending before launch.
+The [separate pilot record](dashboard-pilot.md) retains this calendar and its
+unobserved days, launch packet and independent acceptance requirements.
+Declare the measurement boundary, run count, peak/soak
 duration and overload policy before measurement; no target is established by
 existing editor measurements or merely by approving the design.
 

@@ -15,8 +15,10 @@ The earlier USD 425 answer is superseded. Previous work-item caps are not additi
 These are allocations, not price quotes or evidence that all required gates fit.
 Do not launch a five-day pilot, accelerator, image build, backup or restore until
 its configured upper bound and cleanup fit the remaining envelope. The synthetic
-capacity and numeric targets are approved in ADR 0004; actual working dates,
-the selected host profile and full regional cost upper bounds remain required. If the
+capacity and numeric targets are approved in ADR 0004. The dashboard calendar is
+approved for December 28–31, 2026 and January 4, 2027; its observations remain
+separate from the editor pilot. The selected host profile and full regional cost
+upper bounds remain required. If the
 estimate cannot fit, prepare the smaller safe cohort and return the unresolved
 funding/scope decision to the owner without weakening acceptance.
 

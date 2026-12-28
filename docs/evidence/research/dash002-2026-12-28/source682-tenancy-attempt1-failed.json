@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "users": {
+    "alice": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100001,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    },
+    "bob": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100002,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    }
+  },
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true
+  },
+  "runtime": {
+    "image": "sha256:e6e177bf1b32fd3e7ba06cbd0220e55a60f985354fdb4dc50381d7e118300a72",
+    "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+    "inventory_hash": "05ae51ec6ea268bc3c8a63e4895a1c3c497de03f6af0e7346e001de6be504216",
+    "source_sha": "b77fe47f9235798dcc667c744c4cadaca1a53523"
+  },
+  "credentials": {
+    "production_projection_verified": true,
+    "tamper_and_foreign_source_denied": true,
+    "foreign_uid_denied": true,
+    "provider_requests": 0
+  },
+  "session_outcomes": [
+    {
+      "status": "running",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": false,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  }
+}

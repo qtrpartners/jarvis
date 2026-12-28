@@ -2,9 +2,34 @@
 
 Status: DASH-002 has native component evidence. Ten active viewers now pass cold
 readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
-remain open; the asynchronous authority continuation needs its own passing run.
+remain open; component timing and measured host/resource diagnostics are next.
 
-## Latest load checkpoint
+## Performance reassessment after three load attempts
+
+Source `6823c0560bdbce7d5303a2999261ba4f7e0cbd02`, CI merge
+`b77fe47f9235798dcc667c744c4cadaca1a53523`, image
+`sha256:1a7534dee601d92c51b139fe3fac8111521e7291793b51479a441a75b2a9d615`.
+[Workflow 52228324433](https://github.com/qtrpartners/jarvis/actions/runs/52228324433)
+again passes two-viewer and release/recovery cases. Ten viewers remain running,
+all cold starts are within 43.983 seconds and the eleventh admission is denied,
+but warm p95 fails at **7.345 seconds**. Source `6823c05` has 45 passing checks
+and this failed load check. The unrelated tenancy lane first failed kernel metadata
+readiness, then passed its single same-source rerun with no code or budget change.
+[Original reports and provenance](evidence/research/dash002-2026-12-28/source682-provenance.json)
+preserve both failures and their scope. No passing load result is inferred.
+
+The three attempts isolate a resolved cold-admission failure and two unresolved
+warm-response failures. Threading the authority work alone has not established
+the target. The next pass is diagnostic: record actual runner CPU/affinity/memory,
+single and ten-concurrent native authorization latencies, actual widget HTTP
+durations, paired trusted query-start/finish times and container CPU/throttling/
+memory aggregates. No query values, tokens or raw logs enter these aggregates.
+The fixed ten-query widget trial follows this declared component measurement;
+its original response boundary and two-second p95 gate remain unchanged.
+Use the resulting split to select a correction or a measured host/capacity decision
+before another optimization. No cloud resource or larger paid runner is selected.
+
+## Previous load checkpoint
 
 Source `175a9f529e5faeba06cddfd679251dee991ce646`, CI merge
 `523b441eeeaa1b7e939e0343d496e25e4a9bf478`, image
@@ -76,8 +101,10 @@ and its two disks. Its accepted digest remains
 `sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e`.
 Readiness checks and CI measurements count as no pilot days; review remains pending.
 
-Dashboard rollout still needs its own approved working dates, exact qualified
-deployment, provider identity/ingress/storage and conservative regional cost upper
+Joshua approved the separate dashboard pilot on December 28–31, 2026 and January
+4, 2027, matching the editor calendar. Its observations and acceptance remain
+separate. Dashboard rollout still needs the exact qualified deployment, provider
+identity/ingress/storage and conservative regional cost upper
 bound within the retained combined USD 25 envelope. No paid dashboard cohort,
 frozen editor change, production promotion, owner acceptance or provider maturity
 change occurred in this continuation.

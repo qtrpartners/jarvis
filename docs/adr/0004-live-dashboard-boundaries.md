@@ -93,8 +93,11 @@ The owner-approved targets are 10 viewers, one active query per viewer, 120-seco
 cold readiness, p95 warm widget response within 2 seconds, 30-second query timeout
 and active-session revocation within 5 seconds. The synthetic fixture, five
 one-hour windows, recovery/retention targets and
-Joshua Myers as reviewer are approved above. Actual working dates and regional
-cost upper bounds still need approval before launch. Editor component evidence
+Joshua Myers as reviewer are approved above. On December 28, Joshua approved
+the separate dashboard pilot on the editor pilot's same five working dates:
+December 28–31, 2026 and January 4, 2027, in America/Indiana/Indianapolis.
+Dashboard observations and explicit acceptance remain separate from editor evidence.
+Regional cost upper bounds still need approval before launch. Editor component evidence
 does not establish dashboard measurements. The current task's combined cloud
 cap is USD 25,
 including failures and cleanup, with USD 5 reserved for cleanup.

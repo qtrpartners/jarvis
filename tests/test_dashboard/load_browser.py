@@ -113,6 +113,22 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             ledger.close()
 
         pages = [*first_pages, *extra]
+        from tests.test_dashboard import load_diagnostics
+
+        evidence["load_host"] = load_diagnostics.host()
+        evidence["load_authority"] = await load_diagnostics.authority(f, config, sessions)
+        widget_network = []
+
+        def finished(request):
+            if request.method == "POST" and urlsplit(request.url).path.endswith(
+                "/dashboard/api/kernel/set_ui_element_value"
+            ):
+                widget_network.append(round(request.timing["responseEnd"] / 1000, 4))
+
+        for page in pages:
+            page.on("requestfinished", finished)
+        resources = load_diagnostics.resources(sessions)
+        since = load_diagnostics.query_clock(config, f["dashboard_env"])
         values = await asyncio.gather(*(current(page) for page in pages))
         timings = await asyncio.gather(
             *(
@@ -129,6 +145,15 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             "warm_p95_seconds": p95,
             "eleventh_denied": True,
         }
+        for page in pages:
+            page.remove_listener("requestfinished", finished)
+        evidence["load_widget_http_seconds"] = sorted(widget_network)
+        evidence["load_governed_query"] = load_diagnostics.query_times(
+            config, f["dashboard_env"], since
+        )
+        evidence["load_resources"] = load_diagnostics.resource_delta(
+            resources, load_diagnostics.resources(sessions)
+        )
         assert p95 <= 2
         for index, page in enumerate(first_pages):
             expected = 3 if index == 0 else 2

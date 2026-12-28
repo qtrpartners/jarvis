@@ -1209,9 +1209,12 @@ maps every section-12 capability to one accountable work item and acceptance tes
   [dashboard delivery plan](docs/marimo-dashboard-project-plan.md), DASH-001–006.
   DASH-002's owner workflow, isolated authenticated candidate checks and transactional
   update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
-  at source `95e6633`. Its registry/controller recovery also passes. Ten-viewer cold
-  admission/load remains unqualified; the current continuation and final provider,
-  browser/pilot and owner gates still require their own evidence.
+  at sources `95e6633`, `175a9f5` and `6823c05`. Registry/controller recovery also
+  passes. Ten viewers meet cold readiness and deny an eleventh admission, but warm
+  p95 fails; measured component/runner diagnostics precede another optimization.
+  The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
+  28–31 / January 4 dates. Its exact deployment/cost bound, actual observations
+  and final provider, browser and owner gates remain required.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session

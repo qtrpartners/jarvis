@@ -2,6 +2,14 @@
 
 ## Latest native release checkpoint — December 28 UTC
 
+Source `6823c05` has 45 passing checks and a failed load check: ten active viewers,
+43.983-second maximum cold readiness, denied eleventh admission, warm p95 7.345
+seconds. Two-viewer, publishing and registry/controller recovery pass again.
+The original tenancy metadata-readiness failure is retained alongside its one
+passing same-source rerun. After three load attempts, the
+[performance reassessment](dashboard-release-qualification-2026-12-28.md) requires
+component timing and actual runner/resource measurements before another optimization.
+
 Source `175a9f5` reaches ten distinct running viewers, cold readiness at most
 31.253 seconds and denial of an eleventh admission, but fails warm p95 at 3.981
 seconds against the retained two-second target. Two-viewer and release/recovery
@@ -21,7 +29,9 @@ reports, including the failure, are retained unchanged.
 The current continuation adds sealed two-slot cold admission and genuine browser
 widget activity while admitting the ten-viewer cohort. All ten must then query
 simultaneously within the unchanged warm p95 budget. Its native run, provider
-rollout, pilot dates/cost bounds and final owner decisions remain required.
+rollout, regional cost bounds and final owner decisions remain required. Joshua
+approved the separate dashboard pilot on December 28–31, 2026 and January 4, 2027,
+matching the editor dates; the two observation and acceptance records remain separate.
 
 ## DASH-002 continuation
 
@@ -83,8 +93,9 @@ synthetic design and numeric targets in [ADR 0004](adr/0004-live-dashboard-bound
 isolated viewers; approved fixture inputs and direct/group audience; ten viewers,
 one query each; 30-second query, 120-second cold readiness, 2-second warm p95 and
 5-second revocation limits; RPO 5 minutes/RTO 15 minutes; seven-day retention;
-five one-hour observation windows. Actual working dates and complete regional
-cost upper bounds still require approval before launch. The combined GCP/AWS/Azure
+five one-hour observation windows. Dashboard working dates are now approved for
+December 28–31, 2026 and January 4, 2027. Complete regional cost upper bounds
+still require approval before launch. The combined GCP/AWS/Azure
 cloud ceiling is **USD 25**, including failures and cleanup. No paid cohort has
 been launched. Real market-data/model access is outside this approval.
 

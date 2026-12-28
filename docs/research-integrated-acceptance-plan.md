@@ -67,8 +67,10 @@ engineering receipt.
 - Azure: scoped CLI renewal completed and actual ARM readbacks succeeded with
   security defaults unchanged. Native expanded workloads remain unqualified.
 - Joshua Myers owns synthetic research/security/data/operations review and
-  approved DASH-001's design and numeric targets in ADR 0004. Actual pilot dates
-  and full regional cost upper bounds remain pending before launch.
+  approved DASH-001's design and numeric targets in ADR 0004. On December 28,
+  he approved December 28–31, 2026 and January 4, 2027 for the separate dashboard
+  pilot. Full regional cost upper bounds and exact deployment qualification
+  remain pending before launch.
 - REX-009 has a partial native release/gateway/data implementation. The
   two-viewer Linux slice passes at `1552d41`; full lifecycle/load/recovery and
   five actual dashboard pilot days remain blocking. The current
