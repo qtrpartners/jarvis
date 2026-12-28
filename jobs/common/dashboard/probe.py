@@ -117,6 +117,8 @@ def main():
     env.update(json.loads((bundle / "environment.json").read_bytes()))
     env.update(
         HOME="/home/workspace",
+        USER=claims["username"],
+        LOGNAME=claims["username"],
         PYTHONPATH="/app",
         PYTHONNOUSERSITE="1",
         JUPYTERHUB_USER=descriptor["account"],
