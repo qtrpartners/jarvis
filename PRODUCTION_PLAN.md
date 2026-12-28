@@ -1210,9 +1210,12 @@ maps every section-12 capability to one accountable work item and acceptance tes
   DASH-002's owner workflow, isolated authenticated candidate checks and transactional
   update/rollback/unpublish have [native component evidence](docs/dashboard-release-qualification-2026-12-28.md)
   at source `a87e7f6`. Registry/controller recovery also passes. The native trial
-  proves ten active viewers, 1.986-second warm p95, at most 24.800-second cold
-  readiness, denied eleventh admission, live revocation and zero owned residue.
-  Its original two-second gate and all prior failures remain retained.
+  records ten active viewers, 1.986-second warm p95, at most 24.800-second cold
+  readiness, denied eleventh admission and zero owned residue. Repeats miss the
+  two-second target. Stronger `d556b3c` group/source revocation preserves nine/eight
+  peers, but active unpublish finds a cleanup race and leaves two networks/homes.
+  The coordinated, idempotent cleanup correction needs fresh native qualification.
+  The original gate and all passing/failing evidence remain retained.
   The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
   28–31 / January 4 dates. Its exact deployment/cost bound, actual observations
   and final provider, browser and owner gates remain required.

@@ -356,3 +356,112 @@ def test_cold_start_quota_is_serialized_until_a_governed_query_finishes(dashboar
         registry.db.commit()
         assert registry.cold_capacity(f["app"].id)
         registry.claim(f["accounts"]["load_2"].username)
+
+
+def test_reconcilers_share_a_native_lock_and_release_it_after_failure(dashboard, monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from jobs.common.dashboard.lifecycle import Lifecycle
+    from jobs.common.workspaces.broker import Broker
+
+    f = dashboard
+    service = object.__new__(DashboardBroker)
+    service.config, service.env = f["config"], f["dashboard_env"]
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+
+    def candidate(_):
+        calls.append("candidate")
+        entered.set()
+        assert release.wait(10)
+        raise WorkspaceError("owned fixture failure")
+
+    monkeypatch.setattr(Lifecycle, "reconcile", candidate)
+    monkeypatch.setattr(Broker, "reconcile", lambda _: calls.append("viewers"))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(service.reconcile)
+        assert entered.wait(10)
+        assert service.reconcile() is False
+        release.set()
+        with pytest.raises(WorkspaceError):
+            first.result(timeout=10)
+    assert calls == ["candidate", "viewers"]
+    monkeypatch.setattr(Lifecycle, "reconcile", lambda _: calls.append("recovered"))
+    assert service.reconcile() is True
+    assert calls[-2:] == ["recovered", "viewers"]
+
+
+def test_unpublish_waits_for_inflight_cleanup_and_retry_does_not_change_version(
+    dashboard, monkeypatch
+):
+    from jobs.common.dashboard.lifecycle import Lifecycle
+
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        session = registry.claim(f["accounts"]["bob"].username)
+    broker = object.__new__(DashboardBroker)
+    broker.config, broker.env = f["config"], f["dashboard_env"]
+    calls = []
+
+    def reconcile():
+        calls.append(True)
+        if len(calls) == 1:
+            return False  # Another native reconciler still owns cleanup.
+        with broker.registry() as registry:
+            registry.update(session["id"], status="revoked")
+        return True
+
+    monkeypatch.setattr(broker, "reconcile", reconcile)
+    service, key = Lifecycle(broker), uuid.uuid4().hex
+    assert service.unpublish(f["app"].owner, f["app"].id, 1, key)["version"] == 2
+    assert len(calls) == 2
+    assert service.unpublish(f["app"].owner, f["app"].id, 1, key)["version"] == 2
+
+
+def test_failed_resource_cleanup_holds_admission_until_retry_completes(dashboard):
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    ledger = Admission(f["config"].admission, f["dashboard_env"])
+    try:
+        attempt = ledger.acquire("small", cost_labels("small", {"RP_COST_OWNER": "cleanup"}))
+        with Registry(f["config"], f["dashboard_env"]) as registry:
+            session = registry.claim(f["accounts"]["bob"].username)
+            registry.update(session["id"], status="running", attempt=attempt)
+        calls = []
+
+        class Service(DashboardBroker):
+            def cleanup_resources(self, session):
+                calls.append("resources")
+                if len(calls) == 1:
+                    raise WorkspaceError("owned cleanup interruption")
+
+            def clear_bundle(self, sid):
+                calls.append("credentials")
+
+        broker = object.__new__(Service)
+        broker.config, broker.env = f["config"], f["dashboard_env"]
+        with pytest.raises(WorkspaceError, match="interruption"):
+            broker.finish(session, "revoked", checkpoint=False)
+        assert f["owner"].execute(
+            "SELECT status FROM resource_attempt WHERE id=%s", (attempt,)
+        ).fetchone() == ("running",)
+        assert f["owner"].execute(
+            "SELECT status FROM workspace_session WHERE id=%s", (session["id"],)
+        ).fetchone() == ("stopping",)
+        assert broker.finish(session, "revoked", checkpoint=False)
+        assert f["owner"].execute(
+            "SELECT status FROM resource_attempt WHERE id=%s", (attempt,)
+        ).fetchone() == ("cancelled",)
+        assert calls == ["resources", "resources", "credentials"]
+        assert broker.finish(session, "failed", checkpoint=False)
+        assert calls == ["resources", "resources", "credentials"]
+    finally:
+        ledger.close()

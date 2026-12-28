@@ -304,10 +304,10 @@ def test_native_finish_lock_prevents_concurrent_stop_and_reconcile_cleanup(works
         release.set()
         assert first.result(timeout=10) is True
     assert calls == [(session["id"], "revoked")]
-    # Retrying after completion uses the native terminal outcome, never a stale
-    # caller's different reason, and remains safe for interrupted ledger cleanup.
+    # A terminal marker proves cleanup finished. A stale snapshot cannot remove
+    # the already destroyed network/home a second time.
     assert service.finish(session, "failed") is True
-    assert calls[-1] == (session["id"], "revoked")
+    assert calls == [(session["id"], "revoked")]
 
 
 def test_native_checkpoint_and_stop_share_one_session_lock(workspace):

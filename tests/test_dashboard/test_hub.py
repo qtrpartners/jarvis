@@ -171,6 +171,36 @@ def test_candidate_reconciliation_failure_cannot_skip_viewer_fail_closed_cleanup
     monkeypatch.setattr(Broker, "reconcile", lambda _: calls.append("viewer_fail_closed_cleanup"))
     service = object.__new__(DashboardBroker)
     service.config, service.env = None, {}
+    monkeypatch.setattr(
+        service,
+        "_reconcile_coordinated",
+        lambda viewers: _candidate_then_viewers(service, viewers),
+    )
+
+    def _candidate_then_viewers(service, viewers):
+        try:
+            Lifecycle(service).reconcile()
+        finally:
+            viewers()
+
     with pytest.raises(WorkspaceError):
         service.reconcile()
     assert calls == ["candidate_authority_unavailable", "viewer_fail_closed_cleanup"]
+
+
+def test_reconciliation_lock_failure_still_runs_viewer_fail_closed_cleanup(monkeypatch):
+    from jobs.common.dashboard.broker import DashboardBroker
+    from jobs.common.workspaces.broker import Broker
+    from jobs.common.workspaces.models import WorkspaceError
+
+    service = object.__new__(DashboardBroker)
+    calls = []
+
+    def unavailable(_):
+        raise WorkspaceError("authority unavailable")
+
+    monkeypatch.setattr(service, "_reconcile_coordinated", unavailable)
+    monkeypatch.setattr(Broker, "reconcile", lambda _: calls.append("fail_closed"))
+    with pytest.raises(WorkspaceError):
+        service.reconcile()
+    assert calls == ["fail_closed"]

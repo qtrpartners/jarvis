@@ -168,3 +168,14 @@ and measures restoration plus readiness against the 15-minute target. This is
 local native registry/controller recovery; provider VM, managed SQL/PITR, production
 backup custody and complete host provisioning require their separate native rollout
 receipts. No real cloud migration, capacity increase or paid pilot is launched here.
+
+### Concurrent unpublish cleanup
+
+A native controller lock coordinates periodic and owner-triggered dashboard
+reconciliation across processes. A terminal session is never destructively cleaned
+twice. Container removal must be confirmed before ephemeral resources, projected
+credentials and the admission lease are released. An in-progress removal is
+allowed five seconds to converge; an unrelated Docker error remains a failure.
+Unpublish closes routing immediately and waits up to 30 seconds for the app's live
+sessions to disappear. If cleanup remains unresolved, retry the same request ID;
+the committed release version remains stable.

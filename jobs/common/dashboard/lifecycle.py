@@ -382,8 +382,22 @@ class Lifecycle:
             "SELECT dashboard_unpublish(%s,%s,%s,%s,%s)",
             (self.config.hub, actor, app, expected_version, request_id),
         )
-        self.broker.reconcile()
-        return {"state": "unpublished", "version": version, "request": request_id}
+        deadline = time.monotonic() + 30
+        while True:
+            self.broker.reconcile()
+            with self.broker.registry() as registry:
+                pending = registry.db.execute(
+                    "SELECT count(*) FROM workspace_session s "
+                    "JOIN dashboard_viewer v ON v.account=s.username "
+                    "JOIN dashboard_app a ON a.id=v.app_id "
+                    "WHERE a.hub=%s AND a.id=%s AND s.status=ANY(%s)",
+                    (self.config.hub, app, ["starting", "running", "stopping"]),
+                ).fetchone()[0]
+            if not pending:
+                return {"state": "unpublished", "version": version, "request": request_id}
+            if time.monotonic() >= deadline:
+                raise WorkspaceError("dashboard is unpublished; viewer cleanup is pending")
+            time.sleep(0.05)
 
     def reconcile(self):
         with self.broker.registry() as registry:

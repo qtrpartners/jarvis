@@ -1,8 +1,37 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: DASH-002 publication/release management and the native ten-viewer component
-gate pass at `a87e7f6`. Full service/provider deployment, independent provider host
-recovery, five actual dashboard pilot days and explicit acceptance remain open.
+Status: DASH-002 remains open. The earlier `a87e7f6` native checkpoint passes,
+but repeat load qualification fails and the stronger `d556b3c` active-unpublish
+case finds a cleanup race. Full service/provider deployment, independent provider
+host recovery, five actual dashboard pilot days and explicit acceptance remain open.
+
+## Active-unpublish correction
+
+Source `d556b3c2526be1ed3aaa45a3826b9dcbc9beea0a`, CI merge
+`ddd53e879414e0131c7669a13666e51adc889a86`, frozen image
+`sha256:7d6b830893e246c782cf8884a281fa350cf7021bdaabb94e4759df14c4ff1d36`.
+[Workflow 52246677444](https://github.com/qtrpartners/jarvis/actions/runs/52246677444)
+passes the two-viewer and release-transaction cases. The stronger load case
+preserves nine peers after group revocation in **2.082 seconds** and eight peers
+after source revocation in **0.953 seconds**. Owner HTTP unpublish then returns
+500: overlapping cleanup reaches Docker's removal-in-progress conflict. Cleanup
+leaves two networks and two homes, so it fails independently of performance.
+[Unchanged original reports and hashes](evidence/research/dash002-2026-12-28/sourced556-provenance.json)
+retain the failed result.
+
+Original warm p95 is **2.520 seconds**; corrected visible-DOM diagnostics are
+2.030–2.434 seconds. Both exceed two seconds. Locator polling alone cannot
+explain the miss. No threshold or measurement boundary has been relaxed.
+
+The correction coordinates dashboard reconciliation with a native advisory lock,
+skips destructive work for already terminal sessions, confirms container absence
+through a bounded removal-in-progress race, and waits for actual viewer cleanup
+before unpublish reports success. Ephemeral resources and projected credentials
+must disappear before admission release. Interrupted firewall removal is retryable;
+a missing network with a remaining firewall chain is still unresolved. Native
+regressions cover overlapping reconcilers, lock failure, unpublish retry and
+retained admission on cleanup failure. A new actual Linux/image/browser run is
+required before crediting this correction.
 
 ## Passing native component checkpoint
 
@@ -51,8 +80,8 @@ targets, original assertion and all prior failures are retained.
 The follow-up fixture retains all ten viewers through group revocation, requires
 nine peers to survive, removes the first viewer's source grant while eight load
 peers survive, then requires owner HTTP unpublish to stop all eight. It uses the
-same five-second revocation and original load gates. This stronger active-peer
-case needs its own new native run; it is not supplied by the `a87e7f6` report.
+same five-second revocation and original load gates. The stronger `d556b3c` run above supplies peer revocation evidence but fails active
+unpublish; the `a87e7f6` report does not cover that case.
 
 ## Previous correction checkpoint
 

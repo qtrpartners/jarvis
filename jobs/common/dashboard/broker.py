@@ -25,14 +25,45 @@ class DashboardBroker(Broker):
             return human.analysis.principal
 
     def reconcile(self):
+        checked = False
+        try:
+
+            def viewers():
+                nonlocal checked
+                checked = True
+                return super(DashboardBroker, self).reconcile()
+
+            return self._reconcile_coordinated(viewers)
+        except Exception:
+            if not checked:
+                # Loss of the coordinating authority must still stop viewers.
+                super().reconcile()
+            raise
+
+    def _reconcile_coordinated(self, viewers):
         from jobs.common.dashboard.lifecycle import Lifecycle
 
-        try:
-            Lifecycle(self).reconcile()
-        finally:
-            # A candidate-ledger fault cannot skip the established viewer
-            # reconciler's fail-closed native authority/resource checks.
-            super().reconcile()
+        # Keep this connection separate: nested registry methods commit.
+        # A native lock coordinates periodic and owner-triggered snapshots
+        # across threads and controller processes without blocking Hub I/O.
+        with self.registry() as coordinator:
+            key = "dashboard_reconcile/" + self.config.hub
+            locked = coordinator.db.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (key,)
+            ).fetchone()[0]
+            coordinator.db.commit()
+            if not locked:
+                return False
+            try:
+                try:
+                    Lifecycle(self).reconcile()
+                finally:
+                    # Candidate faults cannot skip viewer fail-closed checks.
+                    viewers()
+                return True
+            finally:
+                coordinator.db.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (key,))
+                coordinator.db.commit()
 
     def registry(self):
         return Registry(self.config, self.env)
@@ -154,13 +185,19 @@ class DashboardBroker(Broker):
 
     def _finish_owned(self, session, reason="stopped", *, checkpoint=True):
         with self.registry() as registry:
+            user, _ = registry.user(session["username"], require_live=False)
+        if not user.issuer.startswith("jarvis-dashboard/"):
+            raise WorkspaceError("dashboard cleanup refused a personal workspace")
+        super()._finish_owned(session, reason, checkpoint=False)
+
+    def cleanup_resources(self, session):
+        with self.registry() as registry:
             user, policy = registry.user(session["username"], require_live=False)
             binding = None
             with suppress(WorkspaceError):
                 binding = registry.session_binding(session["id"])
         if not user.issuer.startswith("jarvis-dashboard/"):
             raise WorkspaceError("dashboard cleanup refused a personal workspace")
-        super()._finish_owned(session, reason, checkpoint=False)
         self.networks.remove(user)
         if self.homes.path(user).parent.exists():
             self.homes.destroy_fixture(user, policy.home_bytes)

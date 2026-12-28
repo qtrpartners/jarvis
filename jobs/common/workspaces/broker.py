@@ -327,7 +327,9 @@ class Broker:
                 raise WorkspaceError("workspace cleanup target is outside the native registry")
             actual = dict(zip((c.name for c in cursor.description), row, strict=True))
             if actual["status"] not in {"starting", "running", "stopping"}:
-                reason, checkpoint = actual["status"], False
+                # Terminal state proves every owned resource and lease was
+                # reconciled. A stale snapshot must not repeat destructive I/O.
+                return True
             self._finish_owned(actual, reason, checkpoint=checkpoint)
             # Commit terminal state only after ledger, projected credentials and
             # specialized ephemeral resources are reconciled.
@@ -360,14 +362,12 @@ class Broker:
         with self.registry() as registry:
             registry.update(session["id"], status="stopping")
         if session.get("container_id"):
-            try:
-                self.client.containers.get(session["container_id"]).remove(force=True)
-            except Exception as error:
-                if not isinstance(error, NotFound):
-                    raise WorkspaceError("workspace stop is unresolved") from None
+            self.remove_container(session["container_id"])
+        self.cleanup_resources(session)
         with self.registry() as registry:
             registry.event(session["username"], session["username"], reason, session["id"])
             registry.db.commit()
+        self.clear_bundle(session["id"])
         if session.get("attempt_id"):
             ledger = Admission(self.config.admission, self.env)
             try:
@@ -377,7 +377,37 @@ class Broker:
                 )
             finally:
                 ledger.close()
-        self.clear_bundle(session["id"])
+
+    def cleanup_resources(self, session):
+        """Specialized ephemeral resources must disappear before lease release."""
+
+    def remove_container(self, identifier):
+        """Confirm absence, including bounded convergence with another remover."""
+        from docker.errors import APIError, NotFound
+
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                container = self.client.containers.get(identifier)
+            except NotFound:
+                return
+            try:
+                container.remove(force=True)
+            except NotFound:
+                return
+            except APIError as error:
+                explanation = str(error.explanation).lower()
+                if error.status_code != 409 or not (
+                    "removal" in explanation and "in progress" in explanation
+                ):
+                    raise WorkspaceError("workspace stop is unresolved") from None
+            try:
+                self.client.containers.get(identifier)
+            except NotFound:
+                return
+            if time.monotonic() >= deadline:
+                raise WorkspaceError("workspace stop is unresolved")
+            time.sleep(0.05)
 
     def clear_bundle(self, session_id):
         directory = self.config.root / "sessions" / session_id
@@ -459,11 +489,16 @@ class Broker:
                                 user.username, user.username, "checkpoint_failed", session["id"]
                             )
                             registry.db.commit()
-        except Exception:
+        except Exception as error:
             # Independent in-container watchdog also enforces the original absolute deadline.
             for container in self.client.containers.list(
                 filters={"label": "jarvis.workspace.hub=" + self.config.hub}
             ):
                 if self.owns_running_container(container):
-                    container.remove(force=True)
-            raise WorkspaceError("workspace reconciliation failed closed") from None
+                    # Its list snapshot can already be undergoing removal.
+                    # One unresolved stop must not skip the remaining viewers.
+                    with suppress(Exception):
+                        self.remove_container(container.id)
+            raise WorkspaceError(
+                "workspace reconciliation failed closed (" + type(error).__name__ + ")"
+            ) from None
