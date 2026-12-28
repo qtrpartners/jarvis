@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from urllib.parse import urlsplit
 
 import psycopg
 from jupyterhub import orm, roles
@@ -121,11 +122,14 @@ class DashboardPage(StartingAccount):
     @web.authenticated
     async def get(self, identifier):
         account = viewer(self, identifier)
-        bot = self.users.get(account)
+        synchronize(self.db, self.users)
+        bot = self.users[account]
+        destination = urlsplit(bot.url)
+        origin = destination.scheme + "://" + destination.netloc
         self.set_header("Cache-Control", "no-store")
         self.set_header(
             "Content-Security-Policy",
-            "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
+            "default-src 'none'; form-action 'self' " + origin + "; frame-ancestors 'none'",
         )
         if bot and bot.spawner.ready:
             self.redirect(bot.url + "dashboard/")
@@ -185,8 +189,7 @@ class DashboardHandler(StartingAccount, APIHandler):
 
 
 class AuthorizationHandler(APIHandler):
-    @needs_scope("access:servers", post_filter=True)
-    async def get(self, identifier):
+    async def authorize(self, identifier):
         person = self.current_user
         sid = self.get_query_argument("session", "")
         if not isinstance(person, User) or not re.fullmatch(r"[0-9a-f]{32}", sid):
@@ -205,9 +208,60 @@ class AuthorizationHandler(APIHandler):
                     )
                 ):
                     raise web.HTTPError(403)
-                # Bot API tokens are usable solely by that viewer's trusted SDK;
-                # browser OAuth must still resolve to the bound human identity.
-                self.set_header("Cache-Control", "no-store")
-                self.finish(binding)
+                return binding
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403, "Dashboard permission unavailable") from None
+
+    @needs_scope("access:servers", post_filter=True)
+    async def get(self, identifier):
+        self.set_header("Cache-Control", "no-store")
+        self.finish(await self.authorize(identifier))
+
+    @needs_scope("access:servers", post_filter=True)
+    async def post(self, identifier):
+        binding = await self.authorize(identifier)
+        # Only the bound backend's private API credential may report platform
+        # query/activity events. A human browser token cannot forge query audit.
+        if self.current_user.name != binding["account"] or len(self.request.body) > 256:
+            raise web.HTTPError(403)
+        body = self.get_json_body()
+        if body == {"event": "widget"}:
+            path = (
+                dashboards().config.root
+                / "sessions"
+                / self.get_query_argument("session")
+                / "activity"
+            )
+            import os
+
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+            try:
+                os.utime(fd)
+            finally:
+                os.close(fd)
+        elif (
+            isinstance(body, dict)
+            and set(body) == {"event", "query"}
+            and body["event"] in {"query_started", "query_finished"}
+            and isinstance(body["query"], str)
+            and re.fullmatch(r"[0-9a-f]{32}", body["query"])
+        ):
+            with dashboards().registry() as registry:
+                current = registry.authorize_session(identifier, self.get_query_argument("session"))
+                if current != binding:
+                    raise web.HTTPError(403)
+                digest = registry.db.execute(
+                    "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
+                ).fetchone()[0]
+                registry.event(
+                    binding["viewer"],
+                    identifier,
+                    "dashboard_" + body["event"] + ":" + body["query"],
+                    self.get_query_argument("session"),
+                    digest,
+                )
+                registry.db.commit()
+        else:
+            raise web.HTTPError(400)
+        self.set_header("Cache-Control", "no-store")
+        self.finish(binding)

@@ -149,3 +149,12 @@ def test_fresh_session_authority_binds_viewer_app_release_and_running_state(dash
     f["owner"].commit()
     with Registry(f["config"], f["dashboard_env"]) as registry, pytest.raises(WorkspaceError):
         registry.authorize_session(f["app"].id, session["id"])
+
+
+def test_runtime_cannot_exceed_reviewed_release_lease(dashboard):
+    f = dashboard
+    shorter = f["release"].model_copy(
+        update={"limits": f["release"].limits.model_copy(update={"ttl_seconds": 10})}
+    )
+    with f["publisher"]() as author, pytest.raises(ResearchError):
+        author.prepare(shorter, "dashboard_retention_v1")

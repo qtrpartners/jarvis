@@ -49,6 +49,31 @@ async def browsers(f, config, evidence):
                 contexts.append(context)
                 page = await context.new_page()
                 pages.append(page)
+
+                def console(message):
+                    if "form-action" in message.text or "Content Security Policy" in message.text:
+                        evidence["browser_csp_failures"] = (
+                            evidence.get("browser_csp_failures", 0) + 1
+                        )
+
+                def response(reply):
+                    if reply.status >= 400:
+                        from urllib.parse import urlsplit
+
+                        route = urlsplit(reply.url).path
+                        category = (
+                            "dashboard"
+                            if "/dashboard/" in route
+                            else "hub"
+                            if "/hub/" in route
+                            else "other"
+                        )
+                        counts = evidence.setdefault("http_failure_counts", {})
+                        key = category + ":" + str(reply.status)
+                        counts[key] = counts.get(key, 0) + 1
+
+                page.on("console", console)
+                page.on("response", response)
                 await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
                 await page.locator('input[name="username"]').fill(
                     f["workspace_users"][actor].username
@@ -59,6 +84,10 @@ async def browsers(f, config, evidence):
                 started = time.monotonic()
                 await page.goto(config.public_url + "/hub/dashboards/" + f["app"].id)
                 await page.get_by_role("button", name="Open dashboard", exact=True).click()
+                await page.wait_for_url(
+                    lambda url: "/dashboard/" in url or "/hub/api/oauth2/authorize" in url,
+                    timeout=120000,
+                )
                 if "/hub/api/oauth2/authorize" in page.url:
                     await page.locator('button[type="submit"],input[type="submit"]').first.click()
                 await page.get_by_role("slider").wait_for(timeout=120000)
@@ -112,6 +141,32 @@ async def browsers(f, config, evidence):
                 ):
                     response = await client.request(method, base + path)
                     assert response.status_code == 403, (method, path, response.status_code)
+                own = next(s for s in sessions if s["username"] == f["accounts"]["alice"].username)
+                forged = await client.post(
+                    config.public_url + "/hub/api/dashboards/" + f["app"].id + "/authorize",
+                    params={"session": own["id"]},
+                    json={"event": "query_started", "query": "a" * 32},
+                )
+                assert forged.status_code == 403
+            records = (
+                f["owner"]
+                .execute(
+                    "SELECT actor,operation FROM workspace_event WHERE target=%s "
+                    "AND operation LIKE 'dashboard_query_%%'",
+                    (f["app"].id,),
+                )
+                .fetchall()
+            )
+            f["owner"].commit()
+            assert {
+                actor
+                for actor, operation in records
+                if operation.startswith("dashboard_query_finished:")
+            } == {
+                f["workspace_users"]["alice"].username,
+                f["workspace_users"]["bob"].username,
+            }
+            evidence["native_viewer_query_audit_and_browser_forgery_denial"] = True
             evidence["control_source_and_arbitrary_proxy_denied"] = True
             revoked_at = time.monotonic()
             admin.member(
@@ -224,6 +279,9 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path):
         asyncio.run(browsers(f, config, evidence))
     finally:
         if not evidence["qualified_slice"]:
+            evidence["hub_process_exit_code"] = process.poll() if process is not None else None
+            with suppress(Exception), Registry(config, env) as registry:
+                evidence["failure_session_states"] = [s["status"] for s in registry.sessions()]
             if log.exists():
                 print(safe_diagnostics(log.read_text()))
             for container in client.containers.list(

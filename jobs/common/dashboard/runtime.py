@@ -9,6 +9,7 @@ import select
 import signal
 import subprocess
 import sys
+import time
 import uuid
 from contextlib import suppress
 from pathlib import Path
@@ -21,15 +22,17 @@ from jobs.common.dashboard.parameters import validate
 from jobs.common.research.models import ResearchError
 
 
-def permission():
+def permission(event=None, query=None):
     body, claims, _ = settings()
     binding = body["binding"]
     with httpx.Client(trust_env=False, timeout=2, follow_redirects=False) as client:
-        reply = client.get(
+        reply = client.request(
+            "POST" if event else "GET",
             os.environ["JUPYTERHUB_API_URL"].rstrip("/")
             + f"/dashboards/{binding['app']}/authorize",
             params={"session": claims["session_id"]},
             headers={"Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"]},
+            json={"event": event, "query": query} if event else None,
         )
         if reply.status_code != 200 or reply.json() != binding | {"account": body["account"]}:
             raise ResearchError("dashboard permission unavailable")
@@ -70,7 +73,7 @@ class Context:
         validate(
             parameters, self.release.parameter_schema, byte_limit=self.release.limits.widget_bytes
         )
-        permission()
+        deadline = time.monotonic() + self.release.limits.query_seconds
         fd = os.open("/scratch/dashboard-query.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
             try:
@@ -90,13 +93,16 @@ class Context:
             identifier = uuid.uuid4().hex
             assert self.worker.stdin is not None and self.worker.stdout is not None
             self.worker.stdin.write(
-                (json.dumps({"id": identifier, "parameters": parameters}) + "\n").encode()
+                (
+                    json.dumps({"id": identifier, "parameters": parameters, "deadline": deadline})
+                    + "\n"
+                ).encode()
             )
             self.worker.stdin.flush()
             # The subprocess's own signal deadline also bounds computation. The
             # parent kills its whole process group on any missing/invalid reply.
             ready, _, _ = select.select(
-                [self.worker.stdout], [], [], self.release.limits.query_seconds
+                [self.worker.stdout], [], [], max(0, deadline - time.monotonic())
             )
             if not ready:
                 raise ResearchError("dashboard query timed out")
@@ -106,7 +112,8 @@ class Context:
             result = json.loads(raw)
             if result.get("id") != identifier or set(result) != {"id", "metrics"}:
                 raise ResearchError("dashboard data unavailable")
-            permission()  # Discard results if authority changed during the query.
+            if time.monotonic() > deadline:
+                raise ResearchError("dashboard query timed out")
             return result["metrics"]
         except Exception:
             self.close()
@@ -137,7 +144,11 @@ def query_worker():
         message = json.loads(raw)
         try:
             validate(message["parameters"], release.parameter_schema)
-            permission()
+            remaining = message["deadline"] - time.monotonic()
+            if not 0 < remaining <= release.limits.query_seconds:
+                raise TimeoutError
+            signal.setitimer(signal.ITIMER_REAL, remaining)
+            permission("query_started", message["id"])
             request = release.manifest.request.model_copy(
                 update={
                     "actor": policy.principal,
@@ -145,9 +156,9 @@ def query_worker():
                     "cache_mode": "bypass",
                 }
             )
-            signal.setitimer(signal.ITIMER_REAL, release.limits.query_seconds)
             with Path(os.devnull).open("w") as sink, redirect_stdout(sink), redirect_stderr(sink):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
+            permission("query_finished", message["id"])  # Recheck before disclosing results.
             result = {"id": message["id"], "metrics": metrics}
         except Exception:
             result = {"id": message.get("id"), "unavailable": True}

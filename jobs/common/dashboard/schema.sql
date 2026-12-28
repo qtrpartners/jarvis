@@ -130,7 +130,8 @@ DECLARE r public.dashboard_release; a public.dashboard_app; body JSONB; item REC
  SELECT * INTO p FROM public.workspace_policy WHERE id=body->>'workspace_policy' AND hub=a.hub;
  IF NOT FOUND OR p.policy->>'image_digest' IS DISTINCT FROM body->'manifest'->'request'->>'image_digest'
  OR p.policy->'profile'->>'lock_hash' IS DISTINCT FROM body->'manifest'->'request'->>'dependency_lock_hash'
- OR (p.policy->>'ttl_seconds')::integer>900 OR (p.policy->>'idle_seconds')::integer>120
+ OR (p.policy->>'ttl_seconds')::integer>least(900,coalesce((body->'limits'->>'ttl_seconds')::integer,900))
+ OR (p.policy->>'idle_seconds')::integer>least(120,coalesce((body->'limits'->>'idle_seconds')::integer,120))
  OR (p.policy->>'pids')::integer>128 OR p.policy->>'resource'<>'small'
  THEN RETURN FALSE; END IF;
  IF selected_account IS NOT NULL AND NOT body->'data_bindings' ? selected_account THEN RETURN FALSE; END IF;

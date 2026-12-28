@@ -161,11 +161,26 @@ class GuardedProxy(SuperviseAndProxyHandler):
             if now - self.state.get("widget_at", 0) < 0.1:
                 raise web.HTTPError(429, "Dashboard is busy")
             self.state["widget_at"] = now
-            fd = os.open("/run/workspace/activity", os.O_RDONLY | os.O_NOFOLLOW)
+            body, claims, _ = settings()
+            # Only the trusted root controller touches the read-only marker;
+            # the app UID cannot manufacture watchdog activity directly.
+            request = HTTPRequest(
+                os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+                + f"/dashboards/{body['binding']['app']}/authorize?session={claims['session_id']}",
+                method="POST",
+                body=b'{"event":"widget"}',
+                headers={
+                    "Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"],
+                    "Content-Type": "application/json",
+                },
+                request_timeout=2,
+                connect_timeout=1,
+                follow_redirects=False,
+            )
             try:
-                os.utime(fd)
-            finally:
-                os.close(fd)
+                await AsyncHTTPClient().fetch(request)
+            except Exception:
+                raise web.HTTPError(403, "Dashboard permission unavailable") from None
 
     def proxy_request_headers(self):
         headers = super().proxy_request_headers()

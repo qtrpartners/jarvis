@@ -58,7 +58,7 @@ qualification remains required. DASH-002–005 now have an implementation slice
 for immutable native releases/reviews, owner-controlled direct/group authority,
 individually bound Hub routes and managed run-mode backends with governed pinned
 queries. Local negative/native authority tests pass, but the Linux shared-service
-slice is not yet qualified. Readiness-before-activation, full query/use audit,
+slice is not yet qualified. Readiness-before-activation, full query/use audit qualification,
 third-user/peer abuse, load/timeout/failure and independent service recovery still
 require implementation or qualification.
 DASH-006 requires five real working-day observations and accountable acceptance.
@@ -102,8 +102,24 @@ same session. Commit `2768ac4` serializes that cleanup through a native advisory
 lock and finalizes terminal state after ledger/credential cleanup. Its
 [Linux tenancy workflow](https://github.com/qtrpartners/jarvis/actions/runs/52197529115)
 passes, including both native PostgreSQL versions. The collaboration manual-save
-entry point was corrected to use the maintained debounced-save barrier; the new
-Linux collaboration run encountered the expected offline HTTP-error dialog
-before reaching that barrier and remains unqualified. The fixture now acknowledges
-only that exact deliberate-offline transport error; other dialogs remain fatal.
+entry point now uses the maintained debounced-save barrier. The fixture
+acknowledges only the exact expected deliberate-offline HTTP transport dialog;
+other dialogs remain fatal. The corrected
+[Linux collaboration workflow](https://github.com/qtrpartners/jarvis/actions/runs/52199396534)
+passes actual reconnect/snapshot/revocation/recovery and both PostgreSQL versions.
 Current-head CI and human review remain required before merge.
+
+
+The broader local regression passed **1,124 tests, 19 skips**. A concurrent focused
+run collided with the disposable fixture's table-reset setup; it was rerun
+sequentially and passed **24 dashboard/native-boundary cases**. These are local
+engineering checks, not provider acceptance.
+
+The first actual-image dashboard job passed its native source worker but failed
+to reach the browser widget. That shared-service slice remains unqualified. The
+next correction pass preserves a CSP form target restricted to the bound app
+origin, reports only bounded HTTP/CSP/session categories, moves watchdog-marker
+updates to the root controller and records native viewer/release query events
+using the backend's private credential. Browser query-event forgery is denied.
+The total query deadline includes authorization; native release checks reject
+workspace leases broader than their exact reviewed release.
