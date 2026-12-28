@@ -14,8 +14,10 @@ Current launch gate: all fixed-host/private-TLS load, clean-host/registry recove
 release controls, idle/reconnect and full unaccelerated observer rehearsal pass.
 Human-approved #154, #156 and the CI correction #157 are integrated; #157 passes
 46/46 PR checks and changes no application runtime source. A registered local
-observer requires all 46 checks on the merged main revision before any cloud
-command. Five actual dashboard dates and explicit acceptance remain open.
+observer requires all 46 checks on the reviewed main before any cloud command.
+Fresh main `86dc672` now passes all 46 after a retained functional-timeout replay.
+PR #158 review fixes and bounded privacy diagnostics are prepared; five actual
+dashboard dates and explicit acceptance remain open.
 [Current evidence and retained original CI failures](dashboard-gcp-qualification-2026-12-28.md)
 keep engineering qualification separate from pilot and production acceptance.
 

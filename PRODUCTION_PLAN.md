@@ -1222,7 +1222,9 @@ maps every section-12 capability to one accountable work item and acceptance tes
   Full observer rehearsal passes registry recovery, live revocation/unpublish and
   actual 900-second leases. Post-merge shared-runner load CI fails at 2.544 seconds;
   The explicitly approved CI correction #157 merged with 46/46 PR checks;
-  all 46 checks on merged main remain a launch gate. The separate dashboard pilot has approved
+  fresh main `86dc672` passes all 46 after one retained functional-timeout replay.
+  The observer rechecks the reviewed main before every window. DASH-006 remains
+  open until five actual dated observations and explicit owner acceptance. The separate dashboard pilot has approved
   December 28–31 / January 4 dates, USD 11 GCP cap, USD 5 cleanup reserve, exact
   private hostname/TLS reference and a USD 10.9595 modeled bound within USD 25.
   Five actual observations and explicit acceptance remain open; editor evidence

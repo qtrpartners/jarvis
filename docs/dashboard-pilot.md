@@ -4,7 +4,8 @@ Status: calendar, exact isolated GCP deployment, USD 11 regional cap and private
 hostname/TLS reference approved. Fixed-host component and private-TLS load,
 clean-host recovery, idle/reconnect and release controls pass. Human-approved
 #154 and #156 are integrated in order. Full observer rehearsal passes; approved CI correction #157 is integrated with 46/46 PR checks.
-All 46 checks on merged main must pass before launch. A guarded local dashboard observer is registered; no
+Fresh main `86dc672` now passes all 46 checks after one retained functional
+widget-timeout replay. The observer rechecks the reviewed main at each launch; no
 pilot observation has been collected. This pilot is separate from JPR-030's editor pilot.
 
 ## Calendar and authority
@@ -78,3 +79,40 @@ and preserve reviewed release/source/audit retention and holds. A failed gate
 blocks acceptance without lowering a threshold. After all five actual windows,
 Joshua records explicit research/security/data/operations acceptance against the
 retained dashboard evidence. JPR-030 requires its own observations and decision.
+
+
+## Reviewed execution and owner decision
+
+The [PR #158 engineering review](evidence/research/dash005-gcp-2026-12-28/pr158-engineering-review.json)
+corrects the stale ADR approval status, makes provider stop a single asynchronous
+request followed by real TERMINATED readback inside the original window, and
+separates failed attempts from complete observations. Each date retains exact
+launch/main/image/harness identities, the successful CI check metadata, original
+archive hash and stopped-provider proof. A CI receipt is metadata; authority
+remains the separately recorded owner approval, approved date and budget.
+
+The [read-only first-day plan](evidence/research/dash005-gcp-2026-12-28/pilot-day1-preview.json)
+changes only the owned VM to install the 15:00 Eastern stop deadline. It preserves
+the reviewed boot disk, image, shape, hostname/TLS and all other resources.
+No apply or pilot reservation is performed by the preview. The original failed
+CI run and its single passing debug replay are [retained separately](evidence/research/dash005-gcp-2026-12-28/fresh-main-ci-result.json);
+shared-runner performance remains explicitly unqualified. The actual pilot still
+requires every fixed-host two-second batch and all other original gates.
+
+A separate [local review job](evidence/research/dash005-gcp-2026-12-28/pilot-review-schedule.json)
+runs **15:10 Eastern** after each approved window. It validates only real local
+originals and records missing/failed dates as incomplete. After January 4's
+window, five passing dates make the packet eligible for Joshua's explicit
+research/security/data/operations decision on this Mac. The prompt defaults to
+opening the report; acceptance requires choosing **Accept pilot** and typing
+**Joshua Myers**. A cancellation, timeout or missing confirmation supplies no
+acceptance. Decisions retain their original hashes and an audit history; no
+agent-generated acceptance is possible. Deferral can be revisited explicitly.
+
+This decision covers the five-day synthetic GCP staging pilot. Expanded
+provider/client and production acceptance remain separate. The modeled bound is
+USD 10.9595 under USD 11, with USD 5 cleanup preserved; invoice reconciliation
+and retained infrastructure cleanup remain separate. The Mac must be connected
+and awake: temporary caffeine assertions cover actual observer/review lifetimes,
+and today's preparation is held awake through 15:10 without changing global
+power settings. Calendar retirement occurs January 5; no day is backfilled.

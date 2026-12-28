@@ -6,7 +6,8 @@ passes five-minute RPO and fifteen-minute RTO. Human-approved #154 then #156 are
 merged and main exactly matches the qualified tree. Idle cleanup, reconnect and
 release controls and the complete observer rehearsal pass. Post-merge CI
 correction #157 is now explicitly approved and integrated with all 46 PR checks
-passing. All 46 checks on merged main remain required before pilot launch. Five actual dashboard observations and explicit final
+passing. All 46 fresh-main checks pass after the retained one-time functional debug replay;
+the observer still rechecks the actual reviewed main before every launch. Five actual dashboard observations and explicit final
 acceptance remain open. Earlier failing results remain retained.
 
 ## Approved deployment and identities
@@ -377,3 +378,38 @@ policy and the two-second fixed-host/pilot gate are unchanged. The pilot's
 requires all 46 checks on the actual merged main revision to pass again before
 any cloud command. Main CI is still running at this checkpoint. Registration and
 successful preparation are not dated observations or final pilot acceptance.
+
+
+## DASH-006 launch readiness — 17:37 UTC
+
+Fresh main `86dc672` has **46/46 passing checks**. Its first dashboard run fails
+a 30-second real widget heartbeat during cohort admission, before any p95 batch.
+The separately retained one-time debug replay passes all functional operations;
+the cancelled-before-execution macOS check passes its targeted retry. The
+[original failure](evidence/research/dash005-gcp-2026-12-28/ci-main-86dc-attempt1/dashboard-native-load.json),
+[debug replay](evidence/research/dash005-gcp-2026-12-28/ci-main-86dc-attempt2/dashboard-native-load.json)
+and [exact dispositions](evidence/research/dash005-gcp-2026-12-28/fresh-main-ci-result.json)
+remain separate. Replay p95 values of 2.020–2.545 seconds do **not** qualify
+performance on the shared runner; `performance_qualified` is false. Fixed-GCP
+capacity and every actual pilot window retain the original two-second target.
+No root-cause correction for the intermittent heartbeat is claimed.
+
+The evidence PR's initial native notebook run also fails after workspace recovery,
+with `shell=False, iopub=True`. Its
+[original qualification record](evidence/research/dash005-gcp-2026-12-28/ci-pr158-56e1311-notebook/qualification.json)
+is retained. Review adds only bounded message-category/count, HTTP-status and
+browser-boolean diagnostics, with privacy guards; readiness, query and
+performance budgets and acceptance predicates remain unchanged. Native CI on
+that updated PR head is still required; the paid pilot stays on the already
+qualified immutable runtime and passing main revision.
+
+The [reviewed launch/lifecycle changes](evidence/research/dash005-gcp-2026-12-28/pr158-engineering-review.json)
+pass 28 channel/load privacy guards and 18 local observer/owner/reservation/
+retention guards. The deferred owner prompt compiles without being displayed.
+The [current frozen launch plan](evidence/research/dash005-gcp-2026-12-28/pilot-launch-plan.json)
+and [registered schedules](evidence/research/dash005-gcp-2026-12-28/dashboard-schedules.json)
+retain per-window CI metadata, actual archive/stop proof, real-date constraints
+and explicit final human confirmation. The exact first-day Terraform preview
+proposes only owned-VM replacement with the existing disk and a 20:00 UTC stop;
+it does not apply or consume a slot. No dashboard pilot observation or final
+acceptance exists at this checkpoint.

@@ -1,0 +1,87 @@
+"""Counterfactual unit inputs never become real observations or owner decisions."""
+
+import datetime as dt
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pilot_review as review
+
+
+def packet(eligible=False):
+    return {
+        "scope": "unit fixture only",
+        "days": [{"date": "unit-fixture", "state": "not_observed"}],
+        "qualified_days": 0,
+        "eligible_for_owner_review": eligible,
+        "original_sha256": {},
+        "launch_plan_sha256": "unit-fixture",
+        "accepted": False,
+    }
+
+
+class OwnerReviewGuards(unittest.TestCase):
+    def check_no_prompt(self, now, eligible):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(review, "ROOT", Path(directory)),
+            patch.object(review, "assemble", return_value=packet(eligible)),
+            patch.object(review, "request_decision") as prompt,
+        ):
+            result = review.execute(now, prompt=True)
+            prompt.assert_not_called()
+            self.assertFalse(result["owner_decision_recorded"])
+            self.assertFalse(
+                (Path(directory) / "pilot-review/owner-decision.json").exists()
+            )
+
+    def test_final_day_missing_evidence_cannot_prompt_for_acceptance(self):
+        self.check_no_prompt(
+            dt.datetime(2027, 1, 4, 20, 10, tzinfo=review.observer.UTC), False
+        )
+
+    def test_before_final_date_cannot_prompt_even_if_eligibility_were_wrong(self):
+        self.check_no_prompt(
+            dt.datetime(2026, 12, 28, 20, 10, tzinfo=review.observer.UTC), True
+        )
+
+    def decision(self, output, returncode=0):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(review, "ROOT", Path(directory)),
+            patch.object(
+                review.pwd, "getpwuid", return_value=SimpleNamespace(pw_name="josh")
+            ),
+            patch.object(
+                review.os,
+                "stat",
+                return_value=SimpleNamespace(st_uid=review.os.getuid()),
+            ),
+            patch.object(
+                review.subprocess,
+                "run",
+                return_value=SimpleNamespace(
+                    returncode=returncode,
+                    stdout=output,
+                ),
+            ),
+        ):
+            (Path(directory) / "pilot_acceptance.applescript").write_text(
+                "unit fixture only"
+            )
+            return review.request_decision(Path(directory) / "unit-report.md")
+
+    def test_button_without_exact_named_confirmation_is_deferred(self):
+        self.assertEqual(self.decision("Accept pilot\n\n"), "deferred")
+
+    def test_cancelled_prompt_never_accepts(self):
+        self.assertEqual(self.decision("", returncode=1), "deferred")
+
+    def test_explicit_named_response_is_required(self):
+        self.assertEqual(self.decision("Accept pilot\nJoshua Myers\n"), "accepted")
+
+
+if __name__ == "__main__":
+    unittest.main()

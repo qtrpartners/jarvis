@@ -82,7 +82,8 @@ class PilotGuards(unittest.TestCase):
 
     def test_missing_new_review_blocks_before_any_cloud_command(self):
         with (
-            tempfile.TemporaryDirectory() as directory, patch.object(p, "ROOT", Path(directory)),
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(p, "ROOT", Path(directory)),
             patch.object(p, "run") as run,
         ):
             with self.assertRaises(FileNotFoundError):
@@ -95,6 +96,76 @@ class PilotGuards(unittest.TestCase):
             self.assertEqual(p.window(now)[0], date)
             self.assertIsNone(p.window(now + dt.timedelta(minutes=6)))
         self.assertIsNone(p.window(dt.datetime(2027, 1, 5, 19, tzinfo=p.UTC)))
+
+
+class StopGuards(unittest.TestCase):
+    def vm(self, status, deadline):
+        return {
+            "status": status,
+            "labels": {"task": p.NAME},
+            "machineType": "/machineTypes/e2-standard-16",
+            "disks": [{"source": "/disks/" + p.NAME + "-validation"}],
+            "metadata": {
+                "items": [
+                    {"key": "dash005-runtime-image", "value": p.IMAGE},
+                    {
+                        "key": "dash005-approved-hostname",
+                        "value": "dash005.jarvis.internal",
+                    },
+                    {
+                        "key": "dash005-source-revision",
+                        "value": "d50690b81d07510b22980cb3d6c93a938ac43031",
+                    },
+                ]
+            },
+            "scheduling": {
+                "instanceTerminationAction": "STOP",
+                "terminationTime": deadline.isoformat(),
+            },
+        }
+
+    def test_one_async_request_and_actual_terminal_readback(self):
+        deadline = dt.datetime.now(p.UTC) + dt.timedelta(minutes=1)
+        states = [
+            self.vm(status, deadline)
+            for status in ["RUNNING", "STOPPING", "TERMINATED"]
+        ]
+        with (
+            patch.object(p, "read_vm", side_effect=states),
+            patch.object(p, "run") as run,
+            patch.object(p.time, "sleep"),
+        ):
+            result = p.stop_vm(deadline)
+        self.assertEqual(result["status"], "TERMINATED")
+        run.assert_called_once()
+        self.assertIn("--async", run.call_args.args[0])
+
+    def test_already_terminal_requires_no_second_stop(self):
+        deadline = dt.datetime.now(p.UTC) + dt.timedelta(minutes=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("TERMINATED", deadline)),
+            patch.object(p, "run") as run,
+        ):
+            self.assertEqual(p.stop_vm(deadline)["status"], "TERMINATED")
+        run.assert_not_called()
+
+    def test_stop_request_alone_is_not_terminal_proof(self):
+        deadline = dt.datetime.now(p.UTC) - dt.timedelta(seconds=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("RUNNING", deadline)),
+            patch.object(p, "run") as run,
+            self.assertRaises(TimeoutError),
+        ):
+            p.stop_vm(deadline)
+        run.assert_called_once()
+
+    def test_late_terminal_readback_cannot_credit_an_earlier_window(self):
+        deadline = dt.datetime.now(p.UTC) - dt.timedelta(seconds=1)
+        with (
+            patch.object(p, "read_vm", return_value=self.vm("TERMINATED", deadline)),
+            self.assertRaises(AssertionError),
+        ):
+            p.stop_vm(deadline)
 
 
 if __name__ == "__main__":

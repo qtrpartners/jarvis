@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="507.672" timestamp="2026-12-28T17:05:50.161687+00:00" hostname="runnervmdxvd2"><testcase classname="tests.test_dashboard.test_linux" name="test_native_managed_dashboard_viewers[False-postgresql]" time="82.775" /><testcase classname="tests.test_dashboard.test_linux" name="test_native_managed_dashboard_viewers[True-postgresql]" time="239.346"><failure message="playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.&#10;Call log:&#10;  - waiting for get_by_text(&quot;Mean close: 34.6667&quot;, exact=True) to be visible">tests/test_dashboard/test_linux.py:597: in test_native_managed_dashboard_viewers
+    asyncio.run(browsers(f, config, evidence))
+/usr/lib/python3.12/asyncio/runners.py:194: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:687: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_dashboard/test_linux.py:416: in browsers
+    await qualify(browser, contexts, pages, f, config, evidence)
+tests/test_dashboard/load_browser.py:153: in qualify
+    await heartbeat
+tests/test_dashboard/load_browser.py:134: in activity
+    await asyncio.gather(
+tests/test_dashboard/load_browser.py:68: in step
+    await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
+.venv/lib/python3.12/site-packages/playwright/async_api/_generated.py:17993: in wait_for
+    await self._impl_obj.wait_for(timeout=timeout, state=state)
+.venv/lib/python3.12/site-packages/playwright/_impl/_locator.py:710: in wait_for
+    await self._frame.wait_for_selector(
+.venv/lib/python3.12/site-packages/playwright/_impl/_frame.py:369: in wait_for_selector
+    await self._channel.send(
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:69: in send
+    return await self._connection.wrap_api_call(
+.venv/lib/python3.12/site-packages/playwright/_impl/_connection.py:559: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.
+E   Call log:
+E     - waiting for get_by_text("Mean close: 34.6667", exact=True) to be visible</failure></testcase><testcase classname="tests.test_dashboard.test_linux" name="test_native_dashboard_publication_update_failure_rollback_and_unpublish[postgresql]" time="185.113" /></testsuite></testsuites>

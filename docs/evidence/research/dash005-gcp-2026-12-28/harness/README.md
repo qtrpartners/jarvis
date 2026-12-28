@@ -21,18 +21,23 @@ and full 900-second session expiry. The five approved future pilot dates have
 separate one-hour reservations and still require real observations and human
 acceptance. Calendar approval and this source snapshot do not supply them.
 
-`pilot_observer.py` is a registered local runner with gated launch. It
-requires a passing frozen rehearsal and launch plan before mutation. Its launch
-clearance requires an actual owner approval of PR #157 at its pinned head,
-its integration and current successful main checks before any cloud command.
-It verifies exact planned host/disk/image/stop deadline and waits for real IAP
-SSH readiness inside the lease. Three observer guard tests pass; reservation
-and retention guards separately pass six tests. The exact-head integration watcher and dated observer are registered, with
-all-checks and real integration gates retained. Neither registration is a day
-of observation or final acceptance. `retention_cleanup.py` and
-its guard tests implement the separately registered retention cleanup, pinned by
-exact addresses/script hash in the adjacent plan. All local schedules depend on
-an awake, connected, authorized operator Mac; missed/failed windows remain so.
+`pilot_observer.py` is registered with a frozen plan and a caffeinate wrapper.
+It rechecks the reviewed main and all successful checks before paid launch,
+reserves one original one-hour slot, retains per-date source/CI/archive identity,
+and verifies actual provider shutdown within the original deadline. The
+original two-second, cold, revocation, recovery, cancellation and TTL targets
+remain required. Seven observer guards, five owner-decision guards and six
+reservation/retention guards pass. The successful #157 integration watcher has
+retired; the dated observer and retention schedules remain registered.
+
+`pilot_review.py` validates only actual dated originals and stopped-provider
+proof. After all five real passing dates, it can present the separate owner
+prompt from `pilot_acceptance.applescript`. Acceptance needs an explicit typed
+Joshua Myers response; missing evidence, early dates, timeout, cancellation or
+no named confirmation cannot accept. The prompt compiles without being shown
+in preparation. Local schedules require an awake/connected/authorized Mac.
+No registration, preview, receipt or rehearsal supplies a dated observation or
+owner acceptance. Expanded provider/client and production gates stay separate.
 
 Python files are frozen as `.py.txt` to preserve their exact captured bytes as
 evidence. Restore the original `.py` extension in a separate private workspace

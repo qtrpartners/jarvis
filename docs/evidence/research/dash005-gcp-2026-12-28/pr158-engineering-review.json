@@ -1,0 +1,35 @@
+{
+  "reviewed_pr": 158,
+  "reviewed_base": "86dc67246e012f90b87f0d9b9b92f6c9293e60b9",
+  "scope": "engineering review; not owner pilot acceptance",
+  "findings": [
+    {
+      "finding": "ADR still claimed regional cost approval pending",
+      "disposition": "corrected to actual recorded approval; targets unchanged"
+    },
+    {
+      "finding": "local stop wait could conflate CLI timeout with provider state",
+      "disposition": "one async stop then bounded actual TERMINATED readback; original deadline unchanged"
+    },
+    {
+      "finding": "attempt could be labelled observed before complete result",
+      "disposition": "separate attempted/observed states and original archive SHA"
+    },
+    {
+      "finding": "future owner decision needed actual five-date evidence gate",
+      "disposition": "registered local post-window reviewer; missing/failing days cannot prompt acceptance; explicit name/decision required"
+    },
+    {
+      "finding": "intermittent native bootstrap/admission failures lacked safe diagnostics",
+      "disposition": "add only category/count/boolean/HTTP-status diagnostics; budgets/acceptance predicates unchanged"
+    }
+  ],
+  "validation": {
+    "native_channel_and_load_privacy_unit_checks": 28,
+    "local_observer_owner_guard_tests": 12,
+    "reservation_retention_tests": 6,
+    "applescript": "compiled without displaying any prompt"
+  },
+  "automatic_pilot_acceptance": false,
+  "expanded_provider_client_acceptance": false
+}

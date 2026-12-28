@@ -32,7 +32,8 @@ rows = [
 proof=[]
 for label,script,calendar in rows:
     args=['/usr/bin/python3',str(root/script)]
-    if script=='pilot_observer.py':args.append('--execute')
+    if script=='pilot_observer.py':
+        args=['/usr/bin/caffeinate','-i','-s',*args,'--execute']
     payload=common|{'Label':label,'ProgramArguments':args,
                    'StandardOutPath':str(root/(label+'.stdout.log')),
                    'StandardErrorPath':str(root/(label+'.stderr.log'))}|calendar

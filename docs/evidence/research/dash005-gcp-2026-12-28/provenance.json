@@ -27,6 +27,38 @@
       "bytes": 418,
       "sha256": "f2a17b64617338da47a889fa2bb71452d699a80c5899b90ced83848ebcb33820"
     },
+    "ci-main-86dc-attempt1/dashboard-native-load.json": {
+      "bytes": 14159,
+      "sha256": "6ad71f646c768673e3bd5ff144ca17ff44c5649c688f4e0ab68738003a29d1e5"
+    },
+    "ci-main-86dc-attempt1/dashboard-native-slice.json": {
+      "bytes": 14590,
+      "sha256": "6bd598e98024f2bb2938fcbb8392dd0924bdd214c908a5f8c2595069a50f82f9"
+    },
+    "ci-main-86dc-attempt1/dashboard-release-transaction.json": {
+      "bytes": 13796,
+      "sha256": "e2656a6a510682d98cab54afbe2c600776f99956485a96d66230407bcbce731e"
+    },
+    "ci-main-86dc-attempt1/native-linux-tests.xml": {
+      "bytes": 2669,
+      "sha256": "3e4af45062bb6ba9b71d1eaa91fcdb7221565c01eb29fd9db8ba8846083b81fd"
+    },
+    "ci-main-86dc-attempt2/dashboard-native-load.json": {
+      "bytes": 32706,
+      "sha256": "f740f006d4a4bb606a3f332e37e13c068b3e017918206a294d742191ad5b684c"
+    },
+    "ci-main-86dc-attempt2/dashboard-native-slice.json": {
+      "bytes": 14632,
+      "sha256": "107c7d84e0c333ef8dc6f11bc5caefc8b429a5c84e55b9c504d7fcc0a9cf55a2"
+    },
+    "ci-main-86dc-attempt2/dashboard-release-transaction.json": {
+      "bytes": 13798,
+      "sha256": "c2a4983918b9db89b5a1b466091589cdb57588c614bb07909b632539b82c2767"
+    },
+    "ci-main-86dc-attempt2/native-linux-tests.xml": {
+      "bytes": 679,
+      "sha256": "bbc3d194f731e649f179d7ca9931b1729f5e2201cdea4d3eed252bbf31918557"
+    },
     "ci-main-d109/dashboard-native-load.json": {
       "bytes": 33002,
       "sha256": "51ea9431ee4e883da5b45e69abd78f98fd2979a869d0be3c1b5de3711fbfd833"
@@ -42,6 +74,10 @@
     "ci-main-d109/native-linux-tests.xml": {
       "bytes": 1409,
       "sha256": "1a89095a033cf8d5a2fd1ee6a0e221a2ad3dfa3b29eecbdb661ee8a50da94f4a"
+    },
+    "ci-pr158-56e1311-notebook/qualification.json": {
+      "bytes": 1949,
+      "sha256": "274c4835844c29fe1fb72775929db9bcaf08deb4bd9094b259a438fcb0d8d047"
     },
     "ci-proposal-1fbae/dashboard-native-load.json": {
       "bytes": 32782,
@@ -107,9 +143,13 @@
       "bytes": 478,
       "sha256": "2524f4d1b37b98b1117769d7eb751fc9afcfe5a7bfd222af5801bd7ddd121a4f"
     },
-    "dashboard-schedules.json": {
+    "dashboard-schedules-initial.json": {
       "bytes": 2202,
       "sha256": "6400f1806b8975533f6eace28306d8cc0395837db27f7f54a7346883435a74a7"
+    },
+    "dashboard-schedules.json": {
+      "bytes": 3280,
+      "sha256": "23dc435cbb4f0c5ae65ead8c275d671f67bcf0c31352bb2a56aab0d1b53ba8b3"
     },
     "extra-disk-cleanup.json": {
       "bytes": 298,
@@ -135,9 +175,13 @@
       "bytes": 682,
       "sha256": "d66bcb91788ddc265ddaafadb4fc5ce876d02d7ae95322be30729e0e5fb109a9"
     },
+    "fresh-main-ci-result.json": {
+      "bytes": 864,
+      "sha256": "c6d77b68d787af38fe141073d3f6e61d1e8ace7304071934b52a97802b93acde"
+    },
     "harness/README.md": {
-      "bytes": 2611,
-      "sha256": "7ffd220228d7c51aa0d74d47978c8a95df45af404f8c1888e597febc7282bd24"
+      "bytes": 2882,
+      "sha256": "d946ad2e2cc3546b9094f2b9ad45019c02897b83667f8d82dfbc38756ccbeb17"
     },
     "harness/bootstrap_restore.py.txt": {
       "bytes": 8891,
@@ -155,9 +199,17 @@
       "bytes": 1658,
       "sha256": "a7e718b205e7dcd8b946412e0089f0bd07c21ee14a0a55767859303aee314026"
     },
+    "harness/pilot_acceptance.applescript": {
+      "bytes": 400,
+      "sha256": "7d8dac775b23c1ac1e3ff204a5f4e8b40e4b2564ab619046a07133398cbda313"
+    },
     "harness/pilot_observer.py.txt": {
-      "bytes": 19748,
-      "sha256": "9dde8e34392afb2bc3c5746059fc92295a743c0b37adef5fb1c70af9eca2339d"
+      "bytes": 21601,
+      "sha256": "dd54680588d140a867a8737f012db1a7db5101799371aeb6f60965a803b3d51d"
+    },
+    "harness/pilot_review.py.txt": {
+      "bytes": 13329,
+      "sha256": "659fa18f3391fa590175b1b63adbab84ca9e29b4a6193eb2a0917f71e75194f0"
     },
     "harness/provider_backup.py.txt": {
       "bytes": 12797,
@@ -180,8 +232,8 @@
       "sha256": "b18bd52251b1888bc93e8bd840c293fd19c9653476b19c1fb8488faacc4da4a6"
     },
     "harness/register_dashboard_schedules.py.txt": {
-      "bytes": 3322,
-      "sha256": "611c238243a6129c5102cbf5a3fa0727f9cc9823b2570152dd62de4215112513"
+      "bytes": 3363,
+      "sha256": "6f05af93423a0eb14c5fc7e57d427f87f0332c8814026aadf70f6b9c3321c749"
     },
     "harness/reserve.py.txt": {
       "bytes": 2427,
@@ -192,8 +244,12 @@
       "sha256": "9f905d0ba94cd9b9d53d3920f92c72387ac4346776662e7bbcb0c7fafddb0498"
     },
     "harness/test_pilot_observer.py.txt": {
-      "bytes": 4198,
-      "sha256": "c03d68a96eb217ad9d4e0002cdef001426835900183ddca6764a7b7b8917a9ea"
+      "bytes": 6912,
+      "sha256": "b5dc76f0a1d123642d5c451354063241b15c5a3315ab34d3fee544369faa9a78"
+    },
+    "harness/test_pilot_review.py.txt": {
+      "bytes": 3034,
+      "sha256": "ea124723036f0760b634b195da68646f71e77eb54d3ca8869cd6bc9ec11184e7"
     },
     "harness/test_reserve.py.txt": {
       "bytes": 1190,
@@ -251,6 +307,10 @@
       "bytes": 682,
       "sha256": "49b466ef89a3e2bc47741d81fb6d1bccf748c34bf0cdc7667d210f9c0179273c"
     },
+    "main-ci-clearance-before-pilot-2026-12-28.json": {
+      "bytes": 6803,
+      "sha256": "5d5579ffd985fd9d821f91ad6e708d7a75e3257bbeee037da90f3a56cd15d5d1"
+    },
     "native-linux-tests.xml": {
       "bytes": 683,
       "sha256": "28cd31d71c5d4e887fd2866c99296cfcc88911133d101fbe73b7425ffba8dba7"
@@ -291,13 +351,21 @@
       "bytes": 468,
       "sha256": "499dd7bd22f671f226ab6b8c32cb8b642ec3c9d556b393c7e9f9be430792e70f"
     },
+    "pilot-awake-2026-12-28.json": {
+      "bytes": 251,
+      "sha256": "e77c8d415390e610c756b5bc719e04fffdbd20ac3ec809331d3b4d36f48d16a3"
+    },
     "pilot-ci-review.json": {
       "bytes": 304,
       "sha256": "035587acfe11fd3f14d22bb13153db7adaffb0ad66904ec2f5408eb1e6057dce"
     },
+    "pilot-day1-preview.json": {
+      "bytes": 669,
+      "sha256": "b3552ca999c168ab20f4b7f2696e9ec02af07c60d451f230050bcd73d2a01b42"
+    },
     "pilot-launch-plan.json": {
-      "bytes": 1956,
-      "sha256": "0598c257e97151ef600f84731483727353efa91f3778e883f6b195ef2ad3eb90"
+      "bytes": 2572,
+      "sha256": "e9c45e8569c64137828bdde14e23cc78650458785f891bddb9526ec65c96ed9f"
     },
     "pilot-preflight-full.json": {
       "bytes": 4544,
@@ -307,6 +375,10 @@
       "bytes": 745,
       "sha256": "41c24cfe155a0ffd445f88fb3c3ce9a17829f451461c7e89c071745390a79ea5"
     },
+    "pilot-review-schedule.json": {
+      "bytes": 657,
+      "sha256": "4b5d936bc0d1e84a91081599cc6c46c4eb62de3d15935f13caf4adb70e3c88cc"
+    },
     "post-idle-reconnect-proof.json": {
       "bytes": 843,
       "sha256": "05958e9d56857b9cf13335d0dac00180c489165b448083245a7ab73ecd3c8c63"
@@ -314,6 +386,10 @@
     "postmerge-ci-result.json": {
       "bytes": 922,
       "sha256": "63b8879a6590084c1364bd3b071bb822d458c2fc3c068362e96b571352f5f1d8"
+    },
+    "pr158-engineering-review.json": {
+      "bytes": 1475,
+      "sha256": "d8790262457f517315aea4d2c67dc7d36b984d29589857667adebd6fbf4186b8"
     },
     "private-tls-readiness-open.json": {
       "bytes": 739,

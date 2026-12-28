@@ -1,0 +1,8 @@
+{
+  "pid": 37640,
+  "expires_at": "2026-12-28T20:10:00+00:00",
+  "idle_sleep_prevented": true,
+  "system_sleep_prevented_on_ac": true,
+  "display_sleep_unchanged": true,
+  "scope": "today approved pilot and cleanup; no global power setting changed"
+}

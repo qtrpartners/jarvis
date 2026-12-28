@@ -24,7 +24,7 @@
     "provider_pilot.py": "b142816ba83a73892749914edc096ebc574c6d38e16e9cd362d0ed53167ee0f0",
     "provider_runtime.py": "b18bd52251b1888bc93e8bd840c293fd19c9653476b19c1fb8488faacc4da4a6"
   },
-  "observer_sha256": "9dde8e34392afb2bc3c5746059fc92295a743c0b37adef5fb1c70af9eca2339d",
+  "observer_sha256": "dd54680588d140a867a8737f012db1a7db5101799371aeb6f60965a803b3d51d",
   "qualification_sha256": "c9d3f788966fdc64a92b69eb2e0e76a762cc6f34d0375ca2efc386b0e4c6a09d",
   "infrastructure_sha256": {
     "main.tf": "84bd53c2dbf0ea6a1605bac468a53e4c93bf2db9eaae8690261fbffe8510df76",
@@ -36,5 +36,11 @@
   "warm_p95_seconds_target": 2,
   "requires_actual_reviewed_ci_integration": true,
   "observer_registered": true,
-  "pilot_acceptance": false
+  "pilot_acceptance": false,
+  "keep_awake_during_observation": true,
+  "observer_revision_reason": "verified async provider shutdown, distinct attempt/complete-observation status and exact launch identity; runtime and targets unchanged",
+  "reviewer_sha256": "659fa18f3391fa590175b1b63adbab84ca9e29b4a6193eb2a0917f71e75194f0",
+  "acceptance_prompt_sha256": "7d8dac775b23c1ac1e3ff204a5f4e8b40e4b2564ab619046a07133398cbda313",
+  "review_local_time": "15:10 after each actual approved window; named owner acceptance only after January 4",
+  "reviewer_role": "Joshua Myers: research/security/data/operations, explicit typed confirmation required"
 }

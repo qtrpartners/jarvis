@@ -74,10 +74,11 @@ def ssh(command, timeout=90):
     ).stdout
 
 
-def read_vm():
+def read_vm(timeout=30):
     return json.loads(
         run(
-            [GC, "compute", "instances", "describe", NAME, *FLAGS, "--format=json"]
+            [GC, "compute", "instances", "describe", NAME, *FLAGS, "--format=json"],
+            timeout=timeout,
         ).stdout
     )
 
@@ -103,6 +104,29 @@ def guard_vm(vm, expected_image, deadline=None):
             vm["scheduling"]["terminationTime"].replace("Z", "+00:00")
         )
         assert actual == deadline
+
+
+def stop_vm(deadline):
+    """Request one stop, then verify provider state within the original window."""
+    vm = read_vm()
+    guard_vm(vm, IMAGE, deadline)
+    if vm["status"] == "TERMINATED":
+        assert dt.datetime.now(UTC) <= deadline
+        return vm
+    if vm["status"] != "STOPPING":
+        run([GC, "compute", "instances", "stop", NAME, *FLAGS, "--async"], timeout=30)
+    while True:
+        remaining = (deadline - dt.datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            raise TimeoutError(
+                "provider stop was not verified within the approved window"
+            )
+        vm = read_vm(timeout=min(30, remaining))
+        guard_vm(vm, IMAGE, deadline)
+        if vm["status"] == "TERMINATED":
+            assert dt.datetime.now(UTC) <= deadline
+            return vm
+        time.sleep(min(5, remaining))
 
 
 def guard_planned_vm(model, deadline):
@@ -159,6 +183,15 @@ def require_reviewed_ci():
         row["status"] == "completed" and row["conclusion"] == "success"
         for row in checks["check_runs"]
     )
+    return {
+        "checked_at": dt.datetime.now(UTC).isoformat(),
+        "main_revision": head,
+        "approved_ci_head": review["approved_head"],
+        "checks": [
+            {key: row[key] for key in ["id", "name", "status", "conclusion"]}
+            for row in checks["check_runs"]
+        ],
+    }
 
 
 def validate_observation(result, date, plan):
@@ -341,6 +374,7 @@ def execute(now):
         in [["update"], ["delete", "create"]]
     )
     guard_planned_vm(model, deadline)
+    clearance = require_reviewed_ci()
     identifier = uuid.uuid4().hex
     receipt = reserve(ROOT / "node-reservations.json", identifier, "pilot", date)
     marker.write_text(
@@ -350,12 +384,20 @@ def execute(now):
                 "reservation": receipt,
                 "started_at": dt.datetime.now(UTC).isoformat(),
                 "deadline": deadline.isoformat(),
+                "launch_plan_sha256": hashlib.sha256(
+                    (ROOT / "pilot-launch-plan.json").read_bytes()
+                ).hexdigest(),
+                "observer_sha256": plan["observer_sha256"],
+                "source_revision": plan["source_revision"],
+                "runtime_image": IMAGE,
+                "reviewed_main_revision": clearance["main_revision"],
                 "human_acceptance": False,
             },
             indent=2,
         )
         + "\n"
     )
+    (output / "ci-clearance.json").write_text(json.dumps(clearance, indent=2) + "\n")
     result = None
     failure = None
     cleanup = None
@@ -456,9 +498,7 @@ def execute(now):
         except Exception as error:
             failure = failure or ("Cleanup" + type(error).__name__)
         try:
-            run([GC, "compute", "instances", "stop", NAME, *FLAGS], timeout=150)
-            stopped = read_vm()
-            assert stopped["status"] == "TERMINATED"
+            stopped = stop_vm(deadline)
             (output / "stopped-instance.json").write_text(
                 json.dumps(stopped, indent=2) + "\n"
             )
@@ -468,11 +508,17 @@ def execute(now):
         "working_date": date,
         "actual_started_at": json.loads(marker.read_text())["started_at"],
         "actual_completed_at": dt.datetime.now(UTC).isoformat(),
-        "observed": True,
+        "attempted": True,
+        "observed": result is not None,
         "checks_passed": failure is None,
         "failure_kind": failure,
         "accepted": False,
         "human_review": "pending",
+        "private_originals_sha256": (
+            hashlib.sha256((output / "private-originals.tgz").read_bytes()).hexdigest()
+            if (output / "private-originals.tgz").is_file()
+            else None
+        ),
         "result": result,
         "invoice_cost": "delayed; reservations are not invoice measurements",
     }

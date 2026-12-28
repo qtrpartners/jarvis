@@ -1,8 +1,9 @@
 # ADR 0004: Synthetic live dashboard trust boundaries
 
-Status: synthetic design and targets approved by Joshua Myers in this task;
-implementation qualification, actual pilot calendar/cost bounds and final owner
-acceptance remain open.
+Status: synthetic design/targets, five working dates and the exact isolated
+GCP deployment/hostname/TLS reference are approved by Joshua Myers. Fixed-host
+engineering qualification passes; five actual observations and final owner
+acceptance remain open. See the [measured GCP record](../dashboard-gcp-qualification-2026-12-28.md).
 Date: 2026-12-27. Implementation preparer: Codex under the REX-008 instruction.
 Research/security/data/operations reviewer: Joshua Myers, explicitly assigned
 for synthetic staging in this task. Synthetic dashboard design and numeric targets are approved; implementation
@@ -56,7 +57,7 @@ explicit old-session drain/reset, current-grant rollback and owner-controlled
 unpublish. Protect release/source closure against expiry and verify independent
 registry/host recovery at the same URL and exact retained release.
 
-## Approved synthetic design and targets; pilot calendar/cost review pending
+## Approved synthetic design, targets and bounded pilot
 
 Initial app: `rex008_dashboard_fixture`, with reviewed source closure and a private
 synthetic staging policy. Use only owned `ohlcv_hourly` and `positions` fixture
@@ -97,7 +98,13 @@ Joshua Myers as reviewer are approved above. On December 28, Joshua approved
 the separate dashboard pilot on the editor pilot's same five working dates:
 December 28–31, 2026 and January 4, 2027, in America/Indiana/Indianapolis.
 Dashboard observations and explicit acceptance remain separate from editor evidence.
-Regional cost upper bounds still need approval before launch. Editor component evidence
+Joshua approved the isolated GCP regional cap of USD 11, preserving USD 5 cleanup
+and USD 9 uncommitted within USD 25. The [complete estimate](../dashboard-pilot-cost-readiness-2026-12-28.md)
+is USD 10.9595, including preparation, five one-hour windows and retained assets.
+The approved private hostname is `dash005.jarvis.internal`; the
+[public TLS reference](../evidence/research/dash005-gcp-2026-12-28/tls-reference.json)
+pins its dedicated certificate and scoped client trust. No public service
+ingress or global trust change is approved. Editor component evidence
 does not establish dashboard measurements. The current task's combined cloud
 cap is USD 25,
 including failures and cleanup, with USD 5 reserved for cleanup.
