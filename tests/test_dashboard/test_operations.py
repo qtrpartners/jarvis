@@ -465,3 +465,64 @@ def test_failed_resource_cleanup_holds_admission_until_retry_completes(dashboard
         assert calls == ["resources", "resources", "credentials"]
     finally:
         ledger.close()
+
+
+def test_interrupted_preparation_keeps_cleanup_live_and_admission_held(dashboard):
+    from jobs.common.workspaces.models import Endpoint
+
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    with f["publisher"]() as author:
+        author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    calls = []
+
+    class Service(DashboardBroker):
+        def identity(self, username):
+            user, policy = super().identity(username)
+            sources = [
+                *user.analysis.data.sources.values(),
+                user.analysis.audit,
+                user.analysis.governance.authority,
+            ]
+            # SQL fixture only: let prepare reach the injected home failure.
+            # No Docker network or service is created by this test.
+            egress = tuple(
+                Endpoint(hostname=host, address="10.31.0.7", port=port)
+                for host, port in {(source.host, source.port) for source in sources}
+            )
+            return user, policy.model_copy(update={"egress": egress})
+
+        def image(self, policy):
+            pass
+
+        def cleanup_resources(self, session):
+            calls.append("resources")
+            if len(calls) == 1:
+                raise WorkspaceError("owned interrupted cleanup")
+
+        def clear_bundle(self, sid):
+            pass
+
+    def fail_home(*_):
+        raise WorkspaceError("owned preparation failure")
+
+    broker = object.__new__(Service)
+    broker.config, broker.env = f["config"], f["dashboard_env"]
+    broker.homes = SimpleNamespace(ensure=fail_home)
+    broker.networks = SimpleNamespace(remove=lambda _: None)
+    with pytest.raises(WorkspaceError, match="interrupted cleanup"):
+        broker.prepare(f["accounts"]["bob"].username)
+    with broker.registry() as registry:
+        (session,) = registry.sessions()
+    assert session["status"] == "stopping" and session["attempt_id"]
+    assert f["owner"].execute(
+        "SELECT status FROM resource_attempt WHERE id=%s", (session["attempt_id"],)
+    ).fetchone() == ("running",)
+    assert broker.reconcile()
+    assert f["owner"].execute(
+        "SELECT status FROM resource_attempt WHERE id=%s", (session["attempt_id"],)
+    ).fetchone() == ("failed",)
+    with broker.registry() as registry:
+        assert not registry.sessions()
+    assert calls == ["resources", "resources"]

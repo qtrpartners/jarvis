@@ -1,9 +1,44 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: DASH-002 remains open. The earlier `a87e7f6` native checkpoint passes,
-but repeat load qualification fails and the stronger `d556b3c` active-unpublish
-case finds a cleanup race. Full service/provider deployment, independent provider
-host recovery, five actual dashboard pilot days and explicit acceptance remain open.
+Status: release management and active-unpublish cleanup pass at `5165a18`;
+the unchanged ten-viewer warm response target still fails. The subsequent
+preparation-cleanup and native SQL batching correction needs fresh qualification.
+Full service/provider deployment, independent provider host recovery, five actual
+dashboard pilot days and explicit acceptance remain open.
+
+## Confirmed unpublish correction; response gate still open
+
+Source `5165a18195e8b1d7b521282431c097c9130ef787`, CI merge
+`72cd468950bda405cb83221a37b3817c7b4fa258`, image
+`sha256:2e09c97294ea883147ce47503092fcd60cf84222f5cd98ff1f4dc3ac3ebfc243`.
+[Workflow 52250341510](https://github.com/qtrpartners/jarvis/actions/runs/52250341510)
+passes two-viewer and actual release-transaction cases. The stronger load flow
+now confirms owner HTTP unpublish stops all eight retained peers, durable retry
+preserves its version, and cleanup leaves **zero containers, networks or homes**.
+Group/source revocation takes **2.347 / 1.048 seconds**, preserving nine/eight peers.
+Publication takes **11.616 seconds**, cancellation **0.455 seconds**, bounded hang
+**120.347 seconds**, and independent registry/controller recovery **11.056 seconds**.
+[Original reports and provenance](evidence/research/dash002-2026-12-28/source516-provenance.json)
+retain the exact result.
+
+The load case still fails original warm p95 at **2.556 seconds**. Visible-DOM
+maximum is **2.166 seconds**, also exceeding two seconds. All ten queries complete;
+maximum cold readiness is **26.854 seconds** and the eleventh admission is denied.
+No threshold is relaxed and a passing functional sequence does not pass load.
+
+Full sequential local regression: **1,189 passed, 27 skipped** in 403.75 seconds.
+One minimal-dependency CI collection failure was the new test importing optional
+Docker dependencies. The separate test correction verifies six checks with those
+dependencies and clean collection skip without them; workspace CI still runs them.
+
+Follow-up retains failed preparation as stopping until resource, credential and
+admission cleanup completes; reconciliation retries it immediately even without
+a container. Native authorization batches the same binding,
+account, running/active-release and current audience/data predicates into one
+fresh SQL snapshot; human identity/policy validation still executes. Registry
+setup batches unchanged timeout/search-path settings and controller/RLS safety
+checks. No cross-request authority cache is introduced. A new native run is
+required to assess this correction and its actual response time.
 
 ## Active-unpublish correction
 

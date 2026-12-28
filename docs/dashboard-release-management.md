@@ -179,3 +179,10 @@ allowed five seconds to converge; an unrelated Docker error remains a failure.
 Unpublish closes routing immediately and waits up to 30 seconds for the app's live
 sessions to disappear. If cleanup remains unresolved, retry the same request ID;
 the committed release version remains stable.
+
+Failed viewer preparation remains `stopping` while cleanup is interrupted. The
+periodic reconciler retries it immediately, including sessions without a container.
+It does not release admission or write terminal `failed` until specialized resource
+and credential cleanup succeeds. Native session authorization combines current
+binding, running state, active release and live audience/data predicates in one
+SQL snapshot; human identity/policy validation and controller/RLS checks remain fresh.

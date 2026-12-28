@@ -1,13 +1,16 @@
 # REX-008 engineering checkpoint — 2026-12-27
 
-Latest dashboard checkpoint: `d556b3c` preserves nine/eight active peers through
-2.082-second group / 0.953-second source revocation, then fails active unpublish
-with a cleanup race. Original warm p95 is 2.520 seconds; visible-DOM diagnostic
-maximum is 2.434 seconds. Two networks/homes remain. DASH-002 is still open.
-The correction coordinates native reconciliation, avoids repeated terminal
-cleanup and confirms resource removal before admission release. Its new actual
-image/browser qualification is pending. [Exact retained reports](dashboard-release-qualification-2026-12-28.md)
-keep the earlier passing checkpoint and repeat failures separately.
+Latest dashboard checkpoint: `5165a18` fixes active unpublish: all eight retained
+peers stop, retry preserves its version, and owned containers/networks/homes are
+zero. Group/source revocation preserves nine/eight peers in 2.347 / 1.048 seconds.
+The unchanged load gate still fails at 2.556 seconds p95; visible-DOM maximum is
+2.166 seconds. Native release/registry recovery and two-viewer cases pass. Full
+sequential local regression passes 1,189 tests with 27 skips. The next preparation
+cleanup / native SQL batching correction requires a new image/browser run.
+[Exact retained reports](dashboard-release-qualification-2026-12-28.md) preserve
+all passing and failed checkpoints. Provider deployment/recovery, regional cost
+approval, actual separate pilot observations and explicit acceptance remain open.
+
 
 
 ## Latest native release checkpoint — December 28 UTC

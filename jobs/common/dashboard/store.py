@@ -154,17 +154,21 @@ class Registry(WorkspaceRegistry):
         return row[0]
 
     def authorize_session(self, app, sid):
-        binding = self.session_binding(sid)
-        current = self.account(binding["account"])
+        # One fresh native snapshot checks the same binding, account, active
+        # release, running state and current audience/data/review predicates.
+        # The human's exact identity/policy is still checked by the caller.
         row = self.db.execute(
-            "SELECT status FROM workspace_session WHERE id=%s AND hub=%s",
-            (sid, self.config.hub),
+            "SELECT d.app_id,d.username,d.account,d.release_id,d.version "
+            "FROM dashboard_session d JOIN workspace_session s ON s.id=d.session_id "
+            "JOIN dashboard_viewer v ON v.account=d.account AND v.app_id=d.app_id "
+            "AND v.username=d.username JOIN dashboard_app a ON a.id=v.app_id "
+            "WHERE d.session_id=%s AND d.app_id=%s AND s.hub=%s AND a.hub=%s "
+            "AND s.username=d.account AND s.status='running' "
+            "AND d.release_id=a.active_release AND d.version=a.version "
+            "AND dashboard_allowed(%s,d.username,d.app_id)",
+            (sid, app, self.config.hub, self.config.hub, self.config.hub),
         ).fetchone()
         self.db.commit()
-        if (
-            binding["app"] != app
-            or current != {k: binding[k] for k in ("app", "viewer", "release", "version")}
-            or row != ("running",)
-        ):
+        if row is None:
             raise WorkspaceError("dashboard session is not the current running release")
-        return binding
+        return dict(zip(("app", "viewer", "account", "release", "version"), row, strict=True))

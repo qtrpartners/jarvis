@@ -1214,7 +1214,9 @@ maps every section-12 capability to one accountable work item and acceptance tes
   readiness, denied eleventh admission and zero owned residue. Repeats miss the
   two-second target. Stronger `d556b3c` group/source revocation preserves nine/eight
   peers, but active unpublish finds a cleanup race and leaves two networks/homes.
-  The coordinated, idempotent cleanup correction needs fresh native qualification.
+  The coordinated cleanup correction at `5165a18` stops all eight peers and leaves
+  zero containers/networks/homes; repeat p95 remains 2.556 seconds, failing. The
+  preparation-cleanup/native SQL batching follow-up needs fresh qualification.
   The original gate and all passing/failing evidence remain retained.
   The [separate dashboard pilot](docs/dashboard-pilot.md) has approved December
   28–31 / January 4 dates. Its exact deployment/cost bound, actual observations

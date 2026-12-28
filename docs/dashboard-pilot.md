@@ -32,7 +32,9 @@ provider/region/host/registry/storage/ingress identities and observer hash befor
 registration. Review the prerequisite and implementation PRs under their existing
 merge/release controls. Do not change the frozen editor host or runtime.
 
-The regional upper bound must include provisioning, image publication, all five
+The [regional cost readiness worksheet](dashboard-pilot-cost-readiness-2026-12-28.md)
+records checked storage/IP/scan rates and the post-pilot retention horizon. It is
+not a complete deployment quote. The regional upper bound must include provisioning, image publication, all five
 windows, failed attempts, registry/database/disk retention, ingress/network and
 independent restore, within the remaining
 [combined USD 25 envelope](research-integrated-staging-budget.md). Preserve its

@@ -210,19 +210,24 @@ class Broker:
                 "last_checkpoint": time.monotonic(),
             }
         except Exception:
+            # Keep an interrupted preparation live for reconciliation. A
+            # terminal marker must also prove admission cleanup completed.
+            with self.registry() as registry:
+                registry.update(session["id"], status="stopping")
             self.clear_bundle(session["id"])
+            self.cleanup_resources(session)
             # No container is admitted from failed preparation. Preserve any network
             # still in use and the protected home, while removing projected secrets.
             with suppress(Exception):
                 self.networks.remove(user)
-            with self.registry() as registry:
-                registry.update(session["id"], status="failed")
             if attempt:
                 ledger = Admission(self.config.admission, self.env)
                 try:
                     ledger.finish(attempt, "failed")
                 finally:
                     ledger.close()
+            with self.registry() as registry:
+                registry.update(session["id"], status="failed")
             raise
 
     def checkpoint(self, username, session_id):
@@ -430,6 +435,12 @@ class Broker:
                 now = registry.db.execute("SELECT clock_timestamp()").fetchone()[0]
                 registry.db.commit()
             for session in sessions:
+                if session["status"] == "stopping":
+                    # Interrupted cleanup is retried immediately, including
+                    # preparations that never created a container. The native
+                    # finish lock skips an already active cleanup safely.
+                    self.finish(session, "failed", checkpoint=False)
+                    continue
                 if not self.allowed(session["username"]):
                     self.finish(session, "revoked", checkpoint=False)
                     continue

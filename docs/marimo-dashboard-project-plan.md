@@ -6,6 +6,10 @@ implementation passes in draft PR #156. Supported owner publication, candidate
 readiness, rollback/unpublish, ten active viewers at 1.986-second warm p95 and
 local native registry/controller recovery have
 [exact component evidence](dashboard-release-qualification-2026-12-28.md) at `a87e7f6`.
+The stronger `5165a18` checkpoint confirms eight active viewers stop on owner
+HTTP unpublish, stable retry and zero owned residue. Repeated warm p95 remains
+2.556 seconds against the unchanged two-second target. The native SQL batching /
+preparation cleanup follow-up still needs exact image/browser qualification.
 Sustained operations, full provider recovery, five actual pilot days and final
 service/provider acceptance remain open; see the
 [controlled checkpoint](research-integrated-acceptance-status-2026-12-27.md).
