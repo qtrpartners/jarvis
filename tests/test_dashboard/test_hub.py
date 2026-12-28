@@ -1,6 +1,7 @@
 """A slow maintained Hub spawn must finish before exposing the app route."""
 
 import asyncio
+import threading
 from contextlib import nullcontext
 from types import SimpleNamespace
 
@@ -8,6 +9,65 @@ import pytest
 from tornado import web
 
 from jobs.common.dashboard import hub
+
+
+def test_native_authorization_overlaps_without_moving_hub_scope_state_to_threads(monkeypatch):
+    async def run():
+        event_loop_thread = threading.get_ident()
+        barrier = threading.Barrier(2, timeout=2)
+        native_calls, scope_calls = [], []
+
+        class Human:
+            name = "alice"
+
+        monkeypatch.setattr(hub, "User", Human)
+        binding = {"viewer": "alice", "account": "app_alice"}
+
+        def native(identifier, sid):
+            assert threading.get_ident() != event_loop_thread
+            native_calls.append((identifier, sid))
+            barrier.wait()
+            return binding.copy()
+
+        def scope(*args, **kwargs):
+            assert threading.get_ident() == event_loop_thread
+            scope_calls.append(args[0])
+            return True
+
+        monkeypatch.setattr(hub, "authorize_native", native)
+        monkeypatch.setattr(hub, "has_scope", scope)
+        handler = SimpleNamespace(
+            current_user=Human(),
+            parsed_scopes={},
+            db=None,
+            get_query_argument=lambda *_: "a" * 32,
+        )
+        results = await asyncio.wait_for(
+            asyncio.gather(
+                *(hub.AuthorizationHandler.authorize(handler, "demo") for _ in range(2))
+            ),
+            timeout=3,
+        )
+        assert results == [binding, binding]
+        assert native_calls == [("demo", "a" * 32)] * 2
+        assert scope_calls == ["access:servers!server=app_alice/"] * 2
+
+    asyncio.run(run())
+
+
+def test_native_authorization_rechecks_individual_permission_each_time(monkeypatch):
+    from jobs.common.workspaces.models import WorkspaceError
+
+    binding = {"viewer": "alice", "account": "app_alice"}
+    live = iter([True, False])
+    service = SimpleNamespace(
+        registry=lambda: nullcontext(SimpleNamespace(authorize_session=lambda *_: binding.copy())),
+        individual_allowed=lambda _: next(live),
+    )
+    monkeypatch.setattr(hub, "dashboards", lambda: service)
+    assert hub.authorize_native("demo", "a" * 32) == binding
+    with pytest.raises(WorkspaceError):
+        hub.authorize_native("demo", "a" * 32)
 
 
 @pytest.mark.parametrize("revoke", [False, True])

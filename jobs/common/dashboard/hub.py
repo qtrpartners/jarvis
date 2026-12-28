@@ -298,6 +298,34 @@ class ReleaseHandler(APIHandler):
             raise web.HTTPError(409, "Dashboard operation unresolved; inspect status") from None
 
 
+def authorize_native(identifier, sid):
+    """Fresh SQL checks run away from the shared Hub event loop."""
+    service = dashboards()
+    with service.registry() as registry:
+        binding = registry.authorize_session(identifier, sid)
+    if not service.individual_allowed(binding["viewer"]):
+        raise WorkspaceError("dashboard viewer unavailable")
+    return binding
+
+
+def query_event(identifier, sid, binding, body):
+    with dashboards().registry() as registry:
+        current = registry.authorize_session(identifier, sid)
+        if current != binding:
+            raise web.HTTPError(403)
+        digest = registry.db.execute(
+            "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
+        ).fetchone()[0]
+        registry.event(
+            binding["viewer"],
+            identifier,
+            "dashboard_" + body["event"] + ":" + body["query"],
+            sid,
+            digest,
+        )
+        registry.db.commit()
+
+
 class AuthorizationHandler(APIHandler):
     async def authorize(self, identifier):
         person = self.current_user
@@ -305,20 +333,13 @@ class AuthorizationHandler(APIHandler):
         if not isinstance(person, User) or not re.fullmatch(r"[0-9a-f]{32}", sid):
             raise web.HTTPError(403)
         try:
-            with dashboards().registry() as registry:
-                binding = registry.authorize_session(identifier, sid)
-                account = binding["account"]
-                if (
-                    person.name not in {binding["viewer"], account}
-                    or not has_scope(
-                        f"access:servers!server={account}/", self.parsed_scopes, db=self.db
-                    )
-                    or not await asyncio.to_thread(
-                        dashboards().individual_allowed, binding["viewer"]
-                    )
-                ):
-                    raise web.HTTPError(403)
-                return binding
+            binding = await asyncio.to_thread(authorize_native, identifier, sid)
+            account = binding["account"]
+            if person.name not in {binding["viewer"], account} or not has_scope(
+                f"access:servers!server={account}/", self.parsed_scopes, db=self.db
+            ):
+                raise web.HTTPError(403)
+            return binding
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403, "Dashboard permission unavailable") from None
 
@@ -356,21 +377,9 @@ class AuthorizationHandler(APIHandler):
             and isinstance(body["query"], str)
             and re.fullmatch(r"[0-9a-f]{32}", body["query"])
         ):
-            with dashboards().registry() as registry:
-                current = registry.authorize_session(identifier, self.get_query_argument("session"))
-                if current != binding:
-                    raise web.HTTPError(403)
-                digest = registry.db.execute(
-                    "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
-                ).fetchone()[0]
-                registry.event(
-                    binding["viewer"],
-                    identifier,
-                    "dashboard_" + body["event"] + ":" + body["query"],
-                    self.get_query_argument("session"),
-                    digest,
-                )
-                registry.db.commit()
+            await asyncio.to_thread(
+                query_event, identifier, self.get_query_argument("session"), binding, body
+            )
         else:
             raise web.HTTPError(400)
         self.set_header("Cache-Control", "no-store")

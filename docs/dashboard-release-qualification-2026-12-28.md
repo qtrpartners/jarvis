@@ -1,8 +1,32 @@
 # Dashboard release qualification — December 28 UTC
 
-Status: DASH-002 has native component evidence. Full service, ten-viewer/load,
-provider and pilot acceptance remain open; the cold-admission continuation needs
-its own passing native run.
+Status: DASH-002 has native component evidence. Ten active viewers now pass cold
+readiness, but warm p95 fails. Full load, service, provider and pilot acceptance
+remain open; the asynchronous authority continuation needs its own passing run.
+
+## Latest load checkpoint
+
+Source `175a9f529e5faeba06cddfd679251dee991ce646`, CI merge
+`523b441eeeaa1b7e939e0343d496e25e4a9bf478`, image
+`sha256:cc486ba5f50a404a2b9369c2f5af82d86389db3651394ac4fcc533d54fdabe64`.
+[Workflow 52226409944](https://github.com/qtrpartners/jarvis/actions/runs/52226409944)
+passes two-viewer and transaction cases again. The
+[original failed load report](evidence/research/dash002-2026-12-28/source175-load-failed.json)
+records ten distinct running sessions, all cold starts within 31.253 seconds,
+the eleventh admission denied, and warm p95 **3.981 seconds**, exceeding the
+unchanged two-second target. Ten actual activity rounds prevented idle expiration;
+all task-owned resources were removed. This is a failed load qualification.
+
+The [original transaction](evidence/research/dash002-2026-12-28/source175-release-transaction.json)
+records publication 9.994 seconds, cancellation 0.430 seconds, hanging-candidate
+termination 120.288 seconds and independent registry/controller recovery 11.152
+seconds. [Provenance](evidence/research/dash002-2026-12-28/source175-provenance.json)
+binds the three unchanged reports to the exact artifact. Synchronous native session
+authorization and query-audit writes shared the Hub event loop. The continuation
+dispatches these to worker threads while retaining fresh native checks and keeping
+Hub ORM/scope state on the event loop. It adds no permission cache or relaxed target.
+
+## Previous checkpoint
 
 Source `95e6633a09594ed223a64d3d3b38dffd69445df6`, CI merge
 `0465b73f7312be6370bc0dd579ef47ec95278a75`, frozen core image

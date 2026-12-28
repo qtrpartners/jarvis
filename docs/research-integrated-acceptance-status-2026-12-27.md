@@ -2,6 +2,14 @@
 
 ## Latest native release checkpoint — December 28 UTC
 
+Source `175a9f5` reaches ten distinct running viewers, cold readiness at most
+31.253 seconds and denial of an eleventh admission, but fails warm p95 at 3.981
+seconds against the retained two-second target. Two-viewer and release/recovery
+cases pass again; all original reports and exact artifact provenance are retained
+in the [qualification record](dashboard-release-qualification-2026-12-28.md).
+The current continuation moves synchronous native authorization/audit work off the
+shared Hub event loop. Its new native run is required; no load acceptance is claimed.
+
 [The native qualification record](dashboard-release-qualification-2026-12-28.md)
 retains source `95e6633` and its exact CI merge/image identities. The two-viewer
 owner HTTP flow and real release transaction pass, including cancellation,
