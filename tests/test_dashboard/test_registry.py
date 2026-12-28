@@ -158,3 +158,25 @@ def test_runtime_cannot_exceed_reviewed_release_lease(dashboard):
     )
     with f["publisher"]() as author, pytest.raises(ResearchError):
         author.prepare(shorter, "dashboard_retention_v1")
+
+
+def test_registered_ungranted_third_user_has_no_app_or_raw_source_access(dashboard):
+    from jobs.common.dashboard.store import Registry
+    from jobs.common.workspaces.models import WorkspaceError
+
+    f = dashboard
+    _, review = publish(f)
+    activate(f, review)
+    third = f["workspace_users"]["third"]
+    assert f["controller"]("SELECT workspace_live(%s,%s)", (third.username, f["app"].hub)) == (
+        True,
+    )
+    assert not allowed(f, "third")
+    with Registry(f["config"], f["dashboard_env"]) as registry, pytest.raises(WorkspaceError):
+        registry.viewer_account(third.username, f["app"].id)
+    source = next(iter(third.analysis.data.sources.values()))
+    assert f["source_admin"].execute(
+        "SELECT has_table_privilege(%s,'derived_bars','SELECT')",
+        (source.user,),
+    ).fetchone() == (False,)
+    f["source_admin"].commit()

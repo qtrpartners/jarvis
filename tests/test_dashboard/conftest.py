@@ -73,7 +73,17 @@ def dashboard(workspace):
     suffix = uuid.uuid4().hex[:8]
     roles = {
         key: "dash_" + key + "_" + suffix
-        for key in ("reader_a", "reader_b", "auditor_a", "auditor_b", "auth_a", "auth_b")
+        for key in (
+            "reader_a",
+            "reader_b",
+            "reader_c",
+            "auditor_a",
+            "auditor_b",
+            "auditor_c",
+            "auth_a",
+            "auth_b",
+            "auth_c",
+        )
     }
     for key, role in roles.items():
         f["admin"].execute(
@@ -85,17 +95,18 @@ def dashboard(workspace):
     accounts = {}
     environments = {}
     try:
-        for label in ("a", "b"):
+        for label in ("a", "b", "c"):
             f["source_admin"].execute(
                 sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(
                     sql.Identifier(roles["reader_" + label])
                 )
             )
-            f["source_admin"].execute(
-                sql.SQL(
-                    "GRANT SELECT ON derived_bars,derived_positions,derived_publications TO {}"
-                ).format(sql.Identifier(roles["reader_" + label]))
-            )
+            if label != "c":
+                f["source_admin"].execute(
+                    sql.SQL(
+                        "GRANT SELECT ON derived_bars,derived_positions,derived_publications TO {}"
+                    ).format(sql.Identifier(roles["reader_" + label]))
+                )
             db.execute(
                 sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(
                     sql.Identifier(roles["auditor_" + label])
@@ -108,9 +119,9 @@ def dashboard(workspace):
             )
         f["source_admin"].commit()
         secret_map = json.loads(f["controller_env"]["RP_WORKSPACE_TEST_SECRETS"])
-        for label, human in (("a", "alice"), ("b", "bob")):
+        for label, human in (("a", "alice"), ("b", "bob"), ("c", "third")):
             raw = f["workspace_users"]["alice"].analysis.model_dump(mode="json")
-            raw["principal"] = "dashboard_demo"
+            raw["principal"] = "denied_viewer" if label == "c" else "dashboard_demo"
             for source in raw["data"]["sources"].values():
                 source.update(user=roles["reader_" + label], credential_env="REX008_DASH_READER")
             raw["audit"].update(
@@ -152,9 +163,10 @@ def dashboard(workspace):
                     "GRANT INSERT ON research_governance_event,research_observation TO {}"
                 ).format(who)
             )
-            grant_runtime(db, login)
+            if label != "c":
+                grant_runtime(db, login)
             for dataset, mapping in analysis.data.datasets.items():
-                if dataset not in {"ohlcv_hourly", "positions"}:
+                if label == "c" or dataset not in {"ohlcv_hourly", "positions"}:
                     continue
                 db.execute(
                     "INSERT INTO research_dataset_grant VALUES(%s,%s,%s,%s,100,100)",
@@ -179,17 +191,25 @@ def dashboard(workspace):
                 for key, role in bindings.items()
             }
             secret_map.update({refs[key]: value for key, value in values.items()})
+            username = "denied_" + suffix if label == "c" else "dash_" + label + "_" + suffix
             user = WorkspaceUser(
-                username="dash_" + label + "_" + suffix,
+                username=username,
                 hub=app.hub,
-                subject=f["workspace_users"][human].username,
-                issuer="jarvis-dashboard/" + app.hub + "/" + app.id,
-                uid=100201 + (label == "b"),
-                policy_id=policy.id,
+                subject=username if label == "c" else f["workspace_users"][human].username,
+                issuer=(
+                    f["config"].auth_issuer
+                    if label == "c"
+                    else "jarvis-dashboard/" + app.hub + "/" + app.id
+                ),
+                uid=100003 if label == "c" else 100201 + (label == "b"),
+                policy_id=f["workspace_policy"].id if label == "c" else policy.id,
                 analysis=analysis,
                 secret_refs=refs,
             )
             workspace_admin.user(db, user)
+            if label == "c":
+                f["workspace_users"][human] = user
+                continue
             admin.viewer(
                 db,
                 Viewer(

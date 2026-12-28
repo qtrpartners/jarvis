@@ -41,6 +41,19 @@ async def browsers(f, config, evidence):
     with f["publisher"]() as author:
         author.grant(f["app"].hub, f["app"].id, "user", f["workspace_users"]["alice"].username)
         author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
+    # The reviewed app disclosure is independent of Bob's private raw-data
+    # rights. Remove the latter; the app must use its distinct app login.
+    from psycopg import sql
+
+    f["owner"].execute("DELETE FROM research_dataset_grant WHERE login=%s", (f["roles"]["bob"],))
+    for source in f["workspace_users"]["bob"].analysis.data.sources.values():
+        f["source_admin"].execute(
+            sql.SQL(
+                "REVOKE SELECT ON derived_bars,derived_positions,derived_publications FROM {}"
+            ).format(sql.Identifier(source.user))
+        )
+    f["owner"].commit()
+    f["source_admin"].commit()
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, args=["--no-sandbox"])
         contexts, pages = [], []
@@ -210,10 +223,39 @@ async def browsers(f, config, evidence):
                     await asyncio.gather(widget, rejected, return_exceptions=True)
                 expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
                 await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
+                await page.get_by_text(
+                    "Pinned known-at: " + f["release"].manifest.request.known_at.isoformat(),
+                    exact=True,
+                ).wait_for(timeout=5000)
                 cold = time.monotonic() - started
                 assert cold <= 120
                 evidence.setdefault("cold_seconds", []).append(round(cold, 3))
             evidence["two_individual_browser_logins"] = True
+            evidence["app_disclosure_without_personal_raw_grants"] = True
+            third_context = await browser.new_context()
+            contexts.append(third_context)
+            third_page = await third_context.new_page()
+            await third_page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
+            await third_page.locator('input[name="username"]').fill(
+                f["workspace_users"]["third"].username
+            )
+            await third_page.locator('input[name="password"]').fill("fixture-third-only")
+            await third_page.locator('input[type="submit"],button[type="submit"]').first.click()
+            await third_page.wait_for_url("**/hub/home", timeout=30000)
+            ungranted = await third_page.goto(config.public_url + "/hub/dashboards/" + f["app"].id)
+            assert ungranted is not None and ungranted.status == 403
+            from tests.test_collaboration.test_linux import token
+
+            third_token = token(
+                "sqlite:///" + str(config.root / "hub.sqlite"),
+                f["workspace_users"]["third"].username,
+            )
+            async with httpx.AsyncClient(
+                trust_env=False, timeout=10, headers={"Authorization": "token " + third_token}
+            ) as outsider:
+                copied = await outsider.get(pages[0].url)
+                assert copied.status_code == 403
+            evidence["registered_ungranted_third_and_copied_route_denied"] = True
             await pages[0].get_by_role("slider").focus()
             await pages[0].keyboard.press("ArrowRight")
             await (
@@ -232,8 +274,6 @@ async def browsers(f, config, evidence):
                 == 1
             )
             evidence["independent_native_query_widget_state"] = True
-            from tests.test_collaboration.test_linux import token
-
             alice_token = token(
                 "sqlite:///" + str(config.root / "hub.sqlite"),
                 f["workspace_users"]["alice"].username,

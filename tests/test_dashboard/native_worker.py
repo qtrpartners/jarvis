@@ -18,7 +18,10 @@ def _():
     dashboard = context()
     scale = mo.ui.slider(1, 9, value=2, label="Scale")
     mo.vstack([mo.md("Synthetic fixture dashboard"),
-               mo.md(dashboard.provenance["notice"]), scale])
+               mo.md(dashboard.provenance["notice"]),
+               mo.md("Pinned known-at: " + dashboard.provenance["known_at"]),
+               mo.md(" | ".join(item["dataset"] + ": " + item["snapshot"] + "/" + item["revision"]
+                                for item in dashboard.provenance["inputs"])), scale])
     return dashboard, mo, scale
 
 @app.cell
