@@ -161,6 +161,65 @@ def require_reviewed_ci():
     )
 
 
+def validate_observation(result, date, plan):
+    assert result["checks_passed"] and result["pilot_observation"]
+    assert result["working_date"] == date
+    assert not result["accepted"] and result["human_review"] == "pending"
+    validate_full_operations(result, plan)
+
+
+def validate_full_operations(result, plan):
+    operations = result["release_controls"]
+    assert all(
+        operations[key]
+        for key in (
+            "unhealthy_candidate_preserves_release",
+            "successful_update",
+            "current_grant_rollback",
+        )
+    )
+    assert 0 <= operations["candidate_cancellation_seconds"] <= 30
+    recovery = result["registry_recovery"]
+    assert 0 <= recovery["rpo_seconds"] <= 300 and 0 <= recovery["rto_seconds"] <= 900
+    assert all(
+        recovery[key]
+        for key in (
+            "stale_grants_blocked",
+            "current_revocation_replayed",
+            "reviewed_metric_reproduced",
+            "charges_retained",
+        )
+    )
+    viewers = result["viewers"]
+    batches = viewers["https_load_batch_p95_seconds"]
+    assert len(batches) == 5 and all(0 <= value <= 2 for value in batches)
+    assert viewers["independent_widgets"] and viewers["allowed_viewers"] == 2
+    assert len(viewers["cold_seconds"]) == 2
+    assert all(0 <= value <= 120 for value in viewers["cold_seconds"])
+    assert 0 <= result["ten_viewer_phase_including_admission_seconds"] <= 900
+    absolute = result["absolute_lease"]
+    assert absolute["configured_ttl_seconds"] == 900
+    assert (
+        absolute["actual_duration_not_accelerated"]
+        and absolute["expired_tokens_denied"]
+    )
+    assert absolute["active_widget_rounds"] > 0 and absolute["terminal_states"] == [
+        "ttl",
+        "ttl",
+    ]
+    assert len(absolute["cleanup_lag_seconds"]) == 2
+    assert all(-1 <= value <= 5 for value in absolute["cleanup_lag_seconds"])
+    cleanup = result["cleanup"]
+    assert cleanup["cleanup"] == {"containers": 0, "networks": 0, "home_images": 0}
+    assert (
+        cleanup["live_registry_sessions"] == 0
+        and cleanup["final_state"] == "unpublished"
+    )
+    for name, digest in result["harness_sha256"].items():
+        assert plan["harness_sha256"][name] == digest
+    assert set(result["harness_sha256"]) == HARNESS_NAMES - {"collect_pilot.py"}
+
+
 def collect(date, output):
     command = (
         "sudo env PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
@@ -211,6 +270,17 @@ def execute(now):
     date, deadline = selected
     require_reviewed_ci()
     plan = json.loads((ROOT / "pilot-launch-plan.json").read_text())
+    assert (
+        hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        == plan["observer_sha256"]
+    )
+    assert (
+        hashlib.sha256((ROOT / "observer-qualified.json").read_bytes()).hexdigest()
+        == plan["qualification_sha256"]
+    )
+    assert set(plan["infrastructure_sha256"]) == {"main.tf", ".terraform.lock.hcl"}
+    for name, digest in plan["infrastructure_sha256"].items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
     assert (
         plan["dates"] == sorted(DATES)
         and plan["gcp_cap_usd"] == 11
@@ -365,17 +435,7 @@ def execute(now):
         else:
             raise TimeoutError("pilot did not finish with cleanup margin")
         result = collect(date, output)
-        assert (
-            result["checks_passed"]
-            and result["pilot_observation"]
-            and result["working_date"] == date
-        )
-        assert not result["accepted"] and result["human_review"] == "pending"
-        assert result["cleanup"]["cleanup"] == {
-            "containers": 0,
-            "networks": 0,
-            "home_images": 0,
-        }
+        validate_observation(result, date, plan)
     except Exception as error:
         failure = type(error).__name__
         with suppress(Exception):

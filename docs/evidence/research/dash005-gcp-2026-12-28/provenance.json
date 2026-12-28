@@ -99,6 +99,10 @@
       "bytes": 13796,
       "sha256": "ea411e5e6d0adf29e5f3dd99087ae7f866871f15303fb7fa2590464f7d5ae709"
     },
+    "dashboard-schedules.json": {
+      "bytes": 2202,
+      "sha256": "6400f1806b8975533f6eace28306d8cc0395837db27f7f54a7346883435a74a7"
+    },
     "extra-disk-cleanup.json": {
       "bytes": 298,
       "sha256": "7415dbf0bb7d63e236893e0c2b7a7116d34ea2bf743e453294b992d316e5dc6b"
@@ -124,8 +128,8 @@
       "sha256": "d66bcb91788ddc265ddaafadb4fc5ce876d02d7ae95322be30729e0e5fb109a9"
     },
     "harness/README.md": {
-      "bytes": 2456,
-      "sha256": "e31c972ae36646e3dc63835a20a944fd0cf16440f935afa6bbeb6cc0e330c990"
+      "bytes": 2611,
+      "sha256": "7ffd220228d7c51aa0d74d47978c8a95df45af404f8c1888e597febc7282bd24"
     },
     "harness/bootstrap_restore.py.txt": {
       "bytes": 8891,
@@ -135,13 +139,17 @@
       "bytes": 1365,
       "sha256": "c82964ecd89c014e1fdbe93d6d7c0ce5401394cf95631f59c9139b11505bc64c"
     },
+    "harness/complete_ci_integration.py.txt": {
+      "bytes": 5551,
+      "sha256": "e8ca83e522a68b2a8ea930d8d5997fdf2f6833d893c65abb2808beea78730c44"
+    },
     "harness/install-backup-timer.sh": {
       "bytes": 1658,
       "sha256": "a7e718b205e7dcd8b946412e0089f0bd07c21ee14a0a55767859303aee314026"
     },
     "harness/pilot_observer.py.txt": {
-      "bytes": 17276,
-      "sha256": "b604730506fee48b18587d584b2d762b0be2744c5218b85c4008d6705f091686"
+      "bytes": 19748,
+      "sha256": "9dde8e34392afb2bc3c5746059fc92295a743c0b37adef5fb1c70af9eca2339d"
     },
     "harness/provider_backup.py.txt": {
       "bytes": 12797,
@@ -162,6 +170,10 @@
     "harness/provider_runtime.py.txt": {
       "bytes": 19161,
       "sha256": "b18bd52251b1888bc93e8bd840c293fd19c9653476b19c1fb8488faacc4da4a6"
+    },
+    "harness/register_dashboard_schedules.py.txt": {
+      "bytes": 3322,
+      "sha256": "611c238243a6129c5102cbf5a3fa0727f9cc9823b2570152dd62de4215112513"
     },
     "harness/reserve.py.txt": {
       "bytes": 2427,
@@ -190,6 +202,10 @@
     "https-readiness-retest-failed.log": {
       "bytes": 1515,
       "sha256": "ef8e6e99ba95a0379e33bbe1d641a370d0e2c21c88bb53e2a3883ad59ce6ddcc"
+    },
+    "human-ci-approval.json": {
+      "bytes": 645,
+      "sha256": "6457908dbcd7c2171566f590dfb4f2fe64ff1004ae4a1db2df38a7bbbaeaadca"
     },
     "human-integration-approval.json": {
       "bytes": 688,
@@ -267,6 +283,10 @@
       "bytes": 468,
       "sha256": "499dd7bd22f671f226ab6b8c32cb8b642ec3c9d556b393c7e9f9be430792e70f"
     },
+    "pilot-launch-plan.json": {
+      "bytes": 1956,
+      "sha256": "0598c257e97151ef600f84731483727353efa91f3778e883f6b195ef2ad3eb90"
+    },
     "pilot-preflight-full.json": {
       "bytes": 4544,
       "sha256": "c9d3f788966fdc64a92b69eb2e0e76a762cc6f34d0375ca2efc386b0e4c6a09d"
@@ -288,8 +308,8 @@
       "sha256": "fadcfd301e746ac37bf1bfe503abd97c30f33b682e1b01c629fe2caf338f75c3"
     },
     "proposed-ci-result.json": {
-      "bytes": 620,
-      "sha256": "4773959e534aeef75b79dfa4e6817af928aaf9ea77a901f596b32f99c8580690"
+      "bytes": 751,
+      "sha256": "3062d92836a8cdd474d889071f19eaf9924a11b00b9576a4a5f3cfc59a2fa9e3"
     },
     "provider-cleanup-proof.json": {
       "bytes": 562,

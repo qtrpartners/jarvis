@@ -314,11 +314,44 @@ The [new dashboard report](evidence/research/dash005-gcp-2026-12-28/ci-proposal-
 explicitly reports functional scope and `performance_qualified: false`; it is
 not substituted for the approved fixed-host capacity measurements. Twenty-five
 focused guards pass. Forty-five PR checks pass; a macOS Intel check cancelled
-before execution has one targeted retry pending. Human approval of the changed
-CI interpretation, remaining checks and integration are still required before
-pilot launch. [Exact CI identities](evidence/research/dash005-gcp-2026-12-28/proposed-ci-result.json)
+before execution has one targeted retry pending. Joshua subsequently explicitly approved this exact head, conditional on all
+46 checks passing. Remaining CI/integration and passing main checks are still
+required before pilot launch. [Exact CI identities](evidence/research/dash005-gcp-2026-12-28/proposed-ci-result.json)
 retain this scope.
 
 The [final post-rehearsal inventory](evidence/research/dash005-gcp-2026-12-28/final-rehearsal-resource-inventory.json)
 records retained quantities after the final backup and verifies the host is
 terminated. It does not claim invoice reconciliation or completed retention cleanup.
+
+
+## Conditional integration and pilot schedules
+
+The [exact-head owner approval](evidence/research/dash005-gcp-2026-12-28/human-ci-approval.json)
+is recorded separately from pilot acceptance. Two additional operator-Mac jobs
+are [registered](evidence/research/dash005-gcp-2026-12-28/dashboard-schedules.json):
+the integration watcher checks every two minutes and can merge only #157 at
+`1fbae5c6df96b317f67e66b313abf30b64215d1a` against tested base `d109dbb`, with
+all 46 checks successful. It uses the exact-head merge guard, verifies the merged
+tree and records the result; it supplies no GitHub human review and never bypasses
+a required check. Head/base drift, previous failed attempt or missing approval
+blocks mutation. It retires after successful integration or the pilot calendar.
+
+The separate dashboard observer is registered for **14:00–15:00 Eastern** on
+December 28–31 and January 4. Before any cloud command it requires the actual
+approved integration, matching main revision and all 46 successful main checks.
+The [frozen launch plan](evidence/research/dash005-gcp-2026-12-28/pilot-launch-plan.json)
+pins the qualified harness, observer, infrastructure, source/image, dates, strict
+nine-hour total reservation, one-hour windows, ten-viewer/900-second phase and
+two-second p95 target. It verifies planned host/disk/stop identity and waits for
+real IAP readiness inside the same lease. Complete observations must retain all
+release, restore, five-batch load, unaccelerated 900-second expiry and zero-cleanup
+gates; a partial operations result cannot qualify. Four rejection probes block
+slow final batch, short TTL, cleanup residue and wrong harness. Three observer,
+two reservation and four retention guard tests pass; integration predicate tests
+reject incomplete, failed, cancelled, skipped and changed-head/base checks.
+
+Both jobs require the operator Mac awake, connected and authorized. A missing
+clearance or late/missed window stays blocked/missed; dates are never backfilled
+or silently replaced. The observer retires January 5. Registration is not an
+observation: all five dated dashboard observations and explicit acceptance remain
+pending, and the editor's existing observer is unchanged.

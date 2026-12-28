@@ -4,7 +4,7 @@ Status: calendar, exact isolated GCP deployment, USD 11 regional cap and private
 hostname/TLS reference approved. Fixed-host component and private-TLS load,
 clean-host recovery, idle/reconnect and release controls pass. Human-approved
 #154 and #156 are integrated in order. Full observer rehearsal passes; post-merge CI correction and review
-remain open before launch. No dashboard observer is registered and no
+remain open before launch. A guarded local dashboard observer is registered; no
 pilot observation has been collected. This pilot is separate from JPR-030's editor pilot.
 
 ## Calendar and authority
@@ -41,8 +41,15 @@ USD 5 cleanup and leaves USD 9 uncommitted within USD 25. Task-owned GCP resourc
 have launched for qualification. The [fixed-host and recovery record](dashboard-gcp-qualification-2026-12-28.md)
 keeps those preparation events separate from actual pilot observations.
 The separate dashboard window is planned for 14:00–15:00 Eastern on each approved
-date, after the editor's 10:00 observer. Freeze the qualified deployment and
-observer before registration; no dashboard observer is registered yet.
+date, after the editor's 10:00 observer. The qualified deployment/harness and
+local runner are frozen in the [launch plan](evidence/research/dash005-gcp-2026-12-28/pilot-launch-plan.json).
+The [registered local schedule](evidence/research/dash005-gcp-2026-12-28/dashboard-schedules.json)
+checks actual approved #157 integration and all 46 passing main checks before
+any cloud command. Missing/failed clearance records a blocked window with no
+paid launch. A separate two-minute local watcher may integrate only the exact
+approved #157 head against its tested base after all 46 PR checks pass. Both
+jobs depend on an awake, connected, authorized operator Mac. The observer never
+backfills dates or supplies human acceptance.
 
 ## Independent observation record
 

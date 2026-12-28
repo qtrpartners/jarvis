@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-28T16:50:42.695043+00:00",
+  "authority": "explicit user approval in this conversation",
+  "pr": 157,
+  "approved_head": "1fbae5c6df96b317f67e66b313abf30b64215d1a",
+  "decision": "Approve this exact revision, subject to all required checks passing",
+  "required_checks": 46,
+  "changes_approved": [
+    "shared-runner dashboard CI functional-only, performance_qualified=false",
+    "unchanged two-second fixed-host/pilot capacity gate",
+    "independent native kernel shell/IOPub readiness with unchanged budgets"
+  ],
+  "github_approval_review_submitted": false,
+  "integrated": false,
+  "pilot_acceptance": false
+}
