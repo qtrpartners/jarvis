@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-12-29T22:35:23.158848+00:00",
+  "scope": "read-only source/controlled-CI report review; no new native test or GCP run",
+  "baseline": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "same_tree_as_tested_merge": "c0286ad4a6a410bc6131d2a2b48ddae795414733",
+  "CI_cases_reverified": 9,
+  "CI_failures_errors_skips": 0,
+  "archive_digests_verified": 3,
+  "functional_report_replays_passed": 3,
+  "capacity_report_replays_rejected": 3,
+  "jobs_files_compared": 121,
+  "unchanged_jobs_files": 116,
+  "changed_jobs_files": 5,
+  "provider_functions_changed": [
+    "snapshot",
+    "restore"
+  ],
+  "scheduled_manifest_unchanged": "1bdf2fbf78fee7ec163126f94fe2e75f501b8e5c74888290fd9cf9c423601f2e",
+  "GCP_starts": 0,
+  "resource_or_browser_settings_changed": false,
+  "owner_acceptance": false
+}

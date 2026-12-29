@@ -49,7 +49,7 @@ required client/support cells and normal merge review have an explicit dispositi
 | Candidate and approved evidence bundle | Exact commit, artifact/manifest identities and permanent evidence links; pending |
 | Accepted browser/OS versions and support window | Named measured cells, support policy and owned unresolved cells; pending |
 | Security/data review | Current grants, revocation, isolation, snapshot custody and restore compatibility disposition; pending |
-| Operations review | Load/recovery source applicability, guide approval, resource cleanup, retention and monitoring/support ownership; pending |
+| Operations review | [Technical source-applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md) complete; owner disposition of current capacity/physical-recovery boundaries, guide approval, cleanup, retention and monitoring/support ownership pending |
 | Merge review | Exact candidate decision and post-merge CI/evidence binding as applicable; pending |
 | Owner decision | Approve, approve with explicitly owned risks, or block; named owner, timestamp and exact scope; pending |
 

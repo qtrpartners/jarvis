@@ -64,7 +64,10 @@ an exercised physical recovery. Follow the release guide's offline recovery bloc
 current-authority reconciliation and fresh independent review/readiness before
 reactivation. Historical [provider recovery evidence](dashboard-gcp-qualification-2026-12-28.md)
 retains its own source, snapshot, RPO/RTO and failure boundaries; these client tests
-do not provide a new physical restore measurement.
+do not provide a new physical restore measurement. The
+[current source-applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md)
+records exact-candidate native CI registry recovery and the remaining fixed-host/
+physical-provider boundaries.
 
 ## Bounded qualification and escalation
 

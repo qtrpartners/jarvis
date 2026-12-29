@@ -1,0 +1,94 @@
+{
+  "browser": "chromium",
+  "client": {
+    "browser": "chromium",
+    "browser_version": "145.0.7632.6",
+    "os": "Linux",
+    "os_release": "7.0.0-1018-aws",
+    "os_version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026",
+    "architecture": "x86_64",
+    "native_safari": false,
+    "provider_acceptance": false
+  },
+  "artifact_id": 18183546142,
+  "artifact_name": "rex008-dashboard-chromium-f0244150626c306a8f225771a3fb78632039c63a",
+  "workflow_run": {
+    "id": 52609798542,
+    "repository_id": 1345495849,
+    "head_repository_id": 1345495849,
+    "head_branch": "test/dash006-private-gcp-browsers-20261228",
+    "head_sha": "46add404b976d3401d9ae0ba832802b66f2c1bb1"
+  },
+  "archive_digest": "sha256:ebe8dd883c1b931f3442798a971cc938cc514139fd7130519e5b60a0feb08a23",
+  "source_report_sha256": {
+    "dashboard-native-slice.json": "50d94063ff308dca1571bc994e4a48139f09b3ec600d5eee8cd5f9d7530bbace",
+    "dashboard-native-load.json": "473c6e7ee9e9d066f3c453717b42ebefb412a9f27059b1c9708fa6b575db2e4a",
+    "dashboard-release-transaction.json": "4d83aefcb6368963a7c18036faa34dff1f60df70c38a852c571c3e23e625a725",
+    "native-linux-tests.xml": "cd698710158f49adae2eb63dbd79856f22059b14208675cd8e20acb54eb0f5e4"
+  },
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "fixture_image": "sha256:5bb7d8c26f9f2b26adffa32b6b8e0fc85030a635f51e3971b84fc05fc15df6ad",
+  "qualified_two_viewer_slice": true,
+  "update_and_rollback_reopen_both_viewers": true,
+  "publish_old_route_statuses": [
+    403,
+    403
+  ],
+  "rollback_old_route_statuses": [
+    403,
+    403
+  ],
+  "qualified_ten_viewer_functional": true,
+  "load_qualification": {
+    "scope": "functional",
+    "performance_qualified": false,
+    "warm_p95_target_seconds": 2,
+    "capacity_minimum_cpus": 16,
+    "capacity_minimum_memory_bytes": 64424509440
+  },
+  "cold_seconds": [
+    20.483,
+    22.698
+  ],
+  "five_ten_viewer_p95_seconds": [
+    2.0062270580001496,
+    2.0111579379999966,
+    1.9777245390000644,
+    1.9533905130001585,
+    1.5208543100002316
+  ],
+  "warm_batches": 5,
+  "matched_governed_queries": 50,
+  "eleventh_denied": true,
+  "host": {
+    "logical_cpus": 4,
+    "affinity_cpus": 4,
+    "memory_bytes": 16464277504
+  },
+  "group_revocation_preserves_nine": true,
+  "source_revocation_preserves_eight": true,
+  "unpublish_stops_eight": true,
+  "registry_restore": {
+    "scope": "owned PostgreSQL registry loss and replacement controller root",
+    "backup_bytes": 1550310,
+    "old_grants_blocked_before_reconciliation": true,
+    "retained_admission_counts_and_charges": true,
+    "elapsed_before_readiness_seconds": 0.7567759799999294,
+    "rto_seconds": 11.653132587000073
+  },
+  "qualified_release_transaction": true,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "owned_candidates_remaining": 0,
+  "projected_credentials_remaining": 0,
+  "offline_functional_report_replay": "PASS",
+  "offline_capacity_report_replay": "REJECTED_declared_host_or_latency_gate_not_met",
+  "service_or_provider_acceptance": false
+}

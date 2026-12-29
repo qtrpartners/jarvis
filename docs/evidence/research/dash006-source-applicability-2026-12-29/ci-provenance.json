@@ -1,0 +1,53 @@
+{
+  "run_url": "https://github.com/qtrpartners/jarvis/actions/runs/52609798542",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "tested_merge": {
+    "parents": [
+      "b27290f1f72a8fc8d67265fe7f82706b4f1682e2",
+      "46add404b976d3401d9ae0ba832802b66f2c1bb1"
+    ],
+    "sha": "f0244150626c306a8f225771a3fb78632039c63a",
+    "tree_sha": "c0286ad4a6a410bc6131d2a2b48ddae795414733"
+  },
+  "artifacts": [
+    {
+      "id": 18183875885,
+      "name": "rex008-dashboard-firefox-f0244150626c306a8f225771a3fb78632039c63a",
+      "digest": "sha256:93189ce03768abd1eaa62e3535249245811be9346e02847e238cee7c7bee013c",
+      "size_in_bytes": 21795,
+      "workflow_run": {
+        "id": 52609798542,
+        "repository_id": 1345495849,
+        "head_repository_id": 1345495849,
+        "head_branch": "test/dash006-private-gcp-browsers-20261228",
+        "head_sha": "46add404b976d3401d9ae0ba832802b66f2c1bb1"
+      }
+    },
+    {
+      "id": 18183546142,
+      "name": "rex008-dashboard-chromium-f0244150626c306a8f225771a3fb78632039c63a",
+      "digest": "sha256:ebe8dd883c1b931f3442798a971cc938cc514139fd7130519e5b60a0feb08a23",
+      "size_in_bytes": 21534,
+      "workflow_run": {
+        "id": 52609798542,
+        "repository_id": 1345495849,
+        "head_repository_id": 1345495849,
+        "head_branch": "test/dash006-private-gcp-browsers-20261228",
+        "head_sha": "46add404b976d3401d9ae0ba832802b66f2c1bb1"
+      }
+    },
+    {
+      "id": 18181549947,
+      "name": "rex008-dashboard-chrome-f0244150626c306a8f225771a3fb78632039c63a",
+      "digest": "sha256:5fd24ee3427a7f19679e5e8693b19ab5b1700b1cbdc8c1adc3e870edb5f6cad1",
+      "size_in_bytes": 21661,
+      "workflow_run": {
+        "id": 52609798542,
+        "repository_id": 1345495849,
+        "head_repository_id": 1345495849,
+        "head_branch": "test/dash006-private-gcp-browsers-20261228",
+        "head_sha": "46add404b976d3401d9ae0ba832802b66f2c1bb1"
+      }
+    }
+  ]
+}

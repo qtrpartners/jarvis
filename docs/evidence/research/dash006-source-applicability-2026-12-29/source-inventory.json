@@ -1,0 +1,623 @@
+{
+  "baseline": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "tested_merge": "f0244150626c306a8f225771a3fb78632039c63a",
+  "same_candidate_and_tested_merge_tree": "c0286ad4a6a410bc6131d2a2b48ddae795414733",
+  "jobs_file_count": 121,
+  "unchanged_jobs_files": 116,
+  "changed_runtime_files": [
+    "jobs/common/dashboard/hub.py",
+    "jobs/common/dashboard/store.py",
+    "jobs/common/workspaces/hub.py",
+    "jobs/common/workspaces/models.py",
+    "jobs/common/workspaces/store.py"
+  ],
+  "docker_dependency_lock_and_pyproject_unchanged": true,
+  "files": {
+    "jobs/__init__.py": {
+      "baseline_sha256": "35785c92c1821b01da07a486d011aaa3bfb653a0db609211b5182f3e0dd0eba2",
+      "candidate_sha256": "35785c92c1821b01da07a486d011aaa3bfb653a0db609211b5182f3e0dd0eba2",
+      "unchanged": true
+    },
+    "jobs/aws_release_probe.py": {
+      "baseline_sha256": "bb4051339691636d50b320b81ebe993d235d92a51c74c571727d676f08e43578",
+      "candidate_sha256": "bb4051339691636d50b320b81ebe993d235d92a51c74c571727d676f08e43578",
+      "unchanged": true
+    },
+    "jobs/aws_synthetic_canary.py": {
+      "baseline_sha256": "8204783c13aaaaecca7cc0027551527b628d7cbee6bde0f61012ecdca4dddc88",
+      "candidate_sha256": "8204783c13aaaaecca7cc0027551527b628d7cbee6bde0f61012ecdca4dddc88",
+      "unchanged": true
+    },
+    "jobs/build_pnl.py": {
+      "baseline_sha256": "79c3fd6f340dd5e9ad4ceb84549bfde537925c57cbfc5194c3d6dff11d8cbe5e",
+      "candidate_sha256": "79c3fd6f340dd5e9ad4ceb84549bfde537925c57cbfc5194c3d6dff11d8cbe5e",
+      "unchanged": true
+    },
+    "jobs/common/__init__.py": {
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    "jobs/common/alert_observer.py": {
+      "baseline_sha256": "fec54ee944558f6e9d2fbe3233808bca6064abb570e823d4db366c0a487063a6",
+      "candidate_sha256": "fec54ee944558f6e9d2fbe3233808bca6064abb570e823d4db366c0a487063a6",
+      "unchanged": true
+    },
+    "jobs/common/analysis.py": {
+      "baseline_sha256": "0b78adfb4efcdfdc752017d2fe43e075a8e7c6852c2fb3e4a3695dc77d44bd0b",
+      "candidate_sha256": "0b78adfb4efcdfdc752017d2fe43e075a8e7c6852c2fb3e4a3695dc77d44bd0b",
+      "unchanged": true
+    },
+    "jobs/common/aws_canaries.py": {
+      "baseline_sha256": "e1b1283a64d3c92fda86e9d2777fd468297c59ea7c6455f00934a672ac368cf3",
+      "candidate_sha256": "e1b1283a64d3c92fda86e9d2777fd468297c59ea7c6455f00934a672ac368cf3",
+      "unchanged": true
+    },
+    "jobs/common/canaries.py": {
+      "baseline_sha256": "1eb6b2a6238d019c541bc429d2f4ecf43a69a283f57f0112380f1b206fd01459",
+      "candidate_sha256": "1eb6b2a6238d019c541bc429d2f4ecf43a69a283f57f0112380f1b206fd01459",
+      "unchanged": true
+    },
+    "jobs/common/cloud.py": {
+      "baseline_sha256": "30753cacec61de19126624f176b59174b0a8b570da2f71618c9a456d3464386e",
+      "candidate_sha256": "30753cacec61de19126624f176b59174b0a8b570da2f71618c9a456d3464386e",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/__init__.py": {
+      "baseline_sha256": "e1d41223077de6dbe3d76e4f0377c8dfa8c08aec825510fb1fa9d199c960cec9",
+      "candidate_sha256": "e1d41223077de6dbe3d76e4f0377c8dfa8c08aec825510fb1fa9d199c960cec9",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/admin.py": {
+      "baseline_sha256": "797526331a2460faf93aff2ec38a51392bd530fdf505066f9936dacf67d19813",
+      "candidate_sha256": "797526331a2460faf93aff2ec38a51392bd530fdf505066f9936dacf67d19813",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/broker.py": {
+      "baseline_sha256": "0205968d6efec03075f70aaf319ccfee23c75521999b2a7dc4771b04a847972a",
+      "candidate_sha256": "0205968d6efec03075f70aaf319ccfee23c75521999b2a7dc4771b04a847972a",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/hub.py": {
+      "baseline_sha256": "ba966754f416a406ed597d1500f0533948acef7c4cf821b233a144ff40ca01a8",
+      "candidate_sha256": "ba966754f416a406ed597d1500f0533948acef7c4cf821b233a144ff40ca01a8",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/models.py": {
+      "baseline_sha256": "f298f6c8df7f3358ca8bdd67de93b97a3848e46f2a3c5e61f350e98ffb3e9b6b",
+      "candidate_sha256": "f298f6c8df7f3358ca8bdd67de93b97a3848e46f2a3c5e61f350e98ffb3e9b6b",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/schema.sql": {
+      "baseline_sha256": "7dc8658c46f5af44181a409ec873cc7701f94fb69ff4a8a0bd7caa38c34046c1",
+      "candidate_sha256": "7dc8658c46f5af44181a409ec873cc7701f94fb69ff4a8a0bd7caa38c34046c1",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/server.py": {
+      "baseline_sha256": "06e6e7244e6f20ed7beca06061a1f7a6d2e189680c2f4a425b47733719fb7df3",
+      "candidate_sha256": "06e6e7244e6f20ed7beca06061a1f7a6d2e189680c2f4a425b47733719fb7df3",
+      "unchanged": true
+    },
+    "jobs/common/collaboration/store.py": {
+      "baseline_sha256": "e2fc3032422f0aff5d2bb6b94797dd7b2b56842ce56ce1fe17603183f85250c1",
+      "candidate_sha256": "e2fc3032422f0aff5d2bb6b94797dd7b2b56842ce56ce1fe17603183f85250c1",
+      "unchanged": true
+    },
+    "jobs/common/config.py": {
+      "baseline_sha256": "81ca9e8816db3e54be1897bd1932737bcbf6bd4d71d475d01f24503f7461d703",
+      "candidate_sha256": "81ca9e8816db3e54be1897bd1932737bcbf6bd4d71d475d01f24503f7461d703",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/__init__.py": {
+      "baseline_sha256": "24c26836797ab9def7765ec99087dfa7ef008ae88d02c92860a351d2ba2be1fc",
+      "candidate_sha256": "24c26836797ab9def7765ec99087dfa7ef008ae88d02c92860a351d2ba2be1fc",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/admin.py": {
+      "baseline_sha256": "e364e94316fba15920e386e3e486c53d3e0b37149a267bc1141e6d68543e72f3",
+      "candidate_sha256": "e364e94316fba15920e386e3e486c53d3e0b37149a267bc1141e6d68543e72f3",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/broker.py": {
+      "baseline_sha256": "306cd467a086b5b3f7aa6abf840264f9f8c2240d6370d67779ff317e789629ce",
+      "candidate_sha256": "306cd467a086b5b3f7aa6abf840264f9f8c2240d6370d67779ff317e789629ce",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/descriptor.py": {
+      "baseline_sha256": "cf7da783d3035e44b4c86dd87bb58404593d5ac14e5fdd4365e58d9cb914ade3",
+      "candidate_sha256": "cf7da783d3035e44b4c86dd87bb58404593d5ac14e5fdd4365e58d9cb914ade3",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/hub.py": {
+      "baseline_sha256": "e757712ae3f5a069e955ef05cd253b24b6f8e1fa164073b2e39b84ae3650e8ae",
+      "candidate_sha256": "a371aa73d3577c268776a14a652b32922807e481807843e8e0431b066f17d19c",
+      "unchanged": false
+    },
+    "jobs/common/dashboard/launcher.py": {
+      "baseline_sha256": "3f7dceb62cd62f269120ad7ad7128b461e3d3f951fe16c12d5902647aab45ac6",
+      "candidate_sha256": "3f7dceb62cd62f269120ad7ad7128b461e3d3f951fe16c12d5902647aab45ac6",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/lifecycle.py": {
+      "baseline_sha256": "8fa7e989a96eede93c19a3094676b606a20d62d151bb98b6386940b4bc4366ff",
+      "candidate_sha256": "8fa7e989a96eede93c19a3094676b606a20d62d151bb98b6386940b4bc4366ff",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/migrations/0002_release_readiness.sql": {
+      "baseline_sha256": "b8c6cff47e1730964fc7856a313af215ba7ced3263444eeb9ac9173768082bd0",
+      "candidate_sha256": "b8c6cff47e1730964fc7856a313af215ba7ced3263444eeb9ac9173768082bd0",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/migrations/0003_capacity_and_recovery.sql": {
+      "baseline_sha256": "e2a3380e4ef2ed5f12ac1197625d785891774ac0fe25d7672634b74dee971d77",
+      "candidate_sha256": "e2a3380e4ef2ed5f12ac1197625d785891774ac0fe25d7672634b74dee971d77",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/models.py": {
+      "baseline_sha256": "80a6a6a513958595814eda53c4331c79a935c7d693300ee33a32141c91f922a2",
+      "candidate_sha256": "80a6a6a513958595814eda53c4331c79a935c7d693300ee33a32141c91f922a2",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/parameters.py": {
+      "baseline_sha256": "7cba89664c6da85a833528ec2badcaa5752719f23d940b95ffcb5e14f35f1954",
+      "candidate_sha256": "7cba89664c6da85a833528ec2badcaa5752719f23d940b95ffcb5e14f35f1954",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/probe.py": {
+      "baseline_sha256": "8298ff9dd6f88353f93a237b7c3640e45e68a04f46cc54e0dc0004db314981de",
+      "candidate_sha256": "8298ff9dd6f88353f93a237b7c3640e45e68a04f46cc54e0dc0004db314981de",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/publication.py": {
+      "baseline_sha256": "d9b5bdae28068dd1df5aa01cc0527ad7be0dfce124ceaccd3cb14da08025f84a",
+      "candidate_sha256": "d9b5bdae28068dd1df5aa01cc0527ad7be0dfce124ceaccd3cb14da08025f84a",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/runtime.py": {
+      "baseline_sha256": "6f00d767f52d39a364d1ccbee40ddd7a344095df7cb64cf779d544cfe3662f43",
+      "candidate_sha256": "6f00d767f52d39a364d1ccbee40ddd7a344095df7cb64cf779d544cfe3662f43",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/schema.sql": {
+      "baseline_sha256": "6d8a63776e1696e58a9990acd06fd3baa8f6ef02f10d00dd5f620ce37142886d",
+      "candidate_sha256": "6d8a63776e1696e58a9990acd06fd3baa8f6ef02f10d00dd5f620ce37142886d",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/server.py": {
+      "baseline_sha256": "dffc7dfdc5567d250f0f6a3d001ee1d3f561f31803bc1150f7d53ac4f238ac84",
+      "candidate_sha256": "dffc7dfdc5567d250f0f6a3d001ee1d3f561f31803bc1150f7d53ac4f238ac84",
+      "unchanged": true
+    },
+    "jobs/common/dashboard/store.py": {
+      "baseline_sha256": "915d9c3935271d45a4636f042e4375795dc505a5a7786c2eb6a20480c300ba71",
+      "candidate_sha256": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5",
+      "unchanged": false
+    },
+    "jobs/common/dashboard/timings.py": {
+      "baseline_sha256": "8ed8df537e0d7319915428e235d888bcdeb9a0ba84a2dd7e8dd435d6cfa563f0",
+      "candidate_sha256": "8ed8df537e0d7319915428e235d888bcdeb9a0ba84a2dd7e8dd435d6cfa563f0",
+      "unchanged": true
+    },
+    "jobs/common/data_access/__init__.py": {
+      "baseline_sha256": "827975b8e8c18eaa98fa1577dbd9472a7398dfa954078f9e74f51e29835ed154",
+      "candidate_sha256": "827975b8e8c18eaa98fa1577dbd9472a7398dfa954078f9e74f51e29835ed154",
+      "unchanged": true
+    },
+    "jobs/common/data_access/adapters.py": {
+      "baseline_sha256": "5bc4c773090486c22967918c2aeae8b6024568b784a38b4f18896d7d9d956237",
+      "candidate_sha256": "5bc4c773090486c22967918c2aeae8b6024568b784a38b4f18896d7d9d956237",
+      "unchanged": true
+    },
+    "jobs/common/data_access/client.py": {
+      "baseline_sha256": "f7cb5736dbff207ed3dd5f57c7befd8f931e63f7a4d9e58726074df1c0702fed",
+      "candidate_sha256": "f7cb5736dbff207ed3dd5f57c7befd8f931e63f7a4d9e58726074df1c0702fed",
+      "unchanged": true
+    },
+    "jobs/common/data_access/connection_scope.py": {
+      "baseline_sha256": "d8703f336864e359370a7c8d19c4b470cd5bc3f0e6bdcc3629cca8aa039dcffe",
+      "candidate_sha256": "d8703f336864e359370a7c8d19c4b470cd5bc3f0e6bdcc3629cca8aa039dcffe",
+      "unchanged": true
+    },
+    "jobs/common/data_access/contracts.py": {
+      "baseline_sha256": "8dc9f106281455f17f8b80353784b75be9080e41124d55529c20cf7b29b147ad",
+      "candidate_sha256": "8dc9f106281455f17f8b80353784b75be9080e41124d55529c20cf7b29b147ad",
+      "unchanged": true
+    },
+    "jobs/common/data_access/demo.py": {
+      "baseline_sha256": "e8bb535a8767d972338109db8495330c48b2c26548fa29245790bdf10c2b1771",
+      "candidate_sha256": "e8bb535a8767d972338109db8495330c48b2c26548fa29245790bdf10c2b1771",
+      "unchanged": true
+    },
+    "jobs/common/data_access/fixture.py": {
+      "baseline_sha256": "927288b8e637fac768a42d43495023f0c41e8e8179d48f2a680f117138915001",
+      "candidate_sha256": "927288b8e637fac768a42d43495023f0c41e8e8179d48f2a680f117138915001",
+      "unchanged": true
+    },
+    "jobs/common/data_access/incremental.py": {
+      "baseline_sha256": "c78bf4c67e1de7f719541cefd808b97cca901341469595582adbb00153c5dfa2",
+      "candidate_sha256": "c78bf4c67e1de7f719541cefd808b97cca901341469595582adbb00153c5dfa2",
+      "unchanged": true
+    },
+    "jobs/common/data_access/models.py": {
+      "baseline_sha256": "095c728e81497f289476c43d57f3cfc6765dd8063cd617bcc52c6deb03523005",
+      "candidate_sha256": "095c728e81497f289476c43d57f3cfc6765dd8063cd617bcc52c6deb03523005",
+      "unchanged": true
+    },
+    "jobs/common/data_access/templates.py": {
+      "baseline_sha256": "2f9c520415eda1bf2f802db4c674d11b1a7a9b4f535e65a05bfa9c1d20b25547",
+      "candidate_sha256": "2f9c520415eda1bf2f802db4c674d11b1a7a9b4f535e65a05bfa9c1d20b25547",
+      "unchanged": true
+    },
+    "jobs/common/data_access/values.py": {
+      "baseline_sha256": "050ad799e3067425726fed9a48fca4d642b664650185ec58f8407e92f8ad74a7",
+      "candidate_sha256": "050ad799e3067425726fed9a48fca4d642b664650185ec58f8407e92f8ad74a7",
+      "unchanged": true
+    },
+    "jobs/common/derived.py": {
+      "baseline_sha256": "f1e885dc4b0e8ac7f14a90daa7609c1432407bbb9f0c3288e4222d0ac09d1fb8",
+      "candidate_sha256": "f1e885dc4b0e8ac7f14a90daa7609c1432407bbb9f0c3288e4222d0ac09d1fb8",
+      "unchanged": true
+    },
+    "jobs/common/harness.py": {
+      "baseline_sha256": "dea4d89cd2dd53f056ce7bbd795fdb9728169c6265f862166a273342aa501017",
+      "candidate_sha256": "dea4d89cd2dd53f056ce7bbd795fdb9728169c6265f862166a273342aa501017",
+      "unchanged": true
+    },
+    "jobs/common/lineage.py": {
+      "baseline_sha256": "34095c0f9f84b2a403ad728d824269753f4b1a0482edeac90d59dc515c22e6e4",
+      "candidate_sha256": "34095c0f9f84b2a403ad728d824269753f4b1a0482edeac90d59dc515c22e6e4",
+      "unchanged": true
+    },
+    "jobs/common/lineage_transport.py": {
+      "baseline_sha256": "3ff01964ce00a090aa32c27109d5c01631c8238c171d64462e50eec9d632b8f9",
+      "candidate_sha256": "3ff01964ce00a090aa32c27109d5c01631c8238c171d64462e50eec9d632b8f9",
+      "unchanged": true
+    },
+    "jobs/common/logging.py": {
+      "baseline_sha256": "38dc43eb8f13237c10408e57369758845e2336c79526a894c8a2cdf1c7f3343f",
+      "candidate_sha256": "38dc43eb8f13237c10408e57369758845e2336c79526a894c8a2cdf1c7f3343f",
+      "unchanged": true
+    },
+    "jobs/common/managed-compute.v1.json": {
+      "baseline_sha256": "5f085634f2be457530b1753446b79f3a83b031bbb9c91bcdd7858cf368a61f69",
+      "candidate_sha256": "5f085634f2be457530b1753446b79f3a83b031bbb9c91bcdd7858cf368a61f69",
+      "unchanged": true
+    },
+    "jobs/common/managed_compute.py": {
+      "baseline_sha256": "c695c16bf36e7b5312d09e88c4099dbe296701960a3ecefd74f53f21d155f3bc",
+      "candidate_sha256": "c695c16bf36e7b5312d09e88c4099dbe296701960a3ecefd74f53f21d155f3bc",
+      "unchanged": true
+    },
+    "jobs/common/metrics.py": {
+      "baseline_sha256": "b8780a20527b353353021382b49dd3e349cd0bd1470ad1f7ab8da8b089cafc3a",
+      "candidate_sha256": "b8780a20527b353353021382b49dd3e349cd0bd1470ad1f7ab8da8b089cafc3a",
+      "unchanged": true
+    },
+    "jobs/common/platform-metrics.v1.json": {
+      "baseline_sha256": "41a948c3a88af2dd5089cc29b0f9fd7bcca9e6ad9ad89ddda7b25f136ee37be7",
+      "candidate_sha256": "41a948c3a88af2dd5089cc29b0f9fd7bcca9e6ad9ad89ddda7b25f136ee37be7",
+      "unchanged": true
+    },
+    "jobs/common/platform_probe.py": {
+      "baseline_sha256": "b0f9de8af7c129ee67c24956f55a81bf327fdff11dccd3c7e2af813a605e8d9b",
+      "candidate_sha256": "b0f9de8af7c129ee67c24956f55a81bf327fdff11dccd3c7e2af813a605e8d9b",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/__init__.py": {
+      "baseline_sha256": "30221cdc6502cd3a8dbb1bf80482b9b722d1750d9f4532dd1e747fb6f6fbd456",
+      "candidate_sha256": "30221cdc6502cd3a8dbb1bf80482b9b722d1750d9f4532dd1e747fb6f6fbd456",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/actions.py": {
+      "baseline_sha256": "8464413ff77c34fa1861eb360ea50d8e5650b2836e4cf01330c95fae5835af60",
+      "candidate_sha256": "8464413ff77c34fa1861eb360ea50d8e5650b2836e4cf01330c95fae5835af60",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/calendar.py": {
+      "baseline_sha256": "380c03c7fe63adf2e72acb0063df60db122fe766cacc133b980a90350c46fdd3",
+      "candidate_sha256": "380c03c7fe63adf2e72acb0063df60db122fe766cacc133b980a90350c46fdd3",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/clock.py": {
+      "baseline_sha256": "f318d437571b07dc63ed826798ed6f5e86d143c7c623cbdfcece96b54eeb2d7f",
+      "candidate_sha256": "f318d437571b07dc63ed826798ed6f5e86d143c7c623cbdfcece96b54eeb2d7f",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/engine.py": {
+      "baseline_sha256": "934afd24871712d035abf897758c2ace2dfb9d8c1c1e4adc20f22b71c84231de",
+      "candidate_sha256": "934afd24871712d035abf897758c2ace2dfb9d8c1c1e4adc20f22b71c84231de",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/fixture.py": {
+      "baseline_sha256": "075a2289b59f0c03da6a9a89f9abf09607ee3839353ae85dd00602f2a1f1f43c",
+      "candidate_sha256": "075a2289b59f0c03da6a9a89f9abf09607ee3839353ae85dd00602f2a1f1f43c",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/models.py": {
+      "baseline_sha256": "5027ecab12c59825dc03cb53d714d311575f38e94bfd4a5844fee6a8725a49bd",
+      "candidate_sha256": "5027ecab12c59825dc03cb53d714d311575f38e94bfd4a5844fee6a8725a49bd",
+      "unchanged": true
+    },
+    "jobs/common/point_in_time/planner.py": {
+      "baseline_sha256": "0febc298c68d376dc7ff9c659ada81080049ce5438019a91253ffe1da62a680d",
+      "candidate_sha256": "0febc298c68d376dc7ff9c659ada81080049ce5438019a91253ffe1da62a680d",
+      "unchanged": true
+    },
+    "jobs/common/private_files.py": {
+      "baseline_sha256": "f6133ac8e5fd0553b449be882d0a238ccec917529c4911284c951c0a048243c5",
+      "candidate_sha256": "f6133ac8e5fd0553b449be882d0a238ccec917529c4911284c951c0a048243c5",
+      "unchanged": true
+    },
+    "jobs/common/profile_qualification.py": {
+      "baseline_sha256": "6c7693a88891102d3936bb997158248b90fa1652c92ba3952bda72556878c58e",
+      "candidate_sha256": "6c7693a88891102d3936bb997158248b90fa1652c92ba3952bda72556878c58e",
+      "unchanged": true
+    },
+    "jobs/common/profiles.py": {
+      "baseline_sha256": "06b64958dcb387f003b2b4288fc847d5ded4ef2eb73f42ef6b4474fadd30b53d",
+      "candidate_sha256": "06b64958dcb387f003b2b4288fc847d5ded4ef2eb73f42ef6b4474fadd30b53d",
+      "unchanged": true
+    },
+    "jobs/common/research/__init__.py": {
+      "baseline_sha256": "ac295f4b86793f3fad72994e5dd94a8b53ae2e6c12a989b91e67e303c2726eac",
+      "candidate_sha256": "ac295f4b86793f3fad72994e5dd94a8b53ae2e6c12a989b91e67e303c2726eac",
+      "unchanged": true
+    },
+    "jobs/common/research/admission-view.sql": {
+      "baseline_sha256": "41fc4e436b69feff3a340659be29ba5ae31c283367fa97ba4320737398c53543",
+      "candidate_sha256": "41fc4e436b69feff3a340659be29ba5ae31c283367fa97ba4320737398c53543",
+      "unchanged": true
+    },
+    "jobs/common/research/api.py": {
+      "baseline_sha256": "455c2ad5ad398675be9ef8953901b2857e19455e4f0befce7bd806319ae395e9",
+      "candidate_sha256": "455c2ad5ad398675be9ef8953901b2857e19455e4f0befce7bd806319ae395e9",
+      "unchanged": true
+    },
+    "jobs/common/research/catalog.py": {
+      "baseline_sha256": "d23a2940c8eab200aa803aabdbdfb0869c00bd7b4a33d79336b0c923225d8121",
+      "candidate_sha256": "d23a2940c8eab200aa803aabdbdfb0869c00bd7b4a33d79336b0c923225d8121",
+      "unchanged": true
+    },
+    "jobs/common/research/cost_evidence.py": {
+      "baseline_sha256": "9ddc9c2e5ef84b33256982ba6900642a9d8cb6b7c0a3c66db9834c2b21f81d2b",
+      "candidate_sha256": "9ddc9c2e5ef84b33256982ba6900642a9d8cb6b7c0a3c66db9834c2b21f81d2b",
+      "unchanged": true
+    },
+    "jobs/common/research/exports.py": {
+      "baseline_sha256": "47454d0523992dd3eac1f6e2b86ffa7188d9860b3f6a8fe60da203608531fc30",
+      "candidate_sha256": "47454d0523992dd3eac1f6e2b86ffa7188d9860b3f6a8fe60da203608531fc30",
+      "unchanged": true
+    },
+    "jobs/common/research/fixture.py": {
+      "baseline_sha256": "7cdc6039a891ea7d9e88c78955340ea24d2baf46909f35c1072088fd1093f329",
+      "candidate_sha256": "7cdc6039a891ea7d9e88c78955340ea24d2baf46909f35c1072088fd1093f329",
+      "unchanged": true
+    },
+    "jobs/common/research/governance-schema.sql": {
+      "baseline_sha256": "194e3d3235ef3cb0dc93d98ba9d219839334cbfdffa6c9f76292aab70363b599",
+      "candidate_sha256": "194e3d3235ef3cb0dc93d98ba9d219839334cbfdffa6c9f76292aab70363b599",
+      "unchanged": true
+    },
+    "jobs/common/research/governance.py": {
+      "baseline_sha256": "8a95d07b5bbe388fbe1ab0a3b5629fe1b49aa738f16d97f9943dce1f369c75cb",
+      "candidate_sha256": "8a95d07b5bbe388fbe1ab0a3b5629fe1b49aa738f16d97f9943dce1f369c75cb",
+      "unchanged": true
+    },
+    "jobs/common/research/governance_admin.py": {
+      "baseline_sha256": "ca08184638425c30331b2ded4ab0b39e7af63e453e84c657573118f25742969d",
+      "candidate_sha256": "ca08184638425c30331b2ded4ab0b39e7af63e453e84c657573118f25742969d",
+      "unchanged": true
+    },
+    "jobs/common/research/governance_qualification.py": {
+      "baseline_sha256": "2e2acfd1a4f071142a471188ca9b612ea2759c754d01548baa2f008f1d57ae6f",
+      "candidate_sha256": "2e2acfd1a4f071142a471188ca9b612ea2759c754d01548baa2f008f1d57ae6f",
+      "unchanged": true
+    },
+    "jobs/common/research/meter.py": {
+      "baseline_sha256": "e545c89cfe4a5481370a597605c637ad2776c5ada612306eac85b61d1a915ec9",
+      "candidate_sha256": "e545c89cfe4a5481370a597605c637ad2776c5ada612306eac85b61d1a915ec9",
+      "unchanged": true
+    },
+    "jobs/common/research/models.py": {
+      "baseline_sha256": "8760db758ee6e660f5c79ae1c08a2cc06f4896e5a113b851a85ede626e133192",
+      "candidate_sha256": "8760db758ee6e660f5c79ae1c08a2cc06f4896e5a113b851a85ede626e133192",
+      "unchanged": true
+    },
+    "jobs/common/research/observability.py": {
+      "baseline_sha256": "b5bcef8e56de6dff36ec7a986ae9c58dbb4b7aba39b1b13569b615dc876e2924",
+      "candidate_sha256": "b5bcef8e56de6dff36ec7a986ae9c58dbb4b7aba39b1b13569b615dc876e2924",
+      "unchanged": true
+    },
+    "jobs/common/research/project.py": {
+      "baseline_sha256": "3dd8155152dccbeb6fdeddae5c2e471b4d5c7954a13f4fec08bf38b73385bc1e",
+      "candidate_sha256": "3dd8155152dccbeb6fdeddae5c2e471b4d5c7954a13f4fec08bf38b73385bc1e",
+      "unchanged": true
+    },
+    "jobs/common/research/publication-schema.sql": {
+      "baseline_sha256": "5bfcdcb58052f59f8552e096eefd2df9bb76b7d928531aa8c2e61aa9effead54",
+      "candidate_sha256": "5bfcdcb58052f59f8552e096eefd2df9bb76b7d928531aa8c2e61aa9effead54",
+      "unchanged": true
+    },
+    "jobs/common/research/publication_admin.py": {
+      "baseline_sha256": "08f962ff043a9e585c51bb4a3bcdf7a96ddfbca8407f7df3098ab8d1b2db7b3d",
+      "candidate_sha256": "08f962ff043a9e585c51bb4a3bcdf7a96ddfbca8407f7df3098ab8d1b2db7b3d",
+      "unchanged": true
+    },
+    "jobs/common/research/publication_models.py": {
+      "baseline_sha256": "2967ebbd5ef3d7c8b0c2e729ae67818fd4c8e2c5fbf4c51e1e3ff3c88b4a3438",
+      "candidate_sha256": "2967ebbd5ef3d7c8b0c2e729ae67818fd4c8e2c5fbf4c51e1e3ff3c88b4a3438",
+      "unchanged": true
+    },
+    "jobs/common/research/publication_store.py": {
+      "baseline_sha256": "989d50f22fdff7ca4d5de0211128c68da7124520503635420459ad939af965f2",
+      "candidate_sha256": "989d50f22fdff7ca4d5de0211128c68da7124520503635420459ad939af965f2",
+      "unchanged": true
+    },
+    "jobs/common/research/report_renderer.py": {
+      "baseline_sha256": "f27c06478257e87ba61a6a04b79627910f5708c8447313b1b4716142164432fb",
+      "candidate_sha256": "f27c06478257e87ba61a6a04b79627910f5708c8447313b1b4716142164432fb",
+      "unchanged": true
+    },
+    "jobs/common/research/reports.py": {
+      "baseline_sha256": "89becf83143d2cb14ec58f78188d535c47c1bdfd3144967318012b75829badc7",
+      "candidate_sha256": "89becf83143d2cb14ec58f78188d535c47c1bdfd3144967318012b75829badc7",
+      "unchanged": true
+    },
+    "jobs/common/research/result_cache.py": {
+      "baseline_sha256": "c3549ed53af56bb1345c50191ed154ee5290eecbad4961a8d953b22f8158a199",
+      "candidate_sha256": "c3549ed53af56bb1345c50191ed154ee5290eecbad4961a8d953b22f8158a199",
+      "unchanged": true
+    },
+    "jobs/common/research/runner.py": {
+      "baseline_sha256": "09d6186c49e379eec5fcf4604d4e6dfaf21ab878c7647cc53e78851e3f522338",
+      "candidate_sha256": "09d6186c49e379eec5fcf4604d4e6dfaf21ab878c7647cc53e78851e3f522338",
+      "unchanged": true
+    },
+    "jobs/common/research/source_archive.py": {
+      "baseline_sha256": "d4420421cb4ae99153669c23f04f296575dac62e985a803d19d224b4185e3337",
+      "candidate_sha256": "d4420421cb4ae99153669c23f04f296575dac62e985a803d19d224b4185e3337",
+      "unchanged": true
+    },
+    "jobs/common/research/source_guard.py": {
+      "baseline_sha256": "94d2846948685b6bb7a062719bf00c88c0830df0bbaa84e68aee9d97ebd2a7e6",
+      "candidate_sha256": "94d2846948685b6bb7a062719bf00c88c0830df0bbaa84e68aee9d97ebd2a7e6",
+      "unchanged": true
+    },
+    "jobs/common/resource-classes.v1.json": {
+      "baseline_sha256": "6023e58aba3b2d9fb7e2bbf2dcf7469a0f61e35ff670f4a159ab6df10d10576e",
+      "candidate_sha256": "6023e58aba3b2d9fb7e2bbf2dcf7469a0f61e35ff670f4a159ab6df10d10576e",
+      "unchanged": true
+    },
+    "jobs/common/resource_recovery.py": {
+      "baseline_sha256": "23c9d76f3feede4a42c4b7ab68bc45815e0d63100e1270d5f83fdb015826c4c3",
+      "candidate_sha256": "23c9d76f3feede4a42c4b7ab68bc45815e0d63100e1270d5f83fdb015826c4c3",
+      "unchanged": true
+    },
+    "jobs/common/resources.py": {
+      "baseline_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+      "candidate_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+      "unchanged": true
+    },
+    "jobs/common/runtime_secrets.py": {
+      "baseline_sha256": "341144680c988893a1354fb1d63f14f82d013db45469db9a85349dcf5b067ce5",
+      "candidate_sha256": "341144680c988893a1354fb1d63f14f82d013db45469db9a85349dcf5b067ce5",
+      "unchanged": true
+    },
+    "jobs/common/service-objectives.v1.json": {
+      "baseline_sha256": "986fd9036e41d8ef6869bea99621a961a80eb4ac9973d7870d4b3f7bb49bc992",
+      "candidate_sha256": "986fd9036e41d8ef6869bea99621a961a80eb4ac9973d7870d4b3f7bb49bc992",
+      "unchanged": true
+    },
+    "jobs/common/service_objectives.py": {
+      "baseline_sha256": "6a6d55c255307a2f004e120962e3cf9f7547c4accc74a4e9c643d68326f210e7",
+      "candidate_sha256": "6a6d55c255307a2f004e120962e3cf9f7547c4accc74a4e9c643d68326f210e7",
+      "unchanged": true
+    },
+    "jobs/common/storage.py": {
+      "baseline_sha256": "6df655bbc081b4b8ceb36dc35313c8de53a0236457dedffcca5a157f980bc1f5",
+      "candidate_sha256": "6df655bbc081b4b8ceb36dc35313c8de53a0236457dedffcca5a157f980bc1f5",
+      "unchanged": true
+    },
+    "jobs/common/workspace_credentials.py": {
+      "baseline_sha256": "754e102390d6f8b7e43bd0f339ef435779f5833428d99d5ddaa8fd0448b269bc",
+      "candidate_sha256": "754e102390d6f8b7e43bd0f339ef435779f5833428d99d5ddaa8fd0448b269bc",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/__init__.py": {
+      "baseline_sha256": "e2df2ae137ed6f18b8bf08e56396fb1fb39e24a803c1346f9e7b404a3304c77a",
+      "candidate_sha256": "e2df2ae137ed6f18b8bf08e56396fb1fb39e24a803c1346f9e7b404a3304c77a",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/admin.py": {
+      "baseline_sha256": "69120a736e882e3ce6c16ad8c6125f40a6e6f93a7e953b3ba5fe90d519cf708f",
+      "candidate_sha256": "69120a736e882e3ce6c16ad8c6125f40a6e6f93a7e953b3ba5fe90d519cf708f",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/archive.py": {
+      "baseline_sha256": "4e717fc14e5a902d90f9ee80e9c5c0d9225f368c7418692ee358ba8953a9964b",
+      "candidate_sha256": "4e717fc14e5a902d90f9ee80e9c5c0d9225f368c7418692ee358ba8953a9964b",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/broker.py": {
+      "baseline_sha256": "a36801dc0d0f68c31c33280611518c4566a409ea105dc626d104507fbd95257c",
+      "candidate_sha256": "a36801dc0d0f68c31c33280611518c4566a409ea105dc626d104507fbd95257c",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/hub.py": {
+      "baseline_sha256": "b64d9fb92802c899eba18c23297ec4fd66fc4141d22e6a8fff16841954dcc8de",
+      "candidate_sha256": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05",
+      "unchanged": false
+    },
+    "jobs/common/workspaces/models.py": {
+      "baseline_sha256": "dc75ed2798a67a49d71324c9172a61d5d6c7c600c7b174473ce30fb4c72683bf",
+      "candidate_sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff",
+      "unchanged": false
+    },
+    "jobs/common/workspaces/network.py": {
+      "baseline_sha256": "d86109e4f18654eddd54add28fa49799eb9e508dd6e65b6213c16aa8b631847a",
+      "candidate_sha256": "d86109e4f18654eddd54add28fa49799eb9e508dd6e65b6213c16aa8b631847a",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/schema.sql": {
+      "baseline_sha256": "980d4111bb2c2d9f3a66e0113bc5cbe8aaf0f20069d2835beb2ccc42780d5cb2",
+      "candidate_sha256": "980d4111bb2c2d9f3a66e0113bc5cbe8aaf0f20069d2835beb2ccc42780d5cb2",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/storage.py": {
+      "baseline_sha256": "523551da5885e2132a5c5fc50951290c3dccdd2b2c5c7b383e7657d0e2f943a0",
+      "candidate_sha256": "523551da5885e2132a5c5fc50951290c3dccdd2b2c5c7b383e7657d0e2f943a0",
+      "unchanged": true
+    },
+    "jobs/common/workspaces/store.py": {
+      "baseline_sha256": "4bf03a20dcef8fdc4d70e81d0afd87713001bb8d7c981499e3339c817dd1ec62",
+      "candidate_sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c",
+      "unchanged": false
+    },
+    "jobs/common/workspaces/worker.py": {
+      "baseline_sha256": "f33a3adcbcc1ca9247506177740fcc77159ee00aba59eb65010b45e44f8a7915",
+      "candidate_sha256": "f33a3adcbcc1ca9247506177740fcc77159ee00aba59eb65010b45e44f8a7915",
+      "unchanged": true
+    },
+    "jobs/feed.py": {
+      "baseline_sha256": "d54a4ecaf39019cef7ce8d4d0f4ecfb1211f53b808894765bf5a7172b9985f4f",
+      "candidate_sha256": "d54a4ecaf39019cef7ce8d4d0f4ecfb1211f53b808894765bf5a7172b9985f4f",
+      "unchanged": true
+    },
+    "jobs/provider_probe.py": {
+      "baseline_sha256": "494eda33a9bc3eb6155af36efa82734f84b5ce83e247443dc1575614f400ffbb",
+      "candidate_sha256": "494eda33a9bc3eb6155af36efa82734f84b5ce83e247443dc1575614f400ffbb",
+      "unchanged": true
+    },
+    "jobs/pull_ohlcv.py": {
+      "baseline_sha256": "71caa19487e879d44a0a6c2d8c2356d68887542ab285f7e669c058d944022245",
+      "candidate_sha256": "71caa19487e879d44a0a6c2d8c2356d68887542ab285f7e669c058d944022245",
+      "unchanged": true
+    },
+    "jobs/recovery_validate.py": {
+      "baseline_sha256": "4edfb77c319cc71c8b6597ffa10e03e1d09dace06d81edc6800e4b5f3b981c59",
+      "candidate_sha256": "4edfb77c319cc71c8b6597ffa10e03e1d09dace06d81edc6800e4b5f3b981c59",
+      "unchanged": true
+    },
+    "jobs/research.py": {
+      "baseline_sha256": "fe8eaee553867fe5f961138759ef045fed0c6e9825b4c63710cdc40aaeb196e3",
+      "candidate_sha256": "fe8eaee553867fe5f961138759ef045fed0c6e9825b4c63710cdc40aaeb196e3",
+      "unchanged": true
+    },
+    "jobs/run_var.py": {
+      "baseline_sha256": "ace0387ca465136cff36b73a0b14a3a4c7b34b1b2f7fa937250a8e8340a15fce",
+      "candidate_sha256": "ace0387ca465136cff36b73a0b14a3a4c7b34b1b2f7fa937250a8e8340a15fce",
+      "unchanged": true
+    },
+    "jobs/staging_probe.py": {
+      "baseline_sha256": "ca58c188d2f25d1cc769e030377c95f1a80982c8436fc0a5b8454e468853e295",
+      "candidate_sha256": "ca58c188d2f25d1cc769e030377c95f1a80982c8436fc0a5b8454e468853e295",
+      "unchanged": true
+    },
+    "jobs/synthetic_canary.py": {
+      "baseline_sha256": "4be1da9092b8177fc8f9fc3a55c5e32b0e8a698aecf30ca6c55908ec1a2a2811",
+      "candidate_sha256": "4be1da9092b8177fc8f9fc3a55c5e32b0e8a698aecf30ca6c55908ec1a2a2811",
+      "unchanged": true
+    }
+  }
+}

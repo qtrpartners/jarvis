@@ -46,7 +46,7 @@ full live loaded Firefox proof applies to4e099c1, not46add40.
 | Linux x86_64 scope |Current46add40 native Linux CI passes; complete private-GCP Chrome/default Firefox retain earlier dc6188a controller |Maintainer/reviewer: resolve exact-source integration boundary|
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
-| Load/recovery |[Fixed GCP](dashboard-gcp-qualification-2026-12-28.md) and [release evidence](dashboard-release-qualification-2026-12-28.md) retain passing load/recovery and original failures; client runs supply no new physical recovery/load claim |Operations: review exact source and changed-path applicability|
+| Load/recovery |[Source applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md) complete:116/121 jobs files unchanged, five controller modules changed. Existing46add40 CI verifies9 native Linux functional/reopening/release/registry-recovery cases. Shared-runner performance explicitly unqualified; fixed-GCP p95/physical RTO stay historical; enlarged provider archive has synthetic compatibility evidence only |Operations/data/release owner: disposition of exact-candidate capacity and physical-recovery boundaries before acceptance|
 | Resource/cleanup |Last independent VM readback is TERMINATED/original1800s STOP; prior cleanup verified. Approved64MB SQL/2MB config/69MB archive policy is not yet deployed/live-verified.8573/10800s, USD2.65; fifteen starts consumed and one unused approved start, corrected-manifest replacement schedule approved and waiting with zero runs |Operations; fresh snapshots/cleanup evidence remain required|
 | Final decision |Required technical cells, owner review of the prepared operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
@@ -62,6 +62,7 @@ The [operations guide](dashboard-gcp-operations.md) and
 [requirement-linked result/acceptance worksheet](dashboard-gcp-result-review-2026-12-30.md)
 are prepared offline. Technical verification does not supply owner guide approval,
 a maintained-version contract, a missing browser/OS pass or load/recovery source
-applicability approval. Those decisions remain owned and open in the table.
+applicability approval. The technical source-applicability review is complete; owner disposition of its
+capacity/physical-recovery boundaries remains open in the table.
 Historical checkpoints and approvals remain in the dated evidence and Git history;
 this page is the current readiness summary.

@@ -1,0 +1,41 @@
+{
+  "recorded_at": "2026-12-29T22:36:50.691129+00:00",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 8476,
+      "sha256": "b78d0bd3c279129d3fbe10192322b4ede69b3f8886a95f0adf9442d32d9f32ff"
+    },
+    "chrome-ci-summary.json": {
+      "bytes": 3082,
+      "sha256": "dae11465b65ba20e2d96b2acb3b7c7db50a74560ac273ed6eeedb72dac1b73cc"
+    },
+    "chromium-ci-summary.json": {
+      "bytes": 3087,
+      "sha256": "7d2a6c15cd91ae9c268b56f965ab916943da2b616ac9f15d06e2438df73e9470"
+    },
+    "ci-provenance.json": {
+      "bytes": 1960,
+      "sha256": "bba0900108f06a103150760a203556c74d7dda3f606b8b324ec3bc31d23f306b"
+    },
+    "firefox-ci-summary.json": {
+      "bytes": 3080,
+      "sha256": "22d4f69f73d3f72dff903c3d1ecd3960a3c2440acd3b4b1f0b5ad5204b13196b"
+    },
+    "provider-policy-change.patch": {
+      "bytes": 3390,
+      "sha256": "6d9217c8343b8019dc8eb2cf872c5c344e617f237d73e6ed942939d69fd02acc"
+    },
+    "runtime-change.patch": {
+      "bytes": 20973,
+      "sha256": "67c42726b2f1950b1a7446596a3732effd72f527cdef14c71afe1bfe7cbd8095"
+    },
+    "source-inventory.json": {
+      "bytes": 32066,
+      "sha256": "d12cd0e8fc971ddd709bb2e7685038f14d9650ea1ce051a4e7121cc8cf4aff57"
+    },
+    "verification.json": {
+      "bytes": 870,
+      "sha256": "d300ba9bdd14d7ee0e289eb47f81d8cb67bc0ce744a74b54deef314e7871afcb"
+    }
+  }
+}

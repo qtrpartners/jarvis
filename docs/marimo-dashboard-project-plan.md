@@ -16,11 +16,18 @@ qualification remain unverified. Keep the Mac awake or wake before9pm; no retry
 after failure/expiry. The [operations guide](dashboard-gcp-operations.md) and
 [result/acceptance worksheet](dashboard-gcp-result-review-2026-12-30.md) are prepared;
 owner guide review, remaining client cells, merge review and explicit full owner
-acceptance remain open. Windows held; Safari Disabled. Earlier checkpoints are
-historical.
+acceptance remain open. Windows held; Safari Disabled.
 
-Earlier checkpoints are
-historical.
+Offline continuation — December29: the [load/recovery source-applicability review](
+evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md) is complete.
+116/121 jobs files are unchanged from the historical GCP source; five controller
+modules differ. Existing exact-tree Linux Chromium/Chrome/Firefox artifacts verify
+nine passing native functional/reopening/release/registry-recovery cases. Their
+functional-only shared-runner load reports do not qualify the two-second fixed-host
+capacity target. Historical GCP performance/physical recovery retain their source
+boundaries; the new provider archive has synthetic compatibility evidence, not an
+actual new restore. Owner applicability disposition remains open. No GCP start,
+CI rerun, browser setting or approved scheduled-harness change occurs.
 
 Earlier checkpoints are historical.
 
