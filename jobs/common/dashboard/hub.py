@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 import psycopg
 from jupyterhub import orm, roles
 from jupyterhub.apihandlers.base import APIHandler
-from jupyterhub.handlers.base import BaseHandler
+from jupyterhub.handlers.base import BaseHandler, PrefixRedirectHandler
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from tornado import web
@@ -24,6 +24,36 @@ def dashboards():
     if DASHBOARDS is None:
         raise web.HTTPError(404)
     return DASHBOARDS
+
+
+def is_viewer_account(account):
+    with dashboards().registry() as registry:
+        return registry.is_viewer_account(account)
+
+
+class UnavailableViewerHandler(PrefixRedirectHandler):
+    """Deny dashboard traffic that falls through a missing backend proxy route."""
+
+    async def prepare(self):
+        # Viewer-host cookies cannot authenticate a Hub request here. This is
+        # only a denial: persistent native membership never grants access or
+        # starts a server. Do not depend on an already-retired session row.
+        self.set_header("Cache-Control", "no-store")
+        try:
+            async with asyncio.timeout(1):
+                unavailable = await asyncio.to_thread(is_viewer_account, self.path_args[0])
+        except (TimeoutError, WorkspaceError, psycopg.Error):
+            unavailable = True
+        if unavailable:
+            self.set_status(503)
+            self.set_header("Content-Type", "text/plain; charset=utf-8")
+            self.finish("Dashboard unavailable")
+            return
+        await super().prepare()
+
+    def get(self, account):
+        # A non-dashboard account retains JupyterHub's normal canonical redirect.
+        return super().get()
 
 
 def synchronization_records():

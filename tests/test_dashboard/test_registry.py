@@ -58,6 +58,28 @@ def allowed(f, actor):
     )[0]
 
 
+def test_fallback_recognizes_viewer_without_live_grant_or_session(dashboard):
+    from jobs.common.dashboard.store import Registry
+    from jobs.common.workspaces.models import WorkspaceError
+
+    f = dashboard
+    account = f["accounts"]["alice"].username
+    # The app is not published, the audience has no grant and no session exists.
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        assert registry.is_viewer_account(account)
+        assert not registry.is_viewer_account(f["workspace_users"]["alice"].username)
+        assert not registry.is_viewer_account("unknown_account")
+        assert not registry.sessions()
+        with pytest.raises(WorkspaceError):
+            registry.account(account)
+    f["owner"].execute("UPDATE workspace_user SET enabled=FALSE WHERE username=%s", (account,))
+    f["owner"].commit()
+    with Registry(f["config"], f["dashboard_env"]) as registry:
+        assert registry.is_viewer_account(account)
+        registry.config = registry.config.model_copy(update={"hub": "another_hub"})
+        assert not registry.is_viewer_account(account)
+
+
 def test_native_exact_release_review_and_current_user_group_revocation(dashboard):
     f = dashboard
     release, review = publish(f)

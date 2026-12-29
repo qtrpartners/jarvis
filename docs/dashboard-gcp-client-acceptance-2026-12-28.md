@@ -4,6 +4,17 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
+Current checkpoint — December 29 retired-route fix: [scoped explicit 503 before
+the first Hub redirect](dashboard-retired-route-denial-2026-12-29.md) is implemented
+and locally verified (228 passed, 70 native/provider fixtures skipped; Ruff and
+type checks pass). The fresh observed 302 trace remains evidence for the original
+candidate, not a pass for this changed five-module controller. Fresh CI/review and
+exact-candidate GCP qualification are required. No new cloud/browser start or
+owner acceptance is supplied; usage remains 7,167/7,400 seconds, USD 2.10 cap, all
+nine starts consumed. Safari automation remains Disabled; Windows remains held.
+
+The checkpoints below describe earlier source states.
+
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
 retry after macOS runner capacity recovered. Those runs retain application

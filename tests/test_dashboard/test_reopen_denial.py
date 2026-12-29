@@ -9,7 +9,7 @@ from tests.test_dashboard.test_linux import previous_viewer_denied
 
 
 @pytest.mark.parametrize("native", [200, 403, 503])
-@pytest.mark.parametrize("route", [200, 403, 503])
+@pytest.mark.parametrize("route", [200, 302, 403, 503])
 def test_removed_route_requires_independent_native_forbidden(native, route):
     calls = []
 

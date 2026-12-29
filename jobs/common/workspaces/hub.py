@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
+from jupyterhub.handlers.base import PrefixRedirectHandler
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
@@ -522,6 +524,27 @@ async def stop_reconciled_user(proxy, user, spawner):
 
 
 class WorkspaceHub(JupyterHub):
+    def init_handlers(self):
+        super().init_handlers()
+        if broker().config.dashboards:
+            from jobs.common.dashboard.hub import UnavailableViewerHandler
+
+            # extra_handlers are mounted under /hub, after the first redirect.
+            # Intercept only dashboard paths at the outside-prefix fallback;
+            # requests served by a live user proxy never reach this handler.
+            for index, (_, handler, *_) in enumerate(self.handlers):
+                if handler is PrefixRedirectHandler:
+                    self.handlers.insert(
+                        index,
+                        (
+                            re.escape(self.base_url) + r"user/([^/]+)/dashboard(?:/.*)?",
+                            UnavailableViewerHandler,
+                        ),
+                    )
+                    break
+            else:
+                raise WorkspaceError("dashboard fallback handler unavailable")
+
     async def start(self):
         await super().start()
 

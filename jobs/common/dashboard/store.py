@@ -41,6 +41,17 @@ class Registry(WorkspaceRegistry):
         self.db.commit()
         return [x[0] for x in rows]
 
+    def is_viewer_account(self, account):
+        # This binding outlives grants, publication and native session cleanup.
+        # A retired route must still be recognized without authorizing access.
+        row = self.db.execute(
+            "SELECT EXISTS(SELECT 1 FROM dashboard_viewer v "
+            "JOIN dashboard_app a ON a.id=v.app_id WHERE v.account=%s AND a.hub=%s)",
+            (account, self.config.hub),
+        ).fetchone()
+        self.db.commit()
+        return row == (True,)
+
     def account(self, username, *, live=True):
         row = self.db.execute(
             "SELECT v.app_id,v.username,a.active_release,a.version FROM dashboard_viewer v "
