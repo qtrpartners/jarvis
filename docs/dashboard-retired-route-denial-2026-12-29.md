@@ -63,6 +63,16 @@ the new HTTP file in the PostgreSQL 16/17 CI lanes and **skipped locally**, beca
 no test PostgreSQL port is supplied. Native Linux browser and other provider
 fixtures also retain their existing CI/qualification gates.
 
+## CI collection follow-up
+
+Centralized dev+gcp validation does not install the workspace optional extra.
+The direct WorkspaceHub test import failed collection there. The HTTP test module
+now uses the existing explicit dockerspawner dependency gate before importing the
+workspace Hub dynamically. Dedicated PostgreSQL 16/17 lanes install workspace and
+execute all nine cases. With workspace installed, 21 fallback/denial cases pass;
+a disposable missing-dependency control runs 12 strict-denial cases and skips only
+the HTTP module. No runtime bytes or native test assertions change.
+
 ## Release boundary
 
 This adds dashboard native store to the four runtime modules already changed by

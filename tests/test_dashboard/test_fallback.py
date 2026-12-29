@@ -1,6 +1,7 @@
 """Missing dashboard backends must deny before the first Hub redirect."""
 
 import asyncio
+import importlib
 import threading
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -14,8 +15,10 @@ from tornado import web
 from tornado.testing import AsyncHTTPTestCase, gen_test
 
 from jobs.common.dashboard import hub
-from jobs.common.workspaces import hub as workspace_hub
 from jobs.common.workspaces.models import WorkspaceError
+
+pytest.importorskip("dockerspawner", reason="requires the workspace optional dependencies")
+workspace_hub = importlib.import_module("jobs.common.workspaces.hub")
 
 
 class TestUnavailableViewer(AsyncHTTPTestCase):
