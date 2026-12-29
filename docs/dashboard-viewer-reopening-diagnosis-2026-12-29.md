@@ -1,5 +1,13 @@
 # Updated dashboard viewer reopening: confirmed cause and correction
 
+Latest follow-up: the approved900-second retry reproduces a rollback OpenPOST500.
+A retained exception trace establishes an uncaught native concurrency-quota
+rejection. The [native admission correction](dashboard-native-admission-diagnosis-2026-12-29.md)
+also guards a separately reproduced reconciliation snapshot race. Local216 shared
+tests pass (70 native fixtures skipped), with44 focused reopens and type/lint gates.
+This changes four controller modules; fresh CI and GCP qualification are required.
+Earlier checkpoint descriptions below remain historical.
+
 The private-GCP Firefox failure is a stale Hub readiness decision after release
 activation. The original managed GET reaches the Hub, which sees its old spawner
 as ready and returns302. Native authority already rejects that session as no

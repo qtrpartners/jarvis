@@ -15,7 +15,7 @@ from jupyterhub.user import User
 from tornado import web
 
 from jobs.common.dashboard.broker import DashboardBroker
-from jobs.common.workspaces.models import WorkspaceError
+from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
 
@@ -159,6 +159,34 @@ async def current_viewer_ready(bot, identifier, account, *, stable=False):
     return bool(spawner.ready and binding)
 
 
+def native_cleanup_pending(identifier, account):
+    """A stopped Hub spawner can still have a native admission claim being cleaned."""
+    try:
+        with dashboards().registry() as registry:
+            record = registry.account(account)
+            own = [row for row in registry.sessions() if row["username"] == account]
+            if not own:
+                return False
+            if len(own) != 1:
+                raise web.HTTPError(503, "Dashboard cleanup unavailable")
+            try:
+                binding = registry.session_binding(own[0]["id"])
+            except WorkspaceError:
+                # A concurrent cleanup can remove the row after the first read.
+                if not any(row["username"] == account for row in registry.sessions()):
+                    return False
+                raise web.HTTPError(409, "Dashboard is starting or stopping") from None
+            if binding["account"] != account or binding["app"] != identifier:
+                raise web.HTTPError(503, "Dashboard cleanup unavailable")
+            if (binding["release"], binding["version"]) == (record["release"], record["version"]):
+                # A different controller/request owns a current session. Never
+                # stop it on behalf of a stale local Hub observation.
+                raise web.HTTPError(409, "Dashboard is starting or stopping")
+            return True
+    except psycopg.Error:
+        raise web.HTTPError(503, "Dashboard cleanup unavailable") from None
+
+
 class StartingAccount(BaseHandler):
     async def refresh_auth(self, user, force=False):
         if getattr(self, "_starting_account", None) != user.name:
@@ -186,6 +214,8 @@ class StartingAccount(BaseHandler):
             # background cleanup, using one deadline for cleanup and startup.
             async with asyncio.timeout_at(deadline):
                 while True:
+                    if viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
                     if bot.spawner.pending == "stop":
                         await asyncio.sleep(0.05)
                         if viewer(self, identifier) != account:
@@ -199,14 +229,32 @@ class StartingAccount(BaseHandler):
                         continue
                     if bot.spawner.pending:
                         raise web.HTTPError(409, "Dashboard is starting or stopping")
-                    if bot.spawner.ready:
+                    spawner = bot.spawner
+                    sid = spawner.workspace_session
+                    native_pending = await asyncio.to_thread(
+                        native_cleanup_pending, identifier, account
+                    )
+                    if viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
+                    current = bot.spawner
+                    if current is not spawner or current.workspace_session != sid:
+                        if current.pending and current.pending != "stop":
+                            raise web.HTTPError(409, "Dashboard is starting or stopping")
+                        continue
+                    if current.pending == "stop":
+                        continue
+                    if current.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
+                    if current.ready:
                         future = await self.stop_single_user(bot)
                         if future is not None:
                             await asyncio.shield(future)
                         if bot.spawner.ready or bot.spawner.pending:
                             raise web.HTTPError(503, "Dashboard cleanup unavailable")
-                    if viewer(self, identifier) != account:
-                        raise web.HTTPError(403)
+                        continue
+                    if native_pending:
+                        await asyncio.sleep(0.05)
+                        continue
                     with dashboards().registry() as registry:
                         if not registry.cold_capacity(identifier):
                             raise web.HTTPError(
@@ -214,10 +262,22 @@ class StartingAccount(BaseHandler):
                             )
                     # The maintained call can return at slow_spawn_timeout
                     # while its supervised startup/proxy future is pending.
-                    await self.spawn_single_user(bot)
-                    future = bot.spawner._spawn_future
-                    if future is not None:
-                        await asyncio.shield(future)
+                    try:
+                        await self.spawn_single_user(bot)
+                        future = bot.spawner._spawn_future
+                        if future is not None:
+                            await asyncio.shield(future)
+                    except WorkspaceConcurrencyError as error:
+                        viewer(self, identifier)
+                        if not error.same_account:
+                            raise web.HTTPError(
+                                429, "Dashboard viewer capacity is busy; retry later"
+                            ) from None
+                        # Admission can race cleanup after the preceding read.
+                        # Recheck fresh native state inside the same deadline;
+                        # a current replacement is rejected by the next read.
+                        await asyncio.sleep(0.05)
+                        continue
                     if not await current_viewer_ready(bot, identifier, account, stable=True):
                         raise web.HTTPError(503, "Dashboard readiness unavailable")
                     break
@@ -227,12 +287,16 @@ class StartingAccount(BaseHandler):
             # The native claim serializes the cap across controllers. A
             # race after the optimistic precheck still returns bounded busy.
             viewer(self, identifier)
-            with dashboards().registry() as registry:
-                if not registry.cold_capacity(identifier):
-                    raise web.HTTPError(
-                        429, "Dashboard cold-start capacity is busy; retry later"
-                    ) from None
-            raise
+            try:
+                with dashboards().registry() as registry:
+                    capacity = registry.cold_capacity(identifier)
+            except (WorkspaceError, psycopg.Error):
+                raise web.HTTPError(503, "Dashboard startup unavailable") from None
+            if not capacity:
+                raise web.HTTPError(
+                    429, "Dashboard cold-start capacity is busy; retry later"
+                ) from None
+            raise web.HTTPError(503, "Dashboard startup unavailable") from None
         finally:
             self._starting_account = None
         # Recheck after an asynchronous cold start. Revocation during startup

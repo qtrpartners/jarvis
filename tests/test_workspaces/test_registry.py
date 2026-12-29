@@ -11,7 +11,7 @@ from jobs.common.data_access.contracts import canonical_json
 from jobs.common.resources import Admission, cost_labels
 from jobs.common.workspaces import admin
 from jobs.common.workspaces.archive import capture, decode
-from jobs.common.workspaces.models import WorkspaceError
+from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 from jobs.common.workspaces.store import Registry, policy_hash
 
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
@@ -49,8 +49,9 @@ def test_controller_native_authority_quotas_and_immutable_owner_facts(workspace)
     with registry(f) as store:
         store.claim("bob")
         assert len(store.sessions()) == 2
-        with pytest.raises(WorkspaceError):
+        with pytest.raises(WorkspaceConcurrencyError) as busy:
             store.claim("alice")
+        assert busy.value.same_account
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             store.db.execute("UPDATE workspace_user SET uid=uid+1")
     with pytest.raises(WorkspaceError, match="cannot be replaced"):

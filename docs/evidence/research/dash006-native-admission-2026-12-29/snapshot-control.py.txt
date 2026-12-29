@@ -1,0 +1,55 @@
+"""A newly admitted viewer may appear while another user's cleanup yields."""
+import asyncio
+import json
+from contextlib import nullcontext
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from jupyterhub.app import JupyterHub
+from jobs.common.workspaces import hub
+
+
+async def main():
+    events=[];live=[];callbacks=[]
+    class Spawner(hub.WorkspaceSpawner):
+        def __init__(self,sid,ready):
+            self.workspace_session=sid;self._ready=ready;self._stop_pending=False
+        @property
+        def ready(self):return self._ready and not self._stop_pending
+        @property
+        def pending(self):return 'stop' if self._stop_pending else None
+    alice=SimpleNamespace(name='alice',spawners={'':Spawner('old-alice',False)})
+    bob=SimpleNamespace(name='bob',spawners={'':Spawner('old-bob',True)})
+    for user in [alice,bob]:
+        async def stop(user=user):
+            spawner=user.spawners[''];events.append({'event':'stop','actor':user.name,'native_current_at_stop':spawner.workspace_session in live});spawner._ready=False
+        user.stop=stop
+    async def delete(user):
+        events.append({'event':'proxy_delete','actor':user.name})
+        if user is bob:
+            await asyncio.sleep(0)
+            alice.spawners[''].workspace_session='new-alice';alice.spawners['']._ready=True;live.append('new-alice')
+            events.append({'event':'new_viewer_admitted','actor':'alice','native_current':True})
+    service=SimpleNamespace(config=SimpleNamespace(collaboration=False,dashboards=False,reconcile_seconds=2),reconcile=lambda:None,registry=lambda:nullcontext(SimpleNamespace(sessions=lambda:[{'id':sid} for sid in live])))
+    class Callback:
+        def __init__(self,callback,interval):callbacks.append(callback)
+        def start(self):pass
+    class App(hub.WorkspaceHub):
+        def __init__(self):self._periodic_callbacks={}
+        @property
+        def users(self):return {'bob':bob,'alice':alice}
+        @property
+        def proxy(self):return SimpleNamespace(delete_user=delete)
+        @property
+        def db(self):return None
+        @property
+        def log(self):return SimpleNamespace(error=lambda *_:None)
+    async def original_start(self):pass
+    with patch.object(JupyterHub,'start',original_start),patch.object(hub,'broker',lambda:service),patch.object(hub,'PeriodicCallback',Callback):
+        await hub.WorkspaceHub.start(App());assert len(callbacks)==1;await callbacks[0]()
+    result={'scope':'Local synthetic reconciliation ordering control, no GCP operation','new_current_viewer_stopped_from_stale_snapshot':any(e['event']=='stop' and e['actor']=='alice' and e['native_current_at_stop'] for e in events),'events':events,'original_http500_cause_confirmed':False}
+    Path(__file__).with_name('result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
+
+
+if __name__=='__main__':asyncio.run(main())

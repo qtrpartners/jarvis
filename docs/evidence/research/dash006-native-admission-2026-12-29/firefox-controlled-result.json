@@ -1,0 +1,427 @@
+{
+  "browser": "firefox",
+  "qualified_client_slice": false,
+  "task_image": "dash006-client-ab7fb86b280744f7:qualified-tools",
+  "base_image": "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914",
+  "observed_at": "2026-12-29T04:05:37.446601+00:00",
+  "operation_id": "ab7fb86b280744f7b51b200838cebc3e",
+  "case": "linux-firefox",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "effective_uid": 0,
+  "harness_sha256": "e21c95f695c941dd81d51f210623caf6af97e7e459517207ed1c4b0794a4720f",
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 2,
+      "websockets_closed": 2,
+      "websocket_frames_received": 60,
+      "http_errors": {
+        "403": 2,
+        "500": 1
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 9,
+      "websockets_closed": 8,
+      "websocket_frames_received": 96,
+      "http_errors": {
+        "403": 4,
+        "503": 1
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "rollback",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 25.40910527599999
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    32.94413444499999,
+    29.69961995899999
+  ],
+  "widget_seconds": [
+    0.9090581179999901,
+    1.8076964029999942
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.9090590179999936,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.807697023000003,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 5.9745734090000155
+  },
+  "update_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "update": {
+    "passed": true,
+    "seconds": 19.189028434999983
+  },
+  "update_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.07762787400000093,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.07764937400000349
+      },
+      "seconds": 0.1377093220000063
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.06038398999999117,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.06039868999999953
+      },
+      "seconds": 0.14967231200000697
+    }
+  ],
+  "update_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 46
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 29.808703055999985,
+      "documents": [
+        {
+          "seconds": 0.294,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 10.45,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 10.459,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 10.513,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 10.732,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 10.818,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 16.122,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 46
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 31.666587524999983,
+      "documents": [
+        {
+          "seconds": 0.227,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 12.094,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 12.104,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 12.152,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.398,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.495,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.813,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "update_cold_seconds": [
+    29.808692146,
+    31.666571724000022
+  ],
+  "rollback_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "rollback": {
+    "passed": true,
+    "seconds": 18.99659665400003
+  },
+  "rollback_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.06174913999996079,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.06176353000000745
+      },
+      "seconds": 0.1290624260000186
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.06785104699997646,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.06786653699998624
+      },
+      "seconds": 0.12413746199996467
+    }
+  ],
+  "rollback_reopen": [
+    {
+      "actor": "alice",
+      "passed": false,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 47
+      },
+      "stage": "open_post",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 1.4125294530000474,
+      "documents": [
+        {
+          "seconds": 0.301,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 1.389,
+          "status": 500,
+          "route": "managed"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 0,
+        "default_result_visible": false,
+        "document_has_focus": true
+      }
+    }
+  ],
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "error_type": "AssertionError",
+  "assertion_code": "ManagedReopenHTTP500",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-29T04:09:05.717274+00:00",
+  "client_network": {
+    "native_architecture": "x86_64",
+    "separate_network_namespace": true,
+    "internal_only": true,
+    "metadata_or_internet_route": false,
+    "only_tls_relay_target": "10.253.120.10:443",
+    "allowed_origin_count": 3,
+    "no_docker_socket_mount": true,
+    "physical_client_host": "retained GCP fixture host; browser isolated in task container",
+    "cross_VM_firewall_qualified": false
+  },
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true
+}

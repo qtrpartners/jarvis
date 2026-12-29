@@ -545,13 +545,21 @@ class WorkspaceHub(JupyterHub):
                     await sync_apps(self.db, self.users)
                     with dashboards().registry() as registry:
                         live.update(s["id"] for s in registry.sessions())
-                for user in list(self.users.values()):
-                    spawner = user.spawners.get("")
+                # Keep each spawner/session generation paired with this native
+                # snapshot. Cleanup of another user yields; a newly admitted
+                # viewer must be evaluated against the next fresh snapshot.
+                candidates = [
+                    (user, spawner, spawner.workspace_session)
+                    for user in list(self.users.values())
+                    if isinstance(spawner := user.spawners.get(""), WorkspaceSpawner)
+                ]
+                for user, spawner, sid in candidates:
                     if (
-                        isinstance(spawner, WorkspaceSpawner)
+                        user.spawners.get("") is spawner
+                        and spawner.workspace_session == sid
                         and spawner.ready
                         and not spawner.pending
-                        and spawner.workspace_session not in live
+                        and sid not in live
                     ):
                         await stop_reconciled_user(self.proxy, user, spawner)
             except WorkspaceError:

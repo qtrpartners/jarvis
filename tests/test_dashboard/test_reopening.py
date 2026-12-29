@@ -27,9 +27,10 @@ def reopening(monkeypatch):
         return True
 
     registry = SimpleNamespace(
-        account=lambda _: {"release": "updated"},
+        account=lambda _: {"app": "demo", "release": "updated", "version": 2},
         release=lambda _: SimpleNamespace(limits=SimpleNamespace(cold_seconds=1)),
         cold_capacity=capacity,
+        sessions=lambda: [],
     )
     monkeypatch.setattr(
         hub, "dashboards", lambda: SimpleNamespace(registry=lambda: nullcontext(registry))
@@ -323,3 +324,484 @@ def test_reconciliation_releases_stop_claim_when_proxy_cleanup_fails():
             )
         )
     assert spawner._stop_pending is False and calls == []
+
+
+@pytest.fixture
+def reconciliation_snapshot(monkeypatch):
+    """Run the real Hub callback while another user's proxy cleanup yields."""
+    pytest.importorskip("dockerspawner", reason="requires workspace optional dependencies")
+    from jupyterhub.app import JupyterHub
+
+    from jobs.common.workspaces import hub as workspace_hub
+
+    state = SimpleNamespace(live=set(), events=[], callbacks=[], on_bob=None)
+
+    class Spawner(workspace_hub.WorkspaceSpawner):
+        def __init__(self, sid, ready):
+            self.workspace_session = sid
+            self._ready = ready
+            self._stop_pending = False
+
+        @property
+        def ready(self):
+            return self._ready and not self._stop_pending
+
+        @property
+        def pending(self):
+            return "stop" if self._stop_pending else None
+
+    def user(name, sid, ready):
+        person = SimpleNamespace(name=name, spawners={"": Spawner(sid, ready)})
+
+        async def stop():
+            spawner = person.spawners[""]
+            state.events.append(("stop", name, spawner.workspace_session in state.live))
+            spawner._ready = False
+
+        person.stop = stop
+        return person
+
+    alice = user("alice", "old-alice", False)
+    bob = user("bob", "old-bob", True)
+    state.alice, state.bob, state.Spawner = alice, bob, Spawner
+
+    async def delete(person):
+        state.events.append(("proxy_delete", person.name))
+        if person is bob and state.on_bob is not None:
+            await asyncio.sleep(0)
+            await state.on_bob()
+
+    individual = SimpleNamespace(
+        config=SimpleNamespace(collaboration=False, dashboards=True, reconcile_seconds=2),
+        reconcile=lambda: None,
+        registry=lambda: nullcontext(SimpleNamespace(sessions=lambda: [])),
+    )
+    dashboards = SimpleNamespace(
+        reconcile=lambda: None,
+        registry=lambda: nullcontext(
+            SimpleNamespace(sessions=lambda: [{"id": sid} for sid in state.live])
+        ),
+    )
+
+    class Callback:
+        def __init__(self, callback, interval):
+            state.callbacks.append(callback)
+
+        def start(self):
+            pass
+
+    class App(workspace_hub.WorkspaceHub):
+        def __init__(self):
+            self._periodic_callbacks = {}
+
+        @property
+        def users(self):
+            return {"bob": bob, "alice": alice}
+
+        @property
+        def proxy(self):
+            return SimpleNamespace(delete_user=delete)
+
+        @property
+        def db(self):
+            return None
+
+        @property
+        def log(self):
+            return SimpleNamespace(error=lambda *_: None)
+
+    async def upstream_start(_):
+        pass
+
+    async def synchronize(*_):
+        pass
+
+    monkeypatch.setattr(JupyterHub, "start", upstream_start)
+    monkeypatch.setattr(workspace_hub, "broker", lambda: individual)
+    monkeypatch.setattr(workspace_hub, "PeriodicCallback", Callback)
+    monkeypatch.setattr(hub, "dashboards", lambda: dashboards)
+    monkeypatch.setattr(hub, "synchronize", synchronize)
+
+    async def start():
+        await workspace_hub.WorkspaceHub.start(App())
+        assert len(state.callbacks) == 1
+        state.reconcile = state.callbacks[0]
+
+    state.start = start
+    return state
+
+
+@pytest.mark.parametrize("replacement", ["new_session", "new_spawner", "same_id_new_spawner"])
+def test_reconciliation_snapshot_cannot_stop_a_new_current_viewer(
+    reconciliation_snapshot, replacement
+):
+    state = reconciliation_snapshot
+
+    async def run():
+        async def admitted():
+            sid = "old-alice" if replacement == "same_id_new_spawner" else "new-alice"
+            if replacement != "new_session":
+                state.alice.spawners[""] = state.Spawner(sid, True)
+            else:
+                state.alice.spawners[""].workspace_session = sid
+                state.alice.spawners[""]._ready = True
+            state.live.add(sid)
+
+        state.on_bob = admitted
+        await state.start()
+        await state.reconcile()
+        assert ("stop", "bob", False) in state.events
+        assert not any(event[:2] == ("stop", "alice") for event in state.events)
+        assert state.alice.spawners[""].ready
+
+    asyncio.run(run())
+
+
+def test_reconciliation_snapshot_still_stops_unchanged_revoked_viewer(reconciliation_snapshot):
+    state = reconciliation_snapshot
+    state.alice.spawners[""]._ready = True
+
+    async def run():
+        await state.start()
+        await state.reconcile()
+        assert state.events == [
+            ("proxy_delete", "bob"),
+            ("stop", "bob", False),
+            ("proxy_delete", "alice"),
+            ("stop", "alice", False),
+        ]
+
+    asyncio.run(run())
+
+
+def test_reconciliation_snapshot_changed_but_revoked_session_is_checked_next_tick(
+    reconciliation_snapshot,
+):
+    state = reconciliation_snapshot
+
+    async def run():
+        async def replaced():
+            state.alice.spawners[""].workspace_session = "new-revoked"
+            state.alice.spawners[""]._ready = True
+
+        state.on_bob = replaced
+        await state.start()
+        await state.reconcile()
+        assert state.alice.spawners[""].ready
+        assert not any(event[:2] == ("stop", "alice") for event in state.events)
+        await state.reconcile()
+        assert ("stop", "alice", False) in state.events
+        assert not state.alice.spawners[""].ready
+
+    asyncio.run(run())
+
+
+def test_reconciliation_snapshot_keeps_unchanged_current_viewer(reconciliation_snapshot):
+    state = reconciliation_snapshot
+    state.alice.spawners[""]._ready = True
+    state.live.add("old-alice")
+
+    async def run():
+        await state.start()
+        await state.reconcile()
+        assert state.alice.spawners[""].ready
+        assert state.events == [("proxy_delete", "bob"), ("stop", "bob", False)]
+
+    asyncio.run(run())
+
+
+def native_claim(reopening):
+    _, bot, _, registry = reopening
+    bot.spawner.ready = False
+    bot.spawner.workspace_session = None
+    rows = [{"username": "app", "id": "old-native"}]
+    registry.sessions = lambda: list(rows)
+    registry.session_binding = lambda _: {
+        "account": "app",
+        "app": "demo",
+        "release": "previous",
+        "version": 1,
+    }
+    return rows
+
+
+def test_post_waits_for_native_claim_after_hub_already_reports_stopped(reopening):
+    handler, _, calls, _ = reopening
+    rows = native_claim(reopening)
+
+    async def run():
+        opened = asyncio.create_task(hub.StartingAccount.start_viewer(handler, "demo"))
+        await asyncio.sleep(0.02)
+        assert not opened.done() and calls == []
+        rows.clear()
+        assert (await opened).endswith("/dashboard/")
+        assert calls == ["capacity", "spawn"]
+
+    asyncio.run(run())
+
+
+def test_native_cleanup_wait_uses_original_cold_deadline(reopening):
+    handler, _, calls, registry = reopening
+    native_claim(reopening)
+    registry.release = lambda _: SimpleNamespace(limits=SimpleNamespace(cold_seconds=0.01))
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 503 and calls == []
+    assert handler._starting_account is None
+
+
+def test_revocation_during_native_cleanup_wait_prevents_spawn(reopening, monkeypatch):
+    handler, _, calls, _ = reopening
+    native_claim(reopening)
+    revoked = False
+
+    def viewer(*_):
+        if revoked:
+            raise web.HTTPError(403)
+        return "app"
+
+    monkeypatch.setattr(hub, "viewer", viewer)
+
+    async def run():
+        nonlocal revoked
+        opened = asyncio.create_task(hub.StartingAccount.start_viewer(handler, "demo"))
+        await asyncio.sleep(0.02)
+        revoked = True
+        with pytest.raises(web.HTTPError) as error:
+            await opened
+        assert error.value.status_code == 403 and calls == []
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", ["current", "foreign_account", "foreign_app", "multiple"])
+def test_native_cleanup_cannot_replace_current_foreign_or_ambiguous_claim(reopening, change):
+    handler, _, calls, registry = reopening
+    rows = native_claim(reopening)
+    binding = registry.session_binding("old-native")
+    if change == "current":
+        binding.update(release="updated", version=2)
+    elif change == "foreign_account":
+        binding["account"] = "other"
+    elif change == "foreign_app":
+        binding["app"] = "other"
+    else:
+        rows.append({"username": "app", "id": "another"})
+    registry.session_binding = lambda _: binding
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == (409 if change == "current" else 503)
+    assert calls == []
+
+
+@pytest.mark.parametrize("removed", [False, True])
+def test_native_binding_disappearing_during_cleanup_is_rechecked(reopening, removed):
+    _, _, _, registry = reopening
+    rows = native_claim(reopening)
+
+    def binding(_):
+        if removed:
+            rows.clear()
+        raise WorkspaceError("binding unavailable")
+
+    registry.session_binding = binding
+    if removed:
+        assert hub.native_cleanup_pending("demo", "app") is False
+    else:
+        with pytest.raises(web.HTTPError) as error:
+            hub.native_cleanup_pending("demo", "app")
+        assert error.value.status_code == 409
+
+
+def test_native_cleanup_authority_outage_is_bounded503(reopening):
+    _, _, _, registry = reopening
+    native_claim(reopening)
+
+    def unavailable():
+        raise psycopg.OperationalError("unavailable")
+
+    registry.sessions = unavailable
+    with pytest.raises(web.HTTPError) as error:
+        hub.native_cleanup_pending("demo", "app")
+    assert error.value.status_code == 503
+
+
+def test_same_account_admission_race_retries_inside_original_request(reopening):
+    from jobs.common.workspaces.models import WorkspaceConcurrencyError
+
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+    original = handler.spawn_single_user
+    first = True
+
+    async def spawn(user):
+        nonlocal first
+        if first:
+            first = False
+            calls.append("native_busy")
+            raise WorkspaceConcurrencyError(same_account=True)
+        await original(user)
+
+    handler.spawn_single_user = spawn
+    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+    assert calls == ["capacity", "native_busy", "capacity", "spawn"]
+
+
+def test_global_native_concurrency_quota_returns429_without_retry(reopening):
+    from jobs.common.workspaces.models import WorkspaceConcurrencyError
+
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+
+    async def spawn(_):
+        calls.append("native_busy")
+        raise WorkspaceConcurrencyError(same_account=False)
+
+    handler.spawn_single_user = spawn
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 429 and calls == ["capacity", "native_busy"]
+
+
+def test_current_replacement_after_admission_race_returns409(reopening):
+    from jobs.common.workspaces.models import WorkspaceConcurrencyError
+
+    handler, bot, calls, registry = reopening
+    bot.spawner.ready = False
+
+    async def spawn(_):
+        calls.append("native_busy")
+        registry.sessions = lambda: [{"username": "app", "id": "new-current"}]
+        registry.session_binding = lambda _: {
+            "account": "app",
+            "app": "demo",
+            "release": "updated",
+            "version": 2,
+        }
+        raise WorkspaceConcurrencyError(same_account=True)
+
+    handler.spawn_single_user = spawn
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 409 and calls == ["capacity", "native_busy"]
+
+
+def test_other_native_startup_failure_is_bounded503(reopening):
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+
+    async def spawn(_):
+        raise WorkspaceError("native startup unavailable")
+
+    handler.spawn_single_user = spawn
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 503 and calls == ["capacity", "capacity"]
+
+
+@pytest.mark.parametrize("same_account", [False, True])
+def test_native_claim_keeps_quota_predicate_and_identifies_busy_scope(same_account):
+    from jobs.common.workspaces.models import WorkspaceConcurrencyError
+    from jobs.common.workspaces.store import Registry
+
+    active = [("app", "policy")] if same_account else [("other", "policy")] * 2
+
+    def execute(sql, parameters):
+        if "workspace_live" in sql:
+            return SimpleNamespace(fetchone=lambda: (True,))
+        if "SELECT username,policy_id" in sql:
+            return SimpleNamespace(fetchall=lambda: active)
+        assert "pg_advisory_xact_lock" in sql
+        return None
+
+    registry = SimpleNamespace(
+        db=SimpleNamespace(execute=execute),
+        config=SimpleNamespace(environment="test", project="test", collaboration=False),
+        user=lambda *_a, **_k: (None, SimpleNamespace(hub="hub", max_sessions=2)),
+        before_claim=lambda *_: None,
+    )
+    with pytest.raises(WorkspaceConcurrencyError) as error:
+        Registry.claim(registry, "app")
+    assert error.value.same_account is same_account
+    assert isinstance(error.value, WorkspaceError)
+    assert str(error.value) == "workspace concurrency quota exceeded"
+
+
+def test_current_native_replacement_is_not_stopped_even_when_local_hub_is_ready(reopening):
+    handler, bot, calls, registry = reopening
+    native_claim(reopening)
+    bot.spawner.ready = True
+    bot.spawner.workspace_session = "old-local"
+    registry.session_binding = lambda _: {
+        "account": "app",
+        "app": "demo",
+        "release": "updated",
+        "version": 2,
+    }
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 409 and calls == []
+
+
+def test_concurrent_start_during_native_cleanup_read_is_rejected(reopening, monkeypatch):
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+
+    def changed(*_):
+        bot.spawner.workspace_session = "another-current"
+        bot.spawner.pending = "spawn"
+        return False
+
+    monkeypatch.setattr(hub, "native_cleanup_pending", changed)
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 409 and calls == []
+
+
+def test_owned_stale_native_claim_is_released_by_supervised_local_stop(reopening):
+    handler, bot, calls, _ = reopening
+    rows = native_claim(reopening)
+    bot.spawner.ready = True
+    bot.spawner.workspace_session = "old-local"
+    original = handler.stop_single_user
+
+    async def stop(user):
+        stopped = await original(user)
+
+        async def cleanup():
+            await stopped
+            rows.clear()
+
+        return asyncio.create_task(cleanup())
+
+    handler.stop_single_user = stop
+    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+    assert calls == ["stop", "stopped", "capacity", "spawn"]
+
+
+def test_stop_starting_during_native_read_is_awaited_without_second_stop(reopening, monkeypatch):
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+    first = True
+
+    async def run():
+        loop = asyncio.get_running_loop()
+
+        def native(*_):
+            nonlocal first
+            if first:
+                first = False
+                bot.spawner.pending = "stop"
+
+                def finish():
+                    bot.spawner.pending = False
+                    bot.spawner.workspace_session = None
+
+                loop.call_soon_threadsafe(finish)
+            return False
+
+        monkeypatch.setattr(hub, "native_cleanup_pending", native)
+        assert (await hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+        assert calls == ["capacity", "spawn"]
+
+    asyncio.run(run())

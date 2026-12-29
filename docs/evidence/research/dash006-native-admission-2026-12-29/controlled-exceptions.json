@@ -1,0 +1,99 @@
+[
+  {
+    "type": "WorkspaceError",
+    "frames": [
+      {
+        "file": "exception_observer.py",
+        "line": 14,
+        "function": "call",
+        "role": "library"
+      },
+      {
+        "file": "hub.py",
+        "line": 274,
+        "function": "post",
+        "role": "candidate_dashboard"
+      },
+      {
+        "file": "hub.py",
+        "line": 217,
+        "function": "start_viewer",
+        "role": "candidate_dashboard"
+      },
+      {
+        "file": "base.py",
+        "line": 1421,
+        "function": "spawn_single_user",
+        "role": "jupyterhub"
+      },
+      {
+        "file": "utils.py",
+        "line": 1069,
+        "function": "wait_for_shielded",
+        "role": "jupyterhub"
+      },
+      {
+        "file": "base.py",
+        "line": 1311,
+        "function": "finish_user_spawn",
+        "role": "jupyterhub"
+      },
+      {
+        "file": "user.py",
+        "line": 1105,
+        "function": "spawn",
+        "role": "jupyterhub"
+      },
+      {
+        "file": "user.py",
+        "line": 1002,
+        "function": "spawn",
+        "role": "jupyterhub"
+      },
+      {
+        "file": "tasks.py",
+        "line": 520,
+        "function": "wait_for",
+        "role": "library"
+      },
+      {
+        "file": "hub.py",
+        "line": 127,
+        "function": "start",
+        "role": "candidate_workspace"
+      },
+      {
+        "file": "threads.py",
+        "line": 25,
+        "function": "to_thread",
+        "role": "library"
+      },
+      {
+        "file": "thread.py",
+        "line": 59,
+        "function": "run",
+        "role": "library"
+      },
+      {
+        "file": "broker.py",
+        "line": 135,
+        "function": "prepare",
+        "role": "library"
+      },
+      {
+        "file": "broker.py",
+        "line": 86,
+        "function": "prepare",
+        "role": "library"
+      },
+      {
+        "file": "store.py",
+        "line": 141,
+        "function": "claim",
+        "role": "library"
+      }
+    ],
+    "pending_stop_runtime_error": false,
+    "pending_spawn_runtime_error": false
+  }
+]

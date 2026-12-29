@@ -1,0 +1,78 @@
+{
+  "verified_at": "2026-12-29T04:31:46.865074+00:00",
+  "base_candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "captured_http500_cause": "Uncaught native concurrency-quota WorkspaceError at workspaces.store.Registry.claim line141",
+  "same_account_or_global_quota_branch": "not distinguished by retained trace; correction handles both without changing predicate",
+  "matched_native_store_sha256": "4bf03a20dcef8fdc4d70e81d0afd87713001bb8d7c981499e3339c817dd1ec62",
+  "matched_store_is_identical_in_frozen_app_and_old_candidate": true,
+  "snapshot_race_separately_reproduced_and_corrected": true,
+  "snapshot_race_claimed_as_original_http500_cause": false,
+  "ruff_passed": true,
+  "mypy_source_files_passed": 146,
+  "local_tests_passed": 216,
+  "native_fixture_tests_skipped": 70,
+  "focused_reopening_tests_passed": 44,
+  "test_reports": {
+    "snapshot_baseline": {
+      "tests": 5,
+      "failures": 4,
+      "skipped": 0,
+      "source_junit_sha256": "110a8c14e7b52839a24e6282a58d5856cf3629593a8e3538b48b299e4422887c"
+    },
+    "first_shared_pass": {
+      "tests": 284,
+      "failures": 2,
+      "skipped": 70,
+      "source_junit_sha256": "00753f8ccaaae604a6ea668d4b48881929a416dcdc46f24c61411656f7d983b0"
+    },
+    "final_shared_pass": {
+      "tests": 286,
+      "failures": 0,
+      "skipped": 70,
+      "source_junit_sha256": "8db32149a6082fdafe1f2a1e5ff3f943002aa6bc6bade0ca8170bcf17ac1a117"
+    }
+  },
+  "runtime_source_files": [
+    "jobs/common/dashboard/hub.py",
+    "jobs/common/workspaces/hub.py",
+    "jobs/common/workspaces/models.py",
+    "jobs/common/workspaces/store.py"
+  ],
+  "files": {
+    "jobs/common/dashboard/hub.py": {
+      "bytes": 24109,
+      "sha256": "9a5d91b6adb2b448338eb6cf4a66b2abcba9e9c2356ea821a6881fa864269831"
+    },
+    "jobs/common/workspaces/hub.py": {
+      "bytes": 25262,
+      "sha256": "5f382d5c940696545932874d73c2992f5d4b4d4cd72921bdcc3dc38d4655144b"
+    },
+    "jobs/common/workspaces/models.py": {
+      "bytes": 7938,
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "jobs/common/workspaces/store.py": {
+      "bytes": 11016,
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    },
+    "tests/test_dashboard/test_reopening.py": {
+      "bytes": 27501,
+      "sha256": "d450ba169fa92b445b60f05afdffba86bc41103368a7d1de05d59a7ef124fc11"
+    },
+    "tests/test_dashboard/test_hub.py": {
+      "bytes": 7490,
+      "sha256": "8a3c49e6f7993bb578a8b2e46bc1a66bbb8b2e5435c5a09de7cb69dae29c2c10"
+    },
+    "tests/test_workspaces/test_registry.py": {
+      "bytes": 15869,
+      "sha256": "0765621e8683e67bff001149559f426b1385a14dce80d94f3ce74ac1a35c30c9"
+    }
+  },
+  "fresh_CI_required": true,
+  "corrected_controller_GCP_qualified": false,
+  "previous_GCP_run_conservative_seconds": 399,
+  "aggregate_conservative_seconds": 4118,
+  "approved_ceiling_seconds": 4800,
+  "incremental_cap_usd": 2,
+  "owner_acceptance": false
+}

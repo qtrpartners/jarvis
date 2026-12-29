@@ -8,7 +8,13 @@ from datetime import timedelta
 
 from jobs.common.data_access.contracts import canonical_json
 from jobs.common.data_access.incremental import StateStore
-from jobs.common.workspaces.models import HubConfig, WorkspaceError, WorkspacePolicy, WorkspaceUser
+from jobs.common.workspaces.models import (
+    HubConfig,
+    WorkspaceConcurrencyError,
+    WorkspaceError,
+    WorkspacePolicy,
+    WorkspaceUser,
+)
 
 TABLES = (
     "workspace_controller",
@@ -137,8 +143,9 @@ class Registry:
                 "WHERE hub=%s AND status=ANY(%s)",
                 (policy.hub, list(LIVE)),
             ).fetchall()
-        if any(x[0] == username for x in active) or len(active) >= policy.max_sessions:
-            raise WorkspaceError("workspace concurrency quota exceeded")
+        same_account = any(x[0] == username for x in active)
+        if same_account or len(active) >= policy.max_sessions:
+            raise WorkspaceConcurrencyError(same_account=same_account)
         from jobs.common.resources import resource_class
 
         used_cpu = used_memory = 0
