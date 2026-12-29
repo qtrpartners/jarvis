@@ -1,0 +1,14 @@
+{
+  "tests_passed": 2,
+  "ruff_passed": true,
+  "test_source_sha256": "b49ee1f063fc63da0bc66d4a6b093f034d501a0b883570127ff317c187abcafc",
+  "unchanged_harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "simulated_zero_count_response_elapsed_seconds": [
+    4.8,
+    5.05
+  ],
+  "on_time_response_passes": true,
+  "late_response_fails_without_timer_reset_or_rounding": true,
+  "actual_server_cleanup_time_inferred": false,
+  "scope": "Local synthetic deadline boundary controls; no native/provider acceptance or cloud start"
+}

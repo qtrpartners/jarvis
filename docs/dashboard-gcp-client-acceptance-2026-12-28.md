@@ -5,17 +5,17 @@ Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
 Latest checkpoint, December29: PR160 `dc6188a` retains50 passing CI/nine native
-cases and both full private-GCP Linux Firefox/default-profile and actual Chrome
-journeys. The cache-corrected native macOS Firefox now passes TLS/login, initial
-publication, independent widgets, third/copied-route denial and reconnect, then
-stops before update on its bounded control subprocess: task HOME hides gcloud
-account configuration. Chrome is unattempted. A [reassessed existing-SSH-master
-control adapter and one-start plan](
-evidence/research/dash006-native-control-2026-12-29/PENDING-MACOS-REVIEW.md) are
-frozen with144 passing tests plus2 subtests and no remote payload/harness change.
-Usage5475/6600; USD2 unchanged; cleanup passes and VM is stopped with original
-scheduling. Safari remains Disabled, Windows held and full owner acceptance open.
-Older checkpoints below are historical where superseded by this review.
+cases and both full private-GCP Linux client journeys. Native macOS Firefox now
+passes update/rollback reopens and current denial, then fails combined group
+revocation/cleanup observation at5.002788s. Route403 passes within1.321s; received
+native counts still show Bob at3.815s and the next reply cannot arrive before5s.
+Actual server cleanup time is unresolved; Chrome is not started. The [final bounded
+run and reassessment](
+evidence/research/dash006-native-result-2026-12-29/REVIEW.md) retain exact failures,
+timing uncertainty and two local deadline controls. Usage5934/6600, USD2 unchanged;
+all five starts consumed, cleanup verified and VM stopped with original scheduling.
+No further start is authorized. Safari remains Disabled, Windows held and full
+owner acceptance blocked. Older checkpoints below are historical where superseded.
 
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded

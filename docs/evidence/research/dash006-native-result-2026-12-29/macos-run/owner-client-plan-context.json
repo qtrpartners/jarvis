@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-12-29T12:58:17.886021+00:00",
+  "authority": "Explicit owner approval of one run with the bounded four-action existing-SSH-master adapter in active conversation",
+  "review_commit": "6bb4c36c0505c3f2c1c2d6bbaf59e4b3250bc07d",
+  "manifest_sha256": "7eda76869a153c1ca24b9a7003ae4910f298b4883420ac50d0c16391e5c250ac",
+  "maximum_additional_macos_starts": 1,
+  "client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "maximum_provider_seconds": 1000,
+  "aggregate_seconds_ceiling": 6600,
+  "incremental_cap_usd": 2,
+  "automatic_retries": 0,
+  "merge_authorized": false,
+  "full_owner_acceptance": false
+}

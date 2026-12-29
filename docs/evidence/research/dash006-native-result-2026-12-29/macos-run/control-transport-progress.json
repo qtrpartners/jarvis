@@ -1,0 +1,44 @@
+[
+  {
+    "action": "current-viewer-sessions",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.0799941250006668
+  },
+  {
+    "action": "current-viewer-sessions",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.0594675829925109
+  },
+  {
+    "action": "group-revoke",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.0916628340200987
+  },
+  {
+    "action": "summary",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.1035316250054166
+  },
+  {
+    "action": "summary",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.1708035840129014
+  },
+  {
+    "action": "summary",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.1535105419752654
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "reviewed_at": "2026-12-29T13:16:24.927899+00:00",
+  "five_second_deadline_unchanged": true,
+  "route_denial_passed": true,
+  "route_denial_seconds": 1.3213399999949615,
+  "completed_native_observations": [
+    {
+      "seconds": 2.4803792090096977,
+      "live_sessions": 2,
+      "alice_sessions": 1,
+      "bob_sessions": 1
+    },
+    {
+      "seconds": 3.8147283339931164,
+      "live_sessions": 2,
+      "alice_sessions": 1,
+      "bob_sessions": 1
+    }
+  ],
+  "next_control_latency_seconds": 1.1535105419752654,
+  "poll_sleep_seconds": 0.1,
+  "next_response_earliest_elapsed_seconds_lower_bound": 5.068238875968381,
+  "deadline_seconds": 5,
+  "observed_combined_gate_seconds": 5.002787834004266,
+  "native_cleanup_time_known": false,
+  "conclusion": "The last completed observation still reported Bob live; the next reply could not return before the deadline. Both cleanup before five seconds and cleanup after five seconds remain compatible with retained data. No rounding, timer reset or inferred pass is permitted.",
+  "next_diagnostic_requirement": "Collect bounded server-side monotonic commit/cleanup count timestamps or use a persistent observer to separate native cleanup time from per-command observation latency, preserving the parent five-second gate. Diagnose before another qualification run.",
+  "new_provider_run_authorized": false
+}

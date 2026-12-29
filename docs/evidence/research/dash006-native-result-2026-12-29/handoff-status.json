@@ -1,0 +1,22 @@
+{
+  "reviewed_at": "2026-12-29T13:16:24.927899+00:00",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "Linux_default_Firefox_full_pass": true,
+  "Linux_actual_Chrome_full_pass": true,
+  "native_macOS_Firefox_update_rollback_pass_but_full_journey_failed": true,
+  "native_macOS_group_cleanup_observation_failed": true,
+  "native_macOS_Chrome_untested": true,
+  "Safari_strict_TLS_editor_gate_open_automation_Disabled": true,
+  "macOS_Intel_browser_cells_untested": true,
+  "Windows_held": true,
+  "all_provider_cleanup_verified": true,
+  "conservative_seconds": 5934,
+  "approved_ceiling_seconds": 6600,
+  "remaining_seconds": 666,
+  "plan_starts_consumed": 5,
+  "further_start_authorized": false,
+  "incremental_cap_usd": 2,
+  "no_automatic_retry": true,
+  "merge_authorized": false,
+  "full_owner_acceptance": false
+}

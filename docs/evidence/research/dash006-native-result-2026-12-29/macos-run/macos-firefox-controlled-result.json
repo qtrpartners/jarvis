@@ -1,0 +1,551 @@
+{
+  "case": "macos-arm64-firefox",
+  "browser": "firefox",
+  "qualified_client_slice": false,
+  "owner_acceptance": false,
+  "private_GCP_qualification_scope": "native macOS functional journey; no load or physical recovery claim",
+  "coordinator_error_type": "RuntimeError",
+  "observed_at": "2026-12-29T13:00:08.276144+00:00",
+  "operation_id": "c5f1da46d8464e0297c2cdd6e04d47c0",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "effective_uid": 501,
+  "harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 3,
+      "websockets_closed": 2,
+      "websocket_frames_received": 85,
+      "http_errors": {
+        "403": 3
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 19,
+      "websockets_closed": 18,
+      "websocket_frames_received": 121,
+      "http_errors": {
+        "403": 7
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "group_revocation",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true,
+    "chromium_sandbox_requested": null
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 25.205905500013614
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    36.347107791982125,
+    31.872505666018697
+  ],
+  "widget_seconds": [
+    0.8649424579925835,
+    1.6996225829934701
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.864942832995439,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.6996230419899803,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 4.9301287079870235
+  },
+  "update_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "update": {
+    "passed": true,
+    "seconds": 19.506902874971274
+  },
+  "update_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.15793187500094064,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.15795212500961497
+      },
+      "seconds": 0.31265679199714214
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.1657986669742968,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.16580887499731034
+      },
+      "seconds": 0.3114881250075996
+    }
+  ],
+  "update_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 60
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 33.170162374997744,
+      "documents": [
+        {
+          "seconds": 0.391,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.711,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.798,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.882,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.193,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.321,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.663,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 60
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 33.36006149998866,
+      "documents": [
+        {
+          "seconds": 0.364,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.959,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.993,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 12.073,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.37,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.497,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.84,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "update_cold_seconds": [
+    33.170147333003115,
+    33.360045584006
+  ],
+  "rollback_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "rollback": {
+    "passed": true,
+    "seconds": 19.256664166023256
+  },
+  "rollback_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.16704649999155663,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.16706341700046323
+      },
+      "seconds": 0.2920054169953801
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.14312520800740458,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.14313450001645833
+      },
+      "seconds": 0.2938811249914579
+    }
+  ],
+  "rollback_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 61
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 32.97397612500936,
+      "documents": [
+        {
+          "seconds": 0.379,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.543,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.585,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.667,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.973,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.098,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.439,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 61
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 34.68407079100143,
+      "documents": [
+        {
+          "seconds": 0.381,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 12.234,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 12.268,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 12.352,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.657,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.791,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 18.128,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "rollback_cold_seconds": [
+    32.97393729200121,
+    34.684058874991024
+  ],
+  "group_revocation": {
+    "passed": false,
+    "samples": [
+      {
+        "seconds": 2.4803792090096977,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 3.8147283339931164,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      }
+    ],
+    "route_denial": {
+      "passed": true,
+      "statuses": [
+        {
+          "seconds": 0.16719637499772944,
+          "status": 403
+        }
+      ],
+      "request_timeouts": 0,
+      "seconds": 0.1672327920095995
+    },
+    "denial_seconds": 1.3213399999949615,
+    "seconds": 5.002787834004266
+  },
+  "group_revocation_seconds": 5.002787834004266,
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "phase_budget_expired": false,
+  "phase_budget_seconds": 400,
+  "error_type": "TimeoutError",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-29T13:04:57.559236+00:00",
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true,
+  "client_network": {
+    "authenticated_IAP_loopback_relay": true,
+    "approved_TLS_origin_count": 3,
+    "TLS_terminated_by_relay": false,
+    "global_DNS_proxy_trust_changed": false,
+    "cross_VM_firewall_qualified": false
+  }
+}
