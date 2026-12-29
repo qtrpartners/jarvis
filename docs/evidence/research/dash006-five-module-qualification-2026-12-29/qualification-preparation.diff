@@ -1,0 +1,296 @@
+--- previous/candidate_hub.py
++++ prepared/candidate_hub.py
+@@ -16,0 +17 @@
++        "jobs.common.dashboard.store": "overlay/dashboard/store.py",
+--- previous/execute_candidate.py
++++ prepared/execute_candidate.py
+@@ -44,0 +45 @@
++    "controller_dashboard_store.py",
+@@ -57,0 +59,19 @@
++def verify_controller_subject(manifest):
++    expected = {
++        "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
++        "jobs/common/dashboard/store.py": "controller_dashboard_store.py",
++        "jobs/common/workspaces/hub.py": "controller_workspace_hub.py",
++        "jobs/common/workspaces/models.py": "controller_workspace_models.py",
++        "jobs/common/workspaces/store.py": "controller_workspace_store.py",
++    }
++    assert manifest["controller_source_files"] == expected
++    modules = {}
++    for source, payload in expected.items():
++        assert payload in manifest["payload_files"]
++        modules[source.removesuffix(".py").replace("/", ".")] = {
++            "path": "overlay/" + source.removeprefix("jobs/common/"),
++            "sha256": manifest["files"][payload]["sha256"],
++        }
++    assert manifest["controller_modules"] == modules
++
++
+@@ -64,2 +84,2 @@
+-    assert previous["candidate_revision"] == manifest["candidate_revision"]
+-    additions = {"observer_protocol.py", "qualification_server.py"}
++    assert previous["candidate_revision"] == manifest["historical_linux_candidate_revision"]
++    additions = {"observer_protocol.py", "qualification_server.py", "controller_dashboard_store.py"}
+@@ -70 +90,4 @@
+-        if name != "browser_probe.py":
++        if name not in {
++            "browser_probe.py", "controller_dashboard_hub.py",
++            "controller_workspace_hub.py", "candidate_hub.py",
++        }:
+@@ -148 +171 @@
+-for source,target in [('controller_dashboard_hub.py','overlay/dashboard/hub.py'),('controller_workspace_hub.py','overlay/workspaces/hub.py'),('controller_workspace_models.py','overlay/workspaces/models.py'),('controller_workspace_store.py','overlay/workspaces/store.py')]:
++for source,target in [('controller_dashboard_hub.py','overlay/dashboard/hub.py'),('controller_workspace_hub.py','overlay/workspaces/hub.py'),('controller_workspace_models.py','overlay/workspaces/models.py'),('controller_workspace_store.py','overlay/workspaces/store.py'),('controller_dashboard_store.py','overlay/dashboard/store.py')]:
+@@ -154 +177 @@
+-print(json.dumps({'candidate_sources_installed':4,'baseline_source_edited':False}))
++print(json.dumps({'candidate_sources_installed':5,'baseline_source_edited':False}))
+@@ -176 +199 @@
+-            scope="Full native macOS Firefox then Chrome if time permits; persistent group/source observers; no merge or full owner acceptance",
++            scope="Exact five-module native macOS Firefox then Chrome with full windows; persistent group/source observers; no merge or full owner acceptance",
+@@ -224,0 +248 @@
++        verify_controller_subject(self.manifest)
+@@ -286 +310 @@
+-            assert linux["controller_revision"] == self.manifest["candidate_revision"]
++            assert linux["controller_revision"] == self.manifest["historical_linux_candidate_revision"]
+@@ -288,0 +313,2 @@
++            self.state["historical_linux_candidate_revision"] = linux["controller_revision"]
++            self.state["historical_linux_is_current_candidate_qualification"] = False
+@@ -306,6 +332 @@
+-        prior = json.loads(
+-            (
+-                ROOT.parent
+-                / "native-timing-diagnostic-plan/runs/candidate-qualification-macos-f0033350cf434065bf0d5935e33bd152/execution.json"
+-            ).read_text()
+-        )
++        prior = json.loads((ROOT.parent / self.manifest["previous_execution_path"]).read_text())
+@@ -315,0 +337 @@
++            and prior["controller_revision"] == self.manifest["historical_linux_candidate_revision"]
+@@ -319 +341 @@
+-            and prior["diagnostic_completed"]
++            and not prior["diagnostic_completed"]
+@@ -335 +357 @@
+-                    "previous_approved_ceiling_seconds": 6600,
++                    "previous_approved_ceiling_seconds": 7400,
+@@ -602 +624 @@
+-                assert self.duration in {1000, 1800}
++                assert self.duration in {PROVIDER_SECONDS, 1800}
+--- previous/mac_clients.py
++++ prepared/mac_clients.py
+@@ -19,0 +20 @@
++from client_window import MINIMUM_CASE_SECONDS, reserve
+@@ -257 +258 @@
+-        if run.remaining() < 420:
++        if run.remaining() < MINIMUM_CASE_SECONDS:
+@@ -341,3 +342,3 @@
+-            limit = min(400, run.remaining() - 50)
+-            if limit < 120:
+-                raise RuntimeError("InsufficientNativeClientBudget")
++            reservation = reserve(run.remaining(), browser)
++            base.write(directory / "client-window-reservation.json", reservation)
++            result["client_window_reservation"] = reservation
+@@ -368 +369 @@
+-                str(limit),
++                str(reservation["configured_browser_seconds"]),
+@@ -370 +371 @@
+-            run.run(args, min(limit + 20, run.remaining() - 20))
++            run.run(args, reservation["coordinator_timeout_seconds"])
+@@ -436,0 +438,2 @@
++        if result.get("phase_budget_seconds") != 400 or result.get("phase_budget_expired") is not False:
++            raise RuntimeError("FullClientWindowNotQualified")
+--- previous/resource_lease.py
++++ prepared/resource_lease.py
+@@ -6,3 +6,3 @@
+-PREVIOUS_SECONDS = 6212
+-PROVIDER_SECONDS = 1000
+-TEST_STOP_SECONDS = 880
++PREVIOUS_SECONDS = 7167
++PROVIDER_SECONDS = 1600
++TEST_STOP_SECONDS = 1480
+@@ -10,3 +10,3 @@
+-PROPOSED_CEILING_SECONDS = 7400
+-PROPOSED_CAP_USD = 2.10
+-PREVIOUS_STARTS = 6
++PROPOSED_CEILING_SECONDS = 9000
++PROPOSED_CAP_USD = 2.35
++PREVIOUS_STARTS = 9
+@@ -22 +22 @@
+-        "owner_explicit_full_journey_persistent_observer_start": True,
++        "owner_explicit_five_module_full_journey_start": True,
+--- /dev/null
++++ prepared/client_window.py
+@@ -0,0 +1,30 @@
++"""Reserve an entire client budget; never clip the original functional journey."""
++
++import time
++
++CLIENT_SECONDS = 400
++CLIENT_EXIT_SECONDS = 20
++POST_CASE_SECONDS = 120
++CASE_PREPARATION_SECONDS = 180
++MINIMUM_CASE_SECONDS = (
++    CLIENT_SECONDS + CLIENT_EXIT_SECONDS + POST_CASE_SECONDS + CASE_PREPARATION_SECONDS
++)
++MINIMUM_LAUNCH_SECONDS = CLIENT_SECONDS + CLIENT_EXIT_SECONDS + POST_CASE_SECONDS
++
++
++def reserve(remaining, browser):
++    if browser not in {"firefox", "chrome"}:
++        raise ValueError("InvalidClientWindowBrowser")
++    if type(remaining) is not int or remaining < MINIMUM_LAUNCH_SECONDS:
++        raise RuntimeError("InsufficientFullNativeClientWindow")
++    now = time.monotonic()
++    return {
++        "browser": browser,
++        "reserved_at_monotonic": now,
++        "remaining_test_seconds_at_reservation": remaining,
++        "configured_browser_seconds": CLIENT_SECONDS,
++        "coordinator_timeout_seconds": CLIENT_SECONDS + CLIENT_EXIT_SECONDS,
++        "post_case_reserve_seconds": POST_CASE_SECONDS,
++        "coordinator_deadline_monotonic": now + CLIENT_SECONDS + CLIENT_EXIT_SECONDS,
++        "client_budget_clipped": False,
++    }
+--- /dev/null
++++ prepared/test_client_window.py
+@@ -0,0 +1,106 @@
++"""Full browser windows remain independent of shrinking VM test time."""
++
++import base64
++import json
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++import browser_probe
++import client_window as window
++import mac_clients
++
++
++@pytest.mark.parametrize("remaining", [539, 400, 120, 0, -1, True, 540.0])
++def test_partial_window_never_becomes_a_shorter_client_run(remaining):
++    with pytest.raises(RuntimeError, match="InsufficientFullNativeClientWindow"):
++        window.reserve(remaining, "firefox")
++
++
++@pytest.mark.parametrize("remaining", [540, 541, 1480])
++def test_full_window_is_fixed_and_keeps_exit_and_post_case_reserves(remaining):
++    value = window.reserve(remaining, "firefox")
++    assert value["configured_browser_seconds"] == 400
++    assert value["coordinator_timeout_seconds"] == 420
++    assert value["post_case_reserve_seconds"] == 120
++    assert value["client_budget_clipped"] is False
++    assert value["coordinator_deadline_monotonic"] - value["reserved_at_monotonic"] == 420
++
++
++def test_no_case_preparation_if_whole_case_reservation_is_unavailable():
++    run = SimpleNamespace(
++        state={},
++        remaining=lambda: window.MINIMUM_CASE_SECONDS - 1,
++        save=lambda: None,
++        controller_proof=lambda *_: pytest.fail("no partial case preparation"),
++    )
++    mac_clients.qualify(run)
++    assert run.state["budget_stopped_before_browser"] == "macos-firefox"
++    assert run.state["qualified_clients"] == [] and not run.state["qualified_phase"]
++
++
++@pytest.mark.parametrize(
++    "remaining,fail_first,expected_browsers,phase_pass",
++    [
++        ([1000, 539], False, [], False),
++        ([1000, 540, 719], False, ["firefox"], False),
++        ([1480, 1000, 800, 540], False, ["firefox", "chrome"], True),
++        ([1480, 1000], True, ["firefox"], False),
++    ],
++)
++def test_coordinator_uses_full_recorded_window_or_stops_before_launch(
++    tmp_path, monkeypatch, remaining, fail_first, expected_browsers, phase_pass
++):
++    root = tmp_path / "prepared"
++    output = root / "runs" / ("candidate-qualification-macos-" + "a" * 32)
++    output.mkdir(parents=True)
++    monkeypatch.setattr(mac_clients, "ROOT", root)
++    monkeypatch.setattr(browser_probe, "validate", lambda *_: None)
++    monkeypatch.setattr(mac_clients, "validate_result", lambda *_: None)
++    monkeypatch.setattr(mac_clients, "validate_observations", lambda *_: None)
++    monkeypatch.setattr(mac_clients, "native_environment", lambda *_: [])
++    monkeypatch.setattr(mac_clients, "open_relay", lambda *_: (12345, root / "socket", "local"))
++    monkeypatch.setattr(mac_clients, "close_relay", lambda *_: None)
++    cleaned, launched = [], []
++    monkeypatch.setattr(mac_clients, "remove_client_stores", lambda p: cleaned.append(p.name) or [])
++    clock = iter(remaining)
++    run = SimpleNamespace(
++        state={}, output=output, operation="a" * 32, remote="/owned",
++        remaining=lambda: next(clock), save=lambda: None,
++        controller_proof=lambda *_: None, clean_app=dict, manifest={},
++    )
++
++    def ssh(command, timeout):
++        if " prepare " in command:
++            return json.dumps({"ca_pem_base64": base64.b64encode(b"synthetic public CA").decode()})
++        return "{}"
++
++    def command(arguments, timeout):
++        if "--overall-seconds" not in arguments:
++            return "{}"
++        browser = arguments[arguments.index("--browser") + 1]
++        directory = Path(arguments[arguments.index("--directory") + 1])
++        reservation = json.loads((directory / "client-window-reservation.json").read_text())
++        assert arguments[arguments.index("--overall-seconds") + 1] == "400"
++        assert timeout == reservation["coordinator_timeout_seconds"] == 420
++        launched.append(browser)
++        if fail_first:
++            raise RuntimeError("InjectedFirstRequiredFailure")
++        (directory / "browser-result.json").write_text(json.dumps({
++            "phase_budget_seconds": 400, "phase_budget_expired": False,
++        }))
++        if browser == "firefox":
++            (directory / "firefox-profile/prefs.js").write_text("// no network preference override\n")
++        return ""
++
++    run.ssh, run.run = ssh, command
++    if not expected_browsers or fail_first:
++        with pytest.raises(RuntimeError):
++            mac_clients.qualify(run)
++    else:
++        mac_clients.qualify(run)
++        assert run.state["qualified_phase"] is phase_pass
++    assert launched == expected_browsers
++    assert cleaned == ["macos-arm64-" + b for b in (expected_browsers or ["firefox"])]
++
+--- /dev/null
++++ prepared/test_five_module_subject.py
+@@ -0,0 +1,34 @@
++"""An omitted or mismatched fifth module fails before any provider operation."""
++
++import copy
++import json
++
++import pytest
++
++import execute_candidate as runner
++
++
++@pytest.mark.parametrize(
++    "fault", [None, "source", "module", "payload", "path", "hash", "foreign_source"]
++)
++def test_manifest_requires_all_five_exact_module_bindings(fault):
++    manifest = copy.deepcopy(json.loads((runner.ROOT / "candidate-manifest.json").read_text()))
++    module = "jobs.common.dashboard.store"
++    payload = "controller_dashboard_store.py"
++    if fault == "source":
++        del manifest["controller_source_files"]["jobs/common/dashboard/store.py"]
++    elif fault == "module":
++        del manifest["controller_modules"][module]
++    elif fault == "payload":
++        manifest["payload_files"].remove(payload)
++    elif fault == "path":
++        manifest["controller_modules"][module]["path"] = "overlay/workspaces/store.py"
++    elif fault == "hash":
++        manifest["controller_modules"][module]["sha256"] = "0" * 64
++    elif fault == "foreign_source":
++        manifest["controller_source_files"]["jobs/common/dashboard/store.py"] = "foreign.py"
++    if fault:
++        with pytest.raises(AssertionError):
++            runner.verify_controller_subject(manifest)
++    else:
++        runner.verify_controller_subject(manifest)

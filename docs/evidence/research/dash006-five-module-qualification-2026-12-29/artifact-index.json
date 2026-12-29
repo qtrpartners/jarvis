@@ -1,0 +1,56 @@
+{
+  "files": {
+    "REVIEW.json": {
+      "sha256": "9729c5283aa6c45e64e541c3044d8864f6c106831e34febeae8807337b34e89c",
+      "bytes": 1074
+    },
+    "REVIEW.md": {
+      "sha256": "edf1b8fb46e6c0093a506dbfcca845d1947960f788a996a15e28850cd5b5d543",
+      "bytes": 9117
+    },
+    "VERIFICATION.md": {
+      "sha256": "fca7793f35ea822a3114e9500c9a3552da030833f31b44c656aef6de83b36b93",
+      "bytes": 3917
+    },
+    "candidate-manifest.json": {
+      "sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+      "bytes": 12449
+    },
+    "ci-followup-controls.json": {
+      "sha256": "96ea0aeb789cab182aa08e4d9b33cf789b1dd4d5e12a144604d562372401847e",
+      "bytes": 2310
+    },
+    "ci-status.json": {
+      "sha256": "9291773b8cb44433cc594918f72f8c9f2a984eb03e6ae52e9e1a9be5ce6246c8",
+      "bytes": 18058
+    },
+    "local-validation.json": {
+      "sha256": "4c21cfe7c9ad5632b8afe41177b62399a747ad452010685f14a4b65ba9c9644e",
+      "bytes": 1650
+    },
+    "native-read-only-preflight.json": {
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558",
+      "bytes": 617
+    },
+    "prepared-qualification-source.tar.gz": {
+      "sha256": "016d27bc2d0cc13c02ca6d5a47f025425fc82a085446360523bd3ee14643a580",
+      "bytes": 103521
+    },
+    "qualification-matrix.md": {
+      "sha256": "95521076036354d0aa292398a177a0d5b33e46fa6a1b1949e3f035315b023717",
+      "bytes": 2059
+    },
+    "qualification-preparation.diff": {
+      "sha256": "d862a9adca83289743b4a2e5f6b2f04d3643e5aab9faa36dfb2fac67d1707bf4",
+      "bytes": 13182
+    },
+    "resource-lease-review.json": {
+      "sha256": "9bb07501360a83e3bb285cc01e73d105d6ed81a2ed6a7d15ffd16285b6244a0a",
+      "bytes": 1752
+    },
+    "stopped-vm-readback.json": {
+      "sha256": "b55db252bcdb0bb4fada54d473384ff662fd01b8be2ef31ecfea985eda916366",
+      "bytes": 675
+    }
+  }
+}

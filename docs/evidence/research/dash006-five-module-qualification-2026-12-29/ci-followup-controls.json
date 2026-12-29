@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-12-29T17:05:06.186774+00:00",
+  "current_candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "runtime_bytes_unchanged_since": "ef4284420e5415daa5ed127260959c7438ee46ee",
+  "collection_failure": {
+    "candidate": "ef4284420e5415daa5ed127260959c7438ee46ee",
+    "cause": "Centralized dev+gcp lane lacks dockerspawner; direct workspace Hub import prevented test collection.",
+    "correction": "Explicit optional dockerspawner gate; dedicated PostgreSQL16/17 lanes install workspace and execute the HTTP controls.",
+    "with_workspace": "21 cases pass before foreign-Host regression",
+    "without_workspace": "12 cases pass and HTTP module skips in isolated missing-dependency control"
+  },
+  "foreign_host_native_failure": {
+    "candidate": "9f3fdcee924cc1ea5623f5499c908c23d6d77161",
+    "job": "https://github.com/qtrpartners/jarvis/actions/runs/52567623430/job/162651206450",
+    "observed": "Two native Firefox cases reached intended503; old assertion permitted302/403/404 and rejected503.",
+    "correction": "Require403/503, noLocation and no-store for503. Preserve direct backendHost403. New HTTP foreign-Host regression.",
+    "local_shared_cases_passed": 229,
+    "native_provider_fixtures_skipped": 70
+  },
+  "notebook_readiness_failure": {
+    "candidate": "9f3fdcee924cc1ea5623f5499c908c23d6d77161",
+    "job": "https://github.com/qtrpartners/jarvis/actions/runs/52567623479/job/162650988825",
+    "observed": "Native kernel HTTP200/idle and connection present; readiness shell replies absent amid transport resets.",
+    "one_targeted_replay_requested": true,
+    "replay_clearance_not_claimed": true,
+    "source_or_deadline_relaxed": false
+  },
+  "chromium_prototype_failure": {
+    "candidate": "9f3fdcee924cc1ea5623f5499c908c23d6d77161",
+    "job": "https://github.com/qtrpartners/jarvis/actions/runs/52567623430/job/162651206962",
+    "observed": "Initial slider absent at unchanged60000ms bound.",
+    "targeted_replay_request": "GitHub reported job cannot be rerun while the workflow was still active; no replay started by that request.",
+    "failure_not_reclassified": true
+  },
+  "old_postgresql16_17_joined_journeys": "Both successful at9f3fdce; fresh exact-head status is separate",
+  "old_failures_preserved": true,
+  "cloud_start_attempted": false
+}

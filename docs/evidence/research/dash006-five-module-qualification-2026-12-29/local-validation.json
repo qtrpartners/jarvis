@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-12-29T17:02:42.459665+00:00",
+  "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "tests_passed": 245,
+  "subtests_passed": 2,
+  "failed": 0,
+  "elapsed_seconds": 9.17,
+  "command": "PYTHONPATH=<candidate>:. python -m pytest -q --tb=short",
+  "support_helpers_and_tests_ruff_passed": true,
+  "ruff_command": "ruff check --ignore E501 --exclude 'controller_*.py' .",
+  "runtime_source_validation": "229 local shared cases pass,70 native/provider fixtures skip; repository Ruff and mypy146 files pass. Exact-head CI remains separately gated.",
+  "scope": "Local synthetic/local-subprocess harness controls and read-only browser prerequisites; not actual private-GCP qualification",
+  "five_module_installer_and_loader_verified": true,
+  "all_five_real_import_hashes_and_exception_class_identity_verified": true,
+  "dashboard_broker_uses_overlay_registry_verified": true,
+  "fixed_full_client_window_and_cleanup_controls_verified": true,
+  "old_cap_missing_wrong_receipts_rejected": true,
+  "prior_failed_diagnostic_not_reclassified": true,
+  "historical_linux_not_current_candidate_qualification": true,
+  "provider_starts": 0,
+  "owner_receipt_created": false,
+  "start_reserved": false,
+  "source_pin_followup": "Rebound after test-only foreign-Host contract correction; all five runtime payload bytes unchanged.",
+  "final_source_pin_rerun": {
+    "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+    "tests_passed": 245,
+    "subtests_passed": 2,
+    "elapsed_seconds": 8.913,
+    "harness_ruff_passed": true,
+    "manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b"
+  }
+}

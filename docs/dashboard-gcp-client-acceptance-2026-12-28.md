@@ -1,5 +1,16 @@
 # DASH-006 GCP client qualification and owner handoff
 
+Current checkpoint — exact five-module qualification preparation, December29:
+PR #160 includes scoped explicit503 before Hub redirect. CI collection and native
+foreign-Host assertions are corrected without changing runtime bytes. The full
+native Firefox→actualChrome preparation verifies all five modules and reserves
+fixed400s client windows.245 harness tests plus2 subtests pass. Fresh exact-head50
+CI and a new owner lease remain required; no provider start is authorized. Current
+usage7167/7400s, nine starts consumed, USD2.10 cap. Proposed one1600s start needs
+9000s aggregate ceiling and USD2.35 total incremental cap. See [the concrete review](
+evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
+Earlier checkpoints below retain their original subjects and limitations.
+
 Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.

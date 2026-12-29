@@ -1,5 +1,16 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — exact five-module qualification preparation, December29:
+PR #160 includes scoped explicit503 before Hub redirect. CI collection and native
+foreign-Host assertions are corrected without changing runtime bytes. The full
+native Firefox→actualChrome preparation verifies all five modules and reserves
+fixed400s client windows.245 harness tests plus2 subtests pass. Fresh exact-head50
+CI and a new owner lease remain required; no provider start is authorized. Current
+usage7167/7400s, nine starts consumed, USD2.10 cap. Proposed one1600s start needs
+9000s aggregate ceiling and USD2.35 total incremental cap. See [the concrete review](
+evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
+Earlier checkpoints below retain their original subjects and limitations.
+
 Latest DASH-006 checkpoint, December29: Alice's [fresh redirect destination is observed](
 evidence/research/dash006-redirect-destination-2026-12-29/REVIEW.md): four302 responses
 at3.292–3.778s exactly match the canonical Hub `/hub/user/<viewer-account>/dashboard/health`
