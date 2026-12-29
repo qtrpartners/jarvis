@@ -1,0 +1,16 @@
+{
+  "owner_explicit_chrome_only_additional_start": true,
+  "approved_node_seconds_ceiling": 9000,
+  "maximum_provider_seconds": 1000,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 10,
+  "maximum_plan_total_starts": 11,
+  "phase_order": [
+    "macos"
+  ],
+  "client_order": [
+    "chrome"
+  ],
+  "incremental_cap_usd": 2.35,
+  "manifest_sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c"
+}

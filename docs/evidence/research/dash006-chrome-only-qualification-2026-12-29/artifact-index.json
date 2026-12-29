@@ -10,8 +10,8 @@
       "sha256": "f0eae10b658d04116f2342883962940a23affe3c8b3107dff6b63ef1be165f0e"
     },
     "REVIEW.md": {
-      "bytes": 5345,
-      "sha256": "2c0c6b7375d5753f099de7167e09534904ca9d70a8343f85bcc4a4132448636c"
+      "bytes": 5658,
+      "sha256": "603a64670ba221b1825f1b6fb81f2a9d82a1c839e7ca2e7ee389aa48c2edc6aa"
     },
     "VERIFICATION.md": {
       "bytes": 3591,
@@ -80,6 +80,14 @@
     "test_retained_firefox.py": {
       "bytes": 2860,
       "sha256": "d0c8550e55b3bede2b5ba6f90e9893de1a7d5cc91e3a46b0d4a3d2716486b132"
+    },
+    "owner-client-plan.json": {
+      "bytes": 421,
+      "sha256": "64dd2c9e14c3b92b5e7349872a4232cbed9c2d593849ab720b28537a0eacbf39"
+    },
+    "owner-client-plan-context.json": {
+      "bytes": 877,
+      "sha256": "81b9957d8aa9ce7e91f3acf8b6b304461b10469e7c48a5742867280766bb2394"
     }
   }
 }

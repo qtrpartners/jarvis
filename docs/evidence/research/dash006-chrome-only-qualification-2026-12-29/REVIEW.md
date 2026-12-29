@@ -1,5 +1,10 @@
 # Prepared Chrome-only GCP retry: one new start requires approval
 
+Owner update: the owner explicitly approved this exact one-start plan. The
+manifest-bound receipt is recorded; caps remain9000s/USD2.35. Execution still
+requires the frozen exact-head CI/source/VM preflight. No automatic retry or
+merge is authorized. The preparation status below records the pre-approval state.
+
 Status: **ready for review; no receipt, claim, run or start exists**.
 Subject PR160 `4e099c1d1b7a6d2f06b686be180afa36b0a27664` remains draft/open/unmerged and all50
 exact-head checks pass. The [preceding result](../dash006-five-module-gcp-result-2026-12-29/REVIEW.md)
