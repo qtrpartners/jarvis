@@ -9,7 +9,12 @@ cancellation and successful targeted retry are retained separately.
 The frozen application remains source
 `d50690b81d07510b22980cb3d6c93a938ac43031`, GCP core image
 `sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31`.
-Runtime/deployment/dependency paths have no differences from that subject.
+The historical runs below use that unchanged subject. The December29 follow-up
+confirms the updated-viewer cause and proposes a controller correction; see the
+[new diagnosis and verification boundary](dashboard-viewer-reopening-diagnosis-2026-12-29.md).
+Its default-Firefox paced widget checks pass, but the new controller still needs
+fresh CI/review and exact-subject GCP qualification. Historical observations below
+remain retained as recorded; they do not describe a passing corrected candidate.
 Existing fixed-host p95 and physical recovery proofs remain separate; these new
 functional cases do not replace them or claim new capacity acceptance.
 
@@ -70,7 +75,9 @@ Three starts of the same VM, ID6192284370663884062, use a conservative total
 execution window of1340 seconds (22m20s), below the original3600-second envelope.
 The initial two-start layout is revised only after stopped receipts release its
 unused reservation; no financial/time ceiling increases. Each provider stop
-remains1800 seconds with automatic restart disabled. No fourth start occurs.
+remains1800 seconds with automatic restart disabled. The subsequent fourth,
+diagnosis-only start is reported in the December29 follow-up; aggregate usage
+is now2095 seconds, within the same3600-second envelope.
 The full reserved model remains USD1.420200496 within USD2 incremental,
 USD11 GCP and USD25 combined, preserving USD5 cleanup. Invoice costs are not
 measured. No paid client VM, cloud role, firewall or billing change is created.
@@ -102,8 +109,8 @@ and browser state are excluded from the repository evidence.
 
 ## Next acceptance gate
 
-Diagnose updated-viewer reopen using browser/Hub public-state observations with
-the original120-second total bound. Requalify the paced-input Chrome/Firefox
+The updated-viewer cause is now confirmed in the December29 diagnosis. Finish
+candidate CI/review for the controller correction. Requalify the paced-input Chrome/Firefox
 journeys, update/rollback and live group/source revocation only after that cause
 is established. Resolve Safari's validation baseline, native Chrome signature
 failure and the remaining declared client cells. Windows stays held unless the

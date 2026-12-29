@@ -46,11 +46,75 @@ pytestmark = [
 ]
 
 
+async def reopen_updated_viewers(f, config, pages, review, release, evidence):
+    """Exercise real owner HTTP publication, stale-route denial and reopening."""
+    import uuid
+
+    from tests.test_collaboration.test_linux import token
+
+    changed = f["release"].model_copy(update={"data_disclosure": "Reopening regression update."})
+    with f["publisher"]() as author:
+        next_release = author.prepare(changed, "dashboard_retention_v1")
+    with f["publisher"]("ops") as reviewer:
+        next_review = reviewer.review(next_release)
+    owner_token = token(
+        "sqlite:///" + str(config.root / "hub.sqlite"), f["workspace_users"]["alice"].username
+    )
+    endpoint = config.public_url + "/hub/api/dashboards/" + f["app"].id
+    version = 1
+    async with httpx.AsyncClient(
+        trust_env=False, timeout=120, headers={"Authorization": "token " + owner_token}
+    ) as client:
+        for action, reviewed, expected_release in [
+            ("publish", next_review, next_release),
+            ("rollback", review, release),
+        ]:
+            old_urls = [page.url for page in pages]
+            response = await client.post(
+                endpoint + "/releases",
+                json={
+                    "action": action,
+                    "review": reviewed,
+                    "expected_version": version,
+                    "request": uuid.uuid4().hex,
+                },
+            )
+            assert response.status_code == 200
+            version += 1
+            assert response.json()["version"] == version
+            denied_at = time.monotonic()
+            for page, old_url in zip(pages, old_urls, strict=True):
+                denied = await page.request.get(old_url, timeout=5000)
+                assert denied.status == 403
+            assert time.monotonic() - denied_at <= 5
+            elapsed = []
+            for page in pages:
+                started = time.monotonic()
+                async with asyncio.timeout(120):
+                    opened = await page.goto(config.public_url + "/hub/dashboards/" + f["app"].id)
+                    assert opened is not None and opened.status == 200
+                    button = page.get_by_role("button", name="Open dashboard", exact=True)
+                    if await button.count():
+                        await button.click(timeout=120000)
+                    await wait_for_dashboard_route(page)
+                    await page.get_by_role("slider").wait_for(timeout=120000)
+                    expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
+                    await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
+                elapsed.append(round(time.monotonic() - started, 3))
+            status = await client.get(endpoint + "/releases")
+            assert status.status_code == 200
+            assert status.json()["active_release"] == expected_release
+            evidence[action + "_viewer_reopening_seconds"] = elapsed
+    evidence["owner_http_update_and_rollback_reopen_both_viewers"] = True
+    return version
+
+
 async def browsers(f, config, evidence):
     from playwright.async_api import async_playwright
 
     release, review = publish(f)
     activate(f, review)
+    version = 1
     with f["publisher"]() as author:
         author.grant(f["app"].hub, f["app"].id, "user", f["workspace_users"]["alice"].username)
         author.grant(f["app"].hub, f["app"].id, "group", "demo_group")
@@ -254,6 +318,8 @@ async def browsers(f, config, evidence):
                 evidence.setdefault("cold_seconds", []).append(round(cold, 3))
             evidence["two_individual_browser_logins"] = True
             evidence["app_disclosure_without_personal_raw_grants"] = True
+            if not f.get("load"):
+                version = await reopen_updated_viewers(f, config, pages, review, release, evidence)
             third_context = await browser.new_context()
             contexts.append(third_context)
             third_page = await third_context.new_page()
@@ -315,7 +381,7 @@ async def browsers(f, config, evidence):
                 )
                 assert management.status_code == 200
                 assert management.json()["active_release"] == release
-                assert management.json()["version"] == 1
+                assert management.json()["version"] == version
                 bob_token = token(
                     "sqlite:///" + str(config.root / "hub.sqlite"),
                     f["workspace_users"]["bob"].username,
@@ -506,12 +572,16 @@ async def browsers(f, config, evidence):
                 assert unavailable.status_code == 403
                 import uuid
 
-                body = {"action": "unpublish", "expected_version": 1, "request": uuid.uuid4().hex}
+                body = {
+                    "action": "unpublish",
+                    "expected_version": version,
+                    "request": uuid.uuid4().hex,
+                }
                 endpoint = config.public_url + "/hub/api/dashboards/" + f["app"].id + "/releases"
                 changed = await client.post(endpoint, json=body, timeout=45)
-                assert changed.status_code == 200 and changed.json()["version"] == 2
+                assert changed.status_code == 200 and changed.json()["version"] == version + 1
                 repeated = await client.post(endpoint, json=body, timeout=45)
-                assert repeated.status_code == 200 and repeated.json()["version"] == 2
+                assert repeated.status_code == 200 and repeated.json()["version"] == version + 1
                 final = await client.get(endpoint)
                 assert final.status_code == 200 and final.json()["state"] == "unpublished"
                 evidence["owner_http_unpublish_and_idempotent_retry"] = True

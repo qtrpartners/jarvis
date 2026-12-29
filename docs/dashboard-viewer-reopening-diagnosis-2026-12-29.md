@@ -1,0 +1,76 @@
+# Updated dashboard viewer reopening: confirmed cause and correction
+
+The private-GCP Firefox failure is a stale Hub readiness decision after release
+activation. The original managed GET reaches the Hub, which sees its old spawner
+as ready and returns302. Native authority already rejects that session as no
+longer the current release/version, so the viewer returns403. No Open form or POST
+occurs on that original reopening. The browser waits for a slider until the
+unchanged120-second deadline. This is a confirmed controller defect.
+
+The [controlled trace](evidence/research/dash006-reopen-diagnosis-2026-12-29/)
+retains the original failure, boolean-only Hub observations, source bindings and
+cleanup receipts. The test-only observer calls the original handlers unchanged;
+it exports no session IDs, usernames, URLs, cookies, query data or SQL records.
+The browser report binds source `d50690b81d07510b22980cb3d6c93a938ac43031` and
+the retained core image `sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31`.
+
+## Evidence that distinguishes the cause
+
+| Observation | Result |
+|---|---|
+| Original updated-viewer managed GET | Hub302, then viewer403 in0.289s |
+| Hub state before and after that GET | ready=true; pending=false; native session current=false |
+| Original form/POST | No Open button and no POST; slider absent at120.027s |
+| Public status | Incorrectly running before reopening; stopped after reconciliation |
+| Fresh login after reconciliation | Updated viewer and default governed result ready in28.248s |
+| Simultaneous same-account comparison | Other POST receives409 while startup is pending; diagnostic only |
+| Paced real widget targets |0.893s and1.789s; both intermediate governed results observed |
+
+The concurrent comparison is not independent-viewer qualification and does not
+erase the original failure. Initial two viewers, normal TLS, individual/group
+independent state, third/copy-route denial and reconnect pass in this focused run.
+Rollback and live revocation qualification are not reached.
+
+## Correction and verification boundary
+
+`jobs/common/dashboard/hub.py` now checks fresh native session authority before
+treating a Hub spawner as a ready current viewer. GET renders the existing POST
+form for a stale session and performs no stop/start. An authorized POST waits
+for the old viewer's supervised cleanup before spawning the current release.
+Cleanup and startup share the original cold-readiness deadline. Status reads
+also report stale viewers as stopped. Authority outages return503 without
+destroying a viewer, concurrent replacement returns409, and grants are checked
+again after cleanup and startup.
+
+Local dashboard tests pass112 cases, with45 SQL/native fixtures skipped on this
+macOS host. The focused Hub/reopening subset passes18 cases. Ruff passes and
+`mypy jobs ctl` passes146 source files. The native Chromium, actual Chrome and
+Firefox fixture now includes owner HTTP update and rollback, old-route denial,
+and reopening both viewers with their default governed result. Those browser
+checks require fresh CI execution; local unit results do not qualify them.
+
+The correction changes the Hub controller source. It is a new candidate, not a
+passing claim for the frozen controller. Full private-GCP qualification remains
+paused until candidate CI/review is complete and a new exact-subject run is
+prepared. Windows remains held; Safari automation remains owner-confirmed
+Disabled. Full DASH-006 and explicit owner acceptance remain open.
+
+## Bounded execution and cleanup
+
+One additional start of the same retained VM is used. A Compute API timeout
+interrupts setup and its first stop attempt. Setup resumes inside that same
+lease without another start or a changed deadline. The original timeout receipt
+is retained; the recovered receipt inherits its error fields, which describe
+that transport failure, not the later browser cause.
+
+The conservative execution window is755 seconds, making2095 seconds across
+four starts against the existing3600-second envelope;1505 seconds remain.
+The USD2 incremental cap, original1800-second provider STOP policy and disabled
+automatic restart are unchanged. No new VM, firewall, role or billing change is
+created. Invoice cost is not measured.
+
+Final readback verifies VM TERMINATED, observer override removed, service
+unpublished, zero live registry sessions and zero owned viewer/client containers,
+networks and viewer home images. Task images and operation directory are removed.
+The retained backup is not downloaded or parsed. January retention and prior
+fixed-host load/physical recovery evidence are unchanged.

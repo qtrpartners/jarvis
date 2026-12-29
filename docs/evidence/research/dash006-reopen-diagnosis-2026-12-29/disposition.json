@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-12-29T00:51:13.599623+00:00",
+  "scope": "Focused private-GCP updated-viewer diagnosis, not client qualification or owner acceptance",
+  "cause_confirmed": true,
+  "cause": "Dashboard GET and start paths trusted Hub spawner readiness without checking whether the native session still belonged to the active release/version.",
+  "original_reopening": {
+    "hub_ready": true,
+    "native_session_current": false,
+    "hub_get_status": 302,
+    "viewer_status": 403,
+    "open_form_present": false,
+    "open_post_sent": false,
+    "total_seconds": 120.02690661499997
+  },
+  "counterfactual": {
+    "fresh_login_after_reconciliation_pass_seconds": 28.248211620000006,
+    "simultaneous_existing_context_post_busy": 409,
+    "scope": "Diagnostic comparison only; concurrent requests for the same account are not independent viewers."
+  },
+  "paced_widget_targets_seconds": [
+    0.89292704799999,
+    1.789426146999972
+  ],
+  "new_product_changes": [
+    "Fresh native readiness for GET/start/status",
+    "Authorized POST awaits stale viewer cleanup and replacement within the original readiness deadline",
+    "Concurrent replacement, authority outage and current grant rechecks remain fail closed"
+  ],
+  "local_validation": {
+    "dashboard_passed": 112,
+    "dashboard_skipped": 45,
+    "skipped_scope": "SQL/native Linux fixtures unavailable to this macOS unit run",
+    "ruff": "pass",
+    "mypy_jobs_ctl": "146 source files pass",
+    "new_native_update_rollback_browser_regression": "added; requires CI execution"
+  },
+  "candidate_product_files": {
+    "jobs/common/dashboard/hub.py": "591127205a4b5ee967b4143081183204ab731ca0e1778d466f7a3bf6a532a483",
+    "tests/test_dashboard/test_hub.py": "0f70918ee8527d4d23ac416721903a6a2945f90342d64a2f4abad44edfa40a9f",
+    "tests/test_dashboard/test_reopening.py": "5bd6833effaa6ccb838c1950697f0ad73221f1cb27c00b7f4613fdce377d596b",
+    "tests/test_dashboard/test_linux.py": "cc44d6f01161f921bf092fd1b6e82c3a3355fee5cb47eee874c7235b1ab331f0"
+  },
+  "diagnosis_seconds_conservative": 755,
+  "previous_seconds_conservative": 1340,
+  "aggregate_seconds_conservative": 2095,
+  "aggregate_ceiling_seconds": 3600,
+  "remaining_seconds": 1505,
+  "incremental_cap_usd": 2,
+  "cleanup_verified": true,
+  "vm_status": "TERMINATED",
+  "runtime_observer_removed": true,
+  "owner_acceptance": false,
+  "qualification_rerun": false,
+  "new_controller_qualified": false,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backups_accessed": false,
+  "transport_receipt_note": "Recovered execution preserves the original CommandFailure13 and its inherited error fields. They describe the earlier Compute API timeout, not the browser cause or the final cleanup outcome."
+}

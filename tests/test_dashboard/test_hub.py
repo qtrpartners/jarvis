@@ -119,11 +119,16 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
             pass
 
         monkeypatch.setattr(hub, "synchronize", synchronize)
+
+        async def ready(*_):
+            return bot.spawner.ready
+
+        monkeypatch.setattr(hub, "current_viewer_ready", ready)
         checks = []
 
         def viewer(*_):
             checks.append(True)
-            if revoke and len(checks) > 1:
+            if revoke and bot.spawner.ready:
                 raise web.HTTPError(403)
             return "app"
 
@@ -150,7 +155,7 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
             assert error.value.status_code == 403
         else:
             assert await task == bot.url + "dashboard/"
-        assert len(checks) == 2 and handler._starting_account is None
+        assert len(checks) == 3 and handler._starting_account is None
 
     asyncio.run(run())
 

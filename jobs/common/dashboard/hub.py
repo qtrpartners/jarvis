@@ -130,6 +130,29 @@ def viewer(handler, identifier):
         raise web.HTTPError(403, "Dashboard unavailable") from None
 
 
+async def current_viewer_ready(bot, identifier, account):
+    """Hub readiness alone can still describe a superseded release."""
+    if bot is None or not bot.spawner.ready:
+        return False
+    spawner = bot.spawner
+    sid = spawner.workspace_session
+    if not sid:
+        return False
+    try:
+        binding = await asyncio.to_thread(authorize_native, identifier, sid)
+    except WorkspaceError:
+        binding = None
+    except psycopg.Error:
+        raise web.HTTPError(503, "Dashboard readiness unavailable") from None
+    # Another request may have started or stopped this account during the SQL
+    # read. Never use an earlier decision to stop its replacement session.
+    if spawner.workspace_session != sid or spawner.pending:
+        raise web.HTTPError(409, "Dashboard is starting or stopping")
+    if binding and binding["account"] != account:
+        raise web.HTTPError(503, "Dashboard readiness unavailable")
+    return bool(spawner.ready and binding)
+
+
 class StartingAccount(BaseHandler):
     async def refresh_auth(self, user, force=False):
         if getattr(self, "_starting_account", None) != user.name:
@@ -149,24 +172,38 @@ class StartingAccount(BaseHandler):
         bot = self.users[account]
         if bot.spawner.pending:
             raise web.HTTPError(409, "Dashboard is starting or stopping")
-        if not bot.spawner.ready:
+        if not await current_viewer_ready(bot, identifier, account):
             with dashboards().registry() as registry:
                 record = registry.account(account)
                 limit = registry.release(record["release"]).limits.cold_seconds
-                if not registry.cold_capacity(identifier):
-                    raise web.HTTPError(429, "Dashboard cold-start capacity is busy; retry later")
             deadline = asyncio.get_running_loop().time() + limit
             self._starting_account = account
             try:
-                # The maintained call can return at slow_spawn_timeout while
-                # its supervised startup/proxy future is still pending.
-                await self.spawn_single_user(bot)
-                future = bot.spawner._spawn_future
-                if future is not None:
-                    remaining = max(0, deadline - asyncio.get_running_loop().time())
-                    await asyncio.wait_for(asyncio.shield(future), timeout=remaining)
-                if not bot.spawner.ready:
-                    raise web.HTTPError(503, "Dashboard readiness unavailable")
+                # Only this authorized POST replaces a stale account. GET
+                # merely presents the form. Cleanup and startup share the
+                # original cold-readiness deadline.
+                async with asyncio.timeout_at(deadline):
+                    if bot.spawner.ready:
+                        future = await self.stop_single_user(bot)
+                        if future is not None:
+                            await asyncio.shield(future)
+                        if bot.spawner.ready or bot.spawner.pending:
+                            raise web.HTTPError(503, "Dashboard cleanup unavailable")
+                    if viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
+                    with dashboards().registry() as registry:
+                        if not registry.cold_capacity(identifier):
+                            raise web.HTTPError(
+                                429, "Dashboard cold-start capacity is busy; retry later"
+                            )
+                    # The maintained call can return at slow_spawn_timeout
+                    # while its supervised startup/proxy future is pending.
+                    await self.spawn_single_user(bot)
+                    future = bot.spawner._spawn_future
+                    if future is not None:
+                        await asyncio.shield(future)
+                    if not await current_viewer_ready(bot, identifier, account):
+                        raise web.HTTPError(503, "Dashboard readiness unavailable")
             except TimeoutError:
                 raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
             except (WorkspaceError, web.HTTPError):
@@ -201,7 +238,7 @@ class DashboardPage(StartingAccount):
             "Content-Security-Policy",
             "default-src 'none'; form-action 'self' " + origin + "; frame-ancestors 'none'",
         )
-        if bot and bot.spawner.ready:
+        if await current_viewer_ready(bot, identifier, account):
             self.redirect(bot.url + "dashboard/")
             return
         self.set_header("Content-Type", "text/html; charset=utf-8")
@@ -234,7 +271,9 @@ class DashboardHandler(StartingAccount, APIHandler):
                 "app": identifier,
                 "release": record["release"],
                 "version": record["version"],
-                "state": "running" if bot and bot.spawner.ready else "stopped",
+                "state": (
+                    "running" if await current_viewer_ready(bot, identifier, account) else "stopped"
+                ),
                 "state_notice": release.state_notice,
                 "data_disclosure": release.data_disclosure,
                 "url": "/hub/dashboards/" + identifier,

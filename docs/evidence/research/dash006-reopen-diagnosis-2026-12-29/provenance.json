@@ -1,0 +1,83 @@
+{
+  "captured_at": "2026-12-29T00:53:10.008522+00:00",
+  "scope": "Whitelisted controlled diagnosis evidence and reviewed source; no private data or sampling artifacts",
+  "owner_acceptance": false,
+  "files": {
+    "README.md": {
+      "bytes": 1190,
+      "sha256": "c7948ec909aa7fc825df674bffae3bae719610e39b5e3ff4c92d34e05a20b4f2"
+    },
+    "browser-result.json": {
+      "bytes": 7433,
+      "sha256": "8d6cb7eefe5c222aa881b0559d22fe769f7553da7dcf73500d684065ab7521b3"
+    },
+    "browser_probe.py.txt": {
+      "bytes": 31542,
+      "sha256": "cd0a2a194f8cbcdbf7c49c19de19a707129adf1f751c34bac4372aceff1aa1bb"
+    },
+    "controlled-result.json": {
+      "bytes": 8184,
+      "sha256": "53b3b535beba760c8b4c6ee5f10992b9c2cb941cf28bbe909279de9b87393004"
+    },
+    "diagnostic-sources.tar.gz": {
+      "bytes": 27240,
+      "sha256": "eb1bcde750f8383d35d47cb73ca13b3eb10fb35dba3bee585caca89ddc20730c"
+    },
+    "disposition.json": {
+      "bytes": 2749,
+      "sha256": "491eeb02fd8c321cf15d6ce6c719aec78bb6b339f4428bdcf3b8fff6112ebc3b"
+    },
+    "final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "final-owned-cleanup.json": {
+      "bytes": 563,
+      "sha256": "e021d5d186f662ccf3c4b3863fc22d6bd973291f3c57c7726e32deed912d87dd"
+    },
+    "first-transport-execution.json": {
+      "bytes": 984,
+      "sha256": "b4c9b6a54b092fcd4c749f606563c94210ac0655e96da4fcd73cbb32787b9694"
+    },
+    "hub-reopen-observations.json": {
+      "bytes": 4293,
+      "sha256": "f720be682bf48f988578877c2fdcfe46250f3666f8825a00791aca86f3bf6e0f"
+    },
+    "observed_hub.py.txt": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "recovered-execution.json": {
+      "bytes": 1472,
+      "sha256": "d523210d8891dd577c8221f486f22b8a290141404639a218055c20f0447ac670"
+    },
+    "reopen-progress.json": {
+      "bytes": 1084,
+      "sha256": "73ed4e4c517ceedafed9ddcef5a2c3873dbb1a41af9b66648a3684e1704ac1e8"
+    },
+    "resume_diagnosis.py.txt": {
+      "bytes": 3686,
+      "sha256": "4d0b11f9d1319b4bde10f5612312306bb4aad16cbae6fe1267a0c281fbb5b5ae"
+    },
+    "review-manifest.json": {
+      "bytes": 2077,
+      "sha256": "acb61e12e3c9a13c9637008d7d9f5982c333780d694a32be8c34551d7f9fa4bc"
+    },
+    "source-index.json": {
+      "bytes": 1436,
+      "sha256": "3353f6ac5a3272fbb0af19400f3e485649e0430e47909aa5a7bceeae0b20edd5"
+    },
+    "source-setup-recovery.json": {
+      "bytes": 62,
+      "sha256": "1baef4c88bcbb7a1ee79fa5f3db3051113dac2c39bae19ddb950f845b5a2ba85"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 326,
+      "sha256": "f0d3e7d70263ec1834a8f09f487a059b508907147a96ca131cc999cc622c37de"
+    },
+    "test_observer.py.txt": {
+      "bytes": 2231,
+      "sha256": "5ca2d730de2bec9d21c6898dd8cd7b6747a2e9df9dc9a989733d6fd155354bae"
+    }
+  }
+}

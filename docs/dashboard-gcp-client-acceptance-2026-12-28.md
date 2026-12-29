@@ -6,17 +6,21 @@ Implementation: Codex under the December 28 instruction to complete qualificatio
 
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
-retry after macOS runner capacity recovered. Runtime/deployment sources still
-match the retained application `d50690b`.
+retry after macOS runner capacity recovered. Those runs retain application
+`d50690b`; the new reopening correction changes the Hub controller and needs
+fresh candidate CI/review.
 
 The new private-GCP browser work is **not ready for acceptance**. Actual Chrome
 and native macOS Firefox pass normal TLS and initial access, then the new
 harness's two rapid arrows encounter the existing 100ms widget ingress guard.
-The paced-input correction is implemented and tested locally but has not been
-requalified on GCP. Default-profile Linux Firefox passes initial independent
-queries and reconnect, then times out reopening viewers after a committed update.
-That separate cause is unconfirmed. See the [private-GCP execution handoff](
-dashboard-private-gcp-client-handoff-2026-12-28.md) and its retained originals.
+The focused December29 diagnosis replays paced input successfully on default
+Linux Firefox. It confirms the reopening cause: the Hub redirects to a ready
+but superseded native session, which correctly returns403. The corrected Hub
+checks current native readiness and replaces stale viewers through authorized
+POST. Local regression tests pass; fresh native-browser CI and exact-candidate
+GCP qualification remain required. See the [reopening diagnosis](
+dashboard-viewer-reopening-diagnosis-2026-12-29.md), the [prior execution handoff](
+dashboard-private-gcp-client-handoff-2026-12-28.md) and retained first failures.
 No full DASH-006 owner acceptance is recorded.
 
 Main `d2a16c9` passes all 46 checks. The approved first Windows create attempt is

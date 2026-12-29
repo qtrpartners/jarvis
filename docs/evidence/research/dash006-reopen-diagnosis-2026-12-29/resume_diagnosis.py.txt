@@ -1,0 +1,110 @@
+"""Recover the interrupted observer setup inside its unchanged active VM lease."""
+
+import datetime
+import hashlib
+import json
+import os
+import shlex
+import time
+from pathlib import Path
+
+import execute_reopen as base
+
+ROOT = Path(__file__).resolve().parent
+OP = "114ab7f60c4a4e938285786483f63cbf"
+
+
+def main():
+    os.umask(0o077)
+    prior_path = ROOT / "runs" / ("diagnostic-" + OP) / "execution.json"
+    prior = json.loads(prior_path.read_text())
+    run = base.Run.__new__(base.Run)
+    run.operation = OP
+    run.phase = "transport-resume"
+    run.remote = "/opt/jarvis-dash005/dash006-client-" + OP
+    run.output = ROOT / "runs" / ("transport-resume-" + OP)
+    run.output.mkdir(mode=0o700)
+    elapsed = (
+        datetime.datetime.now(datetime.timezone.utc)
+        - datetime.datetime.fromisoformat(prior["started_at"])
+    ).total_seconds()
+    run.started = time.monotonic() - elapsed
+    run.log_index = 0
+    run.tunnel = run.proxy = run.proxy_thread = None
+    run.state = prior | {
+        "phase": run.phase,
+        "continued_from": str(prior_path),
+        "new_vm_start_attempted": False,
+        "cleanup_verified": False,
+        "cleanup_errors": [],
+        "resumed_at": base.now(),
+    }
+    run.save()
+    try:
+        vm = run.vm()
+        run.guard(vm)
+        assert vm["status"] == "RUNNING" and run.remaining() > 600
+        files = [
+            "provider_control.py",
+            "browser_probe.py",
+            "observed_hub.py",
+            "observed_serve.py",
+            "browser_bootstrap.py",
+            "linux_case.py",
+            "connect_proxy.py",
+            "component_service.py",
+        ]
+        expected = {
+            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+            for name in files
+        }
+        repair = (
+            """import pathlib,hashlib,json
+root=pathlib.Path(REMOTE)
+staging=pathlib.Path(STAGING)
+assert root.name=='dash006-client-'+OP and root.parent==pathlib.Path('/opt/jarvis-dash005') and not root.is_symlink()
+for name,digest in EXPECTED.items():
+ target=root/name
+ source=target if target.exists() else staging/name
+ assert source.is_file() and not source.is_symlink() and hashlib.sha256(source.read_bytes()).hexdigest()==digest
+ if source!=target:source.rename(target)
+if staging.exists():
+ assert not staging.is_symlink()
+ staging.rmdir()
+print(json.dumps({'reviewed_sources_verified':len(EXPECTED),'new_vm_start':False}))
+""".replace("REMOTE", repr(run.remote))
+            .replace("STAGING", repr("/tmp/dash006-upload-" + OP))
+            .replace("OP", repr(OP))
+            .replace("EXPECTED", repr(expected))
+        )
+        value = json.loads(
+            run.ssh(base.PREFIX + base.PYTHON + " -c " + shlex.quote(repair), 60)
+        )
+        base.write(run.output / "source-setup-recovery.json", value)
+        run.ssh(
+            "sudo -n systemctl stop jarvis-dash005-backup.timer && sudo -n systemctl start jarvis-dash005-hub",
+            60,
+        )
+        base.write(run.output / "before-observer-cleanup.json", run.clean_app())
+        run.diagnostic()
+    except base.ERRORS as error:
+        run.state["resume_error_type"] = type(error).__name__
+        run.state["resume_error_code"] = (
+            str(error)
+            if __import__("re").fullmatch("[A-Za-z0-9]+", str(error))
+            else "SeePrivateCommandLog"
+        )
+    finally:
+        run.cleanup()
+        run.state["completed_at"] = base.now()
+        run.save()
+        print(json.dumps(run.state))
+    return (
+        0
+        if run.state.get("diagnostic_recorded") and run.state["cleanup_verified"]
+        else 1
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

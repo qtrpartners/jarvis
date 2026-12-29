@@ -1,0 +1,202 @@
+[
+  {
+    "stage": "get",
+    "before": {
+      "actor": "other"
+    },
+    "after": {
+      "actor": "other"
+    },
+    "status": 200,
+    "seconds": 0.036931
+  },
+  {
+    "stage": "get",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "status": 200,
+    "seconds": 0.184999
+  },
+  {
+    "stage": "post",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": true,
+      "pending": false,
+      "has_session": true,
+      "native_session_live": true,
+      "native_session_current": true
+    },
+    "status": 302,
+    "seconds": 9.747107
+  },
+  {
+    "stage": "get",
+    "before": {
+      "actor": "bob",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "bob",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "status": 200,
+    "seconds": 0.195972
+  },
+  {
+    "stage": "post",
+    "before": {
+      "actor": "bob",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "bob",
+      "ready": true,
+      "pending": false,
+      "has_session": true,
+      "native_session_live": true,
+      "native_session_current": true
+    },
+    "status": 302,
+    "seconds": 10.698849
+  },
+  {
+    "stage": "get",
+    "before": {
+      "actor": "alice",
+      "ready": true,
+      "pending": false,
+      "has_session": true,
+      "native_session_live": true,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": true,
+      "pending": false,
+      "has_session": true,
+      "native_session_live": true,
+      "native_session_current": false
+    },
+    "status": 302,
+    "seconds": 0.236494
+  },
+  {
+    "stage": "get",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "status": 200,
+    "seconds": 0.193942
+  },
+  {
+    "stage": "get",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "status": 200,
+    "seconds": 0.206922
+  },
+  {
+    "stage": "post",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": false,
+      "pending": true,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "status": 200,
+    "seconds": 0.318967
+  },
+  {
+    "stage": "post",
+    "before": {
+      "actor": "alice",
+      "ready": false,
+      "pending": false,
+      "has_session": false,
+      "native_session_live": false,
+      "native_session_current": false
+    },
+    "after": {
+      "actor": "alice",
+      "ready": true,
+      "pending": false,
+      "has_session": true,
+      "native_session_live": true,
+      "native_session_current": true
+    },
+    "status": 302,
+    "seconds": 8.988061
+  }
+]
