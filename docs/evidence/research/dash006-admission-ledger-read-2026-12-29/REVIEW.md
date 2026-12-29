@@ -1,5 +1,11 @@
 # One read-only admission/session check
 
+Completed outcome: the grant is consumed; the read used stage rather than the
+retained native dev scope, so no daily quota conclusion is valid. Bob failed
+without an admission attempt. VM stopped/original policy restored; usage8475s.
+See the [result](../dash006-admission-ledger-read-result-2026-12-29/REVIEW.md).
+The preparation and approval below are historical.
+
 Owner approved one manifest-bound250-second read-only start, keeping all caps.
 The [receipt](owner-start.json) and [context](owner-start-context.json) bind the
 review below; no automatic retry, browser/publication/backup action or source

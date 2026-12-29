@@ -1,6 +1,24 @@
 # Live Marimo dashboard publishing
 
-Current checkpoint — December29: **cleanup is complete and independently
+Current checkpoint — December29: **the read-only run confirms Bob failed
+without a recorded admission attempt, but quota diagnosis is incomplete**. Codex
+queried stage instead of the retained native dev environment; empty charge totals
+are not valid quota evidence. The [result](
+evidence/research/dash006-admission-ledger-read-result-2026-12-29/REVIEW.md) records
+the mistake and independently verified VM stop/original policy. No workload,
+publication, browser, backup, reset or source change runs. Usage8475/9000s,
+USD2.35 unchanged; fourteen starts consumed, none remain approved. A [corrected
+frozen read](evidence/research/dash006-admission-scope-corrected-read-2026-12-29/REVIEW.md)
+uses actual HubConfig.environment and rejects absent registration;18 tests/Ruff
+pass. One250s start plus120s reserve would total8845s, requiring a new grant.
+[Task cleanup](evidence/research/dash006-cleanup-recovery-result-2026-12-29/REVIEW.md)
+is verified; fresh snapshot remains blocked by51,289,857 bytes above the unchanged
+50MB guard. The local ResourceError500-to503 proposal is not applied to PR160;
+original GCP500 cause stays unconfirmed. PR remains unchanged4e099c1,50 CI passes,
+draft/on hold. Remaining clients/merge review/explicit owner acceptance stay open.
+Windows held; Safari Disabled. Earlier checkpoints are historical.
+
+Earlier checkpoint — December29: **cleanup is complete and independently
 verified**. VM is TERMINATED with original1800s STOP/no automatic restart; failed
 task residue, viewer/native resources and local processes are cleared. The
 [recovery result](evidence/research/dash006-cleanup-recovery-result-2026-12-29/REVIEW.md)

@@ -1,0 +1,11 @@
+{
+  "frozen_at": "2026-12-29T20:36:53.134611+00:00",
+  "manifest_sha256": "f8c82ab2cb0873f7b7ea1521f7af5020c92fe0a51f7f84087122c2347ca5c8be",
+  "archive_sha256": "d43edd72c0d639e3b9ecdcd9078bbee39afee19462935bb329e80f2da3542fb3",
+  "frozen_files": 7,
+  "archive_files": 8,
+  "owner_receipt_exists": false,
+  "start_claim_exists": false,
+  "run_exists": false,
+  "provider_starts": 0
+}

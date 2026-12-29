@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-12-29T20:36:53.134611+00:00",
+  "files": {
+    "REVIEW.json": {
+      "bytes": 857,
+      "sha256": "e6719aa3ffd3db3935a6f43b6f1108449539d3f1421ed9d70386186a1026751b"
+    },
+    "REVIEW.md": {
+      "bytes": 3187,
+      "sha256": "1a274a49d4b0ccde8e57c3658a452a730e2077540d466d2b112838d1a75d5253"
+    },
+    "VERIFICATION.md": {
+      "bytes": 1890,
+      "sha256": "915ad47b387ad75de34b0e7b43e55f7afd0690ed0dc03a7f7aebf8992886df61"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_read.py": {
+      "bytes": 11135,
+      "sha256": "bd7b39f27628ee7e9e53abe14ef6c3bba4b3339aebe9e0a44c296065ecb2d0cf"
+    },
+    "freeze.json": {
+      "bytes": 385,
+      "sha256": "76776f64aa83ede084fb50aaa30cf06f68ee1d4c95fd63179ce8057c5f4fde16"
+    },
+    "frozen_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "manifest.json": {
+      "bytes": 2803,
+      "sha256": "f8c82ab2cb0873f7b7ea1521f7af5020c92fe0a51f7f84087122c2347ca5c8be"
+    },
+    "pre-review-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "f1e9cd5220b21b121a54651977306cefc939a22c11c1b8b30d9f457bf1761815"
+    },
+    "prepared-read-source.tar.gz": {
+      "bytes": 19002,
+      "sha256": "d43edd72c0d639e3b9ecdcd9078bbee39afee19462935bb329e80f2da3542fb3"
+    },
+    "read_ledger.py": {
+      "bytes": 8902,
+      "sha256": "9b5bb775b25daf4cfb2dcfb30c2d7119596b14244e1e9f1c0fa6f1e3600258fe"
+    },
+    "scope-binding-reference.json": {
+      "bytes": 532,
+      "sha256": "324d7341cfcc0c8f6b1db84b745124ffe2682f29eaeb10a00e27e4a6e4fa414c"
+    },
+    "test-result.txt": {
+      "bytes": 99,
+      "sha256": "da0f7cba0001c026ff7ad43472267ae87af5ec029e9096efaf7bdd61e01d3f5f"
+    },
+    "test_ledger_read.py": {
+      "bytes": 10177,
+      "sha256": "983157b56eb141e03951cc6871b46a1a71cd9966cee4a514b45cb984dbb78840"
+    }
+  }
+}

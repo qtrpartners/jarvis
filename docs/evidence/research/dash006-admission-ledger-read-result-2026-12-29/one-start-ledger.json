@@ -1,0 +1,9 @@
+{
+  "operation": "af5da5952b9a45309614334ae3e47aa8",
+  "target": "5d80e91105d345ee8e12b0923d9cd290",
+  "manifest": "fa71681582262422a862a4ccfc0b211a5cc0d949543b1c2f79fc6b7a131a0433",
+  "previous_seconds": 8384,
+  "provider_seconds": 250,
+  "stop_reservation_seconds": 120,
+  "reserved_at": "2026-12-29T20:30:47.853044+00:00"
+}

@@ -1,0 +1,53 @@
+{
+  "recorded_at": "2026-12-29T20:36:53.134611+00:00",
+  "files": {
+    "RESULT.json": {
+      "bytes": 1225,
+      "sha256": "d0b773484b42f672dc3e2ff02d40a1a02f09a10e711ac57bd742dc1186c1b7d4"
+    },
+    "REVIEW.md": {
+      "bytes": 1966,
+      "sha256": "5d15c3caea391e87aeb8a40705d3368ee6520558b05fd1595a425b4c2a913a87"
+    },
+    "admission-ledger-evidence.json": {
+      "bytes": 1373,
+      "sha256": "1fcc8f82f2fea4eb2fcb9af0037ae75c00b7b5b5dbcf7f78a87c339c63a9939f"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9180,
+      "sha256": "ebaa5e65856d958c879d8290aecd3143310151f0aa8a496d031d0a1fe4835390"
+    },
+    "execution.json": {
+      "bytes": 1681,
+      "sha256": "5a7078c181c6566bd56f157d8c34803da1c598b348eaeed5a7fcc8d0b5b61b35"
+    },
+    "independent-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "f1e9cd5220b21b121a54651977306cefc939a22c11c1b8b30d9f457bf1761815"
+    },
+    "manifest.json": {
+      "bytes": 2559,
+      "sha256": "fa71681582262422a862a4ccfc0b211a5cc0d949543b1c2f79fc6b7a131a0433"
+    },
+    "one-start-ledger.json": {
+      "bytes": 326,
+      "sha256": "7046ddb4ae325bc06e888af4460ef99d9a4f438e1c77c533c8408487b5f0689e"
+    },
+    "owner-start-context.json": {
+      "bytes": 890,
+      "sha256": "297fdc9973b177e254192b80e054020cab398eda20d3c26dd59038a7da36a6a1"
+    },
+    "owner-start.json": {
+      "bytes": 508,
+      "sha256": "e3d7df6f149646cf716ba1441176eb39cd7c484f9ab28573d3d0350b24340f79"
+    },
+    "restored-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "7c3041cbba079881abb4e9c14622509e64f2eb210ec4b5f6c952052dd233fc0a"
+    },
+    "scope-binding-reference.json": {
+      "bytes": 532,
+      "sha256": "324d7341cfcc0c8f6b1db84b745124ffe2682f29eaeb10a00e27e4a6e4fa414c"
+    }
+  }
+}

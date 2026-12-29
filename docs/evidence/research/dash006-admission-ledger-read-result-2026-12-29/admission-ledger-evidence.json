@@ -1,0 +1,44 @@
+{
+  "scope": "stage",
+  "days": [
+    "2026-12-28",
+    "2026-12-29"
+  ],
+  "server_utc_day": "2026-12-29",
+  "read_only": true,
+  "initialization_disabled_for_this_read": true,
+  "scope_registered": false,
+  "registered_catalogue_matches_runtime": false,
+  "runtime_catalogue_digest": "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a",
+  "resource_module_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+  "daily_cpu_seconds_limit": 172800,
+  "daily_memory_gib_seconds_limit": 691200,
+  "next_small_reservation_cpu_seconds": 1830,
+  "dec29_charged_cpu_seconds": 0,
+  "dec29_next_small_exceeds_daily_CPU": false,
+  "current_unexpired_running_count": 0,
+  "aggregates": [],
+  "reservation_timestamps_derived_from_expiry_minus_reserved_duration": true,
+  "identifiers_labels_usernames_dataset_rows_excluded": true,
+  "charges_quotas_and_policies_unchanged": true,
+  "backups_read": false,
+  "original_run_session_aggregates": {
+    "failed_run_window_only": true,
+    "aggregates": [
+      {
+        "actor": "alice",
+        "status": "idle",
+        "has_admission_attempt": true,
+        "count": 1
+      },
+      {
+        "actor": "bob",
+        "status": "failed",
+        "has_admission_attempt": false,
+        "count": 1
+      }
+    ],
+    "identifiers_usernames_and_payloads_excluded": true,
+    "read_only": true
+  }
+}

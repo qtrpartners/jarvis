@@ -1,0 +1,11 @@
+{
+  "source": "existing task runtime configuration, not a backup",
+  "configuration_basename": "private-world.json",
+  "HubConfig_environment": "dev",
+  "RP_ENV": "dev",
+  "GCP_project_name_is_not_the_admission_scope": true,
+  "native_policy_environment_must_match_HubConfig": true,
+  "workspace_store_source_sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c",
+  "resources_module_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+  "identifiers_and_credentials_excluded": true
+}
