@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-12-29T18:53:52.624744+00:00",
+  "scope": "offline-observation-only-no-cloud-lease",
+  "tests_passed": 5,
+  "elapsed_seconds": 0.07,
+  "ruff_passed": true,
+  "provider_starts": 0,
+  "owner_start_receipt_exists": false,
+  "files": {
+    "README.md": {
+      "bytes": 1492,
+      "sha256": "b042deb3452d33498a40244fced3b370c931cfd94bcd444638eecd9d0c21cb40"
+    },
+    "candidate_hub.py": {
+      "bytes": 2338,
+      "sha256": "ef1b6fd0fabacc378e6ddad20c5bc9122d62e04749abd55f39aa7f1fe8e3e30a"
+    },
+    "exception_observer.py": {
+      "bytes": 5805,
+      "sha256": "8fba19ec06de21002db2e622a910a78c1bde079c4087d8bbb618e2a5ed616f0d"
+    },
+    "test-result.txt": {
+      "bytes": 98,
+      "sha256": "ce1f519fa6e1b452010290282332dcf806e510c2abc5a75bbaf2ada555b13993"
+    },
+    "test_observation_activation.py": {
+      "bytes": 2690,
+      "sha256": "35c2c95fcd5340cfc05e8d3efd80cc9a143aaf35d908bfe4326c1db2b993a3dc"
+    }
+  }
+}

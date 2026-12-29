@@ -1,5 +1,12 @@
 # Prepared Chrome-only GCP retry: one new start requires approval
 
+Completed outcome: the one approved start is consumed. Chrome bootstrap/TLS/
+publication pass, then initial viewers fail with a Bob-context500 observed before
+timeout. The server cause is unconfirmed; full qualification fails. Cleanup is
+independently verified and usage8071/9000s. See the [completed result](
+../dash006-chrome-gcp-result-2026-12-29/REVIEW.md). No approved start remains.
+The preparation/approval recording below is historical.
+
 Owner update: the owner explicitly approved this exact one-start plan. The
 manifest-bound receipt is recorded; caps remain9000s/USD2.35. Execution still
 requires the frozen exact-head CI/source/VM preflight. No automatic retry or

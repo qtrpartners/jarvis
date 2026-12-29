@@ -1,0 +1,16 @@
+{
+  "operation": "5d80e91105d345ee8e12b0923d9cd290",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "maximum_vm_seconds": 1000,
+  "stop_readback_reservation_seconds": 120,
+  "previous_seconds": 7676,
+  "original_ceiling_seconds": 3600,
+  "previous_approved_ceiling_seconds": 9000,
+  "previous_consumed_starts": 10,
+  "maximum_plan_total_starts": 11,
+  "manifest_sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c",
+  "owner_approved_ceiling_seconds": 9000,
+  "incremental_cap_usd": 2.35,
+  "reserved_at": "2026-12-29T18:41:17.551601+00:00",
+  "owner_acceptance": false
+}

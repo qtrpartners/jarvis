@@ -1,0 +1,60 @@
+{
+  "operation_id": "5d80e91105d345ee8e12b0923d9cd290",
+  "phase": "candidate-qualification-macos",
+  "started_at": "2026-12-29T18:41:20.091103+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "maximum_vm_seconds": 1000,
+  "maximum_aggregate_node_seconds": 9000,
+  "aggregate_incremental_cap_usd": 2.35,
+  "windows_held": true,
+  "vm_start_attempted": true,
+  "qualified_phase": false,
+  "cleanup_verified": true,
+  "owner_acceptance": false,
+  "maximum_starts_this_run": 1,
+  "previous_conservative_seconds": 7676,
+  "controller_revision": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "full_DASH006_complete": false,
+  "scope": "Exact five-module native actual Chrome full window; retained exact-candidate Firefox pass; persistent group/source observers; no merge or full owner acceptance",
+  "candidate_manifest_sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c",
+  "historical_linux_candidate_revision": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "historical_linux_is_current_candidate_qualification": false,
+  "original_scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "retained_exact_candidate_firefox": {
+    "operation": "c6aa3869a58e42efb4ba030f13f139aa",
+    "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+    "report_sha256": "1a6059c5ce758da691baa3b64b88a14c8e157285f59dab1f45decb8932622e69",
+    "after_proof_sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac",
+    "qualified_client_slice": true,
+    "new_run_client_order": [
+      "chrome"
+    ]
+  },
+  "scheduling_change_attempted": true,
+  "provider_stop_reduced_to_seconds": 1000,
+  "preflight_completed_at": "2026-12-29T18:41:20.091083+00:00",
+  "private_tls_hub_ready_at": "2026-12-29T18:42:30.850510+00:00",
+  "owned_candidate_override": "/run/systemd/system/jarvis-dash005-hub.service.d/dash006-candidate-5d80e91105d345ee8e12b0923d9cd290.conf",
+  "controller_pid": 2199,
+  "temporary_ssh_control_socket": "/private/tmp/jarvis-d6-5d80e91105d345ee.sock",
+  "error_type": "RuntimeError",
+  "error_code": "CommandFailure39",
+  "candidate_override_removed": true,
+  "vm_terminated_at": "2026-12-29T18:47:54.833100+00:00",
+  "cleanup_errors": [],
+  "original_scheduling_restored": true,
+  "conservative_lease_seconds": 395,
+  "aggregate_conservative_seconds": 8071,
+  "completed_at": "2026-12-29T18:47:58.505010+00:00"
+}

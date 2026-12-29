@@ -1,6 +1,22 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **all50 exact-head PR160 checks pass at
+Current checkpoint — December29: **PR160 has all50 exact-head CI checks passing;
+native macOS default Firefox fully passes, but actual Chrome qualification fails
+at initial_viewers**. Chrome's HOME bootstrap fix and normal private TLS/login/
+publication pass. Bob's context records one HTTP500 before timeout; its exact
+route/server cause is unconfirmed, and the400s phase budget has not expired.
+Update/rollback and revocation are not reached. The [exact failed result](
+evidence/research/dash006-chrome-gcp-result-2026-12-29/REVIEW.md) records a confirmed
+observer activation gap and tested offline observation correction, with no claimed
+application fix. Cleanup is independently verified: VM TERMINATED/original1800s
+STOP, no task residue,8071/9000s used and USD2.35 unchanged. Eleven starts consumed;
+no approved start remains. PR stays draft/unmerged/on hold. Diagnose the500 with
+verified active capture before another qualification run; no automatic retry.
+[Owner readiness](dashboard-gcp-owner-acceptance-readiness-2026-12-29.md) keeps the
+remaining client/version cells and explicit owner acceptance open. Windows held;
+Safari automation Disabled. Earlier checkpoints retain their original scope.
+
+Earlier checkpoint — December29: **all50 exact-head PR160 checks pass at
 4e099c1. Native default Firefox146.0.1 on macOS15.1 ARM64 passes the complete
 private-GCP functional journey**, including update/rollback reopening, native403,
 old-route403/503 and both persistent revocation observers. All five loaded modules
@@ -103,9 +119,9 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
 | Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; #160 4e099c1 passes all50 exact-head checks and remains draft/unmerged |
-| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Exact five-module native macOS default Firefox full journey passes. Current macOS Chrome is unattempted after bootstrap failure; its local correction/TLS controls pass. Linux passes retain their earlier controller; Safari's strict certificate/editor gate remains open |
-| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | At4e099c1 native macOS Firefox passes reopening, native403 and independent403/503, both persistent group/source observers and cleanup. Actual Chrome needs the proposed full run. Historical Linux/load/physical recovery retain their original source scope |
-| Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 ARM64 Firefox146.0.1 full functional journey passes; Chrome159.0.8154.113 local prerequisites pass. Remaining declared Safari/macOS Intel/Linux ARM64 cells remain open; Windows owner-held. Host CLI CI is narrower than browser acceptance |
+| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Exact five-module native macOS default Firefox full journey passes. Actual Chrome passes bootstrap/TLS/publication but fails initial viewers with Bob-context500 observed; exact server cause remains unconfirmed. Linux passes retain their earlier controller; Safari's strict certificate/editor gate remains open |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | At4e099c1 native macOS Firefox passes reopening, native403 and independent403/503, both persistent group/source observers and cleanup. Actual Chrome full run fails at initial viewers; later gates remain unqualified. Historical Linux/load/physical recovery retain their original source scope |
+| Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 ARM64 Firefox146.0.1 full functional journey passes; Chrome159.0.8154.113 reaches GCP but its full journey fails at initial viewers. Remaining declared Safari/macOS Intel/Linux ARM64 cells remain open; Windows owner-held. Host CLI CI is narrower than browser acceptance |
 | Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Final VM TERMINATED; zero owned viewer/client containers/networks and live sessions; Safari automation disabled; no global trust/DNS/proxy change |
 | Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |
 
@@ -286,24 +302,25 @@ The browser scope comes from DASH-006 in the
 dependencies come from the [P10 support plan](cross-platform-delivery-plan.md).
 Component, shared-runner functional and private-GCP evidence are distinct.
 
-| Actual client cell | Retained result | Remaining requirement |
+| Actual client cell | Current retained result | Remaining requirement |
 |---|---|---|
-| Linux x86_64 / Chromium | Existing fixed-GCP private TLS, capacity and recovery; native CI functional pass | Ordinary review and owner decision on exact subject |
-| Linux x86_64 / actual Chrome 159.0.8154.112 | Full managed CI/component pass; new private-GCP TLS, owner publication, denied third and initial viewers pass; burst-input target times out | Requalify corrected input pacing and full private-GCP browser journey |
-| Linux x86_64 / Firefox 146.0.1 | All managed CI cases pass with declared fixture preference; new isolated default-profile GCP initial independent queries/reconnect pass; updated-viewer readiness fails | Diagnose updated-viewer reopen, then qualify update/rollback/revocation and the full path |
-| macOS 15.1 arm64 / Safari 18.1 | Historical component/editor limitation retained; current session reports acceptInsecureCerts=true despite requested false, so strict gate blocks it | Working certificate-validation baseline, current editor assertion and full private-GCP journey; version support decision |
-| macOS 15.1 arm64 / Firefox 146.0.1 | Native GCP TLS/login/publication and first query pass; second rapid target receives HTTP429 and times out | Requalify paced input and full private-GCP journey; version support decision |
-| macOS arm64 / actual Chrome | Earlier disk failure retained; two official downloads fail native signature checks and are not executed | Verified native browser, component and private-GCP journey |
-| macOS Intel / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
-| Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Google rejects Windows VM creation in the free trial; cleanup verified; owner explicitly holds Windows |
-| Windows 11 / WSL2 / declared desktop paths | Owner has no usable Windows client; registered VM is invalid | Suitable client and applicable P10 evidence; Server 2025 cannot close these cells |
-| Linux arm64 / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
+| Linux x86_64 / Chromium | Retained fixed-GCP private TLS/load/recovery; current native CI functional pass | Review exact-source and changed-controller integration boundary |
+| Linux x86_64 / actual Chrome159.0.8154.112 | Complete private-GCP journey passes at earlier dc6188a; current native CI passes | Current-source integration evidence before claiming the full cell complete |
+| Linux x86_64 / default Firefox146.0.1 | Complete private-GCP journey passes at earlier dc6188a; current CI uses declared Docker-fixture preference | Keep default-profile private-GCP/managed CI scopes distinct; current-source integration boundary |
+| macOS15.1 ARM64 / default Firefox146.0.1 | **Complete private-GCP functional PASS at4e099c1**, all five loaded modules, both persistent observers and cleanup | Version/support review and final owner decision |
+| macOS15.1 ARM64 / actual Chrome159.0.8154.113 | HOME fix, normal TLS/login/publication pass; initial_viewers timeout, Bob context has one500; full journey fails | Confirm server cause with active bounded capture; fix confirmed cause, then full qualification |
+| macOS15.1 ARM64 / Safari18.1 | Historical component editor selector superseded; strict certificate capability/proxy prerequisites unresolved; automation Disabled | Verified strict TLS/private route, current shadow editor assertion and full journey; version decision |
+| macOS Intel / declared browsers | Host CLI CI passes; dashboard browser cells untested | Suitable native client/runner and applicable browser evidence |
+| Windows2025 x86_64 / PowerShell CLI | Native CLI CI passes | Does not close Windows11/WSL2/desktop browser requirements |
+| Windows11 / WSL2 / declared desktop paths | No suitable owner client; free-trial Windows VM creation rejected and cleaned | **Owner-held**; no billing upgrade or new create authorized |
+| Linux ARM64 / declared browsers | Host CLI CI passes; dashboard browser cells untested | Suitable native client/runner and applicable browser evidence |
 
-The prepared Windows proposal permits at most two serial attempts, each using
-three new resources and provider deletion after one hour, with at most 30 minutes
-of original Linux fixture time per attempt. Its total additional cap is USD 2
-within the existing GCP allocation. No new client exists and no provider restart
-has occurred. The owner approved that exact reviewed proposal; it authorizes tests only.
+The earlier Windows proposal was attempted once and rejected by Google before a
+Windows VM or original Linux start. Cleanup is verified; the owner explicitly
+holds Windows. Historical approval does not authorize account-wide billing changes
+or another create attempt. The Firefox macOS ARM64 pass cannot close other OS/
+architecture/browser cells. GCP functional evidence does not establish AWS/Azure
+or full P10 lifecycle support.
 
 All required untested cells stay open. The broader full P10 and other-provider
 gates remain independent; neither a Windows Server browser pass nor a component

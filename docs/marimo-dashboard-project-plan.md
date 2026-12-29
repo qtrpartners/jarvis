@@ -1,6 +1,22 @@
 # Live Marimo dashboard publishing
 
-Current checkpoint — December29: **all50 exact-head PR160 checks pass at
+Current checkpoint — December29: **PR160 has all50 exact-head CI checks passing;
+native macOS default Firefox fully passes, but actual Chrome qualification fails
+at initial_viewers**. Chrome's HOME bootstrap fix and normal private TLS/login/
+publication pass. Bob's context records one HTTP500 before timeout; its exact
+route/server cause is unconfirmed, and the400s phase budget has not expired.
+Update/rollback and revocation are not reached. The [exact failed result](
+evidence/research/dash006-chrome-gcp-result-2026-12-29/REVIEW.md) records a confirmed
+observer activation gap and tested offline observation correction, with no claimed
+application fix. Cleanup is independently verified: VM TERMINATED/original1800s
+STOP, no task residue,8071/9000s used and USD2.35 unchanged. Eleven starts consumed;
+no approved start remains. PR stays draft/unmerged/on hold. Diagnose the500 with
+verified active capture before another qualification run; no automatic retry.
+[Owner readiness](dashboard-gcp-owner-acceptance-readiness-2026-12-29.md) keeps the
+remaining client/version cells and explicit owner acceptance open. Windows held;
+Safari automation Disabled. Earlier checkpoints retain their original scope.
+
+Earlier checkpoint — December29: **all50 exact-head PR160 checks pass at
 4e099c1. Native default Firefox146.0.1 on macOS15.1 ARM64 passes the complete
 private-GCP functional journey**, including update/rollback reopening, native403,
 old-route403/503 and both persistent revocation observers. All five loaded modules

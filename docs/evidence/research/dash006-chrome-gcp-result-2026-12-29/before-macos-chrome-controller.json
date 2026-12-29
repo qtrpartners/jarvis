@@ -1,0 +1,11 @@
+{
+  "candidate_revision": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "modules": {
+    "jobs.common.dashboard.hub": "dd6392d50c55964f9838844d2a5353822cf6570942fca448fe280e27ab6a5ed9",
+    "jobs.common.workspaces.hub": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05",
+    "jobs.common.workspaces.models": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff",
+    "jobs.common.workspaces.store": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c",
+    "jobs.common.dashboard.store": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5"
+  },
+  "pid": 2199
+}

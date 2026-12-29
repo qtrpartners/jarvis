@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-12-29T18:50:38.923864+00:00",
+  "operation_id": "5d80e91105d345ee8e12b0923d9cd290",
+  "operation_scoped_process_matches": 0,
+  "control_socket_exists": false,
+  "task_profile_CA_config_HOME_residue": [],
+  "vm_status": "TERMINATED",
+  "original_1800s_STOP_restored": true,
+  "automatic_restart": false,
+  "conservative_attempt_seconds": 395,
+  "aggregate_conservative_seconds": 8071,
+  "remaining_seconds_under9000": 929,
+  "new_start_allowance_consumed": true,
+  "consumed_plan_starts": 11,
+  "remaining_start_allowances": 0,
+  "owned_viewer_containers": 0,
+  "owned_viewer_networks": 0,
+  "live_native_sessions": 0
+}

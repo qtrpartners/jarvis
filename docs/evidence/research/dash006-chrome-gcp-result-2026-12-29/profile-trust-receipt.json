@@ -1,0 +1,7 @@
+{
+  "profile_only_task_CA_installed": true,
+  "normal_certificate_validation": true,
+  "approved_DNS_constraints": 3,
+  "global_trust_changed": false,
+  "chromium_sandbox": true
+}
