@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-29T17:59:41.705240+00:00",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "tested_merge": "7cf68b32b1bcd80797de9627056f2cb5ea8a86bf",
+  "tree_sha": "a6c1b376a52ecc5ff66e4c55c18182e29a3115c8",
+  "complete_trees_identical": true,
+  "source_worktree_clean": true,
+  "active_manifest_sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062"
+}

@@ -1,0 +1,85 @@
+{
+  "recorded_at": "2026-12-29T18:37:27.541972+00:00",
+  "files": {
+    "LOCAL-CHROME-CONTROL.json": {
+      "bytes": 1042,
+      "sha256": "ade5d87a7ccc92c1b4e1c7755f674db65c4d05836598c6a9d0b875bd077886db"
+    },
+    "REVIEW.json": {
+      "bytes": 1122,
+      "sha256": "f0eae10b658d04116f2342883962940a23affe3c8b3107dff6b63ef1be165f0e"
+    },
+    "REVIEW.md": {
+      "bytes": 5345,
+      "sha256": "2c0c6b7375d5753f099de7167e09534904ca9d70a8343f85bcc4a4132448636c"
+    },
+    "VERIFICATION.md": {
+      "bytes": 3591,
+      "sha256": "cfa5c27922056d18a39042e34be9d69043b9a604889275f85d3f0b7b9ca9516a"
+    },
+    "bootstrap-regression.json": {
+      "bytes": 428,
+      "sha256": "26a6a1f7768b173ff9cc3fd58871fcc1e43d44e7ae161497dcd3b38289d611bd"
+    },
+    "candidate-manifest.json": {
+      "bytes": 15314,
+      "sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c"
+    },
+    "exact-head-pr-state.json": {
+      "bytes": 15555,
+      "sha256": "cb04c7a22f4e460e1aac1e9471a91fedfe8dd0dedb57e90e79fe78446c8e5870"
+    },
+    "freeze.json": {
+      "bytes": 363,
+      "sha256": "f8dc877dfea22e2d0a2a415ea0b80166996c6deb6b66e721a1bd28d1c523d922"
+    },
+    "harness-test-result.txt": {
+      "bytes": 357,
+      "sha256": "9c41165c13cfbcd7cd12989aee17b795f69a32edc9ee977a9b614bd41444a9c8"
+    },
+    "initial-mixed-san-control.json": {
+      "bytes": 890,
+      "sha256": "f117d83cd75c760a7429e1aa822bb8b4514680e825a1fbb193c537c888e38981"
+    },
+    "initial-subdomain-control.json": {
+      "bytes": 1001,
+      "sha256": "62fb2cef7c6bdcebba52b03e2c4f076ab27a78714fe0519f9fab379991f30b57"
+    },
+    "local-chrome-control.py": {
+      "bytes": 10721,
+      "sha256": "4d34749862c56eecbeff138e3d8c5f33906b2bb60527de64a99ebbf5442a89e9"
+    },
+    "mac_profile_trust.py": {
+      "bytes": 5096,
+      "sha256": "0485edf55ba8965d1d4eeec5a278b662f915cbbdf2c6b3fd2fd37c7d32b580a2"
+    },
+    "native-read-only-preflight.json": {
+      "bytes": 617,
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558"
+    },
+    "prepared-qualification-source.tar.gz": {
+      "bytes": 110308,
+      "sha256": "775c700afb3e2f9a632c091704ac78610efb332a403535f224e95bb5a20cdebb"
+    },
+    "resource-lease-review.json": {
+      "bytes": 1794,
+      "sha256": "3be22009ffeacd932ef625ab58f960189ea6a13cae37e4ae4c4aafb5143e57fd"
+    },
+    "resource_lease.py": {
+      "bytes": 1672,
+      "sha256": "d6b12bdb5c81b887dce058c9a1c6556a3589a7b27e90a9322489e9d009545083"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 469,
+      "sha256": "0748c8c4aa0c740aaffdaa4a9455f94f1f80eeb021a88d31ceca965bf69b035f"
+    },
+    "test_chrome_bootstrap.py": {
+      "bytes": 3240,
+      "sha256": "2c1cdae5766cf553eafd2cd9f3da7669e75bdb3322e40b81cdb7a4c472cbb8d7"
+    },
+    "test_retained_firefox.py": {
+      "bytes": 2860,
+      "sha256": "d0c8550e55b3bede2b5ba6f90e9893de1a7d5cc91e3a46b0d4a3d2716486b132"
+    }
+  }
+}

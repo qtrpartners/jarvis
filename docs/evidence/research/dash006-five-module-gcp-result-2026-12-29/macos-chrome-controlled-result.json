@@ -1,0 +1,17 @@
+{
+  "case": "macos-arm64-chrome",
+  "browser": "chrome",
+  "qualified_client_slice": false,
+  "owner_acceptance": false,
+  "private_GCP_qualification_scope": "native macOS functional journey; no load or physical recovery claim",
+  "coordinator_error_type": "RuntimeError",
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true,
+  "client_network": {
+    "authenticated_IAP_loopback_relay": true,
+    "approved_TLS_origin_count": 3,
+    "TLS_terminated_by_relay": false,
+    "global_DNS_proxy_trust_changed": false,
+    "cross_VM_firewall_qualified": false
+  }
+}

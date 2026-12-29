@@ -1,0 +1,97 @@
+{
+  "recorded_at": "2026-12-29T18:37:27.541972+00:00",
+  "files": {
+    "RESULT.json": {
+      "bytes": 951,
+      "sha256": "0ce4f991875a55e10685825f987259937e1009952158f5c9354b8c277407dd7d"
+    },
+    "REVIEW.md": {
+      "bytes": 4897,
+      "sha256": "10faa94fc9a767b7d4b2d4a86a522b395bc502d67c06fe5f990bf29597bb00aa"
+    },
+    "after-macos-firefox-controller.json": {
+      "bytes": 620,
+      "sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac"
+    },
+    "before-macos-chrome-controller.json": {
+      "bytes": 620,
+      "sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac"
+    },
+    "before-macos-firefox-controller.json": {
+      "bytes": 620,
+      "sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "c28887ddd8bdf3f8660e78997b38ad123b321916ae1e5137d3bcaa4952129e3d"
+    },
+    "candidate-overlay-install.json": {
+      "bytes": 74,
+      "sha256": "fd565764d9c2191bb355994fcd9886021f3fc5258fd53ef044ae08ca52d8bf6d"
+    },
+    "chrome-bootstrap-failure.json": {
+      "bytes": 528,
+      "sha256": "82e5a5318ff7032d109161fec76c1d430446ea5df5de9a523db5b282e68a9353"
+    },
+    "ci-clearance-before-start.json": {
+      "bytes": 21153,
+      "sha256": "475092910473e9e7a294f04ea1b408215021447a41edd3051d8573694ed113d3"
+    },
+    "consumed-start-claim.json": {
+      "bytes": 607,
+      "sha256": "37ae8f6bf568bab00d27695454bc98a42968ba374edc1439deaaa60a20f110a4"
+    },
+    "executed-candidate-manifest.json": {
+      "bytes": 12908,
+      "sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062"
+    },
+    "execution.json": {
+      "bytes": 2338,
+      "sha256": "afa7a0b6572adfbabc2d8c6134ec7ca361b7c53c6dac4b4eebdbeaceab8ec16f"
+    },
+    "final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "final-owned-cleanup.json": {
+      "bytes": 566,
+      "sha256": "a1b631939274bd71c8f7bd2f75d0923ec9072f3d711f47deea583b5c1180f6af"
+    },
+    "firefox-client-window-reservation.json": {
+      "bytes": 320,
+      "sha256": "f54ebd8fa0fcfc658dcc82a240466165b6bb396befeb2b1e539d099806f92595"
+    },
+    "independent-local-cleanup.json": {
+      "bytes": 524,
+      "sha256": "912238c94c992737d44a01f5d4dc201fa2450e1e9d82bc20a02332ab1cbbe397"
+    },
+    "independent-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "0748c8c4aa0c740aaffdaa4a9455f94f1f80eeb021a88d31ceca965bf69b035f"
+    },
+    "initial-loaded-controller.json": {
+      "bytes": 620,
+      "sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac"
+    },
+    "macos-chrome-controlled-result.json": {
+      "bytes": 590,
+      "sha256": "a14b92748908e3467e9989d003af61f328f954de8c1df5985e1a64ea175980a9"
+    },
+    "macos-firefox-controlled-result.json": {
+      "bytes": 33650,
+      "sha256": "1a6059c5ce758da691baa3b64b88a14c8e157285f59dab1f45decb8932622e69"
+    },
+    "native-client-preflight.json": {
+      "bytes": 617,
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558"
+    },
+    "restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "db0cdeea28471a2aa0c5a596887df738bffaba1677e84cf1f03969476e318e70"
+    },
+    "tested-source-proof.json": {
+      "bytes": 400,
+      "sha256": "1ea12318e9fc30dacbf8b8148222aa0a46cdabe693057f4e2735c2ba5ebdd3f4"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-29T18:21:18.645220+00:00",
+  "operation_id": "c6aa3869a58e42efb4ba030f13f139aa",
+  "coordinator_error": "CommandFailure46",
+  "exception_class": "FileExistsError",
+  "confirmed_source": "mac_profile_trust.py:prepare",
+  "confirmed_statement": "home.mkdir(mode=0o700)",
+  "coordinator_already_creates_case_home": true,
+  "failure_site_precedes_Playwright_launch": true,
+  "chrome_full_journey_started": false,
+  "raw_private_log_not_copied": true,
+  "credentials_urls_or_session_ids_excluded": true
+}

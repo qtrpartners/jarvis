@@ -1,0 +1,17 @@
+{
+  "id": "6192284370663884062",
+  "status": "TERMINATED",
+  "scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "lastStartTimestamp": "2026-12-29T10:06:12.914-08:00",
+  "lastStopTimestamp": "2026-12-29T10:14:21.054-08:00"
+}

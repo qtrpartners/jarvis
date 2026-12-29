@@ -1,0 +1,10 @@
+{
+  "browser": "firefox",
+  "reserved_at_monotonic": 260320.865709875,
+  "remaining_test_seconds_at_reservation": 1375,
+  "configured_browser_seconds": 400,
+  "coordinator_timeout_seconds": 420,
+  "post_case_reserve_seconds": 120,
+  "coordinator_deadline_monotonic": 260740.865709875,
+  "client_budget_clipped": false
+}

@@ -1,0 +1,30 @@
+{
+  "prepared_at": "2026-12-29T18:37:27.541972+00:00",
+  "status": "approval-required-no-start",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "frozen_at": "2026-12-29T18:35:05.475618+00:00",
+  "manifest_sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c",
+  "archive_sha256": "775c700afb3e2f9a632c091704ac78610efb332a403535f224e95bb5a20cdebb",
+  "frozen_files": 55,
+  "archive_files": 56,
+  "owner_receipt_exists": false,
+  "start_claim_exists": false,
+  "run_exists": false,
+  "requested_additional_starts": 1,
+  "maximum_provider_seconds": 1000,
+  "test_stop_seconds": 880,
+  "stop_readback_reservation_seconds": 120,
+  "prior_conservative_seconds": 7676,
+  "worst_reserved_aggregate_seconds": 8796,
+  "aggregate_ceiling_seconds": 9000,
+  "incremental_cap_usd": 2.35,
+  "cap_increases_requested": false,
+  "client_order": [
+    "chrome"
+  ],
+  "retained_Firefox_report_sha256": "1a6059c5ce758da691baa3b64b88a14c8e157285f59dab1f45decb8932622e69",
+  "required_successful_exact_head_checks": 50,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false
+}

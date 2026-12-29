@@ -1,0 +1,14 @@
+{
+  "original_helper_results": {
+    "passed": 1,
+    "failed": 5,
+    "existing_HOME_case_exception": "FileExistsError"
+  },
+  "fixed_helper_results": {
+    "passed": 6,
+    "failed": 0
+  },
+  "original_helper_sha256": "8562716a19c7ecfa6e1b26e61607081d7b80349c73897291d7b5044b8950b67b",
+  "fixed_helper_sha256": "0485edf55ba8965d1d4eeec5a278b662f915cbbdf2c6b3fd2fd37c7d32b580a2",
+  "raw_pytest_traceback_not_published": true
+}

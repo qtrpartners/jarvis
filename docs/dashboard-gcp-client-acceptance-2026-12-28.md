@@ -1,6 +1,23 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current CI-only binding — December29: the single macOS26 ARM64 xlarge check passes
+Current checkpoint — December29: **all50 exact-head PR160 checks pass at
+4e099c1. Native default Firefox146.0.1 on macOS15.1 ARM64 passes the complete
+private-GCP functional journey**, including update/rollback reopening, native403,
+old-route403/503 and both persistent revocation observers. All five loaded modules
+match PID2111. Chrome stops before launch on a confirmed existing-HOME bootstrap
+collision; its helper correction and actual local Chrome TLS controls now pass.
+The [exact result and independently verified cleanup](
+evidence/research/dash006-five-module-gcp-result-2026-12-29/REVIEW.md) retain
+TERMINATED/original1800s STOP, no task residue and7676/9000s usage. Ten starts are
+consumed; no approved start remains. A [frozen Chrome-only retry](
+evidence/research/dash006-chrome-only-qualification-2026-12-29/REVIEW.md) requests
+one1000s start plus120s stop/readback, worst8796s within unchanged9000s/USD2.35.
+No receipt/claim/run exists for that retry. PR remains draft/unmerged; remaining
+client cells and explicit owner acceptance stay open. Windows held, Safari
+Disabled; the paid Mac CI selector is removed. Earlier checkpoints retain their
+original subjects and limitations.
+
+Earlier CI-only binding — December29: the single macOS26 ARM64 xlarge check passes
 and its paid selector is removed. Current head4e099c1 changes only the reviewed
 workflow. All five runtime modules and47 approved files remain byte-identical;
 245 harness tests plus2 subtests pass. The [same unconsumed GCP grant/source
@@ -14,7 +31,7 @@ cap are explicitly approved. Usage remains7167s; no start/claim exists. All50
 exact-head CI checks must pass first. [Approval and frozen review](
 evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
 
-Current checkpoint — exact five-module qualification preparation, December29:
+Earlier checkpoint — exact five-module qualification preparation, December29:
 PR #160 includes scoped explicit503 before Hub redirect. CI collection and native
 foreign-Host assertions are corrected without changing runtime bytes. The full
 native Firefox→actualChrome preparation verifies all five modules and reserves
@@ -29,7 +46,7 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: Alice's [fresh redirect destination is observed](
+Earlier checkpoint, December29: Alice's [fresh redirect destination is observed](
 evidence/research/dash006-redirect-destination-2026-12-29/REVIEW.md): four302 responses
 at3.292–3.778s exactly match the canonical Hub `/hub/user/<viewer-account>/dashboard/health`
 prefix target. Native authorization is403 for both old sessions; Bob's old route
@@ -85,10 +102,10 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
-| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; #160 dc6188a passes all 50 checks and remains draft/unmerged |
-| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Complete private-GCP Linux Chrome/default Firefox journeys pass; native macOS Firefox is partial, Chrome's full journey is unattempted and Safari's strict certificate/editor gate remains open |
-| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Both Linux journeys pass. Prior native Firefox reopens pass; its older full journey fails cleanup observation. The full native attempt fails Alice's old-route302; a fresh partial diagnostic captures canonical Hub-prefix destinations before an overall timeout. Reopening/integrated observers remain unqualified; the group diagnostic stays limited |
-| Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 arm64 Firefox146.0.1 is partial; native Chrome prerequisites pass separately. macOS Intel browser cells are untested; Windows remains owner-held. Host CLI CI is narrower than browser acceptance |
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; #160 4e099c1 passes all50 exact-head checks and remains draft/unmerged |
+| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Exact five-module native macOS default Firefox full journey passes. Current macOS Chrome is unattempted after bootstrap failure; its local correction/TLS controls pass. Linux passes retain their earlier controller; Safari's strict certificate/editor gate remains open |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | At4e099c1 native macOS Firefox passes reopening, native403 and independent403/503, both persistent group/source observers and cleanup. Actual Chrome needs the proposed full run. Historical Linux/load/physical recovery retain their original source scope |
+| Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 ARM64 Firefox146.0.1 full functional journey passes; Chrome159.0.8154.113 local prerequisites pass. Remaining declared Safari/macOS Intel/Linux ARM64 cells remain open; Windows owner-held. Host CLI CI is narrower than browser acceptance |
 | Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Final VM TERMINATED; zero owned viewer/client containers/networks and live sessions; Safari automation disabled; no global trust/DNS/proxy change |
 | Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |
 

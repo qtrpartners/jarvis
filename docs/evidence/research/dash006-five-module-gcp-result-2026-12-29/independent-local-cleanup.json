@@ -1,0 +1,15 @@
+{
+  "observed_at": "2026-12-29T18:21:54.701665+00:00",
+  "operation_id": "c6aa3869a58e42efb4ba030f13f139aa",
+  "operation_scoped_process_matches": 0,
+  "control_socket_exists": false,
+  "task_profile_CA_config_HOME_residue": [],
+  "vm_status": "TERMINATED",
+  "original_1800s_STOP_restored": true,
+  "automatic_restart": false,
+  "conservative_attempt_seconds": 509,
+  "aggregate_conservative_seconds": 7676,
+  "remaining_seconds_under9000": 1324,
+  "new_start_allowance_consumed": true,
+  "remaining_start_allowances": 0
+}

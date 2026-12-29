@@ -1,6 +1,23 @@
 # Live Marimo dashboard publishing
 
-Current CI-only binding — December29: the single macOS26 ARM64 xlarge check passes
+Current checkpoint — December29: **all50 exact-head PR160 checks pass at
+4e099c1. Native default Firefox146.0.1 on macOS15.1 ARM64 passes the complete
+private-GCP functional journey**, including update/rollback reopening, native403,
+old-route403/503 and both persistent revocation observers. All five loaded modules
+match PID2111. Chrome stops before launch on a confirmed existing-HOME bootstrap
+collision; its helper correction and actual local Chrome TLS controls now pass.
+The [exact result and independently verified cleanup](
+evidence/research/dash006-five-module-gcp-result-2026-12-29/REVIEW.md) retain
+TERMINATED/original1800s STOP, no task residue and7676/9000s usage. Ten starts are
+consumed; no approved start remains. A [frozen Chrome-only retry](
+evidence/research/dash006-chrome-only-qualification-2026-12-29/REVIEW.md) requests
+one1000s start plus120s stop/readback, worst8796s within unchanged9000s/USD2.35.
+No receipt/claim/run exists for that retry. PR remains draft/unmerged; remaining
+client cells and explicit owner acceptance stay open. Windows held, Safari
+Disabled; the paid Mac CI selector is removed. Earlier checkpoints retain their
+original subjects and limitations.
+
+Earlier CI-only binding — December29: the single macOS26 ARM64 xlarge check passes
 and its paid selector is removed. Current head4e099c1 changes only the reviewed
 workflow. All five runtime modules and47 approved files remain byte-identical;
 245 harness tests plus2 subtests pass. The [same unconsumed GCP grant/source
@@ -14,7 +31,7 @@ cap are explicitly approved. Usage remains7167s; no start/claim exists. All50
 exact-head CI checks must pass first. [Approval and frozen review](
 evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
 
-Current checkpoint — exact five-module qualification preparation, December29:
+Earlier checkpoint — exact five-module qualification preparation, December29:
 PR #160 includes scoped explicit503 before Hub redirect. CI collection and native
 foreign-Host assertions are corrected without changing runtime bytes. The full
 native Firefox→actualChrome preparation verifies all five modules and reserves
@@ -25,7 +42,7 @@ usage7167/7400s, nine starts consumed, USD2.10 cap. Proposed one1600s start need
 evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
 Earlier checkpoints below retain their original subjects and limitations.
 
-Latest DASH-006 checkpoint, December29: Alice's [fresh redirect destination is observed](
+Earlier DASH-006 checkpoint, December29: Alice's [fresh redirect destination is observed](
 evidence/research/dash006-redirect-destination-2026-12-29/REVIEW.md): four302 responses
 at3.292–3.778s exactly match the canonical Hub `/hub/user/<viewer-account>/dashboard/health`
 prefix target. Native authorization is403 for both old sessions; Bob's old route

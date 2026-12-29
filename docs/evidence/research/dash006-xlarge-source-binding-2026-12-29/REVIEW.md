@@ -1,5 +1,11 @@
 # CI capacity workaround completed; same GCP grant rebound
 
+Completed outcome: the grant below was consumed after all50 exact-head checks passed.
+Native Firefox fully passes; Chrome fails before launch on the task HOME collision.
+Cleanup is independently verified; aggregate7676/9000s and no approved start remains.
+See the [completed result](../dash006-five-module-gcp-result-2026-12-29/REVIEW.md).
+The recording below is historical preparation.
+
 Status: **macOS26 ARM64 check passes; same unconsumed GCP grant/source payload;
 awaiting all50 fresh current-head checks**. Recorded 2026-12-29T17:54:40.115583+00:00.
 Current subject PR160: `4e099c1d1b7a6d2f06b686be180afa36b0a27664`. Draft/open/unmerged.

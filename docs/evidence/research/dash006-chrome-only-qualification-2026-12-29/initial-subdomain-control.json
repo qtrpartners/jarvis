@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "scope": "local actual-Chrome production-helper integration and TLS controls; no GCP qualification",
+  "copied_helper_sha256": "0485edf55ba8965d1d4eeec5a278b662f915cbbdf2c6b3fd2fd37c7d32b580a2",
+  "fixture_CA_substituted_in_memory_only": true,
+  "production_CA_pin_unchanged": true,
+  "HOME_created_by_coordinator": true,
+  "global_trust_DNS_proxy_changed": false,
+  "ignore_https_errors": false,
+  "chromium_sandbox": true,
+  "fresh_profile_untrusted_CA_rejected": true,
+  "prepare_result": {
+    "profile_only_task_CA_installed": true,
+    "normal_certificate_validation": true,
+    "approved_DNS_constraints": 3,
+    "global_trust_changed": false,
+    "chromium_sandbox": true
+  },
+  "browser_version": "159.0.8154.113",
+  "three_approved_origins_normal_TLS_200_in_two_contexts": true,
+  "independent_cookie_stores": true,
+  "browser_closed": true,
+  "local_listeners_stopped": true,
+  "error_type": "AssertionError",
+  "ephemeral_HOME_profile_CA_key_config_removed": true
+}
