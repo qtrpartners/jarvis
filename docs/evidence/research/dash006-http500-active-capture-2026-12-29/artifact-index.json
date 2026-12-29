@@ -1,0 +1,93 @@
+{
+  "recorded_at": "2026-12-29T19:15:24.838093+00:00",
+  "files": {
+    "REVIEW.json": {
+      "bytes": 1278,
+      "sha256": "f52ea885f3e7720561b29960355334fda7c4465eff5e2439892f0ada158d4764"
+    },
+    "REVIEW.md": {
+      "bytes": 7472,
+      "sha256": "bd44a82151be2a3de6f135f81af7d911e5aacb7a7a52f21f94fe3fd16ac5b704"
+    },
+    "VERIFICATION.md": {
+      "bytes": 3774,
+      "sha256": "25654569536d56be71e81b14503f7acc3e110e834aea3d0c3583be8a92a8534f"
+    },
+    "candidate-manifest.json": {
+      "bytes": 17773,
+      "sha256": "5aac02eb215b6d7532305834ad0a80ec6ec6129e355523cad3abe56d1e36f8d6"
+    },
+    "candidate_hub.py": {
+      "bytes": 2338,
+      "sha256": "ef1b6fd0fabacc378e6ddad20c5bc9122d62e04749abd55f39aa7f1fe8e3e30a"
+    },
+    "capture_contract.py": {
+      "bytes": 4567,
+      "sha256": "eba7c97ba985145aeef051d6b5002a2749d877a7754c292cd83497f80882f53e"
+    },
+    "diagnostic_browser.py": {
+      "bytes": 4708,
+      "sha256": "8a2e756027c566fc16c1acf070e47b6e95af9608ae9457b2879a10ade3900db9"
+    },
+    "diagnostic_clients.py": {
+      "bytes": 19708,
+      "sha256": "790490e3b46565309f50a0bc3418aeed1502e65e769ee3f185bb6a6adc23d9b4"
+    },
+    "diagnostic_window.py": {
+      "bytes": 924,
+      "sha256": "6f286d4a8ca7f26fbcd2810dfe56c991ab0c66a51b6572d871dd678514268aab"
+    },
+    "exact-head-pr-state.json": {
+      "bytes": 15555,
+      "sha256": "cb04c7a22f4e460e1aac1e9471a91fedfe8dd0dedb57e90e79fe78446c8e5870"
+    },
+    "exception_observer.py": {
+      "bytes": 8147,
+      "sha256": "afd130c4a1fe503828af9d0c8c3edf6d71cdb63bc536e74463d3000a6028a6a4"
+    },
+    "freeze.json": {
+      "bytes": 542,
+      "sha256": "cc9906dfa7567da652d21edecba92bd5b235187ea8dd333f75155bf8a8967cc8"
+    },
+    "harness-test-result.txt": {
+      "bytes": 438,
+      "sha256": "bd72493bf4bfadc3a3f8a54a77aa5f7585808ce26336a0579f2eb587156a180b"
+    },
+    "local-native-capture-result.json": {
+      "bytes": 772,
+      "sha256": "e23e82392b5f7db41df89f527dc8470f1be681c6119217bb099280f318ce36f0"
+    },
+    "local_native_capture_control.py": {
+      "bytes": 5802,
+      "sha256": "1cdebf0cc80b3b9aaac915c541e2a8ff73894ab7e1e00edd4f5ae52e6a8a04ad"
+    },
+    "prepared-diagnostic-source.tar.gz": {
+      "bytes": 125260,
+      "sha256": "25ab5bb52e471324afb776cda2376ec2c66c756e5f6b348fc334335398c8d31f"
+    },
+    "resource-lease-review.json": {
+      "bytes": 2053,
+      "sha256": "6b16abb6f26b78024fba3ab376d2300bf307de054458dab4f2b3aba51b037520"
+    },
+    "resource_lease.py": {
+      "bytes": 1742,
+      "sha256": "f1132e34c346437c74e1ca6b9a18e377e84f4495ff929159e939470fd0801883"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 469,
+      "sha256": "3cc55acae57d9f2adacb9b2dd21c184f291bc0b27f67dd8a47f0ae4a65545e0c"
+    },
+    "test_initial_diagnostic_browser.py": {
+      "bytes": 3799,
+      "sha256": "b60384612c9a0bb937bd3b69a1a93cbfb13b5509ab650418c4357d531bc6673e"
+    },
+    "test_initial_diagnostic_coordinator.py": {
+      "bytes": 5374,
+      "sha256": "10f250e046b8eb43a0bf2d1fc90704993970575122801fcd7beafe9a0aca77ef"
+    },
+    "test_observation_activation.py": {
+      "bytes": 5332,
+      "sha256": "73db593adfa3a4968024e8135a580dfdeb1fac57446c8445ff558ba31cf577e4"
+    }
+  }
+}

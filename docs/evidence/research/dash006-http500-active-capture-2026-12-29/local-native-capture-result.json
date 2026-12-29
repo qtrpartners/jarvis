@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "actual native Chrome local HTTP capture integration only; no GCP or TLS qualification",
+  "provider_starts": 0,
+  "global_trust_DNS_proxy_changed": false,
+  "live_synthetic_canary_verified_before_Chrome": true,
+  "browser_version": "159.0.8154.113",
+  "custom_error_renderer_observed": true,
+  "initial_navigation_HTTP500_route_method_actor_captured": true,
+  "source_PID_and_canary_verified": true,
+  "server_exception_class_and_frames_captured": true,
+  "capture_collected_before_cleanup": true,
+  "private_exception_message_excluded": true,
+  "observer_source_sha256": "afd130c4a1fe503828af9d0c8c3edf6d71cdb63bc536e74463d3000a6028a6a4",
+  "browser_closed": true,
+  "listener_stopped": true,
+  "task_HOME_profile_capture_removed": true
+}

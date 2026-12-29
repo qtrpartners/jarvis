@@ -1,6 +1,20 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **PR160 has all50 exact-head CI checks passing;
+Current checkpoint — December29: **the initial-viewer500 diagnostic is frozen
+and locally verified, awaiting one additional GCP start approval**. The
+[concrete review](evidence/research/dash006-http500-active-capture-2026-12-29/REVIEW.md)
+requires a live one-shot synthetic500, matching observer SHA/controller PID,
+bounded initial route/method/status capture and collection before cleanup.
+Actual native Chrome→local custom-renderer500→collector passes; full289 harness
+tests plus2 subtests and changed-helper/test Ruff pass. All50 exact-head CI checks
+remain passing at4e099c1. Five runtime modules and BrowserProbe are unchanged.
+Proposed800s provider STOP plus120s reserve totals8991/9000s from8071s used;
+USD2.35 unchanged. No receipt/claim/run exists and no automatic retry is authorized.
+The GCP500's cause remains unconfirmed; full qualification/merge/owner acceptance
+stay on hold. Windows held, Safari automation Disabled. Earlier checkpoints
+retain their original subjects and limitations.
+
+Earlier checkpoint — December29: **PR160 has all50 exact-head CI checks passing;
 native macOS default Firefox fully passes, but actual Chrome qualification fails
 at initial_viewers**. Chrome's HOME bootstrap fix and normal private TLS/login/
 publication pass. Bob's context records one HTTP500 before timeout; its exact

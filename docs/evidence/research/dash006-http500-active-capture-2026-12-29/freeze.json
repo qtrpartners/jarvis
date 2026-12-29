@@ -1,0 +1,15 @@
+{
+  "frozen_at": "2026-12-29T19:13:47.847967+00:00",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "manifest_sha256": "5aac02eb215b6d7532305834ad0a80ec6ec6129e355523cad3abe56d1e36f8d6",
+  "archive_sha256": "25ab5bb52e471324afb776cda2376ec2c66c756e5f6b348fc334335398c8d31f",
+  "frozen_files": 64,
+  "archive_files": 65,
+  "owner_receipt_exists": false,
+  "start_claim_exists": false,
+  "run_exists": false,
+  "source_five_module_and_BrowserProbe_unchanged": true,
+  "local_tests": 289,
+  "subtests": 2,
+  "provider_starts": 0
+}

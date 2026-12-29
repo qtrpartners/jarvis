@@ -1,0 +1,448 @@
+{
+  "candidate_revision": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "runtime_app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "runtime_app_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "profile_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "controller_source_files": {
+    "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
+    "jobs/common/workspaces/hub.py": "controller_workspace_hub.py",
+    "jobs/common/workspaces/models.py": "controller_workspace_models.py",
+    "jobs/common/workspaces/store.py": "controller_workspace_store.py",
+    "jobs/common/dashboard/store.py": "controller_dashboard_store.py"
+  },
+  "controller_modules": {
+    "jobs.common.dashboard.hub": {
+      "path": "overlay/dashboard/hub.py",
+      "sha256": "dd6392d50c55964f9838844d2a5353822cf6570942fca448fe280e27ab6a5ed9"
+    },
+    "jobs.common.workspaces.hub": {
+      "path": "overlay/workspaces/hub.py",
+      "sha256": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05"
+    },
+    "jobs.common.workspaces.models": {
+      "path": "overlay/workspaces/models.py",
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "jobs.common.workspaces.store": {
+      "path": "overlay/workspaces/store.py",
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    },
+    "jobs.common.dashboard.store": {
+      "path": "overlay/dashboard/store.py",
+      "sha256": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5"
+    }
+  },
+  "qualified_linux_manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "qualified_linux_operation": "82ce38ab3c4240feb47de67aef850ee0",
+  "frozen_at": "2026-12-29T19:13:47.847967+00:00",
+  "scope": "Initial-viewer HTTP500 diagnosis only; mandatory live synthetic canary and sanitized server/browser capture; no qualification, application fix, automatic retry or merge",
+  "prior_conservative_seconds": 8071,
+  "previous_approved_node_seconds_ceiling": 9000,
+  "previous_incremental_cap_usd": 2.35,
+  "proposed_node_seconds_ceiling": 9000,
+  "maximum_run_seconds": 800,
+  "test_stop_seconds": 680,
+  "extra_stop_readback_reservation_seconds": 120,
+  "proposed_reserved_total_seconds": 8991,
+  "incremental_cap_usd": 2.35,
+  "maximum_remaining_starts": 1,
+  "previous_consumed_plan_starts": 11,
+  "maximum_plan_total_starts": 12,
+  "phase_order": [
+    "macos"
+  ],
+  "client_order": [
+    "chrome"
+  ],
+  "per_browser_maximum_seconds": 400,
+  "required_pr_checks_success": 50,
+  "previous_operation": "5d80e91105d345ee8e12b0923d9cd290",
+  "previous_manifest_sha256": "1fe4f498c6cf234aa331c1c705a08f5b882476f9b369e58cdd544143d067569c",
+  "previous_execution_path": "chrome-only-qualification-plan/runs/candidate-qualification-macos-5d80e91105d345ee8e12b0923d9cd290/execution.json",
+  "previous_execution_sha256": "6f9224f4dd8979d465c2e8a9374f55585e50a15dc318c74d2f0020c05bb923d1",
+  "expected_last_start_timestamp": "2026-12-29T10:41:35.958-08:00",
+  "expected_last_stop_timestamp": "2026-12-29T10:47:51.515-08:00",
+  "payload_files": [
+    "provider_control.py",
+    "browser_probe.py",
+    "observed_hub.py",
+    "observed_serve.py",
+    "browser_bootstrap.py",
+    "linux_case.py",
+    "connect_proxy.py",
+    "component_service.py",
+    "controller_dashboard_hub.py",
+    "controller_workspace_hub.py",
+    "candidate_hub.py",
+    "candidate_serve.py",
+    "exception_observer.py",
+    "controller_workspace_models.py",
+    "controller_workspace_store.py",
+    "observer_protocol.py",
+    "qualification_server.py",
+    "controller_dashboard_store.py",
+    "capture_contract.py"
+  ],
+  "local_executable_files": [
+    "native_control.py"
+  ],
+  "browser_probe_original_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "browser_probe_integration_sha256": "6018b33d2d31d63a33526120a5414e1b6fb6565df422c60705350a33ee5fe3e2",
+  "allowed_BrowserProbe_changes": [
+    "persistent observer dispatch branch in revoke_and_wait",
+    "--observer-script CLI option"
+  ],
+  "original_client_gate_seconds": 5,
+  "server_observation_hard_window_seconds": 8,
+  "server_observer_poll_seconds": 0.1,
+  "remote_process_hard_seconds": 25,
+  "remote_forced_stop_grace_seconds": 1,
+  "preclock_ready_timeout_seconds": 7,
+  "post_gate_process_exit_timeout_seconds": 1,
+  "observer_close_term_seconds": 2,
+  "observer_close_kill_seconds": 1,
+  "post_deadline_data_can_qualify": false,
+  "legacy_native_adapter_actions": [
+    "current-viewer-sessions"
+  ],
+  "declared_clients": {
+    "macOS15.1-arm64-Firefox": "146.0.1",
+    "macOS15.1-arm64-actual-Chrome": "159.0.8154.113"
+  },
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "global_trust_DNS_proxy_changed": false,
+  "private_backup_access_authorized": false,
+  "qualification_rerun": true,
+  "owner_client_plan_granted": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "validation": {
+    "tests_passed": 289,
+    "subtests_passed": 2,
+    "elapsed_seconds": 10.18,
+    "changed_helpers_tests_ruff_passed": true,
+    "inherited_long_lines_excluded": true,
+    "actual_native_Chrome_local_capture_pipeline_passed": true,
+    "provider_starts": 0
+  },
+  "files": {
+    "VERIFICATION.md": {
+      "bytes": 3774,
+      "sha256": "25654569536d56be71e81b14503f7acc3e110e834aea3d0c3583be8a92a8534f"
+    },
+    "baseline-manifest.json": {
+      "bytes": 9103,
+      "sha256": "7eda76869a153c1ca24b9a7003ae4910f298b4883420ac50d0c16391e5c250ac"
+    },
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 37552,
+      "sha256": "6018b33d2d31d63a33526120a5414e1b6fb6565df422c60705350a33ee5fe3e2"
+    },
+    "candidate_hub.py": {
+      "bytes": 2338,
+      "sha256": "ef1b6fd0fabacc378e6ddad20c5bc9122d62e04749abd55f39aa7f1fe8e3e30a"
+    },
+    "candidate_serve.py": {
+      "bytes": 759,
+      "sha256": "26b25ed089301a44fdffef9f48848fce1a552472c4dd3f0d8002c35b9b289e51"
+    },
+    "client_window.py": {
+      "bytes": 1153,
+      "sha256": "6482f15ffaff666e3e1d843ee380db7cada6c3b953e12ac4a4f4ce3aff939972"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "controller_dashboard_hub.py": {
+      "bytes": 25328,
+      "sha256": "dd6392d50c55964f9838844d2a5353822cf6570942fca448fe280e27ab6a5ed9"
+    },
+    "controller_dashboard_store.py": {
+      "bytes": 8417,
+      "sha256": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5"
+    },
+    "controller_workspace_hub.py": {
+      "bytes": 26278,
+      "sha256": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05"
+    },
+    "controller_workspace_models.py": {
+      "bytes": 7938,
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "controller_workspace_store.py": {
+      "bytes": 11016,
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    },
+    "coordinator_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "exception_observer.py": {
+      "bytes": 8147,
+      "sha256": "afd130c4a1fe503828af9d0c8c3edf6d71cdb63bc536e74463d3000a6028a6a4"
+    },
+    "execute_candidate.py": {
+      "bytes": 35125,
+      "sha256": "37c196ad0fd9f890be5fa43d48075472e0342407730d7d1eb4868cfe4106d833"
+    },
+    "linux_case.py": {
+      "bytes": 12218,
+      "sha256": "eaf3f3cb0704cd826fb14c59d8d072a3e0e3b3992585c3bb1574671b9d135ffa"
+    },
+    "mac_clients.py": {
+      "bytes": 18169,
+      "sha256": "acd8439022b4a49a1d2e2c9cb627ee429ad72ad271891984c0cbd78a9b3e3dd2"
+    },
+    "mac_profile_trust.py": {
+      "bytes": 5096,
+      "sha256": "0485edf55ba8965d1d4eeec5a278b662f915cbbdf2c6b3fd2fd37c7d32b580a2"
+    },
+    "native_control.py": {
+      "bytes": 6580,
+      "sha256": "c5f6a8e0e6cc1049111074e93f4b476dbec1ca7b5dd68af0b56b374d172f2c4c"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "observer_protocol.py": {
+      "bytes": 5396,
+      "sha256": "d2530baa3d821e735ccc3e545d0dcb2845024bcc5f70e79f2613fb3ba9f50bfa"
+    },
+    "provider_control.py": {
+      "bytes": 7524,
+      "sha256": "08ec91dbcba3890d063c34f12f351f1549d56f7e2ab5fd02c85507fa1db67a78"
+    },
+    "qualification_observer.py": {
+      "bytes": 7726,
+      "sha256": "79710405eff2ead449fb99e46a68844045ff63106ea7b945629dbf774cf26633"
+    },
+    "qualification_server.py": {
+      "bytes": 3717,
+      "sha256": "45e5fd2cf681357e7d53e987c9990d27f66bb755bae6a71da0d69d158512c3b4"
+    },
+    "qualified_browser_probe.py": {
+      "bytes": 37301,
+      "sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534"
+    },
+    "resource_lease.py": {
+      "bytes": 1742,
+      "sha256": "f1132e34c346437c74e1ca6b9a18e377e84f4495ff929159e939470fd0801883"
+    },
+    "test_actual_modules.py": {
+      "bytes": 2968,
+      "sha256": "d31adf6a73d5d975de77479ff18b7f2c393367f341f5268c622af22225b8dd74"
+    },
+    "test_candidate_guards.py": {
+      "bytes": 4275,
+      "sha256": "6193ec7704711c96a46a06578731578d84cd54a524b0862c3624f23ff55fb6e9"
+    },
+    "test_candidate_installation.py": {
+      "bytes": 3545,
+      "sha256": "871ea0e8e740ea21711adcd9535535d56ea30864c6cf5ef1f78b5d361dde9c69"
+    },
+    "test_candidate_loader.py": {
+      "bytes": 4485,
+      "sha256": "6950d0a57b3e28b22ade60c3866f8bcaefc3f7769a27cdc0d330ce960a4a7eb1"
+    },
+    "test_client_plan.py": {
+      "bytes": 7682,
+      "sha256": "de1cc11c7378c3b75edfedbd603558a076e92219ce4d601cee94c28348a8c650"
+    },
+    "test_client_window.py": {
+      "bytes": 4484,
+      "sha256": "5f67f74a4e3e29d0902bee3d746b010e69f29b1eae1bde0e0d74cab80c12da8d"
+    },
+    "test_denial_deadline.py": {
+      "bytes": 4596,
+      "sha256": "b98e075b1e54c10239fb32008cb2f3518854d2e83e03b62d684a1f1fc9b54cc4"
+    },
+    "test_exception_observer.py": {
+      "bytes": 1123,
+      "sha256": "e15133122de83fecbb946c6b77f93678ad0b344e0a1918d2f2a4ff2a8e99a490"
+    },
+    "test_five_module_subject.py": {
+      "bytes": 1299,
+      "sha256": "253265e8704f4b74156016ce2c5358bc0f2ca7ae74eb459ef8e2629096e6a8ca"
+    },
+    "test_managed_post_failure.py": {
+      "bytes": 2306,
+      "sha256": "7a514ed8e1a6b8fdda9e3528ba53b8f4ae676a4afeaa28bb133d73d9d9ec0180"
+    },
+    "test_native_authorization_contract.py": {
+      "bytes": 5032,
+      "sha256": "9ec2e8d0d7ea295f933b0e7404c23fd654cd16c218d03f5e52330386f853599e"
+    },
+    "test_native_cache.py": {
+      "bytes": 5102,
+      "sha256": "722690410bc1f64c9ea9ee06d887805a16bac5d43c90a409065267ad7f04b977"
+    },
+    "test_native_control.py": {
+      "bytes": 7672,
+      "sha256": "a37849b0958e4f1560eb29ec95029f3bc6dfc00973307d6b5ed4f7052be2fab0"
+    },
+    "test_owner_time_gate.py": {
+      "bytes": 1398,
+      "sha256": "66d9fbcbfa01b724d732bdbd854d58210853f1c1fa0ba6f4abb1d3456b6a4d87"
+    },
+    "test_persistent_qualification.py": {
+      "bytes": 22721,
+      "sha256": "7bdb7e57d156dbd6200238c277f51bc4d06f9f23e754662da1ddaa94c6f37cac"
+    },
+    "test_publication_response.py": {
+      "bytes": 2295,
+      "sha256": "0ac245b45250f7e912f56610dd8b30b2543a841f81b50e08f60f086eee155719"
+    },
+    "test_revocation_deadline.py": {
+      "bytes": 3526,
+      "sha256": "e5c6df1a014ed6107392a83cc55ddb3bf78bfae4042fed817566392734e1ee8e"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1735,
+      "sha256": "37c58a94d135f4c0b906469648cacfbfe810fce0646185d3fade85a895f03a47"
+    },
+    "CI-REBIND.md": {
+      "bytes": 589,
+      "sha256": "a2f392c7d11e1dc269a450a1c793e3c3c47df541081c8663b815f78987bbcb79"
+    },
+    "test_chrome_bootstrap.py": {
+      "bytes": 3240,
+      "sha256": "2c1cdae5766cf553eafd2cd9f3da7669e75bdb3322e40b81cdb7a4c472cbb8d7"
+    },
+    "test_retained_firefox.py": {
+      "bytes": 2896,
+      "sha256": "26e25d167427f4d192a16835c9f06e1e8361481018a49525504655a6b1fe6ae5"
+    },
+    "resource-lease-review.json": {
+      "bytes": 2053,
+      "sha256": "6b16abb6f26b78024fba3ab376d2300bf307de054458dab4f2b3aba51b037520"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 469,
+      "sha256": "3cc55acae57d9f2adacb9b2dd21c184f291bc0b27f67dd8a47f0ae4a65545e0c"
+    },
+    "native-read-only-preflight.json": {
+      "bytes": 617,
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558"
+    },
+    "exact-head-pr-state.json": {
+      "bytes": 15555,
+      "sha256": "cb04c7a22f4e460e1aac1e9471a91fedfe8dd0dedb57e90e79fe78446c8e5870"
+    },
+    "LOCAL-CHROME-CONTROL.json": {
+      "bytes": 1042,
+      "sha256": "ade5d87a7ccc92c1b4e1c7755f674db65c4d05836598c6a9d0b875bd077886db"
+    },
+    "capture_contract.py": {
+      "bytes": 4567,
+      "sha256": "eba7c97ba985145aeef051d6b5002a2749d877a7754c292cd83497f80882f53e"
+    },
+    "diagnostic_browser.py": {
+      "bytes": 4708,
+      "sha256": "8a2e756027c566fc16c1acf070e47b6e95af9608ae9457b2879a10ade3900db9"
+    },
+    "diagnostic_clients.py": {
+      "bytes": 19708,
+      "sha256": "790490e3b46565309f50a0bc3418aeed1502e65e769ee3f185bb6a6adc23d9b4"
+    },
+    "diagnostic_window.py": {
+      "bytes": 924,
+      "sha256": "6f286d4a8ca7f26fbcd2810dfe56c991ab0c66a51b6572d871dd678514268aab"
+    },
+    "test_observation_activation.py": {
+      "bytes": 5332,
+      "sha256": "73db593adfa3a4968024e8135a580dfdeb1fac57446c8445ff558ba31cf577e4"
+    },
+    "test_initial_diagnostic_browser.py": {
+      "bytes": 3799,
+      "sha256": "b60384612c9a0bb937bd3b69a1a93cbfb13b5509ab650418c4357d531bc6673e"
+    },
+    "test_initial_diagnostic_coordinator.py": {
+      "bytes": 5374,
+      "sha256": "10f250e046b8eb43a0bf2d1fc90704993970575122801fcd7beafe9a0aca77ef"
+    },
+    "local_native_capture_control.py": {
+      "bytes": 5802,
+      "sha256": "1cdebf0cc80b3b9aaac915c541e2a8ff73894ab7e1e00edd4f5ae52e6a8a04ad"
+    },
+    "local-native-capture-result.json": {
+      "bytes": 772,
+      "sha256": "e23e82392b5f7db41df89f527dc8470f1be681c6119217bb099280f318ce36f0"
+    }
+  },
+  "historical_linux_candidate_revision": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "client_exit_grace_seconds": 20,
+  "per_browser_post_reserve_seconds": 120,
+  "per_browser_preparation_reserve_seconds": 180,
+  "minimum_remaining_at_client_launch_seconds": 540,
+  "required_controller_module_count": 5,
+  "source_rebind_from_candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "source_rebind_from_manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "ci_only_delta_files": {
+    ".github/workflows/host-cli.yml": "0370e1a49fbe88bce063be75f6a20aabdbe77ecbbe5cd854b086902e67a58de1"
+  },
+  "all_original_47_frozen_files_unchanged": false,
+  "qualified_firefox_report_path": "five-module-xlarge-qualification-plan/runs/candidate-qualification-macos-c6aa3869a58e42efb4ba030f13f139aa/macos-firefox-controlled-result.json",
+  "qualified_firefox_report_sha256": "1a6059c5ce758da691baa3b64b88a14c8e157285f59dab1f45decb8932622e69",
+  "qualified_firefox_after_proof_path": "five-module-xlarge-qualification-plan/runs/candidate-qualification-macos-c6aa3869a58e42efb4ba030f13f139aa/after-macos-firefox-controller.json",
+  "qualified_firefox_after_proof_sha256": "bafb326382bdd79efb2d76eda5929e32b4484767c748249cf22310665cd211ac",
+  "all_five_runtime_modules_unchanged": true,
+  "chrome_home_bootstrap_correction": true,
+  "local_Chrome_control_source_sha256": "4d34749862c56eecbeff138e3d8c5f33906b2bb60527de64a99ebbf5442a89e9",
+  "changes_from_executed_plan": [
+    "VERIFICATION.md",
+    "candidate_hub.py",
+    "exception_observer.py",
+    "execute_candidate.py",
+    "resource_lease.py",
+    "test_candidate_guards.py",
+    "test_candidate_loader.py",
+    "test_native_cache.py",
+    "test_owner_time_gate.py",
+    "test_persistent_qualification.py",
+    "CI-REBIND.md",
+    "test_retained_firefox.py",
+    "resource-lease-review.json",
+    "stopped-vm-readback.json",
+    "capture_contract.py",
+    "diagnostic_browser.py",
+    "diagnostic_clients.py",
+    "diagnostic_window.py",
+    "test_observation_activation.py",
+    "test_initial_diagnostic_browser.py",
+    "test_initial_diagnostic_coordinator.py",
+    "local_native_capture_control.py",
+    "local-native-capture-result.json"
+  ],
+  "diagnostic_only": true,
+  "exception_observer": true,
+  "diagnostic_canary": true,
+  "qualified_firefox_execution_path": "five-module-xlarge-qualification-plan/runs/candidate-qualification-macos-c6aa3869a58e42efb4ba030f13f139aa/execution.json",
+  "qualified_firefox_execution_sha256": "afa7a0b6572adfbabc2d8c6134ec7ca361b7c53c6dac4b4eebdbeaceab8ec16f",
+  "qualified_firefox_aggregate_seconds": 7676,
+  "qualified_firefox_manifest_sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062",
+  "qualified_firefox_operation": "c6aa3869a58e42efb4ba030f13f139aa",
+  "diagnostic_browser_seconds": 240,
+  "diagnostic_command_seconds": 260,
+  "diagnostic_post_reserve_seconds": 120,
+  "diagnostic_preparation_reserve_seconds": 100,
+  "diagnostic_case_entry_seconds": 480,
+  "diagnostic_launch_seconds": 380,
+  "full_Chrome_qualification_attempt": false,
+  "synthetic_canary_path": "/hub/dash006-capture-canary"
+}

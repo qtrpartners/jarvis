@@ -27,11 +27,14 @@ Dashboard Hub/store and workspace Hub/models/store are exact loaded overlays.
 | Resource/cleanup |VM independently TERMINATED, original1800s STOP/no automatic restart; no task processes/stores/socket/owned resources/native sessions.8071/9000s, USD2.35 unchanged, eleven starts consumed, none remaining |Operations; no automatic retry|
 | Final decision |Required technical cells, current user/operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
-Next completion item is a verified active diagnostic for the observed Chrome500,
-not another unchanged full qualification run. The offline observer correction is
-locally tested but is not a frozen/approved cloud diagnostic. Before requesting a
-new start, integrate readiness verification, bounded initial-navigation capture
-and pre-cleanup receipt collection, then freeze the exact diagnostic and lease.
-Do not guess or patch an unconfirmed application cause. No private backup contents
-are opened to reconstruct missing evidence. Other client cells remain required;
-Windows remains held. Broader P10/AWS/Azure acceptance stays separate.
+Next completion item is execution of the [frozen active-capture diagnostic](
+evidence/research/dash006-http500-active-capture-2026-12-29/REVIEW.md), after one
+new start approval. Its live synthetic500 must prove the actual Hub error-dispatch
+hook and exact PID/source before Chrome launches; it records initial route/method/
+status plus sanitized server frames and collects before cleanup. Actual native
+Chrome local capture and289 harness tests/2 subtests pass. Proposed800s+120s reserve
+fits8991/9000s and unchangedUSD2.35. No receipt/claim/run or automatic retry exists.
+The original GCP500 remains unconfirmed, and this diagnostic cannot qualify Chrome.
+Fix only the captured confirmed cause before reviewing CI/full qualification.
+No private backup contents are opened to reconstruct missing evidence. Other
+client cells remain required; Windows held. P10/AWS/Azure stay separate.
