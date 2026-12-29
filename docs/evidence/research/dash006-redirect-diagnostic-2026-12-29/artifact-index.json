@@ -1,0 +1,49 @@
+{
+  "scope": "Structured preparation/local component evidence only; no private log/configuration/backup",
+  "files": {
+    "REVIEW.json": {
+      "bytes": 1101,
+      "sha256": "325efe64974a4ed5e411934fef0594b07b8e781bf8dc75a6e023ab226e1a6dd9"
+    },
+    "REVIEW.md": {
+      "bytes": 8936,
+      "sha256": "ceea405387ae45d4d05a7492bf208664a965046b13a04d6c4a93c37b6f71461a"
+    },
+    "VERIFICATION.md": {
+      "bytes": 3292,
+      "sha256": "d600c57784f816f86e1dc587fb606e8ede0b563f0690aeb5ea29055520fff5e1"
+    },
+    "candidate-manifest.json": {
+      "bytes": 10545,
+      "sha256": "5d3b45ecd69685c187974dda2fe3b0278c115044c8b219a37986988d957dd1b4"
+    },
+    "current-pr-status.json": {
+      "bytes": 19312,
+      "sha256": "74a588f59cc6f51dfb83ae0cf23299c74eacf80db76160cc9e57c979347e4ed0"
+    },
+    "local-route-analysis.json": {
+      "bytes": 916,
+      "sha256": "f063901ec80c83e746598a20da0523536e6af38fecb9bc40271d91fec5c57432"
+    },
+    "local-validation.json": {
+      "bytes": 423,
+      "sha256": "a49ffb51e5023c014074d45ec2c0558a5ad3846b46a50c8a651bd7888baa967b"
+    },
+    "local-version-proof.json": {
+      "bytes": 202,
+      "sha256": "34664fe894c154bf921602b418cb0365dd6e2c3a832b7194686c1b3100fba137"
+    },
+    "native-read-only-preflight.json": {
+      "bytes": 346,
+      "sha256": "ee6d0f7f8c051256159d7b52c3d6549c3dea7053c5886b94ddae23151f0f407b"
+    },
+    "prepared-redirect-source.tar.gz": {
+      "bytes": 94647,
+      "sha256": "42a4163b54359fb2ee86336bf53479e83ee08702178ae613fe47a46f2d750206"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 654,
+      "sha256": "2af01f3c008ff754be619ec471842a16c6f228a9e5a6df5f07112ea650d64228"
+    }
+  }
+}

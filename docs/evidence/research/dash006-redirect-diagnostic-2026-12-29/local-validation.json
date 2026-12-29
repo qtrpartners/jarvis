@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-12-29T15:35:55.565311+00:00",
+  "tests_passed": 144,
+  "subtests_passed": 2,
+  "elapsed_seconds": 8.58,
+  "command": "python -m pytest -q",
+  "support_helpers_tests_ruff_passed": true,
+  "local_HTTP_component_reproduction": true,
+  "private_metadata_negative_controls": true,
+  "native_GCP_qualification_claimed": false,
+  "provider_starts": 0,
+  "owner_scope_approved_before_final_freeze": true
+}

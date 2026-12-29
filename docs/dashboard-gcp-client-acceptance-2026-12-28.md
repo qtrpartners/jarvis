@@ -4,20 +4,18 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: the approved [full native qualification attempt](
-evidence/research/dash006-persistent-qualification-result-2026-12-29/REVIEW.md) fails
-before the new persistent revocation observers. After accepted update publication,
-both old native sessions return403; Bob's old route also returns403, but Alice's
-old route returns12 HTTP302 replies and times out at5.001246s. Redirect destinations
-were not captured; cause remains unresolved, no denial gate is relaxed. Reopening,
-rollback, group/source observers and Chrome are not reached in this attempt.
-All cleanup is independently verified and VM stopped with original scheduling.
-Usage6529/7400s, USD2.10 total client-plan cap; all seven starts consumed,871s remain,
-with no further start authority. PR160 `dc6188a` keeps50 passing checks and both full
-Linux journeys. Local integration218 tests/two subtests remains passing; the prior
-native reopens/group diagnostic are retained separately. Diagnose the302 path
-before another qualification run. Safari Disabled, Windows held, merge/full owner
-acceptance open. Older checkpoints below are historical where superseded.
+Latest checkpoint, December29: the [redirect/state diagnostic](
+evidence/research/dash006-redirect-diagnostic-2026-12-29/REVIEW.md) is locally verified
+with144 tests/two subtests and helper Ruff. Local JupyterHub6.3.0 reproduces canonical
+Hub302 fallback; a separate query/fragment target construction edge case is proven.
+Neither identifies the missing historical destination. Owner approves one500s
+diagnostic within existing7400s/USD2.10 limits; source freezes afterward within that
+scope. No provider start yet. Used6529s; run plus120s reserve totals7149s,251s headroom.
+The original5s gate and exact403/503 route predicate remain. Capture categorical
+redirect/navigation, cookie flags and read-only native row presence before choosing
+a fix or another qualification run. `dc6188a` retains50 CI passes and both complete
+Linux journeys; native/full owner acceptance remains blocked. VM stopped, Safari
+Disabled and Windows held. Older checkpoints below are historical where superseded.
 
 Earlier checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded

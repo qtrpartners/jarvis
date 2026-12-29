@@ -1,16 +1,17 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: the [approved integrated native attempt](
-evidence/research/dash006-persistent-qualification-result-2026-12-29/REVIEW.md) fails
-update old-route denial: both old native IDs return403, but Alice's old route gives
-12 HTTP302 replies and exceeds5s. Redirect destination/cookie/route metadata is
-missing, so diagnose before another qualification run. Reopens, rollback, both new
-revocation observers and Chrome are not reached. Cleanup and original stopped-VM
-scheduling are independently verified. Usage6529/7400s, USD2.10 cap; seven starts
-consumed,871s remain and no further start is authorized. `dc6188a` keeps50 passing
-CI checks and both complete Linux journeys; local observer integration218 tests/
-two subtests and prior diagnostic evidence remain separate. Safari Disabled,
-Windows held, missing client cells, merge and full owner acceptance remain open.
+Latest DASH-006 checkpoint, December29: the [redirect/state diagnostic](
+evidence/research/dash006-redirect-diagnostic-2026-12-29/REVIEW.md) is locally verified
+with144 tests/two subtests and helper Ruff. Local JupyterHub6.3.0 reproduces canonical
+Hub302 fallback; a separate query/fragment target construction edge case is proven.
+Neither identifies the missing historical destination. Owner approves one500s
+diagnostic within existing7400s/USD2.10 limits; source freezes afterward within that
+scope. No provider start yet. Used6529s; run plus120s reserve totals7149s,251s headroom.
+The original5s gate and exact403/503 route predicate remain. Capture categorical
+redirect/navigation, cookie flags and read-only native row presence before choosing
+a fix or another qualification run. `dc6188a` retains50 CI passes and both complete
+Linux journeys; native/full owner acceptance remains blocked. VM stopped, Safari
+Disabled and Windows held. Older checkpoints below are historical where superseded.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,

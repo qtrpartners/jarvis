@@ -1,0 +1,20 @@
+{
+  "reviewed_at": "2026-12-29T15:35:55.565311+00:00",
+  "local_JupyterHub_version": "6.3.0",
+  "local_handler_source_sha256": "3e1f3bd9e00d8d73251c6b54399bd5be4e6d846d7e67e366333c1a603b0b839a",
+  "frozen_app_lock_version_matches_local": true,
+  "installed_PrefixRedirectHandler_actual_HTTP_reproduced": true,
+  "fixture_scope": "Actual installed redirect GET through local Tornado, with unrelated auth/DB preparation stubbed; not full Hub/session/GCP qualification",
+  "local_result": {
+    "status": 302,
+    "origin_scope": "hub",
+    "path_kind": "hub_user_health",
+    "canonical_hub_prefix_target_matches": true
+  },
+  "health_target_query_fragment_counterexample_reproduced": true,
+  "health_gate_target_changed": false,
+  "historical_GCP_redirect_destination_known": false,
+  "historical_GCP_failure_reclassified": false,
+  "production_root_cause_selected": false,
+  "fresh_GCP_observation_required": true
+}
