@@ -1,0 +1,14 @@
+{
+  "owner_explicit_cleanup_metadata_start": true,
+  "maximum_starts": 1,
+  "maximum_provider_seconds": 400,
+  "previous_consumed_starts": 12,
+  "maximum_plan_total_starts": 13,
+  "aggregate_seconds_ceiling": 9000,
+  "incremental_cap_usd": 2.35,
+  "read_only_publication_failure_metadata": true,
+  "server_side_dump_size_metadata_only": true,
+  "remove_only_failed_task_residue_without_new_snapshot": true,
+  "automatic_browser_or_publication_retry": false,
+  "manifest_sha256": "40877b08215f8b304a73d421cd7f94baf670a7364f7d4f9102a9c666f67e51fa"
+}

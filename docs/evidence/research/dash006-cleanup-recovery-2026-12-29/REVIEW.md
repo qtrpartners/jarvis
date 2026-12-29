@@ -1,5 +1,11 @@
 # One cleanup-only start and read-only blocker metadata
 
+Owner update: the owner explicitly approves this exact one400s cleanup/metadata
+start, including task residue removal without a new snapshot, within unchanged
+9000s/USD2.35. The manifest-bound receipt is recorded. Execution still requires
+the frozen CI/source/VM preflight; no publication/browser retry or merge. The
+preparation below records the pre-approval state.
+
 **Prepared, locally tested; one additional start approval required.**
 The [completed diagnostic](../dash006-active-capture-result-2026-12-29/REVIEW.md)
 verifies live capture but stops at owner publication409 before initial viewers.
