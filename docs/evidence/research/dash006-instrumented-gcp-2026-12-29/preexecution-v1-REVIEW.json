@@ -1,0 +1,29 @@
+{
+  "reviewed_at": "2026-12-29T03:48:37.504631+00:00",
+  "status": "prepared, explicit additional-start approval required",
+  "tests_passed": 41,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "candidate_controller_unchanged": true,
+  "candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "previous_approved_attempt_consumed": true,
+  "prior_conservative_seconds": 3719,
+  "approved_aggregate_ceiling_seconds": 4800,
+  "remaining_approved_seconds": 1081,
+  "one_start_provider_stop_seconds": 900,
+  "test_stop_seconds": 800,
+  "stop_readback_reservation_seconds": 120,
+  "reserved_total_seconds": 4739,
+  "incremental_cap_usd": 2,
+  "time_or_cost_ceiling_increase_requested": false,
+  "retained_quote_full_ceiling_model_usd": "1.618600661333333333333333333",
+  "http500_root_cause_unresolved": true,
+  "last_attempt_old_route_request_timeout_before_reopening": true,
+  "confirmed_helper_defects": [
+    "individual request timeout prematurely ends five-second observation",
+    "late403 accepted before deadline comparison"
+  ],
+  "new_gcp_run_executed": false,
+  "owner_acceptance": false,
+  "manifest_sha256": "0cf742fcc58534519d2100f30b7de3d50b1becaa9d2ff32bcadeae658fa9d39f"
+}

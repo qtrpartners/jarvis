@@ -1,0 +1,9 @@
+{
+  "owner_explicit_time_extension": true,
+  "old_node_seconds_ceiling": 3600,
+  "new_node_seconds_ceiling": 4800,
+  "maximum_provider_seconds": 1200,
+  "maximum_starts": 1,
+  "incremental_cap_usd": 2,
+  "manifest_sha256": "76bee12ed49484969f2ce8de5341ce62fd03009f6df1da0bcc4b13cb3b7d0cf0"
+}

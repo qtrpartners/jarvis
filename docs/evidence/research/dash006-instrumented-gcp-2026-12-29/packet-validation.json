@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-12-29T03:57:20.136411+00:00",
+  "candidate_ci_successes": 50,
+  "runtime_controller_unchanged": true,
+  "approved_start_executed_once": true,
+  "complete_GCP_clients_qualified": [],
+  "cleanup_and_stopped_original_VM_verified": true,
+  "aggregate_conservative_seconds": 3719,
+  "approved_ceiling_seconds": 4800,
+  "incremental_cap_usd": 2,
+  "underlying_timeout_and_prior_http500_cause_unconfirmed": true,
+  "native_macos_chrome_normal_TLS_prerequisite_passed": true,
+  "prepared_correction_tests_passed": 59,
+  "subtests_passed": 2,
+  "prepared_additional_start_approved": false,
+  "prepared_next_reserved_seconds": 4739,
+  "new_ceiling_requested": false,
+  "owner_acceptance": false,
+  "merge_recommendation": "HOLD"
+}

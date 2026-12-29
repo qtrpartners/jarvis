@@ -1,0 +1,16 @@
+{
+  "observed_failure_boundary": "Old-route denial API request after successful update and before any updated-viewer GET/POST",
+  "actual_old_route_response_status": "not recorded; unknown",
+  "underlying_transport_cause": "unconfirmed",
+  "post500_reopening_reached": false,
+  "managed_post_exception_observed": false,
+  "chrome_attempted": false,
+  "reopening_rollback_revocation_qualified": false,
+  "harness_contract_defects_confirmed_by_source_and_regressions": [
+    "3s per-request timeout prematurely ends 5s observation",
+    "late403 can pass after absolute deadline",
+    "GCP old-route-only403 check differs from CI independent native200-before/403-after plus old-route403/503"
+  ],
+  "new_correction_executed_on_gcp": false,
+  "owner_acceptance": false
+}

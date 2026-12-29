@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-12-29T03:38:36.676764+00:00",
+  "authority": "Current explicit user approval of one 1200-second run with the USD2 cap unchanged, in response to the reviewed 3600-to-4800-second time-extension request",
+  "scope": "One retained-VM instrumented Firefox-first/Chrome-if-time qualification attempt",
+  "merge_approved": false,
+  "full_owner_acceptance": false,
+  "manifest_sha256": "76bee12ed49484969f2ce8de5341ce62fd03009f6df1da0bcc4b13cb3b7d0cf0"
+}

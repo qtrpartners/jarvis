@@ -1,9 +1,12 @@
 # Updated dashboard viewer reopening: confirmed cause and correction
 
-December29 candidate follow-up: all50 PR checks pass, but private-GCP qualification
-remains blocked by a retained intermittent updated-viewer POST500. First-run
-update/rollback reopening passes; a later diagnostic does not reproduce the500.
-Aggregate usage is3394/3600 seconds; cleanup/stop/restoration are verified.
+December29 latest follow-up: all50 PR checks pass. The owner-approved instrumented
+run stops on an old-route request timeout before reopening; the earlier POST500
+remains unresolved. Confirmed harness timing/authorization-contract corrections
+pass59 focused checks/two subtests but have not replayed on GCP. Cleanup/stop/
+restoration pass; aggregate use is3719/4800s after the explicitly approved time
+extension. That one-start approval is consumed. Native macOS Chrome's local
+normal-TLS prerequisite now passes; its private-GCP journey remains open.
 See the [current qualification and merge disposition](dashboard-candidate-qualification-2026-12-29.md).
 Earlier results and pending statements below describe their original checkpoints.
 

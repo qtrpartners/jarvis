@@ -1,0 +1,269 @@
+"""Native Chrome: task-profile CA trust with real positive/negative TLS controls."""
+
+import asyncio
+import hashlib
+import http.server
+import json
+import os
+import shutil
+import sqlite3
+import ssl
+import tempfile
+import threading
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+from playwright.async_api import Error as BrowserError
+from playwright.async_api import async_playwright
+
+ROOT = Path(__file__).resolve().parent
+BINARY = (
+    ROOT.parent
+    / "macos-package-preflight/expanded/GoogleChrome.pkg/Payload/Google Chrome.app/Contents/MacOS/Google Chrome"
+)
+
+
+def certificates(directory):
+    now = datetime.now(timezone.utc)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name(
+        [x509.NameAttribute(NameOID.COMMON_NAME, "DASH006 local Chrome control CA")]
+    )
+    ca = (
+        x509.CertificateBuilder()
+        .subject_name(subject)
+        .issuer_name(subject)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=5))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=True,
+                crl_sign=True,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    leaf_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    leaf = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")]))
+        .issuer_name(subject)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=5))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(
+            x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False
+        )
+        .add_extension(
+            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False
+        )
+        .sign(key, hashes.SHA256())
+    )
+    for name, data in [
+        (
+            "leaf.pem",
+            leaf.public_bytes(serialization.Encoding.PEM)
+            + ca.public_bytes(serialization.Encoding.PEM),
+        ),
+        (
+            "key.pem",
+            leaf_key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            ),
+        ),
+    ]:
+        p = directory / name
+        p.write_bytes(data)
+        p.chmod(0o600)
+    return ca.public_bytes(serialization.Encoding.DER)
+
+
+async def rejected(page, url, symbol):
+    try:
+        await page.goto(url, timeout=10000)
+    except BrowserError as error:
+        if symbol in str(error):
+            return True
+        raise AssertionError("UnexpectedTLSFailure") from None
+    raise AssertionError("InvalidTLSWasAccepted")
+
+
+async def run(report, work):
+    der = certificates(work)
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b"<title>DASH006 normal TLS control</title>"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(work / "leaf.pem", work / "key.pem")
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    profile = work / "chrome-profile"
+    home = work / "home"
+    home.mkdir()
+    options = {
+        "executable_path": str(BINARY),
+        "headless": True,
+        "ignore_https_errors": False,
+        "env": {**os.environ, "HOME": str(home)},
+    }
+    report.update(
+        browser="actual Google Chrome",
+        profile_only_CA=True,
+        ignore_https_errors=False,
+        global_trust_changed=False,
+        global_proxy_or_DNS_changed=False,
+        certificate_error_bypass=False,
+        server_CA_sha256=hashlib.sha256(der).hexdigest(),
+    )
+    try:
+        async with async_playwright() as runtime:
+            browser = await runtime.chromium.launch_persistent_context(
+                str(profile), **options
+            )
+            try:
+                report["browser_version"] = browser.browser.version
+                page = await browser.new_page()
+                await page.goto("chrome://certificate-manager/", timeout=15000)
+                await page.wait_for_timeout(1500)
+                await rejected(
+                    page,
+                    f"https://localhost:{server.server_port}/",
+                    "ERR_CERT_AUTHORITY_INVALID",
+                )
+                report["untrusted_CA_rejected"] = True
+            finally:
+                await browser.close()
+            database = profile / "Default/ServerCertificate"
+            assert database.is_file() and not database.is_symlink(), (
+                "MissingProfileCertificateDatabase"
+            )
+            with sqlite3.connect(database) as db:
+                columns = [
+                    row[1] for row in db.execute("PRAGMA table_info(certificates)")
+                ]
+                assert columns == ["sha256hash_hex", "der_cert", "trust_settings"], (
+                    "UnexpectedCertificateSchema"
+                )
+                meta = dict(db.execute("SELECT key,value FROM meta"))
+                assert int(meta["version"]) == int(meta["last_compatible_version"]) == 1
+                assert (
+                    db.execute("SELECT count(*) FROM certificates").fetchone()[0] == 0
+                )
+                # Documented CertificateMetadata: trust.trust_type=TRUSTED(3),
+                # with a normal DNS-name constraint limited to this local control.
+                trust = b"\x0a\x02\x08\x03\x12\x0b\x0a\x09localhost"
+                db.execute(
+                    "INSERT INTO certificates(sha256hash_hex,der_cert,trust_settings) VALUES(?,?,?)",
+                    (hashlib.sha256(der).hexdigest(), der, trust),
+                )
+                db.commit()
+            browser = await runtime.chromium.launch_persistent_context(
+                str(profile), **options
+            )
+            contexts = []
+            try:
+                for _ in range(2):
+                    c = await browser.browser.new_context(ignore_https_errors=False)
+                    contexts.append(c)
+                    p = await c.new_page()
+                    reply = await p.goto(
+                        f"https://localhost:{server.server_port}/", timeout=10000
+                    )
+                    assert (
+                        reply
+                        and reply.status == 200
+                        and await p.title() == "DASH006 normal TLS control"
+                    )
+                report[
+                    "normal_CA_chain_and_hostname_accepted_in_two_independent_contexts"
+                ] = True
+                await contexts[0].add_cookies(
+                    [
+                        {
+                            "name": "scope",
+                            "value": "alice",
+                            "url": f"https://localhost:{server.server_port}/",
+                        }
+                    ]
+                )
+                assert not await contexts[1].cookies()
+                report["context_cookie_isolation"] = True
+                p = await contexts[1].new_page()
+                await rejected(
+                    p,
+                    f"https://127.0.0.1:{server.server_port}/",
+                    "ERR_CERT_COMMON_NAME_INVALID",
+                )
+                report["wrong_hostname_rejected"] = True
+                report["qualified_local_TLS_prerequisite"] = True
+            finally:
+                for c in contexts:
+                    await c.close()
+                await browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        report["local_TLS_listener_stopped"] = not thread.is_alive()
+
+
+def main():
+    os.umask(0o077)
+    report = {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "scope": "Native macOS Chrome local TLS prerequisite only; no private-GCP qualification",
+        "qualified_local_TLS_prerequisite": False,
+        "private_GCP_qualified": False,
+        "owner_acceptance": False,
+        "source_schema_reference": "https://raw.githubusercontent.com/chromium/chromium/main/components/server_certificate_database/server_certificate_database.proto",
+        "source_database_reference": "https://raw.githubusercontent.com/chromium/chromium/main/components/server_certificate_database/server_certificate_database.cc",
+    }
+    work = Path(tempfile.mkdtemp(prefix="owned-", dir=ROOT))
+    try:
+        asyncio.run(run(report, work))
+    except Exception as error:
+        report["error_type"] = type(error).__name__
+        report["error_code"] = (
+            str(error) if str(error).isidentifier() else "LocalControlFailed"
+        )
+    finally:
+        shutil.rmtree(work)
+        report["ephemeral_profile_certificates_and_keys_removed"] = not work.exists()
+        report["completed_at"] = datetime.now(timezone.utc).isoformat()
+        (ROOT / "result.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report))
+    return 0 if report["qualified_local_TLS_prerequisite"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

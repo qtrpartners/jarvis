@@ -1,0 +1,115 @@
+{
+  "captured_at": "2026-12-29T03:57:20.136411+00:00",
+  "scope": "Controlled approved-run results, local Chrome TLS prerequisite and reviewed unexecuted correction; no actual session IDs or private material",
+  "owner_acceptance": false,
+  "files": {
+    "NEXT-RUN-REVIEW.md": {
+      "bytes": 3513,
+      "sha256": "6581acea4a3eb84a372d835ffd8be24a7e0574dacd6f4d9f19493129505c3c63"
+    },
+    "README.md": {
+      "bytes": 2442,
+      "sha256": "5eee73b636b1957473c6351171de11bf5f3b1b671d3db2294e63168861ad897f"
+    },
+    "after-firefox-cleanup.json": {
+      "bytes": 562,
+      "sha256": "0fcefca0fde623be6667f6400396aa146c314794498d636cb3a81af09c4473d6"
+    },
+    "before-firefox-controller.json": {
+      "bytes": 308,
+      "sha256": "7792966d0729501a13b794d81552fd0a0a542ff11950e8febef8dba8e2a7b782"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "6ee25acffa450bfe541ea7c7616e541da8a0aca74d28ce84f058e385d7e4cd5a"
+    },
+    "execution.json": {
+      "bytes": 2007,
+      "sha256": "73f1056a31beec9625b95e4a203017df01a871c3b5691df8224df460c2a7079d"
+    },
+    "failure-disposition.json": {
+      "bytes": 768,
+      "sha256": "556436487daa2a5fe4d87884d2cb446abb33d27bc5d963c147a6c86cacd01d2b"
+    },
+    "final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "final-owned-cleanup.json": {
+      "bytes": 565,
+      "sha256": "b4b9248c3fa8c759da4f9e3f0bc3877a43064992ace445256c8b08cd9cf9b9ea"
+    },
+    "final-vm-readback.json": {
+      "bytes": 1402,
+      "sha256": "9784fa65ccfd67135ae59f1f7ef6dcc4ee91e7357c741d5d4493c0897b3f4b4c"
+    },
+    "firefox-controlled-result.json": {
+      "bytes": 4313,
+      "sha256": "9e20aa6a987a31c48987ab0466e6cf21c2d1ffa0c72e740a43a02fa08af6ee05"
+    },
+    "initial-loaded-controller.json": {
+      "bytes": 308,
+      "sha256": "7792966d0729501a13b794d81552fd0a0a542ff11950e8febef8dba8e2a7b782"
+    },
+    "macos-chrome-normal-tls-control.json": {
+      "bytes": 1370,
+      "sha256": "122d3e2cc56187a9e92021631a7d0b2cf67927ce057369a5119399811283ed5a"
+    },
+    "macos-chrome-normal-tls-control.py.txt": {
+      "bytes": 10736,
+      "sha256": "7e012788a72fb5929af6dd53b336e64bd5d51aaa250b65797c5d4394c492f488"
+    },
+    "macos-chrome-tls-first-control.json": {
+      "bytes": 1245,
+      "sha256": "7ce67b08d32b3069cc346be8f551fbc1dcd41442b1dd9add12d89f5e0c16b360"
+    },
+    "macos-chrome-tls-first-control.py.txt": {
+      "bytes": 10394,
+      "sha256": "de46ab47a81a7c2f5960bed7cf60d207bd282599bf9644f3e144093f8f254025"
+    },
+    "macos-chrome-tls-subject.json": {
+      "bytes": 608,
+      "sha256": "ee91e578b2b0e7fd193d7ca5cbf98c84394f92771f1d62054aaa7b9d5f6340aa"
+    },
+    "next-run-manifest.json": {
+      "bytes": 6213,
+      "sha256": "75432e0bc9adc3f59ee0e9c2f28b69d59c493d92a7d482b5de92bdfde92dce70"
+    },
+    "next-run-review.json": {
+      "bytes": 1789,
+      "sha256": "916a645a19820f530daf86de708c803550563e153f5823617606d9c560427349"
+    },
+    "next-run-sources.tar.gz": {
+      "bytes": 52704,
+      "sha256": "074c1c84758bfa840e9c0799c755dc0a94869de2cc447884f0f4d256ebd0be58"
+    },
+    "owner-time-extension-context.json": {
+      "bytes": 472,
+      "sha256": "f7c1b9eaa48dcdebf1a181a675988e30616306b215c10a61f2b2fcf44e460954"
+    },
+    "owner-time-extension.json": {
+      "bytes": 292,
+      "sha256": "7d262bd185c8afcccff7f0669abc09270f7b3b4e9ab0648f5f073d7aa5113fdd"
+    },
+    "packet-validation.json": {
+      "bytes": 746,
+      "sha256": "caa129134ae3d942a348140e3f8a0dd725dc4b2284c8b30f76bafe22f1e66edf"
+    },
+    "preexecution-v1-REVIEW.json": {
+      "bytes": 1197,
+      "sha256": "4af2fd97f05e184c911910a8115e8f270dec7627c4634ea2bea19beb87348be1"
+    },
+    "preexecution-v1-custody.json": {
+      "bytes": 424,
+      "sha256": "4fd6ef3c6b141b310533ff0d1adef91807c5f226aeb7e87a3087da81bbbf6962"
+    },
+    "preexecution-v1-sources.tar.gz": {
+      "bytes": 50225,
+      "sha256": "e1ceb81d59ad43ac7345582322dbf1819ac1930c77147005b390fbce7ec1bf4f"
+    },
+    "restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "69fb4e8dc9e397cc90fb327cc5dbc3a7ed047bf8df7f8b3c34facfdc0c576a0a"
+    }
+  }
+}

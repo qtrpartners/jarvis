@@ -1,0 +1,6 @@
+{
+  "manifest_sha256": "0cf742fcc58534519d2100f30b7de3d50b1becaa9d2ff32bcadeae658fa9d39f",
+  "source_archive_sha256": "e1ceb81d59ad43ac7345582322dbf1819ac1930c77147005b390fbce7ec1bf4f",
+  "executed_on_GCP": false,
+  "reason_for_refreeze": "Carry the existing CI contract into the private-GCP harness: independently prove native200-before/403-after, then separately observe old-route403/503 within one five-second budget."
+}

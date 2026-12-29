@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-29T03:54:53.201553+00:00",
+  "host_os": "macOS",
+  "host_os_version": "15.1",
+  "host_architecture": "arm64",
+  "browser_version": "159.0.8154.113",
+  "source_sha256": "7e012788a72fb5929af6dd53b336e64bd5d51aaa250b65797c5d4394c492f488",
+  "normal_tls_local_prerequisite_passed": true,
+  "private_gcp_browser_qualified": false,
+  "application_package_sha256": "6884f1f65cb8d4514f8855bd97d2e4ba1b2745f294e2cbb4c6323f1a94ff55d5",
+  "source_signature_proof": "../dash006-candidate-gcp-2026-12-29/macos-chrome-package-verification.json",
+  "no_platform_trust_dns_proxy_changes": true
+}
