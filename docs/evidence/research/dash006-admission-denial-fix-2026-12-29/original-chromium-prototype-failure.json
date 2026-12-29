@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "harness": {
+    "git_revision": "f0244150626c306a8f225771a3fb78632039c63a",
+    "dirty": false,
+    "files": {
+      "tests/test_dashboard/browser_runtime.py": "da720064b4b212f07afe990015425dac2cfe8354a52634ce5fcfb2be51852456",
+      "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+      "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+      "tests/test_dashboard/test_linux.py": "deebad7b840c12b23fef4bc2ba56ff734d152ccdfa0dd1b46b66719d148fc0b5",
+      "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+      "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+      "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+      "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+      "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+    }
+  },
+  "scope": "DASH-001 frozen-image run-mode prototype only",
+  "qualified_dashboard_service": false,
+  "qualified_component": false,
+  "image": "sha256:16ce00e189f1337ad9863b16886476792bc926dfb1437217f49629df8096450a",
+  "runtime_architecture": "amd64",
+  "source_revision": "f0244150626c306a8f225771a3fb78632039c63a",
+  "profile_lock_hash": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "app_sha256": "6bd5f59ed736b9a917f64e49260139e0b9bed068ccbb2adb5598fffb50e522b2",
+  "client": {
+    "browser": "chromium",
+    "browser_version": "145.0.7632.6",
+    "os": "Linux",
+    "os_release": "7.0.0-1020-azure",
+    "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+    "architecture": "x86_64",
+    "native_safari": false,
+    "provider_acceptance": false
+  },
+  "owned_containers_remaining": 0
+}

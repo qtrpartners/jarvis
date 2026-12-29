@@ -1,0 +1,30 @@
+{
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "previous_GCP_candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "files": {
+    "jobs/common/dashboard/hub.py": {
+      "bytes": 25401,
+      "sha256": "a371aa73d3577c268776a14a652b32922807e481807843e8e0431b066f17d19c"
+    },
+    "jobs/common/dashboard/store.py": {
+      "bytes": 8417,
+      "sha256": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5"
+    },
+    "jobs/common/workspaces/hub.py": {
+      "bytes": 26278,
+      "sha256": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05"
+    },
+    "jobs/common/workspaces/models.py": {
+      "bytes": 7938,
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "jobs/common/workspaces/store.py": {
+      "bytes": 11016,
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    }
+  },
+  "runtime_modules_changed_from_previous_candidate": [
+    "jobs/common/dashboard/hub.py"
+  ],
+  "live_loaded_proof_for_new_candidate": false
+}

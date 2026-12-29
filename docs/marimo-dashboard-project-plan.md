@@ -1,22 +1,26 @@
 # Live Marimo dashboard publishing
 
-Current checkpoint — December29: **the read-only run confirms Bob failed
-without a recorded admission attempt, but quota diagnosis is incomplete**. Codex
-queried stage instead of the retained native dev environment; empty charge totals
-are not valid quota evidence. The [result](
-evidence/research/dash006-admission-ledger-read-result-2026-12-29/REVIEW.md) records
-the mistake and independently verified VM stop/original policy. No workload,
-publication, browser, backup, reset or source change runs. Usage8475/9000s,
-USD2.35 unchanged; fourteen starts consumed, none remain approved. A [corrected
-frozen read](evidence/research/dash006-admission-scope-corrected-read-2026-12-29/REVIEW.md)
-uses actual HubConfig.environment and rejects absent registration;18 tests/Ruff
-pass. One250s start plus120s reserve would total8845s, requiring a new grant.
-[Task cleanup](evidence/research/dash006-cleanup-recovery-result-2026-12-29/REVIEW.md)
-is verified; fresh snapshot remains blocked by51,289,857 bytes above the unchanged
-50MB guard. The local ResourceError500-to503 proposal is not applied to PR160;
-original GCP500 cause stays unconfirmed. PR remains unchanged4e099c1,50 CI passes,
-draft/on hold. Remaining clients/merge review/explicit owner acceptance stay open.
-Windows held; Safari Disabled. Earlier checkpoints are historical.
+Current checkpoint — December29: **native daily quota exhaustion is confirmed,
+and the resource-denial500 handling fix is pushed**. The [corrected read](
+evidence/research/dash006-admission-scope-result-2026-12-29/REVIEW.md) finds94
+December29 reservations/172,020 CPU-seconds; next1,830 exceeds172,800. Native base/
+managed catalogues match; Bob failed without an admission attempt, and the last
+accepted reservation falls inside the original Chrome run. The original GCP500
+stack/exact URL remain unavailable; do not present the canary as its reproduction.
+The [fix](evidence/research/dash006-admission-denial-fix-2026-12-29/REVIEW.md) catches
+ResourceError, rechecks current grant/capacity and returns503 while retaining all
+charges/quotas. New PR160 head46add40 has83 local tests passing/3 PostgreSQL skips,
+Ruff passing, normal CI running. Previous all50 CI/full native Firefox pass remain
+bound to4e099c1; current-head full GCP qualification is not claimed. VM independently
+TERMINATED/original1800s STOP, task teardown verified. Usage8573/9000s,427 remain,
+USD2.35 unchanged; fifteen starts consumed, none remain approved. Before another
+full-client lease: finish exact-head CI, use a native new UTC day with sufficient
+quota, and review snapshot readiness (51,289,857-byte dump exceeds unchanged50MB
+guard). No reset, environment switch, backup-limit change or automatic retry.
+PR stays draft/unmerged; remaining clients/merge review/explicit owner acceptance
+stay open. Windows held; Safari Disabled. Earlier checkpoints are historical.
+
+Earlier checkpoints are historical.
 
 Earlier checkpoint — December29: **cleanup is complete and independently
 verified**. VM is TERMINATED with original1800s STOP/no automatic restart; failed

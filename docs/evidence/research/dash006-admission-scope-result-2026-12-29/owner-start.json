@@ -1,0 +1,13 @@
+{
+  "owner_explicit_corrected_admission_scope_read_start": true,
+  "maximum_starts": 1,
+  "maximum_provider_seconds": 250,
+  "previous_consumed_starts": 14,
+  "maximum_plan_total_starts": 15,
+  "aggregate_seconds_ceiling": 9000,
+  "incremental_cap_usd": 2.35,
+  "read_only_admission_and_session_aggregates": true,
+  "no_admission_publication_browser_or_backup_actions": true,
+  "automatic_browser_or_publication_retry": false,
+  "manifest_sha256": "f8c82ab2cb0873f7b7ea1521f7af5020c92fe0a51f7f84087122c2347ca5c8be"
+}

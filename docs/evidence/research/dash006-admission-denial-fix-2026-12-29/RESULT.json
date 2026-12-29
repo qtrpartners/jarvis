@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-12-29T20:45:14.425929+00:00",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "PR": 160,
+  "draft": true,
+  "merged": false,
+  "native_quota_denial_returns503": true,
+  "current_grant_and_capacity_rechecked": true,
+  "charges_quota_and_native_policy_unchanged": true,
+  "local_tests_passed": 83,
+  "local_tests_skipped": 3,
+  "skip_reason": "disposable PostgreSQL tests require JARVIS_TEST_POSTGRES_PORT",
+  "local_test_seconds": 3.33,
+  "ruff_changed_files_passed": true,
+  "initial_sandbox_blocked_local_sockets_and_ps": true,
+  "authorized_local_rerun_passed": true,
+  "current_candidate_CI_complete": false,
+  "current_candidate_private_GCP_qualified": false,
+  "historical_Firefox_full_PASS_candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "new_GCP_start_authorized": false,
+  "owner_acceptance": false,
+  "current_check_counts": {
+    "IN_PROGRESS": 8,
+    "SUCCESS": 41,
+    "FAILURE": 1
+  },
+  "standard_macos26_ci_passed": true,
+  "paid_selector_recreated": false,
+  "tested_merge_tree_matches": true,
+  "isolated_Chromium_prototype_failure": true,
+  "targeted_CI_retry_started": false
+}

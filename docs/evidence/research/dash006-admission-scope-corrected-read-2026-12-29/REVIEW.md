@@ -1,5 +1,10 @@
 # One corrected read-only admission check
 
+Completed outcome: this grant is consumed. The native dev ledger confirms daily
+quota exhaustion and matching base/managed catalogues. VM stopped/original policy
+restored; usage8573/9000s. See the [result](
+../dash006-admission-scope-result-2026-12-29/REVIEW.md). Preparation below is historical.
+
 Owner approved one manifest-bound250-second corrected read-only start, keeping
 all caps. [Receipt](owner-start.json), [context](owner-start-context.json).
 No automatic retry or workload/publication/browser/backup/source action is included.

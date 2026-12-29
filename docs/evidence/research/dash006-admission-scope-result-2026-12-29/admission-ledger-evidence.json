@@ -1,0 +1,70 @@
+{
+  "scope": "dev",
+  "days": [
+    "2026-12-28",
+    "2026-12-29"
+  ],
+  "server_utc_day": "2026-12-29",
+  "read_only": true,
+  "initialization_disabled_for_this_read": true,
+  "scope_registered": true,
+  "registered_catalogue_matches_runtime": true,
+  "runtime_catalogue_digest": "bcd0217dd5861bc54ce4bdd6bab29cd5b2b8305e0a8e5cd8a0d68003640c873a",
+  "scope_from_native_HubConfig_environment": true,
+  "managed_policy_enabled": true,
+  "managed_scope_registered": true,
+  "managed_catalogue_matches_runtime": true,
+  "runtime_managed_catalogue_digest": "7ee5d1b9b26c70cd41b96475e859bcd58d722510830fda4caacb6fc9b3870266",
+  "managed_per_owner_cpu_seconds_limit": 172800,
+  "managed_per_owner_concurrency_limit": 2,
+  "resource_module_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+  "daily_cpu_seconds_limit": 172800,
+  "daily_memory_gib_seconds_limit": 691200,
+  "next_small_reservation_cpu_seconds": 1830,
+  "dec29_charged_cpu_seconds": 172020,
+  "dec29_next_small_exceeds_daily_CPU": true,
+  "current_unexpired_running_count": 0,
+  "aggregates": [
+    {
+      "day": "2026-12-29",
+      "class": "small",
+      "count": 94,
+      "charged_cpu_seconds": 172020,
+      "charged_memory_gib_seconds": 344040,
+      "derived_first_reservation_at": "2026-12-29T00:00:25.708643+00:00",
+      "derived_last_reservation_at": "2026-12-29T18:44:01.560966+00:00"
+    },
+    {
+      "day": "2026-12-28",
+      "class": "small",
+      "count": 56,
+      "charged_cpu_seconds": 102480,
+      "charged_memory_gib_seconds": 204960,
+      "derived_first_reservation_at": "2026-12-28T13:44:26.948994+00:00",
+      "derived_last_reservation_at": "2026-12-28T23:58:43.903582+00:00"
+    }
+  ],
+  "reservation_timestamps_derived_from_expiry_minus_reserved_duration": true,
+  "identifiers_labels_usernames_dataset_rows_excluded": true,
+  "charges_quotas_and_policies_unchanged": true,
+  "backups_read": false,
+  "original_run_session_aggregates": {
+    "failed_run_window_only": true,
+    "aggregates": [
+      {
+        "actor": "alice",
+        "status": "idle",
+        "has_admission_attempt": true,
+        "count": 1
+      },
+      {
+        "actor": "bob",
+        "status": "failed",
+        "has_admission_attempt": false,
+        "count": 1
+      }
+    ],
+    "identifiers_usernames_and_payloads_excluded": true,
+    "read_only": true
+  }
+}

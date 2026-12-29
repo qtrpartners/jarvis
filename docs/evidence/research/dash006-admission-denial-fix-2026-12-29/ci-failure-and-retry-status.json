@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-12-29T20:50:01.663844+00:00",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "tested_merge": "f0244150626c306a8f225771a3fb78632039c63a",
+  "trees_match": true,
+  "job": 162796796794,
+  "workflow_run": 52609798542,
+  "name": "Linux frozen-image Marimo run-mode prototype",
+  "browser": "chromium",
+  "failure": "Locator.wait_for slider timeout60000ms",
+  "source_frame": "tests/test_dashboard/test_run_mode.py:217",
+  "owned_containers_remaining": 0,
+  "changed_Hub_path_invoked_by_this_test": false,
+  "exact_failure_cause_known": false,
+  "prototype_Chrome_and_Firefox_checks_passed": true,
+  "standard_macos26_job_passed": true,
+  "paid_selector_recreated": false,
+  "targeted_CI_retry_requests": 1,
+  "targeted_CI_retries_started": 0,
+  "retry_request_API_response": "HTTP403 workflow containing job is already running",
+  "retry_must_wait_for_workflow_completion": true,
+  "no_source_or_timing_change_for_this_failure": true,
+  "GCP_restarts": 0,
+  "current_check_counts": {
+    "IN_PROGRESS": 8,
+    "SUCCESS": 41,
+    "FAILURE": 1
+  }
+}
