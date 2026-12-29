@@ -10,11 +10,13 @@ stack/exact URL remain unavailable; do not present the canary as its reproductio
 The [fix](evidence/research/dash006-admission-denial-fix-2026-12-29/REVIEW.md) catches
 ResourceError, rechecks current grant/capacity and returns503 while retaining all
 charges/quotas. New PR160 head46add40 has83 local tests passing/3 PostgreSQL skips,
-Ruff passing, normal CI running. Previous all50 CI/full native Firefox pass remain
+Ruff passing, **all50 exact-head CI checks passing** after one targeted standard
+Linux prototype retry. The original slider timeout is retained; standard macOS26
+passes without a paid selector. The full native Firefox GCP pass remains
 bound to4e099c1; current-head full GCP qualification is not claimed. VM independently
 TERMINATED/original1800s STOP, task teardown verified. Usage8573/9000s,427 remain,
 USD2.35 unchanged; fifteen starts consumed, none remain approved. Before another
-full-client lease: finish exact-head CI, use a native new UTC day with sufficient
+full-client lease: exact-head CI is clear; use a native new UTC day with sufficient
 quota, and review snapshot readiness (51,289,857-byte dump exceeds unchanged50MB
 guard). No reset, environment switch, backup-limit change or automatic retry.
 PR stays draft/unmerged; remaining clients/merge review/explicit owner acceptance

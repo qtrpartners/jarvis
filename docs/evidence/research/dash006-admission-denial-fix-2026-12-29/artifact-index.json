@@ -1,21 +1,29 @@
 {
-  "recorded_at": "2026-12-29T20:50:01.663844+00:00",
+  "recorded_at": "2026-12-29T21:06:40.982088+00:00",
   "files": {
+    "CI-CLEARANCE.json": {
+      "bytes": 9596,
+      "sha256": "55562e6f8ec8193a13d3624a35f584f56f94009608eb88a7021f3b2f39e5feee"
+    },
+    "OPERATOR-HANDOFF.md": {
+      "bytes": 3193,
+      "sha256": "4d10f98f5be51e3eaded917cd379a1e9ebe3911481a8588ce29eba4773715d27"
+    },
     "RESULT.json": {
-      "bytes": 1144,
-      "sha256": "c663b4eec581c2755ef4b8c239867cf1dae923a60af3afe4cc5636e703866d81"
+      "bytes": 1138,
+      "sha256": "c48e68b969f2e100ee2600a58dafdce486f2380d93e567a256a1cca1da77f3be"
     },
     "REVIEW.md": {
-      "bytes": 3216,
-      "sha256": "f391a51437ac1b94891f7c3124ab1e1a8d8f8e0a22229439c9c59348cdf1d658"
+      "bytes": 3676,
+      "sha256": "9d2ad82d6d3045185dc824ec1f4aebbd3ba892a8eb9235bee09c56b3ad021b7c"
     },
     "ci-failure-and-retry-status.json": {
-      "bytes": 1082,
-      "sha256": "d6dd60395c7d382917823990f8aaf07be26acf168d0c00e2d331b53c2f884687"
+      "bytes": 1143,
+      "sha256": "0c7d5aa0a8d80beb5ca779847661ad8450a813c4f08cd1bbd52d3e376ad81f01"
     },
     "ci-progress.json": {
-      "bytes": 7439,
-      "sha256": "a62f167bcedd4b76d577728b6181c41c248ddf01da9b866c6efa1a3bf3c97209"
+      "bytes": 7407,
+      "sha256": "8ede3dfd1fa4bd147780e49c8935027202d9482431b936bfc0cf0a369ebdbe52"
     },
     "five-module-candidate.json": {
       "bytes": 1052,
@@ -36,6 +44,10 @@
     "pr-head.json": {
       "bytes": 88,
       "sha256": "43fc8fd9035c97435e3e6b851f92542ff8f6fba98fe634e5c1af9d91f336a7fd"
+    },
+    "prototype-retry-job.json": {
+      "bytes": 1577,
+      "sha256": "56fd7d0d3f455e55ab502c91d4946b1a0a994c05fe36520371030431912555f7"
     },
     "runtime-fix.patch": {
       "bytes": 4536,

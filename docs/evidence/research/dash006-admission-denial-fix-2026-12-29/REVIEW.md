@@ -1,5 +1,12 @@
 # Dashboard resource denial returns503 with native policy intact
 
+**Final CI clearance: all50 checks pass at46add40.** The single targeted standard
+Ubuntu Chromium prototype retry passes without a source/timing change. Its original
+slider timeout and zero-container cleanup evidence remain. Standard macOS26 passes
+without a paid selector. [Exact-head clearance](CI-CLEARANCE.json),
+[retry job](prototype-retry-job.json). No new GCP run or merge is authorized.
+The earlier progress/blocked-retry account below is historical.
+
 PR160 candidate46add404b976d3401d9ae0ba832802b66f2c1bb1 catches the native
 ResourceError alongside WorkspaceError at dashboard startup. The current grant
 and cold-capacity rechecks still decide403/429 where applicable; an unavailable

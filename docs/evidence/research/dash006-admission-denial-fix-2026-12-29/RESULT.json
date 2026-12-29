@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-12-29T20:45:14.425929+00:00",
+  "recorded_at": "2026-12-29T21:06:40.982088+00:00",
   "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
   "PR": 160,
   "draft": true,
@@ -14,19 +14,18 @@
   "ruff_changed_files_passed": true,
   "initial_sandbox_blocked_local_sockets_and_ps": true,
   "authorized_local_rerun_passed": true,
-  "current_candidate_CI_complete": false,
+  "current_candidate_CI_complete": true,
   "current_candidate_private_GCP_qualified": false,
   "historical_Firefox_full_PASS_candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
   "new_GCP_start_authorized": false,
   "owner_acceptance": false,
   "current_check_counts": {
-    "IN_PROGRESS": 8,
-    "SUCCESS": 41,
-    "FAILURE": 1
+    "SUCCESS": 50
   },
   "standard_macos26_ci_passed": true,
   "paid_selector_recreated": false,
   "tested_merge_tree_matches": true,
   "isolated_Chromium_prototype_failure": true,
-  "targeted_CI_retry_started": false
+  "targeted_CI_retry_started": true,
+  "targeted_CI_retry_passed": true
 }
