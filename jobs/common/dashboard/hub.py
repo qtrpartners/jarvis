@@ -15,6 +15,7 @@ from jupyterhub.user import User
 from tornado import web
 
 from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.resources import ResourceError
 from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
@@ -313,9 +314,9 @@ class StartingAccount(BaseHandler):
                     break
         except TimeoutError:
             raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
-        except WorkspaceError:
-            # The native claim serializes the cap across controllers. A
-            # race after the optimistic precheck still returns bounded busy.
+        except (WorkspaceError, ResourceError):
+            # Native claim races and resource-policy denials remain bounded.
+            # Recheck current authorization and capacity before reporting busy.
             viewer(self, identifier)
             try:
                 with dashboards().registry() as registry:

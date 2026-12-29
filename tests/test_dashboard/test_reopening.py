@@ -699,6 +699,81 @@ def test_other_native_startup_failure_is_bounded503(reopening):
     assert error.value.status_code == 503 and calls == ["capacity", "capacity"]
 
 
+@pytest.mark.parametrize("pending_future", [False, True])
+def test_real_daily_resource_denial_returns503_and_retains_charges(
+    reopening, tmp_path, pending_future
+):
+    from jobs.common.resources import (
+        CATALOG,
+        GRACE_SECONDS,
+        Admission,
+        AdmissionConfig,
+        cost_labels,
+        resource_class,
+    )
+
+    handler, bot, calls, _ = reopening
+    bot.spawner.ready = False
+    config = AdmissionConfig.model_validate(
+        {"state": {"plugin": "sqlite", "path": str(tmp_path / "quota.sqlite")}, "initialize": True}
+    )
+    admission = Admission(config)
+    labels = cost_labels("small", {"RP_ENV": "dev"})
+    shape = resource_class("small")
+    charge = shape["cpu"] * (shape["timeout_seconds"] + GRACE_SECONDS)
+    count = CATALOG["daily_cpu_seconds"] // charge
+    try:
+        for _ in range(count):
+            admission.finish(admission.acquire("small", labels), "failed")
+
+        async def denied():
+            admission.acquire("small", labels)
+
+        async def spawn(_):
+            if pending_future:
+                bot.spawner._spawn_future = asyncio.create_task(denied())
+            else:
+                await denied()
+
+        handler.spawn_single_user = spawn
+        with pytest.raises(web.HTTPError) as error:
+            asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+        assert error.value.status_code == 503 and calls == ["capacity", "capacity"]
+        assert handler._starting_account is None
+        assert admission.store.execute(
+            "SELECT count(*),sum(cpu_seconds) FROM resource_attempt"
+        ).fetchone() == (count, count * charge)
+        assert admission.store.execute(
+            "SELECT count(*) FROM resource_attempt WHERE status='running'"
+        ).fetchone()[0] == 0
+    finally:
+        admission.close()
+
+
+@pytest.mark.parametrize("revoked", [False, True])
+def test_resource_denial_rechecks_current_grant_and_capacity(reopening, monkeypatch, revoked):
+    from jobs.common.resources import ResourceError
+
+    handler, bot, _, registry = reopening
+    bot.spawner.ready = False
+
+    async def spawn(_):
+        if revoked:
+            def denied(*_):
+                raise web.HTTPError(403)
+
+            monkeypatch.setattr(hub, "viewer", denied)
+        else:
+            registry.cold_capacity = lambda _: False
+        raise ResourceError("resource reservation denied")
+
+    handler.spawn_single_user = spawn
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == (403 if revoked else 429)
+    assert handler._starting_account is None
+
+
 @pytest.mark.parametrize("same_account", [False, True])
 def test_native_claim_keeps_quota_predicate_and_identifies_busy_scope(same_account):
     from jobs.common.workspaces.models import WorkspaceConcurrencyError
