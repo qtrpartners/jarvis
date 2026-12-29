@@ -1,0 +1,74 @@
+{
+  "recorded_at": "2026-12-29T17:50:36.246400+00:00",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "workflow_run_id": 52578288791,
+  "job_id": 162688186897,
+  "job_url": "https://github.com/qtrpartners/jarvis/actions/runs/52578288791/job/162688186897",
+  "status": "completed",
+  "conclusion": "success",
+  "runner_labels": [
+    "macos-26-xlarge"
+  ],
+  "runner_id": 1000008150,
+  "runner_name": "GitHub Actions 1000008150",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify the requested macOS 26 ARM64 host",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run uv sync --frozen --extra dev",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "started_at": "2026-12-29T17:46:24Z",
+  "completed_at": "2026-12-29T17:46:41Z",
+  "observed_elapsed_seconds": 17.0,
+  "modeled_rounded_minutes": 1,
+  "published_rate_usd_per_minute": "0.102",
+  "modeled_job_charge_usd": "0.102",
+  "model_is_not_invoice": true,
+  "one_larger_runner_attempt": true,
+  "job_timeout_minutes": 15,
+  "original_tests_preserved": true,
+  "explicit_OS26_ARM64_guard_passed": true,
+  "temporary_selector_removed": true,
+  "selector_existed_before_task": false,
+  "github_auth_scopes_changed": false,
+  "org_plan_upgrade_performed_by": "owner",
+  "organization_plan_now": "team",
+  "all_five_runtime_files_unchanged": true,
+  "all_original_47_harness_files_unchanged": true,
+  "source_only_changed_file": ".github/workflows/host-cli.yml",
+  "routing_expression_cases_passed": 27,
+  "evaluator": "official @actions/expressions0.3.62",
+  "pricing_source": "https://docs.github.com/en/billing/reference/actions-runner-pricing"
+}

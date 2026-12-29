@@ -5,8 +5,8 @@
       "bytes": 1155
     },
     "REVIEW.md": {
-      "sha256": "68033f66f87842c74d9ab780b7f41f684697b1f7af8dc9f848dc5f068929c968",
-      "bytes": 9926
+      "sha256": "d29341dd70ddf298869c0e2558b769f35cecfcc90d81f8cd8d73ee2a303354dc",
+      "bytes": 10353
     },
     "VERIFICATION.md": {
       "sha256": "fca7793f35ea822a3114e9500c9a3552da030833f31b44c656aef6de83b36b93",
@@ -27,6 +27,10 @@
     "current-ci-blocker.json": {
       "sha256": "753ac6df4073e0056c63a63860eae0f781399630efdc111f524c2ae986f07516",
       "bytes": 1927
+    },
+    "grant-supersession.json": {
+      "sha256": "d54c57216cebcf8295e7142931eeb6e8bbf6bfea77a961b553c459e1f7b034d3",
+      "bytes": 1162
     },
     "local-validation.json": {
       "sha256": "4c21cfe7c9ad5632b8afe41177b62399a747ad452010685f14a4b65ba9c9644e",

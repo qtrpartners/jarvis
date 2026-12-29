@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-12-29T17:52:35.212838+00:00",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "manifest_sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062",
+  "tests_passed": 245,
+  "subtests_passed": 2,
+  "elapsed_seconds": 9.18,
+  "harness_support_helper_test_ruff_passed": true,
+  "inherited_long_lines_excluded": true,
+  "all_original47_files_byte_identical_to_owner_approved_manifest": true,
+  "all_five_runtime_modules_byte_identical": true,
+  "only_added_review_supplement": "CI-REBIND.md",
+  "runtime_or_harness_executable_changes": false,
+  "source_delta_only": ".github/workflows/host-cli.yml",
+  "original_approval_manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "same_unconsumed_GCP_start_grant": true,
+  "provider_start_attempted": false,
+  "start_reserved": false,
+  "new_start_allowances_created": 0
+}

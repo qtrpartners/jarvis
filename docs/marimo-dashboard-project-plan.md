@@ -1,5 +1,13 @@
 # Live Marimo dashboard publishing
 
+Current CI-only binding — December29: the single macOS26 ARM64 xlarge check passes
+and its paid selector is removed. Current head4e099c1 changes only the reviewed
+workflow. All five runtime modules and47 approved files remain byte-identical;
+245 harness tests plus2 subtests pass. The [same unconsumed GCP grant/source
+binding](evidence/research/dash006-xlarge-source-binding-2026-12-29/REVIEW.md)
+retains9000s/USD2.35 and one1600s start, gated on all50 fresh checks. No GCP start,
+merge or full owner acceptance occurs yet.
+
 Owner lease update — December29: one additional1600s five-module native Firefox→
 actualChrome start and both increases to9000s aggregate/USD2.35 total incremental
 cap are explicitly approved. Usage remains7167s; no start/claim exists. All50

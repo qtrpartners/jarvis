@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2026-12-29T17:54:40.115888+00:00",
+  "status": "same-unconsumed-grant-CI-only-binding-awaiting50-checks",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "manifest_sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062",
+  "source_archive_sha256": "5f54d33801dc25b9e91bf953b134386d90f2e981ea35c93cc542892e5c44aec6",
+  "frozen_files": 48,
+  "original47_files_identical": true,
+  "all_five_runtime_modules_identical": true,
+  "tests_passed": 245,
+  "subtests_passed": 2,
+  "macos26_paid_runner_passed": true,
+  "paid_selector_removed": true,
+  "new_resource_grants_created": 0,
+  "remaining_approved_GCP_starts": 1,
+  "GCP_starts_attempted": 0,
+  "previous_runtime_seconds": 7167,
+  "approved_aggregate_ceiling_seconds": 9000,
+  "approved_total_incremental_cap_usd": 2.35,
+  "maximum_provider_seconds": 1600,
+  "ci_counts": {
+    "SUCCESS": 41,
+    "IN_PROGRESS": 9
+  },
+  "CI50_clearance": false,
+  "merge_authorized": false,
+  "owner_acceptance": false
+}

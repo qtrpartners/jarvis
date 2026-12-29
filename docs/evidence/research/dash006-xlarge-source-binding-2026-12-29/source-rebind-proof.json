@@ -1,0 +1,20 @@
+{
+  "prepared_at": "2026-12-29T17:50:12.928315+00:00",
+  "original_resource_approval_review_commit": "39b20b55ccabb19f9254486a57cb432be44c956e",
+  "original_approved_manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "original_candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "new_candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "git_changed_files": [
+    ".github/workflows/host-cli.yml"
+  ],
+  "all_five_runtime_modules_byte_identical": true,
+  "all_original_47_frozen_files_byte_identical": true,
+  "runtime_and_harness_executable_changes": false,
+  "source_rebind_reason": "Owner-selected and enabled Team for the reviewed same-OS ARM64 single-attempt CI workaround. Only workflow routing and explicit host guard change.",
+  "resource_grant": "Carry the same unconsumed one-start/9000-second/USD2.35 authority; do not create another start allowance.",
+  "previous_runtime_seconds": 7167,
+  "previous_plan_starts": 9,
+  "remaining_approved_starts": 1,
+  "gcp_start_attempted": false,
+  "ci50_exact_new_head_still_required": true
+}

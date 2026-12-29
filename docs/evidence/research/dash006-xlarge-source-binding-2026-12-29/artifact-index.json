@@ -1,0 +1,72 @@
+{
+  "files": {
+    "CI-REBIND.md": {
+      "sha256": "ed73b108a242c0e2eee267c6ba92a9c4aab6bbad699ffa4550c934b5979b700b",
+      "bytes": 1386
+    },
+    "REVIEW.json": {
+      "sha256": "1c0c0575b954f5354efed9c085b8e308b6954a97a78736dc640077fcb5012318",
+      "bytes": 1008
+    },
+    "REVIEW.md": {
+      "sha256": "7c578af405137e3a08d0db419d0edc8d58eb8472df9233b95c5d03616fa92a66",
+      "bytes": 6197
+    },
+    "VERIFICATION.md": {
+      "sha256": "fca7793f35ea822a3114e9500c9a3552da030833f31b44c656aef6de83b36b93",
+      "bytes": 3917
+    },
+    "candidate-manifest.json": {
+      "sha256": "fe169cad676baf3b325aba47cd5c6702bb40a326af7f294f5211b23435e49062",
+      "bytes": 12908
+    },
+    "ci-status.json": {
+      "sha256": "b00b25df2d1e7a6963f66b14daf64ada2006648a7791c80710c92b6449f097ed",
+      "bytes": 19234
+    },
+    "local-validation.json": {
+      "sha256": "0e55dedd69e2e2051b7bec40270e2b1304687a3668462d8bdc83ec32e788bb88",
+      "bytes": 903
+    },
+    "macos26-runner-success.json": {
+      "sha256": "281ad6604efded0c93002454471c411e66497c56eccc3ce6c46edb1bfdfb8570",
+      "bytes": 2392
+    },
+    "native-read-only-preflight.json": {
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558",
+      "bytes": 617
+    },
+    "owner-client-plan-context.json": {
+      "sha256": "d54c57216cebcf8295e7142931eeb6e8bbf6bfea77a961b553c459e1f7b034d3",
+      "bytes": 1162
+    },
+    "owner-client-plan.json": {
+      "sha256": "2c0a99f102ec10b6f4903a7943b70c1c2df6aa29f04621f2cb7918e887aee92b",
+      "bytes": 493
+    },
+    "prepared-qualification-source.tar.gz": {
+      "sha256": "5f54d33801dc25b9e91bf953b134386d90f2e981ea35c93cc542892e5c44aec6",
+      "bytes": 104405
+    },
+    "resource-grant-transfer.json": {
+      "sha256": "d54c57216cebcf8295e7142931eeb6e8bbf6bfea77a961b553c459e1f7b034d3",
+      "bytes": 1162
+    },
+    "resource-lease-review.json": {
+      "sha256": "804c88ea00585bd14eb3c79bb1d8c8531142ce71ef1d97c3c3546d499aef553e",
+      "bytes": 2222
+    },
+    "runner-expression-controls.json": {
+      "sha256": "eb639511f38df425996fa8000313e5c8c4c52c07a49df51b76af6e521aa4f0da",
+      "bytes": 4533
+    },
+    "source-rebind-proof.json": {
+      "sha256": "6455c63fc22e9ff18eee077764d0eb4a9bfdaccc9471ead1f4da99cd8aca6d27",
+      "bytes": 1090
+    },
+    "stopped-vm-readback.json": {
+      "sha256": "b55db252bcdb0bb4fada54d473384ff662fd01b8be2ef31ecfea985eda916366",
+      "bytes": 675
+    }
+  }
+}

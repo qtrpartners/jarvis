@@ -1,5 +1,12 @@
 # Exact five-module GCP qualification and fresh lease review
 
+Current source binding — the owner-selected CI-only larger-runner change passes
+the macOS26 ARM64 gate. The [same-grant current binding](
+../dash006-xlarge-source-binding-2026-12-29/REVIEW.md) is4e099c1. All five runtime
+modules and all47 original frozen files are identical. The old active receipt is
+retained as superseded, so there is still only one unconsumed GCP start. No start
+or cap increase is added by the rebind.
+
 Current CI disposition — December29: **49 checks pass; the required macOS26 host
 check cancelled after hosted-runner acquisition failed, with zero steps**.
 [Direct scheduler evidence](current-ci-blocker.json) explicitly records the ARM64
