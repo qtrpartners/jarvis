@@ -1,16 +1,16 @@
 {
   "prepared_at": "2026-12-29T22:02:24.211868+00:00",
-  "status": "owner-approval-required-no-start-no-policy-change",
+  "status": "owner-approved-scheduled-awaiting-new-UTC-day",
   "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
   "frozen_at": "2026-12-29T22:02:24.211868+00:00",
   "manifest_sha256": "3adb918575cbe04b8e94ae5a31f18e7d99159d5aa171aa6ac3ad3caa5cc4e9a9",
   "archive_sha256": "d076f2562527dbf2143f765d618995f58df9a8eb2283c8b04e538c51777fa61b",
   "frozen_files": 78,
   "archive_files": 79,
-  "owner_receipt_exists": false,
+  "owner_receipt_exists": true,
   "start_claim_exists": false,
   "run_exists": false,
-  "schedule_installed": false,
+  "schedule_installed": true,
   "provider_starts": 0,
   "previous_seconds": 8573,
   "previous_approved_ceiling_seconds": 9000,
@@ -50,5 +50,12 @@
   "paid_CI": false,
   "automatic_retry": false,
   "merge_authorized": false,
-  "full_owner_acceptance": false
+  "full_owner_acceptance": false,
+  "schedule_service_runs_at_readback": 0,
+  "VM_status_at_schedule": "TERMINATED",
+  "VM_start_claim_exists": false,
+  "source_policy_applied": false,
+  "live_snapshot_readiness_verified": false,
+  "scheduled_start_receipt": "scheduled-start-receipt.json",
+  "schedule_proof": "schedule-independent-proof.json"
 }

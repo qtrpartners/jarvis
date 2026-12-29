@@ -1,6 +1,24 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **the bounded snapshot/new-UTC-day full-client
+Current checkpoint — December29: **the owner-approved snapshot/new-day full
+qualification is scheduled locally for7:01pm Indianapolis today** (00:01Z
+December30). The [review and schedule receipt](
+evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
+confirm one loaded job, zero runs, and VM still TERMINATED/original1800s STOP.
+Owner explicitly approves matching64MB SQL writer/restore bounds,2MB config/69MB
+archive limits, one2100s start,10800s aggregate ceiling andUSD2.65 cap.8573s used;
+worst reservation10793s. All78 frozen files/five candidate modules match46add40,
+all50 CI checks pass,344 tests/2 subtests/Ruff and native browser preflight pass.
+The one-shot requires actual December30 native UTC quota in dev, matching
+catalogues/headroom and a fresh immutable snapshot before publication; full400s
+Firefox then actual Chrome remain. The Mac must be awake or wake before9pm;
+after the approved window it refuses the start. **Policy deployment/live snapshot
+readiness/current-head GCP qualification remain pending**, not claimed by local
+preparation. No VM start/browser has occurred yet. Existing databases, charges,
+backups and retention remain. No actual restore, automatic retry, merge or full
+owner acceptance. Windows held; Safari Disabled. Earlier checkpoints are historical.
+
+Earlier checkpoint — December29: **the bounded snapshot/new-UTC-day full-client
 plan is frozen and locally verified, awaiting one combined owner grant**. The
 [concrete review](evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
 proposes matching64MB snapshot/SQL-restore guards, a69MB archive bound, one2100s

@@ -1,5 +1,14 @@
 # New UTC day: snapshot readiness and full native qualification
 
+**Approved and scheduled: one local run at7:01pm Indianapolis December29 /
+00:01Z December30.** [Schedule receipt](scheduled-start-receipt.json) and
+[independent readback](schedule-independent-proof.json) confirm the exact frozen
+job is loaded, not running, with zero invocations. [VM readback](scheduled-still-stopped-vm.json)
+remains TERMINATED/original1800s STOP. Policy deployment/snapshot readiness/client
+qualification still await the new-day gates. Keep the Mac awake or wake it within
+the approved window (before9pm Indianapolis). No automatic retry/merge/acceptance.
+The preparation/approval states below are historical.
+
 **Owner approved the exact guard/cap changes and one scheduled start.**
 [Receipt](owner-client-plan.json), [context](owner-client-plan-context.json).
 Policy deployment and GCP qualification still wait for the scheduled new-day

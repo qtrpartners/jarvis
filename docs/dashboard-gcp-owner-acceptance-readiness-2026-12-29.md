@@ -60,3 +60,12 @@ start (sixteen total), with7:01pm Indianapolis local scheduling. Worst10793s;
 all original client gates/fixed400s windows remain. No policy/schedule/start is
 installed or reserved; native snapshot readiness is still unverified. Existing
 backups/charges/data remain, actual restore/merge/owner acceptance remain excluded.
+
+Owner approved the exact new-day snapshot policy/cap/start changes. The [local
+schedule receipt and readback](evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
+confirm one waiting job at7:01pm Indianapolis December29 /00:01Z December30, zero
+runs, VM still stopped. Approved10800s/USD2.65;8573s used and one scheduled start
+available,10793s worst reservation. Current deployed policy remains50MB until the
+scheduled new-day gate installs the approved64MB SQL/2MB config/69MB archive policy.
+Live snapshots/full clients remain unverified; this grant is not full acceptance.
+The Mac must be awake or wake before9pm; no automatic retry after failure/expiry.

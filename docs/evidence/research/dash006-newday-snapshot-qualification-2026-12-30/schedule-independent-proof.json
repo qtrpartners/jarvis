@@ -1,0 +1,19 @@
+{
+  "verified_at": "2026-12-29T22:05:47.190861+00:00",
+  "local_schedule_loaded": true,
+  "label": "com.qtrpartners.jarvis.dash006.20261230.46add40",
+  "service_state": "not running",
+  "service_runs": 0,
+  "exact_prepared_plist_matches": true,
+  "RunAtLoad": false,
+  "KeepAlive": false,
+  "LaunchOnlyOnce": true,
+  "scheduled_UTC": "2026-12-30T00:01:00+00:00",
+  "scheduled_Indianapolis": "2026-12-29T19:01:00-05:00",
+  "manifest_sha256": "3adb918575cbe04b8e94ae5a31f18e7d99159d5aa171aa6ac3ad3caa5cc4e9a9",
+  "all78_source_bindings_match": true,
+  "VM_start_claim_absent": true,
+  "scheduled_worker_claim_absent": true,
+  "run_directory_absent": true,
+  "no_VM_or_browser_started_by_schedule_install": true
+}
