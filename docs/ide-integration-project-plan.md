@@ -1,6 +1,10 @@
 # Desktop and browser IDE integration: version survey and delivery plan
 
 Status: mandatory; implementation and native qualification planned.
+Scope amendment 2026-12-29: the [P11 team research plan](team-research-project-plan.md)
+adds the project hub and selected agent/Mos/GitHub-broker requirements under
+TEAM-001/003. P9 remains responsible for environment/editor/run controls; the
+P11 features are separately required and planned, not implemented by this amendment.
 Surveyed 2026-12-22 against published main
 [`41481b5c99f71945f1ed1927a482b3090e266d02`](https://github.com/qtrpartners/jarvis/tree/41481b5c99f71945f1ed1927a482b3090e266d02).
 The [production plan](../PRODUCTION_PLAN.md) owns current scope and status; this
@@ -16,7 +20,7 @@ requirements; code presence, offline tests and native acceptance remain distinct
 | [Marimo plan at `6e9656f`](https://github.com/qtrpartners/jarvis/tree/6e9656f88e8e17cbaafa7420e472e3432c195cfe), branch `docs/marimo-plan-20261218` | JPR-024–030: native Python notebook, second authenticated browser notebook service, shared image/storage and rollback | Ancestor of main; [PR 77](https://github.com/qtrpartners/jarvis/pull/77) merged. Retain those IDs. Required notebook delivery is P8.1; a notebook editor does not satisfy general browser IDE acceptance. |
 | [Desktop/browser draft at `c0ab12a`](https://github.com/qtrpartners/jarvis/tree/c0ab12a0130a57f35989d282a4bc15833a3ad36f), branch `docs/browser-ide-project-plan` | M8 environment context; M9 database catalog; M10 product/SaaS connectors; M11 execution; M12 console; M13 VS Code/JetBrains/third desktop client, browser gateway and isolated workspaces | Not an ancestor of surveyed main. Adopt the workspace, environment, approved-run and browser requirements through IDE-001–007. Reuse current P5 data contracts. The draft's older vendor-ingestion assumptions conflict with the current database-only boundary. |
 | Local `/Users/josh/Projects/jarvis/PLAN.md` and `PRODUCTION_PLAN.md`, uncommitted | PLAN M8–M13 matches the browser draft's substantive architecture; production draft maps P5.9–P5.13 to environment/connectors/run/console/IDE scope | Preserved unchanged in the original checkout. Source is older (`4fa50df`) and production status is stale; import requirements selectively rather than replacing current main with these files. |
-| [Mos integration draft at `bfe0a03`](https://github.com/qtrpartners/jarvis/tree/bfe0a03a5194cb10d45224f4423e59fbf66581a4), branch `docs/mos-notebook-integration` | Native-notebook authoring, watched saves, JPR-031–034 plus an external research GitHub broker JPR-035–039 | Not an ancestor of surveyed main. Record as a separate cross-project proposal; editor delivery does not imply Mos worker/profile or broker implementation. Use its revision-checked save and credential-boundary lessons here. |
+| [Mos integration draft at `bfe0a03`](https://github.com/qtrpartners/jarvis/tree/bfe0a03a5194cb10d45224f4423e59fbf66581a4), branch `docs/mos-notebook-integration` | Native-notebook authoring, watched saves, JPR-031–034 plus an external research GitHub broker JPR-035–039 | Not an ancestor of surveyed main. The 2026-12-29 scope amendment selects its notebook/agent connection and scoped GitHub-broker requirements for TEAM-003, without adopting the entire draft. Editor delivery still does not imply a qualified Mos worker/profile or broker. Preserve revision-checked saves and credential boundaries. |
 | Active AWS worktree at `6a785c0`, branch `feat/phase7-aws-foundation` | Current database-only boundary, AWS foundation and qualified-versus-planned distinctions | Changes merged by current main; retain its current provider status and paid-rollout boundaries. |
 
 For local reproducibility, surveyed SHA-256 values are:
@@ -44,10 +48,12 @@ M8 maps to IDE-001, M11 to IDE-002, M12's launch/status/approved-run subset to
 IDE-005, and M13 to IDE-003–007. M9's required database access reuses current P5
 contracts. A general M10 external-product/SaaS framework is a separate proposal;
 it is not a prerequisite for opening an IDE, and must never introduce a market-data
-input bypass. The external Mos worker and GitHub broker are likewise separate
-cross-project proposals, outside the P8/P9 estimate. Individual research Git
-authentication must follow an approved boundary; the broker draft is a candidate
-to evaluate, not an implemented capability.
+input bypass. The selected external harness/notebook-authoring and scoped GitHub
+broker requirements are now required under P11 / TEAM-003, with their incremental
+estimate outside P8/P9. Name the reference harness, adapter/transport, disclosure
+policy and cross-repository ownership before implementation. This does not adopt
+the entire Mos draft or claim an implemented connection. Individual research Git
+authentication continues to require the approved boundary.
 
 No browser engine or exact client version is selected by this survey. The draft
 names code-server and OpenVSCode Server as candidates; IDE-005 must qualify its
@@ -71,6 +77,11 @@ or credential into another environment.
 | Development | Local reproducible dev container or individually owned remote workspace | Individually owned remote IDE reached through authenticated HTTPS | Visible dirty working tree allowed; edit/test/debug/terminal within approved development resources and database grants. |
 | Testing | Per-user remote workspace and separate client profile | Per-user remote IDE under a testing origin | Start from clean candidate source/image; edits remain on a user branch. Workspace-local tests are allowed; shared testing runs require a new clean image. |
 | Production | Separate inspection profile/window | Separate inspection viewer or qualified restricted editor | Deployed source and signed digest, read-only code/config metadata/logs and explicitly granted database inspection; registered approved batch runs only. No arbitrary terminal, tasks, debugger execution, writes, installs or Git write authority. |
+
+TEAM-001's project hub consumes these contracts and extends the narrower P9
+launch/status/run console with cross-object discovery and the study workflow.
+TEAM-003 uses the same source/environment/run context for agent tools, with
+explicit capabilities rather than inherited model/GitHub/cloud credentials.
 
 All clients display environment, project/account, actor, source revision/dirty
 identity, image digest, configuration fingerprint and capabilities. A versioned
