@@ -1,19 +1,40 @@
-# DASH-006 owner acceptance readiness — December29
+# DASH-006 owner acceptance readiness — December 29
 
-**Full acceptance is blocked; no final acceptance request is made here.**
-Joshua Myers is the named synthetic research/security/data/operations owner.
-Approving a test is not merge approval, a client waiver or owner acceptance.
-This packet uses the existing production-project-template release-readiness and
-verification-loop guidance: exact subject, evidence links, owned gaps and explicit
-approval. No mandatory pilot calendar/duration is reintroduced.
+**Full acceptance remains blocked. No final acceptance request is made here.**
+Joshua Myers is the named research/security/data/operations owner. Test approval
+is not merge approval, a client waiver or owner acceptance. This packet follows
+the production-project-template release-readiness/verification guidance: exact
+subject, linked evidence, owned gaps and explicit decisions. No pilot duration
+is reintroduced.
 
-Current candidate: PR160 `46add404b976d3401d9ae0ba832802b66f2c1bb1`, **all50 exact-head
-CI checks pass**, draft/open/unmerged. The original standalone Chromium prototype
-slider timeout and single targeted passing retry are retained. Runtime app source remains d50690b81d07510b22980cb3d6c93a938ac43031;
-image digest04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31;
-profile locka7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c.
-The five candidate overlays are dashboard Hub/store and workspace Hub/models/store;
-live loaded proofs currently apply to4e099c1, not46add40.
+Current checkpoint — December 29: **the original scheduled qualification is
+paused before any invocation; its approved start remains unused.** Offline review
+found the executor still used a diagnostic-only success flag. The [separate
+corrected plan](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
+requires both browsers, snapshot readiness, resource cleanup and overall cleanup;
+358 tests plus 2 subtests and changed-code Ruff pass. Original frozen files and
+receipt remain intact. Rebinding that same one start to the corrected manifest
+requires owner approval before a replacement 7:01pm Indianapolis job is installed.
+No extra start or cap increase is requested: 8,573/10,800 seconds used, USD 2.65
+cap, worst reservation 10,793 seconds, same 2,100-second provider STOP and full
+400-second Firefox then Chrome windows. Five runtime modules remain at46add40,
+all50 exact-head CI checks pass, and the approved 64MB SQL/2MB config/69MB archive
+policy is unchanged. The [operations guide](dashboard-gcp-operations.md) and
+[post-run review worksheet](dashboard-gcp-result-review-2026-12-30.md) are prepared;
+owner guide review, live snapshots, current-head GCP evidence and remaining client
+cells remain open. No new GCP start, automatic retry, actual restore, merge or
+full owner acceptance. Windows held; Safari Disabled. Earlier checkpoints are
+historical.
+
+Current runtime candidate is PR160
+`46add404b976d3401d9ae0ba832802b66f2c1bb1`, all50 exact-head CI checks pass,
+draft/open/unmerged. Base app source remains
+`d50690b81d07510b22980cb3d6c93a938ac43031`; image digest
+`04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31`;
+profile lock `a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c`.
+Original prototype failures and the single targeted passing retry remain retained.
+The five overlays are dashboard Hub/store and workspace Hub/models/store; previous
+full live loaded Firefox proof applies to4e099c1, not46add40.
 
 | Required area | Evidence / remaining work | Accountable owner |
 |---|---|---|
@@ -26,46 +47,21 @@ live loaded proofs currently apply to4e099c1, not46add40.
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
 | Load/recovery |[Fixed GCP](dashboard-gcp-qualification-2026-12-28.md) and [release evidence](dashboard-release-qualification-2026-12-28.md) retain passing load/recovery and original failures; client runs supply no new physical recovery/load claim |Operations: review exact source and changed-path applicability|
-| Resource/cleanup |VM independently TERMINATED/original1800s STOP; task/viewer/native/local teardown verified. Fresh snapshot blocked:51,289,857-byte dump exceeds unchanged50MB guard.8573/10800s, approvedUSD2.65; fifteen starts consumed plus one approved scheduled start |Operations; snapshot readiness remains open|
-| Final decision |Required technical cells, current user/operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
+| Resource/cleanup |Last independent VM readback is TERMINATED/original1800s STOP; prior cleanup verified. Approved64MB SQL/2MB config/69MB archive policy is not yet deployed/live-verified.8573/10800s, USD2.65; fifteen starts consumed and one unused approved start, original schedule paused pending corrected-manifest rebind |Operations; fresh snapshots/cleanup evidence remain required|
+| Final decision |Required technical cells, owner review of the prepared operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
-The [corrected read](evidence/research/dash006-admission-scope-result-2026-12-29/REVIEW.md)
-confirms actual dev scope, matching base/managed catalogues and94 December29 small
-reservations/172,020 CPU-seconds. The next1,830 exceeds172,800. Bob has a failed
-session with no admission attempt, and the last accepted reservation falls inside
-the Chrome run. The exact original GCP500 stack/URL are not recovered; local HTTP
-reproduction establishes the uncaught ResourceError500 path. The [fix](
-evidence/research/dash006-admission-denial-fix-2026-12-29/REVIEW.md) is pushed at
-46add40,83 local tests pass/3 disposable-PostgreSQL skips, Ruff passes. All50 new-head CI checks now pass; full native Firefox GCP evidence
-remains at4e099c1.
-VM stopped/original policy restored, task teardown verified. Usage8573/9000s,
-427 remain, USD2.35 unchanged; fifteen starts consumed, none approved. Next full
-qualification has cleared exact-head CI and still needs sufficient native quota
-on a new UTC day, an
-owner-reviewed fresh-snapshot strategy under the unchanged50MB guard, and a new
-bounded lease. No reset, environment switch, automatic retry, backup change, merge
-or acceptance is authorized. Remaining cells/operations guide/normal merge review/
-explicit named owner acceptance remain open. Windows held; Safari Disabled.
 
-The [operator handoff](evidence/research/dash006-admission-denial-fix-2026-12-29/OPERATOR-HANDOFF.md)
-documents503 interpretation, native quota scope and the owned resume gates; owner
-review remains pending. It grants no new resource start or acceptance.
+The [corrected native read](evidence/research/dash006-admission-scope-result-2026-12-29/REVIEW.md)
+confirms actual dev scope, matching catalogues and December29 daily quota exhaustion.
+The [typed denial fix](evidence/research/dash006-admission-denial-fix-2026-12-29/REVIEW.md)
+returns bounded503 while preserving authorization/capacity checks and charges.
+The historical real GCP500 stack/URL remains unavailable; the local HTTP proof
+establishes the error-translation path without recreating that missing observation.
 
-Next prepared action: [snapshot/new-day qualification review](
-evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md).
-The matching64MB writer/restore policy and full Firefox/Chrome2100s lease pass344
-local tests/2 subtests and changed-code Ruff. One combined grant must explicitly
-approve50→64MB SQL bounds,9000→10800 aggregate seconds,USD2.35→2.65 and one new
-start (sixteen total), with7:01pm Indianapolis local scheduling. Worst10793s;
-all original client gates/fixed400s windows remain. No policy/schedule/start is
-installed or reserved; native snapshot readiness is still unverified. Existing
-backups/charges/data remain, actual restore/merge/owner acceptance remain excluded.
-
-Owner approved the exact new-day snapshot policy/cap/start changes. The [local
-schedule receipt and readback](evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
-confirm one waiting job at7:01pm Indianapolis December29 /00:01Z December30, zero
-runs, VM still stopped. Approved10800s/USD2.65;8573s used and one scheduled start
-available,10793s worst reservation. Current deployed policy remains50MB until the
-scheduled new-day gate installs the approved64MB SQL/2MB config/69MB archive policy.
-Live snapshots/full clients remain unverified; this grant is not full acceptance.
-The Mac must be awake or wake before9pm; no automatic retry after failure/expiry.
+The [operations guide](dashboard-gcp-operations.md) and
+[requirement-linked result/acceptance worksheet](dashboard-gcp-result-review-2026-12-30.md)
+are prepared offline. Technical verification does not supply owner guide approval,
+a maintained-version contract, a missing browser/OS pass or load/recovery source
+applicability approval. Those decisions remain owned and open in the table.
+Historical checkpoints and approvals remain in the dated evidence and Git history;
+this page is the current readiness summary.

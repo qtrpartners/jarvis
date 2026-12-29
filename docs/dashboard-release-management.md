@@ -7,6 +7,12 @@ research releases, governed read-only app data identities and shared admission.
 See the [dated native qualification](dashboard-release-qualification-2026-12-28.md)
 for exact passing and failed source boundaries.
 
+For the retained private GCP deployment, use the current
+[operations guide](dashboard-gcp-operations.md) for viewer reopening, 403/429/503
+triage, native quota scope, paired snapshot/restore policy and bounded cleanup.
+Its [result review checklist](dashboard-gcp-result-review-2026-12-30.md) separates
+exact-candidate evidence from the remaining owner acceptance decisions.
+
 ## Owner workflow
 
 Use the existing individual `RP_ANALYSIS_CONFIG` and private credential projection

@@ -1,0 +1,18 @@
+{
+  "verified_at": "2026-12-29T22:23:47.378725+00:00",
+  "runtime_source_clean": true,
+  "runtime_candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "PR160_draft_open": true,
+  "exact_head_CI_SUCCESS": 50,
+  "offline_tests_passed": 358,
+  "subtests_passed": 2,
+  "changed_code_Ruff": "PASS",
+  "git_diff_check": "PASS",
+  "new_document_relative_links": "PASS",
+  "corrected_frozen_file_bindings_verified": 79,
+  "archive_members_verified": 80,
+  "original_frozen_bindings_unchanged": 78,
+  "new_owner_receipt_or_schedule_installed": false,
+  "new_GCP_starts": 0,
+  "acceptance_decision": "pending"
+}

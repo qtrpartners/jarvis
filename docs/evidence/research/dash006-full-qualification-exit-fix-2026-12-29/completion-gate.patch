@@ -1,0 +1,21 @@
+--- approved/execute_candidate.py
++++ corrected/execute_candidate.py
+@@ -890,8 +890,16 @@
+             )
+     return (
+         0
+-        if attempt.state.get("diagnostic_completed") is True
+-        and attempt.state["cleanup_verified"]
++        if all(
++            attempt.state.get(key) is True
++            for key in (
++                "qualified_phase",
++                "cleanup_verified",
++                "snapshot_readiness_verified",
++                "resource_cleanup_verified",
++            )
++        )
++        and not attempt.state.get("error_type")
+         else 1
+     )
+ 

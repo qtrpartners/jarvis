@@ -1,22 +1,25 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **the owner-approved snapshot/new-day full
-qualification is scheduled locally for7:01pm Indianapolis today** (00:01Z
-December30). The [review and schedule receipt](
-evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
-confirm one loaded job, zero runs, and VM still TERMINATED/original1800s STOP.
-Owner explicitly approves matching64MB SQL writer/restore bounds,2MB config/69MB
-archive limits, one2100s start,10800s aggregate ceiling andUSD2.65 cap.8573s used;
-worst reservation10793s. All78 frozen files/five candidate modules match46add40,
-all50 CI checks pass,344 tests/2 subtests/Ruff and native browser preflight pass.
-The one-shot requires actual December30 native UTC quota in dev, matching
-catalogues/headroom and a fresh immutable snapshot before publication; full400s
-Firefox then actual Chrome remain. The Mac must be awake or wake before9pm;
-after the approved window it refuses the start. **Policy deployment/live snapshot
-readiness/current-head GCP qualification remain pending**, not claimed by local
-preparation. No VM start/browser has occurred yet. Existing databases, charges,
-backups and retention remain. No actual restore, automatic retry, merge or full
-owner acceptance. Windows held; Safari Disabled. Earlier checkpoints are historical.
+Current checkpoint — December 29: **the original scheduled qualification is
+paused before any invocation; its approved start remains unused.** Offline review
+found the executor still used a diagnostic-only success flag. The [separate
+corrected plan](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
+requires both browsers, snapshot readiness, resource cleanup and overall cleanup;
+358 tests plus 2 subtests and changed-code Ruff pass. Original frozen files and
+receipt remain intact. Rebinding that same one start to the corrected manifest
+requires owner approval before a replacement 7:01pm Indianapolis job is installed.
+No extra start or cap increase is requested: 8,573/10,800 seconds used, USD 2.65
+cap, worst reservation 10,793 seconds, same 2,100-second provider STOP and full
+400-second Firefox then Chrome windows. Five runtime modules remain at46add40,
+all50 exact-head CI checks pass, and the approved 64MB SQL/2MB config/69MB archive
+policy is unchanged. The [operations guide](dashboard-gcp-operations.md) and
+[post-run review worksheet](dashboard-gcp-result-review-2026-12-30.md) are prepared;
+owner guide review, live snapshots, current-head GCP evidence and remaining client
+cells remain open. No new GCP start, automatic retry, actual restore, merge or
+full owner acceptance. Windows held; Safari Disabled. Earlier checkpoints are
+historical.
+
+Earlier checkpoints are historical.
 
 Earlier checkpoint — December29: **the bounded snapshot/new-UTC-day full-client
 plan is frozen and locally verified, awaiting one combined owner grant**. The

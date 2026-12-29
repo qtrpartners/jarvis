@@ -1,0 +1,11 @@
+{
+  "original_executor_cases": 14,
+  "original_failed": 12,
+  "original_passed": 2,
+  "corrected_cases_passed": 14,
+  "corrected_full_suite_passed": 358,
+  "corrected_subtests_passed": 2,
+  "elapsed_seconds": 9.68,
+  "Ruff": "PASS",
+  "test_scope": "offline mocked full main flow plus existing local HTTP/Unix-socket and synthetic controls; no new GCP qualification"
+}

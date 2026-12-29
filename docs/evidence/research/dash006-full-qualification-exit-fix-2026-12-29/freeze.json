@@ -1,0 +1,30 @@
+{
+  "frozen_at": "2026-12-29T22:21:00.297288+00:00",
+  "manifest_sha256": "1bdf2fbf78fee7ec163126f94fe2e75f501b8e5c74888290fd9cf9c423601f2e",
+  "archive_sha256": "f4557abc731ae0401e66c8cf3e9ac1d7d5cb878dcf9c81adb1f61a258982c639",
+  "frozen_files": 79,
+  "changed_existing_files": [
+    "QUALIFICATION-TESTS.txt",
+    "VERIFICATION.md",
+    "execute_candidate.py",
+    "prepared-launch-agent.plist"
+  ],
+  "added_files": [
+    "test_full_qualification_exit.py"
+  ],
+  "original_manifest_sha256": "3adb918575cbe04b8e94ae5a31f18e7d99159d5aa171aa6ac3ad3caa5cc4e9a9",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "original_all_bound_files_unchanged": true,
+  "runtime_overlays_unchanged": true,
+  "resource_lease_unchanged": true,
+  "new_owner_receipt_exists": false,
+  "new_schedule_installed": false,
+  "start_claim_exists": false,
+  "new_GCP_starts": 0,
+  "aggregate_seconds": 8573,
+  "aggregate_ceiling": 10800,
+  "incremental_cap_usd": 2.65,
+  "worst_reserved_seconds": 10793,
+  "unused_start_requested_for_rebind": 1,
+  "additional_starts_requested": 0
+}
