@@ -26,7 +26,7 @@ live loaded proofs currently apply to4e099c1, not46add40.
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
 | Load/recovery |[Fixed GCP](dashboard-gcp-qualification-2026-12-28.md) and [release evidence](dashboard-release-qualification-2026-12-28.md) retain passing load/recovery and original failures; client runs supply no new physical recovery/load claim |Operations: review exact source and changed-path applicability|
-| Resource/cleanup |VM independently TERMINATED/original1800s STOP; task/viewer/native/local teardown verified. Fresh snapshot blocked:51,289,857-byte dump exceeds unchanged50MB guard.8573/9000s, USD2.35 unchanged; fifteen starts consumed, none approved |Operations; snapshot readiness remains open|
+| Resource/cleanup |VM independently TERMINATED/original1800s STOP; task/viewer/native/local teardown verified. Fresh snapshot blocked:51,289,857-byte dump exceeds unchanged50MB guard.8573/10800s, approvedUSD2.65; fifteen starts consumed plus one approved scheduled start |Operations; snapshot readiness remains open|
 | Final decision |Required technical cells, current user/operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
 The [corrected read](evidence/research/dash006-admission-scope-result-2026-12-29/REVIEW.md)
