@@ -1240,6 +1240,11 @@ maps every section-12 capability to one accountable work item and acceptance tes
   records native macOS Safari/Firefox component results, added Linux Chrome/Firefox
   qualification lanes and still-open Windows/private-ingress evidence. Full client
   qualification and owner acceptance remain open; component results do not close them.
+  After owner-approved #158/#159 merge, main `b27290f` passes all50 checks. The
+  [private-GCP client handoff](docs/dashboard-private-gcp-client-handoff-2026-12-28.md)
+  retains a confirmed harness input-pacing correction, an unresolved updated-viewer
+  readiness failure and native Safari/Chrome blockers. All task resources are
+  cleaned up and the VM is stopped; full DASH-006 remains unaccepted.
   Publish reviewed immutable native notebooks through a managed `marimo run`
   service at a stable HTTPS URL independent of the author's private workspace.
   Support explicit user/group view grants, fresh membership and active-session

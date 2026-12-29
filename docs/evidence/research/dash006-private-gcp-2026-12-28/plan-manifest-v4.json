@@ -1,0 +1,38 @@
+{
+  "frozen_at": "2026-12-29T00:08:01.069499+00:00",
+  "same_existing_vm_lease": "58689018d24544208e13842b66bbc5e5",
+  "new_vm_start_allowed": false,
+  "provider_deadline_reset_allowed": false,
+  "tests_deadline_from_original_start_seconds": 1500,
+  "maximum_aggregate_node_seconds": 3600,
+  "maximum_aggregate_incremental_usd": 2,
+  "confirmed_cause": "Two rapid keys violate unchanged 100ms widget POST burst guard; last requested result absent after HTTP429",
+  "correction": "Await actual governed result after each key, preserve one total30s target deadline and honor ingress spacing",
+  "owner_acceptance": false,
+  "files": {
+    "browser_probe_v4.py": {
+      "bytes": 25854,
+      "sha256": "eda80483f996ccfbdd3d558a8d8e0e4569608c8d1237bdc4108b110eb0cbacc7"
+    },
+    "continue_existing_lease_v4.py": {
+      "bytes": 9051,
+      "sha256": "2add7b517bb9505ca3421a29c2030456163f1307ddc178bc63f684b367b4c39a"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1738,
+      "sha256": "833d324c4a122f3b8590fa217d601c99eb53653d095f430dccd0591d72df05a6"
+    },
+    "validation-v4.txt": {
+      "bytes": 96,
+      "sha256": "5d48e6ec01e79453af4e292df9a85df4132e9a388f424577a475ed467e768c8f"
+    },
+    "CORRECTION-V4.md": {
+      "bytes": 2532,
+      "sha256": "5525f520875678c9009bbbb314fc4ffeb83e3fe5f034f2403ffd87c4c5cfd21e"
+    },
+    "safari-restoration-owner-confirmed.json": {
+      "bytes": 268,
+      "sha256": "48a95c9780cb77eea75f8a0703361777714eb31a66f8cbe78687332318e45e31"
+    }
+  }
+}

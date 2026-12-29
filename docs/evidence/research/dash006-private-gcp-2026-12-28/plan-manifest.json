@@ -1,0 +1,76 @@
+{
+  "frozen_at": "2026-12-28T23:31:08.586314+00:00",
+  "authority": "Current explicit owner instruction to prepare and execute bounded private-GCP browser qualification; previous USD2 cap and Windows hold remain",
+  "harness_base": "b27290f1f72a8fc8d67265fe7f82706b4f1682e2",
+  "application_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "maximum_starts": 2,
+  "maximum_seconds_per_start": 1800,
+  "tests_stop_at_seconds": 1500,
+  "maximum_aggregate_incremental_usd": 2,
+  "new_paid_client_VMs": 0,
+  "billing_changes": false,
+  "windows_held": true,
+  "owner_acceptance": false,
+  "files": {
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 20263,
+      "sha256": "a14548b2cda6c1fae251150f1f5da0df2eb0aeba7908f409e30d369573b9c304"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_bounded.py": {
+      "bytes": 27031,
+      "sha256": "f63db0b7800ce263a8b591da20a237955b61605eeb6c0afc514da55db3905c9c"
+    },
+    "linux_case.py": {
+      "bytes": 12093,
+      "sha256": "50e56bf3a491517698408f223d6e074a632d7362c98e7f04f72c664b3be4f634"
+    },
+    "provider_control.py": {
+      "bytes": 6335,
+      "sha256": "05ab3994f4d3bc76bd79ebe7e9084692edd55c5101de8f4537ff0c3200ad52df"
+    },
+    "test_profile_tls.py": {
+      "bytes": 5612,
+      "sha256": "46b59df3322ee0cd296e691d48dde4dfeaaa2b0eafd36180ba8a6477288d3ec6"
+    },
+    "test_safety.py": {
+      "bytes": 5318,
+      "sha256": "ec8215c6fba48f1328cbdcc22f2d43e09321ce1160f198f8da4cc251bb7d7c19"
+    },
+    "REVIEW.md": {
+      "bytes": 6793,
+      "sha256": "f126295ef08398f821063f52c3e91a2bdacdc9e3139a6ce2c21c6d068679a7a9"
+    },
+    "authorization.json": {
+      "bytes": 688,
+      "sha256": "9831e51d66ae5e0acd93b2c75537de5428015ba6a96c0564400884e1d27bd3b9"
+    },
+    "downloads/downloads.json": {
+      "bytes": 916,
+      "sha256": "7eff3e7f63c90d6f3da1cc918baf458edbd811ce1dbd0e51b33fe49de0e8a258"
+    },
+    "profile-tls-control-result.json": {
+      "bytes": 417,
+      "sha256": "74c38065026e0040f7394ac92424a94f5261a1ca121ea25e07336f314c0fd4b6"
+    },
+    "safety-tests.txt": {
+      "bytes": 97,
+      "sha256": "a504a439d1cf69479bca455331af8dd1f736535d2c670c77fa7c3d6868ace605"
+    },
+    "safari-owner-setting-current.json": {
+      "bytes": 254,
+      "sha256": "19fc20f80b21ca9f21bd910bdab51fe3824d65c2d8376d3ebe763b6ef04afffe"
+    }
+  }
+}

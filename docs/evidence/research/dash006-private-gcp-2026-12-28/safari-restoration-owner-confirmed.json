@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-12-28T23:59:51.008621+00:00",
+  "owner_confirmed_remote_automation": "Disabled",
+  "task_webdriver_listener_stopped": true,
+  "safari_test_blocked": true,
+  "certificate_validation_gate_not_relaxed": true,
+  "full_DASH006_acceptance": false
+}

@@ -4,15 +4,19 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Current checkpoint: PR #158 has **46 successful checks at e990417**, including
-native macOS 26 after capacity recovered. The owner approved its merge and the
-bounded USD 2 Windows qualification plan. #158 merged as `d2a16c9`; #159 now
-targets main. At #159 head `37cb83e`, 48 checks pass, Firefox managed navigation
-fails and macOS Intel is cancelled without runner acquisition. A diagnostic-only
-native pass confirms the trusted form POST reaches the original Hub handler,
-which exits302; Firefox then reports the navigation request failed. The narrowed
-replay captures `NS_ERROR_ABORT`, matching a controlled interface-change failure.
-A fixture-only profile correction is implemented and awaits full native CI.
+Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
+`b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
+retry after macOS runner capacity recovered. Runtime/deployment sources still
+match the retained application `d50690b`.
+
+The new private-GCP browser work is **not ready for acceptance**. Actual Chrome
+and native macOS Firefox pass normal TLS and initial access, then the new
+harness's two rapid arrows encounter the existing 100ms widget ingress guard.
+The paced-input correction is implemented and tested locally but has not been
+requalified on GCP. Default-profile Linux Firefox passes initial independent
+queries and reconnect, then times out reopening viewers after a committed update.
+That separate cause is unconfirmed. See the [private-GCP execution handoff](
+dashboard-private-gcp-client-handoff-2026-12-28.md) and its retained originals.
 No full DASH-006 owner acceptance is recorded.
 
 Main `d2a16c9` passes all 46 checks. The approved first Windows create attempt is
@@ -37,11 +41,11 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 
 | Blocking dimension | Required evidence | Current boundary |
 |---|---|---|
-| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158 merged; all 46 main checks pass. #159's first bbb1c64 trial passes all 50 checks, then its bounded diagnostic replay reproduces Firefox NS_ERROR_ABORT. Cause-specific correction awaits full CI |
-| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Chromium Linux exists; native Safari and Firefox being added; Chromium/WebKit never count as Chrome/Safari |
-| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Linux Chromium evidence; additional native client paths remain open |
+| Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; all 50 fresh-main checks pass at b27290f. New GCP browser failures remain separate and unqualified |
+| Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Actual Linux Chrome and default Firefox/native macOS Firefox have partial private-GCP evidence; Safari's certificate gate and native Chrome signature validation block their current cells |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Existing fixed-GCP Chromium evidence; new paced-input replay and updated-viewer recovery are still required |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Existing host CLI CI is narrower than dashboard/browser acceptance; owner reports no usable Windows client |
-| Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Reuse matching retained evidence; no global trust change or arbitrary permission expansion |
+| Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Final VM TERMINATED; zero owned viewer/client containers/networks and live sessions; Safari automation disabled; no global trust/DNS/proxy change |
 | Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |
 
 ## Verification scope and stop rules
@@ -224,11 +228,11 @@ Component, shared-runner functional and private-GCP evidence are distinct.
 | Actual client cell | Retained result | Remaining requirement |
 |---|---|---|
 | Linux x86_64 / Chromium | Existing fixed-GCP private TLS, capacity and recovery; native CI functional pass | Ordinary review and owner decision on exact subject |
-| Linux x86_64 / actual Chrome 159.0.8154.112 | Full managed fixture and component pass; functional scope | Real private-GCP browser path |
-| Linux x86_64 / Firefox 146.0.1 | Component, two-viewer security and release pass; load failures retained | New current-harness full managed pass, then private-GCP path |
-| macOS 15.1 arm64 / Safari 18.1 | Native loopback widget/isolation component pass; original editor assertion insufficient | Current editor assertion and full private-GCP journey; version support decision |
-| macOS 15.1 arm64 / Firefox 146.0.1 | Native loopback component pass | Full private-GCP journey and version support decision |
-| macOS arm64 / actual Chrome | Download failed under disk exhaustion; partial files removed | Native browser component and private-GCP journey |
+| Linux x86_64 / actual Chrome 159.0.8154.112 | Full managed CI/component pass; new private-GCP TLS, owner publication, denied third and initial viewers pass; burst-input target times out | Requalify corrected input pacing and full private-GCP browser journey |
+| Linux x86_64 / Firefox 146.0.1 | All managed CI cases pass with declared fixture preference; new isolated default-profile GCP initial independent queries/reconnect pass; updated-viewer readiness fails | Diagnose updated-viewer reopen, then qualify update/rollback/revocation and the full path |
+| macOS 15.1 arm64 / Safari 18.1 | Historical component/editor limitation retained; current session reports acceptInsecureCerts=true despite requested false, so strict gate blocks it | Working certificate-validation baseline, current editor assertion and full private-GCP journey; version support decision |
+| macOS 15.1 arm64 / Firefox 146.0.1 | Native GCP TLS/login/publication and first query pass; second rapid target receives HTTP429 and times out | Requalify paced input and full private-GCP journey; version support decision |
+| macOS arm64 / actual Chrome | Earlier disk failure retained; two official downloads fail native signature checks and are not executed | Verified native browser, component and private-GCP journey |
 | macOS Intel / declared browsers | Native host CLI CI passes; dashboard browser cells untested | Applicable P10/browser evidence |
 | Windows 2025 x86_64 / PowerShell CLI | Native host CLI CI passes | Google rejects Windows VM creation in the free trial; cleanup verified; owner explicitly holds Windows |
 | Windows 11 / WSL2 / declared desktop paths | Owner has no usable Windows client; registered VM is invalid | Suitable client and applicable P10 evidence; Server 2025 cannot close these cells |
