@@ -1,12 +1,13 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: four-module candidate `dc6188a` passes all50
-fresh CI checks and nine native browser cases. The captured GCP500 admission error
-and separate cleanup snapshot race have fixes; exact-subject GCP qualification
-remains the merge blocker. A [prepared Linux/native-macOS qualification plan](
-evidence/research/dash006-admission-clients-2026-12-29/REVIEW.md) awaits explicit
-resource extension approval. No new start, merge or owner acceptance is granted.
-Safari remains Disabled and Windows held.
+Latest DASH-006 checkpoint, December29: candidate `dc6188a` retains50 passing CI
+checks and nine native browser cases. Its approved GCP phase stops before browser
+testing on a shared-directory installer defect; cleanup passes and usage is
+4242/6600 seconds. The [corrected installer and additional-start amendment](
+evidence/research/dash006-installer-correction-2026-12-29/REVIEW.md) are prepared
+with99 passing tests. Exact-subject GCP qualification still blocks merge; macOS
+remains gated on Linux success, Safari Disabled and Windows held. No new start,
+merge or owner acceptance is granted by the evidence packet.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,

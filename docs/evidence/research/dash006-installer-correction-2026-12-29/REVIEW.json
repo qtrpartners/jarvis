@@ -1,0 +1,29 @@
+{
+  "prepared_at": "2026-12-29T11:47:43.256743+00:00",
+  "status": "unexecuted-awaiting-additional-linux-start-amendment",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "source_archive_sha256": "9b58aa607c34795f613ce74d178e2cb0acee439fe25cb77ed69e30d285fd4047",
+  "previous_operation": "9ee72cdf9eb04813aecf7984ed9dee9b",
+  "previous_conservative_seconds": 4242,
+  "existing_approved_ceiling_seconds": 6600,
+  "remaining_seconds": 2358,
+  "additional_linux_starts_requested": 1,
+  "retained_gated_macos_starts": 1,
+  "maximum_remaining_starts": 2,
+  "maximum_plan_total_starts": 3,
+  "maximum_provider_seconds_per_phase": 1000,
+  "test_stop_seconds": 880,
+  "stop_readback_reservation_per_phase_seconds": 120,
+  "worst_reserved_total_seconds": 6482,
+  "phase_order": [
+    "linux",
+    "macos"
+  ],
+  "incremental_cap_usd": 2,
+  "time_or_cost_cap_increase_requested": false,
+  "new_start_authorized": false,
+  "owner_acceptance": false,
+  "windows_held": true,
+  "safari_remote_automation": "Disabled"
+}

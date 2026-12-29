@@ -1,0 +1,12 @@
+{
+  "operation_id": "9ee72cdf9eb04813aecf7984ed9dee9b",
+  "stage": "candidate overlay installation before controller override/loaded-module proof/browser testing",
+  "error": "FileExistsError",
+  "errno": 17,
+  "relative_directory": "overlay/workspaces",
+  "cause": "Four runtime files share overlay/workspaces; installer mkdir omitted exist_ok and fails on the third module",
+  "managed_dashboard_http500_observed_in_this_attempt": false,
+  "browser_tests_started": false,
+  "candidate_override_installed": false,
+  "cleanup_verified": true
+}

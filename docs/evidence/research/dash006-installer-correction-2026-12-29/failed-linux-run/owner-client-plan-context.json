@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-12-29T11:41:02.356397+00:00",
+  "authority": "Explicit owner approval of both published gated phases in the active conversation",
+  "review_commit": "651e66f2503cb208061b51f348abcd42bbc1bdc9",
+  "manifest_sha256": "aa50b080ddc88ed3e88b832c1ff3e0c1096817799fce9d42e8d5d7256c9a21d4",
+  "phase_order": [
+    "linux",
+    "macos"
+  ],
+  "macos_requires_full_linux_pass_and_cleanup": true,
+  "additional_retries": 0,
+  "merge_authorized": false,
+  "full_owner_acceptance": false
+}

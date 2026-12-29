@@ -1,0 +1,25 @@
+{
+  "validated_at": "2026-12-29T11:47:43.256743+00:00",
+  "corrected_plan_tests_passed": 99,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "installer_filesystem_cases_passed": 7,
+  "baseline_installer_cases": {
+    "failed": 5,
+    "passed": 2,
+    "valid_empty_and_existing_shared_directories": "Both reproduce FileExistsError before the correction"
+  },
+  "corrected_filesystem_cases": [
+    "all four exact modules on empty directory tree",
+    "all four exact modules with preexisting owned workspace directory",
+    "models corrupt hash rejects before any move",
+    "store corrupt hash rejects before any move",
+    "overlay symlink rejects without foreign writes",
+    "workspace symlink rejects without foreign writes",
+    "existing module target never overwritten"
+  ],
+  "source_candidate_unchanged": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "four_module_fresh_process_import_test_passed": true,
+  "new_provider_starts": 0,
+  "full_owner_acceptance": false
+}

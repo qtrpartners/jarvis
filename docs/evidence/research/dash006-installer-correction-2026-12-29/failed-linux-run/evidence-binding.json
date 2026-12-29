@@ -1,0 +1,17 @@
+{
+  "original_review_commit": "651e66f2503cb208061b51f348abcd42bbc1bdc9",
+  "original_manifest_sha256": "aa50b080ddc88ed3e88b832c1ff3e0c1096817799fce9d42e8d5d7256c9a21d4",
+  "original_owner_plan_was_explicitly_approved": true,
+  "execution_sha256": "f6b7d984926ce5959db1833d72afe1339458138f0028f783b941a4db702abbf1",
+  "retained_files": {
+    "execution.json": "f6b7d984926ce5959db1833d72afe1339458138f0028f783b941a4db702abbf1",
+    "candidate-ci-clearance.json": "f6c6e38f9e695a84415e0a9173ed24d9dc6664cc69054b60aaf77e1b454f7653",
+    "disk-preflight.json": "ee4a6d3002d7044b25567235b92151513a6fee1c3d2cf0912efd01ad071d7b57",
+    "final-owned-cleanup.json": "7be509314e09bd79b6e5588133f8398092f7b76b8663a8e562703f57c1018247",
+    "final-client-cleanup.json": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8",
+    "stopped-vm-readback.json": "f978649eb140a091b4e15e6fbd1315e81ad8829df23b8f1a1dc3597e82ae6ba1",
+    "restored-stopped-vm.json": "a7be4c1d77dfdda26c8c299ea6a4507cc7115d2b1671208802d6390b5e0f5310"
+  },
+  "raw_private_logs_or_backups_included": false,
+  "full_owner_acceptance": false
+}
