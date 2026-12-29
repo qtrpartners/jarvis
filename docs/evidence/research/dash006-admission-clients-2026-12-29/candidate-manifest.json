@@ -1,0 +1,212 @@
+{
+  "frozen_at": "2026-12-29T05:01:48.321120+00:00",
+  "scope": "Preparation only: corrected four-module Linux and native macOS qualification plan; explicit 6600-second/two-start owner approval required",
+  "candidate_revision": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "runtime_app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "runtime_app_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "profile_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "prior_conservative_seconds": 4118,
+  "maximum_run_seconds": 1000,
+  "extra_stop_readback_reservation_seconds": 120,
+  "original_node_seconds_ceiling": 3600,
+  "test_stop_seconds": 880,
+  "incremental_cap_usd": 2,
+  "required_pr_checks_success": 50,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backups_accessed": false,
+  "owner_acceptance": false,
+  "controller_source_files": {
+    "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
+    "jobs/common/workspaces/hub.py": "controller_workspace_hub.py",
+    "jobs/common/workspaces/models.py": "controller_workspace_models.py",
+    "jobs/common/workspaces/store.py": "controller_workspace_store.py"
+  },
+  "controller_modules": {
+    "jobs.common.dashboard.hub": {
+      "path": "overlay/dashboard/hub.py",
+      "sha256": "9a5d91b6adb2b448338eb6cf4a66b2abcba9e9c2356ea821a6881fa864269831"
+    },
+    "jobs.common.workspaces.hub": {
+      "path": "overlay/workspaces/hub.py",
+      "sha256": "5f382d5c940696545932874d73c2992f5d4b4d4cd72921bdcc3dc38d4655144b"
+    },
+    "jobs.common.workspaces.models": {
+      "path": "overlay/workspaces/models.py",
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "jobs.common.workspaces.store": {
+      "path": "overlay/workspaces/store.py",
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    }
+  },
+  "payload_files": [
+    "provider_control.py",
+    "browser_probe.py",
+    "observed_hub.py",
+    "observed_serve.py",
+    "browser_bootstrap.py",
+    "linux_case.py",
+    "connect_proxy.py",
+    "component_service.py",
+    "controller_dashboard_hub.py",
+    "controller_workspace_hub.py",
+    "candidate_hub.py",
+    "candidate_serve.py",
+    "exception_observer.py",
+    "controller_workspace_models.py",
+    "controller_workspace_store.py"
+  ],
+  "files": {
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 37301,
+      "sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534"
+    },
+    "candidate_hub.py": {
+      "bytes": 2292,
+      "sha256": "4455f7a6042715d36b2abe92495e6f34058ddfa4253ce1de04c90c947e72f976"
+    },
+    "candidate_serve.py": {
+      "bytes": 759,
+      "sha256": "26b25ed089301a44fdffef9f48848fce1a552472c4dd3f0d8002c35b9b289e51"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "controller_dashboard_hub.py": {
+      "bytes": 24109,
+      "sha256": "9a5d91b6adb2b448338eb6cf4a66b2abcba9e9c2356ea821a6881fa864269831"
+    },
+    "controller_workspace_hub.py": {
+      "bytes": 25262,
+      "sha256": "5f382d5c940696545932874d73c2992f5d4b4d4cd72921bdcc3dc38d4655144b"
+    },
+    "coordinator_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "execute_candidate.py": {
+      "bytes": 23845,
+      "sha256": "a1bcb161859e376a555efdc3ba402b17f756e47d361b3439ca3ba0f37552477e"
+    },
+    "linux_case.py": {
+      "bytes": 12218,
+      "sha256": "eaf3f3cb0704cd826fb14c59d8d072a3e0e3b3992585c3bb1574671b9d135ffa"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "provider_control.py": {
+      "bytes": 7524,
+      "sha256": "08ec91dbcba3890d063c34f12f351f1549d56f7e2ab5fd02c85507fa1db67a78"
+    },
+    "test_candidate_guards.py": {
+      "bytes": 4245,
+      "sha256": "eb3ce9d10d67b147a05fd8120c266ea0e7df4029d1bba88e8ff48034e72e36d1"
+    },
+    "test_candidate_loader.py": {
+      "bytes": 3300,
+      "sha256": "1bf95da24cfdb870ab77a70d99b841e4a263485343ee0a86af13849803666507"
+    },
+    "test_publication_response.py": {
+      "bytes": 2295,
+      "sha256": "0ac245b45250f7e912f56610dd8b30b2543a841f81b50e08f60f086eee155719"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1735,
+      "sha256": "37c58a94d135f4c0b906469648cacfbfe810fce0646185d3fade85a895f03a47"
+    },
+    "test_revocation_deadline.py": {
+      "bytes": 3526,
+      "sha256": "e5c6df1a014ed6107392a83cc55ddb3bf78bfae4042fed817566392734e1ee8e"
+    },
+    "exception_observer.py": {
+      "bytes": 2699,
+      "sha256": "b652e7c5d6368c9ffa7c671212055ea207df3fae659e257400136b712caea813"
+    },
+    "test_exception_observer.py": {
+      "bytes": 1123,
+      "sha256": "e15133122de83fecbb946c6b77f93678ad0b344e0a1918d2f2a4ff2a8e99a490"
+    },
+    "test_owner_time_gate.py": {
+      "bytes": 1642,
+      "sha256": "5f226f442c3cc6212b93eea7977b745ecae1e40ed42b1cd877d5414a15b5883c"
+    },
+    "test_denial_deadline.py": {
+      "bytes": 4596,
+      "sha256": "b98e075b1e54c10239fb32008cb2f3518854d2e83e03b62d684a1f1fc9b54cc4"
+    },
+    "test_native_authorization_contract.py": {
+      "bytes": 5032,
+      "sha256": "9ec2e8d0d7ea295f933b0e7404c23fd654cd16c218d03f5e52330386f853599e"
+    },
+    "mac_clients.py": {
+      "bytes": 15113,
+      "sha256": "b51c1acadc77474f3cec44c87b85f2b586cd1ec55e4bb3e351afb7790d3ce93c"
+    },
+    "mac_profile_trust.py": {
+      "bytes": 4799,
+      "sha256": "8562716a19c7ecfa6e1b26e61607081d7b80349c73897291d7b5044b8950b67b"
+    },
+    "controller_workspace_models.py": {
+      "bytes": 7938,
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "controller_workspace_store.py": {
+      "bytes": 11016,
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    },
+    "test_client_plan.py": {
+      "bytes": 7682,
+      "sha256": "de1cc11c7378c3b75edfedbd603558a076e92219ce4d601cee94c28348a8c650"
+    },
+    "test_actual_modules.py": {
+      "bytes": 2745,
+      "sha256": "c324bcab22d3a7eb6dbedd70205a085f44a832303ff7de39c2f085608e543cb3"
+    },
+    "test_managed_post_failure.py": {
+      "bytes": 2306,
+      "sha256": "7a514ed8e1a6b8fdda9e3528ba53b8f4ae676a4afeaa28bb133d73d9d9ec0180"
+    }
+  },
+  "previous_operation": "ab7fb86b280744f7b51b200838cebc3e",
+  "qualification_correction": "Four-module native-admission/snapshot correction dc6188a. Linux then macOS, exact before/after native authorization, normal TLS, profile-only CA trust, sandboxed native Chrome, bounded cleanup. No new run or owner acceptance granted.",
+  "previous_manifest_sha256": "76bee12ed49484969f2ce8de5341ce62fd03009f6df1da0bcc4b13cb3b7d0cf0",
+  "exception_observer": true,
+  "proposed_reserved_total_seconds": 6358,
+  "approved_node_seconds_ceiling": 4800,
+  "maximum_plan_starts": 2,
+  "phase_order": [
+    "linux",
+    "macos"
+  ],
+  "proposed_node_seconds_ceiling": 6600,
+  "owner_client_plan_granted": false,
+  "declared_clients": {
+    "linux-firefox": "146.0.1",
+    "linux-chrome": "159.0.8154.112",
+    "macos-arm64-firefox": "146.0.1",
+    "macos-arm64-chrome": "159.0.8154.113"
+  },
+  "validation": {
+    "plan_tests_passed": 92,
+    "subtests_passed": 2,
+    "ruff_passed": true,
+    "provider_starts": 0,
+    "owner_acceptance": false
+  }
+}

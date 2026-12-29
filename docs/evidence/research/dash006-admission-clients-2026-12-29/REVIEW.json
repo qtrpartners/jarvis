@@ -1,0 +1,40 @@
+{
+  "prepared_at": "2026-12-29T05:07:05.127456+00:00",
+  "status": "unexecuted-awaiting-owner-resource-approval",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "aa50b080ddc88ed3e88b832c1ff3e0c1096817799fce9d42e8d5d7256c9a21d4",
+  "source_archive_sha256": "8ce7c77e1bc692369268ec34a59f1b2227d046f1dfdf47f800bb425c970753f5",
+  "source_archive_bytes": 66169,
+  "validation": {
+    "plan_tests_passed": 92,
+    "subtests_passed": 2,
+    "ruff_passed": true,
+    "provider_starts": 0,
+    "owner_acceptance": false
+  },
+  "previous_operation": "ab7fb86b280744f7b51b200838cebc3e",
+  "previous_conservative_seconds": 4118,
+  "existing_approved_ceiling_seconds": 4800,
+  "existing_remaining_seconds": 682,
+  "proposed_ceiling_seconds": 6600,
+  "maximum_starts": 2,
+  "maximum_provider_seconds_per_phase": 1000,
+  "test_stop_seconds": 880,
+  "stop_readback_reservation_per_phase_seconds": 120,
+  "worst_reserved_total_seconds": 6358,
+  "phase_order": [
+    "linux",
+    "macos"
+  ],
+  "macos_requires_full_linux_pass_and_verified_cleanup": true,
+  "incremental_cap_usd": 2,
+  "retained_quote_model_total_usd": 1.9162009093,
+  "cost_is_invoice": false,
+  "gcp_allocation_usd": 11,
+  "combined_allocation_usd": 25,
+  "cleanup_reserve_usd": 5,
+  "new_start_authorized": false,
+  "owner_acceptance": false,
+  "windows_held": true,
+  "safari_remote_automation": "Disabled"
+}

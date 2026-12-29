@@ -1,0 +1,179 @@
+{
+  "reviewed_at": "2026-12-29T05:07:05.127456+00:00",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "native_cases_passed": 9,
+  "clients": [
+    {
+      "browser": "firefox",
+      "client": {
+        "browser": "firefox",
+        "browser_version": "146.0.1",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {
+        "network.notify.changed": false
+      },
+      "artifact_binding": {
+        "artifact_id": 18115172923,
+        "archive_sha256": "8571c19e354d9de2898b5f6b63557d7f5ff9a4422c6d6a7185ce622dfdaf1a00",
+        "digest_verified": true,
+        "names": [
+          "dashboard-native-load.json",
+          "dashboard-native-slice.json",
+          "dashboard-release-transaction.json",
+          "native-linux-tests.xml"
+        ]
+      },
+      "junit": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "scope": "synthetic local Linux Hub and two app viewers",
+      "qualified_slice": true,
+      "ten_viewer_functional_slice": true,
+      "performance_qualified": false,
+      "qualified_release_transaction": true,
+      "publish_reopen_seconds": [
+        32.077,
+        32.352
+      ],
+      "rollback_reopen_seconds": [
+        29.94,
+        31.316
+      ],
+      "native_denial_update_and_rollback": true,
+      "group_revocation_seconds": 1.302,
+      "source_policy_revocation_seconds": 1.056,
+      "unpublish": true,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "provider_acceptance": false,
+      "service_acceptance": false
+    },
+    {
+      "browser": "chrome",
+      "client": {
+        "browser": "chrome",
+        "browser_version": "159.0.8154.112",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {},
+      "artifact_binding": {
+        "artifact_id": 18115014332,
+        "archive_sha256": "1973f8db4e4ad7f3376c47f9919558d0cad196771cdfb61249e8b63604404fa0",
+        "digest_verified": true,
+        "names": [
+          "dashboard-native-load.json",
+          "dashboard-native-slice.json",
+          "dashboard-release-transaction.json",
+          "native-linux-tests.xml"
+        ]
+      },
+      "junit": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "scope": "synthetic local Linux Hub and two app viewers",
+      "qualified_slice": true,
+      "ten_viewer_functional_slice": true,
+      "performance_qualified": false,
+      "qualified_release_transaction": true,
+      "publish_reopen_seconds": [
+        24.385,
+        20.607
+      ],
+      "rollback_reopen_seconds": [
+        25.833,
+        21.713
+      ],
+      "native_denial_update_and_rollback": true,
+      "group_revocation_seconds": 2.2,
+      "source_policy_revocation_seconds": 1.06,
+      "unpublish": true,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "provider_acceptance": false,
+      "service_acceptance": false
+    },
+    {
+      "browser": "chromium",
+      "client": {
+        "browser": "chromium",
+        "browser_version": "145.0.7632.6",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {},
+      "artifact_binding": {
+        "artifact_id": 18114283977,
+        "archive_sha256": "8db8579f8d42c2034c76bf4d9bd101df85dc3f6c7794aa9b39999a3a220817b7",
+        "digest_verified": true,
+        "names": [
+          "dashboard-native-load.json",
+          "dashboard-release-transaction.json",
+          "dashboard-native-slice.json",
+          "native-linux-tests.xml"
+        ]
+      },
+      "junit": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "scope": "synthetic local Linux Hub and two app viewers",
+      "qualified_slice": true,
+      "ten_viewer_functional_slice": true,
+      "performance_qualified": false,
+      "qualified_release_transaction": true,
+      "publish_reopen_seconds": [
+        21.879,
+        20.181
+      ],
+      "rollback_reopen_seconds": [
+        19.938,
+        19.922
+      ],
+      "native_denial_update_and_rollback": true,
+      "group_revocation_seconds": 0.819,
+      "source_policy_revocation_seconds": 0.926,
+      "unpublish": true,
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "provider_acceptance": false,
+      "service_acceptance": false
+    }
+  ],
+  "default_profile_GCP_Firefox_qualified": false,
+  "full_owner_acceptance": false
+}

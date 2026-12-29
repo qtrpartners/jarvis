@@ -4,6 +4,18 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
+Latest checkpoint, December29: PR160 candidate `dc6188a` passes all50 fresh CI
+checks and all nine native Linux browser cases. The approved900-second GCP retry
+on the previous subject reproduced rollback POST500 at native concurrency
+admission; the captured cause and a separately reproduced cleanup snapshot race
+are corrected with retained regression evidence. Exact four-module private-GCP
+qualification remains open. See the [current review and prepared client plan](
+evidence/research/dash006-admission-clients-2026-12-29/REVIEW.md) for the current
+matrix, signed native Chrome prerequisite, CI bindings and resource approval gate.
+The VM is stopped, usage is4118/4800 conservative seconds, Safari automation is
+Disabled and Windows remains held. Full owner acceptance is pending. Older
+checkpoints below are historical where superseded by this review.
+
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
 retry after macOS runner capacity recovered. Those runs retain application
