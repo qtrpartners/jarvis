@@ -79,7 +79,7 @@ or credential into another environment.
 | Production | Separate inspection profile/window | Separate inspection viewer or qualified restricted editor | Deployed source and signed digest, read-only code/config metadata/logs and explicitly granted database inspection; registered approved batch runs only. No arbitrary terminal, tasks, debugger execution, writes, installs or Git write authority. |
 
 TEAM-001's project hub consumes these contracts and extends the narrower P9
-launch/status/run console with cross-object discovery and the study workflow.
+launch/status/run console with cross-object discovery and optional study tools.
 TEAM-003 uses the same source/environment/run context for agent tools, with
 explicit capabilities rather than inherited model/GitHub/cloud credentials.
 

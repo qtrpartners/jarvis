@@ -17,6 +17,14 @@ force; this plan introduces no replacement duration or observation calendar.
 
 ## Outcome and scope
 
+Design for individual, segregated and joint work. Users can adopt each capability
+independently through the UI, API or supported agent tools. There is no prescribed
+team journey, minimum participant count, research sequence or team acceptance
+gate. Questions, protocols, discussions and method reviews are optional tools;
+using notebooks, IDEs, runs or dashboards does not require creating these records.
+Teams may configure their own templates, statuses and review policies. Keep
+authorization, data integrity and operational safeguards at the platform boundary.
+
 A team member can discover a project, understand its research question, obtain
 approved access, inspect the evidence, reproduce a finding and continue the work.
 The same project context connects notebooks, IDEs, an approved agent harness,
@@ -63,13 +71,14 @@ leak through an unfiltered index. Revocation invalidates derived access; downloa
 copies cannot be recalled. Cross-environment links open the appropriate fixed
 origin/profile, never reuse a live kernel or credential across environments.
 
-Study versions bind question, hypothesis, declared assumptions, accountable owner,
-evaluation protocol and evidence links. Supported lifecycle states include draft,
-in review, accepted, rejected, inconclusive, superseded and archived. Findings
-include negative results, limitations and review rationale. Changing accepted
-evidence creates a new version; an input correction or revoked approval can mark
-a finding stale without rewriting the historical record. Source code, signatures,
-grants, experiment metrics and methodological conclusions remain distinct facts.
+Study records can link questions, hypotheses, assumptions, protocols and evidence
+as needed. Offer configurable fields, lifecycle states and templates, with optional
+examples such as draft, in review, accepted, inconclusive and archived. Support
+negative results and limitations without requiring a particular conclusion or
+review sequence. Preserve version history and evidence references; expose stale
+references after source corrections. Method-review decisions are recorded only
+when requested under a team's chosen policy. Source code, signatures, grants,
+experiment metrics and methodological conclusions remain distinct facts.
 
 Apply existing native identities, least-privilege database roles, publication
 retention/holds and owner-approved export/disclosure rules. Document content,
@@ -78,22 +87,22 @@ No document/model workflow bypasses the database-only market-input boundary.
 Treat retrieved documents, comments and tool responses as untrusted content;
 they cannot grant permissions, change governance or authorize tool execution.
 
-## Ordered deliverables and blocking acceptance
+## Planned capabilities and dependencies
 
 All statuses below are **planned**. Estimates are incremental person-hours for
-implementation, focused qualification, documentation and the joined P11 scenario;
+implementation, technical verification and documentation;
 they are not observed durations or committed dates.
 
-| ID / prerequisites | Accountable owner and smallest deliverable | Blocking acceptance | Hours |
-|---|---|---|---:|
-| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | Platform/product: project registry, permission-aware project hub and cross-object search; published API schemas and supported client contract | Alice finds authorized source, data, runs, reports and dashboards from one project; Bob sees only granted objects; a third user learns no restricted title/snippet/count. Open uses the exact object version/environment. Authority outage, stale index, deletion/revoke, pagination and complete index rebuild/restore preserve those rules. All joined P11 journeys below pass before hub completion. | 100–160 |
-| TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records and lifecycle transitions | Record accepted, negative and inconclusive findings with exact run/input/source evidence. Stale/concurrent updates fail; accepted history is immutable; source correction marks affected findings stale. A reviewer can reproduce the linked result after author workspace loss without substituting new inputs. | 60–100 |
-| TEAM-003 / TEAM-001/002 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness | An individually authorized harness selects the exact project/environment/runtime, edits reviewed development source, controls the selected Jupyter or Marimo session, runs tests/durable research and opens an allowed branch/PR. Wrong-user/kernel/project/environment/repository, expired/revoked scope, unapproved disclosure and production arbitrary-write/run requests fail. Concurrent human edits use revision checks; notebook/run disconnect and token revocation recover safely. No controller/model/GitHub secret enters notebook source, browser URLs or unrelated kernels. | 120–200 |
-| TEAM-004 / TEAM-001/002, existing publication review | Research/product: version-bound artifact comments, annotations, mentions, review requests and resolution | Two users discuss a specific chart/run/report/dashboard version; each annotation retains source anchor and attribution. Updates show an explicit old-version anchor or stale link. Unauthorized mention, forged attribution, XSS/unsafe links, private attachment and revoked-user reads are denied. Closing a discussion never supplies publication or method approval. | 60–100 |
-| TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | A new member requests scoped project/dataset/compute access, receives only owner-approved entitlements and can inspect request/denial status. Group removal disables applicable sessions, queued deliveries and new access within an accepted bound. Ownership/backup transfer, owner departure, stale directory data, sync outage, duplicate requests and expired grants leave recoverable explicit states without self-approval or privilege expansion. | 80–140 |
-| TEAM-006 / TEAM-001; REX-004/005 data/disclosure/retention controls | Research knowledge + data/security: authorized document/paper/note library, versioned extraction, search and citations | Ingest only authorized uploads/connected sources; retain original/version/hash, extraction status and citation anchors. Find an authorized passage and resolve it to the exact original after restore. Scanned/malformed files fail explicitly; restricted originals, snippets, embeddings if used, caches and citations obey current grants. A revoked user cannot retrieve content through search, an agent or background indexing. | 80–140 |
-| TEAM-007 / TEAM-002/004/005/006/008 event producers; existing audit | Product/operations: opt-in subscriptions, in-app inbox, bounded delivery outbox and configurable approved channel adapters | Run completion, review request, dataset correction, stale finding and dashboard release events reach only subscribed, currently authorized recipients. Recheck scope at enqueue and delivery; deduplicate retries, preserve causal version and handle revoked/group-changed users, outage/replay, unsubscribe, rate limits and retention. No sensitive title/body in an unauthorized external notification; research messages do not activate deferred infrastructure paging. | 40–70 |
-| TEAM-008 / TEAM-002/004 and existing run/point-in-time/publication contracts | Research/method owner: versioned evaluation protocols, baselines, sensitivity/comparison records and independent method-review gates | Declare protocol/version and metrics before the designated evaluation, bind approved dataset/window/seed/runtime identities, compare baseline and sensitivity cases, and retain negative/inconclusive decisions. Protocol changes require a new version; missing input/evaluation metadata fails explicitly. Input correctness or report approval alone cannot mark a study method-accepted. A separately authorized reviewer records the decision and limitations against the exact evidence. | 60–100 |
+| ID / technical prerequisites | Accountable owner and deliverable | Hours |
+|---|---|---:|
+| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | Platform/product: project registry, permission-aware project hub and cross-object search; published API schemas and supported client contract | 100–160 |
+| TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
+| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
+| TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
+| TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | 80–140 |
+| TEAM-006 / TEAM-001; REX-004/005 data/disclosure/retention controls | Research knowledge + data/security: authorized document/paper/note library, versioned extraction, search and citations, usable independently of studies or reviews | 80–140 |
+| TEAM-007 / existing audit and enabled event producers | Product/operations: opt-in subscriptions, in-app inbox, bounded delivery outbox and configurable approved channel adapters; integrate each producer independently | 40–70 |
+| TEAM-008 / versioned evidence/run references; TEAM-002/004 integration where used | Research/method owner: optional versioned evaluation protocols, baselines, sensitivity/comparison records and configurable method-review tools | 60–100 |
 
 ### Delivery sequence
 
@@ -102,8 +111,8 @@ Use an existing approved synthetic notebook/run/report to demonstrate the hub;
 do not build every frontend before proving authority and reference integrity.
 Then qualify TEAM-003's external harness connection while TEAM-004/005 extend
 review and membership. TEAM-006 and TEAM-008 can proceed after their contracts;
-TEAM-007 integrates their emitted events. Complete the joined scenario after all
-eight capabilities, P9 launch/run behavior and applicable P10 clients are qualified.
+TEAM-007 integrates each available event producer independently. These are
+engineering dependencies, not a required order of use by researchers.
 
 The first three capabilities are the initial product priority, not an exemption
 for the remaining five. P11 foundations may start alongside P8–P10; final release
@@ -144,42 +153,25 @@ and safe cancellation with synthetic data first. No implicit conversation-memory
 ingestion, broad credential forwarding or automatic model-side training is part
 of linking the environment.
 
-## Joined team acceptance scenario
+## Technical verification
 
-1. Alice creates a project and question, records assumptions, declares the first
-   evaluation protocol and links approved literature/data versions. An unrelated
-   user cannot discover restricted metadata.
-2. She opens the selected Jupyter/Marimo/IDE workspace from the hub, connects the
-   approved harness under scoped authority and commits reviewed source. The
-   harness runs tests and submits a durable study; closing the client preserves
-   the run and its accountable identity/cost record.
-3. Alice records a positive and a negative/inconclusive finding with exact
-   manifests, baseline/sensitivity evidence and documented limitations. An
-   independent reviewer annotates one artifact version and records a method
-   decision. Report/dashboard publication still needs its own applicable review.
-4. Bob discovers the project, requests approved access, receives the allowed
-   dataset/compute roles and reproduces the designated finding from retained
-   source/runtime/input identities. He continues on his own workspace/branch;
-   no author credential or private home is copied. Run, document and dashboard
-   references remain inspectable in the same project.
-5. A dataset correction marks dependent current findings stale, retains original
-   evidence and queues one subscribed notification. Remove Bob's group access
-   before delivery; neither the message nor cached search/agent result may leak
-   the protected object. A remaining authorized member continues working.
-6. Revoke an agent connection, attempt an unauthorized repository/production
-   operation and simulate directory/index/delivery failure. Each fails within its
-   declared bound, leaves auditable status and cannot broaden authority.
-7. Transfer ownership, remove the former owner, lose an owned workspace and
-   restore project/study/document/comment/event metadata plus source references
-   from backup. Rebuild the index under current grants. Reproduce the retained
-   result; restore must not resurrect revoked access or deliver stale private mail.
+Verify capabilities independently and at their API/adapter boundaries. Cover
+individual use, selectively shared resources and joint use without requiring a
+specific participant count or end-to-end team script. Check that users can omit
+study records, reviews and subscriptions while using notebooks, IDEs and runs.
+Configuration changes must preserve existing records and version references.
 
-Repeat the exposed flows against each declared client/provider boundary using
-existing P8–P10 fixtures and operating records where applicable. Run native
-authority/browser/adapter and fault tests for P11's changed surfaces rather than
-claiming coverage from old component receipts. First integration target is GCP;
-AWS/Azure capability claims require the relevant native controls. Shared base
-provider/tenancy/IDE implementation remains counted once.
+Verify current object permissions, revocation, conflict handling, document/citation
+integrity, bounded queues/retries and backup/index recovery. Exercise expired or
+wrong-scope agent credentials, malformed documents, unsafe annotations, directory
+outages and notification replay. Restore must preserve current grants, version
+history and delivery idempotency. These are technical platform checks, not
+requirements for a team's research process or approval of its conclusions.
+
+Use existing P8–P10 fixtures where applicable and qualify changed client/provider
+surfaces directly. First integration target is GCP; AWS/Azure capability claims
+require the relevant native controls. Shared provider/tenancy/IDE implementation
+remains counted once.
 
 ## Threat, operations and verification contract
 
@@ -188,7 +180,7 @@ provider/tenancy/IDE implementation remains counted once.
 | Search, comments or notifications disclose a revoked object | Current per-object authority on all derived surfaces, index/cache/outbox invalidation, native deny tests and bounded revocation telemetry |
 | Agent spoofs project/user or uses content as instructions | Bound capabilities and trusted context, input/revision validation, untrusted-content fixtures, repository/production negatives and independently enforced tool budgets |
 | Self-service request or directory sync grants excessive access | Owner-controlled approvals, stable issuer/subject/group mapping, least-privilege native provisioning, reconciliation and stale/outage denial |
-| Evidence/protocol changes rewrite an accepted finding | Immutable versions, expected-version transitions, exact evidence linkage, separate reviewer authority and explicit supersession/staleness |
+| Evidence/protocol changes silently overwrite history | Immutable versions, expected-version updates, preserved evidence links and explicit supersession/staleness; review rules apply only where configured |
 | Document processing or event/index workers exhaust resources | File/page/size/parser/queue limits, isolated processing, cancellation/deadlines, admission/backpressure, retained failure status and measured cleanup |
 | Backup replay revives access or duplicate messages | Current-authority reconciliation before serving, retained generations/idempotency, held publication closure, controlled index rebuild and delivery replay tests |
 
@@ -222,7 +214,7 @@ restores compatible service/schema projections under current authority.
 | Decision | Owner / deadline |
 |---|---|
 | Project/study reference schemas, API/SSO integration, authoritative metadata versus rebuildable index | Platform/product + security / TEAM-001 foundation exit |
-| Method-review rubric, accepted-state transitions, comparison/statistical requirements and reviewer independence | Research/method owner / before TEAM-002/008 implementation |
+| Configurable study fields/statuses, optional method-review templates and extension API | Research/platform owner / TEAM-002/008 design; teams choose their own use and policies |
 | Reference harness, adapters/transport, model-data policy, broker authority and cross-repo ownership | Agent/workspace + security/data / before TEAM-003 implementation |
 | Directory/group authority, supported sync protocol, request delegation and ownership-transfer rules | Identity/security + operations / before TEAM-005 implementation |
 | Authorized document sources, parser/OCR versions, citation anchors, retention and optional semantic retrieval | Research knowledge + data/security / before TEAM-006 implementation |

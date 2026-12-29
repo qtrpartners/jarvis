@@ -7,9 +7,12 @@ references below are historical; cleanup, retention and technical targets remain
 
 Status: mandatory scope, implementation in progress; updated 2026-12-29. The
 [production plan](../PRODUCTION_PLAN.md) is the delivery authority. This document
-maps research items 1–19 to P8 acceptance and the eight integrated team additions
+maps research items 1–19 to P8 acceptance and the eight flexible research additions
 (items 20–27) to P11 / TEAM-001–008. The new additions are required and planned;
 see the [team research delivery plan](team-research-project-plan.md).
+P11 capabilities are independently usable for individual, segregated or joint
+work. Their technical verification does not impose a team acceptance scenario,
+research sequence, required study record or method-review process.
 Existing P5.8 functionality retains its local completion status; mandatory scope
 does not itself establish a new implementation, cloud receipt or production gate.
 
@@ -40,14 +43,14 @@ requires source/image/configuration identity and an acceptance evidence referenc
 | 17. Per-user tenancy | REX-006 / workspace + security | [Managed Linux component qualified](research-tenancy-qualification-2026-12-27.md): real individual logins and kernels, separate native UIDs/SQL identities/home/scratch, native quotas, peer denial, explicit source grants, revocation, restart/idle/TTL and verified source recovery. Both PostgreSQL versions pass 36 cases; the full suite passes 1,072. Production cloud IAM/storage rollout and integrated acceptance remain REX-008. |
 | 18. Real-time collaboration | REX-007 / workspace + research | [Managed Linux component qualified](research-collaboration-qualification-2026-12-27.md): two individually authenticated browser clients edit one maintained CRDT notebook, reconcile offline edits, retain authoritative immutable source, revoke a connected collaborator and restore into a new generation with stale-client denial. Shared rooms are edit-only; recovered source executes in a private kernel. PostgreSQL 16/17 each pass 26 cases; full suite passes 1,098. Production/provider integration remains REX-008. |
 | 19. Live Marimo dashboards | REX-009 / workspace + research + security/data + operations | Required, in progress: deliver [DASH-001–006](marimo-dashboard-project-plan.md). Merged PR #156 implements native publication/release/group/gateway/data control after explicitly approved prerequisite #154; its 46/46 premerge checks and five fixed-host/private-TLS ten-viewer batches pass; [approved deployment and recovery qualification](dashboard-gcp-qualification-2026-12-28.md) retain passed human integration/provider recovery, approved #157 CI correction and passing full observer qualification, with normal CI/release, remaining technical/client/provider and owner gates still required; [retained proof and open gates](research-integrated-acceptance-status-2026-12-27.md) separate that scope from service acceptance. Reviewed immutable `marimo run` apps require stable authenticated HTTPS URLs, direct-user/group grants, current membership and revocation, approved read-only disclosure, isolated viewer state, bounded quotas/costs, update/unpublish/rollback and host-loss recovery. Require technical staging qualification, explicit owner acceptance and REX-008 native provider acceptance; both mandatory five-day pilots were withdrawn on December 28. |
-| 20. Unified project hub/search | TEAM-001 / platform + product | Required, planned: connect project owners, Git/source, workspaces, datasets, runs/tracking, reports, documents and dashboards through stable IDs and a versioned API. Two users discover/open only currently authorized versions; restricted titles/snippets/counts do not leak; stale references and authority outages stay explicit; index rebuild/restore preserves grants. Extends P9's narrower console. |
-| 21. Research lifecycle | TEAM-002 / research + platform | Required, planned: version question/hypothesis/assumptions/protocol/findings/decision, including negative and inconclusive results, with exact evidence links. Concurrent/stale mutation fails; accepted history is immutable, corrections mark current findings stale and a second researcher reproduces the recorded result. |
+| 20. Unified project hub/search | TEAM-001 / platform + product | Required, planned: connect project owners, Git/source, workspaces, datasets, runs/tracking, reports, documents and dashboards through stable IDs and a versioned API. Discovery/open uses current per-object authority; restricted titles/snippets/counts do not leak; stale references and authority outages stay explicit; index rebuild/restore preserves grants. Extends P9's narrower console. |
+| 21. Research lifecycle | TEAM-002 / research + platform | Required capability, planned: optional versioned question/hypothesis/assumptions/protocol/findings/decision records, including negative and inconclusive results. Fields, states and templates are configurable; verify version integrity, concurrent/stale mutation handling and preserved evidence links without requiring a study record for notebook/run use. |
 | 22. Agent-harness connection | TEAM-003 / agent/workspace + security/data | Required, planned: one qualified reference harness with documented Jupyter/Marimo/file/run/IDE-context adapters and a scoped Git/GitHub broker. Exact project/user/environment/runtime, expiring capabilities, revision conflicts, repository/PR limits, disclosure and revocation tests pass; production restrictions and independent release approval remain. Selected Mos proposal requirements now belong here. |
 | 23. Artifact discussions/review | TEAM-004 / research + product | Required, planned: attributed comments, annotations, mentions, review requests and resolutions bound to exact artifact versions. Test stale anchors, malicious content, forbidden/private attachments and revoked-user reads; discussion resolution never supplies method or publication approval. |
 | 24. Self-service team/access lifecycle | TEAM-005 / identity/security + operations | Required, planned: accountable access-request routing, approved directory/group reconciliation, onboarding/offboarding and ownership transfer over existing native grants. Test stale/outage/duplicate/expired grants, removal during use and queued delivery, owner departure and denial of self-approval/privilege expansion. |
 | 25. Research document library | TEAM-006 / research knowledge + data/security | Required, planned: authorized uploads/connected sources, immutable original/extraction versions, search and resolvable citations. Test malformed/scanned document handling, size/work limits, unauthorized originals/snippets/derived indexes/agent retrieval and citation recovery after restore. No source licensing or market-data-input bypass. |
 | 26. Research subscriptions | TEAM-007 / product + operations | Required, planned: opt-in in-app inbox and approved delivery adapters for run/review/correction/stale-finding/dashboard events. Current scope at enqueue and delivery, deduplication, bounded retry/replay, unsubscribe and retention pass; revoked recipients receive no protected content. Infrastructure paging deferrals remain unchanged. |
-| 27. Methodology acceptance | TEAM-008 / research + method owner | Required, planned: declared versioned evaluation protocol, baselines, metrics, sensitivity/comparison evidence and independent reviewer decision. Bind exact approved input/source/runtime/run identities; changed protocols get a new version; missing metadata stays missing, and a report/data validation cannot supply method acceptance. |
+| 27. Optional methodology/review tools | TEAM-008 / research + platform | Required capability, planned: support optional versioned protocols, baselines, metrics, sensitivity/comparison evidence and review decisions linked to evidence. Teams choose timing, fields and review policies; verify version/reference integrity and optional use. No team method-acceptance gate; missing metadata remains explicit. |
 | Marimo alongside Jupyter | REX-001 / runtime + workspace | Deliver all JPR-024–030 gates from the [Marimo plan](marimo-project-plan.md), including frozen provider images, authenticated browser interaction, shared-code correctness, supervision, release/rollback and saved-source replacement/restore. |
 
 ## Dependency order
@@ -74,9 +77,10 @@ requires source/image/configuration identity and an acceptance evidence referenc
 6. Start TEAM-001's thin project/reference/authority API and TEAM-002 lifecycle
    with existing qualified fixtures. Prioritize TEAM-003's scoped harness/broker
    connection, while TEAM-004/005 add review and access lifecycle. Deliver the
-   library and method gates, then their notification producers/consumers. P11
-   foundations may proceed alongside P8–P10; final team acceptance consumes their
-   qualified editor/run/client controls and all eight TEAM deliverables.
+   library and optional method tools, integrating event producers independently.
+   P11 foundations may proceed alongside P8–P10; technical integrations reuse
+   their qualified editor/run/client controls. This is an engineering sequence,
+   not a required order of use by researchers.
 
 P8 is a logical workstream; numbering does not require all AWS/Azure base parity
 to finish before GCP research implementation. P9 consumes the same identity,
@@ -84,7 +88,7 @@ workspace, image, database and durable-run contracts. Its browser gateway adds
 session/HTTP/WebSocket controls; notebook browser access alone is insufficient.
 P11 expands the product workflow over those controls. Its new metadata/search,
 agent and self-service surfaces require their own authority/fault tests; existing
-P8/P9 component receipts cannot be relabelled as integrated P11 acceptance.
+P8/P9 component receipts cannot substitute for P11 technical verification.
 
 ## Runtime and deployment rules
 
@@ -136,18 +140,12 @@ artifact recovery. Native resource checks include CPU, high-memory and accelerat
 profiles. Complete provider-specific acceptance and the required operating review;
 isolated component receipts do not substitute for this integrated scenario.
 
-For P11, Alice records a question/protocol and document citations in the project
-hub, connects the approved harness to the selected workspace, creates reviewed
-source and runs the study. Preserve positive, negative and inconclusive findings
-with exact baseline/sensitivity/run evidence and an independent method decision.
-Bob discovers the project, requests scoped access, reviews an artifact version,
-reproduces the result and continues in his own workspace/branch. Correct an input,
-mark dependent findings stale and queue one subscribed notification; remove Bob's
-membership before delivery and deny protected search/agent/message access while
-an authorized peer continues. Revoke the agent, reject a wrong-repository or
-production operation, transfer ownership and restore metadata/source references
-with an index rebuild under current grants. All eight TEAM rows must pass the
-[joined scenario](team-research-project-plan.md) for full project completion.
+P11 has no additional team acceptance scenario. Its eight capabilities remain
+required deliverables, with independent technical checks for permissions,
+revocation, version/reference integrity and recovery across exposed integrations.
+Users may omit studies, protocols, reviews and subscriptions while using
+notebooks, IDEs, runs and dashboards. See the
+[flexible capability plan](team-research-project-plan.md).
 
 The dashboard addition is estimated at 120–200 incremental engineering hours.
 Already completed P5.8 implementation, shared foundations, base provider parity

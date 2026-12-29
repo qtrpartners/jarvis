@@ -101,8 +101,9 @@ The [team research plan](docs/team-research-project-plan.md) adds P11 / TEAM-001
 a unified project hub/search, versioned research lifecycle, supported agent-harness
 and scoped GitHub connection, artifact discussions/reviews, controlled self-service
 membership/access, a document/citation library, research subscriptions/notifications
-and methodology acceptance gates. These are required, planned additions with
-separate acceptance evidence; existing runtime or portal primitives do not close them.
+and optional methodology/review tools. These are required, planned platform
+capabilities; their use is configurable. P11 imposes no prescribed team workflow
+or team acceptance gate. Existing runtime or portal primitives do not implement them.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
@@ -312,14 +313,15 @@ Jarvis is production-ready on GCP only when all of the following are true:
 - **Capacity-tested:** representative small and large jobs complete inside their
   resource and time budgets, and overload behavior is known.
 - **Research-complete:** section-12 items 1–19 and Marimo pass P8 functional,
-  access, recovery and operating gates; items 20–27 pass P11's joined team workflow,
-  authority, reproducibility, knowledge and methodology-review gates.
+  access, recovery and operating gates; items 20–27 are delivered with P11's
+  technical authority, integrity and recovery verification. P11 does not require
+  teams to follow a research sequence or obtain methodology acceptance.
 - **Workspace-complete:** required local desktop and browser IDE paths pass P9,
   including individual isolation and enforced production inspection boundaries.
 
 Research/workspace completion extends the baseline scope from 2026-12-22, with
-the P11 team workflow required as of 2026-12-29. Earlier single-user and component
-evidence remains limited to its accepted scope.
+the P11 flexible capabilities required as of 2026-12-29. Earlier single-user and
+component evidence remains limited to its accepted scope.
 
 ## 6. Delivery plan
 
@@ -1215,7 +1217,7 @@ maps every section-12 capability to one accountable work item and acceptance tes
 - **P8.8 / REX-008 — Integrated research/provider acceptance.** Complete the
   outstanding P5.8 cloud notebook-to-batch/reproduction, point-in-time and EFS
   qualification; exercise section-12 items 1–19 in GCP, then AWS and Azure.
-  P11 adds the joined team-product acceptance for items 20–27, reusing these
+  P11 adds the independently usable capabilities in items 20–27, reusing these
   native controls without changing the scope of historical P8 receipts.
   Preserve owner-approved exchange-calendar/corporate-action source contracts.
   JPR-023's calendar/version/action/universe implementation is
@@ -1370,6 +1372,10 @@ authority/disclosure; operations accepts lifecycle, capacity and recovery. Name
 assignees before implementation. Reuse P8 runtime, identity, provenance and
 publications, P9 environment/editor/run contracts and P10 client qualification.
 No implementation, deployment or operating acceptance is claimed by this addition.
+Support individual, segregated and joint work through independently usable
+capabilities and configurable fields, templates, statuses and review policies.
+Study records, protocols and method reviews are optional; notebooks, IDEs, runs
+and dashboards do not depend on following a prescribed research process.
 
 - **P11.1 / TEAM-001 — Unified project hub and search.** Provide one permission-aware
   project page connecting owners, source, workspaces, datasets, runs, tracking,
@@ -1378,8 +1384,9 @@ No implementation, deployment or operating acceptance is claimed by this additio
   snippets or counts. Extend P9's narrower launch/status console.
 - **P11.2 / TEAM-002 — Research lifecycle.** Version research questions, hypotheses,
   assumptions, evaluation protocols, evidence and decisions, including negative
-  and inconclusive findings. Bind exact source/input/run identities; preserve
-  accepted history and mark affected current findings stale after corrections.
+  and inconclusive findings. Offer configurable fields and states for optional
+  use. Preserve version history and exact evidence links; expose stale references
+  after corrections.
 - **P11.3 / TEAM-003 — Agent-harness and Git/GitHub integration.** Qualify one
   reference harness and documented Jupyter/Marimo/file/run/IDE-context adapters,
   with expiring per-user/project/environment capabilities and a scoped repository/
@@ -1401,20 +1408,16 @@ No implementation, deployment or operating acceptance is claimed by this additio
   in-app notifications and approved channel adapters for runs, reviews, corrections,
   stale findings and dashboard releases. Recheck audience at delivery; deduplicate,
   bound retries and respect unsubscribe/retention. Existing paging deferrals stand.
-- **P11.8 / TEAM-008 — Methodology acceptance.** Version declared evaluation
-  protocols, baselines, metrics, sensitivity/comparison evidence and independent
-  reviewer decisions. Missing evidence fails explicitly; data/run correctness and
-  report publication alone do not establish an accepted research conclusion.
+- **P11.8 / TEAM-008 — Optional methodology and review tools.** Support versioned
+  protocols, baselines, metrics, sensitivity/comparison evidence and review
+  decisions when users choose them. Teams configure their own policies; no
+  mandatory protocol timing, reviewer count or method-acceptance gate is imposed.
+  Missing metadata remains explicit rather than inferred.
 
-Exit gate: Alice records a question/protocol, uses the authorized workspace/harness
-to produce reviewed evidence and publishes a finding; Bob discovers it, obtains
-approved access, reviews and reproduces it, then continues on his own branch.
-Negative findings, document citations, method decisions and release references
-remain traceable. Group/agent revocation blocks every search/discussion/delivery/
-execution path; correction, ownership transfer and backup/index recovery preserve
-current authority and immutable history. All eight rows and exposed client/provider
-boundaries pass their declared functional, negative, fault and operating gates.
-The full platform requires P11 in addition to P0–P10. No new pilot duration is added.
+Verify each capability and its exposed API/adapter boundaries for authorization,
+version integrity, revocation and recovery, including use without studies or
+reviews. There is no prescribed team acceptance scenario. The full platform
+requires delivery of P11 in addition to P0–P10. No new pilot duration is added.
 
 ## 7. Verification matrix
 
@@ -1438,7 +1441,7 @@ The full platform requires P11 in addition to P0–P10. No new pilot duration is
 | Desktop IDEs | workspace manifest/dev-container and client configuration | VS Code, JetBrains and third-client edit/test/debug; environment and tunnel denial | pinned inspection, extension policy, revocation and workspace recovery |
 | Browser IDEs | gateway route/identity and browser editor contracts | authenticated HTTP/WebSocket, copied-link denial, reconnect, preview and expiry | active-session revocation, backend production denial, upgrades/rollback and restore |
 | Cross-platform clients | native macOS/Windows/Linux CLI, dependency isolation, path/permission/cancellation contracts | actual Desktop/WSL2/Engine and amd64/arm64 common journeys; qualified editor/browser matrix | supported-version evidence, reboot/persistence, upgrade/rollback, performance regression and cleanup |
-| Team project/research workflow | project/reference/API schemas, state transitions, current-authority search and immutable evidence | two-user discover/request/review/reproduce/continue journey; negative findings, citations and method decisions | ownership transfer, index/registry recovery, current-grant replay and operating acceptance |
+| Project/research capabilities | project/reference/API schemas, configurable fields/states, current-authority search and version history | independent capability/API checks; optional study/review usage; individual and shared access boundaries | ownership transfer, index/registry recovery and current-grant replay |
 | Agent and self-service authority | capability/revision/repository scopes, approved membership requests and disclosure limits | actual harness/notebook/run/PR connection; expired/revoked/cross-user/environment/model-disclosure denials | directory/broker outage, session revoke, recovery reconciliation and supported adapter matrix |
 | Knowledge, discussion and delivery | version-bound annotations/citations, content permissions, event/idempotency/retention | authorized search/agent retrieval, document faults and delivery-after-revoke denial | bounded ingestion/queues, restore/index rebuild, replay without duplicate or unauthorized notification |
 
@@ -1497,7 +1500,7 @@ reproducible build
   -> required research additions + isolated collaboration + shared dashboards (P8)
   -> desktop/browser workspace acceptance (P9)
   -> macOS/Windows/Linux lifecycle and architecture acceptance (P10)
-  -> integrated team project / knowledge / agent / review workflow (P11)
+  -> flexible project / knowledge / agent / optional review capabilities (P11)
   -> independent expanded AWS/Azure qualification + full project completion
 ```
 
@@ -1508,7 +1511,7 @@ apply before enablement.
 P10 setup/CLI/runtime work can start alongside these phases; final OS/client
 acceptance reuses their delivered features rather than duplicating implementation.
 P11 project/reference and research-record foundations can start alongside P8–P10.
-Its final joined journey depends on their qualified runtime/editor/client controls;
+Its integrations depend on their qualified runtime/editor/client controls;
 phase numbers do not require all frontend and provider work to run serially.
 
 Create the first work items in this order:
@@ -1580,8 +1583,8 @@ Create the first work items in this order:
     portability, compatibility CI and end-to-end release qualification under P10.
 28. `TEAM-001`–`TEAM-008` — deliver the required project hub, research lifecycle,
     agent/GitHub adapters, artifact discussions, controlled self-service access,
-    document library, notifications and method reviews under P11. Prove the joined
-    two-user discover/reproduce/continue and revoke/restore acceptance scenario.
+    document library, notifications and optional method-review tools under P11.
+    Verify technical integrations without prescribing a team research process.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1636,7 +1639,7 @@ The production release should leave behind:
 - qualified agent/notebook/IDE/GitHub adapter and capability matrices, self-service
   membership/access/ownership-transfer and revocation/recovery evidence;
 - authorized document citations, version-bound discussion/method reviews and opt-in
-  notification replay/retention evidence from the joined team research journey;
+  notification replay/retention evidence for the delivered capabilities;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and
@@ -1773,7 +1776,10 @@ Tier 1 exit criteria:
     [P8.9 / REX-009](docs/marimo-dashboard-project-plan.md); complete the active
     group-revocation and two-viewer journey in REX-008 provider acceptance.
 
-### Tier 4 — Required integrated team research workflow
+### Tier 4 — Required flexible research capabilities
+
+Deliver these as independently usable tools for individual, segregated or joint
+work. Teams choose their workflow and any study templates or review policies.
 
 20. **Provide a unified project hub and search.** TEAM-001 joins authorized project
     owners, repositories, workspaces, datasets, runs, experiments, reports,
@@ -1781,7 +1787,8 @@ Tier 1 exit criteria:
     per-object discovery/open permissions. Rebuild indexes from authoritative refs.
 21. **Record the research lifecycle.** TEAM-002 versions questions, hypotheses,
     assumptions, protocols, findings and decisions, including negative/inconclusive
-    results. Preserve exact evidence and review history; mark corrections stale.
+    results, through optional records and configurable fields/states. Preserve
+    evidence and version history; expose stale references after corrections.
 22. **Connect approved agent harnesses.** TEAM-003 binds a supported harness to the
     selected project/environment/runtime and Jupyter/Marimo/IDE source context,
     durable-run tools and scoped Git/GitHub actions. Enforce capability expiry,
@@ -1798,10 +1805,10 @@ Tier 1 exit criteria:
 26. **Support research subscriptions.** TEAM-007 delivers opt-in run/review/input/
     finding/dashboard events through an in-app inbox and approved adapters, with
     current recipient authority, deduplication, bounded replay and unsubscribe.
-27. **Require methodology acceptance.** TEAM-008 binds declared evaluation
-    protocols, baseline/sensitivity/comparison evidence and independent review to
-    the study version. Keep data correctness, publication and method acceptance
-    distinct; missing declared metadata or evidence cannot be inferred.
+27. **Offer methodology and review tools.** TEAM-008 supports optional versioned
+    protocols, baseline/sensitivity/comparison evidence and review decisions.
+    Teams choose when and how to use them; no platform-wide method-acceptance
+    gate applies. Missing metadata or evidence cannot be inferred.
 
 Before adopting an additional platform such as a table format, distributed execution
 engine, catalog UI, or feature store, document the measured limitation in the current
@@ -1863,13 +1870,14 @@ attention for setup, review and fixes is included rather than billing waiting ho
 | Self-service membership/access lifecycle (TEAM-005) | 80–140 |
 | Authorized research document library (TEAM-006) | 80–140 |
 | Subscriptions and notifications (TEAM-007) | 40–70 |
-| Methodology protocols/review (TEAM-008) | 60–100 |
+| Optional methodology/review tools (TEAM-008) | 60–100 |
 | **New P11 subtotal** | **600–1,010** |
 | **P11 allowance with 20% integration uncertainty, rounded** | **720–1,220** |
 
 These are planning estimates for new scope, not measured remaining effort. Reuse
 P8–P10 identity, runtime, provenance, storage and provider/client foundations once;
-the P11 allowance includes its changed-surface qualification and joined scenario.
+the P11 allowance includes technical verification of changed surfaces and
+integrations.
 Assume one reference harness/directory integration, a bounded document path and
 in-app plus a selected channel adapter. Re-estimate after the project/API,
 identity and agent ADRs. Do not add this allowance to the stale historical table
