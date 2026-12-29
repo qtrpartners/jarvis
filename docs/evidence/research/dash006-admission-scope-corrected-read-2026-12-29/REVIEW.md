@@ -1,5 +1,10 @@
 # One corrected read-only admission check
 
+Owner approved one manifest-bound250-second corrected read-only start, keeping
+all caps. [Receipt](owner-start.json), [context](owner-start-context.json).
+No automatic retry or workload/publication/browser/backup/source action is included.
+Preparation below is historical.
+
 **Prepared/frozen, approval required.** The [first metadata run](
 ../dash006-admission-ledger-read-result-2026-12-29/REVIEW.md) used the wrong scope:
 Codex queried stage, while the retained native configuration uses dev. It could
