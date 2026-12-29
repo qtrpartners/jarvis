@@ -1,18 +1,19 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: the [redirect diagnostic result](
-evidence/research/dash006-redirect-result-2026-12-29/REVIEW.md) passes early native/
-route403 but does not reproduce302. URLs and cookie flags match; at1.337s both old
-native rows remain. The diagnostic stopped before retirement, leaving the target
-unresolved. A [corrected read-only retirement follow-up](
-evidence/research/dash006-redirect-retirement-2026-12-29/REVIEW.md) is frozen with149
-tests/two subtests and helper Ruff; original5s verdict stays unchanged while tail
-observations continue up to20s. One400s start needs fresh approval; no cap increase.
-Usage6835/7400s, USD2.10; proposed7355s reservation leaves45s. All eight prior starts
-consumed; no further start authorized. Cleanup independently verified, VM stopped,
-PR160 dc6188a draft/all50 CI pass; Linux passes and older failures stay separate.
-Safari Disabled, Windows held and full owner acceptance open. Older checkpoints
-below are historical where superseded.
+Latest DASH-006 checkpoint, December29: Alice's [fresh redirect destination is observed](
+evidence/research/dash006-redirect-destination-2026-12-29/REVIEW.md): four302 responses
+at3.292–3.778s exactly match the canonical Hub `/hub/user/<viewer-account>/dashboard/health`
+prefix target. Native authorization is403 for both old sessions; Bob's old route
+returns403 at0.314s. The source-supported teardown fallback returns302 instead of
+the required explicit denial. No query/fragment construction fault is seen.
+Overall client timeout interrupts at3.875s, before the5s verdict and20s tail finish;
+no exact row/proxy removal time is claimed. Next fix is scoped explicit denial at
+Hub fallback, preserving native authority and exact status/deadline gates; no
+production code or qualification rerun occurs here. Cleanup independently verified;
+VM stopped/original scheduling restored. Usage7167/7400s, USD2.10; nine starts
+consumed,233s remain and no further start is authorized. `dc6188a` retains50 passing
+CI and both full Linux journeys; PR draft, missing clients/full owner acceptance
+open. Safari Disabled, Windows held. Older checkpoints below are historical.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,

@@ -1,0 +1,291 @@
+{
+  "candidate_revision": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "runtime_app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "runtime_app_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "profile_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "controller_source_files": {
+    "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
+    "jobs/common/workspaces/hub.py": "controller_workspace_hub.py",
+    "jobs/common/workspaces/models.py": "controller_workspace_models.py",
+    "jobs/common/workspaces/store.py": "controller_workspace_store.py"
+  },
+  "controller_modules": {
+    "jobs.common.dashboard.hub": {
+      "path": "overlay/dashboard/hub.py",
+      "sha256": "9a5d91b6adb2b448338eb6cf4a66b2abcba9e9c2356ea821a6881fa864269831"
+    },
+    "jobs.common.workspaces.hub": {
+      "path": "overlay/workspaces/hub.py",
+      "sha256": "5f382d5c940696545932874d73c2992f5d4b4d4cd72921bdcc3dc38d4655144b"
+    },
+    "jobs.common.workspaces.models": {
+      "path": "overlay/workspaces/models.py",
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "jobs.common.workspaces.store": {
+      "path": "overlay/workspaces/store.py",
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    }
+  },
+  "qualified_linux_manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "qualified_linux_operation": "82ce38ab3c4240feb47de67aef850ee0",
+  "frozen_at": "2026-12-29T15:56:31.078112+00:00",
+  "scope": "Prepared one400s Firefox update/retirement redirect diagnostic; no start authorized",
+  "prior_conservative_seconds": 6835,
+  "approved_node_seconds_ceiling": 7400,
+  "maximum_run_seconds": 400,
+  "test_stop_seconds": 280,
+  "extra_stop_readback_reservation_seconds": 120,
+  "worst_reserved_total_seconds": 7355,
+  "unreserved_headroom_seconds": 45,
+  "incremental_cap_usd": 2.1,
+  "previous_consumed_plan_starts": 8,
+  "maximum_plan_total_starts": 9,
+  "maximum_remaining_starts": 1,
+  "phase_order": [
+    "redirect-retirement-diagnostic"
+  ],
+  "required_pr_checks_success": 50,
+  "previous_operation": "fc7bc96cd07140d8bbe28e9c6fe37b41",
+  "previous_manifest_sha256": "5d3b45ecd69685c187974dda2fe3b0278c115044c8b219a37986988d957dd1b4",
+  "previous_execution_path": "redirect-diagnostic-plan/runs/candidate-qualification-macos-4621acfccca846259dabaaf37e75ef18/execution.json",
+  "previous_execution_sha256": "ba83b89b3a55216a463f5baa60373e7c7028fe07069247972302672f12117fe5",
+  "expected_last_start_timestamp": "2026-12-29T07:37:21.331-08:00",
+  "expected_last_stop_timestamp": "2026-12-29T07:42:15.012-08:00",
+  "payload_files": [
+    "provider_control.py",
+    "browser_probe.py",
+    "observed_hub.py",
+    "observed_serve.py",
+    "browser_bootstrap.py",
+    "linux_case.py",
+    "connect_proxy.py",
+    "component_service.py",
+    "controller_dashboard_hub.py",
+    "controller_workspace_hub.py",
+    "candidate_hub.py",
+    "candidate_serve.py",
+    "exception_observer.py",
+    "controller_workspace_models.py",
+    "controller_workspace_store.py",
+    "route_state.py"
+  ],
+  "local_executable_files": [
+    "native_control.py"
+  ],
+  "original_client_gate_seconds": 5,
+  "post_gate_diagnostic_window_seconds_from_update_receipt": 12,
+  "state_probe_remote_hard_seconds": 4,
+  "state_probe_remote_kill_grace_seconds": 1,
+  "state_probe_local_seconds": 5.5,
+  "state_probe_response_bytes": 4096,
+  "state_probe_request_bytes": 1024,
+  "maximum_redirect_field_bytes": 8192,
+  "maximum_actor_response_metadata_records": 128,
+  "maximum_actor_document_records": 32,
+  "client_maximum_seconds": 240,
+  "legacy_original_health_target_retained_for_gate": true,
+  "canonical_health_probe_is_readonly_pre_update_metadata_only": true,
+  "max_redirects": 0,
+  "accepted_old_route_statuses_unchanged": [
+    403,
+    503
+  ],
+  "post_deadline_data_can_qualify": false,
+  "diagnostic_only": true,
+  "full_client_qualification_claimed": false,
+  "owner_start_scope_approved_in_conversation_before_final_freeze": false,
+  "owner_receipt_created_at_freeze": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backup_access_authorized": false,
+  "global_trust_DNS_proxy_changed": false,
+  "validation": {
+    "tests_passed": 149,
+    "subtests_passed": 2,
+    "elapsed_seconds": 9.44,
+    "support_helpers_and_tests_ruff_passed": true,
+    "provider_starts": 0
+  },
+  "files": {
+    "VERIFICATION.md": {
+      "bytes": 1684,
+      "sha256": "0d0b30e1e031697b54604f7aa994d4cb2cb1929c37913513b178a01c4b5de52e"
+    },
+    "baseline-manifest.json": {
+      "bytes": 9258,
+      "sha256": "a49405647eddd472c04b6b55d53c3a9f957b02b6d6617cd156616176be580a65"
+    },
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 37301,
+      "sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534"
+    },
+    "candidate_hub.py": {
+      "bytes": 2292,
+      "sha256": "4455f7a6042715d36b2abe92495e6f34058ddfa4253ce1de04c90c947e72f976"
+    },
+    "candidate_serve.py": {
+      "bytes": 759,
+      "sha256": "26b25ed089301a44fdffef9f48848fce1a552472c4dd3f0d8002c35b9b289e51"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "controller_dashboard_hub.py": {
+      "bytes": 24109,
+      "sha256": "9a5d91b6adb2b448338eb6cf4a66b2abcba9e9c2356ea821a6881fa864269831"
+    },
+    "controller_workspace_hub.py": {
+      "bytes": 25262,
+      "sha256": "5f382d5c940696545932874d73c2992f5d4b4d4cd72921bdcc3dc38d4655144b"
+    },
+    "controller_workspace_models.py": {
+      "bytes": 7938,
+      "sha256": "d6a1e7f3f4420cac98d17c6315b998efc11f6c71217dbea39e08848c4adb44ff"
+    },
+    "controller_workspace_store.py": {
+      "bytes": 11016,
+      "sha256": "5931ebae4a88d4b30ca3920e867d4f332193c3d79b25978091eac4e84499d12c"
+    },
+    "coordinator_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "diagnostic_client.py": {
+      "bytes": 12757,
+      "sha256": "ee1b75237633243e8bdcfe0a886401ffc60e5f670fbd01ccc90ee5a951b32df1"
+    },
+    "diagnostic_runner.py": {
+      "bytes": 8045,
+      "sha256": "531aa03a7b4e15f291dfd08f693c6b50282d74489ec4a8608eb6f18aebc207bc"
+    },
+    "exception_observer.py": {
+      "bytes": 2699,
+      "sha256": "b652e7c5d6368c9ffa7c671212055ea207df3fae659e257400136b712caea813"
+    },
+    "execute_candidate.py": {
+      "bytes": 22944,
+      "sha256": "295e3690e51881dbbb4e9b2918f88f890ee7522b0b453dabfd6bf65fc59ca284"
+    },
+    "last_qualification_probe.py": {
+      "bytes": 37552,
+      "sha256": "6018b33d2d31d63a33526120a5414e1b6fb6565df422c60705350a33ee5fe3e2"
+    },
+    "linux_case.py": {
+      "bytes": 12218,
+      "sha256": "eaf3f3cb0704cd826fb14c59d8d072a3e0e3b3992585c3bb1574671b9d135ffa"
+    },
+    "mac_clients.py": {
+      "bytes": 4704,
+      "sha256": "3f32dab88fad5f7521940be54f4d4d47e9e3b39e5f57f7d77f8edf4778e5322f"
+    },
+    "mac_profile_trust.py": {
+      "bytes": 4799,
+      "sha256": "8562716a19c7ecfa6e1b26e61607081d7b80349c73897291d7b5044b8950b67b"
+    },
+    "native_control.py": {
+      "bytes": 6580,
+      "sha256": "c5f6a8e0e6cc1049111074e93f4b476dbec1ca7b5dd68af0b56b374d172f2c4c"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "provider_control.py": {
+      "bytes": 7524,
+      "sha256": "08ec91dbcba3890d063c34f12f351f1549d56f7e2ab5fd02c85507fa1db67a78"
+    },
+    "redirect_metadata.py": {
+      "bytes": 6937,
+      "sha256": "6dc0ab766141c2d984048f665a618785a5d00216c06c5a470cb4679c187f2b28"
+    },
+    "resource_lease.py": {
+      "bytes": 1661,
+      "sha256": "4c4e5da81fd2dcf21b8393b58e2e8d0b6f545f6daedfe44c85dcce1b809a2068"
+    },
+    "retirement_observer.py": {
+      "bytes": 3906,
+      "sha256": "b7b13f6fca029989cd4de07e4de685b8c48d9da5ffbffba42fea974c76fa28a8"
+    },
+    "route_state.py": {
+      "bytes": 3073,
+      "sha256": "8add99ed17349238b5e2b13cc5781165c32bf9f5b10213c652e45347244668dc"
+    },
+    "state_client.py": {
+      "bytes": 5206,
+      "sha256": "3dfc272d14c324b61a1cb5002eb2ee54830375fa430e9b6795ccb942115b3907"
+    },
+    "test_actual_modules.py": {
+      "bytes": 2745,
+      "sha256": "c324bcab22d3a7eb6dbedd70205a085f44a832303ff7de39c2f085608e543cb3"
+    },
+    "test_candidate_installation.py": {
+      "bytes": 3491,
+      "sha256": "936c9d569941412bf9b92180e4ae35822afca3be9c0a1e98121b6757252e371c"
+    },
+    "test_candidate_loader.py": {
+      "bytes": 3300,
+      "sha256": "1bf95da24cfdb870ab77a70d99b841e4a263485343ee0a86af13849803666507"
+    },
+    "test_denial_deadline.py": {
+      "bytes": 4596,
+      "sha256": "b98e075b1e54c10239fb32008cb2f3518854d2e83e03b62d684a1f1fc9b54cc4"
+    },
+    "test_exception_observer.py": {
+      "bytes": 1123,
+      "sha256": "e15133122de83fecbb946c6b77f93678ad0b344e0a1918d2f2a4ff2a8e99a490"
+    },
+    "test_managed_post_failure.py": {
+      "bytes": 2306,
+      "sha256": "7a514ed8e1a6b8fdda9e3528ba53b8f4ae676a4afeaa28bb133d73d9d9ec0180"
+    },
+    "test_native_authorization_contract.py": {
+      "bytes": 5032,
+      "sha256": "9ec2e8d0d7ea295f933b0e7404c23fd654cd16c218d03f5e52330386f853599e"
+    },
+    "test_publication_response.py": {
+      "bytes": 2295,
+      "sha256": "0ac245b45250f7e912f56610dd8b30b2543a841f81b50e08f60f086eee155719"
+    },
+    "test_redirect_diagnostic.py": {
+      "bytes": 14708,
+      "sha256": "3125f91d9b3a81a50a23325704fc1464f4289ca30c1a51d8c4fd6067395a2a91"
+    },
+    "test_redirect_guards.py": {
+      "bytes": 10798,
+      "sha256": "5d98ff6c2a6d462d0e89dfdf894b6bdfe46126254475b6c9fc88449cb86b4d88"
+    },
+    "test_retirement_observer.py": {
+      "bytes": 4101,
+      "sha256": "ea970e96e5bab67cbebd7da9a4245b4b1194e8670dbc3ff3afbd9b4704a06654"
+    },
+    "test_revocation_deadline.py": {
+      "bytes": 3526,
+      "sha256": "e5c6df1a014ed6107392a83cc55ddb3bf78bfae4042fed817566392734e1ee8e"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1735,
+      "sha256": "37c58a94d135f4c0b906469648cacfbfe810fce0646185d3fade85a895f03a47"
+    }
+  },
+  "maximum_seconds_from_update_receipt": 20,
+  "maximum_actor_retirement_route_records": 96,
+  "maximum_native_retirement_samples": 82,
+  "original_five_second_verdict_frozen_before_tail": true
+}

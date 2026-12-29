@@ -1,5 +1,11 @@
 # Corrected post-denial retirement observation: one bounded follow-up
 
+Historical preparation: the owner subsequently approves and consumes this single
+400s start. Fresh canonical Hub302 destinations are captured before overall client
+timeout; the retirement tail is not entered. Cleanup is verified. See the
+[observed destination and limits](../dash006-redirect-destination-2026-12-29/REVIEW.md).
+The original prepared proposal below is retained.
+
 Status: **locally verified and frozen; no start/receipt/reservation; fresh owner
 start approval required**. Prepared 2026-12-29T15:56:31.078112+00:00. Owner: Joshua Myers. Implementation
 and local verification: Codex. No full qualification rerun, cap increase or merge.

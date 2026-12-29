@@ -4,19 +4,20 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: the [redirect diagnostic result](
-evidence/research/dash006-redirect-result-2026-12-29/REVIEW.md) passes early native/
-route403 but does not reproduce302. URLs and cookie flags match; at1.337s both old
-native rows remain. The diagnostic stopped before retirement, leaving the target
-unresolved. A [corrected read-only retirement follow-up](
-evidence/research/dash006-redirect-retirement-2026-12-29/REVIEW.md) is frozen with149
-tests/two subtests and helper Ruff; original5s verdict stays unchanged while tail
-observations continue up to20s. One400s start needs fresh approval; no cap increase.
-Usage6835/7400s, USD2.10; proposed7355s reservation leaves45s. All eight prior starts
-consumed; no further start authorized. Cleanup independently verified, VM stopped,
-PR160 dc6188a draft/all50 CI pass; Linux passes and older failures stay separate.
-Safari Disabled, Windows held and full owner acceptance open. Older checkpoints
-below are historical where superseded.
+Latest checkpoint, December29: Alice's [fresh redirect destination is observed](
+evidence/research/dash006-redirect-destination-2026-12-29/REVIEW.md): four302 responses
+at3.292–3.778s exactly match the canonical Hub `/hub/user/<viewer-account>/dashboard/health`
+prefix target. Native authorization is403 for both old sessions; Bob's old route
+returns403 at0.314s. The source-supported teardown fallback returns302 instead of
+the required explicit denial. No query/fragment construction fault is seen.
+Overall client timeout interrupts at3.875s, before the5s verdict and20s tail finish;
+no exact row/proxy removal time is claimed. Next fix is scoped explicit denial at
+Hub fallback, preserving native authority and exact status/deadline gates; no
+production code or qualification rerun occurs here. Cleanup independently verified;
+VM stopped/original scheduling restored. Usage7167/7400s, USD2.10; nine starts
+consumed,233s remain and no further start is authorized. `dc6188a` retains50 passing
+CI and both full Linux journeys; PR draft, missing clients/full owner acceptance
+open. Safari Disabled, Windows held. Older checkpoints below are historical.
 
 Earlier checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
@@ -61,7 +62,7 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 |---|---|---|
 | Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; #160 dc6188a passes all 50 checks and remains draft/unmerged |
 | Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Complete private-GCP Linux Chrome/default Firefox journeys pass; native macOS Firefox is partial, Chrome's full journey is unattempted and Safari's strict certificate/editor gate remains open |
-| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Both Linux journeys pass. Prior native Firefox reopens pass; its older full journey fails cleanup observation. The latest attempt fails Alice's update old-route denial with302 before reopening or the integrated observers; the separate group diagnostic remains limited |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Both Linux journeys pass. Prior native Firefox reopens pass; its older full journey fails cleanup observation. The full native attempt fails Alice's old-route302; a fresh partial diagnostic captures canonical Hub-prefix destinations before an overall timeout. Reopening/integrated observers remain unqualified; the group diagnostic stays limited |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 arm64 Firefox146.0.1 is partial; native Chrome prerequisites pass separately. macOS Intel browser cells are untested; Windows remains owner-held. Host CLI CI is narrower than browser acceptance |
 | Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Final VM TERMINATED; zero owned viewer/client containers/networks and live sessions; Safari automation disabled; no global trust/DNS/proxy change |
 | Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |

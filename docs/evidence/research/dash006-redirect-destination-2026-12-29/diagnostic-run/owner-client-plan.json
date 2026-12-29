@@ -1,0 +1,13 @@
+{
+  "owner_explicit_redirect_retirement_diagnostic_start": true,
+  "approved_node_seconds_ceiling": 7400,
+  "maximum_provider_seconds": 400,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 8,
+  "maximum_plan_total_starts": 9,
+  "phase_order": [
+    "redirect-retirement-diagnostic"
+  ],
+  "incremental_cap_usd": 2.1,
+  "manifest_sha256": "b96cf4dcfd8a1b0cf585c97d2ab6222fc8d97e33e4b5a7f1effb5a8e78cc16b0"
+}
