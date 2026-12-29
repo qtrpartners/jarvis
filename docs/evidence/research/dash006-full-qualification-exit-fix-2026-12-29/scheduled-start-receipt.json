@@ -1,0 +1,14 @@
+{
+  "schedule_installed": true,
+  "label": "com.qtrpartners.jarvis.dash006.20261230.46add40",
+  "manifest_sha256": "1bdf2fbf78fee7ec163126f94fe2e75f501b8e5c74888290fd9cf9c423601f2e",
+  "scheduled_UTC": "2026-12-30T00:01:00+00:00",
+  "launch_agent": "/Users/josh/Library/LaunchAgents/com.qtrpartners.jarvis.dash006.20261230.46add40.plist",
+  "launch_agent_sha256": "96c8c1541a5d60722c72cd4affa1d55bd724c6ac1bb0387838c7dec96382f79f",
+  "maximum_worker_invocations": 1,
+  "maximum_GCP_starts": 1,
+  "KeepAlive": false,
+  "RunAtLoad": false,
+  "cloud_scheduler_created": false,
+  "Mac_must_be_awake_or_wake_within_approved_start_window": true
+}

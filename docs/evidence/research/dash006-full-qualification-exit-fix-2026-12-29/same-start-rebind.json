@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-12-29T22:27:15.474763+00:00",
+  "review_commit": "fbb3eefb7cbb40375a300fe0eec1053e1f40c761",
+  "old_manifest_sha256": "3adb918575cbe04b8e94ae5a31f18e7d99159d5aa171aa6ac3ad3caa5cc4e9a9",
+  "approved_manifest_sha256": "1bdf2fbf78fee7ec163126f94fe2e75f501b8e5c74888290fd9cf9c423601f2e",
+  "one_shared_unconsumed_start": true,
+  "old_schedule_must_remain_unloaded": true,
+  "total_remaining_starts": 1,
+  "additional_starts": 0,
+  "previous_consumed_starts": 15,
+  "maximum_plan_total_starts": 16,
+  "aggregate_ceiling_seconds": 10800,
+  "incremental_cap_usd": 2.65
+}

@@ -7,23 +7,23 @@ the production-project-template release-readiness/verification guidance: exact
 subject, linked evidence, owned gaps and explicit decisions. No pilot duration
 is reintroduced.
 
-Current checkpoint — December 29: **the original scheduled qualification is
-paused before any invocation; its approved start remains unused.** Offline review
-found the executor still used a diagnostic-only success flag. The [separate
-corrected plan](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
-requires both browsers, snapshot readiness, resource cleanup and overall cleanup;
-358 tests plus 2 subtests and changed-code Ruff pass. Original frozen files and
-receipt remain intact. Rebinding that same one start to the corrected manifest
-requires owner approval before a replacement 7:01pm Indianapolis job is installed.
-No extra start or cap increase is requested: 8,573/10,800 seconds used, USD 2.65
-cap, worst reservation 10,793 seconds, same 2,100-second provider STOP and full
-400-second Firefox then Chrome windows. Five runtime modules remain at46add40,
-all50 exact-head CI checks pass, and the approved 64MB SQL/2MB config/69MB archive
-policy is unchanged. The [operations guide](dashboard-gcp-operations.md) and
-[post-run review worksheet](dashboard-gcp-result-review-2026-12-30.md) are prepared;
-owner guide review, live snapshots, current-head GCP evidence and remaining client
-cells remain open. No new GCP start, automatic retry, actual restore, merge or
-full owner acceptance. Windows held; Safari Disabled. Earlier checkpoints are
+Current checkpoint — December 29: **the corrected exact-harness job is approved
+and scheduled for7:01pm Indianapolis today** (00:01Z December30). The [approval,
+same-start binding and schedule readback](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
+confirm one waiting replacement job, zero runs, no old/new start claims, and VM
+TERMINATED/original1800s STOP. It uses the same unused approved start; no added
+start or cap increase. The corrected completion gate requires both full clients,
+snapshot readiness and resource/overall cleanup.358 tests plus2 subtests/Ruff pass;
+five runtime modules remain46add40 and all50 exact-head CI checks pass. Limits
+remain8573/10800s used, worst10793s, USD2.65,2100s provider STOP, full400s native
+Firefox then actual Chrome, approved64MB SQL/2MB config/69MB archive policy.
+The job rechecks actual December30 native dev quota/catalogues and fresh snapshot
+readiness before publication. Policy deployment/live snapshots/current-head GCP
+qualification remain unverified. Keep the Mac awake or wake before9pm; no retry
+after failure/expiry. The [operations guide](dashboard-gcp-operations.md) and
+[result/acceptance worksheet](dashboard-gcp-result-review-2026-12-30.md) are prepared;
+owner guide review, remaining client cells, merge review and explicit full owner
+acceptance remain open. Windows held; Safari Disabled. Earlier checkpoints are
 historical.
 
 Current runtime candidate is PR160
@@ -47,7 +47,7 @@ full live loaded Firefox proof applies to4e099c1, not46add40.
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
 | Load/recovery |[Fixed GCP](dashboard-gcp-qualification-2026-12-28.md) and [release evidence](dashboard-release-qualification-2026-12-28.md) retain passing load/recovery and original failures; client runs supply no new physical recovery/load claim |Operations: review exact source and changed-path applicability|
-| Resource/cleanup |Last independent VM readback is TERMINATED/original1800s STOP; prior cleanup verified. Approved64MB SQL/2MB config/69MB archive policy is not yet deployed/live-verified.8573/10800s, USD2.65; fifteen starts consumed and one unused approved start, original schedule paused pending corrected-manifest rebind |Operations; fresh snapshots/cleanup evidence remain required|
+| Resource/cleanup |Last independent VM readback is TERMINATED/original1800s STOP; prior cleanup verified. Approved64MB SQL/2MB config/69MB archive policy is not yet deployed/live-verified.8573/10800s, USD2.65; fifteen starts consumed and one unused approved start, corrected-manifest replacement schedule approved and waiting with zero runs |Operations; fresh snapshots/cleanup evidence remain required|
 | Final decision |Required technical cells, owner review of the prepared operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
 

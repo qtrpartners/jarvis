@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-12-29T22:27:40.439205+00:00",
+  "label": "com.qtrpartners.jarvis.dash006.20261230.46add40",
+  "manifest_sha256": "1bdf2fbf78fee7ec163126f94fe2e75f501b8e5c74888290fd9cf9c423601f2e",
+  "loaded": true,
+  "state": "not running",
+  "worker_invocations": 0,
+  "launch_agent_sha256": "96c8c1541a5d60722c72cd4affa1d55bd724c6ac1bb0387838c7dec96382f79f",
+  "matches_frozen_prepared_plist": true,
+  "worker_path": "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/snapshot-newday-exit-status-plan/scheduled_worker.py",
+  "scheduled_UTC": "2026-12-30T00:01:00+00:00",
+  "scheduled_Indianapolis": "2026-12-29T19:01:00-05:00",
+  "original_worker_path_not_loaded": true,
+  "old_and_new_start_claims_absent": true,
+  "original_frozen_source_preserved": true,
+  "same_unused_start": true,
+  "additional_starts": 0,
+  "RunAtLoad": false,
+  "KeepAlive": false,
+  "LaunchOnlyOnce": true
+}

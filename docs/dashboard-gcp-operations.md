@@ -76,10 +76,11 @@ seconds and the incremental client-plan cap is USD 2.65; 8,573 seconds were used
 before this start. Worst reservation is 10,793 seconds. The cost model is not an
 invoice. A required failure stops later clients; no automatic retry is authorized.
 
-The original local job is paused after an offline result-gate defect was found.
-See the [corrected exact-plan review](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
-for the pending rebind of the same unused start. Preserve the original frozen plan
-and approval receipt. No new receipt or replacement schedule is implied by this guide.
+The original local job was paused after an offline result-gate defect was found.
+The [corrected exact-plan review](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
+records explicit approval to rebind the same unused start and independent readback
+of the replacement7:01pm Indianapolis December29 job, waiting with zero runs.
+Preserve both frozen plans and receipts. This guide grants no additional start.
 
 After execution, verify owned viewer/container/network/operation/local-profile and
 listener cleanup independently, read back VM TERMINATED and the original 1,800-second

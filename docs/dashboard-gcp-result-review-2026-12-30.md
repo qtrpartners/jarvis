@@ -4,7 +4,8 @@ Prepared offline December 29. **No new live result or owner acceptance is record
 Use the production-project-template release-readiness and verification-loop model:
 each requirement has an exact subject, evidence, a pass rule and an accountable
 decision. The [corrected plan](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
-awaits rebind approval; the original schedule is paused with its start unused.
+is owner-approved and scheduled as one waiting replacement job for7:01pm Indianapolis
+December29. Its start remains unused; the original worker path is not loaded.
 
 ## Evidence to inspect after the single attempt
 

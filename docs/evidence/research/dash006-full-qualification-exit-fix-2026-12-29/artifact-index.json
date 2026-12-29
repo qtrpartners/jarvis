@@ -1,13 +1,13 @@
 {
-  "recorded_at": "2026-12-29T22:23:47.379252+00:00",
+  "recorded_at": "2026-12-29T22:28:32.584601+00:00",
   "files": {
     "QUALIFICATION-TESTS.txt": {
       "bytes": 437,
       "sha256": "f6f7efdbaa558ad837c53139345142073082a6bd855185592e2282b7c0300c56"
     },
     "REVIEW.md": {
-      "bytes": 2945,
-      "sha256": "9d5042bb1c1d4effb36aa1e043e11d7dc97b57109be310c5291656672d8a76f1"
+      "bytes": 4134,
+      "sha256": "b96e3f3a6884ffa655a65f25607083ef5f753f93e843e6e3184ce791962d3129"
     },
     "VERIFICATION.md": {
       "bytes": 8524,
@@ -33,6 +33,14 @@
       "bytes": 607,
       "sha256": "c3d94ff5db211bca862edb7435422ac701a79317655c2ed5c43589efeb595be8"
     },
+    "owner-client-plan-context.json": {
+      "bytes": 2243,
+      "sha256": "4b5c43157c7794d7fff5d45c36a07b45e74de6e7a6699d3d4fc62f5a7210ee26"
+    },
+    "owner-client-plan.json": {
+      "bytes": 840,
+      "sha256": "51f91ba197ef7600134741a545eff8469d77ff9748024b89edbaf533707944ab"
+    },
     "prepared-launch-agent.plist": {
       "bytes": 1786,
       "sha256": "96c8c1541a5d60722c72cd4affa1d55bd724c6ac1bb0387838c7dec96382f79f"
@@ -45,9 +53,25 @@
       "bytes": 369,
       "sha256": "2c082b92ce0b132cb24403f74d9cfe823e601b3c1070ab5309516f684f880d60"
     },
+    "same-start-rebind.json": {
+      "bytes": 589,
+      "sha256": "c886339eb743d2918423108d1ca2bf0f139d975a4cf8db23e1a01d0c91e96ce6"
+    },
+    "schedule-independent-proof.json": {
+      "bytes": 904,
+      "sha256": "c8ea227748a4fcc9339841b0eea7a939b4ec2e2e7b15c86f3b9d6f7a7ffa4dc2"
+    },
     "schedule-pause.json": {
       "bytes": 526,
       "sha256": "839942be35983c68d6aa802ce21bfce6e5a26590d9ba5c28ce3dbb48526d8246"
+    },
+    "scheduled-start-receipt.json": {
+      "bytes": 641,
+      "sha256": "61512a37954d00e99a983f107a06a95e1112e5a9e5508b98107cdbb1950b5e28"
+    },
+    "scheduled-still-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "fcee341f3b1b72ed3b16cad7452c1d16039cc8109b1dd87b6f389b8c15c1898a"
     },
     "test_full_qualification_exit.py": {
       "bytes": 2681,

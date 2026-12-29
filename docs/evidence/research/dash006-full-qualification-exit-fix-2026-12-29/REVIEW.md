@@ -1,3 +1,22 @@
+# Approved corrected qualification — scheduled
+
+Owner approval is recorded for the corrected exact manifest and replacement job,
+using the **same unused start**. [Approval](owner-client-plan.json),
+[context](owner-client-plan-context.json), [same-start binding](same-start-rebind.json).
+The [schedule receipt](scheduled-start-receipt.json) and
+[independent readback](schedule-independent-proof.json) confirm one waiting job at
+7:01pm Indianapolis December29 /00:01Z December30, zero invocations, corrected
+frozen worker path, no start claims, RunAtLoad=false and KeepAlive=false.
+The old worker path is not loaded. [VM readback](scheduled-still-stopped-vm.json)
+is TERMINATED with original1800s STOP/no automatic restart.
+
+All limits and gates remain: one shared unused start,2100s provider STOP, full400s
+Firefox then Chrome,8573/10800s used, worst10793s, USD2.65 cap. No new resource start,
+policy installation, snapshot readiness or live client pass has occurred yet.
+Keep the Mac awake or wake within the approved window, before9pm Indianapolis.
+No automatic retry, restore, merge, rollout or owner acceptance is included.
+The preparation/approval-pending text below is historical.
+
 # Full qualification result gate correction
 
 **Prepared offline; replacement schedule awaits exact-manifest owner approval.**
