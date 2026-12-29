@@ -66,6 +66,25 @@ required. [First failure and correction bindings](
 evidence/research/dash006-reopen-diagnosis-2026-12-29/CI-ASSERTION-CORRECTION.md)
 preserve that distinction.
 
+The unchanged Firefox replay at `d1e8cf0` passes login but reaches a new409 on
+the managed GET during update cleanup. Native denial and both old-route checks
+pass. The original and replay failures remain separate. This confirms a cleanup
+race in the first correction's readiness observation, not a repeated login
+failure. No further unchanged retry is requested.
+
+The third correction renders the GET form when a readiness snapshot changes.
+Authorized POST waits for an in-progress stop within the same cold-readiness
+deadline, rechecks grants, and continues to reject concurrent starts. Shared Hub
+reconciliation claims its stop before yielding to proxy deletion, preventing
+another request from beginning a conflicting stop/spawn. Three race regressions
+fail against the prior controller and pass with the correction; additional
+tests cover waiting for cleanup, timeout, revocation and releasing a failed
+stop claim. Combined local dashboard/workspace/collaboration validation passes190
+cases with65 fixture skips; Ruff and production type checks pass. Fresh native
+CI is required before GCP qualification. [Race correction and custody](
+evidence/research/dash006-reopen-diagnosis-2026-12-29/CLEANUP-RACE-CORRECTION.md)
+bind both changed controller modules and preserve earlier manifests unchanged.
+
 The correction changes the Hub controller source. It is a new candidate, not a
 passing claim for the frozen controller. Full private-GCP qualification remains
 paused until candidate CI/review is complete and a new exact-subject run is

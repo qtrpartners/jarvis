@@ -130,7 +130,7 @@ def viewer(handler, identifier):
         raise web.HTTPError(403, "Dashboard unavailable") from None
 
 
-async def current_viewer_ready(bot, identifier, account):
+async def current_viewer_ready(bot, identifier, account, *, stable=False):
     """Hub readiness alone can still describe a superseded release."""
     if bot is None or not bot.spawner.ready:
         return False
@@ -147,7 +147,13 @@ async def current_viewer_ready(bot, identifier, account):
     # Another request may have started or stopped this account during the SQL
     # read. Never use an earlier decision to stop its replacement session.
     if spawner.workspace_session != sid or spawner.pending:
-        raise web.HTTPError(409, "Dashboard is starting or stopping")
+        if (
+            stable
+            and spawner.pending != "stop"
+            and not (spawner.workspace_session is None and not spawner.ready)
+        ):
+            raise web.HTTPError(409, "Dashboard is starting or stopping")
+        return False
     if binding and binding["account"] != account:
         raise web.HTTPError(503, "Dashboard readiness unavailable")
     return bool(spawner.ready and binding)
@@ -170,19 +176,29 @@ class StartingAccount(BaseHandler):
         account = viewer(self, identifier)
         await synchronize(self.db, self.users)
         bot = self.users[account]
-        if bot.spawner.pending:
-            raise web.HTTPError(409, "Dashboard is starting or stopping")
-        if not await current_viewer_ready(bot, identifier, account):
-            with dashboards().registry() as registry:
-                record = registry.account(account)
-                limit = registry.release(record["release"]).limits.cold_seconds
-            deadline = asyncio.get_running_loop().time() + limit
-            self._starting_account = account
-            try:
-                # Only this authorized POST replaces a stale account. GET
-                # merely presents the form. Cleanup and startup share the
-                # original cold-readiness deadline.
-                async with asyncio.timeout_at(deadline):
+        with dashboards().registry() as registry:
+            record = registry.account(account)
+            limit = registry.release(record["release"]).limits.cold_seconds
+        deadline = asyncio.get_running_loop().time() + limit
+        self._starting_account = account
+        try:
+            # GET only renders a form. This authorized POST serializes with
+            # background cleanup, using one deadline for cleanup and startup.
+            async with asyncio.timeout_at(deadline):
+                while True:
+                    if bot.spawner.pending == "stop":
+                        await asyncio.sleep(0.05)
+                        if viewer(self, identifier) != account:
+                            raise web.HTTPError(403)
+                        continue
+                    if bot.spawner.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
+                    if await current_viewer_ready(bot, identifier, account, stable=True):
+                        break
+                    if bot.spawner.pending == "stop":
+                        continue
+                    if bot.spawner.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
                     if bot.spawner.ready:
                         future = await self.stop_single_user(bot)
                         if future is not None:
@@ -202,22 +218,23 @@ class StartingAccount(BaseHandler):
                     future = bot.spawner._spawn_future
                     if future is not None:
                         await asyncio.shield(future)
-                    if not await current_viewer_ready(bot, identifier, account):
+                    if not await current_viewer_ready(bot, identifier, account, stable=True):
                         raise web.HTTPError(503, "Dashboard readiness unavailable")
-            except TimeoutError:
-                raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
-            except (WorkspaceError, web.HTTPError):
-                # The native claim serializes the cap across controllers. A
-                # race after the optimistic precheck still returns bounded busy.
-                viewer(self, identifier)
-                with dashboards().registry() as registry:
-                    if not registry.cold_capacity(identifier):
-                        raise web.HTTPError(
-                            429, "Dashboard cold-start capacity is busy; retry later"
-                        ) from None
-                raise
-            finally:
-                self._starting_account = None
+                    break
+        except TimeoutError:
+            raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
+        except WorkspaceError:
+            # The native claim serializes the cap across controllers. A
+            # race after the optimistic precheck still returns bounded busy.
+            viewer(self, identifier)
+            with dashboards().registry() as registry:
+                if not registry.cold_capacity(identifier):
+                    raise web.HTTPError(
+                        429, "Dashboard cold-start capacity is busy; retry later"
+                    ) from None
+            raise
+        finally:
+            self._starting_account = None
         # Recheck after an asynchronous cold start. Revocation during startup
         # never yields an authorized route from an earlier decision.
         if viewer(self, identifier) != account:

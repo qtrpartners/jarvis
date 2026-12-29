@@ -120,7 +120,7 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
 
         monkeypatch.setattr(hub, "synchronize", synchronize)
 
-        async def ready(*_):
+        async def ready(*_, **kwargs):
             return bot.spawner.ready
 
         monkeypatch.setattr(hub, "current_viewer_ready", ready)

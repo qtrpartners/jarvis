@@ -182,7 +182,7 @@ def test_release_changes_again_during_startup_prevent_redirect(reopening, monkey
     with pytest.raises(web.HTTPError) as error:
         asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
     assert error.value.status_code == 503
-    assert calls == ["stop", "stopped", "capacity", "spawn", "capacity"]
+    assert calls == ["stop", "stopped", "capacity", "spawn"]
 
 
 def test_cleanup_and_spawn_share_the_same_readiness_deadline(reopening):
@@ -198,3 +198,125 @@ def test_cleanup_and_spawn_share_the_same_readiness_deadline(reopening):
         asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
     assert error.value.status_code == 503 and calls == ["stop"]
     assert handler._starting_account is None
+
+
+@pytest.mark.parametrize("change", ["stop", "finished", "replacement"])
+def test_get_renders_form_when_native_read_overlaps_cleanup(reopening, monkeypatch, change):
+    handler, bot, calls, _ = reopening
+
+    def native(*_):
+        if change == "stop":
+            bot.spawner.pending = "stop"
+        elif change == "finished":
+            bot.spawner.ready = False
+            bot.spawner.workspace_session = None
+        else:
+            bot.spawner.workspace_session = "new"
+        raise WorkspaceError("superseded")
+
+    monkeypatch.setattr(hub, "authorize_native", native)
+    asyncio.run(hub.DashboardPage.get.__wrapped__(handler, "demo"))
+    assert "Open dashboard" in handler.body and calls == []
+
+
+def test_post_waits_for_background_stop_before_starting_current_viewer(reopening):
+    async def run():
+        from jobs.common.workspaces.hub import stop_reconciled_user
+
+        handler, bot, calls, _ = reopening
+        entered, release = asyncio.Event(), asyncio.Event()
+        bot.spawner._stop_pending = False
+
+        class Spawner:
+            workspace_session = "old"
+            _spawn_future = None
+            _stop_pending = False
+            server = True
+
+            @property
+            def pending(self):
+                return "stop" if self._stop_pending else None
+
+            @property
+            def ready(self):
+                return self.server and not self.pending
+
+            @ready.setter
+            def ready(self, value):
+                self.server = value
+
+        bot.spawner = Spawner()
+
+        async def delete(_):
+            assert bot.spawner.pending == "stop"
+            calls.append("proxy_stop")
+            entered.set()
+            await release.wait()
+
+        async def stopped():
+            calls.append("background_stop")
+            bot.spawner.workspace_session = None
+            bot.spawner.server = False
+
+        bot.stop = stopped
+        cleanup = asyncio.create_task(
+            stop_reconciled_user(SimpleNamespace(delete_user=delete), bot, bot.spawner)
+        )
+        await entered.wait()
+        opened = asyncio.create_task(hub.StartingAccount.start_viewer(handler, "demo"))
+        await asyncio.sleep(0)
+        assert not opened.done() and calls == ["proxy_stop"]
+        release.set()
+        await cleanup
+        assert (await opened).endswith("/dashboard/")
+        assert calls == ["proxy_stop", "background_stop", "capacity", "spawn"]
+
+    asyncio.run(run())
+
+
+def test_background_stop_wait_keeps_original_readiness_bound(reopening):
+    handler, bot, calls, registry = reopening
+    bot.spawner.pending = "stop"
+    registry.release = lambda _: SimpleNamespace(limits=SimpleNamespace(cold_seconds=0.01))
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 503 and calls == []
+
+
+def test_revocation_while_waiting_for_background_stop_cannot_start_viewer(reopening, monkeypatch):
+    handler, bot, calls, _ = reopening
+    bot.spawner.pending = "stop"
+    checks = []
+
+    def viewer(*_):
+        checks.append(True)
+        if len(checks) > 1:
+            raise web.HTTPError(403)
+        return "app"
+
+    monkeypatch.setattr(hub, "viewer", viewer)
+    with pytest.raises(web.HTTPError) as error:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert error.value.status_code == 403 and calls == []
+
+
+def test_reconciliation_releases_stop_claim_when_proxy_cleanup_fails():
+    from jobs.common.workspaces.hub import stop_reconciled_user
+
+    spawner = SimpleNamespace(_stop_pending=False)
+    calls = []
+
+    async def failed(_):
+        assert spawner._stop_pending
+        raise RuntimeError("proxy unavailable")
+
+    async def stopped():
+        calls.append("unexpected_stop")
+
+    with pytest.raises(RuntimeError):
+        asyncio.run(
+            stop_reconciled_user(
+                SimpleNamespace(delete_user=failed), SimpleNamespace(stop=stopped), spawner
+            )
+        )
+    assert spawner._stop_pending is False and calls == []

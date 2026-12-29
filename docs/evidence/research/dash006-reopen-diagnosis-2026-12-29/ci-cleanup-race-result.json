@@ -1,0 +1,30 @@
+{
+  "candidate": "d1e8cf0ab1fd03f6ee7f78000653f3a7c2cbeb39",
+  "ci_merge": "85cc659559fdcc3ef6c0096f782c32381b674885",
+  "workflow": 52423865789,
+  "first_firefox_job": 162166349288,
+  "first_firefox_artifact": {
+    "id": 18104631687,
+    "sha256": "7f86ac207d877d5da989853bebd32dac1eddbf44b3c54db1cf4e5b2f1d0f172f",
+    "failure": "Initial login home navigation times out at30s; no viewer reached; cause unconfirmed"
+  },
+  "single_unchanged_replay_job": 162174490317,
+  "replay_artifact": {
+    "id": 18104558992,
+    "sha256": "bd1223d8aa55177f5b4abdca13cca50bf74c1b2f7ca007436fb1a124edfff16f",
+    "failure": "Login succeeds; updated-viewer managed GET returns409 while cleanup changes the readiness snapshot"
+  },
+  "replay_login_passed": true,
+  "replay_native_old_sessions_denied": true,
+  "replay_old_route_statuses": [
+    403,
+    403
+  ],
+  "replay_updated_viewer_reopening_passed": false,
+  "load_passed": true,
+  "release_transaction_passed": true,
+  "cleanup_verified": true,
+  "additional_unchanged_retry_requested": false,
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}

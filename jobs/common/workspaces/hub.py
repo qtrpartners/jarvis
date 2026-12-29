@@ -510,6 +510,17 @@ def configure(c, config: HubConfig, env=None):
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 
+async def stop_reconciled_user(proxy, user, spawner):
+    # Claim the stop before proxy deletion yields. Authorized dashboard opens
+    # then wait for this cleanup instead of racing a second stop or spawn.
+    spawner._stop_pending = True
+    try:
+        await proxy.delete_user(user)
+        await user.stop()
+    finally:
+        spawner._stop_pending = False
+
+
 class WorkspaceHub(JupyterHub):
     async def start(self):
         await super().start()
@@ -542,8 +553,7 @@ class WorkspaceHub(JupyterHub):
                         and not spawner.pending
                         and spawner.workspace_session not in live
                     ):
-                        await self.proxy.delete_user(user)
-                        await user.stop()
+                        await stop_reconciled_user(self.proxy, user, spawner)
             except WorkspaceError:
                 self.log.error("workspace reconciliation failed closed")
 
