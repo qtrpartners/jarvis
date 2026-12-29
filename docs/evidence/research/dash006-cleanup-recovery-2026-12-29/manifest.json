@@ -1,0 +1,73 @@
+{
+  "prepared_at": "2026-12-29T19:48:11.424899+00:00",
+  "scope": "one cleanup-only retained VM start with read-only publication failure metadata and anonymous dump-size measurement; no new snapshot/publication/browser retry",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "source_worktree": "/Users/josh/Projects/jarvis-dash006-private-gcp",
+  "target_operation": "e7581b60383445f2a980d2d0af9338e3",
+  "previous_seconds": 8284,
+  "previous_consumed_starts": 12,
+  "maximum_plan_total_starts": 13,
+  "maximum_additional_starts": 1,
+  "provider_seconds": 400,
+  "test_stop_seconds": 280,
+  "stop_readback_seconds": 120,
+  "aggregate_ceiling_seconds": 9000,
+  "reserved_aggregate_seconds": 8804,
+  "unreserved_headroom_seconds": 196,
+  "incremental_cap_usd": 2.35,
+  "cap_increases": false,
+  "prior_execution_path": "chrome-http500-diagnostic-plan/runs/candidate-qualification-macos-e7581b60383445f2a980d2d0af9338e3/execution.json",
+  "prior_execution_sha256": "2b817e6ba92bae71a7aa2cf14998d57f27ba83797236a7eac37ffb85cc23431f",
+  "failed_started_at": "2026-12-29T19:19:43.488633+00:00",
+  "failed_completed_at": "2026-12-29T19:23:20.061328+00:00",
+  "expected_last_start_timestamp": "2026-12-29T11:20:20.586-08:00",
+  "expected_last_stop_timestamp": "2026-12-29T11:23:13.339-08:00",
+  "backup_source_sha256": "ddf3f5143458a68476bc5300b45d57c067866f9b92d493ac3c46e514c1bde87e",
+  "backup_guard_bytes": 50000000,
+  "dump_measurement_bound_bytes": 64000000,
+  "backup_contents_read": false,
+  "new_snapshot_created": false,
+  "snapshot_guard_changed": false,
+  "publication_retry": false,
+  "browser_retry": false,
+  "automatic_retry": false,
+  "full_qualification": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "local_validation": {
+    "tests_passed": 18,
+    "elapsed_seconds": 0.2,
+    "ruff_passed": true,
+    "provider_starts": 0
+  },
+  "files": {
+    "frozen_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_recovery.py": {
+      "bytes": 12504,
+      "sha256": "e17390f7f672289a44af2d30898b0a81e99ca0ec657c5e60414649e6fd570e16"
+    },
+    "remote_cleanup.py": {
+      "bytes": 7703,
+      "sha256": "cf295a6bed207facb73caa6ab5bd65c50d75aee47eba84dc8cc4db5139186f67"
+    },
+    "test_recovery.py": {
+      "bytes": 6343,
+      "sha256": "3e8dfacce27aec02f279a190111bdd56e4f93e9d3f2184468b8d8d0f53b75193"
+    },
+    "backup-size-guard-reference.json": {
+      "bytes": 370,
+      "sha256": "5ddeec362be697bd1e4b1532af04c5de2f568c2a2b92af43057a2e52e73d69f9"
+    },
+    "VERIFICATION.md": {
+      "bytes": 2868,
+      "sha256": "639cb77295bdcf0a8d34e816510d49c8e30400ef5ce30882e2d55d7c34fd1dd0"
+    }
+  }
+}

@@ -1,6 +1,24 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **the initial-viewer500 diagnostic is frozen
+Current checkpoint — December29: **the live GCP capture canary passes**, with
+matching observer hash and controller PID2096. The actual diagnostic stops earlier
+at owner publication HTTP409, before initial viewers; no real500 is captured and
+the original Chrome500 cause remains unconfirmed. The [completed result](
+evidence/research/dash006-active-capture-result-2026-12-29/REVIEW.md) retains
+normal TLS/Chrome bootstrap, pre-cleanup capture and the new failure. VM is
+independently TERMINATED/original1800s STOP; viewer/native sessions and local
+stores/processes are cleared. **Full remote cleanup remains incomplete**: snapshot
+fails its existing50MB dump guard before operation-directory removal. No backup
+contents are read and no guard is changed. Usage8284/9000s, USD2.35 unchanged;
+twelve starts consumed, none approved. A [concrete cleanup-only recovery](
+evidence/research/dash006-cleanup-recovery-2026-12-29/REVIEW.md) proposes one400s
+start plus120s reserve (8804s worst), read-only failure/size metadata and exact-task
+residue removal without a new snapshot. No publication/browser retry is included.
+PR160 still has50 passing checks and stays draft/on hold; acceptance and remaining
+client cells remain open. Windows held, Safari Disabled. Earlier checkpoints are
+historical and do not supply a new start or passing outcome.
+
+Earlier checkpoint — December29: **the initial-viewer500 diagnostic is frozen
 and locally verified, awaiting one additional GCP start approval**. The
 [concrete review](evidence/research/dash006-http500-active-capture-2026-12-29/REVIEW.md)
 requires a live one-shot synthetic500, matching observer SHA/controller PID,
@@ -322,7 +340,7 @@ Component, shared-runner functional and private-GCP evidence are distinct.
 | Linux x86_64 / actual Chrome159.0.8154.112 | Complete private-GCP journey passes at earlier dc6188a; current native CI passes | Current-source integration evidence before claiming the full cell complete |
 | Linux x86_64 / default Firefox146.0.1 | Complete private-GCP journey passes at earlier dc6188a; current CI uses declared Docker-fixture preference | Keep default-profile private-GCP/managed CI scopes distinct; current-source integration boundary |
 | macOS15.1 ARM64 / default Firefox146.0.1 | **Complete private-GCP functional PASS at4e099c1**, all five loaded modules, both persistent observers and cleanup | Version/support review and final owner decision |
-| macOS15.1 ARM64 / actual Chrome159.0.8154.113 | HOME fix, normal TLS/login/publication pass; initial_viewers timeout, Bob context has one500; full journey fails | Confirm server cause with active bounded capture; fix confirmed cause, then full qualification |
+| macOS15.1 ARM64 / actual Chrome159.0.8154.113 | Prior full run reaches initial viewers and observes Bob-context500. New live canary passes, but publication409 blocks initial viewers; snapshot guard then blocks full remote cleanup | Finish cleanup/read-only blocker metadata, resolve publication prerequisite, then diagnose the500 and qualify the confirmed fix |
 | macOS15.1 ARM64 / Safari18.1 | Historical component editor selector superseded; strict certificate capability/proxy prerequisites unresolved; automation Disabled | Verified strict TLS/private route, current shadow editor assertion and full journey; version decision |
 | macOS Intel / declared browsers | Host CLI CI passes; dashboard browser cells untested | Suitable native client/runner and applicable browser evidence |
 | Windows2025 x86_64 / PowerShell CLI | Native CLI CI passes | Does not close Windows11/WSL2/desktop browser requirements |

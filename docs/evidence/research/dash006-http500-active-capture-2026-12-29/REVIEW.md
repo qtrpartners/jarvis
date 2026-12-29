@@ -1,5 +1,11 @@
 # Initial-viewer500 diagnosis with verified active capture
 
+Completed outcome: this one-start grant is consumed. The live canary passes,
+but publication409 prevents initial viewers and the real500 is not reproduced.
+Snapshot guard failure leaves remote cleanup incomplete; VM stopped/original
+policy restored. See the [result](../dash006-active-capture-result-2026-12-29/REVIEW.md).
+The preparation/approval recording below is historical.
+
 Owner update: the owner explicitly approves this exact single diagnostic start,
 including the live canary, within unchanged9000s/USD2.35. The manifest-bound
 receipt is recorded; execution still requires exact-head CI/source/VM/capture

@@ -1,0 +1,27 @@
+{
+  "scope": "failed task snapshot command traceback metadata only; no backup contents read",
+  "matches": [
+    {
+      "private_log_index": 47,
+      "frames": [
+        {
+          "file": "provider_backup.py",
+          "line": 63,
+          "function": "snapshot"
+        }
+      ],
+      "exception_classes": [
+        "AssertionError"
+      ],
+      "known_error_classification": {
+        "permission_denied": false,
+        "out_of_space": false,
+        "connection_refused": false,
+        "database_missing": false,
+        "pg_dump_version_mismatch": false,
+        "source_newer_than_archive": false
+      }
+    }
+  ],
+  "raw_private_log_not_copied": true
+}

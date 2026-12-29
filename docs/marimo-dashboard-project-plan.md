@@ -1,6 +1,24 @@
 # Live Marimo dashboard publishing
 
-Current checkpoint — December29: **the initial-viewer500 diagnostic is frozen
+Current checkpoint — December29: **the live GCP capture canary passes**, with
+matching observer hash and controller PID2096. The actual diagnostic stops earlier
+at owner publication HTTP409, before initial viewers; no real500 is captured and
+the original Chrome500 cause remains unconfirmed. The [completed result](
+evidence/research/dash006-active-capture-result-2026-12-29/REVIEW.md) retains
+normal TLS/Chrome bootstrap, pre-cleanup capture and the new failure. VM is
+independently TERMINATED/original1800s STOP; viewer/native sessions and local
+stores/processes are cleared. **Full remote cleanup remains incomplete**: snapshot
+fails its existing50MB dump guard before operation-directory removal. No backup
+contents are read and no guard is changed. Usage8284/9000s, USD2.35 unchanged;
+twelve starts consumed, none approved. A [concrete cleanup-only recovery](
+evidence/research/dash006-cleanup-recovery-2026-12-29/REVIEW.md) proposes one400s
+start plus120s reserve (8804s worst), read-only failure/size metadata and exact-task
+residue removal without a new snapshot. No publication/browser retry is included.
+PR160 still has50 passing checks and stays draft/on hold; acceptance and remaining
+client cells remain open. Windows held, Safari Disabled. Earlier checkpoints are
+historical and do not supply a new start or passing outcome.
+
+Earlier checkpoint — December29: **the initial-viewer500 diagnostic is frozen
 and locally verified, awaiting one additional GCP start approval**. The
 [concrete review](evidence/research/dash006-http500-active-capture-2026-12-29/REVIEW.md)
 requires a live one-shot synthetic500, matching observer SHA/controller PID,

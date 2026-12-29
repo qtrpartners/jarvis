@@ -1,0 +1,10 @@
+{
+  "source_basename": "provider_backup.py",
+  "source_sha256": "ddf3f5143458a68476bc5300b45d57c067866f9b92d493ac3c46e514c1bde87e",
+  "guard_line": 63,
+  "guard_bytes": 50000000,
+  "last_successful_dump_bytes": 49477113,
+  "last_successful_completed_at": "2026-12-29T18:46:56.964486+00:00",
+  "current_dump_size_unknown": true,
+  "private_backup_contents_read": false
+}

@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-12-29T19:45:35.465861+00:00",
+  "files": {
+    "REVIEW.json": {
+      "bytes": 1157,
+      "sha256": "5a2c9cad5179ca6a7b6da493eac783043e2ee68249b650b12fb467c53a7faac1"
+    },
+    "REVIEW.md": {
+      "bytes": 4978,
+      "sha256": "5348629f8f8ee93b1a29be75eccade17af16b1691b694bc7e3837ea88ab8e8d9"
+    },
+    "VERIFICATION.md": {
+      "bytes": 2868,
+      "sha256": "639cb77295bdcf0a8d34e816510d49c8e30400ef5ce30882e2d55d7c34fd1dd0"
+    },
+    "backup-size-guard-reference.json": {
+      "bytes": 370,
+      "sha256": "5ddeec362be697bd1e4b1532af04c5de2f568c2a2b92af43057a2e52e73d69f9"
+    },
+    "execute_recovery.py": {
+      "bytes": 12504,
+      "sha256": "e17390f7f672289a44af2d30898b0a81e99ca0ec657c5e60414649e6fd570e16"
+    },
+    "freeze.json": {
+      "bytes": 418,
+      "sha256": "29808a9572788ef4e081f863239324a71351165d259230e94a2ecc1dd1ff6fb9"
+    },
+    "manifest.json": {
+      "bytes": 2870,
+      "sha256": "40877b08215f8b304a73d421cd7f94baf670a7364f7d4f9102a9c666f67e51fa"
+    },
+    "prepared-recovery-source.tar.gz": {
+      "bytes": 18618,
+      "sha256": "0f442edc7514b5569012c1ca8b6f824814d0f97a3f005c601529585ff291e258"
+    },
+    "remote_cleanup.py": {
+      "bytes": 7703,
+      "sha256": "cf295a6bed207facb73caa6ab5bd65c50d75aee47eba84dc8cc4db5139186f67"
+    },
+    "test-result.txt": {
+      "bytes": 99,
+      "sha256": "2791cbe1c0f9a3c658473f3eb4380b1e664ae1f09ddbdc6b1a3a2425281aba9d"
+    },
+    "test_recovery.py": {
+      "bytes": 6343,
+      "sha256": "3e8dfacce27aec02f279a190111bdd56e4f93e9d3f2184468b8d8d0f53b75193"
+    }
+  }
+}

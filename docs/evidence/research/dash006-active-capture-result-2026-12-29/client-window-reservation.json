@@ -1,0 +1,11 @@
+{
+  "browser": "chrome",
+  "diagnostic_only": true,
+  "remaining_test_seconds_at_reservation": 548,
+  "configured_browser_seconds": 240,
+  "coordinator_timeout_seconds": 260,
+  "post_case_reserve_seconds": 120,
+  "reserved_at_monotonic": 264777.5472895,
+  "coordinator_deadline_monotonic": 265037.5472895,
+  "client_budget_clipped": false
+}
