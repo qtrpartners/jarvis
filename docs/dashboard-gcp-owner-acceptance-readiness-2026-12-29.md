@@ -50,3 +50,13 @@ explicit named owner acceptance remain open. Windows held; Safari Disabled.
 The [operator handoff](evidence/research/dash006-admission-denial-fix-2026-12-29/OPERATOR-HANDOFF.md)
 documents503 interpretation, native quota scope and the owned resume gates; owner
 review remains pending. It grants no new resource start or acceptance.
+
+Next prepared action: [snapshot/new-day qualification review](
+evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md).
+The matching64MB writer/restore policy and full Firefox/Chrome2100s lease pass344
+local tests/2 subtests and changed-code Ruff. One combined grant must explicitly
+approve50→64MB SQL bounds,9000→10800 aggregate seconds,USD2.35→2.65 and one new
+start (sixteen total), with7:01pm Indianapolis local scheduling. Worst10793s;
+all original client gates/fixed400s windows remain. No policy/schedule/start is
+installed or reserved; native snapshot readiness is still unverified. Existing
+backups/charges/data remain, actual restore/merge/owner acceptance remain excluded.

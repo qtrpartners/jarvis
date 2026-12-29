@@ -1,0 +1,88 @@
+--- baseline/provider_backup.py
++++ candidate/provider_backup.py
+@@ -4,7 +4,6 @@
+ 
+ import argparse
+ import hashlib
+-import io
+ import json
+ import os
+ import subprocess
+@@ -48,63 +47,9 @@
+ 
+ 
+ def snapshot():
+-    w = world()
+-    inspect = json.loads(
+-        subprocess.check_output(["docker", "inspect", "jarvis-dashboard-db"])
+-    )[0]
+-    assert inspect["Config"]["Labels"]["com.jarvis.task"] == "rex008-dashboard"
+-    started = datetime.now(UTC)
+-    result = subprocess.run(
+-        ["docker", "exec", "jarvis-dashboard-db", "pg_dumpall", "-U", "postgres"],
+-        capture_output=True,
+-        check=True,
+-        timeout=30,
+-    )
+-    assert 0 < len(result.stdout) <= 50_000_000
+-    directory = ROOT / "backups"
+-    directory.mkdir(mode=0o700, exist_ok=True)
+-    identifier = uuid.uuid4().hex
+-    path = directory / (identifier + ".tar.gz")
+-    with tarfile.open(path, "w:gz", compresslevel=1) as archive:
+-        metadata_body = json.dumps(
+-            {
+-                "snapshot_started_at": started.isoformat(),
+-                "dump_completed_at": datetime.now(UTC).isoformat(),
+-                "instance_id": metadata("instance/id"),
+-                "source_revision": w["source_revision"],
+-                "release_id": w["release_id"],
+-            }
+-        ).encode()
+-        item = tarfile.TarInfo("snapshot-metadata.json")
+-        item.size = len(metadata_body)
+-        item.mode = 0o600
+-        archive.addfile(item, io.BytesIO(metadata_body))
+-        item = tarfile.TarInfo("cluster.sql")
+-        item.size = len(result.stdout)
+-        item.mode = 0o600
+-        archive.addfile(item, io.BytesIO(result.stdout))
+-        for name in ("world.json", "hub-config.json"):
+-            archive.add(ROOT / "provider" / name, arcname=name, recursive=False)
+-        cookie = Path(w["config"]["root"]) / "hub-cookie-secret"
+-        if cookie.exists():
+-            assert cookie.is_file() and not cookie.is_symlink()
+-            archive.add(cookie, arcname="hub-cookie-secret", recursive=False)
+-    proof = upload(path, "snapshots/" + identifier + ".tar.gz")
+-    proof.update(
+-        {
+-            "started_at": started.isoformat(),
+-            "completed_at": datetime.now(UTC).isoformat(),
+-            "instance_id": metadata("instance/id"),
+-            "registry_database": w["registry_database"],
+-            "sql_dump_bytes": len(result.stdout),
+-            "hub_metadata": "native PostgreSQL, separate login/database",
+-            "source_revision": w["source_revision"],
+-        }
+-    )
+-    (ROOT / "last-backup.json").write_text(json.dumps(proof, indent=2) + "\n")
+-    # Remove only this local transient duplicate after immutable upload verifies.
+-    path.unlink()
+-    return proof
++    from provider_snapshot_stream import snapshot as bounded_snapshot
++
++    return bounded_snapshot(ROOT, world, metadata, bucket)
+ 
+ 
+ def revoke_bob():
+@@ -240,7 +185,9 @@
+             "hub-cookie-secret",
+             "snapshot-metadata.json",
+         }
+-        assert all(m.isfile() and m.size <= 50_000_000 for m in members)
++        from provider_snapshot_stream import validate_restore_members
++
++        validate_restore_members(members)
+         archive.extractall(directory, filter="data")
+     sql = (directory / "cluster.sql").read_bytes()
+     # A fresh owned image creates exactly one bootstrap postgres role. Retain

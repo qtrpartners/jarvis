@@ -1,6 +1,25 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **native daily quota exhaustion is confirmed,
+Current checkpoint — December29: **the bounded snapshot/new-UTC-day full-client
+plan is frozen and locally verified, awaiting one combined owner grant**. The
+[concrete review](evidence/research/dash006-newday-snapshot-qualification-2026-12-30/REVIEW.md)
+proposes matching64MB snapshot/SQL-restore guards, a69MB archive bound, one2100s
+start at7:01pm Indianapolis (December30 UTC) and10800s/USD2.65 ceilings. Worst
+reservation8573+2100+120=10793s.344 tests plus2 subtests/Ruff pass; native browser
+signature/cache preflight and all50 exact-head CI checks pass at unchanged46add40.
+Actual native dev scope/day/catalogue/headroom and a fresh immutable snapshot must
+pass before publication. Firefox then actual Chrome retain full400s windows and
+all original gates/capture. Snapshot failure cannot skip owned cleanup. The local
+one-shot has no KeepAlive/RunAtLoad and refuses an expired UTC window. **No receipt,
+claim, loaded schedule, VM start or policy change exists yet.** Current approval
+remains9000s/USD2.35,8573s used,15 starts consumed and none approved. VM stopped/
+original1800s STOP. The old50MB policy still blocks the last51,289,857-byte dump;
+live snapshot readiness/current-head GCP/client acceptance remain pending. No
+charge/history reset, backup deletion/read, actual restore, automatic retry,
+merge or owner acceptance. Windows held; Safari Disabled. Earlier checkpoints
+retain their exact evidence subjects.
+
+Earlier checkpoint — December29: **native daily quota exhaustion is confirmed,
 and the resource-denial500 handling fix is pushed**. The [corrected read](
 evidence/research/dash006-admission-scope-result-2026-12-29/REVIEW.md) finds94
 December29 reservations/172,020 CPU-seconds; next1,830 exceeds172,800. Native base/
