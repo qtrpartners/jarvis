@@ -1,6 +1,6 @@
 {
   "prepared_at": "2026-12-29T17:34:38.715934+00:00",
-  "status": "prepared-only-not-applied",
+  "status": "completed-one-paid-job-selector-removed",
   "base_candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
   "route": "macos-26-xlarge",
   "same_os_major": 26,
@@ -10,7 +10,6 @@
   "rate_usd_per_minute": "0.102",
   "estimated_execution_usd": "1.53",
   "proposed_incremental_CI_cap_usd": "2.00",
-  "organization_plan": "free",
   "larger_runner_requires": "GitHub Team or Enterprise with enabled paid Actions access",
   "plan_upgrade_included": false,
   "github_auth_scopes_changed": false,
@@ -28,5 +27,13 @@
     "https://docs.github.com/en/actions/reference/runners/larger-runners",
     "https://docs.github.com/en/billing/reference/actions-runner-pricing",
     "https://github.com/orgs/community/discussions/211885"
-  ]
+  ],
+  "organization_plan_at_preparation": "free",
+  "organization_plan_now": "team",
+  "workflow_patch_applied": true,
+  "temporary_selector_removed": true,
+  "official_expression_cases_passed": 27,
+  "paid_job_passed": true,
+  "paid_job_elapsed_seconds": 17,
+  "modeled_job_charge_usd": "0.102"
 }

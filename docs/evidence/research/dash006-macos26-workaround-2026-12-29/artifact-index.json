@@ -1,20 +1,32 @@
 {
   "files": {
     "REVIEW.md": {
-      "sha256": "b772671cbcc9b3a0597b121721e8d5ccca2ca8fc244e74401f7b7025b573d85a",
-      "bytes": 2566
+      "sha256": "a5ca65baf2bd1d6d9eff778accf15f1ab5cf67fa777c883ed07d86808bbfbf1c",
+      "bytes": 3215
+    },
+    "completed-runner-proof.json": {
+      "sha256": "281ad6604efded0c93002454471c411e66497c56eccc3ce6c46edb1bfdfb8570",
+      "bytes": 2392
     },
     "current-blocker.json": {
       "sha256": "753ac6df4073e0056c63a63860eae0f781399630efdc111f524c2ae986f07516",
       "bytes": 1927
     },
+    "expression-evaluator-results.json": {
+      "sha256": "eb639511f38df425996fa8000313e5c8c4c52c07a49df51b76af6e521aa4f0da",
+      "bytes": 4533
+    },
     "host-cli-macos26-xlarge.patch": {
-      "sha256": "07a92cdd683c95db4272bdb5d5e7520a77ef763b06c7d79eab790e7fa2db9b37",
-      "bytes": 834
+      "sha256": "72085ad245b8ce3fcb107dea8307c3fb5cd5947ac9579ae5fb222441596f2be3",
+      "bytes": 1227
     },
     "review.json": {
-      "sha256": "2197220e404b917714b9fa69f0beede0c264478e8e4a3deae49be7a2e0a5c136",
-      "bytes": 1540
+      "sha256": "825b5eb03105e2673759bdeaad00cd8f9457c933fde0702a0cd9a92dfe0a3c74",
+      "bytes": 1816
+    },
+    "test-runner-expression.mjs": {
+      "sha256": "4a033de55b372c20a1ba83d8f8a4ddda0e3bb1dbdb137131436798875ef8dd2b",
+      "bytes": 2883
     }
   }
 }

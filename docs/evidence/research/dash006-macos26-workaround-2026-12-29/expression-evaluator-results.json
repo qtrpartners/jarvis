@@ -1,0 +1,174 @@
+{
+  "evaluator": "@actions/expressions",
+  "version": "0.3.62",
+  "package_integrity_verified": true,
+  "actual_expression_evaluated": "matrix.os == 'macos-26' && github.event_name == 'pull_request' && github.event.pull_request.number == 160 && github.event.action == 'synchronize' && github.event.pull_request.head.sha == vars.DASH006_MACOS26_XLARGE_HEAD && github.run_attempt == 1 && 'macos-26-xlarge' || matrix.os",
+  "cases_passed": 27,
+  "paid_dispatch_cases": 1,
+  "after_variable_removal_uses_standard_pool": true,
+  "no_source_or_runner_mutation_by_tests": true,
+  "cases": [
+    {
+      "name": "ubuntu-24.04/attempt1/matchingtrue",
+      "expected": "ubuntu-24.04",
+      "actual": "ubuntu-24.04",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04/attempt1/matchingfalse",
+      "expected": "ubuntu-24.04",
+      "actual": "ubuntu-24.04",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04/attempt2/matchingtrue",
+      "expected": "ubuntu-24.04",
+      "actual": "ubuntu-24.04",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04/attempt2/matchingfalse",
+      "expected": "ubuntu-24.04",
+      "actual": "ubuntu-24.04",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04-arm/attempt1/matchingtrue",
+      "expected": "ubuntu-24.04-arm",
+      "actual": "ubuntu-24.04-arm",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04-arm/attempt1/matchingfalse",
+      "expected": "ubuntu-24.04-arm",
+      "actual": "ubuntu-24.04-arm",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04-arm/attempt2/matchingtrue",
+      "expected": "ubuntu-24.04-arm",
+      "actual": "ubuntu-24.04-arm",
+      "passed": true
+    },
+    {
+      "name": "ubuntu-24.04-arm/attempt2/matchingfalse",
+      "expected": "ubuntu-24.04-arm",
+      "actual": "ubuntu-24.04-arm",
+      "passed": true
+    },
+    {
+      "name": "macos-26/attempt1/matchingtrue",
+      "expected": "macos-26-xlarge",
+      "actual": "macos-26-xlarge",
+      "passed": true
+    },
+    {
+      "name": "macos-26/attempt1/matchingfalse",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "macos-26/attempt2/matchingtrue",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "macos-26/attempt2/matchingfalse",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "macos-15-intel/attempt1/matchingtrue",
+      "expected": "macos-15-intel",
+      "actual": "macos-15-intel",
+      "passed": true
+    },
+    {
+      "name": "macos-15-intel/attempt1/matchingfalse",
+      "expected": "macos-15-intel",
+      "actual": "macos-15-intel",
+      "passed": true
+    },
+    {
+      "name": "macos-15-intel/attempt2/matchingtrue",
+      "expected": "macos-15-intel",
+      "actual": "macos-15-intel",
+      "passed": true
+    },
+    {
+      "name": "macos-15-intel/attempt2/matchingfalse",
+      "expected": "macos-15-intel",
+      "actual": "macos-15-intel",
+      "passed": true
+    },
+    {
+      "name": "windows-2025/attempt1/matchingtrue",
+      "expected": "windows-2025",
+      "actual": "windows-2025",
+      "passed": true
+    },
+    {
+      "name": "windows-2025/attempt1/matchingfalse",
+      "expected": "windows-2025",
+      "actual": "windows-2025",
+      "passed": true
+    },
+    {
+      "name": "windows-2025/attempt2/matchingtrue",
+      "expected": "windows-2025",
+      "actual": "windows-2025",
+      "passed": true
+    },
+    {
+      "name": "windows-2025/attempt2/matchingfalse",
+      "expected": "windows-2025",
+      "actual": "windows-2025",
+      "passed": true
+    },
+    {
+      "name": "other-pr",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "push-event",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "reopened-pr",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "missing-variable",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "removed-variable",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "other-source",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    },
+    {
+      "name": "later-attempt",
+      "expected": "macos-26",
+      "actual": "macos-26",
+      "passed": true
+    }
+  ]
+}

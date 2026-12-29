@@ -1,5 +1,14 @@
 # macOS26 runner workaround review
 
+Completed — the owner enabled Team and the API verified it. One exact-head,
+first-attempt macOS26-xlarge job passes the OS26/ARM64 guard and original tests
+in17s. GitHub's evaluator passes27 actual routing cases. The temporary selector
+is removed. [Actual runner/cost model proof](completed-runner-proof.json) models
+one rounded minute/USD0.102, not an invoice. [Current same-grant source binding](
+../dash006-xlarge-source-binding-2026-12-29/REVIEW.md) preserves all47 approved
+files and all five runtime modules, with only a CI-only Git change. The proposal
+below is retained as historical planning; the active route is PR/head/attempt scoped.
+
 Status: prepared only. No source, runner, billing or authentication change.
 GitHub's standard macOS ARM64 pool is capacity-constrained. Jarvis's current
 candidate has49 passing checks; the macOS26 host job has no assigned runner or
