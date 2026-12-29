@@ -1,0 +1,37 @@
+{
+  "prepared_at": "2026-12-29T14:51:28.804077+00:00",
+  "status": "integrated-locally-verified-unexecuted-awaiting-new-owner-lease",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "cfaaabe2a8911ed7cda60afea5db0441cf32feb48bda291bdc0758d30ef9dd7f",
+  "source_archive_sha256": "21393d9b54bd98b0e58643c746edb05ac06019f3c22cc6305d5b9398bf7d7795",
+  "tests_passed": 218,
+  "subtests_passed": 2,
+  "support_helpers_and_tests_ruff_passed": true,
+  "maximum_additional_starts": 1,
+  "previous_plan_starts_consumed": 6,
+  "maximum_plan_total_starts": 7,
+  "proposed_aggregate_seconds_ceiling": 7400,
+  "proposed_incremental_cap_usd": 2.1,
+  "prior_conservative_seconds": 6212,
+  "maximum_provider_seconds": 1000,
+  "test_stop_seconds": 880,
+  "stop_readback_reservation_seconds": 120,
+  "worst_reserved_total_seconds": 7332,
+  "unreserved_headroom_seconds": 68,
+  "phase_order": [
+    "macos"
+  ],
+  "client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "second_browser_conditional_on_budget_and_first_client_success": true,
+  "new_owner_approval_required_for_time_cost_and_start": true,
+  "provider_start_attempted": false,
+  "start_reserved": false,
+  "owner_receipt_created": false,
+  "new_start_authorized": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "full_owner_acceptance": false
+}

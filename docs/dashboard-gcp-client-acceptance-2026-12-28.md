@@ -4,18 +4,19 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: PR160 `dc6188a` retains 50 passing CI checks and
-both full private-GCP Linux journeys. The owner-approved [native Firefox timing
-diagnostic](evidence/research/dash006-timing-diagnostic-result-2026-12-29/REVIEW.md)
-now separates server observations from control overhead: the first clean native
-query completes 1.443s after commit acknowledgement; the client receives it at
-1.520s and route 403 at 0.243s, within the unchanged 5s gate. This fresh diagnostic
-does not qualify the full client or recover the prior failed run's cleanup instant.
-No production cleanup defect is confirmed. Usage 6212/6600, USD 2 unchanged; all six
-starts consumed, cleanup verified and VM stopped with original scheduling. Prepare
-the full persistent-observer journey and review its resource lease before another
-start. Safari Disabled, Windows held; missing client cells and full acceptance
-remain open. Older checkpoints below are historical where superseded.
+Latest checkpoint, December29: PR160 `dc6188a` retains all 50 checks and both full
+private-GCP Linux journeys. The [full native qualification observer integration](
+evidence/research/dash006-persistent-qualification-2026-12-29/REVIEW.md) is prepared
+with 218 tests plus two subtests and helper Ruff passing. Both group/source revokes
+use exact scoped persistent observations with the client clock before dispatch and
+unchanged 5s route/native-state receipt gate; all other journey code is preserved.
+Native prerequisites pass read-only. No new provider start or reservation exists.
+Usage remains 6212/6600 seconds and USD 2. A fresh 1000s lease requests a 7400s
+aggregate ceiling and USD 2.10 total client-plan cap; both increases and the start
+need explicit approval. The 7332s reservation leaves 68s. The prior full native Firefox failure and unknown
+historical cleanup instant remain retained; no production defect is confirmed.
+VM stopped, Safari Disabled, Windows held; merge and full owner acceptance open.
+Older checkpoints below are historical where superseded.
 
 Earlier checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded

@@ -1,0 +1,17 @@
+{
+  "reviewed_at": "2026-12-29T14:51:28.804077+00:00",
+  "command": "python -m pytest -q",
+  "cwd": "prepared qualification source root",
+  "returncode": 0,
+  "tests_passed": 218,
+  "subtests_passed": 2,
+  "elapsed_seconds": 8.76,
+  "ruff": "All local support, observer, coordinator, BrowserProbe and test files pass; four unchanged controller copies retain repository CI/lint context",
+  "full_journey_replay": "Original qualify() with synthetic browser boundaries and actual local observer subprocesses; group and source success reach unpublish, injected failure in either revocation stops and cleans browser",
+  "native_GCP_qualification_claimed": false,
+  "BrowserProbe_AST_change_allowlist_verified": true,
+  "all_other_remote_payload_and_four_controller_bytes_unchanged": true,
+  "owner_receipt_absent": true,
+  "start_reservation_absent": true,
+  "run_directory_absent": true
+}

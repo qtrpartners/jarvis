@@ -1,0 +1,9 @@
+--- qualified/browser_probe.py
++++ prepared/browser_probe.py
+@@ -439,0 +440,4 @@
++    if getattr(args, "observer_script", None):
++        from qualification_observer import revoke_and_wait as observed_revoke
++
++        return await observed_revoke(args, config, page, action, actor, report)
+@@ -861,0 +866 @@
++    parser.add_argument("--observer-script")

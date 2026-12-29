@@ -1,16 +1,15 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: both complete Linux GCP journeys and all
-50 CI checks pass at `dc6188a`. The approved [native Firefox timing diagnostic](
-evidence/research/dash006-timing-diagnostic-result-2026-12-29/REVIEW.md) observes
-clean native state 1.443s after commit acknowledgement, received at 1.520s; route 403
-arrives at 0.243s, within the unchanged 5s gate. It separates server/control timing
-in a fresh window; the prior full-journey failure and unknown historical cleanup
-instant remain retained. No production cleanup defect is confirmed. Usage 6212/6600,
-USD 2 unchanged; six starts consumed, cleanup verified and VM stopped. Prepare and
-review the complete persistent-observer qualification path and fresh lease before
-another start. Safari Disabled, Windows held; remaining client cells, merge and
-full owner acceptance remain open.
+Latest DASH-006 checkpoint, December29: `dc6188a` retains all 50 CI checks and both
+complete Linux GCP journeys. The [prepared full native qualification integration](
+evidence/research/dash006-persistent-qualification-2026-12-29/REVIEW.md) passes 218
+tests plus two subtests and helper Ruff; both original revocations now use bounded
+persistent observers, preserving the original 5s client receipt gate and all other
+journey assertions. No provider start or reservation occurred. Current use 6212/6600s,
+USD 2 unchanged; one proposed 1000s lease reserves 7332s and requests 7400s/USD 2.10 total.
+New explicit start/time/cost authority is pending. Native prerequisites and stopped
+VM are verified read-only. Historical full native failure remains retained; Safari
+Disabled, Windows held, missing client cells, merge and full acceptance remain open.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
