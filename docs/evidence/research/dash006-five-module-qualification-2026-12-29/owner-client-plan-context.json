@@ -1,0 +1,18 @@
+{
+  "approved_at": "2026-12-29T17:10:35.293963+00:00",
+  "owner": "Joshua Myers",
+  "authority": "Explicit owner selection: approve one start and both cap increases",
+  "review_commit": "39b20b55ccabb19f9254486a57cb432be44c956e",
+  "manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "candidate_revision": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "required_successful_exact_head_ci_checks": 50,
+  "maximum_additional_starts": 1,
+  "maximum_provider_seconds": 1600,
+  "approved_aggregate_seconds_ceiling": 9000,
+  "approved_total_incremental_cap_usd": 2.35,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "start_reserved": false,
+  "provider_start_attempted": false
+}

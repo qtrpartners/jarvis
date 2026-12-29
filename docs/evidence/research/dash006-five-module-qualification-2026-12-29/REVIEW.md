@@ -1,7 +1,6 @@
 # Exact five-module GCP qualification and fresh lease review
 
-Status: **prepared and locally verified; exact-head CI and owner lease approval
-required; no provider start or reservation**. Prepared 2026-12-29T17:05:06.186774+00:00.
+Status: **owner approved one manifest-bound start and both cap increases; exact-head CI still required; no provider start or reservation**. Prepared 2026-12-29T17:05:06.186774+00:00.
 Owner: Joshua Myers. Implementation/local verification: Codex. PR #160 remains
 draft/open/unmerged at `da750f071eb93e7b65551e61b72f8208bbe652c8`.
 
@@ -108,13 +107,14 @@ The retained pilot-withdrawal planning upper plus USD2.35 is approximatelyUSD10.
 within the GCP allocation. No new VM/disk/cohort, billing upgrade, IAM/firewall or
 Windows action is included.
 
-A new **exact manifest-bound receipt** is mandatory before creating a run or
+The [explicit owner approval](owner-client-plan-context.json) is now recorded in a new
+[exact manifest-bound receipt](owner-client-plan.json), required before creating a run or
 consulting execution preflight CI/cloud. Old receipts, old caps, extra grants,
 wrong manifest, mismatched prior cleanup and existing claims reject. The latest
 332s failed diagnostic is pinned by execution hash with aggregate7167; its incomplete
 status is required rather than misrepresented as a pass. VM last-start/last-stop
 must match the prepared stopped readback, preventing an intervening start from
-silently reusing stale accounting. No receipt or reservation exists now.
+silently reusing stale accounting. The receipt exists; no reservation or run exists now.
 
 ## Cleanup, remaining cells and decision boundary
 

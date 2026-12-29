@@ -1,12 +1,12 @@
 {
   "files": {
     "REVIEW.json": {
-      "sha256": "9729c5283aa6c45e64e541c3044d8864f6c106831e34febeae8807337b34e89c",
-      "bytes": 1074
+      "sha256": "886e887810c221d3441fb3e567703eed33a2eb710b77f4f46c91d4e07048b368",
+      "bytes": 1156
     },
     "REVIEW.md": {
-      "sha256": "edf1b8fb46e6c0093a506dbfcca845d1947960f788a996a15e28850cd5b5d543",
-      "bytes": 9117
+      "sha256": "bcd3e8b5dbd050295f8b2b287b4fffd752ab6a998507a4e08d784c644d451934",
+      "bytes": 9247
     },
     "VERIFICATION.md": {
       "sha256": "fca7793f35ea822a3114e9500c9a3552da030833f31b44c656aef6de83b36b93",
@@ -31,6 +31,14 @@
     "native-read-only-preflight.json": {
       "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558",
       "bytes": 617
+    },
+    "owner-client-plan-context.json": {
+      "sha256": "6148922dc4723756e3863a6d351a952f1899109f36f87325f6d5f69dfd0ca103",
+      "bytes": 750
+    },
+    "owner-client-plan.json": {
+      "sha256": "61a6e4f3a90b09737e5070b15dfe9e7c0ba5d08143014925f25b070c218e3b89",
+      "bytes": 493
     },
     "prepared-qualification-source.tar.gz": {
       "sha256": "016d27bc2d0cc13c02ca6d5a47f025425fc82a085446360523bd3ee14643a580",

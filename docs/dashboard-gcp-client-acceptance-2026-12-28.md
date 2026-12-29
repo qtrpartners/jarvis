@@ -1,5 +1,11 @@
 # DASH-006 GCP client qualification and owner handoff
 
+Owner lease update — December29: one additional1600s five-module native Firefox→
+actualChrome start and both increases to9000s aggregate/USD2.35 total incremental
+cap are explicitly approved. Usage remains7167s; no start/claim exists. All50
+exact-head CI checks must pass first. [Approval and frozen review](
+evidence/research/dash006-five-module-qualification-2026-12-29/REVIEW.md).
+
 Current checkpoint — exact five-module qualification preparation, December29:
 PR #160 includes scoped explicit503 before Hub redirect. CI collection and native
 foreign-Host assertions are corrected without changing runtime bytes. The full

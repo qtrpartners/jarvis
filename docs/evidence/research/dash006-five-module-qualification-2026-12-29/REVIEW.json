@@ -1,6 +1,6 @@
 {
   "prepared_at": "2026-12-29T17:05:06.186774+00:00",
-  "status": "locally-verified-unexecuted-awaiting-exact-CI-and-owner-lease",
+  "status": "owner-approved-one-start-both-caps-awaiting-exact-CI",
   "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
   "manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
   "source_archive_sha256": "016d27bc2d0cc13c02ca6d5a47f025425fc82a085446360523bd3ee14643a580",
@@ -21,10 +21,12 @@
     "SUCCESS": 17
   },
   "all_required_ci_successful": false,
-  "owner_receipt_created": false,
+  "owner_receipt_created": true,
   "start_reserved": false,
   "provider_start_attempted": false,
   "automatic_retry": false,
   "merge_authorized": false,
-  "full_owner_acceptance": false
+  "full_owner_acceptance": false,
+  "approved_aggregate_ceiling_seconds": 9000,
+  "approved_total_incremental_cap_usd": 2.35
 }
