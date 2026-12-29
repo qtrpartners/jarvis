@@ -1,5 +1,10 @@
 # One read-only admission/session check
 
+Owner approved one manifest-bound250-second read-only start, keeping all caps.
+The [receipt](owner-start.json) and [context](owner-start-context.json) bind the
+review below; no automatic retry, browser/publication/backup action or source
+change is included. The preparation status below is historical.
+
 **Prepared and frozen; one additional start approval required.** The [completed
 cleanup](../dash006-cleanup-recovery-result-2026-12-29/REVIEW.md) verifies resource
 teardown, publication failure at admission and an oversized dump. The [local test](

@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-29T20:30:35.206819+00:00",
+  "owner": "Joshua Myers",
+  "answer": "Approve one read-only start; keep caps",
+  "review_commit": "123c02ee01590369b0accf9d70f85e8eebf3c79f",
+  "review_path": "docs/evidence/research/dash006-admission-ledger-read-2026-12-29/REVIEW.md",
+  "manifest_sha256": "fa71681582262422a862a4ccfc0b211a5cc0d949543b1c2f79fc6b7a131a0433",
+  "maximum_additional_starts": 1,
+  "previous_consumed_starts": 13,
+  "maximum_plan_total_starts": 14,
+  "provider_seconds": 250,
+  "stop_readback_reservation_seconds": 120,
+  "previous_seconds": 8384,
+  "worst_reserved_aggregate_seconds": 8754,
+  "aggregate_ceiling_seconds": 9000,
+  "incremental_cap_usd": 2.35,
+  "cap_increases": false,
+  "read_only": true,
+  "admission_reset_publication_browser_backup_actions": false,
+  "automatic_retry": false,
+  "source_change_or_merge_or_owner_acceptance": false
+}
