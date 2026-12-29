@@ -1,0 +1,20 @@
+{
+  "files": {
+    "REVIEW.md": {
+      "sha256": "b772671cbcc9b3a0597b121721e8d5ccca2ca8fc244e74401f7b7025b573d85a",
+      "bytes": 2566
+    },
+    "current-blocker.json": {
+      "sha256": "753ac6df4073e0056c63a63860eae0f781399630efdc111f524c2ae986f07516",
+      "bytes": 1927
+    },
+    "host-cli-macos26-xlarge.patch": {
+      "sha256": "07a92cdd683c95db4272bdb5d5e7520a77ef763b06c7d79eab790e7fa2db9b37",
+      "bytes": 834
+    },
+    "review.json": {
+      "sha256": "2197220e404b917714b9fa69f0beede0c264478e8e4a3deae49be7a2e0a5c136",
+      "bytes": 1540
+    }
+  }
+}

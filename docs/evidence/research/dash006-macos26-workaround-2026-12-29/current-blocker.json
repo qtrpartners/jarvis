@@ -1,0 +1,51 @@
+{
+  "observed_at": "2026-12-29T17:37:35.375284+00:00",
+  "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "passing_checks": 49,
+  "cancelled_checks": 1,
+  "failure_is_host_acquisition_not_executed_assertion": true,
+  "workflow_run_id": 52570248316,
+  "initial_cancelled_job_id": 162660153110,
+  "replacement_job_id": 162670598058,
+  "replacement_created_at": "2026-12-29T17:18:51Z",
+  "replacement_completed_at": "2026-12-29T17:33:52Z",
+  "runner_id": 0,
+  "runner_name": "",
+  "executed_steps": 0,
+  "labels": [
+    "macos-26"
+  ],
+  "annotations": [
+    {
+      "level": "failure",
+      "message": "The job was not acquired by Runner of type hosted even after multiple attempts"
+    },
+    {
+      "level": "notice",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    }
+  ],
+  "queue_replays_used": 1,
+  "gcp_start_reserved": false,
+  "gcp_start_attempted": false,
+  "gcp_authority_remains_unconsumed": true,
+  "approved_gcp_manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "approved_gcp_aggregate_ceiling_seconds": 9000,
+  "approved_gcp_total_incremental_cap_usd": 2.35,
+  "current_runtime_seconds_used": 7167,
+  "prior_plan_starts_consumed": 9,
+  "new_approved_starts_available": 1,
+  "org_plan": "free",
+  "repo_self_hosted_runner_count": 0,
+  "org_self_hosted_visibility": "current connection returned403; no auth scope changes made",
+  "larger_hosted_api": "current organization returned404: not supported",
+  "workflow_patch_applied": false,
+  "billing_changed": false,
+  "provider_start_performed": false,
+  "sources": [
+    "https://github.com/actions/runner-images/issues/15291",
+    "https://github.com/orgs/community/discussions/211885",
+    "https://docs.github.com/en/actions/reference/runners/larger-runners",
+    "https://docs.github.com/en/billing/reference/actions-runner-pricing"
+  ]
+}

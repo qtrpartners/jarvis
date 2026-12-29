@@ -1,5 +1,14 @@
 # Exact five-module GCP qualification and fresh lease review
 
+Current CI disposition — December29: **49 checks pass; the required macOS26 host
+check cancelled after hosted-runner acquisition failed, with zero steps**.
+[Direct scheduler evidence](current-ci-blocker.json) explicitly records the ARM64
+capacity notice. The GCP lease is approved but unconsumed; no start or claim exists.
+[Prepared runner alternatives](../dash006-macos26-workaround-2026-12-29/REVIEW.md)
+keep OS26/ARM64/tests intact; the paid route needs a plan decision and is not applied.
+Both current PostgreSQL versions execute the native binding and10 HTTP controls:
+[11/11 pass each, no skips; tested merge tree equals candidate](postgresql-executed-case-proof.json).
+
 Status: **owner approved one manifest-bound start and both cap increases; exact-head CI still required; no provider start or reservation**. Prepared 2026-12-29T17:05:06.186774+00:00.
 Owner: Joshua Myers. Implementation/local verification: Codex. PR #160 remains
 draft/open/unmerged at `da750f071eb93e7b65551e61b72f8208bbe652c8`.

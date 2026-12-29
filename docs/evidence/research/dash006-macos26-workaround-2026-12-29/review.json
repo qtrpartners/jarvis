@@ -1,0 +1,32 @@
+{
+  "prepared_at": "2026-12-29T17:34:38.715934+00:00",
+  "status": "prepared-only-not-applied",
+  "base_candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "route": "macos-26-xlarge",
+  "same_os_major": 26,
+  "same_architecture": "arm64",
+  "maximum_job_minutes": 15,
+  "maximum_jobs_proposed": 1,
+  "rate_usd_per_minute": "0.102",
+  "estimated_execution_usd": "1.53",
+  "proposed_incremental_CI_cap_usd": "2.00",
+  "organization_plan": "free",
+  "larger_runner_requires": "GitHub Team or Enterprise with enabled paid Actions access",
+  "plan_upgrade_included": false,
+  "github_auth_scopes_changed": false,
+  "organization_self_hosted_visibility": "403; current connection lacks org runner administration scope",
+  "repository_self_hosted_runner_count": 0,
+  "source_or_workflow_changed": false,
+  "runner_created": false,
+  "billing_changed": false,
+  "gcp_start_consumed": false,
+  "gcp_approved_total_cap_usd": "2.35",
+  "gcp_approved_seconds_ceiling": 9000,
+  "existing_gcp_manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
+  "if_applied": "New workflow commit requires fresh CI and a reviewed replacement GCP source binding; do not edit or reuse the old manifest-bound receipt silently. The existing one-start allowance is unconsumed, not an additional grant.",
+  "sources": [
+    "https://docs.github.com/en/actions/reference/runners/larger-runners",
+    "https://docs.github.com/en/billing/reference/actions-runner-pricing",
+    "https://github.com/orgs/community/discussions/211885"
+  ]
+}

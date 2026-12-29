@@ -1,0 +1,118 @@
+{
+  "observed_at": "2026-12-29T17:17:44.097858+00:00",
+  "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
+  "tested_merge": "eee4be0b8dacd802bb73d031917415fafe63feea",
+  "candidate_and_merge_tree_sha": "7dd98c28cc9c910a1c34b91880b5458eb632fe73",
+  "tree_identical": true,
+  "postgresql_junit_controls": [
+    {
+      "postgresql": 16,
+      "selected_cases": 11,
+      "all_selected_passed": true,
+      "skipped": 0,
+      "junit_sha256": "4a10daf77a9b00b52114d641890f936d084990ac521f0a8d4414222d27afe9cc",
+      "artifact_zip_sha256": "66f7e403da6bde91410477be9e40bfb68404f651d1da3c9d73e97e021f6f3620",
+      "cases": [
+        {
+          "class": "tests.test_dashboard.test_registry",
+          "name": "test_fallback_recognizes_viewer_without_live_grant_or_session[postgresql]"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_cleanup_transition_during_delayed_request_still_denies"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_foreign_host_cannot_turn_recognized_viewer_fallback_into_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_native_authority_failure_never_falls_through_to_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_non_dashboard_account_preserves_actual_prefix_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_other_workspace_paths_skip_dashboard_lookup"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_retired_mutations_and_head_also_deny_without_redirect_or_spawn"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_retired_routes_deny_first_response_without_hub_cookies"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_slow_lookup_is_bounded_and_does_not_block_hub_loop"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback",
+          "name": "test_registration_is_scoped_and_precedes_original_prefix_handler[False]"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback",
+          "name": "test_registration_is_scoped_and_precedes_original_prefix_handler[True]"
+        }
+      ]
+    },
+    {
+      "postgresql": 17,
+      "selected_cases": 11,
+      "all_selected_passed": true,
+      "skipped": 0,
+      "junit_sha256": "ebbfb0c86596bc9a48f8b437a172ba06c3cfc2210910684fc5d0be89243d86db",
+      "artifact_zip_sha256": "f738160075aa149eb396accb4743567aeab43dc6b3bf6c5deefc674790cb0740",
+      "cases": [
+        {
+          "class": "tests.test_dashboard.test_registry",
+          "name": "test_fallback_recognizes_viewer_without_live_grant_or_session[postgresql]"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_cleanup_transition_during_delayed_request_still_denies"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_foreign_host_cannot_turn_recognized_viewer_fallback_into_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_native_authority_failure_never_falls_through_to_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_non_dashboard_account_preserves_actual_prefix_redirect"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_other_workspace_paths_skip_dashboard_lookup"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_retired_mutations_and_head_also_deny_without_redirect_or_spawn"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_retired_routes_deny_first_response_without_hub_cookies"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback.TestUnavailableViewer",
+          "name": "test_slow_lookup_is_bounded_and_does_not_block_hub_loop"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback",
+          "name": "test_registration_is_scoped_and_precedes_original_prefix_handler[False]"
+        },
+        {
+          "class": "tests.test_dashboard.test_fallback",
+          "name": "test_registration_is_scoped_and_precedes_original_prefix_handler[True]"
+        }
+      ]
+    }
+  ],
+  "native_sql_membership_and_ten_HTTP_cases_each_version_passed": true
+}

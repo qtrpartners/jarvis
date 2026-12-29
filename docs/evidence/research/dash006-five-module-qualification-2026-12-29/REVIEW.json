@@ -1,6 +1,6 @@
 {
   "prepared_at": "2026-12-29T17:05:06.186774+00:00",
-  "status": "owner-approved-one-start-both-caps-awaiting-exact-CI",
+  "status": "owner-approved-awaiting-macos26-acquisition-current49-pass-one-cancelled",
   "candidate": "da750f071eb93e7b65551e61b72f8208bbe652c8",
   "manifest_sha256": "c57eaf395aad8f8af8952cbf70ce41271badca675465239eda6dfd14dd6ec51b",
   "source_archive_sha256": "016d27bc2d0cc13c02ca6d5a47f025425fc82a085446360523bd3ee14643a580",
@@ -16,9 +16,8 @@
   "stop_readback_reservation_seconds": 120,
   "worst_reserved_aggregate_seconds": 8887,
   "current_ci_counts": {
-    "QUEUED": 11,
-    "IN_PROGRESS": 19,
-    "SUCCESS": 17
+    "SUCCESS": 49,
+    "CANCELLED": 1
   },
   "all_required_ci_successful": false,
   "owner_receipt_created": true,

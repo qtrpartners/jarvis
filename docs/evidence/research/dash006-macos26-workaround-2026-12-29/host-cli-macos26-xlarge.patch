@@ -1,0 +1,25 @@
+--- a/.github/workflows/host-cli.yml
++++ b/.github/workflows/host-cli.yml
+@@ -15,12 +15,21 @@
+       fail-fast: false
+       matrix:
+         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-15-intel, windows-2025]
+-    runs-on: ${{ matrix.os }}
++    runs-on: ${{ matrix.os == 'macos-26' && 'macos-26-xlarge' || matrix.os }}
+     timeout-minutes: 15
+     env:
+       JARVIS_HOST_ONLY: '1'
+       PYTHONUTF8: '1'
+     steps:
++      - name: Verify the requested macOS 26 ARM64 host
++        if: matrix.os == 'macos-26'
++        shell: bash
++        run: |
++          test "$(uname -m)" = arm64
++          case "$(sw_vers -productVersion)" in
++            26.*) ;;
++            *) exit 1 ;;
++          esac
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+         with:
+           persist-credentials: false
