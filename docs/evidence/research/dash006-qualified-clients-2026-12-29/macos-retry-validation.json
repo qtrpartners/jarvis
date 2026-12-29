@@ -1,0 +1,17 @@
+{
+  "validated_at": "2026-12-29T12:28:09.833207+00:00",
+  "plan_tests_passed": 110,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "local_missing_cache_negative_control": true,
+  "local_existing_cache_native_launch_DOM_positive_control": true,
+  "native_Firefox146_arm64_preflight": true,
+  "native_Chrome159_Google_signature_Gatekeeper_preflight": true,
+  "remote_payload_identical_to_qualified_Linux": true,
+  "BrowserProbe_sha256_unchanged": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "controller_candidate_unchanged": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "Linux_not_a_permitted_retry_CLI_phase": true,
+  "new_receipt_required_before_CI_cloud_or_reservation": true,
+  "prior_start_reservations_preserved": true,
+  "new_provider_starts": 0
+}

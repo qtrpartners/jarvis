@@ -1,0 +1,44 @@
+{
+  "observed_at": "2026-12-29T12:17:09.127938+00:00",
+  "operation_id": "c9fff278abbc47a3baeca95a8b06e319",
+  "case": "macos-arm64-firefox",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "effective_uid": 501,
+  "browser": "firefox",
+  "harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "qualified_client_slice": false,
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {},
+  "stage": "browser_launch",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_closed": false,
+  "cleanup_errors": [],
+  "phase_budget_expired": false,
+  "phase_budget_seconds": 400,
+  "error_type": "Error",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-29T12:17:09.900710+00:00"
+}

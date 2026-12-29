@@ -1,0 +1,336 @@
+{
+  "reviewed_at": "2026-12-29T12:18:14.781709+00:00",
+  "phase": "linux",
+  "operation": "82ce38ab3c4240feb47de67aef850ee0",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "qualified_phase": true,
+  "cleanup_verified": true,
+  "conservative_lease_seconds": 777,
+  "aggregate_conservative_seconds": 5019,
+  "clients": [
+    {
+      "case": "linux-firefox",
+      "browser": "firefox",
+      "browser_version": "146.0.1",
+      "architecture": "x86_64",
+      "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+      "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+      "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+      "harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+      "profile": {
+        "ephemeral": true,
+        "task_ca_only": true,
+        "ignore_https_errors": false,
+        "bypass_csp": false,
+        "network_notify_changed_override": false,
+        "network_setting": "default",
+        "launch_arguments": [],
+        "browser_proxy": true,
+        "chromium_sandbox_requested": null
+      },
+      "actual_profile_network_notify_override": false,
+      "cold_seconds": [
+        37.477564836,
+        32.102268562999996
+      ],
+      "update_cold_seconds": [
+        32.075864765999995,
+        34.536466519000044
+      ],
+      "rollback_cold_seconds": [
+        32.399513902000024,
+        31.461997694000047
+      ],
+      "update_native_authorization_before": [
+        {
+          "actor": "alice",
+          "native_status": 200
+        },
+        {
+          "actor": "bob",
+          "native_status": 200
+        }
+      ],
+      "rollback_native_authorization_before": [
+        {
+          "actor": "alice",
+          "native_status": 200
+        },
+        {
+          "actor": "bob",
+          "native_status": 200
+        }
+      ],
+      "update_old_route_denial": [
+        {
+          "actor": "alice",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.08528038599999377,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.08529777600000443
+          },
+          "seconds": 0.15235606699999948
+        },
+        {
+          "actor": "bob",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.07486216699999204,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.07487739699999452
+          },
+          "seconds": 0.1803970620000257
+        }
+      ],
+      "rollback_old_route_denial": [
+        {
+          "actor": "alice",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.07419510299996546,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.07421193299995821
+          },
+          "seconds": 0.13913036500002818
+        },
+        {
+          "actor": "bob",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.1126983419999874,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.11271500200001583
+          },
+          "seconds": 0.20947193400002107
+        }
+      ],
+      "group_revocation_seconds": 2.7220942140000375,
+      "source_revocation_seconds": 2.714479753999967,
+      "owner_unpublish_and_durable_retry": true,
+      "browser_closed": true,
+      "ephemeral_browser_stores_removed": true,
+      "cleanup_errors": [],
+      "client_fixture_cleanup_errors": [],
+      "client_network": {
+        "native_architecture": "x86_64",
+        "separate_network_namespace": true,
+        "internal_only": true,
+        "metadata_or_internet_route": false,
+        "only_tls_relay_target": "10.253.120.10:443",
+        "allowed_origin_count": 3,
+        "no_docker_socket_mount": true,
+        "physical_client_host": "retained GCP fixture host; browser isolated in task container",
+        "cross_VM_firewall_qualified": false
+      },
+      "qualified_client_slice": true,
+      "scope": "automated private-GCP functional journey; task-isolated native Linux browser on retained fixture host",
+      "load_or_physical_recovery_qualified_by_this_run": false,
+      "provider_or_owner_acceptance": false
+    },
+    {
+      "case": "linux-chrome",
+      "browser": "chrome",
+      "browser_version": "159.0.8154.112",
+      "architecture": "x86_64",
+      "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+      "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+      "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+      "harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+      "profile": {
+        "ephemeral": true,
+        "task_ca_only": true,
+        "ignore_https_errors": false,
+        "bypass_csp": false,
+        "network_notify_changed_override": false,
+        "network_setting": "default",
+        "launch_arguments": [
+          "--no-sandbox"
+        ],
+        "browser_proxy": true,
+        "chromium_sandbox_requested": null
+      },
+      "cold_seconds": [
+        30.11434127399997,
+        30.795148477000055
+      ],
+      "update_cold_seconds": [
+        25.354415353000036,
+        26.812912178000033
+      ],
+      "rollback_cold_seconds": [
+        25.99500960299997,
+        26.30390954799998
+      ],
+      "update_native_authorization_before": [
+        {
+          "actor": "alice",
+          "native_status": 200
+        },
+        {
+          "actor": "bob",
+          "native_status": 200
+        }
+      ],
+      "rollback_native_authorization_before": [
+        {
+          "actor": "alice",
+          "native_status": 200
+        },
+        {
+          "actor": "bob",
+          "native_status": 200
+        }
+      ],
+      "update_old_route_denial": [
+        {
+          "actor": "alice",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.07387219700001424,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.07388713699992877
+          },
+          "seconds": 0.143165458999988
+        },
+        {
+          "actor": "bob",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.07205079599998498,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.07206805600003463
+          },
+          "seconds": 0.14694108399999095
+        }
+      ],
+      "rollback_old_route_denial": [
+        {
+          "actor": "alice",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.08271311600003628,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.08272801600003277
+          },
+          "seconds": 0.14940918599995712
+        },
+        {
+          "actor": "bob",
+          "passed": true,
+          "native_status": 403,
+          "old_route": {
+            "passed": true,
+            "statuses": [
+              {
+                "seconds": 0.07644224000000577,
+                "status": 403
+              }
+            ],
+            "request_timeouts": 0,
+            "seconds": 0.07645747000003666
+          },
+          "seconds": 0.152150569000014
+        }
+      ],
+      "group_revocation_seconds": 2.393444723000016,
+      "source_revocation_seconds": 2.9309010140000282,
+      "owner_unpublish_and_durable_retry": true,
+      "browser_closed": true,
+      "ephemeral_browser_stores_removed": true,
+      "cleanup_errors": [],
+      "client_fixture_cleanup_errors": [],
+      "client_network": {
+        "native_architecture": "x86_64",
+        "separate_network_namespace": true,
+        "internal_only": true,
+        "metadata_or_internet_route": false,
+        "only_tls_relay_target": "10.253.120.10:443",
+        "allowed_origin_count": 3,
+        "no_docker_socket_mount": true,
+        "physical_client_host": "retained GCP fixture host; browser isolated in task container",
+        "cross_VM_firewall_qualified": false
+      },
+      "qualified_client_slice": true,
+      "scope": "automated private-GCP functional journey; task-isolated native Linux browser on retained fixture host",
+      "load_or_physical_recovery_qualified_by_this_run": false,
+      "provider_or_owner_acceptance": false
+    }
+  ],
+  "retained_files": {
+    "execution.json": "a0dfd65c31d470c1a8a610dffe0466bbca9d99ae1137b4aca092b0498e86fb3a",
+    "candidate-ci-clearance.json": "f6c6e38f9e695a84415e0a9173ed24d9dc6664cc69054b60aaf77e1b454f7653",
+    "candidate-overlay-install.json": "e09366b89b882a1905683a90cfd01fd4578144852b462ac8a7b8ca2413416290",
+    "disk-preflight.json": "470e04fe21ea3b54937abe593ca7d65675f57be9800fba1979682e258bd320f8",
+    "initial-loaded-controller.json": "26201b1a517a01cef417837c8f515a8a098d36933667742b8c2801bf82d5a12c",
+    "before-firefox-controller.json": "26201b1a517a01cef417837c8f515a8a098d36933667742b8c2801bf82d5a12c",
+    "after-firefox-controller.json": "26201b1a517a01cef417837c8f515a8a098d36933667742b8c2801bf82d5a12c",
+    "before-chrome-controller.json": "26201b1a517a01cef417837c8f515a8a098d36933667742b8c2801bf82d5a12c",
+    "after-chrome-controller.json": "26201b1a517a01cef417837c8f515a8a098d36933667742b8c2801bf82d5a12c",
+    "before-candidate-cleanup.json": "2bb363031cb738489bbc4078fbd636508cb7b0b04f0e025e0c384fba87298110",
+    "before-firefox-cleanup.json": "465917a6b22e28c0e3f3b6373baf81e6064915b0ee7cb2282c32fdde1db1e9e5",
+    "after-firefox-cleanup.json": "8284c71a8d558dd58d013d17b41ad02225a2f9b6e91ae050d98f5fc18fba3d76",
+    "before-chrome-cleanup.json": "05957707dc2e1989ef5526c9b85b5d2b2b04dd4f7dacdfd42592084b9cf8c45d",
+    "after-chrome-cleanup.json": "efd9560239df7bda556c9362cc13de05657a3bbd1b46a979be34459d449a91de",
+    "final-owned-cleanup.json": "cc2cd2706a25cca439b4bea84ed6760813bab7954c9f019b7af12a67e696c70a",
+    "final-client-cleanup.json": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8",
+    "stopped-vm-readback.json": "f978649eb140a091b4e15e6fbd1315e81ad8829df23b8f1a1dc3597e82ae6ba1",
+    "restored-stopped-vm.json": "2cca799a1b0e70f6735c845a1596e6c9d2332d5935c49d3abbd917d6a74d6589",
+    "firefox-controlled-result.json": "54a84aaf744a6ca6763e784b4f126c8c9ee2c6a296857aa8a4abea6993f76212",
+    "firefox-browser-result.json": "8200d7c8c8eec0bb42d2270586a1d5e62a0f1d56e8c1288c2a5eee4f0de0d22b",
+    "chrome-controlled-result.json": "15e967dfe38478f781731be1000051a8749a05efdbf2d4f93f1d2f34e3f8e152",
+    "chrome-browser-result.json": "abffb1b4aee64a151c44d4c9e48607f7c2129fdde39f648bbda49efc15c25191"
+  },
+  "no_private_configs_profiles_logs_or_backups_included": true,
+  "full_owner_acceptance": false
+}

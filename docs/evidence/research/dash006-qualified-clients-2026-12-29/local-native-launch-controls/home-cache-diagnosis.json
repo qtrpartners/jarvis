@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-12-29T12:19:53.309071+00:00",
+  "cause": "Task-scoped HOME changes Playwright default browser cache; launch resolves a nonexistent Firefox executable",
+  "original_default_home_executable_exists": true,
+  "isolated_home_executable_exists": false,
+  "explicit_existing_cache_executable_exists": true,
+  "explicit_cache_resolves_original_exact_executable": true,
+  "source_browser_cache": "/Users/josh/Library/Caches/ms-playwright",
+  "scope": "Local path-resolution control; no browser navigation or GCP start",
+  "candidate_runtime_unchanged": true
+}

@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-29T12:28:09.833207+00:00",
+  "original_launcher_did_not_pin_cache": true,
+  "current_matching_tool_environment_cache_override": null,
+  "controls_exclude_remote_navigation_and_provider_start": true,
+  "source_sha256": "d87de0fc44514469f91dac9d0b78ca95a8fe49a9710a2a65124851db19df7922",
+  "result_sha256": "c161f9fed4ab7db056e4ab7f3f460c5668c0d5667dcd0dc75905b0d1cd2dae06",
+  "full_owner_acceptance": false
+}

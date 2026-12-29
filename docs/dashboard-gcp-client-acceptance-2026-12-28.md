@@ -5,16 +5,17 @@ Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
 Latest checkpoint, December29: PR160 candidate `dc6188a` retains50 passing CI
-checks and nine native Linux browser cases. The newly approved first GCP phase
-fails before controller activation or browser testing because its four-module
-installer recreates the shared workspace directory. Cleanup passes; the VM is
-stopped with original scheduling and usage4242/6600 conservative seconds. The
-[installer correction and additional-start amendment](
-evidence/research/dash006-installer-correction-2026-12-29/REVIEW.md) retain the
-first failure,99 passing corrected-package tests and exact source/budget bindings.
-MacOS remains gated on full Linux success; Safari is Disabled and Windows held.
-No exact-subject GCP qualification, merge or owner acceptance is supplied. Older
-checkpoints below are historical where superseded by this review.
+checks and nine native browser cases. Both private-GCP Linux journeys now pass:
+default-profile Firefox146.0.1 and actual Chrome159.0.8154.112, including both
+update/rollback reopen pairs, current native/old-route denial, live revocation
+and cleanup. The macOS phase stops at Firefox launch before navigation because
+task HOME redirects the unpinned browser cache; Chrome is not reached. Local
+controls reproduce/fix cache discovery and a110-test macOS-only retry is prepared.
+See the [current evidence/owner handoff](
+evidence/research/dash006-qualified-clients-2026-12-29/REVIEW.md) and its bounded
+additional-start amendment. Usage5188/6600; USD2 unchanged; VM stopped with original
+scheduling. Safari remains Disabled, Windows held and full owner acceptance open.
+Older checkpoints below are historical where superseded by this review.
 
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded

@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-12-29T12:20:43.045291+00:00",
+  "native_os": "macOS15.1 arm64",
+  "source_sha256": "d87de0fc44514469f91dac9d0b78ca95a8fe49a9710a2a65124851db19df7922",
+  "controls": [
+    {
+      "expected_missing_executable": true,
+      "launched": false,
+      "missing_executable_confirmed": true,
+      "browser_context_closed": true,
+      "explicit_existing_cache": false
+    },
+    {
+      "expected_missing_executable": false,
+      "launched": true,
+      "browser_version": "146.0.1",
+      "local_DOM_check": true,
+      "remote_navigation": false,
+      "browser_context_closed": true,
+      "explicit_existing_cache": true
+    }
+  ],
+  "all_temporary_profiles_and_homes_removed": true,
+  "no_remote_navigation_or_GCP_start": true,
+  "global_trust_proxy_DNS_changed": false,
+  "scope": "Native browser launch prerequisite; no dashboard qualification or owner acceptance"
+}

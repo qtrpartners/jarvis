@@ -1,0 +1,22 @@
+{
+  "reviewed_at": "2026-12-29T12:28:09.833207+00:00",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "Linux_Firefox_default_and_actual_Chrome_qualified": true,
+  "macos_full_qualified": false,
+  "macos_first_attempt_launch_failure": true,
+  "native_cache_correction_local_controls_pass": true,
+  "candidate_GCP_rollback500_absent_in_both_complete_Linux_journeys": true,
+  "all_provider_cleanup_verified": true,
+  "conservative_seconds": 5188,
+  "approved_ceiling_seconds": 6600,
+  "incremental_cap_usd": 2,
+  "remaining_required_cells": [
+    "macOS-arm64-Firefox",
+    "macOS-arm64-actual-Chrome",
+    "macOS-Safari",
+    "macOS-Intel-browser-cells",
+    "Windows-browser-cells"
+  ],
+  "owner_acceptance": false,
+  "merge_authorized": false
+}

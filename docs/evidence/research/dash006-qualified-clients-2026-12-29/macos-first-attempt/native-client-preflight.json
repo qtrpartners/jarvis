@@ -1,0 +1,11 @@
+{
+  "os": "macOS",
+  "os_version": "15.1",
+  "architecture": "arm64",
+  "chrome_version": "159.0.8154.113",
+  "google_team": "EQHXZ8M8AV",
+  "package_sha256": "6884f1f65cb8d4514f8855bd97d2e4ba1b2745f294e2cbb4c6323f1a94ff55d5",
+  "deep_strict_signature_valid": true,
+  "gatekeeper_accepted": true,
+  "global_trust_or_proxy_changed": false
+}

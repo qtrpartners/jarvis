@@ -1,0 +1,28 @@
+{
+  "prepared_at": "2026-12-29T12:28:09.833207+00:00",
+  "status": "prepared-awaiting-one-additional-macos-start-approval",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "361294e55a5fd79bce89fb7708144e343540df229158cebec51adff634f9dd67",
+  "source_archive_sha256": "a0197ba6a8d985e0242c6f1a3f3883311e4ea4e9daf26272bca15f44cbfa330c",
+  "existing_qualified_linux_manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "previous_conservative_seconds": 5188,
+  "approved_node_seconds_ceiling": 6600,
+  "remaining_seconds": 1412,
+  "maximum_additional_starts": 1,
+  "previous_consumed_plan_starts": 3,
+  "maximum_plan_total_starts": 4,
+  "maximum_provider_seconds": 1000,
+  "test_stop_seconds": 880,
+  "stop_readback_reservation_seconds": 120,
+  "worst_reserved_total_seconds": 6308,
+  "incremental_cap_usd": 2,
+  "time_or_cost_ceiling_increase_requested": false,
+  "native_client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "full_owner_acceptance": false,
+  "new_start_authorized": false,
+  "windows_held": true,
+  "safari_remote_automation": "Disabled"
+}

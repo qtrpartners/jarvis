@@ -1,0 +1,49 @@
+{
+  "operation_id": "82ce38ab3c4240feb47de67aef850ee0",
+  "phase": "candidate-qualification-linux",
+  "started_at": "2026-12-29T12:01:54.648343+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "maximum_vm_seconds": 1000,
+  "maximum_aggregate_node_seconds": 6600,
+  "aggregate_incremental_cap_usd": 2,
+  "windows_held": true,
+  "vm_start_attempted": true,
+  "qualified_phase": true,
+  "cleanup_verified": true,
+  "owner_acceptance": false,
+  "maximum_starts_this_run": 1,
+  "previous_conservative_seconds": 4242,
+  "controller_revision": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "full_DASH006_complete": false,
+  "scope": "Corrected four-module controller; sequential Linux and native macOS qualification; owner additional-start amendment required",
+  "candidate_manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501",
+  "original_scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "scheduling_change_attempted": true,
+  "provider_stop_reduced_to_seconds": 1000,
+  "preflight_completed_at": "2026-12-29T12:01:54.648327+00:00",
+  "private_tls_hub_ready_at": "2026-12-29T12:02:42.509518+00:00",
+  "owned_candidate_override": "/run/systemd/system/jarvis-dash005-hub.service.d/dash006-candidate-82ce38ab3c4240feb47de67aef850ee0.conf",
+  "controller_pid": 2132,
+  "qualified_clients": [
+    "firefox",
+    "chrome"
+  ],
+  "candidate_override_removed": true,
+  "vm_terminated_at": "2026-12-29T12:14:51.393454+00:00",
+  "cleanup_errors": [],
+  "original_scheduling_restored": true,
+  "conservative_lease_seconds": 777,
+  "aggregate_conservative_seconds": 5019,
+  "completed_at": "2026-12-29T12:14:59.503166+00:00"
+}

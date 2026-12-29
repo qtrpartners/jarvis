@@ -1,0 +1,731 @@
+{
+  "observed_at": "2026-12-29T12:09:14.168434+00:00",
+  "operation_id": "82ce38ab3c4240feb47de67aef850ee0",
+  "case": "linux-chrome",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "effective_uid": 0,
+  "browser": "chrome",
+  "harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "qualified_client_slice": true,
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 5,
+      "websockets_closed": 4,
+      "websocket_frames_received": 95,
+      "http_errors": {},
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 18,
+      "websockets_closed": 18,
+      "websocket_frames_received": 121,
+      "http_errors": {},
+      "request_failures": 0
+    }
+  },
+  "stage": "complete",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "159.0.8154.112",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [
+      "--no-sandbox"
+    ],
+    "browser_proxy": true,
+    "chromium_sandbox_requested": null
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 19.89727336599998
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    30.11434127399997,
+    30.795148477000055
+  ],
+  "widget_seconds": [
+    0.8537961580000228,
+    1.676984152999978
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.8537969380000163,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.676984622999953,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 4.706962056000066
+  },
+  "update_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "update": {
+    "passed": true,
+    "seconds": 19.837286539000047
+  },
+  "update_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.07387219700001424,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.07388713699992877
+      },
+      "seconds": 0.143165458999988
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.07205079599998498,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.07206805600003463
+      },
+      "seconds": 0.14694108399999095
+    }
+  ],
+  "update_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 54
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 25.354427602999976,
+      "documents": [
+        {
+          "seconds": 0.291,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.451,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.458,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.52,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.691,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.799,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.103,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 54
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 26.812925648000032,
+      "documents": [
+        {
+          "seconds": 0.247,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.924,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.93,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.976,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.158,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.266,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.582,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "update_cold_seconds": [
+    25.354415353000036,
+    26.812912178000033
+  ],
+  "rollback_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "rollback": {
+    "passed": true,
+    "seconds": 19.66812836200006
+  },
+  "rollback_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.08271311600003628,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.08272801600003277
+      },
+      "seconds": 0.14940918599995712
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.07644224000000577,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.07645747000003666
+      },
+      "seconds": 0.152150569000014
+    }
+  ],
+  "rollback_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 55
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 25.995018673000004,
+      "documents": [
+        {
+          "seconds": 0.303,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.083,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.091,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.151,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.277,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.389,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 16.728,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 55
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 26.303918659000033,
+      "documents": [
+        {
+          "seconds": 0.247,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.935,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.942,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.992,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.132,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.239,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.55,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "rollback_cold_seconds": [
+    25.99500960299997,
+    26.30390954799998
+  ],
+  "group_revocation": {
+    "passed": true,
+    "samples": [
+      {
+        "seconds": 0.1890870269999141,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 0.35316838799997186,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 0.522475084000007,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 0.6971451160000015,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 0.8597573249999186,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.0270975199999839,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.1977559779999183,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.3696685959999968,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.5448734990000048,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.7230726039999809,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 1.893213871999933,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 2.058626753999988,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 2.22768259999998,
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      {
+        "seconds": 2.3934258030000137,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      }
+    ],
+    "route_denial": {
+      "passed": true,
+      "statuses": [
+        {
+          "seconds": 0.07487523800000417,
+          "status": 403
+        }
+      ],
+      "request_timeouts": 0,
+      "seconds": 0.0748891979999371
+    },
+    "denial_seconds": 0.12328443799992783,
+    "seconds": 2.393444723000016
+  },
+  "group_revocation_seconds": 2.393444723000016,
+  "allowed_peer_survives_group_revoke": true,
+  "source_revocation": {
+    "passed": true,
+    "samples": [
+      {
+        "seconds": 0.21481624400007604,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 0.3924986690000196,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 0.5593477630000052,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 0.7248491550000153,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 0.8967026039999837,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.0646138990000509,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.2355990670000665,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.401917100999981,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.5655159510000658,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.7321320649999734,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 1.9037939030000643,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.0726057389999823,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.2430587769999875,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.4190730899999835,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.590640479000058,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.7611568070000203,
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      {
+        "seconds": 2.9308849830000554,
+        "live_sessions": 0,
+        "alice_sessions": 0,
+        "bob_sessions": 0
+      }
+    ],
+    "route_denial": {
+      "passed": true,
+      "statuses": [
+        {
+          "seconds": 0.09821781200002988,
+          "status": 403
+        }
+      ],
+      "request_timeouts": 0,
+      "seconds": 0.09823624199998449
+    },
+    "denial_seconds": 0.14226430799999434,
+    "seconds": 2.9309010140000282
+  },
+  "source_revocation_seconds": 2.9309010140000282,
+  "revoked_live_sessions": 0,
+  "owner_unpublish_and_durable_retry": true,
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "phase_budget_expired": false,
+  "phase_budget_seconds": 336,
+  "completed_at": "2026-12-29T12:13:18.511852+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "owner_explicit_client_plan": true,
+  "owner_explicit_additional_linux_start": true,
+  "previous_node_seconds_ceiling": 6600,
+  "approved_node_seconds_ceiling": 6600,
+  "maximum_provider_seconds_per_phase": 1000,
+  "maximum_starts": 2,
+  "previous_consumed_starts": 1,
+  "maximum_plan_total_starts": 3,
+  "phase_order": [
+    "linux",
+    "macos"
+  ],
+  "incremental_cap_usd": 2,
+  "manifest_sha256": "86caffa016b4dbed83ea4b24d7074cb6946b7593b371b2d778a8567be25d3501"
+}
