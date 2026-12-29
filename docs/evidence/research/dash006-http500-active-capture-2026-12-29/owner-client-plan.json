@@ -1,0 +1,18 @@
+{
+  "owner_explicit_initial_HTTP500_diagnostic_start": true,
+  "approved_node_seconds_ceiling": 9000,
+  "maximum_provider_seconds": 800,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 11,
+  "maximum_plan_total_starts": 12,
+  "phase_order": [
+    "macos"
+  ],
+  "client_order": [
+    "chrome"
+  ],
+  "diagnostic_only": true,
+  "synthetic_canary": true,
+  "incremental_cap_usd": 2.35,
+  "manifest_sha256": "5aac02eb215b6d7532305834ad0a80ec6ec6129e355523cad3abe56d1e36f8d6"
+}

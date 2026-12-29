@@ -6,8 +6,8 @@
       "sha256": "f52ea885f3e7720561b29960355334fda7c4465eff5e2439892f0ada158d4764"
     },
     "REVIEW.md": {
-      "bytes": 7472,
-      "sha256": "bd44a82151be2a3de6f135f81af7d911e5aacb7a7a52f21f94fe3fd16ac5b704"
+      "bytes": 7840,
+      "sha256": "0f180df284ba92c8ef0b15b22753fbc68fc75063ea08f73e21e987f6fb4cf1ee"
     },
     "VERIFICATION.md": {
       "bytes": 3774,
@@ -88,6 +88,14 @@
     "test_observation_activation.py": {
       "bytes": 5332,
       "sha256": "73db593adfa3a4968024e8135a580dfdeb1fac57446c8445ff558ba31cf577e4"
+    },
+    "owner-client-plan.json": {
+      "bytes": 479,
+      "sha256": "76f8c18c64dadc58e3684871dcba0815ce948c8418cf1d71e94c534c6d96c897"
+    },
+    "owner-client-plan-context.json": {
+      "bytes": 996,
+      "sha256": "9a105f2f1932415cb5a48fbd79e6599dfe5554f7b6d01eb8b78a79a77524047c"
     }
   }
 }

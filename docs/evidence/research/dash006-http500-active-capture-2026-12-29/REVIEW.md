@@ -1,5 +1,11 @@
 # Initial-viewer500 diagnosis with verified active capture
 
+Owner update: the owner explicitly approves this exact single diagnostic start,
+including the live canary, within unchanged9000s/USD2.35. The manifest-bound
+receipt is recorded; execution still requires exact-head CI/source/VM/capture
+preflight. No automatic retry, qualification or merge is authorized. The
+preparation record below is historical pre-approval state.
+
 **Prepared and locally verified; one new GCP start requires approval.**
 The [previous Chrome attempt](../dash006-chrome-gcp-result-2026-12-29/REVIEW.md)
 observes one500 in Bob's context before an initial-viewer timeout. Its exact route
