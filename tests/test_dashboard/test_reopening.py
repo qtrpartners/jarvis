@@ -220,6 +220,8 @@ def test_get_renders_form_when_native_read_overlaps_cleanup(reopening, monkeypat
 
 
 def test_post_waits_for_background_stop_before_starting_current_viewer(reopening):
+    pytest.importorskip("dockerspawner", reason="requires workspace optional dependencies")
+
     async def run():
         from jobs.common.workspaces.hub import stop_reconciled_user
 
@@ -301,6 +303,7 @@ def test_revocation_while_waiting_for_background_stop_cannot_start_viewer(reopen
 
 
 def test_reconciliation_releases_stop_claim_when_proxy_cleanup_fails():
+    pytest.importorskip("dockerspawner", reason="requires workspace optional dependencies")
     from jobs.common.workspaces.hub import stop_reconciled_user
 
     spawner = SimpleNamespace(_stop_pending=False)

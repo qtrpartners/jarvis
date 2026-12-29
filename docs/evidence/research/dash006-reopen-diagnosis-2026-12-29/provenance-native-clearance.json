@@ -1,0 +1,10 @@
+{
+  "prior_provenance_sha256": "45d137365e03c99dcb47cb00e33ed1c67b94cd1eef125b08a59096a3c43dcb7c",
+  "files": {
+    "ci-native-controller-clearance.json": {
+      "bytes": 5951,
+      "sha256": "9e3d6f4f02660f48f4c93813f97249713fd0576b4a73a83749a776d6c2dd635a"
+    }
+  },
+  "owner_acceptance": false
+}

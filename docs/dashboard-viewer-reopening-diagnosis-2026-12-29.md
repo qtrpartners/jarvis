@@ -85,6 +85,28 @@ CI is required before GCP qualification. [Race correction and custody](
 evidence/research/dash006-reopen-diagnosis-2026-12-29/CLEANUP-RACE-CORRECTION.md)
 bind both changed controller modules and preserve earlier manifests unchanged.
 
+The third pass's minimal centralized environment exposes two new tests importing
+the optional Workspace Hub without DockerSpawner installed. Reassessment confirms
+an optional-test dependency error, not a controller failure. Those two tests now
+declare that optional dependency, matching existing workspace tests; both new
+regression files are explicitly included in the PostgreSQL16/17 lanes that install
+workspace dependencies. All27 focused cases run and pass with the dependency;
+the controlled minimal check skips exactly the two optional cases. Runtime bytes
+are unchanged. [CI dependency reassessment](
+evidence/research/dash006-reopen-diagnosis-2026-12-29/CI-DEPENDENCY-REASSESSMENT.md)
+retains the failed minimal check and the precise coverage boundary.
+
+All three native suites on the corrected controller `fb8ee1f` now pass: nine
+native cases across Chromium145.0.7632.6, Chrome159.0.8154.112 and Firefox146.0.1.
+Firefox reopens both viewers after update in31.447/29.841s and rollback in
+29.791/31.466s. Exact native denial and zero-resource cleanup pass for every
+browser. The [verified reports and controller hashes](
+evidence/research/dash006-reopen-diagnosis-2026-12-29/ci-native-controller-clearance.json)
+remain distinct from final-head CI and private-GCP acceptance. The following
+CI-only dependency correction preserves those controller bytes. A macos-26 host
+job is separately cancelled before any step runs because no hosted runner is
+acquired; its capacity annotation does not count as a passing check.
+
 The correction changes the Hub controller source. It is a new candidate, not a
 passing claim for the frozen controller. Full private-GCP qualification remains
 paused until candidate CI/review is complete and a new exact-subject run is

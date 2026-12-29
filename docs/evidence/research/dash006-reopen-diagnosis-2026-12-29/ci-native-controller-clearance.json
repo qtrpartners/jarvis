@@ -1,0 +1,163 @@
+{
+  "scope": "Native Linux CI controller clearance; not private-GCP qualification",
+  "controller_source_revision": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+  "ci_merge_revision": "0119721744f4ff6edd9d281090f46cc85aa0fcdf",
+  "workflow_run": 52429080656,
+  "native_tests_passed": 9,
+  "controller_files": {
+    "jobs/common/dashboard/hub.py": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1",
+    "jobs/common/workspaces/hub.py": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+  },
+  "browser_reports": {
+    "chrome": {
+      "pr": 160,
+      "head": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+      "ci_merge_revision": "0119721744f4ff6edd9d281090f46cc85aa0fcdf",
+      "workflow_run": 52429080656,
+      "artifact_id": 18105319678,
+      "artifact_sha256": "01d2cf6c8e307a2a03dfa6189372a2ef15d7ba50d89a6c81318e8ec79cce21f6",
+      "client": {
+        "browser": "chrome",
+        "browser_version": "159.0.8154.112",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {},
+      "publish_reopen_seconds": [
+        21.696,
+        23.929
+      ],
+      "rollback_reopen_seconds": [
+        23.391,
+        25.121
+      ],
+      "native_session_denial_verified": true,
+      "publish_old_route_statuses": [
+        403,
+        403
+      ],
+      "rollback_old_route_statuses": [
+        403,
+        403
+      ],
+      "native_tests": 3,
+      "failed_tests": 0,
+      "cleanup_verified": true,
+      "provider_acceptance": false,
+      "qualification_rerun": false,
+      "controlled_member_hashes": {
+        "dashboard-native-load.json": "8f876d306527af8187e815bbebdb8614c347e02bbf393f230daefee3422b455b",
+        "dashboard-native-slice.json": "7c5f8b5dab7d6ab4f3e1a93e60c17bd165e88e70fe0ace4c7b0c36bc068d1994",
+        "dashboard-release-transaction.json": "55b8612fbc54bcbaafb5145271b3141a0cda659d1adefb61c3087f8ede87276b",
+        "native-linux-tests.xml": "173d1da5e49a062fc2d5de19b3dd1c9b9d254a8b139357dca40d1130db8a1c08"
+      }
+    },
+    "firefox": {
+      "pr": 160,
+      "head": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+      "ci_merge_revision": "0119721744f4ff6edd9d281090f46cc85aa0fcdf",
+      "workflow_run": 52429080656,
+      "artifact_id": 18107830441,
+      "artifact_sha256": "16c523cd89cdef9bfd6467d8fc7f96c17a1478c7e5d440ff6b0bcd570a91a058",
+      "client": {
+        "browser": "firefox",
+        "browser_version": "146.0.1",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {
+        "network.notify.changed": false
+      },
+      "publish_reopen_seconds": [
+        31.447,
+        29.841
+      ],
+      "rollback_reopen_seconds": [
+        29.791,
+        31.466
+      ],
+      "native_session_denial_verified": true,
+      "publish_old_route_statuses": [
+        403,
+        403
+      ],
+      "rollback_old_route_statuses": [
+        403,
+        403
+      ],
+      "native_tests": 3,
+      "failed_tests": 0,
+      "cleanup_verified": true,
+      "provider_acceptance": false,
+      "qualification_rerun": false,
+      "controlled_member_hashes": {
+        "dashboard-native-load.json": "1afbfafa587b95f89c00ed3e13257a589f27b899f53494706994bcd0283cc01c",
+        "dashboard-native-slice.json": "c6f20366be8d9e5c30f70df061b5afc1da9a549e393b04ccf6c3a401143a4ad4",
+        "dashboard-release-transaction.json": "1331aa0043a5c5e42e2d91a619e583016b46d8b71eb92ffb8a30abd646952648",
+        "native-linux-tests.xml": "a29cd732c1f69548632dfb37c4da7377dfefd746b2249cb56b744303b8566dc7"
+      }
+    },
+    "chromium": {
+      "pr": 160,
+      "head": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+      "ci_merge_revision": "0119721744f4ff6edd9d281090f46cc85aa0fcdf",
+      "workflow_run": 52429080656,
+      "artifact_id": 18105983303,
+      "artifact_sha256": "f17ac24cc00447800f55aeed5350f13465cf020d1e61ff0844e6d65ef96e813f",
+      "client": {
+        "browser": "chromium",
+        "browser_version": "145.0.7632.6",
+        "os": "Linux",
+        "os_release": "7.0.0-1020-azure",
+        "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "architecture": "x86_64",
+        "native_safari": false,
+        "provider_acceptance": false
+      },
+      "fixture_browser_preferences": {},
+      "publish_reopen_seconds": [
+        16.403,
+        18.54
+      ],
+      "rollback_reopen_seconds": [
+        13.688,
+        13.449
+      ],
+      "native_session_denial_verified": true,
+      "publish_old_route_statuses": [
+        403,
+        403
+      ],
+      "rollback_old_route_statuses": [
+        403,
+        403
+      ],
+      "native_tests": 3,
+      "failed_tests": 0,
+      "cleanup_verified": true,
+      "provider_acceptance": false,
+      "qualification_rerun": false,
+      "controlled_member_hashes": {
+        "dashboard-native-load.json": "10f802ad21769fcc2119fbe41950adf0120f7a1d8b0c13af62c3871bc4eba457",
+        "dashboard-native-slice.json": "8f503fab8947dba5041aec33560697e7ad520ace2fda378b3139364b6333315a",
+        "dashboard-release-transaction.json": "26588e0cdfcdd0dcb1dd7c34b0eb9893fbfac1e41c312561b8738c756b5d3ee4",
+        "native-linux-tests.xml": "e6f7e4a209d442165921227e54ddbae2c42379e4eb130112075f344ea334e3b5"
+      }
+    }
+  },
+  "all_PR_checks_passed": false,
+  "remaining_at_that_head": [
+    "Minimal optional-dependency guard fixed in the following test-only commit",
+    "macos-26 host job never acquired a runner; capacity cancellation"
+  ],
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}
