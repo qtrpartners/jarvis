@@ -1,5 +1,10 @@
 # Alice old-route redirect and session-state diagnostic
 
+Historical preparation: the single approved diagnostic completed with verified
+cleanup. It observes early403 before native row retirement and does not reproduce
+302. See the [completed result](../dash006-redirect-result-2026-12-29/REVIEW.md).
+The original reviewed source and scope below are retained.
+
 Status: **scope approved; locally verified and frozen; not yet executed**.
 Prepared 2026-12-29T15:35:55.565311+00:00. Implementation/local verification: Codex. Resource and eventual
 research/security/data/operations owner: Joshua Myers. The owner approved one

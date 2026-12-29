@@ -1,0 +1,13 @@
+{
+  "owner_explicit_redirect_state_diagnostic_start": true,
+  "approved_node_seconds_ceiling": 7400,
+  "maximum_provider_seconds": 500,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 7,
+  "maximum_plan_total_starts": 8,
+  "phase_order": [
+    "redirect-state-diagnostic"
+  ],
+  "incremental_cap_usd": 2.1,
+  "manifest_sha256": "5d3b45ecd69685c187974dda2fe3b0278c115044c8b219a37986988d957dd1b4"
+}

@@ -1,0 +1,36 @@
+{
+  "files": {
+    "REVIEW.json": {
+      "bytes": 1154,
+      "sha256": "a65ac019e4a2ef699bcba5dce8f1cdfac4f71e7945980ac18bed4645897e9eca"
+    },
+    "REVIEW.md": {
+      "bytes": 5499,
+      "sha256": "c1f43ca8dd6f7ab5d236a8d671fabf1c9d9fd7411a70afd08ca0e9c056c6eb7c"
+    },
+    "VERIFICATION.md": {
+      "bytes": 1684,
+      "sha256": "0d0b30e1e031697b54604f7aa994d4cb2cb1929c37913513b178a01c4b5de52e"
+    },
+    "candidate-manifest.json": {
+      "bytes": 10986,
+      "sha256": "b96cf4dcfd8a1b0cf585c97d2ab6222fc8d97e33e4b5a7f1effb5a8e78cc16b0"
+    },
+    "current-pr-status.json": {
+      "bytes": 19312,
+      "sha256": "8570ab849f9da3b39d7cb3ad830f71a8bee01c14b6db3c477271875deec09263"
+    },
+    "native-read-only-preflight.json": {
+      "bytes": 253,
+      "sha256": "520d5f79e6686487f3fd0bf3b5f5de382374e7ea570d308110af4634ca71ce51"
+    },
+    "prepared-retirement-source.tar.gz": {
+      "bytes": 96236,
+      "sha256": "1362927180b0b338f74da2787625dd3dd14ab040098fd728fc8015b26e3e1798"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 654,
+      "sha256": "4c8d93a1e34ef0dbfbabc5152daf9cc6f3a480133257152608c0657007d82d6d"
+    }
+  }
+}

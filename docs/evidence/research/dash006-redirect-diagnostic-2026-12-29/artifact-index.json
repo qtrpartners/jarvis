@@ -1,13 +1,12 @@
 {
-  "scope": "Structured preparation/local component evidence only; no private log/configuration/backup",
   "files": {
     "REVIEW.json": {
       "bytes": 1101,
       "sha256": "325efe64974a4ed5e411934fef0594b07b8e781bf8dc75a6e023ab226e1a6dd9"
     },
     "REVIEW.md": {
-      "bytes": 8936,
-      "sha256": "ceea405387ae45d4d05a7492bf208664a965046b13a04d6c4a93c37b6f71461a"
+      "bytes": 9239,
+      "sha256": "1f350d2f44afa93f1a87d763a44a4d4e3e2b6d6aa89261e93e6ec5b1e8915798"
     },
     "VERIFICATION.md": {
       "bytes": 3292,

@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-12-29T15:37:02.141274+00:00",
+  "authority": "Explicit owner approval during active diagnostic preparation of one500s redirect/session-state diagnostic within existing7400s andUSD2.10 limits; final implementation frozen afterward within that scope",
+  "scope_approval_preceded_final_source_freeze": true,
+  "review_commit": "1dc01a51af046bc78028cac71bb5a7aa3891a8a5",
+  "manifest_sha256": "5d3b45ecd69685c187974dda2fe3b0278c115044c8b219a37986988d957dd1b4",
+  "maximum_additional_starts": 1,
+  "maximum_provider_seconds": 500,
+  "test_stop_seconds": 380,
+  "stop_readback_reservation_seconds": 120,
+  "aggregate_seconds_ceiling": 7400,
+  "incremental_cap_usd": 2.1,
+  "qualification_rerun": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "full_owner_acceptance": false,
+  "Windows_held": true,
+  "Safari_automation": "Disabled"
+}

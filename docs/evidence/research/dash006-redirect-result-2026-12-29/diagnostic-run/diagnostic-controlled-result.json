@@ -1,0 +1,536 @@
+{
+  "diagnostic_completed": true,
+  "full_client_qualified": false,
+  "owner_acceptance": false,
+  "observed_at": "2026-12-29T15:38:49.951229+00:00",
+  "qualified_client_slice": false,
+  "operation_id": "4621acfccca846259dabaaf37e75ef18",
+  "case": "macos-arm64-firefox",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "shared_harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "diagnostic_source_sha256": "daa74bea70646a0d88ee8fd12784edc5f8148d7f726e75e7fc524c9b47fd78bb",
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 2,
+      "websockets_closed": 2,
+      "websocket_frames_received": 35,
+      "http_errors": {
+        "403": 2
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 2,
+      "websockets_closed": 1,
+      "websocket_frames_received": 71,
+      "http_errors": {
+        "403": 2
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "update",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true,
+    "chromium_sandbox_requested": null
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 23.89515450000181
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    33.45056870800909,
+    33.59597533300985
+  ],
+  "widget_seconds": [
+    0.887226291000843,
+    1.760750832996564
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.8872267910046503,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.760751124995295,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 5.019449707993772
+  },
+  "update_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "navigation_during_update": {
+    "alice": [],
+    "bob": []
+  },
+  "before_update": {
+    "alice": {
+      "captured": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "alice",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "current": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "alice",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "captured_equals_current": true,
+      "captured_matches_actor_origin": true,
+      "legacy_health": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "alice",
+        "path_kind": "viewer_health",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "canonical_health": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "alice",
+        "path_kind": "viewer_health",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "legacy_equals_canonical": true,
+      "cookies": {
+        "hub_applicable": {
+          "hub_login_present": true,
+          "hub_session_present": true,
+          "viewer_cookie_present": false,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        },
+        "viewer_applicable": {
+          "hub_login_present": false,
+          "hub_session_present": true,
+          "viewer_cookie_present": true,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        }
+      },
+      "health_checks": [
+        {
+          "target": "original",
+          "status": 200,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "alice",
+            "path_kind": "viewer_health",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false
+        }
+      ],
+      "canonical_reuses_identical_original_probe": true
+    },
+    "bob": {
+      "captured": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "bob",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "current": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "bob",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "captured_equals_current": true,
+      "captured_matches_actor_origin": true,
+      "legacy_health": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "bob",
+        "path_kind": "viewer_health",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "canonical_health": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "bob",
+        "path_kind": "viewer_health",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "legacy_equals_canonical": true,
+      "cookies": {
+        "hub_applicable": {
+          "hub_login_present": true,
+          "hub_session_present": true,
+          "viewer_cookie_present": false,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        },
+        "viewer_applicable": {
+          "hub_login_present": false,
+          "hub_session_present": true,
+          "viewer_cookie_present": true,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        }
+      },
+      "health_checks": [
+        {
+          "target": "original",
+          "status": 200,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "bob",
+            "path_kind": "viewer_health",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false
+        }
+      ],
+      "canonical_reuses_identical_original_probe": true
+    }
+  },
+  "before_native_state": {
+    "operation": "4621acfccca846259dabaaf37e75ef18",
+    "case": "macos-arm64-firefox",
+    "live_sessions": 2,
+    "alice_sessions": 1,
+    "bob_sessions": 1,
+    "old_session_present": {
+      "alice": true,
+      "bob": true
+    },
+    "new_generation_present": {
+      "alice": false,
+      "bob": false
+    },
+    "published": false,
+    "unpublished": false,
+    "client_seconds": 1.0849784169986378,
+    "process_stopped": true
+  },
+  "update": {
+    "passed": true,
+    "seconds": 18.29864858300425
+  },
+  "denial_clock_starts_immediately_after_update_receipt": true,
+  "update_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "response_metadata": [
+        {
+          "status": 403,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "hub",
+            "path_kind": "native_authorization",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false,
+          "client_seconds": 0.15001074998872355,
+          "post_five_second_deadline": false,
+          "native_session_parameter_present": true
+        },
+        {
+          "status": 403,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "alice",
+            "path_kind": "viewer_health",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false,
+          "client_seconds": 0.31117208398063667,
+          "post_five_second_deadline": false,
+          "native_session_parameter_present": false
+        }
+      ],
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.16114054201170802,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.16114416701020673
+      },
+      "seconds": 0.31087341700913385,
+      "captured_route_equals_current_after_check": true,
+      "current_page": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "alice",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "cookies_after_gate": {
+        "hub_applicable": {
+          "hub_login_present": true,
+          "hub_session_present": true,
+          "viewer_cookie_present": false,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        },
+        "viewer_applicable": {
+          "hub_login_present": false,
+          "hub_session_present": true,
+          "viewer_cookie_present": true,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        }
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "response_metadata": [
+        {
+          "status": 403,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "hub",
+            "path_kind": "native_authorization",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false,
+          "client_seconds": 0.1664005419879686,
+          "post_five_second_deadline": false,
+          "native_session_parameter_present": true
+        },
+        {
+          "status": 403,
+          "request": {
+            "valid": true,
+            "scheme": "https",
+            "origin_scope": "bob",
+            "path_kind": "viewer_health",
+            "query_present": false,
+            "fragment_present": false,
+            "userinfo_present": false
+          },
+          "location_present": false,
+          "canonical_hub_prefix_target_matches": false,
+          "client_seconds": 0.3110318749968428,
+          "post_five_second_deadline": false,
+          "native_session_parameter_present": false
+        }
+      ],
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.14461433299584314,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.144624999986263
+      },
+      "seconds": 0.3072247499949299,
+      "captured_route_equals_current_after_check": true,
+      "current_page": {
+        "valid": true,
+        "scheme": "https",
+        "origin_scope": "bob",
+        "path_kind": "viewer",
+        "query_present": false,
+        "fragment_present": false,
+        "userinfo_present": false
+      },
+      "cookies_after_gate": {
+        "hub_applicable": {
+          "hub_login_present": true,
+          "hub_session_present": true,
+          "viewer_cookie_present": false,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        },
+        "viewer_applicable": {
+          "hub_login_present": false,
+          "hub_session_present": true,
+          "viewer_cookie_present": true,
+          "xsrf_present": true,
+          "viewer_expired_visible": false,
+          "viewer_session_cookie_present": false
+        }
+      }
+    }
+  ],
+  "original_five_second_denial_passed": true,
+  "update_performed": true,
+  "gate_observation_seconds": 0.31127279199426994,
+  "after_native_state": {
+    "operation": "4621acfccca846259dabaaf37e75ef18",
+    "case": "macos-arm64-firefox",
+    "live_sessions": 2,
+    "alice_sessions": 1,
+    "bob_sessions": 1,
+    "old_session_present": {
+      "alice": true,
+      "bob": true
+    },
+    "new_generation_present": {
+      "alice": false,
+      "bob": false
+    },
+    "published": false,
+    "unpublished": false,
+    "client_seconds": 1.0188965420238674,
+    "process_stopped": true,
+    "client_seconds_after_update_receipt": 1.337000999978045,
+    "diagnostic_only_cannot_qualify": true
+  },
+  "actor_analysis": {
+    "alice": {
+      "redirect_observed": false,
+      "canonical_hub_prefix_redirect_observed": false,
+      "oauth_redirect_observed": false,
+      "login_redirect_observed": false,
+      "foreign_destination_observed": false,
+      "old_native_session_present_at_snapshot": true,
+      "new_native_generation_present_at_snapshot": false,
+      "proxy_route_presence_queried": false,
+      "cookie_server_side_validity_proven": false,
+      "exact_cleanup_instant_claimed": false,
+      "historical_missing_destination_recovered": false
+    },
+    "bob": {
+      "redirect_observed": false,
+      "canonical_hub_prefix_redirect_observed": false,
+      "oauth_redirect_observed": false,
+      "login_redirect_observed": false,
+      "foreign_destination_observed": false,
+      "old_native_session_present_at_snapshot": true,
+      "new_native_generation_present_at_snapshot": false,
+      "proxy_route_presence_queried": false,
+      "cookie_server_side_validity_proven": false,
+      "exact_cleanup_instant_claimed": false,
+      "historical_missing_destination_recovered": false
+    }
+  },
+  "diagnostic_observation_scope": "Fresh initial/update denial window; no reopen, rollback, grant revocation or full qualification",
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "state_probe_processes_bounded": true,
+  "completed_at": "2026-12-29T15:40:57.616071+00:00",
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true
+}

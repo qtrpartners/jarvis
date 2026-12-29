@@ -1,0 +1,8 @@
+{
+  "observed_at": "2026-12-29T15:47:25.408170+00:00",
+  "operation": "4621acfccca846259dabaaf37e75ef18",
+  "task_scoped_browser_helper_relay_ssh_process_count": 0,
+  "task_process_pids": [],
+  "task_control_socket_exists": false,
+  "process_command_text_retained": false
+}

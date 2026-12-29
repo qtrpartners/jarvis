@@ -1,17 +1,18 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: the [redirect/state diagnostic](
-evidence/research/dash006-redirect-diagnostic-2026-12-29/REVIEW.md) is locally verified
-with144 tests/two subtests and helper Ruff. Local JupyterHub6.3.0 reproduces canonical
-Hub302 fallback; a separate query/fragment target construction edge case is proven.
-Neither identifies the missing historical destination. Owner approves one500s
-diagnostic within existing7400s/USD2.10 limits; source freezes afterward within that
-scope. No provider start yet. Used6529s; run plus120s reserve totals7149s,251s headroom.
-The original5s gate and exact403/503 route predicate remain. Capture categorical
-redirect/navigation, cookie flags and read-only native row presence before choosing
-a fix or another qualification run. `dc6188a` retains50 CI passes and both complete
-Linux journeys; native/full owner acceptance remains blocked. VM stopped, Safari
-Disabled and Windows held. Older checkpoints below are historical where superseded.
+Latest DASH-006 checkpoint, December29: the [redirect diagnostic result](
+evidence/research/dash006-redirect-result-2026-12-29/REVIEW.md) passes early native/
+route403 but does not reproduce302. URLs and cookie flags match; at1.337s both old
+native rows remain. The diagnostic stopped before retirement, leaving the target
+unresolved. A [corrected read-only retirement follow-up](
+evidence/research/dash006-redirect-retirement-2026-12-29/REVIEW.md) is frozen with149
+tests/two subtests and helper Ruff; original5s verdict stays unchanged while tail
+observations continue up to20s. One400s start needs fresh approval; no cap increase.
+Usage6835/7400s, USD2.10; proposed7355s reservation leaves45s. All eight prior starts
+consumed; no further start authorized. Cleanup independently verified, VM stopped,
+PR160 dc6188a draft/all50 CI pass; Linux passes and older failures stay separate.
+Safari Disabled, Windows held and full owner acceptance open. Older checkpoints
+below are historical where superseded.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
