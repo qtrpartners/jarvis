@@ -1,5 +1,10 @@
 # Distinguish server cleanup from control latency: prepared diagnostic
 
+Historical preparation: the owner subsequently approved the one-start diagnostic,
+which completed with verified cleanup. See the [measured result](
+../dash006-timing-diagnostic-result-2026-12-29/REVIEW.md). The original proposal below
+is retained as reviewed; its start authority is now consumed.
+
 Status: **prepared, unexecuted; one diagnostic GCP start needs explicit approval**.
 Prepared 2026-12-29T14:14:23.121559+00:00. Implementation/review: Codex. Resource and final research/security/
 data/operations owner: Joshua Myers. No qualification rerun, merge or full acceptance

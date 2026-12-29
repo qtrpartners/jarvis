@@ -1,0 +1,13 @@
+{
+  "owner_explicit_group_timing_diagnostic_start": true,
+  "approved_node_seconds_ceiling": 6600,
+  "maximum_provider_seconds": 500,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 5,
+  "maximum_plan_total_starts": 6,
+  "phase_order": [
+    "group-timing-diagnostic"
+  ],
+  "incremental_cap_usd": 2,
+  "manifest_sha256": "a49405647eddd472c04b6b55d53c3a9f957b02b6d6617cd156616176be580a65"
+}

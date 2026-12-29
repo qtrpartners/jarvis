@@ -1,0 +1,8 @@
+{
+  "observed_at": "2026-12-29T14:28:42.093806+00:00",
+  "task_scoped_browser_observer_relay_ssh_process_count": 0,
+  "task_process_pids": [],
+  "task_control_socket_exists": false,
+  "process_command_text_retained": false,
+  "scope": "Operation-specific process markers and exact owned socket; unrelated processes not included"
+}

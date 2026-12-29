@@ -1,0 +1,113 @@
+{
+  "scope": "Structured diagnostic evidence only; no private logs/configuration/backup contents",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 7756,
+      "sha256": "4a3689074062e11f419b7723ae0dd167c612a10a8ff36c1623e16585450e109c"
+    },
+    "component-timing-analysis.json": {
+      "bytes": 3115,
+      "sha256": "047baf35f71228e3be651b14ed0313318e63f79b9e8f78fc2492d515660e3b08"
+    },
+    "current-pr-status.json": {
+      "bytes": 19406,
+      "sha256": "217a4b18dd51406e9a85c625169ec8d5be7d141ef6ebf2fe8353aac70bdcfec6"
+    },
+    "diagnostic-run/after-diagnostic-cleanup.json": {
+      "bytes": 564,
+      "sha256": "9b4308e97371a4440822de3d63427df7ce0d337d5df5b75bdec7e629ecc54638"
+    },
+    "diagnostic-run/after-diagnostic-controller.json": {
+      "bytes": 517,
+      "sha256": "7b8edafec5e729d81e9a90fe7e9b7a0e5c99cd2b253c653201a96a2c87aec6de"
+    },
+    "diagnostic-run/before-candidate-cleanup.json": {
+      "bytes": 566,
+      "sha256": "4a4c1722b3f9bf306ce0e35c3e506d2c31a22d9096b824112696b291f4dbf141"
+    },
+    "diagnostic-run/before-diagnostic-cleanup.json": {
+      "bytes": 566,
+      "sha256": "f37fc9d883ca4cb9b273473f6ffeb89fbdeae6fe9778529647a7dedb62d4b4c2"
+    },
+    "diagnostic-run/before-diagnostic-controller.json": {
+      "bytes": 517,
+      "sha256": "7b8edafec5e729d81e9a90fe7e9b7a0e5c99cd2b253c653201a96a2c87aec6de"
+    },
+    "diagnostic-run/candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "f6c6e38f9e695a84415e0a9173ed24d9dc6664cc69054b60aaf77e1b454f7653"
+    },
+    "diagnostic-run/candidate-manifest.json": {
+      "bytes": 9258,
+      "sha256": "a49405647eddd472c04b6b55d53c3a9f957b02b6d6617cd156616176be580a65"
+    },
+    "diagnostic-run/candidate-overlay-install.json": {
+      "bytes": 74,
+      "sha256": "e09366b89b882a1905683a90cfd01fd4578144852b462ac8a7b8ca2413416290"
+    },
+    "diagnostic-run/diagnostic-controlled-result.json": {
+      "bytes": 8038,
+      "sha256": "d4349da40e9a88f8078d86ad39f349fc7feb08540ddcac9c89a60efaf7aef77f"
+    },
+    "diagnostic-run/disk-preflight.json": {
+      "bytes": 72,
+      "sha256": "88bef7305c837840bb873af31520b1fa113c9839b3c1e8bf49d765881c3362e4"
+    },
+    "diagnostic-run/execution.json": {
+      "bytes": 2133,
+      "sha256": "98ad88546ae05e6ff2277066f3ff1850aa625240d4c72fa04130d8cff9732f37"
+    },
+    "diagnostic-run/final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "diagnostic-run/final-owned-cleanup.json": {
+      "bytes": 566,
+      "sha256": "d004d9a6a09d3acf72c92d59d084dca5b8df5d653bd5fa662c95b5dbc8d71c98"
+    },
+    "diagnostic-run/initial-loaded-controller.json": {
+      "bytes": 517,
+      "sha256": "7b8edafec5e729d81e9a90fe7e9b7a0e5c99cd2b253c653201a96a2c87aec6de"
+    },
+    "diagnostic-run/native-client-preflight.json": {
+      "bytes": 253,
+      "sha256": "520d5f79e6686487f3fd0bf3b5f5de382374e7ea570d308110af4634ca71ce51"
+    },
+    "diagnostic-run/one-start-macos.json": {
+      "bytes": 401,
+      "sha256": "2013213ad9bdc2e3d944a31b4a32d65fd31899419492e94ea662c41ee61faa32"
+    },
+    "diagnostic-run/owner-client-plan-context.json": {
+      "bytes": 592,
+      "sha256": "fd923fe60c8cfc1106f0edc83246e8f62c334b0794596c1fb2621d57e950cbb0"
+    },
+    "diagnostic-run/owner-client-plan.json": {
+      "bytes": 396,
+      "sha256": "a94fee5ac291e43f8e3342f247214e28c7e610091ac5c7222672dca579cc272a"
+    },
+    "diagnostic-run/restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "72c0aa7a98fd21473b34fb9be4dab8ce0aa05019e1f29bc1a10dc633b49de52c"
+    },
+    "diagnostic-run/stopped-vm-readback.json": {
+      "bytes": 325,
+      "sha256": "1aa0a4a5c8ff63de97c09cd461e370f5923251fa13946f5e9bc643027005e860"
+    },
+    "handoff-status.json": {
+      "bytes": 1034,
+      "sha256": "8a917928a466ffa142b8f8794b163cb1b4e39af8744d1a62200dcb4ba0d8f325"
+    },
+    "independent-final-stopped-vm.json": {
+      "bytes": 654,
+      "sha256": "1f6e5ffc8569ad0e4cd46677e0411e18ffc0e746d79fba50479da2911cafaf2e"
+    },
+    "independent-local-cleanup.json": {
+      "bytes": 331,
+      "sha256": "71fb9a6b1e8c4ad26c288035db09298e181f24579dceb9cf32d24a74102ff89d"
+    },
+    "result-review.json": {
+      "bytes": 3179,
+      "sha256": "10e3c1d523ed8ecfa591160b109d0be8f6a0ca04d1fabaa1ab143f3150944786"
+    }
+  }
+}

@@ -1,20 +1,23 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: both full private-GCP Linux journeys
-pass at `dc6188a`; native Firefox's combined cleanup observation remains failed
-at5.002788s. A [focused persistent-observer timing diagnostic](
-evidence/research/dash006-timing-diagnostic-2026-12-29/REVIEW.md) is prepared with
-111 local tests and2 subtests to distinguish server cleanup from control/delivery
-latency. One500s diagnostic start needs approval; no qualification rerun is
-authorized. Usage5934/6600, USD2 unchanged; VM stopped, Safari Disabled, Windows
-held. Original5s gate, missing client cells and full owner acceptance remain open.
+Latest DASH-006 checkpoint, December29: both complete Linux GCP journeys and all
+50 CI checks pass at `dc6188a`. The approved [native Firefox timing diagnostic](
+evidence/research/dash006-timing-diagnostic-result-2026-12-29/REVIEW.md) observes
+clean native state 1.443s after commit acknowledgement, received at 1.520s; route 403
+arrives at 0.243s, within the unchanged 5s gate. It separates server/control timing
+in a fresh window; the prior full-journey failure and unknown historical cleanup
+instant remain retained. No production cleanup defect is confirmed. Usage 6212/6600,
+USD 2 unchanged; six starts consumed, cleanup verified and VM stopped. Prepare and
+review the complete persistent-observer qualification path and fresh lease before
+another start. Safari Disabled, Windows held; remaining client cells, merge and
+full owner acceptance remain open.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
 with no mandatory duration or dated observation calendar. Earlier pilot scheduling
 references below are historical; cleanup, retention and technical targets remain.
 
-Current DASH-006 gate — native admission follow-up, December29: the900-second
+Historical DASH-006 gate — native admission follow-up, December29: the900-second
 retry reproduces OpenPOST500 during rollback and traces it to an uncaught native
 concurrency rejection. The correction waits for native stale claims within the
 same cold bound, keeps quota predicates unchanged, returns bounded429/503 and

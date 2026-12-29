@@ -1,0 +1,8 @@
+{
+  "os": "15.1",
+  "architecture": "arm64",
+  "browser": "Firefox146.0.1",
+  "executable_sha256": "dff544b2ec1b78e03d95801b3e07af12d8874fa2ef351bd074b897ca5e1c2bdd",
+  "task_HOME_browser_cache_pinned": true,
+  "global_trust_proxy_DNS_changed": false
+}

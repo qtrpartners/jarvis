@@ -1,0 +1,12 @@
+{
+  "operation": "f0033350cf434065bf0d5935e33bd152",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "maximum_vm_seconds": 500,
+  "stop_readback_reservation_seconds": 120,
+  "previous_seconds": 5934,
+  "original_ceiling_seconds": 3600,
+  "owner_approved_ceiling_seconds": 6600,
+  "incremental_cap_usd": 2,
+  "reserved_at": "2026-12-29T14:21:44.594012+00:00",
+  "owner_acceptance": false
+}

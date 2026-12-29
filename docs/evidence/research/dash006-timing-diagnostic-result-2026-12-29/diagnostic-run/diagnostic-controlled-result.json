@@ -1,0 +1,252 @@
+{
+  "diagnostic_completed": true,
+  "full_client_qualified": false,
+  "owner_acceptance": false,
+  "observed_at": "2026-12-29T14:23:25.821388+00:00",
+  "diagnostic_source_sha256": "d183b7a6ec412b3dc10243a12c4ad60e73d1427f6dc2cc6964b22e746a00050c",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "operation_id": "f0033350cf434065bf0d5935e33bd152",
+  "case": "macos-arm64-firefox",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "shared_harness_sha256": "e60f0e7d43b3b0161f6e01580ef3be2cff0aade6299b556adc496b209506e534",
+  "stage": "diagnostic_complete",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 23.55921420897357
+  },
+  "cold_seconds": [
+    33.59062787500443,
+    31.408307000005152
+  ],
+  "independent_viewers_verified": true,
+  "observer_ready": {
+    "kind": "ready",
+    "import_seconds": 0.7240305630000137,
+    "baseline": {
+      "live_sessions": 2,
+      "alice_sessions": 1,
+      "bob_sessions": 1
+    },
+    "client_setup_seconds": 1.0004148749867454
+  },
+  "native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "timing_frames": [
+    {
+      "kind": "commit",
+      "server_commit_ack_seconds": 0.04713504200000784,
+      "server_control_return_seconds": 0.04819989399999258,
+      "client_receive_seconds": 0.07787670800462365,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.048257594000006065,
+      "server_after_seconds": 0.12016723400000728,
+      "server_since_commit_seconds": 0.07303219199999944,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 0.14792433299589902,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.22038499999999317,
+      "server_after_seconds": 0.2897149560000116,
+      "server_since_commit_seconds": 0.24257991400000378,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 0.31853270801366307,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.38992632099999014,
+      "server_after_seconds": 0.4690557149999961,
+      "server_since_commit_seconds": 0.42192067299998826,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 0.49766495800577104,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.5692724410000096,
+      "server_after_seconds": 0.6383647259999918,
+      "server_since_commit_seconds": 0.591229683999984,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 0.6669320829969365,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.7386985219999929,
+      "server_after_seconds": 0.8181030469999939,
+      "server_since_commit_seconds": 0.7709680049999861,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 0.8471287910069805,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 0.9183083320000094,
+      "server_after_seconds": 0.9841933410000081,
+      "server_since_commit_seconds": 0.9370582990000003,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 1.012803541001631,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 1.0843740969999942,
+      "server_after_seconds": 1.1519689890000109,
+      "server_since_commit_seconds": 1.104833947000003,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 1.1798309160221834,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 1.2521988439999916,
+      "server_after_seconds": 1.3193573949999973,
+      "server_since_commit_seconds": 1.2722223529999894,
+      "counts": {
+        "live_sessions": 2,
+        "alice_sessions": 1,
+        "bob_sessions": 1
+      },
+      "client_receive_seconds": 1.3487803750031162,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "sample",
+      "server_before_seconds": 1.419542191000005,
+      "server_after_seconds": 1.490337108999995,
+      "server_since_commit_seconds": 1.4432020669999872,
+      "counts": {
+        "live_sessions": 1,
+        "alice_sessions": 1,
+        "bob_sessions": 0
+      },
+      "client_receive_seconds": 1.5195293330179993,
+      "post_five_second_deadline": false
+    },
+    {
+      "kind": "end",
+      "server_elapsed_seconds": 1.490396938999993,
+      "expected_peer_state_observed": true,
+      "sample_count": 9,
+      "client_receive_seconds": 1.5195957499963697,
+      "post_five_second_deadline": false
+    }
+  ],
+  "group_request_sent": true,
+  "route_denial": {
+    "passed": true,
+    "statuses": [
+      {
+        "seconds": 0.16520929199759848,
+        "status": 403
+      }
+    ],
+    "request_timeouts": 0,
+    "seconds": 0.16523962499923073
+  },
+  "native_authorization_after": {
+    "native_status": 403
+  },
+  "denial_error_types": [],
+  "timing_analysis": {
+    "server_commit_ack_seconds": 0.04713504200000784,
+    "server_control_return_seconds": 0.04819989399999258,
+    "client_commit_receipt_seconds": 0.07787670800462365,
+    "control_transport_and_client_interval_difference_seconds": 0.02967681400463107,
+    "server_revoked_sessions_zero_observed": true,
+    "expected_clean_peer_state_observed": true,
+    "allowed_peer_preserved": true,
+    "server_still_has_revoked_session_over_five_seconds_after_commit_ack": false,
+    "server_first_zero_since_commit_ack_seconds": 1.4432020669999872,
+    "server_first_zero_query_interval_seconds": [
+      1.419542191000005,
+      1.490337108999995
+    ],
+    "client_first_zero_receipt_seconds": 1.5195293330179993,
+    "client_expected_clean_peer_state_receipt_seconds": 1.5195293330179993,
+    "client_extra_observation_interval_difference_seconds": 0.029192224018004254,
+    "control_or_delivery_overhead_crossed_five_second_margin": false,
+    "route_denial_seconds": 0.24329770801705308,
+    "native_denial_seconds": 0.23033775002113543,
+    "extra_native_authorization_denial_within_five_seconds": true,
+    "original_five_second_observation_gate_passed": true,
+    "post_deadline_records_are_diagnostic_only": true,
+    "full_client_qualified": false,
+    "clock_alignment_assumed": false,
+    "actual_cleanup_instant_claimed": false
+  },
+  "observer_process_stopped": true,
+  "browser_closed": true,
+  "browser_cleanup_errors": [],
+  "completed_at": "2026-12-29T14:25:05.041669+00:00",
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true
+}

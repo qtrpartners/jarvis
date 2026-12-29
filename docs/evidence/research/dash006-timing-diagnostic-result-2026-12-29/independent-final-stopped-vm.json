@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-12-29T14:29:11.402548+00:00",
+  "id": "6192284370663884062",
+  "lastStartTimestamp": "2026-12-29T06:22:00.092-08:00",
+  "lastStopTimestamp": "2026-12-29T06:26:22.774-08:00",
+  "machineType": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a/machineTypes/e2-standard-16",
+  "name": "dash005-20261228",
+  "scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "status": "TERMINATED"
+}
