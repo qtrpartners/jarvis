@@ -6,10 +6,11 @@
     "jobs/common/dashboard/hub.py": "dd6392d50c55964f9838844d2a5353822cf6570942fca448fe280e27ab6a5ed9",
     "jobs/common/dashboard/store.py": "31e0a0376f3624f3e04e5af8a6f2e5e6145cb68c842d2fe5a470fe6f90d8e1e5",
     "jobs/common/workspaces/hub.py": "c727338fe7467b6aacadf486c596e88cacc1cc122eab0454ba640519c6c23a05",
-    "tests/test_dashboard/test_fallback.py": "65fc2b73445f4b57ecaff844120f895400f229c21ea90365268425056e6d3833",
+    "tests/test_dashboard/test_fallback.py": "e30124eefb5d0ecb46eae7f702bf7174e18b3b5f2359b59a34f73d7073881c33",
     "tests/test_dashboard/test_registry.py": "e229fe0b653ec4115b666545eb46fda34582ab44dc432eaa69522cd4d421d531",
     "tests/test_dashboard/test_reopen_denial.py": "fbddbb0c1e14aec9d97d7a9ffa29363f30e95bd5b58bd51df05c56fba973949f",
-    ".github/workflows/research-integration.yml": "2806dc748c78663e5a69e504a52867c049db1e348924e45777f6bd6a12b1f7a0"
+    ".github/workflows/research-integration.yml": "2806dc748c78663e5a69e504a52867c049db1e348924e45777f6bd6a12b1f7a0",
+    "tests/test_dashboard/test_linux.py": "deebad7b840c12b23fef4bc2ba56ff734d152ccdfa0dd1b46b66719d148fc0b5"
   },
   "regression_suite": {
     "passed": 228,
@@ -41,6 +42,12 @@
     "correction": "Use the established explicit dockerspawner optional-dependency gate before dynamic WorkspaceHub import. PostgreSQL16/17 CI explicitly installs workspace and runs all nine HTTP cases.",
     "with_workspace": "21 fallback/denial cases passed",
     "without_workspace": "12 strict-denial cases passed and HTTP module skipped in a disposable missing-dependency control",
+    "runtime_bytes_changed": false
+  },
+  "foreign_host_ci_followup": {
+    "observed": "Native Firefox two cases received explicit503 from known viewer fallback; old foreign-Host assertion allowed302/403/404 and rejected503.",
+    "correction": "Require403/503 and noLocation; fallback503 requires no-store. Keep direct backend foreign-Host403 and forged forwarded-Host checks unchanged.",
+    "local_verification": "229 passed,70 native/provider fixtures skipped; repository Ruff and mypy146 files pass.",
     "runtime_bytes_changed": false
   }
 }

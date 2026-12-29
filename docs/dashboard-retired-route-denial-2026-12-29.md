@@ -73,6 +73,17 @@ execute all nine cases. With workspace installed, 21 fallback/denial cases pass;
 a disposable missing-dependency control runs 12 strict-denial cases and skips only
 the HTTP module. No runtime bytes or native test assertions change.
 
+## Native foreign-Host assertion follow-up
+
+Current-head native Firefox reaches the recognized-viewer Hub fallback with a
+foreign Host and receives the intended503. Its old assertion allowed302/403/404
+and rejected503. The test now requires explicit403/503 without Location; fallback
+503 must be no-store. The direct backend Host check still requires403, including
+spoofed X-Forwarded-Host. A local HTTP regression reproduces the foreign-Host
+fallback. All229 local shared cases pass,70 native/provider fixtures skip; Ruff
+and mypy146 source files pass. Runtime bytes and the original five-second gate
+remain unchanged. This stronger assertion needs fresh current-head CI.
+
 ## Release boundary
 
 This adds dashboard native store to the four runtime modules already changed by

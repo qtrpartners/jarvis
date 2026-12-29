@@ -435,21 +435,12 @@ async def browsers(f, config, evidence):
                     "X-Forwarded-Host": urlsplit(base).netloc,
                 }
                 redirected = await client.get(base + "/dashboard/health", headers=bad_host)
-                if redirected.status_code == 302:
-                    from urllib.parse import urljoin
-
-                    location = redirected.headers["Location"]
-                    destination = urlsplit(urljoin(base, location))
-                    assert destination.scheme == urlsplit(config.public_url).scheme
-                    assert destination.netloc in {
-                        urlsplit(base).netloc,
-                        urlsplit(config.public_url).netloc,
-                    }
-                    assert alice_token not in location
-                else:
-                    assert redirected.status_code in {403, 404}
-                # Unknown public hosts can reach Hub's canonical redirect.
-                # Exercise the actual managed gateway's Host check directly,
+                assert redirected.status_code in {403, 503}
+                assert "Location" not in redirected.headers
+                if redirected.status_code == 503:
+                    assert redirected.headers["Cache-Control"] == "no-store"
+                # A recognized dashboard route reaching Hub fallback denies
+                # before canonicalization. Exercise the actual backend Host check,
                 # still using the same individually bound OAuth identity.
                 import docker
 

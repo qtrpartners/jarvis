@@ -113,6 +113,15 @@ class TestUnavailableViewer(AsyncHTTPTestCase):
             response = self.fetch("/user/app_alice/dashboard/health", follow_redirects=False)
             assert response.code == 503 and "Location" not in response.headers
 
+    def test_foreign_host_cannot_turn_recognized_viewer_fallback_into_redirect(self):
+        response = self.fetch(
+            "/user/app_alice/dashboard/health",
+            headers={"Host": "foreign.invalid", "X-Forwarded-Host": "viewer.example"},
+            follow_redirects=False,
+        )
+        assert response.code == 503 and "Location" not in response.headers
+        assert response.headers["Cache-Control"] == "no-store"
+
     @gen_test
     async def test_slow_lookup_is_bounded_and_does_not_block_hub_loop(self):
         entered, release = threading.Event(), threading.Event()
