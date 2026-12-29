@@ -1,15 +1,13 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: `dc6188a` retains50 passing CI/nine native
-cases and both full private-GCP Linux client journeys. Native macOS Firefox now
-passes update/rollback/denial, but combined group cleanup observation times out
-at5.002788s; actual server cleanup time remains unresolved and Chrome is not
-started. The [final bounded-run reassessment](
-evidence/research/dash006-native-result-2026-12-29/REVIEW.md) separates403 denial
-within1.321s from missing timely native-zero observation; no gate is waived.
-Usage5934/6600, USD2 unchanged; five approved starts consumed, all cleanup verified,
-VM stopped, Safari Disabled and Windows held. Diagnose before another provider run;
-no further start, merge or full owner acceptance is authorized.
+Latest DASH-006 checkpoint, December29: both full private-GCP Linux journeys
+pass at `dc6188a`; native Firefox's combined cleanup observation remains failed
+at5.002788s. A [focused persistent-observer timing diagnostic](
+evidence/research/dash006-timing-diagnostic-2026-12-29/REVIEW.md) is prepared with
+111 local tests and2 subtests to distinguish server cleanup from control/delivery
+latency. One500s diagnostic start needs approval; no qualification rerun is
+authorized. Usage5934/6600, USD2 unchanged; VM stopped, Safari Disabled, Windows
+held. Original5s gate, missing client cells and full owner acceptance remain open.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,

@@ -1,0 +1,171 @@
+{
+  "scope": "Local synthetic contract calibration; not actual GCP cleanup data",
+  "observed_at": "2026-12-29T14:14:23.121559+00:00",
+  "tests_source_sha256": "f1aad6b6745f62db558430f5399a742b1ed8e8a24e16616dee2c9b13bed33a3e",
+  "cases": [
+    {
+      "local_synthetic_case": "fast-server-fast-delivery",
+      "configured_server_cleanup_delay_after_commit": 2,
+      "configured_delivery_delay": 0.05,
+      "configured_control_duration": 0.15,
+      "analysis": {
+        "server_commit_ack_seconds": 0.14999999999997726,
+        "server_control_return_seconds": 0.14999999999997726,
+        "client_commit_receipt_seconds": 0.19999999999997725,
+        "control_transport_and_client_interval_difference_seconds": 0.04999999999999999,
+        "server_revoked_sessions_zero_observed": true,
+        "expected_clean_peer_state_observed": true,
+        "allowed_peer_preserved": true,
+        "server_still_has_revoked_session_over_five_seconds_after_commit_ack": false,
+        "server_first_zero_since_commit_ack_seconds": 2.0000000000004547,
+        "server_first_zero_query_interval_seconds": [
+          2.150000000000432,
+          2.150000000000432
+        ],
+        "client_first_zero_receipt_seconds": 2.200000000000432,
+        "client_expected_clean_peer_state_receipt_seconds": 2.200000000000432,
+        "client_extra_observation_interval_difference_seconds": 0.04999999999999982,
+        "control_or_delivery_overhead_crossed_five_second_margin": false,
+        "route_denial_seconds": 0.24999999999997724,
+        "native_denial_seconds": 0.23999999999997726,
+        "extra_native_authorization_denial_within_five_seconds": true,
+        "original_five_second_observation_gate_passed": true,
+        "post_deadline_records_are_diagnostic_only": true,
+        "full_client_qualified": false,
+        "clock_alignment_assumed": false,
+        "actual_cleanup_instant_claimed": false
+      }
+    },
+    {
+      "local_synthetic_case": "fast-server-slow-delivery",
+      "configured_server_cleanup_delay_after_commit": 2,
+      "configured_delivery_delay": 4,
+      "configured_control_duration": 0.15,
+      "analysis": {
+        "server_commit_ack_seconds": 0.14999999999997726,
+        "server_control_return_seconds": 0.14999999999997726,
+        "client_commit_receipt_seconds": 4.149999999999977,
+        "control_transport_and_client_interval_difference_seconds": 4.0,
+        "server_revoked_sessions_zero_observed": true,
+        "expected_clean_peer_state_observed": true,
+        "allowed_peer_preserved": true,
+        "server_still_has_revoked_session_over_five_seconds_after_commit_ack": false,
+        "server_first_zero_since_commit_ack_seconds": 2.0000000000004547,
+        "server_first_zero_query_interval_seconds": [
+          2.150000000000432,
+          2.150000000000432
+        ],
+        "client_first_zero_receipt_seconds": 6.150000000000432,
+        "client_expected_clean_peer_state_receipt_seconds": 6.150000000000432,
+        "client_extra_observation_interval_difference_seconds": 4.0,
+        "control_or_delivery_overhead_crossed_five_second_margin": true,
+        "route_denial_seconds": 4.199999999999977,
+        "native_denial_seconds": 4.189999999999977,
+        "extra_native_authorization_denial_within_five_seconds": true,
+        "original_five_second_observation_gate_passed": false,
+        "post_deadline_records_are_diagnostic_only": true,
+        "full_client_qualified": false,
+        "clock_alignment_assumed": false,
+        "actual_cleanup_instant_claimed": false
+      }
+    },
+    {
+      "local_synthetic_case": "slow-server-fast-delivery",
+      "configured_server_cleanup_delay_after_commit": 6,
+      "configured_delivery_delay": 0.05,
+      "configured_control_duration": 0.15,
+      "analysis": {
+        "server_commit_ack_seconds": 0.14999999999997726,
+        "server_control_return_seconds": 0.14999999999997726,
+        "client_commit_receipt_seconds": 0.19999999999997725,
+        "control_transport_and_client_interval_difference_seconds": 0.04999999999999999,
+        "server_revoked_sessions_zero_observed": true,
+        "expected_clean_peer_state_observed": true,
+        "allowed_peer_preserved": true,
+        "server_still_has_revoked_session_over_five_seconds_after_commit_ack": true,
+        "server_first_zero_since_commit_ack_seconds": 6.000000000001364,
+        "server_first_zero_query_interval_seconds": [
+          6.1500000000013415,
+          6.1500000000013415
+        ],
+        "client_first_zero_receipt_seconds": 6.200000000001341,
+        "client_expected_clean_peer_state_receipt_seconds": 6.200000000001341,
+        "client_extra_observation_interval_difference_seconds": 0.04999999999999982,
+        "control_or_delivery_overhead_crossed_five_second_margin": false,
+        "route_denial_seconds": 0.24999999999997724,
+        "native_denial_seconds": 0.23999999999997726,
+        "extra_native_authorization_denial_within_five_seconds": true,
+        "original_five_second_observation_gate_passed": false,
+        "post_deadline_records_are_diagnostic_only": true,
+        "full_client_qualified": false,
+        "clock_alignment_assumed": false,
+        "actual_cleanup_instant_claimed": false
+      }
+    },
+    {
+      "local_synthetic_case": "slow-control-fast-cleanup",
+      "configured_server_cleanup_delay_after_commit": 2.2,
+      "configured_delivery_delay": 0.05,
+      "configured_control_duration": 3,
+      "analysis": {
+        "server_commit_ack_seconds": 3.0,
+        "server_control_return_seconds": 3.0,
+        "client_commit_receipt_seconds": 3.05,
+        "control_transport_and_client_interval_difference_seconds": 0.04999999999999982,
+        "server_revoked_sessions_zero_observed": true,
+        "expected_clean_peer_state_observed": true,
+        "allowed_peer_preserved": true,
+        "server_still_has_revoked_session_over_five_seconds_after_commit_ack": false,
+        "server_first_zero_since_commit_ack_seconds": 2.2000000000005002,
+        "server_first_zero_query_interval_seconds": [
+          5.2000000000005,
+          5.2000000000005
+        ],
+        "client_first_zero_receipt_seconds": 5.2500000000005,
+        "client_expected_clean_peer_state_receipt_seconds": 5.2500000000005,
+        "client_extra_observation_interval_difference_seconds": 0.04999999999999982,
+        "control_or_delivery_overhead_crossed_five_second_margin": false,
+        "route_denial_seconds": 3.0999999999999996,
+        "native_denial_seconds": 3.09,
+        "extra_native_authorization_denial_within_five_seconds": true,
+        "original_five_second_observation_gate_passed": false,
+        "post_deadline_records_are_diagnostic_only": true,
+        "full_client_qualified": false,
+        "clock_alignment_assumed": false,
+        "actual_cleanup_instant_claimed": false
+      }
+    },
+    {
+      "local_synthetic_case": "no-cleanup-in-observation-window",
+      "configured_server_cleanup_delay_after_commit": 20,
+      "configured_delivery_delay": 0.05,
+      "configured_control_duration": 0.15,
+      "analysis": {
+        "server_commit_ack_seconds": 0.14999999999997726,
+        "server_control_return_seconds": 0.14999999999997726,
+        "client_commit_receipt_seconds": 0.19999999999997725,
+        "control_transport_and_client_interval_difference_seconds": 0.04999999999999999,
+        "server_revoked_sessions_zero_observed": false,
+        "expected_clean_peer_state_observed": false,
+        "allowed_peer_preserved": true,
+        "server_still_has_revoked_session_over_five_seconds_after_commit_ack": true,
+        "server_first_zero_since_commit_ack_seconds": null,
+        "server_first_zero_query_interval_seconds": null,
+        "client_first_zero_receipt_seconds": null,
+        "client_expected_clean_peer_state_receipt_seconds": null,
+        "client_extra_observation_interval_difference_seconds": null,
+        "control_or_delivery_overhead_crossed_five_second_margin": false,
+        "route_denial_seconds": 0.24999999999997724,
+        "native_denial_seconds": 0.23999999999997726,
+        "extra_native_authorization_denial_within_five_seconds": true,
+        "original_five_second_observation_gate_passed": false,
+        "post_deadline_records_are_diagnostic_only": true,
+        "full_client_qualified": false,
+        "clock_alignment_assumed": false,
+        "actual_cleanup_instant_claimed": false
+      }
+    }
+  ],
+  "actual_GCP_cleanup_time_inferred": false,
+  "full_client_qualification": false
+}

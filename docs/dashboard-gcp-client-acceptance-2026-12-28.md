@@ -5,17 +5,16 @@ Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
 Latest checkpoint, December29: PR160 `dc6188a` retains50 passing CI/nine native
-cases and both full private-GCP Linux client journeys. Native macOS Firefox now
-passes update/rollback reopens and current denial, then fails combined group
-revocation/cleanup observation at5.002788s. Route403 passes within1.321s; received
-native counts still show Bob at3.815s and the next reply cannot arrive before5s.
-Actual server cleanup time is unresolved; Chrome is not started. The [final bounded
-run and reassessment](
-evidence/research/dash006-native-result-2026-12-29/REVIEW.md) retain exact failures,
-timing uncertainty and two local deadline controls. Usage5934/6600, USD2 unchanged;
-all five starts consumed, cleanup verified and VM stopped with original scheduling.
-No further start is authorized. Safari remains Disabled, Windows held and full
-owner acceptance blocked. Older checkpoints below are historical where superseded.
+cases and both full private-GCP Linux journeys. Native macOS Firefox passes
+update/rollback/denial but its combined cleanup observation fails at5.002788s.
+Historical server cleanup timing is unrecoverable from retained replies. A
+[persistent server/client timing diagnostic](
+evidence/research/dash006-timing-diagnostic-2026-12-29/REVIEW.md) now passes111
+local tests plus2 subtests and awaits one500s diagnostic start; it preserves the
+parent5s gate and cannot qualify the client. Usage5934/6600 and USD2 unchanged;
+VM remains stopped with original scheduling. No qualification rerun or new start
+is authorized by preparation. Safari Disabled, Windows held; full acceptance open.
+Older checkpoints below are historical where superseded by this review.
 
 Current checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
