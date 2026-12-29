@@ -1,0 +1,19 @@
+{
+  "original_provenance_sha256": "0338084f3d68bc3061c1eebf48f2918c996b70f219afa0fdebe1e94fc104042c",
+  "files": {
+    "CI-ASSERTION-CORRECTION.md": {
+      "bytes": 1382,
+      "sha256": "760a1842eb3dec79d8f9023a147d1ad5e7ddff4941d66ce3702553d2c5617feb"
+    },
+    "ci-first-candidate-result.json": {
+      "bytes": 1167,
+      "sha256": "e26b4c449fefc52b758da0c3f837784cab7bc7793cbc2b877c8feca40eba9643"
+    },
+    "candidate-validation-v2.json": {
+      "bytes": 1129,
+      "sha256": "1795f731b0300e868591ea89507c8d8ff7aa790225435a88797092b7865045ee"
+    }
+  },
+  "original_evidence_unchanged": true,
+  "owner_acceptance": false
+}

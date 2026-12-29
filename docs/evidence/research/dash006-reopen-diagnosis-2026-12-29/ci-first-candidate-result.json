@@ -1,0 +1,36 @@
+{
+  "candidate": "7a6f5b31cf5d4d93fc7e7a8a0270534e3c203a8f",
+  "ci_merge": "832424a33e98b08085b1507a9aef07100397023b",
+  "workflow": 52420566880,
+  "checks_passed": 49,
+  "checks_failed": 1,
+  "failure_test": "test_native_managed_dashboard_viewers[False-postgresql]",
+  "failure_assertion": "old route expected403; observed503 during rollback cleanup",
+  "firefox_update_reopen_seconds": [
+    27.758,
+    31.546
+  ],
+  "firefox_rollback_reopening_qualified": false,
+  "firefox_load_passed": true,
+  "firefox_release_transaction_passed": true,
+  "firefox_cleanup_verified": true,
+  "artifacts": {
+    "chrome": {
+      "id": 18104260579,
+      "sha256": "730dc650872072d8fdf036c8a7d6bfa84782040c59241ff82284536482cf671c",
+      "job_conclusion": "success"
+    },
+    "firefox": {
+      "id": 18104301054,
+      "sha256": "80bc615d4f61a5b4cd33b7c6336293f71e36fb5e67f396a388ede9f8d3c2c8bb",
+      "job_conclusion": "failure"
+    },
+    "chromium": {
+      "id": 18104550499,
+      "sha256": "a11b92228c2a6cc76eff9b0eca5ef21bcb2fb58644c102109dd3a57c5816f5ae",
+      "job_conclusion": "success"
+    }
+  },
+  "qualification_rerun": false,
+  "provider_acceptance": false
+}

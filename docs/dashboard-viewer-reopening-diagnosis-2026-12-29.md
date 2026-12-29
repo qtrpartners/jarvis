@@ -49,6 +49,23 @@ Firefox fixture now includes owner HTTP update and rollback, old-route denial,
 and reopening both viewers with their default governed result. Those browser
 checks require fresh CI execution; local unit results do not qualify them.
 
+The first candidate `7a6f5b3` passes49 checks, including the complete native
+Chrome and Chromium suites. Firefox reopens both updated viewers in27.758s and
+31.546s, then its rollback test expects403 from an old route that returns503
+during cleanup. Its load, release-transaction and cleanup checks pass. This
+test assertion failure remains retained, not rerun without a correction.
+
+The revised test independently proves each session is authorized200 before
+deployment and forbidden403 afterward, then checks the old route is unavailable
+(403 or503). Both authority and route checks retain one five-second deadline;
+503 never substitutes for native authorization denial. Nine unit cases cover
+all native/route combinations. Local dashboard validation now passes121 cases
+with45 fixture skips; Ruff and production type checks still pass. The controller
+bytes are unchanged by this test correction. A fresh candidate CI run remains
+required. [First failure and correction bindings](
+evidence/research/dash006-reopen-diagnosis-2026-12-29/CI-ASSERTION-CORRECTION.md)
+preserve that distinction.
+
 The correction changes the Hub controller source. It is a new candidate, not a
 passing claim for the frozen controller. Full private-GCP qualification remains
 paused until candidate CI/review is complete and a new exact-subject run is

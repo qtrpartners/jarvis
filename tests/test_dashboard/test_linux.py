@@ -46,6 +46,18 @@ pytestmark = [
 ]
 
 
+async def previous_viewer_denied(page, endpoint, old_url, sid):
+    denied = await page.request.get(
+        endpoint + "/authorize", params={"session": sid}, max_redirects=0, timeout=5000
+    )
+    assert denied.status == 403
+    unavailable = await page.request.get(old_url, max_redirects=0, timeout=5000)
+    # An old backend already unavailable during cleanup can return503;
+    # native authority must independently return the exact403 above.
+    assert unavailable.status in {403, 503}
+    return unavailable.status
+
+
 async def reopen_updated_viewers(f, config, pages, review, release, evidence):
     """Exercise real owner HTTP publication, stale-route denial and reopening."""
     import uuid
@@ -70,6 +82,17 @@ async def reopen_updated_viewers(f, config, pages, review, release, evidence):
             ("rollback", review, release),
         ]:
             old_urls = [page.url for page in pages]
+            with Registry(config, f["dashboard_env"]) as registry:
+                sessions = registry.sessions()
+            old_sessions = [
+                next(s["id"] for s in sessions if s["username"] == f["accounts"][actor].username)
+                for actor in ["alice", "bob"]
+            ]
+            for page, sid in zip(pages, old_sessions, strict=True):
+                permitted = await page.request.get(
+                    endpoint + "/authorize", params={"session": sid}, max_redirects=0, timeout=5000
+                )
+                assert permitted.status == 200
             response = await client.post(
                 endpoint + "/releases",
                 json={
@@ -83,10 +106,15 @@ async def reopen_updated_viewers(f, config, pages, review, release, evidence):
             version += 1
             assert response.json()["version"] == version
             denied_at = time.monotonic()
-            for page, old_url in zip(pages, old_urls, strict=True):
-                denied = await page.request.get(old_url, timeout=5000)
-                assert denied.status == 403
+            route_statuses = []
+            async with asyncio.timeout(5):
+                for page, old_url, sid in zip(pages, old_urls, old_sessions, strict=True):
+                    route_statuses.append(
+                        await previous_viewer_denied(page, endpoint, old_url, sid)
+                    )
             assert time.monotonic() - denied_at <= 5
+            evidence[action + "_native_sessions_denied"] = True
+            evidence[action + "_old_route_statuses"] = route_statuses
             elapsed = []
             for page in pages:
                 started = time.monotonic()

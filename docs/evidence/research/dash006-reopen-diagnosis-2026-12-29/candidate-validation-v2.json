@@ -1,0 +1,35 @@
+{
+  "captured_at": "2026-12-29T01:16:42.969089+00:00",
+  "local_validation": {
+    "dashboard_passed": 121,
+    "fixture_skipped": 45,
+    "denial_combination_cases": 9,
+    "ruff": "pass",
+    "mypy_jobs_ctl": "146 source files pass"
+  },
+  "files": {
+    "jobs/common/dashboard/hub.py": {
+      "bytes": 19938,
+      "sha256": "591127205a4b5ee967b4143081183204ab731ca0e1778d466f7a3bf6a532a483"
+    },
+    "tests/test_dashboard/test_hub.py": {
+      "bytes": 7234,
+      "sha256": "0f70918ee8527d4d23ac416721903a6a2945f90342d64a2f4abad44edfa40a9f"
+    },
+    "tests/test_dashboard/test_reopening.py": {
+      "bytes": 7028,
+      "sha256": "5bd6833effaa6ccb838c1950697f0ad73221f1cb27c00b7f4613fdce377d596b"
+    },
+    "tests/test_dashboard/test_linux.py": {
+      "bytes": 42341,
+      "sha256": "a51b2d48384fbbc91d21ce34c8b6d8c416ee312d24df3c79df8468bb7bc137d4"
+    },
+    "tests/test_dashboard/test_reopen_denial.py": {
+      "bytes": 1193,
+      "sha256": "c4eaea61a0b703cfbb2a69d660ef9dfefc923526896bd4e3ae1bf1d425db0442"
+    }
+  },
+  "fresh_ci_required": true,
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}
