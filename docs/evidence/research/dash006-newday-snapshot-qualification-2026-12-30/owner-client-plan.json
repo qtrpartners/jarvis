@@ -1,0 +1,25 @@
+{
+  "owner_explicit_newday_snapshot_and_full_client_start": true,
+  "approved_node_seconds_ceiling": 10800,
+  "maximum_provider_seconds": 2100,
+  "maximum_starts": 1,
+  "previous_consumed_starts": 15,
+  "maximum_plan_total_starts": 16,
+  "phase_order": [
+    "macos"
+  ],
+  "client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "minimum_full_browser_seconds_each": 400,
+  "snapshot_dump_limit_bytes": 64000000,
+  "snapshot_archive_limit_bytes": 69000000,
+  "snapshot_policy_change_explicitly_approved": true,
+  "preserve_existing_databases_charge_history_and_backups": true,
+  "not_before_UTC": "2026-12-30T00:00:05+00:00",
+  "start_expires_UTC": "2026-12-30T02:00:00+00:00",
+  "local_one_shot_schedule_approved": true,
+  "incremental_cap_usd": 2.65,
+  "manifest_sha256": "3adb918575cbe04b8e94ae5a31f18e7d99159d5aa171aa6ac3ad3caa5cc4e9a9"
+}

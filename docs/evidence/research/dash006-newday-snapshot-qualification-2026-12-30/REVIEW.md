@@ -1,5 +1,11 @@
 # New UTC day: snapshot readiness and full native qualification
 
+**Owner approved the exact guard/cap changes and one scheduled start.**
+[Receipt](owner-client-plan.json), [context](owner-client-plan-context.json).
+Policy deployment and GCP qualification still wait for the scheduled new-day
+window and all live gates; no merge or owner acceptance is included. The
+preparation/approval-required account below is historical.
+
 **Prepared, tested and frozen. One explicit combined owner approval is required.**
 No policy is installed, no schedule is loaded, no start is claimed and the VM stays
 TERMINATED/original1800s STOP. All50 CI checks pass at PR160 candidate46add40.
