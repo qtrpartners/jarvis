@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-12-29T03:25:02.504647+00:00",
+  "tests_passed": 27,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "diagnosis_only": true,
+  "qualified_phase": false,
+  "candidate_controller_unchanged": true,
+  "original_handler_called_and_exception_rethrown": true,
+  "no_exception_messages_or_local_values_exported": true,
+  "maximum_provider_seconds": 400,
+  "stop_reserve_seconds": 120,
+  "prior_seconds": 3032,
+  "reserved_total_seconds": 3552,
+  "original_ceiling_seconds": 3600,
+  "incremental_cap_usd": 2,
+  "manifest_sha256": "168a1f0f234ab4b1f0d6ac6c02dd09a9545e72e05171b67b6c2c25dece07f06c"
+}

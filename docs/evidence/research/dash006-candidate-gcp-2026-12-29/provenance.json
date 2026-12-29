@@ -1,0 +1,191 @@
+{
+  "captured_at": "2026-12-29T03:35:52.660235+00:00",
+  "scope": "Whitelisted controlled qualification outcomes and reviewed source only",
+  "owner_acceptance": false,
+  "files": {
+    "PENDING-QUALIFICATION-REVIEW.md": {
+      "bytes": 2509,
+      "sha256": "ad999fef91b5423a6b5ea59cb5b9bdc1d7d33da82b5526573a9b8afd95328e2c"
+    },
+    "README.md": {
+      "bytes": 1614,
+      "sha256": "4266e4447944d3e85dc1d3e9238c90f1f65f76688cc31797a59f539142d9ec2c"
+    },
+    "corrected-candidate-gcp-manifest.json": {
+      "bytes": 4644,
+      "sha256": "a565a703ef92a5040d0c056c2e3e3b22083d0b68459f3acac0bcd2395c656457"
+    },
+    "corrected-candidate-gcp-sources.tar.gz": {
+      "bytes": 45207,
+      "sha256": "d70703fbd25d51dfab80e87160371e0104c1245e4bbd6ccf60862b93c1912046"
+    },
+    "diagnostic-after-firefox-cleanup.json": {
+      "bytes": 563,
+      "sha256": "17e73a282ca76b2835cd18f0e9cc3e2afbd0d8ca5885477bee32abb6ba9fab68"
+    },
+    "diagnostic-before-firefox-controller.json": {
+      "bytes": 308,
+      "sha256": "91d614554b80074f40e4c6f00991d4694abecd4c61b66b98978da68673aec1da"
+    },
+    "diagnostic-exception-disposition.json": {
+      "bytes": 412,
+      "sha256": "097ed4029ae6a87e81e162dc4a24e4dae4c262970f10cae692b4d1487d152e92"
+    },
+    "diagnostic-execution.json": {
+      "bytes": 1962,
+      "sha256": "25d280fd56d15a9f87ab6b89851d682b7c293007c138eafdf5141e72ac764fc7"
+    },
+    "diagnostic-final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "diagnostic-final-owned-cleanup.json": {
+      "bytes": 565,
+      "sha256": "e50eed0f40c45583ed414a0cb097f053b2eba56bd4cda9ebdcfe3e9343773f7a"
+    },
+    "diagnostic-firefox-controlled-result.json": {
+      "bytes": 5904,
+      "sha256": "7392139dac26daca474da8e30818754fbe59779d74b57b8fb8009c9be89c1fbc"
+    },
+    "diagnostic-initial-loaded-controller.json": {
+      "bytes": 308,
+      "sha256": "91d614554b80074f40e4c6f00991d4694abecd4c61b66b98978da68673aec1da"
+    },
+    "diagnostic-restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "b22de0b3426efdfcf99412b4ede25e48cd5ffd53d50274fe5b86008cb6ac06dc"
+    },
+    "final-candidate-vm-readback.json": {
+      "bytes": 1402,
+      "sha256": "2c985845f1bffc7c0f0c7bda44d2d20861b9d3d51ac56b6cce873a14564a0d58"
+    },
+    "final-pr160-checks.json": {
+      "bytes": 7407,
+      "sha256": "fcef11e647b061914d033ba929a2451274462a958402dffbe81e0bb9a383f0b5"
+    },
+    "final-pr160-state.json": {
+      "bytes": 112,
+      "sha256": "031a2ff7677baeaea38c6f2a2b806fd627a732979da47df327852f653dd94c50"
+    },
+    "first-after-firefox-cleanup.json": {
+      "bytes": 563,
+      "sha256": "c6a6bd8d910397bf1e0f45030da8d07d73a189d925b2a5f15abda0179f756284"
+    },
+    "first-before-firefox-controller.json": {
+      "bytes": 308,
+      "sha256": "135c433611f863d09a5dcfb0573aef098862678619f144e5b35aa21bb36f4398"
+    },
+    "first-candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "6ee25acffa450bfe541ea7c7616e541da8a0aca74d28ce84f058e385d7e4cd5a"
+    },
+    "first-execution.json": {
+      "bytes": 1901,
+      "sha256": "306c473ddc11a6dbf5b3e5a6722fa7a61367814c60132bba18ec155e947109f4"
+    },
+    "first-final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "first-final-owned-cleanup.json": {
+      "bytes": 564,
+      "sha256": "01bf85337ba9c8ae2585f79addc3c9ba7ede94cb61d3208abae5c1117f5967e3"
+    },
+    "first-firefox-controlled-result.json": {
+      "bytes": 10841,
+      "sha256": "18717570f0c487d9daa50b14c3a7940d5d03370aff4f3c2d8be0dc53d21392a4"
+    },
+    "first-initial-loaded-controller.json": {
+      "bytes": 308,
+      "sha256": "135c433611f863d09a5dcfb0573aef098862678619f144e5b35aa21bb36f4398"
+    },
+    "first-restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "99d210e7f26fa407baafcdc7eda17bd2156068297934bcbc98e4382ac3a3612e"
+    },
+    "http500-diagnosis-manifest.json": {
+      "bytes": 5220,
+      "sha256": "168a1f0f234ab4b1f0d6ac6c02dd09a9545e72e05171b67b6c2c25dece07f06c"
+    },
+    "http500-diagnosis-preflight-review.json": {
+      "bytes": 614,
+      "sha256": "8fe04fbfe889b84858b9ccfdf3e8e9340e3c9821a09a6334986daa99f9324a65"
+    },
+    "http500-diagnosis-sources.tar.gz": {
+      "bytes": 48526,
+      "sha256": "6a73ccc54616e3798f108d61dcc81b764d9624ae7116a954d01507163a100dce"
+    },
+    "macos-chrome-package-verification.json": {
+      "bytes": 829,
+      "sha256": "b36219712bd2e23bb7abc4e32b994fcdd033db37624240ef3cd2a344c28afdbe"
+    },
+    "native-macos-chrome-prerequisite.json": {
+      "bytes": 880,
+      "sha256": "6952800fc69f4ebaa92bb747aa9d78d0a9b86114fadcfa0bdde944957442d504"
+    },
+    "packet-validation.json": {
+      "bytes": 650,
+      "sha256": "b90cdf68b15a3528c8d8417ccd5f6bd8e8df9722943780f02705d271a46eefac"
+    },
+    "pending-qualification-manifest.json": {
+      "bytes": 5563,
+      "sha256": "76bee12ed49484969f2ce8de5341ce62fd03009f6df1da0bcc4b13cb3b7d0cf0"
+    },
+    "pending-qualification-review.json": {
+      "bytes": 1231,
+      "sha256": "64356111e2adea275825cc74f9da19143f6c18031c1d57b1f0468fa275e67f09"
+    },
+    "pending-qualification-sources.tar.gz": {
+      "bytes": 49298,
+      "sha256": "71ec4484b2c58f1017f3fdca38dab35336715b95cb16acf7036a6368cba71f9e"
+    },
+    "replay-after-firefox-cleanup.json": {
+      "bytes": 563,
+      "sha256": "936f30962aa3fe176eeeada887721effc9763141798419791635278f5265cfd8"
+    },
+    "replay-before-firefox-controller.json": {
+      "bytes": 308,
+      "sha256": "d6eb525ffcfc0ecaa73f51b13929c7a85ff1d0bfd4aa9b47fde8c078ccfdcc5a"
+    },
+    "replay-diagnostic-availability.json": {
+      "bytes": 304,
+      "sha256": "27b6459e5f0ef62ff2632a9d3b1e7c4c1416bd3f8a07ab950e22d605493b23db"
+    },
+    "replay-execution.json": {
+      "bytes": 1899,
+      "sha256": "245865135499321efabc2ee91f63e224805964f624222fbdd2a2522d8fdb609a"
+    },
+    "replay-final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "replay-final-owned-cleanup.json": {
+      "bytes": 564,
+      "sha256": "a48f7feeb3e578309368306fe1b41335bf62d19c2d29dfc826fe825e382b1aea"
+    },
+    "replay-firefox-controlled-result.json": {
+      "bytes": 5527,
+      "sha256": "12ceb6acd32d83aa0b0b2547a7b405c383f27221d427832dde25720125c820a3"
+    },
+    "replay-initial-loaded-controller.json": {
+      "bytes": 308,
+      "sha256": "d6eb525ffcfc0ecaa73f51b13929c7a85ff1d0bfd4aa9b47fde8c078ccfdcc5a"
+    },
+    "replay-preflight-review.json": {
+      "bytes": 612,
+      "sha256": "3b8e1061a5b8f30c65b5f7e12f06e5b5f5e36491f2c45fd3f9491709d2af19ff"
+    },
+    "replay-restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "260c53a4229a1546911fabde616252154e1574cdde405c20e0e923d68372438b"
+    },
+    "revocation-candidate-gcp-manifest.json": {
+      "bytes": 4839,
+      "sha256": "f5ad5f65117c961873d2b7a596d82daef6c9b03cf406fe4e4d5927a524d48d5e"
+    },
+    "revocation-candidate-gcp-sources.tar.gz": {
+      "bytes": 46647,
+      "sha256": "6fab5809280acbaddbfdf198ce923378cff70b349de511128283dc33133957b4"
+    }
+  }
+}

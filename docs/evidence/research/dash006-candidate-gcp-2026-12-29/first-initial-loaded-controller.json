@@ -1,0 +1,8 @@
+{
+  "candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "modules": {
+    "jobs.common.dashboard.hub": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1",
+    "jobs.common.workspaces.hub": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+  },
+  "pid": 2103
+}

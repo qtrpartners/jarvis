@@ -1,5 +1,12 @@
 # Updated dashboard viewer reopening: confirmed cause and correction
 
+December29 candidate follow-up: all50 PR checks pass, but private-GCP qualification
+remains blocked by a retained intermittent updated-viewer POST500. First-run
+update/rollback reopening passes; a later diagnostic does not reproduce the500.
+Aggregate usage is3394/3600 seconds; cleanup/stop/restoration are verified.
+See the [current qualification and merge disposition](dashboard-candidate-qualification-2026-12-29.md).
+Earlier results and pending statements below describe their original checkpoints.
+
 The private-GCP Firefox failure is a stale Hub readiness decision after release
 activation. The original managed GET reaches the Hub, which sees its old spawner
 as ready and returns302. Native authority already rejects that session as no

@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-12-29T03:35:52.660235+00:00",
+  "candidate": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "ci_success_count": 50,
+  "complete_gcp_clients_qualified": [],
+  "prior_failures_retained": true,
+  "all_three_new_leases_cleanup_verified": true,
+  "final_vm_stopped_original_schedule_disk": true,
+  "conservative_node_seconds": 3394,
+  "current_ceiling_seconds": 3600,
+  "remaining_seconds": 206,
+  "source_archives_verified": 4,
+  "private_backup_accessed": false,
+  "pending_next_plan_requires_explicit_time_extension": true,
+  "owner_acceptance": false,
+  "merge_recommendation": "HOLD; intermittent HTTP500 cause unconfirmed"
+}

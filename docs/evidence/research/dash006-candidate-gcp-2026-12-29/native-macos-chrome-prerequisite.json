@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-12-29T03:26:20.721471+00:00",
+  "scope": "Native macOS Chrome source and launch prerequisite only",
+  "browser_version": "159.0.8154.113",
+  "native_architecture": "arm64",
+  "app_notarized_and_google_signed": true,
+  "deep_strict_signature_verified": true,
+  "gatekeeper_accepted": true,
+  "headless_task_profile_launch_passed": true,
+  "ignore_https_errors": false,
+  "custom_certificate_UI_inspected": true,
+  "certificate_import_attempted": false,
+  "task_profile_removed": true,
+  "browser_closed_by_context": true,
+  "global_trust_changed": false,
+  "system_installation_performed": false,
+  "signature_modified": false,
+  "security_overrides": false,
+  "private_GCP_qualified": false,
+  "owner_acceptance": false,
+  "remaining_gate": "Prepare normal profile-only CA trust and private-GCP native client replay under a reviewed resource allowance"
+}

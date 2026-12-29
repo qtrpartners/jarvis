@@ -1,5 +1,12 @@
 # Private GCP client qualification: blocked engineering handoff
 
+December29 candidate follow-up: all50 PR checks pass, but private-GCP qualification
+remains blocked by a retained intermittent updated-viewer POST500. First-run
+update/rollback reopening passes; a later diagnostic does not reproduce the500.
+Aggregate usage is3394/3600 seconds; cleanup/stop/restoration are verified.
+See the [current qualification and merge disposition](dashboard-candidate-qualification-2026-12-29.md).
+Earlier results and pending statements below describe their original checkpoints.
+
 Status: **not ready for full client or owner acceptance**. Owner: Joshua Myers.
 The current instruction authorizes bounded qualification, not a waiver or a
 production rollout. PR #158 and #159 are merged. All50 checks on merged main

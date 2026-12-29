@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-29T03:14:10.095357+00:00",
+  "local_tests_passed": 24,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "same_runtime_controller": true,
+  "runtime_controller_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "prior_seconds": 2582,
+  "provider_stop_seconds": 880,
+  "stop_reservation_seconds": 120,
+  "total_reserved_seconds": 3582,
+  "original_seconds_ceiling": 3600,
+  "incremental_cap_usd": 2,
+  "original_failed_report_retained": true,
+  "qualification_or_acceptance_claimed": false,
+  "manifest_sha256": "f5ad5f65117c961873d2b7a596d82daef6c9b03cf406fe4e4d5927a524d48d5e"
+}

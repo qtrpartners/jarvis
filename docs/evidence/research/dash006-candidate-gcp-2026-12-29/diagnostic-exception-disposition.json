@@ -1,0 +1,12 @@
+{
+  "operation": "f60c3ef1e54a4067af9b4e7b8d731d0d",
+  "diagnosis_only": true,
+  "http500_reproduced": false,
+  "exception_metadata_at_bounded_read": [],
+  "first_updated_viewer_passed": true,
+  "first_updated_viewer_seconds": 31.277679911999996,
+  "complete_browser_qualified": false,
+  "root_cause_confirmed": false,
+  "earlier_http500_remains_blocking": true,
+  "raw_logs_or_private_backup_exported": false
+}

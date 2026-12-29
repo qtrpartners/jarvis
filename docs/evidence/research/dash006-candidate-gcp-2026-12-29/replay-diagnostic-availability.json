@@ -1,0 +1,8 @@
+{
+  "scope": "Bounded late attempt to retain safe exception metadata for replay HTTP500",
+  "log_available": false,
+  "frames": [],
+  "exception_types": [],
+  "reason": "Owned operation directory removed by normal cleanup before bounded extraction; no backup accessed",
+  "root_cause_confirmed": false
+}

@@ -5,6 +5,18 @@ JPR-030 and DASH-006 require technical qualification and explicit owner acceptan
 with no mandatory duration or dated observation calendar. Earlier pilot scheduling
 references below are historical; cleanup, retention and technical targets remain.
 
+Current DASH-006 gate — December29: PR#160 at `7bdae9e` has all50 checks passing,
+including its macOS26 capacity retry. Private-GCP qualification remains blocked:
+initial update/rollback reopens pass, but a later run receives HTTP500 on the
+updated-viewer Open POST; a bounded diagnostic does not reproduce it. The cause
+is unconfirmed. Cleanup is verified, aggregate use is3394/3600 seconds, and no
+further start is authorized. Native Chrome's macOS signed-source prerequisite is
+cleared; the remaining browser cells, Windows hold and full owner acceptance
+stay open. [Exact candidate results and prepared next decision](dashboard-candidate-qualification-2026-12-29.md)
+supersede the older checkpoint descriptions below.
+
+Prior fixed-host baseline:
+
 Status: required, in progress. Source `d50690b` has 46/46 passing PR checks and
 passes all five unchanged ten-viewer warm p95 batches on the fixed GCP host
 (1.367–1.411 seconds). The exact deployment, USD 11 regional cap and private

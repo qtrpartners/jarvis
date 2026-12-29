@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-29T03:15:40.275526+00:00",
+  "source_url": "https://dl.google.com/dl/chrome/mac/universal/stable/gcem/GoogleChrome.pkg",
+  "pkg_sha256": "6884f1f65cb8d4514f8855bd97d2e4ba1b2745f294e2cbb4c6323f1a94ff55d5",
+  "version": "159.0.8154.113",
+  "installer_executed": false,
+  "browser_executed": false,
+  "security_overrides": false,
+  "signature_rewritten": false,
+  "xattrs_removed": false,
+  "pkg_signature": {
+    "returncode": 0
+  },
+  "pkg_assessment": {
+    "returncode": 0
+  },
+  "app_signature": {
+    "returncode": 0
+  },
+  "app_identity": {
+    "returncode": 0
+  },
+  "app_assessment": {
+    "returncode": 0
+  },
+  "google_team_identifier": "EQHXZ8M8AV",
+  "pkg_notarization_accepted": true,
+  "app_deep_strict_signature_valid": true,
+  "app_gatekeeper_accepted": true,
+  "app_unmodified": true
+}

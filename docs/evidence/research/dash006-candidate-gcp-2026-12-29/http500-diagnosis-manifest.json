@@ -1,0 +1,138 @@
+{
+  "frozen_at": "2026-12-29T03:25:01.278450+00:00",
+  "scope": "One 400-second HTTP500 diagnostic lease, not client qualification",
+  "candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "runtime_app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "runtime_app_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "profile_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "prior_conservative_seconds": 3032,
+  "maximum_run_seconds": 400,
+  "extra_stop_readback_reservation_seconds": 120,
+  "original_node_seconds_ceiling": 3600,
+  "test_stop_seconds": 320,
+  "incremental_cap_usd": 2,
+  "required_pr_checks_success": 50,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backups_accessed": false,
+  "owner_acceptance": false,
+  "controller_source_files": {
+    "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
+    "jobs/common/workspaces/hub.py": "controller_workspace_hub.py"
+  },
+  "controller_modules": {
+    "jobs.common.dashboard.hub": {
+      "path": "overlay/dashboard/hub.py",
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "jobs.common.workspaces.hub": {
+      "path": "overlay/workspaces/hub.py",
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    }
+  },
+  "payload_files": [
+    "provider_control.py",
+    "browser_probe.py",
+    "observed_hub.py",
+    "observed_serve.py",
+    "browser_bootstrap.py",
+    "linux_case.py",
+    "connect_proxy.py",
+    "component_service.py",
+    "controller_dashboard_hub.py",
+    "controller_workspace_hub.py",
+    "candidate_hub.py",
+    "candidate_serve.py",
+    "exception_observer.py"
+  ],
+  "files": {
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 32375,
+      "sha256": "e7c8f0ad053a13f9da8acdcf90bb8ef62cef59a38e03e44eea0d5da288d19453"
+    },
+    "candidate_hub.py": {
+      "bytes": 2148,
+      "sha256": "158c690a7e9b96d6709c562df96694b457f0c7810d0d22d45ddb1f3da3c8323c"
+    },
+    "candidate_serve.py": {
+      "bytes": 759,
+      "sha256": "26b25ed089301a44fdffef9f48848fce1a552472c4dd3f0d8002c35b9b289e51"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "controller_dashboard_hub.py": {
+      "bytes": 20609,
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "controller_workspace_hub.py": {
+      "bytes": 24793,
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    },
+    "coordinator_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "execute_candidate.py": {
+      "bytes": 18909,
+      "sha256": "4fcd4dc8e7b19d6600698daf87501eeecd1c3f83fb31033c5d2f9bba4fe80150"
+    },
+    "linux_case.py": {
+      "bytes": 12128,
+      "sha256": "6dddee54171c44b43c5d29f04b2716d49b8b7eb2dfbb25de767fe3614256be39"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "provider_control.py": {
+      "bytes": 6335,
+      "sha256": "05ab3994f4d3bc76bd79ebe7e9084692edd55c5101de8f4537ff0c3200ad52df"
+    },
+    "test_candidate_guards.py": {
+      "bytes": 4132,
+      "sha256": "6b66a580a4e1167df0db768dc1c31b92aea4c70f23ce1439834a7ffb7501a4d7"
+    },
+    "test_candidate_loader.py": {
+      "bytes": 2610,
+      "sha256": "17d974d4030a551c2490451d3dbed3b4eb70f7ecad1ef5515f81bef4c8c27339"
+    },
+    "test_publication_response.py": {
+      "bytes": 2295,
+      "sha256": "0ac245b45250f7e912f56610dd8b30b2543a841f81b50e08f60f086eee155719"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1735,
+      "sha256": "37c58a94d135f4c0b906469648cacfbfe810fce0646185d3fade85a895f03a47"
+    },
+    "test_revocation_deadline.py": {
+      "bytes": 3526,
+      "sha256": "e5c6df1a014ed6107392a83cc55ddb3bf78bfae4042fed817566392734e1ee8e"
+    },
+    "exception_observer.py": {
+      "bytes": 2699,
+      "sha256": "b652e7c5d6368c9ffa7c671212055ea207df3fae659e257400136b712caea813"
+    },
+    "test_exception_observer.py": {
+      "bytes": 1123,
+      "sha256": "e15133122de83fecbb946c6b77f93678ad0b344e0a1918d2f2a4ff2a8e99a490"
+    }
+  },
+  "previous_operation": "460952b28dcc408491b50ace4e9d16ac",
+  "qualification_correction": "No new qualification claim. Capture only exception type, frame locations and fixed pending-state booleans before cleanup; original post handler called unchanged and same exception rethrown.",
+  "previous_manifest_sha256": "f5ad5f65117c961873d2b7a596d82daef6c9b03cf406fe4e4d5927a524d48d5e",
+  "exception_observer": true
+}
