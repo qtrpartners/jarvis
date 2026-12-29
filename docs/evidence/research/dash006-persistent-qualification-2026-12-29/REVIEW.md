@@ -1,5 +1,11 @@
 # Prepared full qualification with persistent revocation observers
 
+Historical preparation: the owner subsequently approved this exact start and both
+cap increases. The single attempt is consumed and fails update old-route denial
+before either revocation observer; cleanup is verified. See the [completed result](
+../dash006-persistent-qualification-result-2026-12-29/REVIEW.md). The reviewed proposal
+below is retained as prepared.
+
 Status: **integrated and locally verified; no provider start or reservation**.
 Prepared 2026-12-29T14:51:28.804077+00:00. Implementation and local verification: Codex. Accountable resource
 and research/security/data/operations owner: Joshua Myers. PR160 remains draft and

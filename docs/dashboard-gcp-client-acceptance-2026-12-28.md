@@ -4,19 +4,20 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: PR160 `dc6188a` retains all 50 checks and both full
-private-GCP Linux journeys. The [full native qualification observer integration](
-evidence/research/dash006-persistent-qualification-2026-12-29/REVIEW.md) is prepared
-with 218 tests plus two subtests and helper Ruff passing. Both group/source revokes
-use exact scoped persistent observations with the client clock before dispatch and
-unchanged 5s route/native-state receipt gate; all other journey code is preserved.
-Native prerequisites pass read-only. No new provider start or reservation exists.
-Usage remains 6212/6600 seconds and USD 2. A fresh 1000s lease requests a 7400s
-aggregate ceiling and USD 2.10 total client-plan cap; both increases and the start
-need explicit approval. The 7332s reservation leaves 68s. The prior full native Firefox failure and unknown
-historical cleanup instant remain retained; no production defect is confirmed.
-VM stopped, Safari Disabled, Windows held; merge and full owner acceptance open.
-Older checkpoints below are historical where superseded.
+Latest checkpoint, December29: the approved [full native qualification attempt](
+evidence/research/dash006-persistent-qualification-result-2026-12-29/REVIEW.md) fails
+before the new persistent revocation observers. After accepted update publication,
+both old native sessions return403; Bob's old route also returns403, but Alice's
+old route returns12 HTTP302 replies and times out at5.001246s. Redirect destinations
+were not captured; cause remains unresolved, no denial gate is relaxed. Reopening,
+rollback, group/source observers and Chrome are not reached in this attempt.
+All cleanup is independently verified and VM stopped with original scheduling.
+Usage6529/7400s, USD2.10 total client-plan cap; all seven starts consumed,871s remain,
+with no further start authority. PR160 `dc6188a` keeps50 passing checks and both full
+Linux journeys. Local integration218 tests/two subtests remains passing; the prior
+native reopens/group diagnostic are retained separately. Diagnose the302 path
+before another qualification run. Safari Disabled, Windows held, merge/full owner
+acceptance open. Older checkpoints below are historical where superseded.
 
 Earlier checkpoint: owner-approved PR #158 merged as `d2a16c9` and PR #159 as
 `b27290f`. All **50 fresh-main checks pass** on `b27290f`, including the bounded
@@ -61,7 +62,7 @@ Use the [retained qualification](dashboard-gcp-qualification-2026-12-28.md),
 |---|---|---|
 | Candidate | Full current-head CI; reviewed code/evidence; retained first failures | #158/#159 merged; #160 dc6188a passes all 50 checks and remains draft/unmerged |
 | Browser compatibility | Actual widget/authentication and independent viewer backends in each declared browser | Complete private-GCP Linux Chrome/default Firefox journeys pass; native macOS Firefox is partial, Chrome's full journey is unattempted and Safari's strict certificate/editor gate remains open |
-| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Both Linux journeys pass. Native Firefox passes update/rollback/denial; its full journey fails cleanup observation. A separate fresh group diagnostic passes without reclassifying that failure |
+| GCP client path | Real private hostname/TLS, Hub login, individual/group audience, independent state, third-user denial, live revoke, update/unpublish/recovery | Both Linux journeys pass. Prior native Firefox reopens pass; its older full journey fails cleanup observation. The latest attempt fails Alice's update old-route denial with302 before reopening or the integrated observers; the separate group diagnostic remains limited |
 | Host/client support | Actual declared macOS/Windows/Linux cells and exact versions | Native macOS15.1 arm64 Firefox146.0.1 is partial; native Chrome prerequisites pass separately. macOS Intel browser cells are untested; Windows remains owner-held. Host CLI CI is narrower than browser acceptance |
 | Security and cleanup | Current grants; unchanged numeric gates; task-scoped trust; zero owned resource residue; retained charges | Final VM TERMINATED; zero owned viewer/client containers/networks and live sessions; Safari automation disabled; no global trust/DNS/proxy change |
 | Owner decision | Explicit response to the frozen packet and its residual risks | Pending; task authorization and pilot withdrawal supply no acceptance |

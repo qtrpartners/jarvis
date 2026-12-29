@@ -1,0 +1,117 @@
+{
+  "scope": "Structured approved attempt, failed gate and cleanup only; no private logs, configuration or backup contents",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 7454,
+      "sha256": "23d61f64f69e144cbf134cfe74f02b051d0cede3738dc8810d0e1d31aeb9a125"
+    },
+    "current-pr-status.json": {
+      "bytes": 19312,
+      "sha256": "fb47cff319e4aa29cb477dd4284c08cd9bf4f465b1cc9eeac1afc46071ffcfe9"
+    },
+    "handoff-status.json": {
+      "bytes": 1214,
+      "sha256": "424e6534d749e54ccfd2d18eaaa037b109aede6ebe09ddad00cf990308213660"
+    },
+    "independent-final-stopped-vm.json": {
+      "bytes": 654,
+      "sha256": "c2dbce31117e79eec6fd92ac833ec81ad3e9cfaae882243c744d62556ee03827"
+    },
+    "independent-local-cleanup.json": {
+      "bytes": 366,
+      "sha256": "b396f0e4a245d995c89bfeb79efb87a6bbd1fad2367f86190fdd469e47f6d074"
+    },
+    "native-run/after-macos-firefox-cleanup.json": {
+      "bytes": 564,
+      "sha256": "28841f2807802c45b4257bd4a47a19950ad05fb42b3b71efe47521114d80ff74"
+    },
+    "native-run/before-candidate-cleanup.json": {
+      "bytes": 565,
+      "sha256": "693df2056997f57d533104742b7c9c717cbf85a75baeb42958933dd834f1a291"
+    },
+    "native-run/before-macos-firefox-cleanup.json": {
+      "bytes": 565,
+      "sha256": "081f0be696af5ce2e11a2fd7ff7b26b3cfd2b4b2710ad7f09b9302ad8e6cab55"
+    },
+    "native-run/before-macos-firefox-controller.json": {
+      "bytes": 517,
+      "sha256": "c3bbc2f1ae18b6f33050ad62adc6184b37adc328a1c6a2c81c5a0d44152fc983"
+    },
+    "native-run/candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "f6c6e38f9e695a84415e0a9173ed24d9dc6664cc69054b60aaf77e1b454f7653"
+    },
+    "native-run/candidate-manifest.json": {
+      "bytes": 11195,
+      "sha256": "cfaaabe2a8911ed7cda60afea5db0441cf32feb48bda291bdc0758d30ef9dd7f"
+    },
+    "native-run/candidate-overlay-install.json": {
+      "bytes": 74,
+      "sha256": "e09366b89b882a1905683a90cfd01fd4578144852b462ac8a7b8ca2413416290"
+    },
+    "native-run/control-transport-progress.json": {
+      "bytes": 182,
+      "sha256": "275a1ed834ea3c277d0e637b3a8fbfb3f31e6d5fb8a08654050a4e0ae4211f0c"
+    },
+    "native-run/disk-preflight.json": {
+      "bytes": 72,
+      "sha256": "2e6d4f6a00fdbfb2afac62fcf54c4b7764c446723f5fb0a56412604dfde6fc9f"
+    },
+    "native-run/execution.json": {
+      "bytes": 2129,
+      "sha256": "e91fab9a284996c93c54f01c7453904dcb227d110970e6c92d199202a45e62d6"
+    },
+    "native-run/final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "native-run/final-owned-cleanup.json": {
+      "bytes": 566,
+      "sha256": "3a25b1d78e24af2fb87df507cda01c09ea5f732a07182883745b630fe2dc2596"
+    },
+    "native-run/firefox-browser-result.json": {
+      "bytes": 5675,
+      "sha256": "d84d7c0f39afe26d99f1bf27aa371859e87b333504ad79312abb1a24da121218"
+    },
+    "native-run/initial-loaded-controller.json": {
+      "bytes": 517,
+      "sha256": "c3bbc2f1ae18b6f33050ad62adc6184b37adc328a1c6a2c81c5a0d44152fc983"
+    },
+    "native-run/macos-firefox-controlled-result.json": {
+      "bytes": 6194,
+      "sha256": "89918d3f217ea8f36bb5d02af96ca267f59594a091c7cfe02a0ec2ba9c04f306"
+    },
+    "native-run/native-client-preflight.json": {
+      "bytes": 617,
+      "sha256": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558"
+    },
+    "native-run/one-start-macos.json": {
+      "bytes": 605,
+      "sha256": "8ec0de0d851c1ab27f4b121f83ba2fe3fb753b359fa65532063ecd2c9ecf01db"
+    },
+    "native-run/owner-client-plan-context.json": {
+      "bytes": 735,
+      "sha256": "a21e4b09d7408f1e966fd03b6059705150c4c8ac8e6d7fdfbf8f18ed313dba93"
+    },
+    "native-run/owner-client-plan.json": {
+      "bytes": 499,
+      "sha256": "3b1ebe5f130818306323fb0fb1891161b7516e5b254b3ae11daf8ddd26fec053"
+    },
+    "native-run/restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "cea26d26609aac3d23b6af9750c558f5befd927b46a646748f4eb4a8ec38d428"
+    },
+    "native-run/stopped-vm-readback.json": {
+      "bytes": 326,
+      "sha256": "f978649eb140a091b4e15e6fbd1315e81ad8829df23b8f1a1dc3597e82ae6ba1"
+    },
+    "result-review.json": {
+      "bytes": 3741,
+      "sha256": "934b1a6a518cab6ab489281996e2063ff24ef9b351214e4ffa0262641dd7115c"
+    },
+    "update-denial-boundary-analysis.json": {
+      "bytes": 2147,
+      "sha256": "0e47098e66c0924b4dc04ad912dc4c5da5a2640eb5793b4c34861bcdf08a231a"
+    }
+  }
+}

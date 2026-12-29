@@ -1,0 +1,9 @@
+[
+  {
+    "action": "current-viewer-sessions",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.1295597089920193
+  }
+]

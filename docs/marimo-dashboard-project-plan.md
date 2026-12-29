@@ -1,15 +1,16 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: `dc6188a` retains all 50 CI checks and both
-complete Linux GCP journeys. The [prepared full native qualification integration](
-evidence/research/dash006-persistent-qualification-2026-12-29/REVIEW.md) passes 218
-tests plus two subtests and helper Ruff; both original revocations now use bounded
-persistent observers, preserving the original 5s client receipt gate and all other
-journey assertions. No provider start or reservation occurred. Current use 6212/6600s,
-USD 2 unchanged; one proposed 1000s lease reserves 7332s and requests 7400s/USD 2.10 total.
-New explicit start/time/cost authority is pending. Native prerequisites and stopped
-VM are verified read-only. Historical full native failure remains retained; Safari
-Disabled, Windows held, missing client cells, merge and full acceptance remain open.
+Latest DASH-006 checkpoint, December29: the [approved integrated native attempt](
+evidence/research/dash006-persistent-qualification-result-2026-12-29/REVIEW.md) fails
+update old-route denial: both old native IDs return403, but Alice's old route gives
+12 HTTP302 replies and exceeds5s. Redirect destination/cookie/route metadata is
+missing, so diagnose before another qualification run. Reopens, rollback, both new
+revocation observers and Chrome are not reached. Cleanup and original stopped-VM
+scheduling are independently verified. Usage6529/7400s, USD2.10 cap; seven starts
+consumed,871s remain and no further start is authorized. `dc6188a` keeps50 passing
+CI checks and both complete Linux journeys; local observer integration218 tests/
+two subtests and prior diagnostic evidence remain separate. Safari Disabled,
+Windows held, missing client cells, merge and full owner acceptance remain open.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,
