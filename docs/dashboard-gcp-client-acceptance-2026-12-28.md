@@ -4,16 +4,16 @@ Status: in progress; acceptance is blocked pending required client evidence.
 Owner: Joshua Myers, synthetic research/security/data/operations decision.
 Implementation: Codex under the December 28 instruction to complete qualification.
 
-Latest checkpoint, December29: PR160 candidate `dc6188a` retains50 passing CI
-checks and nine native browser cases. Both private-GCP Linux journeys now pass:
-default-profile Firefox146.0.1 and actual Chrome159.0.8154.112, including both
-update/rollback reopen pairs, current native/old-route denial, live revocation
-and cleanup. The macOS phase stops at Firefox launch before navigation because
-task HOME redirects the unpinned browser cache; Chrome is not reached. Local
-controls reproduce/fix cache discovery and a110-test macOS-only retry is prepared.
-See the [current evidence/owner handoff](
-evidence/research/dash006-qualified-clients-2026-12-29/REVIEW.md) and its bounded
-additional-start amendment. Usage5188/6600; USD2 unchanged; VM stopped with original
+Latest checkpoint, December29: PR160 `dc6188a` retains50 passing CI/nine native
+cases and both full private-GCP Linux Firefox/default-profile and actual Chrome
+journeys. The cache-corrected native macOS Firefox now passes TLS/login, initial
+publication, independent widgets, third/copied-route denial and reconnect, then
+stops before update on its bounded control subprocess: task HOME hides gcloud
+account configuration. Chrome is unattempted. A [reassessed existing-SSH-master
+control adapter and one-start plan](
+evidence/research/dash006-native-control-2026-12-29/PENDING-MACOS-REVIEW.md) are
+frozen with144 passing tests plus2 subtests and no remote payload/harness change.
+Usage5475/6600; USD2 unchanged; cleanup passes and VM is stopped with original
 scheduling. Safari remains Disabled, Windows held and full owner acceptance open.
 Older checkpoints below are historical where superseded by this review.
 

@@ -1,14 +1,14 @@
 # Live Marimo dashboard publishing
 
-Latest DASH-006 checkpoint, December29: candidate `dc6188a` retains50 passing CI
-checks/nine native cases and now passes both complete private-GCP Linux Firefox
-(default profile) and actual Chrome journeys. The macOS phase fails before
-navigation on task-HOME browser-cache discovery; local controls confirm/correct
-that defect and a110-test one-start native retry is prepared. The [current client
-evidence and owner handoff](
-evidence/research/dash006-qualified-clients-2026-12-29/REVIEW.md) retain failures,
-cleanup and the additional-start approval gate. Usage5188/6600, USD2 unchanged;
-VM stopped, Safari Disabled, Windows held. No merge/full owner acceptance recorded.
+Latest DASH-006 checkpoint, December29: `dc6188a` retains50 passing CI/nine native
+cases and both full private-GCP Linux browser journeys. Native macOS Firefox now
+passes TLS/login/publication, independent widgets/denial and reconnect, but stops
+before update because isolated HOME hides gcloud control configuration; Chrome is
+unattempted. The [reassessed bounded native control correction](
+evidence/research/dash006-native-control-2026-12-29/PENDING-MACOS-REVIEW.md) passes
+144 tests and2 subtests with unchanged remote payload/BrowserProbe. One additional
+start needs approval; usage5475/6600, USD2 unchanged. Cleanup passes; VM stopped,
+Safari Disabled, Windows held. Merge/full owner acceptance remain unrecorded.
 
 Owner amendment — December 28, 2026: [both mandatory five-day pilots withdrawn](pilot-requirement-removal-2026-12-28.md).
 JPR-030 and DASH-006 require technical qualification and explicit owner acceptance,

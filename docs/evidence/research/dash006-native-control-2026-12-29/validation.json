@@ -1,0 +1,24 @@
+{
+  "validated_at": "2026-12-29T12:55:01.131005+00:00",
+  "tests_passed": 144,
+  "subtests_passed": 2,
+  "ruff_passed": true,
+  "original_sandbox_test_attempt": {
+    "passed": 126,
+    "fixture_errors": 12,
+    "reason": "sandbox prevented temporary local AF_UNIX bind; no application finding"
+  },
+  "full_suite_with_local_socket_permission_passed": true,
+  "fixed_four_actions_only": true,
+  "project_VM_operation_case_script_socket_scope_checks": true,
+  "owned_unix_master_socket_required": true,
+  "fallback_and_global_ssh_config_disabled": true,
+  "reserved_case_and_response_bounds_enforced": true,
+  "SID_and_raw_output_redaction_tested": true,
+  "diagnostic_capacity_preserves_both_original_five_second_poll_windows": true,
+  "real_missing_master_negative_control_passed": true,
+  "native_cache_signature_version_preflight_passed": true,
+  "remote_payload_and_BrowserProbe_identical_to_qualified_Linux": true,
+  "new_provider_starts": 0,
+  "full_owner_acceptance": false
+}

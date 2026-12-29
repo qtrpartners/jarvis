@@ -1,0 +1,59 @@
+{
+  "reviewed_at": "2026-12-29T12:55:01.131005+00:00",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "operation": "51bc122e2ac7473ea421a043f96e0174",
+  "manifest_sha256": "361294e55a5fd79bce89fb7708144e343540df229158cebec51adff634f9dd67",
+  "browser": "Firefox146.0.1",
+  "native_os": "macOS15.1 arm64",
+  "passed": [
+    "normal private TLS/login",
+    "initial owner publication",
+    "denied third actor",
+    "independent direct/group viewers and actual widgets",
+    "copied-route denial",
+    "reconnect recovery",
+    "default network preference",
+    "browser/store/relay/remote cleanup"
+  ],
+  "cold_seconds": [
+    33.161153791006655,
+    29.296411040995736
+  ],
+  "widget_seconds": [
+    0.8723022920021322,
+    1.7058401660178788
+  ],
+  "reconnect_seconds": 4.398757791990647,
+  "failed_stage": "bounded current-viewer-sessions control before update publication or reopening",
+  "original_error": "RuntimeError from nonzero remote-control subprocess; stderr was not retained",
+  "native_Chrome_started": false,
+  "update_rollback_revocation_qualified": false,
+  "observed_dashboard_HTTP500": false,
+  "cleanup_verified": true,
+  "original_scheduling_restored": true,
+  "conservative_seconds": 287,
+  "aggregate_conservative_seconds": 5475,
+  "retained_files": {
+    "execution.json": "7c11432b8d55336eb6a59b67225461c0beaeef0039f973d222e5a060a6d65876",
+    "candidate-ci-clearance.json": "f6c6e38f9e695a84415e0a9173ed24d9dc6664cc69054b60aaf77e1b454f7653",
+    "candidate-overlay-install.json": "e09366b89b882a1905683a90cfd01fd4578144852b462ac8a7b8ca2413416290",
+    "disk-preflight.json": "ae7ac78e737541aa3f6e088fc07700b81fca81a22827af0511dc97a0cec58ac9",
+    "initial-loaded-controller.json": "f7b6df29fc98d997fcb13386ad379129ac044f875478cbb310a77383d4dfdec3",
+    "before-candidate-cleanup.json": "ce24e4fad2c033e70b33452a9ab8c71e3b063272884fa63cf3550627fc165b14",
+    "before-macos-firefox-controller.json": "f7b6df29fc98d997fcb13386ad379129ac044f875478cbb310a77383d4dfdec3",
+    "before-macos-firefox-cleanup.json": "2cd78638b5e9a98f7bbd800ade7c37778056325206b196ce6221e3f1b90ad9a1",
+    "after-macos-firefox-cleanup.json": "9bb72404d9283336f44e0bfa06dea9652d4d5c9bb0ede60137e0d49596123b43",
+    "native-client-preflight.json": "309a157d07e022e9bc20eb7b7411d7f3f4b1fc3d7f2db4319efab6c9a0ee9558",
+    "macos-firefox-controlled-result.json": "f6433fd3c50310a55e41d8721976fb40fcbe822f188dd66f7c6c219b7b20a477",
+    "final-owned-cleanup.json": "10c3b63c9ef386793f09f4c48e2307d966d6f9622bc297c414d03e2c14203a51",
+    "final-client-cleanup.json": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8",
+    "stopped-vm-readback.json": "f978649eb140a091b4e15e6fbd1315e81ad8829df23b8f1a1dc3597e82ae6ba1",
+    "restored-stopped-vm.json": "c506c1d32208c5f4afedd339a5ee1b2f0b6cf5827187614fa0d9c53482c783db",
+    "firefox-browser-result.json": "03605ae5258d0493c245abb47fc420454ea5516960700cc4b03a765244323613",
+    "owner-client-plan.json": "a69e3043d2d55e76ae83586398340b9817d7ce90b6ddde72a63a49fd5c485473",
+    "owner-client-plan-context.json": "cf449f004d4a39a028fe973ece4244308c1009d0f9ef040f8f283196038d9426",
+    "one-start-macos.json": "d3d1218894f256309efa8bb30b50497d848a9c57ffe0ed11a7f0d9888dad597e",
+    "candidate-manifest.json": "361294e55a5fd79bce89fb7708144e343540df229158cebec51adff634f9dd67"
+  },
+  "full_owner_acceptance": false
+}

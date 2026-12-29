@@ -1,0 +1,30 @@
+{
+  "prepared_at": "2026-12-29T12:55:01.131005+00:00",
+  "status": "unexecuted-awaiting-explicit-additional-start-and-adapter-approval",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "manifest_sha256": "7eda76869a153c1ca24b9a7003ae4910f298b4883420ac50d0c16391e5c250ac",
+  "source_archive_sha256": "96cd9d7973bd6aed98eff99341d31ac30f7ba751db09a0a56eacbe79af3ccab6",
+  "prior_conservative_seconds": 5475,
+  "approved_seconds_ceiling": 6600,
+  "remaining_seconds": 1125,
+  "maximum_additional_macos_starts": 1,
+  "prior_consumed_plan_starts": 4,
+  "maximum_plan_total_starts": 5,
+  "maximum_provider_seconds": 1000,
+  "test_stop_seconds": 880,
+  "extra_stop_readback_reservation_seconds": 120,
+  "worst_reserved_total_seconds": 6595,
+  "unreserved_seconds": 5,
+  "incremental_cap_usd": 2,
+  "time_or_cost_cap_increase_requested": false,
+  "client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "no_automatic_retry": true,
+  "new_start_authorized": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "windows_held": true,
+  "safari_automation": "Disabled"
+}

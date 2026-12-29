@@ -1,0 +1,18 @@
+{
+  "controls": [
+    {
+      "task_HOME": false,
+      "command_returncode": 0,
+      "active_account_configured": true,
+      "CLOUDSDK_CONFIG_explicit": false
+    },
+    {
+      "task_HOME": true,
+      "command_returncode": 0,
+      "active_account_configured": false,
+      "CLOUDSDK_CONFIG_explicit": false
+    }
+  ],
+  "account_identifiers_and_credentials_retained": false,
+  "no_provider_network_call_or_start": true
+}

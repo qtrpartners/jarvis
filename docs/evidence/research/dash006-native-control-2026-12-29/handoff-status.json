@@ -1,0 +1,19 @@
+{
+  "reviewed_at": "2026-12-29T12:55:01.131005+00:00",
+  "candidate": "dc6188a9fab4e2c865299c7326d9213b2dfba563",
+  "Linux_default_Firefox_and_actual_Chrome_full_journeys": true,
+  "native_macOS_Firefox_partial_only": true,
+  "native_macOS_Chrome_started": false,
+  "macOS_failures": [
+    "initial missing browser cache",
+    "current missing gcloud account under task HOME"
+  ],
+  "bounded_existing_master_adapter_prepared": true,
+  "all_provider_cleanup_verified": true,
+  "conservative_seconds": 5475,
+  "ceiling_seconds": 6600,
+  "incremental_cap_usd": 2,
+  "new_start_authorized": false,
+  "merge_authorized": false,
+  "full_owner_acceptance": false
+}

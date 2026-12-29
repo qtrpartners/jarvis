@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-12-29T12:45:25.662644+00:00",
+  "missing_master_returncode": 255,
+  "elapsed_seconds": 0.012988583999999997,
+  "new_connection_fallback_disabled": true,
+  "global_ssh_config_ignored": true,
+  "task_HOME_used": true,
+  "no_gcloud_or_credentials_needed": true,
+  "no_GCP_start": true,
+  "raw_stdout_stderr_not_retained": true
+}
