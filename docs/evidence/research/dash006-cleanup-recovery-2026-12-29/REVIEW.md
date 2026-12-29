@@ -1,5 +1,10 @@
 # One cleanup-only start and read-only blocker metadata
 
+Completed outcome: the approved start is consumed. Resource cleanup is verified;
+publication failure is at admission, and dump size51,289,857 exceeds the unchanged
+50MB guard. Fresh snapshot remains blocked. See the [result](
+../dash006-cleanup-recovery-result-2026-12-29/REVIEW.md). Preparation below is historical.
+
 Owner update: the owner explicitly approves this exact one400s cleanup/metadata
 start, including task residue removal without a new snapshot, within unchanged
 9000s/USD2.35. The manifest-bound receipt is recorded. Execution still requires

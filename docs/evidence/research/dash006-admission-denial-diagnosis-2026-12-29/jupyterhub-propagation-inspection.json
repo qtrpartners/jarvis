@@ -1,0 +1,9 @@
+{
+  "recorded_at": "2026-12-29T20:26:49.828732+00:00",
+  "installed_jupyterhub_version": "6.3.0",
+  "BaseHandler_spawn_single_user_sha256": "83e4731f2505cc8b5fa718f86de5380801b8cd4054385da6ac8741360ff2fce8",
+  "User_spawn_sha256": "e57cf6db1a1174d673109055f7777a77414482baa791c5ef00749b30284ba943",
+  "spawn_future_is_awaited": true,
+  "User_spawn_reraises_original_exception": true,
+  "source_inspection_only_not_live_GCP_exception_capture": true
+}

@@ -17,26 +17,26 @@ Dashboard Hub/store and workspace Hub/models/store are exact loaded overlays.
 |---|---|---|
 | Candidate CI |All50 pass; tested tree matches candidate; paid Mac selector removed |Maintainer/release review|
 | Native macOS default Firefox |[Full exact-candidate private-GCP PASS](evidence/research/dash006-five-module-gcp-result-2026-12-29/REVIEW.md), original gates and cleanup |Research/security/operations review|
-| Native macOS actual Chrome |[Failed full run](evidence/research/dash006-chrome-gcp-result-2026-12-29/REVIEW.md): bootstrap/TLS/publication pass; initial_viewers timeout with Bob-context500; exact cause unconfirmed |Maintainer: active diagnostic capture, confirmed fix, full qualification|
+| Native macOS actual Chrome |[Failed full run](evidence/research/dash006-chrome-gcp-result-2026-12-29/REVIEW.md): bootstrap/TLS/publication pass; initial_viewers timeout with Bob-context500; exact cause unconfirmed |Maintainer: correlate admission ledger with failed session, confirmed fix, full qualification|
 | Safari18.1 |Strict certificate/proxy prerequisites unresolved; current editor assertion unqualified; automation Disabled |Maintainer prerequisite preparation; owner automation/version decision|
 | macOS Intel / Linux ARM64 |CLI CI is narrower than native dashboard browsers; browser cells untested |Maintainer/operations: suitable native clients/runners and applicable tests|
 | Linux x86_64 scope |Current native CI passes; complete private-GCP Chrome/default Firefox retain earlier dc6188a controller |Maintainer/reviewer: resolve exact-source integration boundary|
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
 | Load/recovery |[Fixed GCP](dashboard-gcp-qualification-2026-12-28.md) and [release evidence](dashboard-release-qualification-2026-12-28.md) retain passing load/recovery and original failures; client runs supply no new physical recovery/load claim |Operations: review exact source and changed-path applicability|
-| Resource/cleanup |VM independently TERMINATED/original1800s STOP; viewer/native/local teardown verified. Remote operation removal and fresh snapshot unverified after50MB guard failure.8284/9000s, USD2.35 unchanged; twelve starts consumed, none approved |Operations; cleanup-only recovery pending|
+| Resource/cleanup |VM independently TERMINATED/original1800s STOP; task/viewer/native/local teardown verified. Fresh snapshot blocked:51,289,857-byte dump exceeds unchanged50MB guard.8384/9000s, USD2.35 unchanged; thirteen starts consumed, none approved |Operations; snapshot readiness remains open|
 | Final decision |Required technical cells, current user/operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
-The [live diagnostic](evidence/research/dash006-active-capture-result-2026-12-29/REVIEW.md)
-verifies its real Hub canary but stops at publication409 before initial viewers.
-The original500 is still unconfirmed. Snapshot's existing50MB guard then fails and
-operation removal is skipped, so overall cleanup is **not verified**. VM is stopped,
-original policy restored, and local/viewer resources are cleared. Current usage
-8284/9000s, twelve starts consumed and none approved; USD2.35 unchanged.
-The next [cleanup-only recovery](evidence/research/dash006-cleanup-recovery-2026-12-29/REVIEW.md)
-is concretely prepared: one400s start/120s reserve, read-only failure counts and
-anonymous dump-size metadata, exact-task residue removal without new snapshot.
-It preserves all databases/backups and the50MB guard, and needs one explicit new
-start approval. No publication/browser retry, qualification or merge is included.
-Review the recovered metadata before any new application diagnosis or client run.
-Other client cells remain required; Windows held. P10/AWS/Azure stay separate.
+The [completed recovery](evidence/research/dash006-cleanup-recovery-result-2026-12-29/REVIEW.md)
+confirms resource cleanup, an admission-stage publication failure and an oversized
+dump. No private backup contents are read or guard changed; fresh snapshot remains
+blocked. The [local test](evidence/research/dash006-admission-denial-diagnosis-2026-12-29/REVIEW.md)
+reproduces ResourceError escaping as500 and a proposed typed catch as503. That patch
+is not applied to PR160, and the original GCP500 is not conclusively linked.
+Next is one [frozen read-only check](evidence/research/dash006-admission-ledger-read-2026-12-29/REVIEW.md)
+of daily native charges and original-run Alice/Bob session counts. It requests
+one250s start plus120s reserve, worst8754/9000s, unchangedUSD2.35. The prior cleanup
+start is consumed; none remain approved. No source change, quota reset, publication/
+browser/backup retry or merge is included. Remaining clients and explicit owner
+acceptance remain open. Windows held; Safari automation Disabled. P10/AWS/Azure
+stay separate.

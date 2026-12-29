@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-12-29T20:26:49.828732+00:00",
+  "files": {
+    "REVIEW.json": {
+      "bytes": 802,
+      "sha256": "5561c2430eaee62e76113662333311983a7dfb5bf2a5d9134feebdcf3f059718"
+    },
+    "REVIEW.md": {
+      "bytes": 3098,
+      "sha256": "b24fdde73b3a8f893ba87a103756a2aada94c74a35d8ea5c84f903dcbacbe090"
+    },
+    "VERIFICATION.md": {
+      "bytes": 1934,
+      "sha256": "989ca1bec84e04e2543fe67678bfcbb5ee7e6fc6489200854e1d6c3c079918e7"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_read.py": {
+      "bytes": 11123,
+      "sha256": "cecfb5621fc8ab1c9e12d1b38429c505647722e58e8119f4caeada2008e44cbb"
+    },
+    "freeze.json": {
+      "bytes": 385,
+      "sha256": "0c80fa6e186ba20dfd8393a135cdba1a2b7451e9e6ae0136ff845bb54d0f9ba9"
+    },
+    "frozen_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "manifest.json": {
+      "bytes": 2559,
+      "sha256": "fa71681582262422a862a4ccfc0b211a5cc0d949543b1c2f79fc6b7a131a0433"
+    },
+    "prepared-read-source.tar.gz": {
+      "bytes": 17862,
+      "sha256": "5d28174281fb24b5ea02ac1a38f7aadeaf55d5fe14b7c45d9b54a99a4f19c0dd"
+    },
+    "read_ledger.py": {
+      "bytes": 7856,
+      "sha256": "16541578defddbed7f62e69ef892ff2acf7b750627143761209e108e089f3889"
+    },
+    "test-result.txt": {
+      "bytes": 99,
+      "sha256": "8c7c36904059b95b6313bab2fcf78d30044e9f921fd203022381ae49938b4fa4"
+    },
+    "test_ledger_read.py": {
+      "bytes": 6898,
+      "sha256": "5fea84030871b44977c8237f55b754fd33527b4a311993c4f9324bee0541ba41"
+    },
+    "pre-review-ci.json": {
+      "bytes": 9185,
+      "sha256": "e34f2cfa867fb64fb10fef71835d50c7cb4da906ee23dc5b75c2506e483b809e"
+    },
+    "pre-review-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "5d7203cdbec5ac93e3229c5609ff232aab916317676ee5e644ef2155ac360d7c"
+    }
+  }
+}

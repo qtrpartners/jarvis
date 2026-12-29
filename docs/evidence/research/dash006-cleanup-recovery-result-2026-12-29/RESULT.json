@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-29T20:02:46.688847+00:00",
+  "recovery_operation": "8171fbb9d8ee4a1c912805d60296ca5f",
+  "cleaned_operation": "e7581b60383445f2a980d2d0af9338e3",
+  "VM_status": "TERMINATED",
+  "original1800s_STOP_restored": true,
+  "automatic_restart": false,
+  "scoped_local_processes": 0,
+  "owned_operation_directory_removed": true,
+  "owned_marker_removed": true,
+  "owned_client_containers": 0,
+  "owned_client_networks": 0,
+  "owned_task_images": 0,
+  "owned_viewer_containers": 0,
+  "owned_viewer_networks": 0,
+  "live_native_sessions": 0,
+  "resource_cleanup_verified": true,
+  "databases_backups_and_other_operations_preserved": true,
+  "fresh_snapshot_created": false,
+  "snapshot_guard_changed": false,
+  "snapshot_readiness_verified": false,
+  "dump_size_bytes": 51289857,
+  "existing_dump_guard_bytes": 50000000,
+  "backup_contents_read_or_exposed": false,
+  "publication_failure_stage": [
+    {
+      "state": "failed",
+      "failure_stage": "admission",
+      "count": 1
+    }
+  ],
+  "conservative_attempt_seconds": 100,
+  "aggregate_conservative_seconds": 8384,
+  "remaining_seconds_under9000": 616,
+  "consumed_starts": 13,
+  "approved_starts_remaining": 0,
+  "original500_cause_confirmed": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false
+}

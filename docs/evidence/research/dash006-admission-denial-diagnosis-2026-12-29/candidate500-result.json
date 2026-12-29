@@ -1,0 +1,89 @@
+{
+  "scope": "local synthetic quota-denial reproduction; original GCP500 not conclusively correlated",
+  "proposed_translation": false,
+  "HTTP_status": 500,
+  "accepted_attempts": 94,
+  "charged_cpu_seconds": 172020,
+  "next_reservation_cpu_seconds": 1830,
+  "daily_cpu_limit": 172800,
+  "quota_and_charges_unchanged": true,
+  "server_capture": {
+    "ready": {
+      "installed": true,
+      "hook": "tornado.send_error",
+      "pid": 80070,
+      "observer_source_sha256": "afd130c4a1fe503828af9d0c8c3edf6d71cdb63bc536e74463d3000a6028a6a4",
+      "hub_dispatch_inherited": true,
+      "status": 500,
+      "maximum_records": 8,
+      "canary_route_registered": true,
+      "messages_paths_urls_headers_locals_excluded": true
+    },
+    "events": [
+      {
+        "type": "CaptureCanaryError",
+        "frames": [
+          {
+            "file": "web.py",
+            "line": 2002,
+            "function": "_execute",
+            "role": "library"
+          },
+          {
+            "file": "exception_observer.py",
+            "line": 83,
+            "function": "get",
+            "role": "library"
+          }
+        ],
+        "http_status": 500,
+        "method": "GET",
+        "handler": "DiagnosticCaptureCanary",
+        "route": "canary",
+        "canary": true,
+        "seconds_since_install": 0.005425
+      },
+      {
+        "type": "ResourceError",
+        "frames": [
+          {
+            "file": "web.py",
+            "line": 2004,
+            "function": "_execute",
+            "role": "library"
+          },
+          {
+            "file": "test_admission_http.py",
+            "line": 118,
+            "function": "post",
+            "role": "library"
+          },
+          {
+            "file": "hub.py",
+            "line": 296,
+            "function": "start_viewer",
+            "role": "library"
+          },
+          {
+            "file": "test_admission_http.py",
+            "line": 112,
+            "function": "spawn_single_user",
+            "role": "library"
+          },
+          {
+            "file": "resources.py",
+            "line": 276,
+            "function": "acquire",
+            "role": "library"
+          }
+        ],
+        "http_status": 500,
+        "method": "POST",
+        "handler": "Open",
+        "route": "managed",
+        "canary": false,
+        "seconds_since_install": 0.0078
+      }
+    ]
+  }
+}

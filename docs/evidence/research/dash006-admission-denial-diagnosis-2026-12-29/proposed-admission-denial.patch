@@ -1,0 +1,19 @@
+--- a/jobs/common/dashboard/hub.py
++++ b/jobs/common/dashboard/hub.py
+@@ -15,6 +15,7 @@
+ from tornado import web
+ 
+ from jobs.common.dashboard.broker import DashboardBroker
++from jobs.common.resources import ResourceError
+ from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
+ 
+ DASHBOARDS: DashboardBroker | None = None
+@@ -313,7 +314,7 @@
+                     break
+         except TimeoutError:
+             raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
+-        except WorkspaceError:
++        except (WorkspaceError, ResourceError):
+             # The native claim serializes the cap across controllers. A
+             # race after the optimistic precheck still returns bounded busy.
+             viewer(self, identifier)

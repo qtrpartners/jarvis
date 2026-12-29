@@ -1,0 +1,70 @@
+{
+  "prepared_at": "2026-12-29T20:26:49.828732+00:00",
+  "scope": "one read-only admission/session aggregate check; no new workload or backup actions",
+  "candidate": "4e099c1d1b7a6d2f06b686be180afa36b0a27664",
+  "source_worktree": "/Users/josh/Projects/jarvis-dash006-private-gcp",
+  "target_operation": "5d80e91105d345ee8e12b0923d9cd290",
+  "prior_operation": "8171fbb9d8ee4a1c912805d60296ca5f",
+  "prior_execution_path": "http500-cleanup-recovery-plan/runs/cleanup-metadata-8171fbb9d8ee4a1c912805d60296ca5f/execution.json",
+  "prior_execution_sha256": "4894acba04d5155514f433b505b48561553460ce1b5d01ff1492ed93c2307404",
+  "expected_last_start_timestamp": "2026-12-29T11:55:45.105-08:00",
+  "expected_last_stop_timestamp": "2026-12-29T11:57:10.883-08:00",
+  "previous_seconds": 8384,
+  "previous_consumed_starts": 13,
+  "maximum_plan_total_starts": 14,
+  "maximum_additional_starts": 1,
+  "provider_seconds": 250,
+  "test_stop_seconds": 145,
+  "read_launch_deadline_seconds": 100,
+  "read_command_timeout_seconds": 45,
+  "stop_readback_seconds": 120,
+  "aggregate_ceiling_seconds": 9000,
+  "reserved_aggregate_seconds": 8754,
+  "unreserved_headroom_seconds": 246,
+  "incremental_cap_usd": 2.35,
+  "cap_increases": false,
+  "read_only": true,
+  "read_days": [
+    "2026-12-28",
+    "2026-12-29"
+  ],
+  "read_scope": "stage",
+  "session_window_start": "2026-12-29T18:41:20.091103+00:00",
+  "session_window_end": "2026-12-29T18:47:58.505010+00:00",
+  "admission_or_publication_or_browser_actions": false,
+  "backup_actions": false,
+  "automatic_retry": false,
+  "merge_authorized": false,
+  "owner_acceptance": false,
+  "local_validation": {
+    "tests_passed": 10,
+    "ruff_passed": true,
+    "provider_starts": 0
+  },
+  "files": {
+    "frozen_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_read.py": {
+      "bytes": 11123,
+      "sha256": "cecfb5621fc8ab1c9e12d1b38429c505647722e58e8119f4caeada2008e44cbb"
+    },
+    "read_ledger.py": {
+      "bytes": 7856,
+      "sha256": "16541578defddbed7f62e69ef892ff2acf7b750627143761209e108e089f3889"
+    },
+    "test_ledger_read.py": {
+      "bytes": 6898,
+      "sha256": "5fea84030871b44977c8237f55b754fd33527b4a311993c4f9324bee0541ba41"
+    },
+    "VERIFICATION.md": {
+      "bytes": 1934,
+      "sha256": "989ca1bec84e04e2543fe67678bfcbb5ee7e6fc6489200854e1d6c3c079918e7"
+    }
+  }
+}

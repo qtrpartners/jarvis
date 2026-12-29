@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-12-29T20:26:49.828732+00:00",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 1526,
+      "sha256": "1c57005f17c70070c21c539872dafeb234c6e17695f8903dea11437c74ade1d7"
+    },
+    "candidate500-result.json": {
+      "bytes": 2372,
+      "sha256": "23ccb6e18b3ac10b8c0839c0a3c23d116da72777fdd0a7b6f3ddf17792a50c63"
+    },
+    "jupyterhub-propagation-inspection.json": {
+      "bytes": 450,
+      "sha256": "74135a63c84eb56eedd5a5c58b2f6f0248be94f37949d4008e76ef9d188b450b"
+    },
+    "proposed-admission-denial.patch": {
+      "bytes": 789,
+      "sha256": "51fb297668928d90a9305b3bfa38920380209520c199302256b3f85eada67c65"
+    },
+    "proposed503-result.json": {
+      "bytes": 1339,
+      "sha256": "501dfa6d31d45cdc7d52db29ae719eebb664b6a4b125345012276503c52f0fe1"
+    },
+    "test-result.txt": {
+      "bytes": 98,
+      "sha256": "dec601d9ef58e89d3edab2411de63e0d2553749b2dd2228b0ff84f25a8e280d0"
+    },
+    "test_admission_http.py": {
+      "bytes": 7434,
+      "sha256": "f0c8e5075fe20c8e2a64ae42f932cb66745711790a537510badeb620c2483543"
+    }
+  }
+}

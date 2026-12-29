@@ -1,6 +1,24 @@
 # DASH-006 GCP client qualification and owner handoff
 
-Current checkpoint — December29: **the live GCP capture canary passes**, with
+Current checkpoint — December29: **cleanup is complete and independently
+verified**. VM is TERMINATED with original1800s STOP/no automatic restart; failed
+task residue, viewer/native resources and local processes are cleared. The
+[recovery result](evidence/research/dash006-cleanup-recovery-result-2026-12-29/REVIEW.md)
+confirms publication failed at admission and the dump is51,289,857 bytes, above
+the unchanged50MB snapshot guard. No backup contents are read and no fresh snapshot
+is created; snapshot readiness stays open. Usage8384/9000s, USD2.35 unchanged;
+thirteen starts consumed, none remain. A [local reproduction](
+evidence/research/dash006-admission-denial-diagnosis-2026-12-29/REVIEW.md) confirms
+uncaught ResourceError becomes500; a proposed typed catch returns503 while
+preserving quotas. The original GCP500 remains unconfirmed. The next [frozen
+read-only check](evidence/research/dash006-admission-ledger-read-2026-12-29/REVIEW.md)
+requests one250s start plus120s reserve (8754s worst) for actual daily admission
+and original-run session counts. No source change or browser/publication/backup
+retry is included. PR160 has50 passing checks at unchanged4e099c1 and stays draft/
+on hold. Remaining client cells and explicit owner acceptance stay open. Windows
+held, Safari Disabled. Earlier checkpoints are historical.
+
+Earlier checkpoint — December29: **the live GCP capture canary passes**, with
 matching observer hash and controller PID2096. The actual diagnostic stops earlier
 at owner publication HTTP409, before initial viewers; no real500 is captured and
 the original Chrome500 cause remains unconfirmed. The [completed result](

@@ -1,0 +1,53 @@
+{
+  "recorded_at": "2026-12-29T20:26:49.828732+00:00",
+  "files": {
+    "RESULT.json": {
+      "bytes": 1315,
+      "sha256": "480e339db748e4f48a7b617ed010cd278117f84f3b38cc233ed0767462314b5c"
+    },
+    "REVIEW.md": {
+      "bytes": 1863,
+      "sha256": "f6e094cd5547479d9c47acc8c315f433e1aeb4b76c945ade4576e4b7bd8cf5e6"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9180,
+      "sha256": "ebaa5e65856d958c879d8290aecd3143310151f0aa8a496d031d0a1fe4835390"
+    },
+    "execution.json": {
+      "bytes": 1782,
+      "sha256": "4894acba04d5155514f433b505b48561553460ce1b5d01ff1492ed93c2307404"
+    },
+    "final-owned-cleanup.json": {
+      "bytes": 566,
+      "sha256": "47b311ba5cb2e1401c236721ed2a639e4f9fc882e56d031d01f4cf4145cc6552"
+    },
+    "independent-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "5d7203cdbec5ac93e3229c5609ff232aab916317676ee5e644ef2155ac360d7c"
+    },
+    "manifest.json": {
+      "bytes": 2870,
+      "sha256": "40877b08215f8b304a73d421cd7f94baf670a7364f7d4f9102a9c666f67e51fa"
+    },
+    "one-start-cleanup.json": {
+      "bytes": 326,
+      "sha256": "06e4821252d6914de4b5a4db3ba4e28ee4e478881a5ffe1acee584eb5f5cdef6"
+    },
+    "owner-start-context.json": {
+      "bytes": 1104,
+      "sha256": "e8f1b8868f611dd4b5fcb4cb471a359e18a96744223d2da5d0e564e502f8fd64"
+    },
+    "owner-start.json": {
+      "bytes": 548,
+      "sha256": "68670fdd33ce9c58e93b69b9fb33261e17b3fed973941ab0274399dee1145702"
+    },
+    "recovery-metadata.json": {
+      "bytes": 1083,
+      "sha256": "801e8abdd942fa03eb58f7a4823cbb0fc56d1f1790b4623db9952c8a8412c014"
+    },
+    "restored-stopped-vm.json": {
+      "bytes": 469,
+      "sha256": "0ce8dd65cfaa6831d27ba79d75cd88dd77011775f0bfd72b6d29102be3b93ab1"
+    }
+  }
+}

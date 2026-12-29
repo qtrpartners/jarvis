@@ -1,0 +1,37 @@
+{
+  "target_operation": "e7581b60383445f2a980d2d0af9338e3",
+  "errors": [],
+  "new_snapshot_created": false,
+  "snapshot_guard_changed": false,
+  "publication_metadata": {
+    "scope": "synthetic demo owner candidate state/stage counts within the failed run only",
+    "candidates": [
+      {
+        "state": "failed",
+        "failure_stage": "admission",
+        "count": 1
+      }
+    ],
+    "identifiers_usernames_reviews_payloads_excluded": true,
+    "read_only": true
+  },
+  "backup_source_matches": true,
+  "dump_size_measurement": {
+    "measurement_only": true,
+    "stdout_bytes": 51289857,
+    "returncode": 0,
+    "existing_guard_bytes": 50000000,
+    "measurement_bound_bytes": 64000000,
+    "existing_guard_would_pass": false,
+    "new_archive_created": false,
+    "backup_contents_read_or_exposed": false
+  },
+  "owned_cleanup": {
+    "owned_client_containers": 0,
+    "owned_client_networks": 0,
+    "owned_task_images": 0,
+    "operation_directory_removed": true,
+    "owned_marker_removed": true,
+    "databases_backups_and_other_operations_preserved": true
+  }
+}
