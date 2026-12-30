@@ -3,7 +3,7 @@
 Current checkpoint — December30 after15:27 UTC: the owner-approved PR164 and
 PR165 merges are complete at86f4f25/c30b5f2, respectively. Their [merge receipts](
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json)
-grant no publication or deployment. Exact merged-main CI is running. The
+grant no publication or deployment. All50 exact merged-main checks pass atc30b5f2. The
 [bounded publication review](pyarrow-maintenance-publication-run-review-2026-12-30.md)
 freezes both sources and exposes continuing registry storage costs for the next
 separate decision. PR160eb15fc0 now has all50 checks passing. Three actual Linux

@@ -1,23 +1,54 @@
 {
-  "observed_at": "2026-12-30T15:33:09.071933+00:00",
+  "observed_at": "2026-12-30T15:41:16.458723+00:00",
   "builder_commit": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+  "all_50_pass": true,
   "checks": [
     {
+      "name": "host CLI (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163372722760"
+    },
+    {
+      "name": "host CLI (windows-2025)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163372679697"
+    },
+    {
+      "name": "host CLI (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163372677683"
+    },
+    {
+      "name": "host CLI (ubuntu-24.04-arm)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163372622003"
+    },
+    {
+      "name": "host CLI (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163372619455"
+    },
+    {
       "name": "centralized validation / image-test (gcp)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780769226/job/163370736303"
     },
     {
       "name": "centralized validation / image-test (azure)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780769226/job/163370735688"
     },
     {
       "name": "centralized validation / image-test (aws)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780769226/job/163370735620"
     },
     {
@@ -70,8 +101,8 @@
     },
     {
       "name": "images (gcp, core)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768453/job/163368794147"
     },
     {
@@ -106,8 +137,8 @@
     },
     {
       "name": "images (gcp, gpu)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768453/job/163368793920"
     },
     {
@@ -124,8 +155,8 @@
     },
     {
       "name": "images (gcp, quant)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768453/job/163368793346"
     },
     {
@@ -160,14 +191,14 @@
     },
     {
       "name": "Linux Firefox managed dashboard native slice",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768491/job/163368793053"
     },
     {
       "name": "Linux Chrome managed dashboard native slice",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768491/job/163368793013"
     },
     {
@@ -178,39 +209,15 @@
     },
     {
       "name": "Linux managed dashboard native slice",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768491/job/163368792951"
-    },
-    {
-      "name": "host CLI (macos-26)",
-      "status": "completed",
-      "conclusion": "success",
-      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163368792940"
-    },
-    {
-      "name": "host CLI (ubuntu-24.04)",
-      "status": "completed",
-      "conclusion": "success",
-      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163368792911"
     },
     {
       "name": "contracts",
       "status": "completed",
       "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768453/job/163368792844"
-    },
-    {
-      "name": "host CLI (macos-15-intel)",
-      "status": "completed",
-      "conclusion": "failure",
-      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163368792837"
-    },
-    {
-      "name": "host CLI (ubuntu-24.04-arm)",
-      "status": "completed",
-      "conclusion": "success",
-      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163368792641"
     },
     {
       "name": "PostgreSQL 17 joined research journey",
@@ -229,12 +236,6 @@
       "status": "completed",
       "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768403/job/163368792367"
-    },
-    {
-      "name": "host CLI (windows-2025)",
-      "status": "completed",
-      "conclusion": "success",
-      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768449/job/163368792331"
     },
     {
       "name": "PostgreSQL 17 governance",
@@ -274,8 +275,8 @@
     },
     {
       "name": "Linux two-user notebook isolation and recovery",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780768403/job/163368791818"
     },
     {

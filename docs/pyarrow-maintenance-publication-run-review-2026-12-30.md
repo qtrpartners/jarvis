@@ -3,6 +3,16 @@
 Prepared after the owner-approved PR164 and PR165 merges. No publication has
 been dispatched. This is the concrete subject for a separate invocation decision.
 
+All50 checks now pass on the exact merged builder `c30b5f2`.
+[Final CI receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-merged-main-checks.json).
+A [read-only gate evaluation](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-preparation.json)
+also passes against the actual frozen source, merged PR164, eight source checks,
+current main, successful central CI and existing staging protections. This dry
+evaluation is not a workflow/OIDC event or publication authority. Recheck these
+conditions immediately before any separately approved dispatch. The original
+macOS Intel PyPI connection timeout and successful exact-commit targeted retry
+are retained in the [CI retry receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-main-ci-infra-retry.json).
+
 | Boundary | Frozen proposal |
 |---|---|
 | Application source | `b36741c9100ec5fb2f7cc23d29caa75add1e18da`, PR164; tree `55a9961ae1444d92b07d6fc8c0d3227e64458ae8` |

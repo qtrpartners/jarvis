@@ -2,7 +2,12 @@
 
 Latest checkpoint after15:27 UTC: PR164 and PR165 are owner-approved and merged
 at86f4f25 andc30b5f2. [Receipt](maintenance-owner-merge-receipt.json).
-The main publisher's new CI is running; no publication is approved or dispatched.
+All50 exact merged-main checks now pass atc30b5f2; no publication is approved or dispatched.
+The [final CI receipt](maintenance-merged-main-checks.json) and [dry gate
+evaluation](maintenance-publication-preparation.json) verify the frozen source,
+merged owner, current main and staging protection. The [original PyPI connection
+timeout and passing targeted retry](maintenance-main-ci-infra-retry.json) remain
+retained. No production credential or OIDC event is created by this dry evaluation.
 The [one-run review](../../../pyarrow-maintenance-publication-run-review-2026-12-30.md)
 freezes the builder/source, runtime/size bounds and proposed separate spending/
 continuing retention allowance. PR160eb15fc0 now has all50 checks passing.

@@ -45,5 +45,22 @@
     "https://cloud.google.com/vpc/network-pricing",
     "https://cloud.google.com/artifact-analysis/pricing",
     "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
-  ]
+  ],
+  "all_50_exact_main_checks_pass": true,
+  "verified_at": "2026-12-30T15:41:16.458723+00:00",
+  "read_only_gate_evaluation": {
+    "kind": "Dry validation of the proposed invocation context against actual source, merged PR, checks and protection metadata; not a workflow run or OIDC event",
+    "result": "pass",
+    "source": {
+      "commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+      "repository": "qtrpartners/jarvis",
+      "ref": "refs/pull/164/head",
+      "tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+      "base": "dfdfd15aeae0051a100572bd87f5fec6b5ecdb1b",
+      "base_image": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+      "lock_sha256": "70e27d4a15f8b446ca612dea8f64e4b8242375689f94043811a11577c1d6cc2d",
+      "dockerfile_sha256": "c20863acc1bb12a1f791f70910104461db564d19560b2419a8ef5a11b2c93030"
+    },
+    "current_main": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3"
+  }
 }

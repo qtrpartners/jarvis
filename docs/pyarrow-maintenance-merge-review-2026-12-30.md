@@ -4,7 +4,8 @@ Completed decision: Joshua Myers approved both exact-head merges. PR164 merged
 at `86f4f25371154ec4eb27a19b4f4d6df6b39e6902` into the maintenance branch;
 PR165 merged at `c30b5f2a45ad1b59fe7537c849c462dacc346fc3` into main.
 [Owner and merge receipts](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json).
-The merged publisher's exact-main CI is separate from its passing PR checks.
+The merged publisher now has all50 exact-main checks passing, separately
+recorded from its original passing PR checks.
 The [prepared one-invocation review](pyarrow-maintenance-publication-run-review-2026-12-30.md)
 requires a new bounded publication decision; no dispatch has occurred. The
 original pre-merge review below retains its observation time.

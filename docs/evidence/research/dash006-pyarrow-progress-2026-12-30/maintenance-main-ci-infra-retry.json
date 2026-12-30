@@ -8,6 +8,10 @@
   "failure": "Request to https://pypi.org/simple/hatchling/ failed after 3 retries in48.1 seconds: connection timed out",
   "tests_reached": false,
   "action": "One targeted exact-commit job retry requested; no code, dependency, threshold, runner or protection change",
-  "retry_result": "pending",
-  "publication_authorized": false
+  "retry_result": "success",
+  "publication_authorized": false,
+  "retry_job": 163372619455,
+  "retry_workflow_result": "success",
+  "verified_at": "2026-12-30T15:38:32.506841+00:00",
+  "other_matrix_cells": "Successful earlier cells retain their original start times in attempt2; only the requested Intel job restarted"
 }

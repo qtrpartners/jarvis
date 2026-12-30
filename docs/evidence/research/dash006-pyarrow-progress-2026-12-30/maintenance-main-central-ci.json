@@ -1,0 +1,76 @@
+{
+  "observed_at": "2026-12-30T15:38:32.506841+00:00",
+  "run": 52780769226,
+  "head": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780769226",
+  "jobs": [
+    {
+      "id": 163368794293,
+      "name": "database plugin conformance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368794764,
+      "name": "AWS foundation Terraform contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368794940,
+      "name": "AWS runtime contract (SDK fixtures)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368794965,
+      "name": "centralized validation / authorize caller",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368983908,
+      "name": "centralized validation / security",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368984011,
+      "name": "centralized validation / host-image-template",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368984028,
+      "name": "centralized validation / lint-and-test",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163368984088,
+      "name": "centralized validation / terraform",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163370735620,
+      "name": "centralized validation / image-test (aws)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163370735688,
+      "name": "centralized validation / image-test (azure)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 163370736303,
+      "name": "centralized validation / image-test (gcp)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
