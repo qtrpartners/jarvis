@@ -31,11 +31,23 @@ image export bounded at4GiB for one day. The temporary paid-runner activation
 variable is absent; the refresh uses the normal host matrix. No privileged
 workflow is dispatched by this review or the branch refresh.
 
-Fresh exact-head CI is running. The earlier eb15fc0 set of50 passing checks used
-base b27290f and test merge86007f5; it does not establish current-main integration.
-Require all50 current-head checks and all12 PR workflows, including no rejected
-workflow outside check counts, and verify the tested merge tree equals the
-reviewed tree. No current-head all-pass claim or exact merge approval is made.
+All50 current-head checks have completed:49 pass and one fails, in the
+[actual native notebook job](https://github.com/qtrpartners/jarvis/actions/runs/52839366384/job/163568797612).
+The original WebSocket received IOPub status but no shell reply within the
+unchanged45second readiness budget, before the native quota code ran. Active
+failure capture finds a responsive kernel over fresh authenticated Hub and direct
+owned-backend connections, no recorded OOM/PID-limit event, and complete cleanup.
+The exact original-connection cause remains unresolved. These diagnostic probes
+preserve the required failure and do not qualify the operation. No retry or fix
+is claimed. [CI block and diagnostics](evidence/research/dash006-maintenance-support-2026-12-30/PR160-CI-BLOCK.json).
+
+Disposition: **hold source integration for diagnosis and a confirmed fix, followed
+by successful current-head CI**. No source merge approval is requested while this
+check fails. The proposed exact-c255 decision below is withdrawn while CI is
+failing; a confirmed fix needs a fresh head/tree and renewed source review.
+PR169's merged-main50-check/12-workflow success remains distinct and
+complete. The source-only scope below applies only after CI clearance; remaining
+client/release acceptance gates retain their separate scope.
 
 ## Proposed owner source-only decision after CI clearance
 

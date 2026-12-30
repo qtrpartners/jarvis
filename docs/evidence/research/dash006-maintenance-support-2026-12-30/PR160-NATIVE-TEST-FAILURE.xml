@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="84.075" timestamp="2026-12-30T21:12:07.119194+00:00" hostname="runnervmdxvd2"><testcase classname="tests.test_workspaces.test_linux" name="test_two_real_users_private_kernels_native_quotas_revocation_and_home_recovery[postgresql]" time="83.656"><failure message="AssertionError: native kernel readiness exceeded its budget: {&quot;connections&quot;: 1, &quot;execution_state&quot;: &quot;idle&quot;, &quot;kernel_http_status&quot;: 200, &quot;readiness&quot;: &quot;probes=22, shell=False, iopub=True, matched_parents=0, messages={'iopub/status': 3}&quot;}">tests/test_workspaces/test_linux.py:826: in test_two_real_users_private_kernels_native_quotas_revocation_and_home_recovery
+    assert "REX006_QUOTAS_ENFORCED" in execute(
+tests/test_workspaces/test_linux.py:96: in execute
+    return execute_kernel(server, token, code, kernel)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_workspaces/test_linux.py:193: in execute_kernel
+    raise AssertionError(
+E   AssertionError: native kernel readiness exceeded its budget: {"connections": 1, "execution_state": "idle", "kernel_http_status": 200, "readiness": "probes=22, shell=False, iopub=True, matched_parents=0, messages={'iopub/status': 3}"}</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic native Linux; no provider IAM/deployment claim",
+  "users": {
+    "alice": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100001,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    },
+    "bob": {
+      "hub_login": true,
+      "jupyter_browser": true,
+      "uid": 100002,
+      "rows": 3,
+      "source_verified": true,
+      "database_tls": true,
+      "watchdog_protected": true
+    }
+  },
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true
+  },
+  "runtime": {
+    "image": "sha256:4bfc74d5ac201694f158e187276e25d86eeba78641e3ff69541efb4b8c8aeeab",
+    "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60",
+    "inventory_hash": "4dc2cfd813abe636907caf0d97197a8c5d4749d98edf1cd90839862da114d0e8",
+    "source_sha": "6c98527f41e6e94f3c6652009ca2ce5a56191c4f"
+  },
+  "credentials": {
+    "production_projection_verified": true,
+    "tamper_and_foreign_source_denied": true,
+    "foreign_uid_denied": true,
+    "provider_requests": 0
+  },
+  "kernel_readiness_failure": {
+    "actor": "alice",
+    "original_readiness_failed": true,
+    "resource_exit_code": 0,
+    "resources": {
+      "cpu.stat": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nice_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 335,
+        "nr_throttled": 26,
+        "system_usec": 1006808,
+        "throttled_usec": 991894,
+        "usage_usec": 10591467,
+        "user_usec": 9584659
+      },
+      "memory.events": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "pids.current": 26,
+      "pids.events": {
+        "max": 0
+      },
+      "pids.max": 128,
+      "process_groups": {
+        "kernel": {
+          "fds": 0,
+          "processes": 1,
+          "states": {},
+          "threads": 13
+        },
+        "other": {
+          "fds": 10,
+          "processes": 4,
+          "states": {
+            "R": 1,
+            "S": 2
+          },
+          "threads": 13
+        }
+      }
+    },
+    "fresh_hub_connection": {
+      "connected": true,
+      "shell_reply": true,
+      "control_reply": true,
+      "readiness": "probes=2, shell=True, iopub=True, matched_parents=4, messages={'control/kernel_info_reply': 1, 'iopub/status': 22, 'shell/kernel_info_reply': 1}",
+      "elapsed_seconds": 0.045
+    },
+    "direct_owned_backend": {
+      "connected": true,
+      "shell_reply": true,
+      "control_reply": true,
+      "readiness": "probes=2, shell=True, iopub=True, matched_parents=3, messages={'control/kernel_info_reply': 1, 'iopub/status': 12, 'shell/kernel_info_reply': 1}",
+      "elapsed_seconds": 0.078
+    }
+  },
+  "session_outcomes": [
+    {
+      "status": "running",
+      "policy": "workspace_v1",
+      "count": 2
+    }
+  ],
+  "qualified": false,
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  }
+}

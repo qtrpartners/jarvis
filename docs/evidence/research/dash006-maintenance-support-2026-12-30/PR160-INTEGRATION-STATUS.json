@@ -17,7 +17,7 @@
   "local_merge_preview": "clean; no working tree or branch change",
   "effective_changed_paths_against_current_main": 135,
   "dependency_files_unchanged_against_current_main": true,
-  "fresh_current_main_integration_ci": "not established by older check set",
+  "fresh_current_main_integration_ci": "Completed with native notebook readiness failure; no all-pass claim",
   "exact_owner_source_merge_approval": "not recorded",
   "remaining_release_acceptance_gates": [
     "applicable patched-image native macOS/private-GCP qualification",
@@ -45,11 +45,15 @@
     "tree": "0dc8c7ccdf46a035e828d1f42654ce61879936da",
     "tree_matches_prior_clean_preview": true,
     "method": "Fast-forward existing PR branch with a clean merge of current main; no force push",
-    "ci": "running",
+    "ci": {
+      "FAILURE": 1,
+      "SUCCESS": 49
+    },
     "paid_runner_activation_variable_present": false,
     "draft": true,
     "merge_authority": "pending separate exact owner approval",
     "privileged_dispatch": false,
-    "client_qualification_or_production_resource_start": false
+    "client_qualification_or_production_resource_start": false,
+    "disposition": "Hold source merge for the confirmed notebook CI failure; exact root cause and successful current-head validation remain open"
   }
 }

@@ -1,5 +1,20 @@
 # Live Marimo dashboard publishing
 
+PR160 current-main CI block — December30: refreshed headc25574c has
+all50 checks completed:49 pass and the native notebook readiness check fails.
+[Actual failure and active diagnostics](evidence/research/dash006-maintenance-support-2026-12-30/PR160-CI-BLOCK.json)
+show that the original kernel WebSocket lacks a shell reply within45seconds;
+fresh authenticated Hub/direct metadata connections work afterward. No OOM or
+PID-limit event is recorded; cleanup reports zero containers/networks/home images.
+The exact original-connection cause is unresolved. No retry, fix, source merge or
+acceptance is claimed. [Current source integration review](dashboard-pr160-current-main-merge-review-2026-12-30.md)
+holds integration pending diagnosis, confirmed fix and passing current-head CI.
+PR169 remains owner-approved and merged at947456a with all50 main checks/all12
+push workflows passing. Its maintenance execution still needs fresh bounded
+leases and protected reviews. No GCP/client start, private proposal or production
+deployment occurred. Earlier running-CI and passing older-candidate states are
+historical; full client/production acceptance remains open.
+
 Completed source integration — December 30: the owner approved the exact
 PR #169 head `ee5056e`. It merged normally at
 `947456adb45b2123df5d8245493b30de8dfa96c1`, preserving reviewed tree
