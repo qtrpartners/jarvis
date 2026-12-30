@@ -4,6 +4,10 @@
   "local-runtime.json": "347b7c7bc6df6fa4679989002c1f60173fe50df5c4df434bba1b54cbfc353b7a",
   "owner-document-decisions.json": "0e713dd14519518df4ee2f83e2086a33ff00151823213a374283b491599a2752",
   "patched-image-matrix.json": "20bac636ab3fe6264a5db6e642c3d985260f9a361ee144e7a77b3ad08f5e4c11",
+  "production-backport-local-environment.json": "960f73da5ff373899b1b8cfab468eacf73c3218be7c4a27d8370dc5778078770",
+  "production-backport-sbom-summary.json": "db57554dfe2c49a37bdbbb503a40306351c8efb869e379a8f571ddb81f2ce1eb",
   "production-exposure-summary.json": "c75785abc32c144392a6cee0ae8f45412e018517e03da25cc63c7d9404e3c86b",
-  "production-sbom-selection.json": "3894c30356780b0369f08e99262b6446e3bb1a50787d432ce58ee78ab80fdbf0"
+  "production-sbom-selection.json": "3894c30356780b0369f08e99262b6446e3bb1a50787d432ce58ee78ab80fdbf0",
+  "scanned-provider-sbom-summary.json": "a85fb9c8240350fd2e6b6205367afa5ab824e23d4512b39e49c85b17c28ccc71",
+  "security-pr163-checks.json": "1d6e7675b8f7e7253afee8cdca0afbd88dcda84a298c2ad0fa30b778f3ddaff6"
 }

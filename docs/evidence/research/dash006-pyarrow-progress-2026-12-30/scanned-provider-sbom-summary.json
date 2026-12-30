@@ -1,0 +1,110 @@
+[
+  {
+    "candidate_head": "22ded1447cd478d05877cfcb552a982f66b7e8bf",
+    "CI_run": 52762259827,
+    "artifact": "sbom-azure-f34501ca6d9f60e352cbc47987fa8241532851da",
+    "sbom_sha256": "28488185ecf66e138a1659de35be238dee8f6db70dc96f6201ec900f504d2713",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "22ded1447cd478d05877cfcb552a982f66b7e8bf",
+    "CI_run": 52762259827,
+    "artifact": "sbom-gcp-f34501ca6d9f60e352cbc47987fa8241532851da",
+    "sbom_sha256": "a8b080835546d98b534b9dea00c8c0782612cacaa0429ee06b72660b8e3313a9",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "22ded1447cd478d05877cfcb552a982f66b7e8bf",
+    "CI_run": 52762259827,
+    "artifact": "sbom-aws-f34501ca6d9f60e352cbc47987fa8241532851da",
+    "sbom_sha256": "8a47e2fdf8ab7a3a1a235c7e4843bcc327930014f0d567188acbad3ab8e7ab7d",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "db3915ace1c13865787c54bbeff3419f71099425",
+    "CI_run": 52761102337,
+    "artifact": "sbom-aws-553f6654cf60519504f2f453bafa6ad89fe0b6f5",
+    "sbom_sha256": "5e84472218d2e06f09f61e7f8c365f00ab18dc6a819c2cd7da88c52a14b171fa",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "db3915ace1c13865787c54bbeff3419f71099425",
+    "CI_run": 52761102337,
+    "artifact": "sbom-gcp-553f6654cf60519504f2f453bafa6ad89fe0b6f5",
+    "sbom_sha256": "78eee98739dca4bb5a871233fc753f5ad1c61d8d190d2caa7f51222ce6708257",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "db3915ace1c13865787c54bbeff3419f71099425",
+    "CI_run": 52761102337,
+    "artifact": "sbom-azure-553f6654cf60519504f2f453bafa6ad89fe0b6f5",
+    "sbom_sha256": "a7e743a6b1e83af03c55ce231f9e7fb2e08753b672337a9a60cf4d44e1c85b0f",
+    "packages": [
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "versions": {
+    "pyarrow": "26.0.1",
+    "apache-airflow": "3.3.2",
+    "pandas": "3.0.6",
+    "polars": "1.44.2",
+    "numpy": "2.5.3"
+  },
+  "tests_passed": 98,
+  "temporary_environment_removed_after_validation": true,
+  "current_candidate_environment_preserved": true
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "candidate_head": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "CI_run": 52763073071,
+    "artifact": "sbom-aws-f7dd28dcf5a69362a8c3fde63b7db8b8cb01fb23",
+    "sbom_sha256": "9713a383dfc3f67bdb24d36690167b012c00d5eb069f2461f96939103b827f71",
+    "packages": [
+      {
+        "name": "apache-airflow",
+        "version": "3.3.2"
+      },
+      {
+        "name": "apache-airflow-core",
+        "version": "3.3.2"
+      },
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "CI_run": 52763073071,
+    "artifact": "sbom-azure-f7dd28dcf5a69362a8c3fde63b7db8b8cb01fb23",
+    "sbom_sha256": "e2c1f1b5d62ec68e38453cc6cfd9f0daeaab7d6bb075a05ad1778cd2e47e88bd",
+    "packages": [
+      {
+        "name": "apache-airflow",
+        "version": "3.3.2"
+      },
+      {
+        "name": "apache-airflow-core",
+        "version": "3.3.2"
+      },
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  },
+  {
+    "candidate_head": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "CI_run": 52763073071,
+    "artifact": "sbom-gcp-f7dd28dcf5a69362a8c3fde63b7db8b8cb01fb23",
+    "sbom_sha256": "d2c84c059deefa135586d357110086533a1a1f7dfbcc17e8cf46f3e4120b7106",
+    "packages": [
+      {
+        "name": "apache-airflow",
+        "version": "3.3.2"
+      },
+      {
+        "name": "apache-airflow-core",
+        "version": "3.3.2"
+      },
+      {
+        "name": "libbrotli1",
+        "version": "1.1.0-2+deb13u1"
+      },
+      {
+        "name": "pyarrow",
+        "version": "26.0.1"
+      }
+    ],
+    "scan_and_image_job": "PASS",
+    "deployed": false
+  }
+]
