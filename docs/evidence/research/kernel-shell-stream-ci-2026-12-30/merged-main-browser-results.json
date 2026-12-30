@@ -1,0 +1,83 @@
+[
+  {
+    "browser": "chromium",
+    "artifact": 18288505049,
+    "run": 52861966603,
+    "qualified_slice": true,
+    "scope": "synthetic local Linux Hub and two app viewers",
+    "service_acceptance": false,
+    "provider_acceptance": false,
+    "performance_qualified": false,
+    "client": {
+      "browser": "chromium",
+      "browser_version": "145.0.7632.6",
+      "os": "Linux",
+      "os_release": "7.0.0-1020-azure",
+      "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+      "architecture": "x86_64",
+      "native_safari": false,
+      "provider_acceptance": false
+    },
+    "cleanup": {
+      "containers": 0,
+      "networks": 0,
+      "home_images": 0,
+      "errors": []
+    },
+    "slice_sha256": "e31c9afb9533c1e24b41f6dc8f1e3a08e4844f85a9eca1f024be4b70642bc603"
+  },
+  {
+    "browser": "chrome",
+    "artifact": 18287483457,
+    "run": 52861966603,
+    "qualified_slice": true,
+    "scope": "synthetic local Linux Hub and two app viewers",
+    "service_acceptance": false,
+    "provider_acceptance": false,
+    "performance_qualified": false,
+    "client": {
+      "browser": "chrome",
+      "browser_version": "159.0.8154.112",
+      "os": "Linux",
+      "os_release": "7.0.0-1020-azure",
+      "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+      "architecture": "x86_64",
+      "native_safari": false,
+      "provider_acceptance": false
+    },
+    "cleanup": {
+      "containers": 0,
+      "networks": 0,
+      "home_images": 0,
+      "errors": []
+    },
+    "slice_sha256": "47187f3a2fb2e929d541c72cbd74604baf3f578df300ca62a7fff75952e90257"
+  },
+  {
+    "browser": "firefox",
+    "artifact": 18288296174,
+    "run": 52861966603,
+    "qualified_slice": true,
+    "scope": "synthetic local Linux Hub and two app viewers",
+    "service_acceptance": false,
+    "provider_acceptance": false,
+    "performance_qualified": false,
+    "client": {
+      "browser": "firefox",
+      "browser_version": "146.0.1",
+      "os": "Linux",
+      "os_release": "7.0.0-1020-azure",
+      "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+      "architecture": "x86_64",
+      "native_safari": false,
+      "provider_acceptance": false
+    },
+    "cleanup": {
+      "containers": 0,
+      "networks": 0,
+      "home_images": 0,
+      "errors": []
+    },
+    "slice_sha256": "712804f8b0ae905c38a594b41718f0ab568e75c902735fb27a69970e57699c47"
+  }
+]

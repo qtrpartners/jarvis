@@ -1,5 +1,22 @@
 # Owner review packet
 
+Kernel source integration complete — December 30: owner-approved PR #170 is
+merged at `276781785aaa8df62dfae161139090446a03bd3c`, preserving the exact
+reviewed tree. All 50 required merged-main checks and all 12 first-attempt push
+workflows pass; GitHub's extra dependency-graph update also passes.
+[Main CI clearance](evidence/research/kernel-shell-stream-ci-2026-12-30/merged-main-ci.json)
+and [owner merge receipt](evidence/research/kernel-shell-stream-ci-2026-12-30/owner-source-merge-receipt.json).
+Both native kernel journeys pass with complete cleanup; notebook reconnection
+counters are zero. All three synthetic Linux dashboard browser slices pass with
+zero owned-resource residue. [Native evidence](evidence/research/kernel-shell-stream-ci-2026-12-30/merged-main-native-results.json)
+and [browser evidence](evidence/research/kernel-shell-stream-ci-2026-12-30/merged-main-browser-results.json).
+The source/CI integration gate is complete. These CI results do not grant private-
+GCP, full client, performance or production acceptance. The historical restore409
+remains unexplained. Production PyArrow remediation, fresh image/client
+qualification and full DASH-006 owner acceptance remain open. No GCP start,
+publication or deployment occurred. Earlier pending/failed states below retain
+their historical scope.
+
 Kernel follow-up owner-approved merge — December 30: the owner approved
 PR #170 at `453de160aeec6c0e0a1d02eb81a3f3fdb40937d6` in the frozen
 32c15be source-only review. It merged normally as

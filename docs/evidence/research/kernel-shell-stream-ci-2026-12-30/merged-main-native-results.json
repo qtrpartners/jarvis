@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "role": "notebook",
+      "run": 52861966508,
+      "artifact": 18287326459,
+      "qualified": true,
+      "source": "276781785aaa8df62dfae161139090446a03bd3c",
+      "image": "sha256:2ff5fade8339a2f29400bf06dabf53644b2490b10ae3880c7cb2354eee0a9407",
+      "cleanup": {
+        "remaining_containers": 0,
+        "remaining_networks": 0,
+        "remaining_home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": {
+        "reconnect_before_execute": 0,
+        "ready_after_reconnect": 0
+      },
+      "restore_failure_state_present": false,
+      "qualification_sha256": "2b7f8012e1615030ad2d313d235366c585178054bd5560cef3a2a66604e18c2f"
+    },
+    {
+      "role": "collaboration",
+      "run": 52861966677,
+      "artifact": 18287340939,
+      "qualified": true,
+      "source": "276781785aaa8df62dfae161139090446a03bd3c",
+      "image": "sha256:e17d9fd5ed35c1a7ca6d0d1f6deaee1de0072f9989fa748b61992dd54b95e5a6",
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": null,
+      "restore_failure_state_present": false,
+      "qualification_sha256": "3faa21657e51d0734c756b92365aa6a804a9a648d9783cbb7a290f3baa162883"
+    }
+  ],
+  "ipykernel": "7.4.0",
+  "version_evidence": "collaboration direct inventory; notebook baked inventory/lock hash match",
+  "historical_restore409": "did not recur; cause unresolved; no fix claimed"
+}

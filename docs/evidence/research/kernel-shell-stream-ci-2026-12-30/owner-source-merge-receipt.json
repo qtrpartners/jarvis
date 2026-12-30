@@ -13,5 +13,6 @@
   "scope": "explicit owner-approved source-only merge; normal merged-main CI; no resource start/publication/deployment/full acceptance",
   "owner_approval": "User explicitly answered approve to the frozen exact-head PR170 source-only merge question",
   "frozen_review": "32c15be7c6e749a11567b21156ccde3703fd96f3",
-  "merged_main_ci": "running; must clear before privileged use"
+  "merged_main_ci": "all 50 required checks and all 12 first-attempt push workflows pass; extra dependency-graph check also succeeds",
+  "main_ci_receipt": "merged-main-ci.json"
 }

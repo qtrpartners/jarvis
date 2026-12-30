@@ -6,7 +6,15 @@
   "dashboard-firefox-slice.json": "b5e321ba22f1c699a315f5bf6e3be2f86482d8e1272a020fe92ed7510d533645",
   "exact-head-ci.json": "aad719a9cb9fe641da35514477fd7430bb8569efe0b26bf12b70cffb1ffb8cef",
   "file-inventory.json": "e52bb3f4b60529a0f59c6b5f7b2ab6a46c8a5dd5dc6809b20b6752a7091b0b70",
+  "main-collaboration-qualification.json": "3faa21657e51d0734c756b92365aa6a804a9a648d9783cbb7a290f3baa162883",
+  "main-dashboard-chrome-slice.json": "47187f3a2fb2e929d541c72cbd74604baf3f578df300ca62a7fff75952e90257",
+  "main-dashboard-chromium-slice.json": "e31c9afb9533c1e24b41f6dc8f1e3a08e4844f85a9eca1f024be4b70642bc603",
+  "main-dashboard-firefox-slice.json": "712804f8b0ae905c38a594b41718f0ab568e75c902735fb27a69970e57699c47",
+  "main-notebook-qualification.json": "2b7f8012e1615030ad2d313d235366c585178054bd5560cef3a2a66604e18c2f",
+  "merged-main-browser-results.json": "d591d27e5b102203ebe4fcc799f0cc0cfdc6f43a6253602e196bbfc7fbbe0655",
+  "merged-main-ci.json": "609ed23834189b77bfe6dc672cdd2d395f4e12d44fd02604b20a60ec7cfc5570",
+  "merged-main-native-results.json": "471cf46d8f47ff5e43652b4afd52dd48e2063f0fe0539187a73e5c88f355d168",
   "native-results.json": "9fa9231de8063bd44d431c60ea10487496fcd954a3a2d59d6710553ad4f79003",
   "notebook-qualification.json": "0eea56f9951379e3b3d0cd4109d1b1f13016da203bbf188b3abea015eb621b30",
-  "owner-source-merge-receipt.json": "5a6e548e3b714c3c4c82866a9199e1cdac93f9f1e7029eeb6c4e89bf017df124"
+  "owner-source-merge-receipt.json": "4899158ad4a8f2c0aba59a38d757e1e98da01fc4d14cabc9bb0138300555b1be"
 }

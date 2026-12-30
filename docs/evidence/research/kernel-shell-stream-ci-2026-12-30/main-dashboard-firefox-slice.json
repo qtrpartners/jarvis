@@ -1,0 +1,1063 @@
+{
+  "schema_version": 1,
+  "load_qualification": {
+    "scope": null,
+    "performance_qualified": false
+  },
+  "qualified_slice": true,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "scope": "synthetic local Linux Hub and two app viewers",
+  "image": "sha256:cfc5086dbdd029acf9cb9750c5e417bd7889894e750e78995c6b67c18142b004",
+  "profile": {
+    "schema_version": 1,
+    "profile": "core",
+    "cloud": "gcp",
+    "architecture": "amd64",
+    "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+    "lock_hash": "d6ffc793132d9f82bf963ddfbb0d38e2cde1ecccba1a35fa46a88394a578c763",
+    "inventory": {
+      "fastjsonschema": "2.22.2",
+      "sqlalchemy-spanner": "1.20.1",
+      "jupyter-server-proxy": "4.6.1",
+      "google-cloud-compute": "1.53.0",
+      "opentelemetry-semantic-conventions": "0.66b2",
+      "rich-argparse": "1.8.0",
+      "scikit-learn": "1.9.1",
+      "google-cloud-vision": "3.15.0",
+      "grpcio-status": "1.84.0",
+      "fastapi-cli": "0.0.32",
+      "google-cloud-monitoring-dashboards": "2.22.0",
+      "isoduration": "20.11.0",
+      "pycrdt": "0.14.13",
+      "pillow": "13.0.0",
+      "jupyterlab-server": "2.28.1",
+      "psycopg": "3.3.5",
+      "yarl": "1.25.1",
+      "google-cloud-workflows": "1.23.0",
+      "pydantic-extra-types": "2.11.1",
+      "pydantic-core": "2.46.5",
+      "apache-airflow-providers-standard": "1.19.0",
+      "croniter": "6.2.4",
+      "pamela": "1.2.0",
+      "google-ads": "32.0.0",
+      "beautifulsoup4": "4.15.0",
+      "aiofiles": "25.1.0",
+      "opentelemetry-exporter-otlp-common": "0.66b2",
+      "reportlab": "5.2.0",
+      "certifi": "2026.11.20",
+      "outcome": "1.3.0.post0",
+      "jupyterlab": "4.6.4",
+      "parso": "0.8.7",
+      "apache-airflow-providers-smtp": "3.2.3",
+      "opentelemetry-exporter-prometheus": "0.66b2",
+      "markupsafe": "3.0.3",
+      "distlib": "0.4.3",
+      "jupyter-events": "0.12.1",
+      "google-cloud-bigquery": "3.45.1",
+      "dnspython": "2.9.2",
+      "google-cloud-dataplex": "2.20.0",
+      "json5": "0.15.0",
+      "grpcio": "1.84.0",
+      "apache-airflow-providers-common-io": "1.9.0",
+      "google-cloud-pubsub": "2.40.0",
+      "uritemplate": "4.2.0",
+      "fastuuid": "0.14.0",
+      "jupyter-ydoc": "4.2.1",
+      "google-cloud-resource-manager": "1.18.0",
+      "lark": "1.3.1",
+      "apache-airflow": "3.4.0",
+      "argon2-cffi": "25.1.0",
+      "frozenlist": "1.8.0",
+      "tomlkit": "0.15.3",
+      "apache-airflow-task-sdk": "1.4.0",
+      "pluggy": "1.6.0",
+      "google-cloud-dataproc-metastore": "1.23.0",
+      "jupyterhub": "6.3.0",
+      "jupyter-client": "8.10.0",
+      "google-cloud-automl": "2.20.1",
+      "greenlet": "3.5.6",
+      "google-cloud-audit-log": "0.6.2",
+      "soupsieve": "4.0",
+      "mmh3": "5.3.0",
+      "apache-airflow-providers-common-compat": "1.19.0",
+      "nest-asyncio2": "1.7.2",
+      "websocket-client": "1.9.2",
+      "pygtrie": "2.6.2",
+      "apache-airflow-providers-common-sql": "2.1.1",
+      "polars": "1.44.2",
+      "pyyaml": "6.0.3",
+      "httpcore": "1.0.9",
+      "google-cloud-language": "2.21.0",
+      "regex": "2026.9.10",
+      "ruamel.yaml": "0.19.1",
+      "google-cloud-orchestration-airflow": "1.22.0",
+      "threadpoolctl": "3.7.0",
+      "jupyter-core": "5.9.1",
+      "pandas-gbq": "0.35.2",
+      "attrs": "26.1.0",
+      "opentelemetry-resourcedetector-gcp": "1.14.0",
+      "debugpy": "1.8.22",
+      "hyperframe": "6.1.0",
+      "click": "8.5.0",
+      "pathspec": "1.1.1",
+      "litellm": "1.109.5",
+      "aiohttp": "3.14.4",
+      "wcwidth": "0.8.3",
+      "py-spy": "0.4.2",
+      "charset-normalizer": "3.5.1",
+      "python-dotenv": "1.2.3",
+      "greenback": "1.3.0",
+      "argon2-cffi-bindings": "26.1.0",
+      "grpc-interceptor": "0.15.4",
+      "ptyprocess": "0.7.0",
+      "certipy": "0.2.3",
+      "joblib": "1.6.0",
+      "openlineage-integration-common": "1.56.0",
+      "wirerope": "1.0.0",
+      "uri-template": "1.3.0",
+      "google-analytics-admin": "0.30.1",
+      "opentelemetry-api": "1.45.2",
+      "markdown-it-py": "4.2.0",
+      "ipython-pygments-lexers": "1.1.1",
+      "ipython": "9.17.1",
+      "matplotlib": "3.11.2",
+      "google-cloud-alloydb": "0.11.2",
+      "setuptools": "84.1.0",
+      "text-unidecode": "1.3",
+      "uvicorn": "0.53.0",
+      "jupyter-server-terminals": "0.5.4",
+      "structlog": "26.1.0",
+      "docutils": "0.23.2",
+      "methodtools": "0.4.7",
+      "msgpack": "1.2.3",
+      "openlineage-sql": "1.56.0",
+      "svcs": "26.2.0",
+      "a2wsgi": "1.10.10",
+      "fonttools": "4.65.0",
+      "numpy": "2.5.3",
+      "hpack": "4.2.0",
+      "google-cloud-texttospeech": "2.37.0",
+      "typer": "0.27.2",
+      "pyjwt": "2.15.0",
+      "six": "1.17.0",
+      "cycler": "0.12.1",
+      "google-cloud-core": "2.7.0",
+      "pycparser": "3.0",
+      "pydata-google-auth": "1.9.1",
+      "fastapi": "0.168.5",
+      "rpds-py": "2026.6.3",
+      "pygments": "2.21.0",
+      "docstring-parser": "0.18.0",
+      "pendulum": "3.2.0",
+      "arrow": "1.4.0",
+      "pyarrow": "26.0.1",
+      "looker-sdk": "26.12.0",
+      "pycrdt-store": "0.1.5",
+      "zipp": "4.1.0",
+      "notebook-shim": "0.2.4",
+      "grpc-google-iam-v1": "0.14.5",
+      "asyncpg": "0.31.0",
+      "google-resumable-media": "2.10.2",
+      "wrapt": "2.4.1",
+      "jiter": "0.17.0",
+      "protobuf": "6.33.6",
+      "lazy-object-proxy": "1.12.0",
+      "botocore": "1.43.117",
+      "aiosignal": "1.4.0",
+      "hf-xet": "1.6.0",
+      "jupyterlab-pygments": "0.3.0",
+      "argcomplete": "3.7.2",
+      "google-cloud-dlp": "3.39.0",
+      "alembic": "1.20.0",
+      "types-protobuf": "7.35.1.20260906",
+      "google-cloud-secret-manager": "2.30.0",
+      "annotated-doc": "0.0.5",
+      "rich": "15.0.0",
+      "httpx2": "2.18.2",
+      "cadwyn": "9.2.2",
+      "google-cloud-redis": "2.22.0",
+      "deprecated": "1.3.1",
+      "ipykernel": "7.4.0",
+      "fsspec": "2026.9.0",
+      "google-api-python-client": "2.200.0",
+      "chardet": "7.6.0",
+      "typing-extensions": "4.16.0",
+      "idna": "3.19",
+      "pandas": "3.0.6",
+      "pycrdt-websocket": "0.16.9",
+      "google-cloud-container": "2.66.0",
+      "pexpect": "4.9.0",
+      "asgiref": "3.12.1",
+      "natsort": "8.4.0",
+      "google-cloud-managedkafka": "0.4.1",
+      "rich-toolkit": "0.20.5",
+      "kiwisolver": "1.5.1",
+      "google-cloud-dataform": "0.11.3",
+      "executing": "2.2.1",
+      "pyasn1": "0.6.5",
+      "asttokens": "3.0.2",
+      "google-cloud-os-login": "2.22.0",
+      "webcolors": "25.10.0",
+      "opentelemetry-exporter-http-transport": "0.66b2",
+      "sqlite-anyio": "0.2.10",
+      "httplib2": "0.32.0",
+      "termcolor": "3.3.0",
+      "comm": "0.2.3",
+      "gcloud-aio-storage": "9.6.4",
+      "mistune": "3.3.4",
+      "boto3": "1.43.117",
+      "opentelemetry-exporter-otlp-proto-common": "1.45.2",
+      "google-cloud-build": "3.39.0",
+      "google-cloud-aiplatform": "2.13.0",
+      "multidict": "6.9.1",
+      "google-cloud-tasks": "2.24.0",
+      "google-cloud-bigquery-storage": "2.41.0",
+      "openai": "2.54.0",
+      "defusedxml": "0.7.1",
+      "opentelemetry-proto": "1.45.2",
+      "apache-airflow-providers-postgres": "7.0.2",
+      "platformdirs": "4.11.9",
+      "sniffio": "1.3.1",
+      "nbformat": "5.11.1",
+      "traitlets": "5.16.1",
+      "babel": "2.18.0",
+      "async-lru": "2.3.0",
+      "decorator": "5.3.1",
+      "tzdata": "2026.4",
+      "libcst": "1.9.0",
+      "grpcio-gcp": "0.2.2",
+      "jupyter-collaboration": "5.0.4",
+      "cadwyn-core": "9.2.2",
+      "gcsfs": "2026.8.1",
+      "apache-airflow-providers-openlineage": "2.21.2",
+      "tabulate": "0.10.0",
+      "pymdown-extensions": "11.0.2",
+      "google-cloud-kms": "3.16.0",
+      "scipy": "1.18.1",
+      "cachetools": "7.2.0",
+      "rfc3986-validator": "0.1.1",
+      "starlette": "1.6.0",
+      "nbconvert": "7.17.2",
+      "tinycss2": "1.5.1",
+      "google-cloud-speech": "2.40.0",
+      "python-slugify": "9.0.0",
+      "aiosqlite": "0.22.1",
+      "watchfiles": "1.2.0",
+      "cffi": "2.1.1",
+      "jedi": "0.20.0",
+      "requests": "2.34.2",
+      "email-validator": "2.3.0",
+      "jsonschema-specifications": "2025.9.1",
+      "rfc3987-syntax": "1.1.0",
+      "google-cloud-spanner": "3.71.0",
+      "opencensus": "0.11.4",
+      "fqdn": "1.5.1",
+      "google-cloud-storage": "3.14.1",
+      "psutil": "7.2.2",
+      "cron-descriptor": "2.1.0",
+      "google-cloud-appengine-logging": "1.10.0",
+      "colorful": "0.5.8",
+      "opentelemetry-exporter-otlp-proto-grpc": "1.45.2",
+      "pathlib-abc": "0.5.2",
+      "pyzmq": "27.2.0",
+      "jmespath": "1.1.0",
+      "prometheus-client": "0.26.0",
+      "google-api-core": "2.37.0",
+      "narwhals": "2.26.0",
+      "polars-runtime-32": "1.44.2",
+      "google-cloud-translate": "3.27.0",
+      "google-cloud-monitoring": "2.31.0",
+      "mdurl": "0.1.2",
+      "jupytext": "1.19.8",
+      "httpcore2": "2.18.2",
+      "python-multipart": "0.0.32",
+      "google-cloud-storage-transfer": "1.21.0",
+      "uuid6": "2025.0.1",
+      "jupyter-docprovider": "3.0.4",
+      "google-auth": "2.58.0",
+      "apache-airflow-providers-google": "22.2.1",
+      "pydantic-settings": "2.15.0",
+      "aiohttp-cors": "0.8.1",
+      "marimo": "0.26.1",
+      "google-cloud-run": "0.16.1",
+      "aiodns": "4.0.4",
+      "annotated-types": "0.8.0",
+      "referencing": "0.37.0",
+      "pure-eval": "0.2.4",
+      "python-dateutil": "2.9.0.post0",
+      "bleach": "6.4.0",
+      "pyparsing": "3.3.2",
+      "send2trash": "2.1.0",
+      "immutabledict": "4.3.1",
+      "googleapis-common-protos": "1.75.3",
+      "websockets": "16.1.1",
+      "smart-open": "8.0.1",
+      "sqlparse": "0.6.1",
+      "msgspec": "0.23.0",
+      "opentelemetry-exporter-otlp-proto-http": "1.45.2",
+      "gcloud-aio-auth": "5.5.0",
+      "tiktoken": "0.14.0",
+      "shellingham": "1.5.4",
+      "mdit-py-plugins": "0.8.0",
+      "google-cloud-dataflow-client": "0.14.0",
+      "jupyter-collaboration-ui": "3.0.4",
+      "anyio": "4.15.1",
+      "urllib3": "2.8.0",
+      "db-dtypes": "1.7.1",
+      "packaging": "26.3",
+      "google-cloud-datacatalog": "3.31.0",
+      "google-cloud-dataproc": "5.30.0",
+      "tqdm": "4.70.1",
+      "httpx": "0.28.1",
+      "cloudpickle": "3.1.2",
+      "google-cloud-bigtable": "2.45.0",
+      "google-genai": "1.75.0",
+      "opencensus-context": "0.1.3",
+      "duckdb": "1.5.6",
+      "google-cloud-batch": "0.22.3",
+      "colorlog": "6.12.0",
+      "sqlalchemy-bigquery": "1.17.2",
+      "setproctitle": "1.3.7",
+      "google-cloud-videointelligence": "2.20.0",
+      "python-daemon": "3.1.2",
+      "requests-oauthlib": "2.0.0",
+      "itsdangerous": "2.2.0",
+      "simpervisor": "1.0.0",
+      "jsonschema": "4.26.0",
+      "proto-plus": "1.28.4",
+      "contourpy": "1.4.0",
+      "webencodings": "0.6.1",
+      "truststore": "0.10.5",
+      "google-cloud-storage-control": "1.15.0",
+      "google-cloud-logging": "3.16.3",
+      "more-itertools": "11.1.0",
+      "tornado": "6.6.1",
+      "opentelemetry-sdk": "1.45.2",
+      "google-crc32c": "1.8.0",
+      "gcloud-aio-bigquery": "7.1.0",
+      "jupyter-server-fileid": "0.10.0",
+      "jinja2": "3.1.6",
+      "rfc3339-validator": "0.1.4",
+      "jsonpointer": "3.1.1",
+      "google-cloud-bigquery-datatransfer": "3.23.0",
+      "nbclient": "0.11.0",
+      "psycopg-binary": "3.3.5",
+      "jupyter-builder": "1.2.3",
+      "stack-data": "0.6.3",
+      "pycares": "5.2.1",
+      "pandocfilters": "1.5.1",
+      "aiosmtplib": "5.1.3",
+      "opentelemetry-exporter-otlp": "1.45.2",
+      "google-auth-oauthlib": "1.4.1",
+      "propcache": "0.5.4",
+      "jupyter-lsp": "2.3.1",
+      "matplotlib-inline": "0.2.2",
+      "apache-airflow-core": "3.4.0",
+      "s3transfer": "0.19.2",
+      "pydantic": "2.13.5",
+      "python-discovery": "1.6.4",
+      "psycopg2-binary": "2.9.13",
+      "rsa": "4.9.1",
+      "dill": "0.4.1",
+      "cattrs": "26.2.0",
+      "sqlalchemy": "2.0.54",
+      "ggstyle": "0.5.0",
+      "h11": "0.16.0",
+      "typing-inspection": "0.4.4",
+      "jupyter-server": "2.21.1",
+      "lockfile": "0.12.2",
+      "tokenizers": "0.23.2",
+      "prompt-toolkit": "3.0.53",
+      "google-cloud-memcache": "1.16.0",
+      "tenacity": "9.1.4",
+      "huggingface-hub": "1.31.0",
+      "linkify-it-py": "2.2.0",
+      "h2": "4.4.1",
+      "cryptography": "50.0.1",
+      "terminado": "0.18.1",
+      "universal-pathlib": "0.3.10",
+      "jupyter-server-ydoc": "3.0.4",
+      "mako": "1.4.2",
+      "openlineage-python": "1.56.0",
+      "pyasn1-modules": "0.4.2",
+      "distro": "1.9.0",
+      "virtualenv": "21.14.13",
+      "oauthlib": "4.0.1",
+      "httptools": "0.8.0",
+      "python-json-logger": "4.2.0",
+      "aiohappyeyeballs": "2.7.1",
+      "google-auth-httplib2": "0.4.2",
+      "importlib-metadata": "8.9.0",
+      "filelock": "4.3.0",
+      "markdown": "3.11.4",
+      "uvloop": "0.22.1",
+      "research-platform": "0.1.0"
+    },
+    "inventory_hash": "e37f7b611d7e9d576b979c6027bffe8e795929634474d7767211af524f38aab2"
+  },
+  "browser_transport": {
+    "kind": "owned Linux network namespace",
+    "global_browser_preferences_changed": false,
+    "owned_namespace_removed": true,
+    "owned_link_removed": true
+  },
+  "client": {
+    "browser": "firefox",
+    "browser_version": "146.0.1",
+    "os": "Linux",
+    "os_release": "7.0.0-1020-azure",
+    "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+    "architecture": "x86_64",
+    "native_safari": false,
+    "provider_acceptance": false
+  },
+  "fixture_browser_preferences": {
+    "network.notify.changed": false
+  },
+  "harness": {
+    "git_revision": "276781785aaa8df62dfae161139090446a03bd3c",
+    "dirty": false,
+    "files": {
+      "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+      "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+      "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+      "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+      "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+      "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+      "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+      "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+      "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+      "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+    }
+  },
+  "navigation": {
+    "alice": {
+      "counts": {
+        "request:login:GET": 1,
+        "response:login:200": 1,
+        "committed:login": 1,
+        "request:login:POST": 1,
+        "response:login:302": 1,
+        "request:home:GET": 1,
+        "response:home:200": 1,
+        "committed:home": 1,
+        "request:dashboard_form:GET": 3,
+        "response:dashboard_form:200": 3,
+        "committed:dashboard_form": 3,
+        "csp_other:dashboard_form": 3,
+        "trusted_click:dashboard_form": 3,
+        "trusted_submit:dashboard_form": 3,
+        "request:dashboard_form:POST": 3,
+        "response:dashboard_form:302": 3,
+        "request:dashboard:GET": 6,
+        "response:dashboard:302": 3,
+        "request:oauth:GET": 3,
+        "response:oauth:200": 3,
+        "committed:oauth": 3,
+        "request:oauth:POST": 3,
+        "response:oauth:302": 3,
+        "request:other:GET": 3,
+        "response:other:302": 3,
+        "response:dashboard:200": 3,
+        "committed:dashboard": 9
+      },
+      "events": [
+        {
+          "kind": "request",
+          "seconds": 0.179,
+          "route": "login",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.192,
+          "route": "login",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.224,
+          "route": "login"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.614,
+          "route": "login",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.706,
+          "route": "login",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 0.707,
+          "route": "home",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.732,
+          "route": "home",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.744,
+          "route": "home"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.798,
+          "route": "dashboard_form",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.889,
+          "route": "dashboard_form",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.902,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "csp_other",
+          "seconds": 0.912,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "trusted_click",
+          "seconds": 0.975,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "trusted_submit",
+          "seconds": 0.975,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.978,
+          "route": "dashboard_form",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 7.275,
+          "route": "dashboard_form",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 7.277,
+          "route": "dashboard",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 7.283,
+          "route": "dashboard",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 7.284,
+          "route": "oauth",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 7.316,
+          "route": "oauth",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 7.328,
+          "route": "oauth"
+        },
+        {
+          "kind": "request",
+          "seconds": 7.444,
+          "route": "oauth",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 7.459,
+          "route": "oauth",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 7.46,
+          "route": "other",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 7.517,
+          "route": "other",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 7.518,
+          "route": "dashboard",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 12.78,
+          "route": "dashboard",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 12.856,
+          "route": "dashboard"
+        },
+        {
+          "kind": "committed",
+          "seconds": 16.621,
+          "route": "dashboard"
+        },
+        {
+          "kind": "committed",
+          "seconds": 19.293,
+          "route": "dashboard"
+        },
+        {
+          "kind": "request",
+          "seconds": 67.561,
+          "route": "dashboard_form",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 67.681,
+          "route": "dashboard_form",
+          "status": 200
+        }
+      ]
+    },
+    "bob": {
+      "counts": {
+        "request:login:GET": 1,
+        "response:login:200": 1,
+        "committed:login": 1,
+        "request:login:POST": 1,
+        "response:login:302": 1,
+        "request:home:GET": 1,
+        "response:home:200": 1,
+        "committed:home": 1,
+        "request:dashboard_form:GET": 3,
+        "response:dashboard_form:200": 3,
+        "committed:dashboard_form": 3,
+        "csp_other:dashboard_form": 3,
+        "trusted_click:dashboard_form": 3,
+        "trusted_submit:dashboard_form": 3,
+        "request:dashboard_form:POST": 3,
+        "response:dashboard_form:302": 3,
+        "request:dashboard:GET": 6,
+        "response:dashboard:302": 3,
+        "request:oauth:GET": 3,
+        "response:oauth:200": 3,
+        "committed:oauth": 3,
+        "request:oauth:POST": 3,
+        "response:oauth:302": 3,
+        "request:other:GET": 3,
+        "response:other:302": 3,
+        "response:dashboard:200": 3,
+        "committed:dashboard": 9
+      },
+      "events": [
+        {
+          "kind": "request",
+          "seconds": 0.028,
+          "route": "login",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.037,
+          "route": "login",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.048,
+          "route": "login"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.278,
+          "route": "login",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.35,
+          "route": "login",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 0.352,
+          "route": "home",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.365,
+          "route": "home",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.377,
+          "route": "home"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.43,
+          "route": "dashboard_form",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 0.52,
+          "route": "dashboard_form",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 0.529,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "csp_other",
+          "seconds": 0.538,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "trusted_click",
+          "seconds": 0.605,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "trusted_submit",
+          "seconds": 0.605,
+          "route": "dashboard_form"
+        },
+        {
+          "kind": "request",
+          "seconds": 0.609,
+          "route": "dashboard_form",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 8.817,
+          "route": "dashboard_form",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 8.819,
+          "route": "dashboard",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 8.825,
+          "route": "dashboard",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 8.827,
+          "route": "oauth",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 8.852,
+          "route": "oauth",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 8.873,
+          "route": "oauth"
+        },
+        {
+          "kind": "request",
+          "seconds": 8.995,
+          "route": "oauth",
+          "method": "POST"
+        },
+        {
+          "kind": "response",
+          "seconds": 9.012,
+          "route": "oauth",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 9.013,
+          "route": "other",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 9.061,
+          "route": "other",
+          "status": 302
+        },
+        {
+          "kind": "request",
+          "seconds": 9.063,
+          "route": "dashboard",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 14.312,
+          "route": "dashboard",
+          "status": 200
+        },
+        {
+          "kind": "committed",
+          "seconds": 14.374,
+          "route": "dashboard"
+        },
+        {
+          "kind": "committed",
+          "seconds": 18.242,
+          "route": "dashboard"
+        },
+        {
+          "kind": "committed",
+          "seconds": 20.915,
+          "route": "dashboard"
+        },
+        {
+          "kind": "request",
+          "seconds": 67.325,
+          "route": "dashboard_form",
+          "method": "GET"
+        },
+        {
+          "kind": "response",
+          "seconds": 67.437,
+          "route": "dashboard_form",
+          "status": 200
+        }
+      ]
+    }
+  },
+  "websocket_connections": [
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 25,
+      "sent_frames": 0,
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 25,
+      "sent_frames": 0,
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 25,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 25,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 46,
+      "sent_frames": 0,
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 25,
+      "sent_frames": 0,
+      "closed": true
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0
+    },
+    {
+      "path": "/user/<account>/dashboard/ws",
+      "received_frames": 0,
+      "sent_frames": 0,
+      "error": "connection_error",
+      "closed": true
+    }
+  ],
+  "http_failure_counts": {
+    "other:403": 6,
+    "/dashboard/ws:403": 1,
+    "/dashboard/ws:503": 12
+  },
+  "denial_reason_counts": {
+    "unknown": 6,
+    "Dashboard permission unavailable": 1
+  },
+  "cold_seconds": [
+    24.553,
+    26.483
+  ],
+  "two_individual_browser_logins": true,
+  "app_disclosure_without_personal_raw_grants": true,
+  "live_boundary_counts": {},
+  "publish_native_sessions_denied": true,
+  "publish_old_route_statuses": [
+    403,
+    403
+  ],
+  "publish_viewer_reopening_seconds": [
+    25.283,
+    25.579
+  ],
+  "rollback_native_sessions_denied": true,
+  "rollback_old_route_statuses": [
+    403,
+    403
+  ],
+  "live_boundary_diagnostic_unavailable": true,
+  "rollback_viewer_reopening_seconds": [
+    27.249,
+    24.4
+  ],
+  "owner_http_update_and_rollback_reopen_both_viewers": true,
+  "registered_ungranted_third_and_copied_route_denied": true,
+  "independent_native_query_widget_state": true,
+  "owner_release_status_and_peer_management_denial": true,
+  "peer_session_origin_host_and_forwarded_identity_denied": true,
+  "native_viewer_query_audit_and_browser_forgery_denial": true,
+  "control_source_and_arbitrary_proxy_denied": true,
+  "group_revocation_seconds": 2.299,
+  "peer_survives_group_revocation": true,
+  "source_policy_revocation_seconds": 0.928,
+  "owner_http_unpublish_and_idempotent_retry": true,
+  "hub_dashboard_post_counts": {
+    "prepare:enter:200": 6,
+    "prepare:exit:200": 6,
+    "post:enter:200": 6,
+    "post:exit:302": 6
+  },
+  "hub_dashboard_redirect_counts": {
+    "dashboard:http:1": 6
+  },
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  }
+}

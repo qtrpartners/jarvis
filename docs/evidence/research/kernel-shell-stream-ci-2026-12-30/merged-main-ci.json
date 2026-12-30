@@ -1,0 +1,491 @@
+{
+  "observed_at": "2026-12-30T23:51:24.766609+00:00",
+  "source": "276781785aaa8df62dfae161139090446a03bd3c",
+  "tree": "f0f0eed96de1ad196919541311dda03731240ff9",
+  "approved_head": "453de160aeec6c0e0a1d02eb81a3f3fdb40937d6",
+  "required_check_count": 50,
+  "all_required_checks_successful": true,
+  "checks": [
+    {
+      "name": "centralized validation / image-test (gcp)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163646952669",
+      "completed_at": "2026-12-30T23:42:11Z"
+    },
+    {
+      "name": "centralized validation / image-test (azure)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163646952615",
+      "completed_at": "2026-12-30T23:39:58Z"
+    },
+    {
+      "name": "centralized validation / image-test (aws)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163646952503",
+      "completed_at": "2026-12-30T23:39:01Z"
+    },
+    {
+      "name": "update-uv-graph",
+      "required_in_reviewed_set": false,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861975818/job/163645559416",
+      "completed_at": "2026-12-30T23:28:16Z"
+    },
+    {
+      "name": "centralized validation / terraform",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645557801",
+      "completed_at": "2026-12-30T23:29:09Z"
+    },
+    {
+      "name": "centralized validation / host-image-template",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645557798",
+      "completed_at": "2026-12-30T23:27:37Z"
+    },
+    {
+      "name": "centralized validation / security",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645557797",
+      "completed_at": "2026-12-30T23:27:44Z"
+    },
+    {
+      "name": "centralized validation / lint-and-test",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645557748",
+      "completed_at": "2026-12-30T23:30:16Z"
+    },
+    {
+      "name": "centralized validation / authorize caller",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645524550",
+      "completed_at": "2026-12-30T23:27:22Z"
+    },
+    {
+      "name": "AWS runtime contract (SDK fixtures)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645524542",
+      "completed_at": "2026-12-30T23:28:29Z"
+    },
+    {
+      "name": "AWS foundation Terraform contracts",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645524475",
+      "completed_at": "2026-12-30T23:28:41Z"
+    },
+    {
+      "name": "database plugin conformance",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184/job/163645524118",
+      "completed_at": "2026-12-30T23:29:26Z"
+    },
+    {
+      "name": "PostgreSQL 17 reports cache retention",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966558/job/163645523799",
+      "completed_at": "2026-12-30T23:30:13Z"
+    },
+    {
+      "name": "PostgreSQL 16 reports cache retention",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966558/job/163645523326",
+      "completed_at": "2026-12-30T23:30:11Z"
+    },
+    {
+      "name": "host CLI (ubuntu-24.04-arm)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606/job/163645523166",
+      "completed_at": "2026-12-30T23:27:37Z"
+    },
+    {
+      "name": "host CLI (ubuntu-24.04)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606/job/163645523019",
+      "completed_at": "2026-12-30T23:27:40Z"
+    },
+    {
+      "name": "host CLI (windows-2025)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606/job/163645522950",
+      "completed_at": "2026-12-30T23:28:14Z"
+    },
+    {
+      "name": "host CLI (macos-15-intel)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606/job/163645522923",
+      "completed_at": "2026-12-30T23:28:12Z"
+    },
+    {
+      "name": "Linux Chrome managed dashboard native slice",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522875",
+      "completed_at": "2026-12-30T23:49:24Z"
+    },
+    {
+      "name": "images (aws, ml)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522797",
+      "completed_at": "2026-12-30T23:31:10Z"
+    },
+    {
+      "name": "images (gcp, quant)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522758",
+      "completed_at": "2026-12-30T23:32:31Z"
+    },
+    {
+      "name": "Linux Firefox frozen-image Marimo run-mode prototype",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522751",
+      "completed_at": "2026-12-30T23:30:07Z"
+    },
+    {
+      "name": "images (aws, quant)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522748",
+      "completed_at": "2026-12-30T23:32:03Z"
+    },
+    {
+      "name": "images (gcp, gpu)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522713",
+      "completed_at": "2026-12-30T23:33:16Z"
+    },
+    {
+      "name": "host CLI (macos-26)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606/job/163645522652",
+      "completed_at": "2026-12-30T23:27:55Z"
+    },
+    {
+      "name": "PostgreSQL 16 joined research journey",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522636",
+      "completed_at": "2026-12-30T23:31:28Z"
+    },
+    {
+      "name": "Linux Chrome frozen-image Marimo run-mode prototype",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522634",
+      "completed_at": "2026-12-30T23:31:17Z"
+    },
+    {
+      "name": "images (gcp, core)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522570",
+      "completed_at": "2026-12-30T23:33:15Z"
+    },
+    {
+      "name": "images (azure, quant)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522561",
+      "completed_at": "2026-12-30T23:31:19Z"
+    },
+    {
+      "name": "Linux frozen-image Marimo run-mode prototype",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522535",
+      "completed_at": "2026-12-30T23:30:09Z"
+    },
+    {
+      "name": "Linux managed dashboard native slice",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522525",
+      "completed_at": "2026-12-30T23:44:38Z"
+    },
+    {
+      "name": "PostgreSQL 17 governance",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966593/job/163645522501",
+      "completed_at": "2026-12-30T23:28:34Z"
+    },
+    {
+      "name": "PostgreSQL 17 collaboration authority",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966677/job/163645522492",
+      "completed_at": "2026-12-30T23:28:22Z"
+    },
+    {
+      "name": "infrastructure",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966479/job/163645522491",
+      "completed_at": "2026-12-30T23:27:43Z"
+    },
+    {
+      "name": "Linux real-time collaboration and recovery",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966677/job/163645522479",
+      "completed_at": "2026-12-30T23:31:05Z"
+    },
+    {
+      "name": "images (azure, core)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522478",
+      "completed_at": "2026-12-30T23:31:41Z"
+    },
+    {
+      "name": "images (gcp, ml)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522444",
+      "completed_at": "2026-12-30T23:31:31Z"
+    },
+    {
+      "name": "compose",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966571/job/163645522436",
+      "completed_at": "2026-12-30T23:30:00Z"
+    },
+    {
+      "name": "Linux Firefox managed dashboard native slice",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522419",
+      "completed_at": "2026-12-30T23:48:18Z"
+    },
+    {
+      "name": "PostgreSQL 16 workspace authority",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966508/job/163645522411",
+      "completed_at": "2026-12-30T23:28:23Z"
+    },
+    {
+      "name": "images (azure, ml)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522395",
+      "completed_at": "2026-12-30T23:31:19Z"
+    },
+    {
+      "name": "images (aws, core)",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522355",
+      "completed_at": "2026-12-30T23:31:47Z"
+    },
+    {
+      "name": "PostgreSQL 17 workspace authority",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966508/job/163645522334",
+      "completed_at": "2026-12-30T23:28:22Z"
+    },
+    {
+      "name": "contracts",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531/job/163645522134",
+      "completed_at": "2026-12-30T23:28:50Z"
+    },
+    {
+      "name": "PostgreSQL 17 joined research journey",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603/job/163645522125",
+      "completed_at": "2026-12-30T23:31:57Z"
+    },
+    {
+      "name": "PostgreSQL 16 governance",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966593/job/163645522099",
+      "completed_at": "2026-12-30T23:28:33Z"
+    },
+    {
+      "name": "PostgreSQL 16 collaboration authority",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966677/job/163645522065",
+      "completed_at": "2026-12-30T23:28:41Z"
+    },
+    {
+      "name": "Linux two-user notebook isolation and recovery",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966508/job/163645522031",
+      "completed_at": "2026-12-30T23:34:15Z"
+    },
+    {
+      "name": "client",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966479/job/163645521980",
+      "completed_at": "2026-12-30T23:28:02Z"
+    },
+    {
+      "name": "lineage",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966499/job/163645521567",
+      "completed_at": "2026-12-30T23:28:42Z"
+    },
+    {
+      "name": "tracking",
+      "required_in_reviewed_set": true,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966594/job/163645521510",
+      "completed_at": "2026-12-30T23:28:36Z"
+    }
+  ],
+  "push_workflows": [
+    {
+      "id": 52861966677,
+      "name": "research collaboration",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966677",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966531,
+      "name": "research profiles",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966531",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966594,
+      "name": "tracking service",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966594",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966499,
+      "name": "catalog and lineage",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966499",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966606,
+      "name": "native host CLI",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966606",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966593,
+      "name": "research governance",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966593",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966479,
+      "name": "Azure private Jobs",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966479",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966571,
+      "name": "Marimo operations",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966571",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966558,
+      "name": "research publication",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966558",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966508,
+      "name": "research tenancy",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966508",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861967184,
+      "name": "ci",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861967184",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    },
+    {
+      "id": 52861966603,
+      "name": "research integration",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861966603",
+      "head_sha": "276781785aaa8df62dfae161139090446a03bd3c"
+    }
+  ],
+  "additional_workflows": [
+    {
+      "id": 52861975818,
+      "name": "Configured Graph Update: uv in /. #1839606810",
+      "event": "dynamic",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52861975818"
+    }
+  ],
+  "source_only": true,
+  "gcp_starts": 0,
+  "publication_or_deployment": false,
+  "full_dashboard_acceptance": false
+}
