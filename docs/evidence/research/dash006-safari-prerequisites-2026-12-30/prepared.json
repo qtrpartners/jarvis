@@ -1,0 +1,17 @@
+{
+  "prepared_at": "2026-12-30T01:05:26.923798+00:00",
+  "local_diagnostic_sha256": "472ab4ec2a0ed4b5986c3d2ad9022898647c24dfffa9cb29a41ec689ee84aad4",
+  "test_sha256": "0650b186ceb87eaf839764867070ae803eed47874048dcd327a6f726b56ff2cf",
+  "maintained_Safari_probe_sha256": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "Safari": "18.1 (20619.2.8.11.10)",
+  "OS": "macOS15.1 ARM64",
+  "local_budget_seconds": 600,
+  "local_cleanup_allowance_seconds": 60,
+  "GCP_starts": 0,
+  "global_proxy_DNS_or_trust_changes": false,
+  "local_tests_passed": 9,
+  "Ruff": "PASS",
+  "owner_enabled_confirmation_recorded": false,
+  "native_run_claim_exists": false
+}
