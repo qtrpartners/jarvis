@@ -24,6 +24,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Validate protected publication workflow contexts
+        if: matrix.os == 'ubuntu-24.04'
+        shell: bash
+        env:
+          ACTIONLINT_DIRECTORY: ${{ runner.temp }}/maintenance-actionlint
+        run: |
+          set -euo pipefail
+          mkdir -p "$ACTIONLINT_DIRECTORY"
+          archive="$ACTIONLINT_DIRECTORY/actionlint.tar.gz"
+          curl --fail --show-error --silent --location --connect-timeout 10 --max-time 60 --max-filesize 20971520 --output "$archive" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          printf '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  %s\n' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$ACTIONLINT_DIRECTORY" actionlint
+          "$ACTIONLINT_DIRECTORY/actionlint" -shellcheck= -pyflakes= .github/workflows/maintenance-publication.yml
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         with:
           version: 0.12.5
