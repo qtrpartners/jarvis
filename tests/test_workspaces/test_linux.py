@@ -401,25 +401,33 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
     assert api.post(config.public_url + "/hub/api/workspaces", json={"action": "stop"}).is_success
     policy("workspace_ttl_v1", 60, 20)
     server, session = start()
-    assert "BUSY_CHILD" in execute(
+    # Prove adoption of the same live kernel, rather than spend the unchanged
+    # absolute lease starting an unrelated replacement kernel under CPU load.
+    created = api.post(server.rstrip("/") + "/api/kernels", json={"name": "python3"})
+    assert created.status_code == 201
+    retained_kernel = created.json()["id"]
+    assert "BUSY_CHILD" in execute_kernel(
         server,
         token,
+        "restart_marker='rex006-live-kernel';"
         "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
         "'import time;end=time.monotonic()+100\\nwhile time.monotonic()<end:pass'],"
         "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
         "print('BUSY_CHILD')",
-        keep_kernel=True,
+        retained_kernel,
     )
     restart()
     with Registry(config, env) as registry:
         adopted = next(s for s in registry.sessions() if s["username"] == username)
         assert adopted["id"] == session["id"] and adopted["deadline"] == session["deadline"]
-    assert "RESTART_ADOPTED" in execute(
+    assert "RESTART_ADOPTED" in execute_kernel(
         server,
         token,
+        "assert restart_marker=='rex006-live-kernel';"
         "from pathlib import Path;stats=dict(line.split() for line in "
         "Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines());"
         "assert int(stats['nr_throttled'])>0;print('RESTART_ADOPTED')",
+        retained_kernel,
     )
     container = controller.client.containers.get(session["container_id"])
     stop_hub()
@@ -481,6 +489,7 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         "private_home_remounted": True,
         "source_saves_extend_idle_with_private_home": True,
         "restart_kept_session_and_deadline": True,
+        "same_kernel_and_state_survived_restart": True,
         "watchdog_ttl_without_hub": True,
         "native_cpu_throttling_observed": True,
         "idle_expiry": True,
@@ -573,7 +582,13 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         stop_hub()
         with log.open("ab") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_file)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_workspaces.checkpoint_hub",
+                    "--config",
+                    str(config_file),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -605,7 +620,13 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
         with log.open("wb") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_file)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_workspaces.checkpoint_hub",
+                    "--config",
+                    str(config_file),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
