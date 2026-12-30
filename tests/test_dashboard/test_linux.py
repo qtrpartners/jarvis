@@ -11,7 +11,7 @@ import signal
 import subprocess
 import sys
 import time
-from contextlib import suppress
+from contextlib import AsyncExitStack, suppress
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -159,9 +159,22 @@ async def browsers(f, config, evidence):
         )
     f["owner"].commit()
     f["source_admin"].commit()
-    async with async_playwright() as playwright:
+    async with async_playwright() as playwright, AsyncExitStack() as network:
         name = selected_browser()
+        # Per-viewer Docker bridge changes belong to the server fixture, not
+        # the real client's network topology. Keep the original fixture preferences.
+        from tests.test_dashboard.network_namespace import stable_browser
+
         options = launch_options(name, docker_fixture=True)
+        options = await network.enter_async_context(
+            stable_browser(
+                engine(playwright, name),
+                options,
+                config.public_url,
+                config.root / "browser-transport",
+                evidence.setdefault("browser_transport", {}),
+            )
+        )
         browser = await engine(playwright, name).launch(**options)
         evidence["client"] = client_identity(name, browser.version)
         evidence["fixture_browser_preferences"] = options.get("firefox_user_prefs", {})
