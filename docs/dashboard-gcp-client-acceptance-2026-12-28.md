@@ -1,5 +1,19 @@
 # DASH-006 GCP client qualification and owner handoff
 
+Current result — December29,7:01pm Indianapolis: **the scheduled worker ran
+once and failed local preflight after six seconds; no VM/browser started.**
+The [controlled result and diagnosis](evidence/research/dash006-scheduled-preflight-result-2026-12-30/REVIEW.md)
+confirm all50 candidate CI checks passed, then bare spctl could not resolve:
+the frozen scheduler PATH omitted/usr/sbin, where/usr/sbin/spctl exists.
+No start claim/policy/snapshot/browser action occurred. Independent VM readback
+remains TERMINATED/original1800s STOP with unchanged earlier start/stop timestamps.
+Worker unloaded its own job; no automatic retry. Its one invocation is consumed,
+but the GCP start remains unused; usage8573/10800s andUSD2.65 unchanged. Next is a
+verified system-tool/noninteractive-environment correction and reviewed replacement
+invocation. Original frozen files/receipt remain intact. Current-head GCP evidence,
+remaining clients, merge review and explicit full owner acceptance remain open.
+Windows held; Safari Disabled. Earlier schedule checkpoints below are historical.
+
 Current checkpoint — December 29: **the corrected exact-harness job is approved
 and scheduled for7:01pm Indianapolis today** (00:01Z December30). The [approval,
 same-start binding and schedule readback](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)

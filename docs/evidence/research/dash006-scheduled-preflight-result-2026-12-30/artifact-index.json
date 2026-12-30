@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-12-30T00:25:07.891797+00:00",
+  "files": {
+    "REVIEW.md": {
+      "bytes": 2027,
+      "sha256": "102a768a60f51a091b15ae43c5889422ecf1f0edc095aa0deaf40df3015d6759"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "28b4fbecddfeb41985a673abad02bf7a0610d5b97ab4c488505cd59045cdab2b"
+    },
+    "execution.json": {
+      "bytes": 1506,
+      "sha256": "8bbebf5b063ca78e421158044d93c19c23e88047d8cb8740a9b5b7f4c7784316"
+    },
+    "scheduled-worker-claim.json": {
+      "bytes": 137,
+      "sha256": "5d275ad2219429b7cb84f08014770de9d08a03311b617155a42e1e967c30203d"
+    },
+    "scheduled-worker-result.json": {
+      "bytes": 352,
+      "sha256": "10510011e11afeaf51da0712029272de7b51bebcd7fe432a3196011ddfc30d00"
+    },
+    "stopped-vm-readback.json": {
+      "bytes": 469,
+      "sha256": "fcee341f3b1b72ed3b16cad7452c1d16039cc8109b1dd87b6f389b8c15c1898a"
+    },
+    "verification.json": {
+      "bytes": 1322,
+      "sha256": "2ecd549de0d71a560d0cc73eb8867ce924d6b58aa478a07845824186433523da"
+    }
+  }
+}
