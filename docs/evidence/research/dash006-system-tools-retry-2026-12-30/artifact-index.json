@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-12-30T00:29:29.033532+00:00",
+  "files": {
+    "QUALIFICATION-TESTS.txt": {
+      "bytes": 518,
+      "sha256": "0b0398cf8646c04cc8cc5c7d8132f380231b873ea394dd77913097e167bb7210"
+    },
+    "REVIEW.md": {
+      "bytes": 2156,
+      "sha256": "acf7c943c293958f6a0e7d5d3c1e9f01a1e1f36d0c4eff578e756c9d2e2abf6b"
+    },
+    "VERIFICATION.md": {
+      "bytes": 9551,
+      "sha256": "22bb970b313aa36bc4efa663d6864067f480d5bd822b519f16703425e28677b0"
+    },
+    "candidate-manifest.json": {
+      "bytes": 20648,
+      "sha256": "f4feb9dff4ec31736803d466d4d07cfc3dae940e723fd9af650470537448218d"
+    },
+    "freeze.json": {
+      "bytes": 1271,
+      "sha256": "be46370cf729bf0db8f1737f59b4b9abb16d9a3cfedf64b508119e3f45aee4ef"
+    },
+    "local_schedule.py": {
+      "bytes": 5029,
+      "sha256": "97efbbe5d945332c81137011d1e36ff7c92d014987baa1b92d098f4ee390d973"
+    },
+    "mac_clients.py": {
+      "bytes": 18716,
+      "sha256": "607ae4517c037746472c180f1b89db174c6fbc10997ec6049ee183b34b4e8209"
+    },
+    "owner-client-plan-context.json": {
+      "bytes": 2467,
+      "sha256": "b67230eaa36bd1396d19afbd04b2a7719c13632d33db1bd60b0f71ad0ed66345"
+    },
+    "owner-client-plan.json": {
+      "bytes": 840,
+      "sha256": "a29545ed96747aacc24daacf2362394028abea6abaf9e89120798bbb3992fe15"
+    },
+    "prepared-native-client-preflight.json": {
+      "bytes": 835,
+      "sha256": "cc0adf7c8ff167b4c8bf8db0e351d1c2861d0b875a4a7a7a9db24ad3912d8e53"
+    },
+    "prepared-qualification-source.tar.gz": {
+      "bytes": 151424,
+      "sha256": "54c4a468ade89e67dc4365cec89cb9fde428adeb1700c6e907cc433fdbf87016"
+    },
+    "scheduled_worker.py": {
+      "bytes": 2824,
+      "sha256": "5430d55413bfac465eea4e15f39755d2da786ffc3212c1221cc839e31e09a3b9"
+    },
+    "system-tools-change.patch": {
+      "bytes": 2064,
+      "sha256": "5ecf862f01d5c3fd42ef7739a0e6645fd7726ecf7d5b60caab28f98d32dfdcb1"
+    },
+    "test_unattended_retry.py": {
+      "bytes": 2650,
+      "sha256": "392bc74b171022e26b5d646b6eba05b27ca83b47f2f731ca38d364b7c728784a"
+    }
+  }
+}

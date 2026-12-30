@@ -1,0 +1,53 @@
+--- prior/mac_clients.py
++++ corrected/mac_clients.py
+@@ -53,10 +53,10 @@
+         raise RuntimeError("MissingNativeClient")
+     if hashlib.sha256(PACKAGE.read_bytes()).hexdigest() != PACKAGE_SHA:
+         raise RuntimeError("ChromePackageHashMismatch")
+-    run.run(["codesign", "--verify", "--deep", "--strict", str(BUNDLE)], 45)
+-    run.run(["spctl", "--assess", "--type", "execute", str(BUNDLE)], 45)
++    run.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(BUNDLE)], 45)
++    run.run(["/usr/sbin/spctl", "--assess", "--type", "execute", str(BUNDLE)], 45)
+     identity = subprocess.run(
+-        ["codesign", "--display", "--verbose=4", str(BUNDLE)],
++        ["/usr/bin/codesign", "--display", "--verbose=4", str(BUNDLE)],
+         capture_output=True,
+         text=True,
+         check=True,
+--- prior/local_schedule.py
++++ corrected/local_schedule.py
+@@ -24,7 +24,7 @@
+         "ProgramArguments": [PYTHON, str(ROOT / "scheduled_worker.py")],
+         "WorkingDirectory": str(ROOT),
+         "EnvironmentVariables": {
+-            "PATH": "/opt/homebrew/bin:/usr/bin:/bin",
++            "PATH": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+             "PYTHONPATH": str(ROOT)
+             + ":/Users/josh/Projects/jarvis-dash006-private-gcp",
+         },
+--- prior/scheduled_worker.py
++++ corrected/scheduled_worker.py
+@@ -15,7 +15,7 @@
+ ROOT = Path(__file__).resolve().parent
+ 
+ 
+-def main():
++def main(*, direct=False):
+     os.umask(0o077)
+     result = {
+         "started_at": datetime.now(UTC).isoformat(),
+@@ -65,9 +65,12 @@
+             json.dumps(result, indent=2) + "\n"
+         )
+         print(json.dumps(result), flush=True)
+-        local_schedule.remove_owned()
++        if not direct:
++            local_schedule.remove_owned()
+     return 0 if result["qualification_completed"] else 1
+ 
+ 
+ if __name__ == "__main__":
+-    raise SystemExit(main())
++    if sys.argv[1:] not in ([], ["--direct"]):
++        raise SystemExit("InvalidWorkerArguments")
++    raise SystemExit(main(direct=sys.argv[1:] == ["--direct"]))
