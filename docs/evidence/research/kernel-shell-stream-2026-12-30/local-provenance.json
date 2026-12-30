@@ -1,0 +1,23 @@
+{
+  "base": "d77b270b7829d8277f42172bfb3e7ba072a75ceb",
+  "component_image": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "patched_wheel_sha256": "a6757f790ddc5a6006b813d82da1a9dbb65b3a00f2b6607df776418c6566ec1c",
+  "patched_wheel_overlay": "PYTHONPATH; no cached image or host package mutation",
+  "patched_kernel": "unmodified official ipykernel_launcher",
+  "client": "original c25574c execute_kernel; no reconnection fallback",
+  "local_payload_sha256": {
+    "run.py": "145e13482ec8b2f77a0527ab6cc126d8dd6487cd6e7ed79ed0a6597abf116f99",
+    "server.py": "51d5abf918266c85f68405b382a25ef9148b9108e361d2b0e36b03e54c7629b7",
+    "native_transport.py": "7536d6b9f21827a674ac4665af748ef65a9029f1226352697ce2c856471e31bd",
+    "kernel.py": "b71e89df50e2022abcf0f3ed685ad58459597d5ecf9bdab6b47926c4a341eea0",
+    "tests/test_workspaces/kernel_diagnostic.py": "91e966b3951f8ad78c7b1bcf72328a7231825f73a2d620cc90fe4b4a7524130f",
+    "tests/test_workspaces/kernel_readiness.py": "fad388c10e1d5ea372f168cb23658bf7fab94d0172df9637beccb985be500620"
+  },
+  "patched_run_seconds": 158.499,
+  "patched_attempts": 1500,
+  "patched_failures": 0,
+  "patched_transport_events": 0,
+  "task_containers_after_run": 0,
+  "cloud_resources_started": false,
+  "scope": "component Linux ARM64 authenticated loopback; not a complete Jarvis image or Hub/client qualification"
+}

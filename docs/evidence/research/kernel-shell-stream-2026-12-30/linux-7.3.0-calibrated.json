@@ -1,0 +1,1032 @@
+{
+  "kind": "local exact-package loopback reproduction",
+  "attempts": [
+    {
+      "cycle": 0,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.616,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.091,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.095,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 3,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 4,
+      "pass": true,
+      "seconds": 0.11,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 5,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 6,
+      "pass": true,
+      "seconds": 0.106,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 7,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 8,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 9,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 10,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 11,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 12,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 13,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 14,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 15,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 16,
+      "pass": true,
+      "seconds": 0.106,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 17,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 18,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 19,
+      "pass": true,
+      "seconds": 0.112,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 20,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 21,
+      "pass": true,
+      "seconds": 0.11,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 22,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 23,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 24,
+      "pass": true,
+      "seconds": 0.11,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 25,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 26,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 27,
+      "pass": true,
+      "seconds": 0.106,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 28,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 29,
+      "pass": true,
+      "seconds": 0.116,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 30,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 31,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 32,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 33,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 34,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 35,
+      "pass": true,
+      "seconds": 0.11,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 36,
+      "pass": true,
+      "seconds": 0.11,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 37,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 38,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 39,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 40,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 41,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 42,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 43,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 44,
+      "pass": true,
+      "seconds": 0.093,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 45,
+      "pass": true,
+      "seconds": 0.098,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 46,
+      "pass": true,
+      "seconds": 0.096,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 47,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 48,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 49,
+      "pass": true,
+      "seconds": 0.098,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 50,
+      "pass": true,
+      "seconds": 0.096,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 51,
+      "pass": true,
+      "seconds": 0.1,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 52,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 53,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 54,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 55,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 56,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 57,
+      "pass": true,
+      "seconds": 0.1,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 58,
+      "pass": true,
+      "seconds": 0.112,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 59,
+      "pass": true,
+      "seconds": 0.099,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 60,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 61,
+      "pass": true,
+      "seconds": 0.112,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 62,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 63,
+      "pass": true,
+      "seconds": 0.112,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 64,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 65,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 66,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 67,
+      "pass": true,
+      "seconds": 0.106,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 68,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 69,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 70,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 71,
+      "pass": true,
+      "seconds": 0.093,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 72,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 73,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 74,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 75,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 76,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 77,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 78,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 79,
+      "pass": true,
+      "seconds": 0.174,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 80,
+      "pass": true,
+      "seconds": 0.1,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 81,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 82,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 83,
+      "pass": true,
+      "seconds": 0.109,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 84,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 85,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 86,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 87,
+      "pass": true,
+      "seconds": 0.113,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 88,
+      "pass": true,
+      "seconds": 0.096,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 89,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 90,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 91,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 92,
+      "pass": true,
+      "seconds": 0.097,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 93,
+      "pass": true,
+      "seconds": 0.097,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 94,
+      "pass": true,
+      "seconds": 0.089,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 95,
+      "pass": true,
+      "seconds": 0.099,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 96,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 97,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 98,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 99,
+      "pass": true,
+      "seconds": 0.105,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 100,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 101,
+      "pass": true,
+      "seconds": 0.112,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 102,
+      "pass": true,
+      "seconds": 0.106,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 103,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 104,
+      "pass": true,
+      "seconds": 0.116,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 105,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 106,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 107,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 108,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 109,
+      "pass": true,
+      "seconds": 0.103,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 110,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 111,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 112,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 113,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 114,
+      "pass": true,
+      "seconds": 0.101,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 115,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 116,
+      "pass": true,
+      "seconds": 0.113,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 117,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 118,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 119,
+      "pass": true,
+      "seconds": 0.108,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 120,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 121,
+      "pass": true,
+      "seconds": 0.102,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 122,
+      "pass": true,
+      "seconds": 0.107,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 123,
+      "pass": true,
+      "seconds": 0.111,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 124,
+      "pass": true,
+      "seconds": 0.104,
+      "transport_events": []
+    },
+    {
+      "cycle": 0,
+      "connection": 125,
+      "pass": false,
+      "seconds": 46.977,
+      "error": "native kernel readiness exceeded its budget: {\"connections\": 1, \"execution_state\": \"idle\", \"kernel_http_status\": 200, \"readiness\": \"probes=22, shell=False, iopub=True, matched_parents=0, messages={'iopub/status': 3}\"}",
+      "fresh": {
+        "connected": true,
+        "shell_reply": true,
+        "control_reply": true,
+        "readiness": "probes=2, shell=True, iopub=True, matched_parents=4, messages={'control/kernel_info_reply': 1, 'iopub/status': 5, 'shell/kernel_info_reply': 1}",
+        "elapsed_seconds": 0.052
+      },
+      "transport_events": []
+    }
+  ],
+  "cloud_resources": false,
+  "connection_interventions": {
+    "bridge_before": {
+      "process": {
+        "fds": 28,
+        "fd_soft_limit": 1048576
+      },
+      "iopub": {
+        "identity_tag": "3d05b78b87ad1bbc1600b5deb20991ed86d3289f9a8341501be3e86285a92312",
+        "endpoint_matches_current_kernel": true,
+        "identity_matches_session": true,
+        "registered_to_this_stream": true,
+        "socket_type": 2,
+        "closed": false,
+        "send_queue": 0,
+        "receiving": true,
+        "sending": false,
+        "io_state": 1,
+        "socket_events": 0
+      },
+      "shell": {
+        "identity_tag": "3d05b78b87ad1bbc1600b5deb20991ed86d3289f9a8341501be3e86285a92312",
+        "endpoint_matches_current_kernel": true,
+        "identity_matches_session": true,
+        "registered_to_this_stream": true,
+        "socket_type": 5,
+        "closed": false,
+        "send_queue": 0,
+        "receiving": true,
+        "sending": false,
+        "io_state": 1,
+        "socket_events": 2
+      },
+      "control": {
+        "identity_tag": "3d05b78b87ad1bbc1600b5deb20991ed86d3289f9a8341501be3e86285a92312",
+        "endpoint_matches_current_kernel": true,
+        "identity_matches_session": true,
+        "registered_to_this_stream": true,
+        "socket_type": 5,
+        "closed": false,
+        "send_queue": 0,
+        "receiving": true,
+        "sending": false,
+        "io_state": 1,
+        "socket_events": 2
+      },
+      "stdin": {
+        "identity_tag": "3d05b78b87ad1bbc1600b5deb20991ed86d3289f9a8341501be3e86285a92312",
+        "endpoint_matches_current_kernel": true,
+        "identity_matches_session": true,
+        "registered_to_this_stream": true,
+        "socket_type": 5,
+        "closed": false,
+        "send_queue": 0,
+        "receiving": true,
+        "sending": false,
+        "io_state": 1,
+        "socket_events": 2
+      }
+    },
+    "baseline_shell": {
+      "matched_reply": false,
+      "counts": {},
+      "kernel_counts": {}
+    },
+    "control_target_counts": {
+      "matched_reply": true,
+      "counts": {
+        "iopub/status": 1,
+        "control/kernel_info_reply": 1
+      },
+      "kernel_counts": {
+        "pr160_shell_thread_enabled": true,
+        "pr160_main_received": 0,
+        "pr160_shell_info_received": 0,
+        "pr160_router_received": 0,
+        "pr160_handler_received": 1,
+        "pr160_reply_attempts": 0
+      }
+    },
+    "shell_after_control": {
+      "matched_reply": false,
+      "counts": {
+        "iopub/status": 1
+      },
+      "kernel_counts": {}
+    },
+    "control_counts_after_shell": {
+      "matched_reply": true,
+      "counts": {
+        "iopub/status": 2,
+        "control/kernel_info_reply": 1
+      },
+      "kernel_counts": {
+        "pr160_shell_thread_enabled": true,
+        "pr160_main_received": 0,
+        "pr160_shell_info_received": 0,
+        "pr160_router_received": 0,
+        "pr160_handler_received": 2,
+        "pr160_reply_attempts": 1
+      }
+    },
+    "fresh_original_protocol": {
+      "matched_reply": true,
+      "counts": {
+        "iopub/status": 16,
+        "shell/kernel_info_reply": 1
+      },
+      "kernel_counts": {}
+    },
+    "healthy_counter_calibration": {
+      "matched_reply": true,
+      "counts": {
+        "iopub/status": 28,
+        "shell/kernel_info_reply": 11,
+        "control/kernel_info_reply": 1
+      },
+      "kernel_counts": {
+        "pr160_shell_thread_enabled": true,
+        "pr160_main_received": 1,
+        "pr160_shell_info_received": 1,
+        "pr160_router_received": 1,
+        "pr160_handler_received": 1,
+        "pr160_reply_attempts": 1
+      }
+    },
+    "fresh_diagnostic_protocol": {
+      "connected": true,
+      "shell_reply": true,
+      "control_reply": true,
+      "readiness": "probes=2, shell=True, iopub=True, matched_parents=5, messages={'control/kernel_info_reply': 1, 'iopub/status': 10, 'shell/kernel_info_reply': 1}",
+      "elapsed_seconds": 0.05
+    }
+  },
+  "server_stopped": true,
+  "seconds": 62.667,
+  "task_kernel_list_empty": true
+}
