@@ -1,0 +1,87 @@
+{
+  "observed_at": "2026-12-30T22:37:58.382661+00:00",
+  "merge": "d77b270b7829d8277f42172bfb3e7ba072a75ceb",
+  "reviewed_tree": "0dfa23a3cac57db4356a8e621acec3f76e977305",
+  "run": 52852115894,
+  "job": 163612108226,
+  "artifact": 18282868302,
+  "result": "failure; main CI is not cleared",
+  "kernel_transport": {
+    "reconnect_before_execute": 1,
+    "ready_after_reconnect": 0
+  },
+  "active_diagnostics": {
+    "actor": "bob",
+    "original_readiness_failed": true,
+    "resource_exit_code": 0,
+    "resources": {
+      "cpu.stat": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nice_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 219,
+        "nr_throttled": 17,
+        "system_usec": 571023,
+        "throttled_usec": 780433,
+        "usage_usec": 6022793,
+        "user_usec": 5451769
+      },
+      "memory.events": {
+        "high": 0,
+        "low": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "sock_throttled": 0
+      },
+      "pids.current": 26,
+      "pids.events": {
+        "max": 0
+      },
+      "pids.max": 128,
+      "process_groups": {
+        "kernel": {
+          "fds": 0,
+          "processes": 1,
+          "states": {},
+          "threads": 13
+        },
+        "other": {
+          "fds": 10,
+          "processes": 4,
+          "states": {
+            "R": 1,
+            "S": 2
+          },
+          "threads": 13
+        }
+      }
+    },
+    "fresh_hub_connection": {
+      "connected": true,
+      "shell_reply": true,
+      "control_reply": true,
+      "readiness": "probes=2, shell=True, iopub=True, matched_parents=6, messages={'control/kernel_info_reply': 1, 'iopub/status': 16, 'shell/kernel_info_reply': 1}",
+      "elapsed_seconds": 0.024
+    },
+    "direct_owned_backend": {
+      "connected": true,
+      "shell_reply": true,
+      "control_reply": true,
+      "readiness": "probes=2, shell=True, iopub=True, matched_parents=4, messages={'control/kernel_info_reply': 1, 'iopub/status': 22, 'shell/kernel_info_reply': 1}",
+      "elapsed_seconds": 0.083
+    }
+  },
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "conclusion": "One bounded replacement is insufficient; underlying shell-channel failure remains under diagnosis",
+  "same_commit_retry": false,
+  "privileged_dispatch": false,
+  "deployment": false
+}

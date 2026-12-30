@@ -1,5 +1,31 @@
 # Live Marimo dashboard publishing
 
+PR160 merged-main CI block — December30: the owner-approved source merge
+`d77b270b7829d8277f42172bfb3e7ba072a75ceb` preserves the reviewed tree, but
+its required native notebook check fails after both initial and replacement
+connections lack shell readiness. Fresh Hub/direct diagnostic connections work;
+no OOM/PID-limit event is recorded and owned-resource cleanup is complete.
+[Actual main CI block](evidence/research/dash006-kernel-transport-fix-2026-12-30/MERGED-MAIN-CI-BLOCK.json)
+and [owner source merge receipt](evidence/research/dash006-kernel-transport-fix-2026-12-30/OWNER-SOURCE-MERGE-RECEIPT.json).
+The one-replacement correction is insufficient to close the failure. Main CI is
+not cleared. No automatic retry, privileged workflow, GCP/client start, production
+deployment or full acceptance is authorized or claimed. Further shell-channel
+diagnosis is active; an isolated follow-up checkout is based on this merge.
+Earlier all-pass claims concern the PR61e4f5f set, not the failed main set.
+
+PR160 owner-approved source integration — December30: the owner approved the
+exact61e4f5f source-only decision in the frozen4713019 review. PR160 merged
+normally at`d77b270b7829d8277f42172bfb3e7ba072a75ceb`, preserving the approved
+tree`0dfa23a3cac57db4356a8e621acec3f76e977305` and reviewed parents.
+[Owner merge receipt](evidence/research/dash006-kernel-transport-fix-2026-12-30/OWNER-SOURCE-MERGE-RECEIPT.json).
+All50 PR checks/all12 first-attempt PR workflows passed; merged-main CI is now
+running and must clear before later privileged use. The kernel fixture fix is
+reproduced/validated; the separate earlier collaboration restore409 remains
+unexplained and did not recur in the instrumented PR attempt. No GCP/client start,
+private proposal, production deployment, budget increase or full owner acceptance
+is authorized or claimed. Remaining execution/client/release gates stay separate.
+Earlier source-approval/CI-pending states below are historical.
+
 PR160 source-only review ready — December30: exact head61e4f5f, tree
 `0dfa23a3cac57db4356a8e621acec3f76e977305`, has all50 checks and all12
 first-attempt PR workflows passing against unchanged main947456a. The actual

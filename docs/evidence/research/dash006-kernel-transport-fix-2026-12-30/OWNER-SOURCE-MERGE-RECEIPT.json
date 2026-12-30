@@ -1,0 +1,38 @@
+{
+  "observed_at": "2026-12-30T22:23:36.810898+00:00",
+  "pr": 160,
+  "github_receipt": {
+    "headRefOid": "61e4f5f46587884e3a45dba49d29f71e0f660ded",
+    "mergeCommit": {
+      "oid": "d77b270b7829d8277f42172bfb3e7ba072a75ceb"
+    },
+    "mergedAt": "2026-12-30T22:21:52Z",
+    "mergedBy": {
+      "id": "U_kgDOC-t4Mw",
+      "is_bot": false,
+      "login": "joshuamyers22",
+      "name": "Joshua Myers"
+    },
+    "state": "MERGED"
+  },
+  "reviewed_head": "61e4f5f46587884e3a45dba49d29f71e0f660ded",
+  "merge_tree": "0dfa23a3cac57db4356a8e621acec3f76e977305",
+  "parents": [
+    "947456adb45b2123df5d8245493b30de8dfa96c1",
+    "61e4f5f46587884e3a45dba49d29f71e0f660ded"
+  ],
+  "owner_decision": "Explicit source-only merge approval in current owner session after frozen review4713019",
+  "accepted_scope": [
+    "exact code integration",
+    "normal merged-main CI verification"
+  ],
+  "reviewed_prior_collaboration409": "Did not recur in61e4f5f CI; cause not established; source-only approval does not claim a fix",
+  "merge_method": "normal merge with exact-head match; no admin bypass",
+  "main_ci": "failed required native notebook readiness after one replacement; no retry or privileged use",
+  "new_execution_lease": false,
+  "production_or_client_qualification_start": false,
+  "private_proposal_or_deployment": false,
+  "budget_increase": false,
+  "full_owner_acceptance": false,
+  "main_ci_block_record": "MERGED-MAIN-CI-BLOCK.json"
+}
