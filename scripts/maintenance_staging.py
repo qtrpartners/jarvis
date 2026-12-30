@@ -14,6 +14,7 @@ from scripts import maintenance_publication as policy
 from scripts import maintenance_subject as subject
 
 RUNTIME = {"apache-airflow": "3.3.2", "pyarrow": "26.0.1"}
+LEGACY_HARNESS_SHA256 = "9c7dbd3c9cf62636d84c8bfc53493b88ec87617895e2f86c15af89d56c487516"
 
 
 def check_source(root: Path) -> None:
@@ -29,6 +30,10 @@ def check_source(root: Path) -> None:
         ["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"],
         check=True,
         capture_output=True,
+    )
+    policy.require(
+        policy.sha(root / "scripts/gcp_staging_integration.py") == LEGACY_HARNESS_SHA256,
+        "Legacy staging harness differs from frozen source",
     )
 
 
@@ -98,6 +103,16 @@ def validate_qualification(mode: str, run: dict, record: dict) -> None:
         and record.get("runner_runtime") == RUNTIME,
         "Qualification identity, source, runtime or subject differs",
     )
+    if mode == "integration":
+        policy.require(
+            record.get("application_harness_commit") == policy.SOURCE
+            and record.get("application_harness_sha256") == LEGACY_HARNESS_SHA256
+            and record.get("resource_contract") == "legacy-p43-bounded",
+            "Legacy application harness or resource contract differs",
+        )
+        from scripts.maintenance_legacy_staging import LIMITS
+
+        policy.require(record.get("execution_limits") == LIMITS, "Legacy execution limits differ")
     validate_payload(mode, run, record.get("evidence", {}))
 
 
@@ -127,6 +142,19 @@ def finalize(mode: str, evidence_dir: Path) -> dict:
         ),
         "evidence": payload,
     }
+    if mode == "integration":
+        from scripts.maintenance_legacy_staging import LIMITS
+
+        result.update(
+            {
+                "application_harness_commit": policy.SOURCE,
+                "application_harness_sha256": policy.sha(
+                    Path.cwd() / "scripts/gcp_staging_integration.py"
+                ),
+                "resource_contract": "legacy-p43-bounded",
+                "execution_limits": LIMITS,
+            }
+        )
     (evidence_dir / "maintenance-qualification.json").write_text(
         json.dumps(result, indent=2) + "\n"
     )

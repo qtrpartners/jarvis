@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from scripts import gcp_promotion as normal
+from scripts import maintenance_legacy_staging as legacy
 from scripts import maintenance_promotion as promotion
 from scripts import maintenance_runner as runner
 from scripts import maintenance_staging as staging
@@ -138,6 +139,15 @@ def qualification(mode):
         "lease_review": LEASE,
         "evidence": payload,
     }
+    if mode == "integration":
+        wrapper.update(
+            {
+                "application_harness_commit": subject.policy.SOURCE,
+                "application_harness_sha256": staging.LEGACY_HARNESS_SHA256,
+                "resource_contract": "legacy-p43-bounded",
+                "execution_limits": legacy.LIMITS,
+            }
+        )
     return run, wrapper
 
 
@@ -454,12 +464,14 @@ def test_maintenance_deployment_success_requires_all_role_runtime_readbacks(
     monkeypatch.setattr(staging, "check_runtime", lambda: staging.RUNTIME)
     monkeypatch.setattr(subject, "guard", lambda workflow, environment: None)
 
-    def deployed(path, evidence, *, manifest_validator, ssh_entrypoint):
+    def deployed(path, evidence, *, manifest_validator, ssh_entrypoint, batch_validator):
         manifest_validator(json.loads(path.read_text()))
         assert ssh_entrypoint.name == "maintenance_runner.py"
+        assert batch_validator is runner.legacy_batch_images
         (evidence / "deployment.json").write_text('{"result":"pass"}')
 
     monkeypatch.setattr(runner.deploy, "deploy", deployed)
+    monkeypatch.setattr(runner, "legacy_batch_images", lambda m, **kw: {"medium": "verified"})
     reference = f"{normal.TARGET_IMAGE}:{promotion.TAG}@{subject.recovery.DIGEST}"
 
     def read(role, command):
@@ -482,3 +494,111 @@ def test_maintenance_deployment_success_requires_all_role_runtime_readbacks(
     else:
         runner.main()
         assert set(json.loads(path.read_text())["runtime_readback"]) == set(runner.deploy.ROLES)
+
+
+def test_actual_frozen_staging_client_validates_without_new_jobs_modules(tmp_path):
+    source = (
+        Path(__file__).parents[1]
+        / "fixtures/maintenance-legacy-b36741c/gcp_staging_integration.py.txt"
+    )
+    target = tmp_path / "legacy.py"
+    target.write_bytes(source.read_bytes())
+    module = legacy.load_legacy(target)
+    from datetime import UTC, datetime
+
+    config = module.IntegrationConfig(
+        "qtr-jarvis-stage",
+        "us-central1",
+        "gs://stage-data",
+        "gs://stage-scratch",
+        "gs://stage-logs",
+        subject.REFERENCE,
+        subject.policy.SOURCE,
+        str(subject.VERIFICATION_RUN),
+        "research-stage-job@qtr-jarvis-stage.iam.gserviceaccount.com",
+        "123456789-1",
+        datetime.now(UTC),
+        tmp_path,
+    )
+    config.validate()
+
+    class Capture:
+        def run(self, command):
+            self.command = command
+
+    capture = Capture()
+    module.StagingIntegration(config, capture)._create_job()
+    command = legacy.bounded_create(capture.command, config.run_id)
+    assert command[command.index("--cpu") + 1] == "1"
+    assert command[command.index("--memory") + 1] == "1Gi"
+    assert command[command.index("--parallelism") + 1] == "1"
+    assert command[command.index("--task-timeout") + 1] == "600s"
+    assert command[command.index("--max-retries") + 1] == "0"
+
+
+@pytest.mark.parametrize("change", ["project", "image", "job", "retry", "timeout", "limits"])
+def test_legacy_task_wrapper_rejects_any_broader_execution(change):
+    command = [
+        "gcloud",
+        "run",
+        "jobs",
+        "create",
+        "jarvis-p43-123456789-1",
+        "--project",
+        "qtr-jarvis-stage",
+        "--region",
+        "us-central1",
+        "--image",
+        subject.REFERENCE,
+        "--service-account",
+        "research-stage-job@qtr-jarvis-stage.iam.gserviceaccount.com",
+        "--tasks",
+        "1",
+        "--max-retries",
+        "0",
+        "--task-timeout",
+        "600s",
+    ]
+    if change == "project":
+        command[command.index("--project") + 1] = "qtr-jarvis-prod"
+    elif change == "image":
+        command[command.index("--image") + 1] = "latest"
+    elif change == "job":
+        command[4] = "research-job"
+    elif change == "retry":
+        command[command.index("--max-retries") + 1] = "1"
+    elif change == "timeout":
+        command[command.index("--task-timeout") + 1] = "3600s"
+    else:
+        command += ["--memory", "32Gi"]
+    with pytest.raises(ValueError):
+        legacy.bounded_create(command, "123456789-1")
+
+
+@pytest.mark.parametrize("case", ["valid", "extra_class", "wrong_digest"])
+def test_legacy_production_inventory_is_exact_and_baseline_checked_before_start(monkeypatch, case):
+    inventory = [{"metadata": {"name": "research-job"}}]
+    if case == "extra_class":
+        inventory.append({"metadata": {"name": "research-job-small"}})
+    digest = subject.policy.BASE_IMAGE if case != "wrong_digest" else "sha256:" + "0" * 64
+    job = {
+        "spec": {
+            "template": {
+                "spec": {
+                    "template": {
+                        "spec": {
+                            "containers": [{"image": normal.TARGET_IMAGE + ":original@" + digest}]
+                        }
+                    }
+                }
+            }
+        }
+    }
+    monkeypatch.setattr(
+        runner.deploy, "output", lambda args: json.dumps(inventory if "list" in args else job)
+    )
+    if case == "valid":
+        assert set(runner.legacy_batch_images(manifest(), before=True)) == {"medium"}
+    else:
+        with pytest.raises(ValueError):
+            runner.legacy_batch_images(manifest(), before=True)

@@ -39,7 +39,6 @@ jobs:
       GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
       GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
       GCP_STAGING_JOB_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_JOB_SERVICE_ACCOUNT }}
-      GCP_STAGING_RESOURCE_ADMISSION: ${{ vars.GCP_STAGING_RESOURCE_ADMISSION }}
 
     steps:
       - name: Check out trusted resolver
@@ -62,8 +61,8 @@ jobs:
           mkdir -p "$harness"
           cp -R scripts "$harness/scripts"
           echo "MAINTENANCE_HARNESS=$harness" >> "$GITHUB_ENV"
-          echo "STAGING_HARNESS=$harness/scripts/gcp_staging_integration.py" >> "$GITHUB_ENV"
-          git rev-parse HEAD > "$harness/scripts/gcp_staging_integration.py.commit"
+          echo "STAGING_HARNESS=$harness/scripts/maintenance_legacy_staging.py" >> "$GITHUB_ENV"
+          git rev-parse HEAD > "$harness/scripts/maintenance_legacy_staging.py.commit"
 
       - name: Check out the released source exactly
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,7 +94,6 @@ jobs:
             GCP_STAGING_SCRATCH_URI GCP_STAGING_AIRFLOW_LOGS_URI
             GCP_STAGING_WIF_PROVIDER GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT
             GCP_STAGING_JOB_SERVICE_ACCOUNT
-            GCP_STAGING_RESOURCE_ADMISSION
           )
           for name in "${required[@]}"; do
             [[ -n "${!name:-}" ]] || {
@@ -189,7 +187,6 @@ jobs:
             --source-commit "${{ steps.release.outputs.release_commit }}" \
             --release-run-id "52819616152" \
             --job-service-account "$GCP_STAGING_JOB_SERVICE_ACCOUNT" \
-            --admission-config "$GCP_STAGING_RESOURCE_ADMISSION" \
             --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --logical-date "$logical_date" \
             --evidence-dir "$GITHUB_WORKSPACE/staging-evidence"

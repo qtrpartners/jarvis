@@ -181,6 +181,7 @@ def deploy(
     *,
     manifest_validator: Callable[[dict], None] = validate_manifest,
     ssh_entrypoint: Path | None = None,
+    batch_validator: Callable[[dict], dict[str, str]] | None = None,
 ) -> None:
     m = json.loads(manifest.read_text())
     manifest_validator(m)
@@ -272,20 +273,25 @@ def deploy(
         "All roles must converge on the reviewed digest",
     )
     ctl(["doctor", "all"], evidence / "doctor.log")
-    from jobs.common.resources import CATALOG, cloud_job_name
+    if batch_validator is not None:
+        batch_images = batch_validator(m)
+    else:
+        from jobs.common.resources import CATALOG, cloud_job_name
 
-    batch_images = {}
-    for class_name in CATALOG["classes"]:
-        name = cloud_job_name("research-job", class_name)
-        job = json.loads(
-            output(cloud("run", "jobs", "describe", name, f"--region={REGION}", "--format=json"))
-        )
-        image = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]["image"]
-        require(
-            image.endswith("@" + m["image"]["digest"]) and image.startswith(TARGET_IMAGE + ":"),
-            f"Batch class {class_name} image differs from the reviewed digest",
-        )
-        batch_images[class_name] = image
+        batch_images = {}
+        for class_name in CATALOG["classes"]:
+            name = cloud_job_name("research-job", class_name)
+            job = json.loads(
+                output(
+                    cloud("run", "jobs", "describe", name, f"--region={REGION}", "--format=json")
+                )
+            )
+            image = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]["image"]
+            require(
+                image.endswith("@" + m["image"]["digest"]) and image.startswith(TARGET_IMAGE + ":"),
+                f"Batch class {class_name} image differs from the reviewed digest",
+            )
+            batch_images[class_name] = image
     image = batch_images["medium"]
     duration = (datetime.now(UTC) - started).total_seconds()
     if m["operation"] == "rollback":

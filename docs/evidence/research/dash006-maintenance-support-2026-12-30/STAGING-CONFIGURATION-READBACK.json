@@ -1,0 +1,38 @@
+{
+  "observed_at": "2026-12-30T20:22:37.089518+00:00",
+  "environment": "staging",
+  "verified_nonsecret_bindings": {
+    "GCP_STAGING_PROJECT_ID": "qtr-jarvis-stage",
+    "GCP_STAGING_REGION": "us-central1",
+    "GCP_STAGING_DATA_URI": "gs://qtr-jarvis-stage-data-793552056690",
+    "GCP_STAGING_SCRATCH_URI": "gs://qtr-jarvis-stage-scratch-793552056690",
+    "GCP_STAGING_AIRFLOW_LOGS_URI": "gs://qtr-jarvis-stage-logs-793552056690",
+    "GCP_STAGING_WIF_PROVIDER": "projects/793552056690/locations/global/workloadIdentityPools/research-stage-github/providers/jarvis-stage",
+    "GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT": "research-stage-integration@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "GCP_STAGING_JOB_SERVICE_ACCOUNT": "research-stage-job@qtr-jarvis-stage.iam.gserviceaccount.com"
+  },
+  "count": 8,
+  "readback": "All8 exact through supported complete CLI; full environment contains21 variables",
+  "configuration_action": "Reapplied the eight intended canonical values using gh variable set; no variables deleted",
+  "initial_missing_variable_report": "Withdrawn: the initial API list returned only its first page of10 recovery variables",
+  "pre_update_values_confirmed_equal_from_prior_snapshot": [
+    "GCP_STAGING_PROJECT_ID",
+    "GCP_STAGING_WIF_PROVIDER"
+  ],
+  "other_pre_update_values_not_retained": [
+    "GCP_STAGING_AIRFLOW_LOGS_URI",
+    "GCP_STAGING_DATA_URI",
+    "GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT",
+    "GCP_STAGING_JOB_SERVICE_ACCOUNT",
+    "GCP_STAGING_REGION",
+    "GCP_STAGING_SCRATCH_URI"
+  ],
+  "normal_admission_attachment_present": true,
+  "normal_admission_attachment_modified": false,
+  "legacy_contract": "legacy-p43-bounded",
+  "iam_changes": false,
+  "secret_value_access": false,
+  "resource_start": false,
+  "workflow_dispatch": false,
+  "production_deployment": false
+}

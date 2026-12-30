@@ -1,0 +1,1 @@
+Exact repository-owned staging client from source b36741c9100ec5fb2f7cc23d29caa75add1e18da. SHA256 9c7dbd3c9cf62636d84c8bfc53493b88ec87617895e2f86c15af89d56c487516. Regression code only; no resource execution or approval authority.

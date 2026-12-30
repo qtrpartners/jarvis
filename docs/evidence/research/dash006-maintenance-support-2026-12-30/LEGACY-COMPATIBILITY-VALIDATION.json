@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-12-30T20:22:37.089518+00:00",
+  "frozen_source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "frozen_harness_sha256": "9c7dbd3c9cf62636d84c8bfc53493b88ec87617895e2f86c15af89d56c487516",
+  "legacy_configuration_parser": "Passed using actual frozen client and eight intended bindings; source tree checked",
+  "enforced_task_limits": {
+    "tasks": 1,
+    "parallelism": 1,
+    "cpu": "1",
+    "memory": "1Gi",
+    "timeout_seconds": 600,
+    "max_retries": 0
+  },
+  "current_production_inventory": [
+    "research-job"
+  ],
+  "observed_baseline_digest": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+  "production_admission_profile_present": false,
+  "scope": "Read-only resource metadata and software validation; no job, VM, restore or deployment execution"
+}

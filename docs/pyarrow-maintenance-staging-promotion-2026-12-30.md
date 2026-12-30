@@ -61,18 +61,36 @@ subsequent connections cannot accidentally load the older checkout's harness.
 
 The integration harness exercises the actual legacy-source DAGs against the
 immutable image, including output rows, controlled failure, remote logging and
-cleanup. The recovery harness restores to isolated temporary resources and uses
+cleanup. This image and checkout predate the newer admission/data-access modules.
+The trusted maintenance wrapper loads the exact frozen application staging client,
+checks its hash, and forces one task, parallelism one, 1 vCPU, 1 GiB, 600 seconds
+and zero retries. Qualification records the distinct `legacy-p43-bounded` contract
+and application-harness source/hash. It does not claim newer governed-admission
+qualification. The normal staging path keeps its mandatory admission attachment.
+The eight common staging variables are listed in the existing runbook; the
+maintenance path neither requires nor fabricates `GCP_STAGING_RESOURCE_ADMISSION`.
+
+The recovery harness restores to isolated temporary resources and uses
 that exact image for SQL/Airflow validation. Its evidence must identify a separate
 physical SQL target, a runnable instance, successful SQL and Airflow checks, all
 five exercises and all four cleanups. SQL measurements must satisfy the existing
 300-second RPO and 7,200-second RTO. Source databases, state and notebook disks
 retain the existing recovery safeguards.
 
+The eight canonical non-secret staging bindings were reapplied and verified
+through the complete supported CLI listing. An earlier missing-variable report
+was withdrawn because the initial API list was paginated. The existing admission
+attachment was not modified. The audit distinguishes the two values confirmed
+against the earlier snapshot from six whose pre-update values were not retained.
+No IAM change, secret-value access, resource start or privileged workflow occurred.
+[Configuration receipt](evidence/research/dash006-maintenance-support-2026-12-30/STAGING-CONFIGURATION-READBACK.json).
+[Actual legacy compatibility check](evidence/research/dash006-maintenance-support-2026-12-30/LEGACY-COMPATIBILITY-VALIDATION.json).
+
 The [read-only consumer proof](evidence/research/dash006-maintenance-support-2026-12-30/READONLY-CONSUMER-VALIDATION.json)
 uses the actual public verifier/artifact and fresh pinned Cosign. The
 [frozen-checkout interoperability proof](evidence/research/dash006-maintenance-support-2026-12-30/FROZEN-CHECKOUT-INTEROPERABILITY.json)
 checks the actual legacy source/tree and `ctl` selection. The focused local suite
-passes 216 tests, including real CLI controls and unchanged normal release,
+passes 226 tests, including real CLI controls and unchanged normal release,
 staging, recovery and deployment contracts. These are software/preparation
 results; live qualification and production execution remain pending.
 
@@ -103,8 +121,11 @@ the production reference.
 
 Deploy uses the existing stopped-notebook precondition, expected-current-digest
 checks, OS Login/IAP transport, verified pre-migration backup requirement,
-transactional `ctl` migration/deploy, all-role health and all batch-class digest
-checks. Cleanup retains its task marker/key scope and runs after partial failure.
+transactional `ctl` migration/deploy and all-role health. The observed legacy
+production inventory is exactly one `research-job`; its original baseline is
+checked before starting the notebook and its new digest is checked afterward.
+Any additional batch job blocks this repair pending scope review. Normal
+promotion retains its full resource-class catalogue checks. Cleanup retains its task marker/key scope and runs after partial failure.
 A separate successful maintenance deployment record requires actual running
 container readback on every role: Airflow 3.3.2, PyArrow 26.0.1 and Arrow C++ 26.0.1.
 

@@ -29,6 +29,43 @@ print(json.dumps(value,sort_keys=True))
 """
 
 
+def legacy_batch_images(m: dict, *, before: bool = False) -> dict[str, str]:
+    inventory = json.loads(
+        deploy.output(
+            deploy.cloud(
+                "run",
+                "jobs",
+                "list",
+                f"--region={deploy.REGION}",
+                "--format=json(metadata.name)",
+            )
+        )
+    )
+    policy.require(
+        [v.get("metadata", {}).get("name") for v in inventory] == ["research-job"],
+        "Legacy production job inventory changed; review the new scope",
+    )
+    job = json.loads(
+        deploy.output(
+            deploy.cloud(
+                "run",
+                "jobs",
+                "describe",
+                "research-job",
+                f"--region={deploy.REGION}",
+                "--format=json",
+            )
+        )
+    )
+    image = job["spec"]["template"]["spec"]["template"]["spec"]["containers"][0]["image"]
+    digest = m["expected_current_digest"] if before else m["image"]["digest"]
+    policy.require(
+        image.startswith(promotion.normal.TARGET_IMAGE + ":") and image.endswith("@" + digest),
+        "Legacy batch image differs from reviewed state",
+    )
+    return {"medium": image}
+
+
 def runtime_command(reference: str) -> str:
     policy.require(
         reference == f"{promotion.normal.TARGET_IMAGE}:{promotion.TAG}@{promotion.recovery.DIGEST}",
@@ -85,11 +122,13 @@ def main() -> None:
             m["execution_lease"] == os.environ.get("MAINTENANCE_LEASE_REVIEW"),
             "Production lease differs from the exact reviewed manifest",
         )
+        legacy_batch_images(m, before=True)
         deploy.deploy(
             args.manifest,
             args.evidence_dir,
             manifest_validator=promotion.validate_manifest,
             ssh_entrypoint=Path(__file__).resolve(),
+            batch_validator=legacy_batch_images,
         )
         reference = f"{promotion.normal.TARGET_IMAGE}:{promotion.TAG}@{promotion.recovery.DIGEST}"
         readback = {}
