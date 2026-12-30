@@ -1,5 +1,21 @@
 # Verified maintenance evidence and remaining production handoff
 
+Maintenance support checkpoint — December 30: [PR #169](https://github.com/qtrpartners/jarvis/pull/169)
+implements the frozen maintenance evidence consumer, bounded legacy staging,
+physical restore, private proposal and protected production promotion paths.
+Candidate `ee5056ec2b50b08dee7ae14f3003cad74b0f97b1` has 226 focused local tests
+passing; all 50 exact-head checks and all 12 PR workflows pass. [Exact source integration review](pyarrow-maintenance-support-merge-review-2026-12-30.md)
+records the source/tree, actual legacy interoperability and configuration audit.
+Source merge requires the named owner's exact approval after all 50 checks and
+all 12 PR workflows pass. No new execution lease, staging/restore run, private
+proposal, image copy or deployment has occurred. After source integration and
+merged-main CI, prepare fresh bounded execution leases and complete the separate
+protected reviews. Production exposure and full DASH-006 acceptance stay open.
+Recorded containment/risk-reduction deadline: 2026-12-31T01:19:15Z; verified
+remediation: 2027-01-02T01:19:15Z, unless an earlier receipt applies. The owner
+needs an execution/containment decision in time; source integration does not
+close the finding or extend these deadlines. Earlier checkpoints are historical.
+
 The approved merge and single evidence-verification run are complete. PR #168
 merged at `3de573c729be59abd2415a752c8fb89b599c8c8a`, tree
 `b8659f025d0d04eea873144368a16e9d4ad1a24d`; all 50 merged-main checks and all
@@ -39,7 +55,11 @@ runtime and scan evidence; it is not a new image test/scan, normal accepted
 publication, staging integration/restore drill, production deployment or full
 DASH-006 owner acceptance.
 
-## Next work requiring a reviewed implementation and execution plan
+## Historical next steps from the verification handoff
+
+The source implementation described above supersedes item 1 below; it awaits
+exact owner merge approval. Execution and production gates in items 2–4 remain
+open. No older preparation statement grants a live start.
 
 1. Prepare a maintenance-specific evidence consumer for the frozen schema-3
    record, actual successful verifier run and originally failed producer. The

@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-12-30T20:35:55.475478+00:00",
+  "historical_run": 50964592726,
+  "historical_run_url": "https://github.com/qtrpartners/jarvis/actions/runs/50964592726",
+  "historical_run_created_at": "2026-12-22T03:36:30Z",
+  "job_id": 157335019812,
+  "historical_values": {
+    "GCP_STAGING_AIRFLOW_LOGS_URI": "gs://qtr-jarvis-stage-logs-793552056690",
+    "GCP_STAGING_DATA_URI": "gs://qtr-jarvis-stage-data-793552056690",
+    "GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT": "research-stage-integration@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "GCP_STAGING_JOB_SERVICE_ACCOUNT": "research-stage-job@qtr-jarvis-stage.iam.gserviceaccount.com",
+    "GCP_STAGING_REGION": "us-central1",
+    "GCP_STAGING_SCRATCH_URI": "gs://qtr-jarvis-stage-scratch-793552056690"
+  },
+  "all_match_current_canonical_values": true,
+  "limitation": "Historical public job metadata is not an immediate pre-update snapshot; intervening changes cannot be excluded. The original pre-update uncertainty remains recorded.",
+  "unrelated_log_contents_retained": false,
+  "new_settings_changes": false,
+  "resource_start": false
+}
