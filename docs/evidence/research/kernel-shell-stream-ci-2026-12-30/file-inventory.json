@@ -1,0 +1,90 @@
+[
+  {
+    "sha": "5d87ef01f86ecdba50451df1493d85e345727dd9",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/installed-wheel-controls.json",
+    "status": "added",
+    "additions": 20,
+    "deletions": 0,
+    "changes": 20
+  },
+  {
+    "sha": "584541f205ad3e6b926dd2fb8571315ba29ceb11",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/linux-7.3.0-calibrated.json",
+    "status": "added",
+    "additions": 1032,
+    "deletions": 0,
+    "changes": 1032
+  },
+  {
+    "sha": "7a7d4a872b273025beb304807ddee9e0148b015e",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/linux-7.3.0-original-client.json",
+    "status": "added",
+    "additions": 1811,
+    "deletions": 0,
+    "changes": 1811
+  },
+  {
+    "sha": "dc385ef587a2f626506cb83ef77ee961b2afc259",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/linux-7.4.0-original-client.json",
+    "status": "added",
+    "additions": 10509,
+    "deletions": 0,
+    "changes": 10509
+  },
+  {
+    "sha": "c4279170d2c1cb02d2ece660a21c4a722d0a9f56",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/local-provenance.json",
+    "status": "added",
+    "additions": 23,
+    "deletions": 0,
+    "changes": 23
+  },
+  {
+    "sha": "2200903f88b6b95fb582f66f70021bb1931cec17",
+    "filename": "docs/evidence/research/kernel-shell-stream-2026-12-30/sha256.json",
+    "status": "added",
+    "additions": 7,
+    "deletions": 0,
+    "changes": 7
+  },
+  {
+    "sha": "6bfb82dc5089d228c16aafdb5ad77308ad8dbb53",
+    "filename": "docs/kernel-shell-stream-fix-2026-12-30.md",
+    "status": "added",
+    "additions": 70,
+    "deletions": 0,
+    "changes": 70
+  },
+  {
+    "sha": "2c1c7a069e41582de283a8bf2173d3f968bc1f03",
+    "filename": "pyproject.toml",
+    "status": "modified",
+    "additions": 1,
+    "deletions": 0,
+    "changes": 1
+  },
+  {
+    "sha": "1c3f01fb69452555441a45b33c6800d625218bf2",
+    "filename": "scripts/check-kernel-runtime.py",
+    "status": "added",
+    "additions": 20,
+    "deletions": 0,
+    "changes": 20
+  },
+  {
+    "sha": "e2cfd1da545035fd3eb78c5e346c2434f62b28fa",
+    "filename": "scripts/smoke-image.sh",
+    "status": "modified",
+    "additions": 6,
+    "deletions": 0,
+    "changes": 6
+  },
+  {
+    "sha": "5f7a51a1dcff311d22610537f78900531e0f69e4",
+    "filename": "uv.lock",
+    "status": "modified",
+    "additions": 8,
+    "deletions": 4,
+    "changes": 12
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "head": "453de160aeec6c0e0a1d02eb81a3f3fdb40937d6",
+  "test_merge": "2f76aee19492ccd8830dddf4917969300b9b5c7f",
+  "results": [
+    {
+      "role": "notebook",
+      "run": 52857773568,
+      "job": 163631341119,
+      "artifact": 18285760658,
+      "qualified": true,
+      "qualification_sha256": "0eea56f9951379e3b3d0cd4109d1b1f13016da203bbf188b3abea015eb621b30",
+      "runtime_source": "2f76aee19492ccd8830dddf4917969300b9b5c7f",
+      "image": "sha256:e1b2d053e0e3ad8c913f3e76b02c13f3c64d63cf108d34723ac2317a9c9d2e75",
+      "ipykernel": "7.4.0",
+      "pyarrow": "26.0.1",
+      "airflow": "3.4.0",
+      "version_evidence": "baked inventory hash matches collaboration full inventory",
+      "lock_hash": "d6ffc793132d9f82bf963ddfbb0d38e2cde1ecccba1a35fa46a88394a578c763",
+      "inventory_hash": "e37f7b611d7e9d576b979c6027bffe8e795929634474d7767211af524f38aab2",
+      "cleanup": {
+        "remaining_containers": 0,
+        "remaining_networks": 0,
+        "remaining_home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": {
+        "reconnect_before_execute": 0,
+        "ready_after_reconnect": 0
+      },
+      "restore_failure_state_present": false
+    },
+    {
+      "role": "collaboration",
+      "run": 52857773447,
+      "job": 163631340779,
+      "artifact": 18285740266,
+      "qualified": true,
+      "qualification_sha256": "34169d4bbc17069fd36f808b3cd543b9527e2009216198f8b15dcc1c48ebe820",
+      "runtime_source": "2f76aee19492ccd8830dddf4917969300b9b5c7f",
+      "image": "sha256:b5930ff27dcc1a606e94961e489e80b8cb9a8e04832e2160503cd4d285018e69",
+      "ipykernel": "7.4.0",
+      "pyarrow": "26.0.1",
+      "airflow": "3.4.0",
+      "version_evidence": "direct inventory",
+      "lock_hash": "d6ffc793132d9f82bf963ddfbb0d38e2cde1ecccba1a35fa46a88394a578c763",
+      "inventory_hash": "e37f7b611d7e9d576b979c6027bffe8e795929634474d7767211af524f38aab2",
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": null,
+      "restore_failure_state_present": false
+    }
+  ],
+  "historical_restore409": "did not recur; cause unresolved; no fix claimed",
+  "full_client_acceptance": false
+}

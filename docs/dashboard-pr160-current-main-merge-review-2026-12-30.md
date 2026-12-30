@@ -1,5 +1,20 @@
 # PR160 source integration review after kernel qualification repair
 
+Kernel follow-up source review ready — December 30: PR #160 is merged at
+`d77b270b7829d8277f42172bfb3e7ba072a75ceb`; its merged-main notebook CI
+failed. [PR #170](https://github.com/qtrpartners/jarvis/pull/170) at
+`453de160aeec6c0e0a1d02eb81a3f3fdb40937d6` applies the upstream ipykernel
+7.4.0 shell-stream correction. All 50 exact-head checks and all 12 first-attempt
+PR workflows pass; the tested merge tree matches. Both native kernel journeys
+and the three synthetic Linux dashboard browser slices pass with complete
+cleanup. [Exact source-only review](kernel-shell-stream-source-merge-review-2026-12-30.md)
+records the dependency change, local 1,500-connection no-fallback pass and remaining
+boundaries. Named owner approval for this new exact source candidate is pending.
+Main remains on the failed d77b270 set until an approved merge and passing main CI.
+The historical collaboration restore409 remains unexplained. Private-GCP/client,
+production remediation and full acceptance remain separate and open; no resource
+start, publication or deployment occurred. Earlier states below are historical.
+
 PR160 merged-main CI block — December30: the owner-approved source merge
 `d77b270b7829d8277f42172bfb3e7ba072a75ceb` preserves the reviewed tree, but
 its required native notebook check fails after both initial and replacement

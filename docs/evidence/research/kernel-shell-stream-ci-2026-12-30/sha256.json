@@ -1,0 +1,11 @@
+{
+  "collaboration-qualification.json": "34169d4bbc17069fd36f808b3cd543b9527e2009216198f8b15dcc1c48ebe820",
+  "dashboard-browser-results.json": "e3329004aa756621a7fa9ba87da4741c586b369ffe55e887a248f3fdac4d1835",
+  "dashboard-chrome-slice.json": "2300082054cc54bef91f0313c45d1c207413d8f5c39b4df5db26645929b071f1",
+  "dashboard-chromium-slice.json": "9be56909fe1e602bb2f01b2c232137b3272b2232760b00ccb6fb5693cd3de76d",
+  "dashboard-firefox-slice.json": "b5e321ba22f1c699a315f5bf6e3be2f86482d8e1272a020fe92ed7510d533645",
+  "exact-head-ci.json": "aad719a9cb9fe641da35514477fd7430bb8569efe0b26bf12b70cffb1ffb8cef",
+  "file-inventory.json": "e52bb3f4b60529a0f59c6b5f7b2ab6a46c8a5dd5dc6809b20b6752a7091b0b70",
+  "native-results.json": "9fa9231de8063bd44d431c60ea10487496fcd954a3a2d59d6710553ad4f79003",
+  "notebook-qualification.json": "0eea56f9951379e3b3d0cd4109d1b1f13016da203bbf188b3abea015eb621b30"
+}
