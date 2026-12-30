@@ -56,14 +56,30 @@ jobs:
         run: docker build -f docker/Dockerfile --build-arg CLOUD="$CLOUD" --build-arg PROFILE="$PROFILE" --build-arg VCS_REF="$GITHUB_SHA" -t profile:ci .
       - name: Verify immutable profile and runtime-only image
         run: |
-          docker run --rm --network none profile:ci python -m jobs.common.profiles verify
+          mkdir -p .runtime/profile-evidence
+          git rev-parse HEAD > .runtime/profile-evidence/checkout-commit.txt
+          git rev-parse HEAD^{tree} > .runtime/profile-evidence/checkout-tree.txt
+          docker image inspect --format '{{json .Id}}' profile:ci > .runtime/profile-evidence/image-id.json
+          docker image inspect --format '{{json .Architecture}}' profile:ci > .runtime/profile-evidence/architecture.json
+          docker run --rm --network none profile:ci python -m jobs.common.profiles verify > .runtime/profile-evidence/runtime-profile.json
           docker run --rm --network none profile:ci sh -c '! command -v gcc && command -v git && test "$(id -u)" = 50000'
       - name: Exercise CPU numerical contracts
         if: matrix.profile != 'gpu'
         run: docker run --rm --network none profile:ci python -m jobs.common.profiles exercise
       - name: Smoke all workload roles
-        env: {CLOUD: '${{ matrix.cloud }}'}
+        env:
+          CLOUD: ${{ matrix.cloud }}
+          JARVIS_ARROW_EVIDENCE_FILE: .runtime/profile-evidence/pyarrow-runtime.json
         run: scripts/smoke-image.sh profile:ci "$CLOUD"
+
+      - name: Retain exact image/profile and patched Arrow evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: patched-profile-${{ matrix.cloud }}-${{ matrix.profile }}-${{ github.sha }}
+          path: .runtime/profile-evidence/
+          retention-days: 30
+          if-no-files-found: warn
 
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         if: matrix.cloud == 'gcp' && matrix.profile == 'core'
