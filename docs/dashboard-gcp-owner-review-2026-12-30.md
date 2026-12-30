@@ -12,16 +12,21 @@ remain open.
 | Load/recovery boundaries | [Technical applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md): current functional/native registry evidence, historical fixed-host/physical RTO and live new snapshot writer | Accept the documented boundaries while keeping unmet full-acceptance gates open, or require additional specific evidence |
 | Security/merge | [PR160 review](dashboard-pr160-merge-review-2026-12-30.md): all50 checks and current GCP journeys pass, but new critical PyArrow alert245 remains | Security/platform remediation or explicit scoped disposition; named normal merge decision afterward |
 
-The earlier GCP grant is consumed. No further cloud start is authorized, despite
-1,401 seconds remaining under the10,800-second ceiling; USD2.65 cap remains. The
-selected isolated Parallels client is [prepared for a separate local resource
-decision](evidence/research/dash006-isolated-macos-vm-plan-2026-12-30/REVIEW.md), with
-no image download/VM creation yet. It changes neither host trust/proxy nor Windows.
+The earlier GCP grant remains consumed:9399/10800 seconds used, USD2.65 cap and no
+further start approved. The owner approved the separate isolated local lifecycle;
+its [completed result and cleanup](evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md)
+verify the installed/isolated guest and stopped/unregistered/detached retained
+state, but native adapter readiness was not established and no guest browser/GCP
+probe ran. That local lifecycle is consumed too. A new local start needs a fresh
+bounded review and passing storage/actual guest-control preflight. No further
+start, host setting change or Windows action is granted by this packet.
 
-Safari's local strict TLS and corrected native editor controls pass; manual
-session proxy routing is rejected, and private-GCP Safari qualification remains
-open. Host Safari remote automation restoration is still awaiting the owner's
-Disabled confirmation; all diagnostic listeners/backends are stopped.
+Safari's operator-local strict TLS and corrected native editor controls pass;
+manual session proxy routing is rejected. Private-GCP Safari remains open.
+Host remote automation is now owner-confirmed Disabled; task listeners/backends
+are stopped. Resource approval and the owner's setup/ready reports do not approve
+these operations/support documents, waive security findings, merge or grant full
+acceptance. The table's scoped document decisions remain pending.
 
 Final acceptance must later identify the accepted exact commit/image/configuration,
 supported OS/architecture/browser patches and support window, evidence bundle,

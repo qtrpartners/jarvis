@@ -1,0 +1,9 @@
+{
+  "recorded_at": "2026-12-30T02:06:38.994594+00:00",
+  "owner_answer": "approved",
+  "scope": "one bounded local Parallels lease from the immediately preceding request",
+  "review_commit": "dfd4a6150af8fa769034a246c41def9e3098a9ad",
+  "plan_sha256": "6459de7a1fdb36801f296139e0f9955ff598770868720d51b7eadb8213631865",
+  "does_not_confirm_host_Safari_disabled": true,
+  "does_not_record_document_or_security_acceptance": true
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-30T02:52:53.768982+00:00",
+  "host_settings_changed": false,
+  "native_guest_qualified": false,
+  "positive_TLS_title": true,
+  "untrusted_TLS_rejected": true,
+  "unlisted_CONNECT_denied": true,
+  "active_metrics": {
+    "proxy_denials": 1,
+    "proxy_connects": 2,
+    "bad_certificate_alerts": 1,
+    "bad_application_connections": 0,
+    "good_application_connections": 1
+  }
+}

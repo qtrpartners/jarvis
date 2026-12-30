@@ -1,0 +1,18 @@
+{
+  "verified_at": "2026-12-30T03:22:57.670901+00:00",
+  "task_VM_absent_from_registration": true,
+  "other_VM_IDs_and_states_unchanged": true,
+  "registered_VM_count": 2,
+  "task_image_detached": true,
+  "task_observer_absent": true,
+  "owned_fixture_listeners": {
+    "55067": "no_listener",
+    "54509": "no_listener"
+  },
+  "owned_python_workers_absent": true,
+  "task_SSH_private_key_removed": true,
+  "raw_temporary_license_capture_removed": true,
+  "host_free_bytes": 25572786176,
+  "GCP_starts": 0,
+  "no_other_VM_action": true
+}

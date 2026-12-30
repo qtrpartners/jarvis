@@ -10,7 +10,7 @@ production support. It changes no required cell and grants no waiver or resource
 |---|---|---|
 | macOS 15.1 ARM64 / Firefox 146.0.1, normal network preference | Full exact-candidate private-GCP journey PASS at46add40 | Maintained-version/support decision and owner acceptance |
 | macOS 15.1 ARM64 / signed Chrome 159.0.8154.113 | Full exact-candidate private-GCP journey PASS at46add40 | Maintained-version/support decision and owner acceptance |
-| macOS ARM64 / Safari 18.1 | Native strict capability negotiation, TLS rejection/positive controls and corrected shadow-editor/native Marimo component pass | Manual session proxy rejected; isolated-client routing/private CA proof and full GCP journey still required |
+| macOS ARM64 / Safari 18.1 | Native strict capability negotiation, TLS rejection/positive controls and corrected shadow-editor/native Marimo component pass | Manual session proxy rejected; isolated guest installed but adapter readiness blocked; native guest/private CA route proof and full GCP journey still required |
 | macOS Intel / declared Chrome, Firefox, Safari | Native host CLI CI passes; browser evidence unavailable | Native client/runner and browser journey; CLI is not browser acceptance |
 | Linux x86_64 / Chromium, Chrome, Firefox | Current-tree native functional/release/registry CI passes; full private-GCP Chrome/Firefox retain earlier dc6188a | Exact-source integration disposition or applicable fresh native evidence |
 | Linux ARM64 / declared browsers | Native host CLI CI passes | Native browser client/runner and applicable browser evidence |
@@ -62,3 +62,9 @@ new critical PyArrow baseline finding in the [merge review](dashboard-pr160-merg
 also blocks a full release recommendation pending remediation/security disposition.
 No full DASH-006 acceptance request is made while required cells/security gates
 remain open.
+
+The [local guest result](evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md)
+adds installation/isolation and host-fixture evidence only. It creates no new
+native browser pass or maintained-version support claim. The guest is stopped,
+unregistered and retained on detached bounded storage; host automation Disabled
+is confirmed. Another local/GCP start requires its own applicable resource grant.

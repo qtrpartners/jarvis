@@ -1,0 +1,9 @@
+{
+  "closed_at": "2026-12-30T03:30:26.772954+00:00",
+  "one_installation_lifecycle_consumed": true,
+  "VM_stopped_and_unregistered": true,
+  "storage_detached": true,
+  "no_additional_start_approved": true,
+  "native_guest_probe_executed": false,
+  "GCP_starts": 0
+}

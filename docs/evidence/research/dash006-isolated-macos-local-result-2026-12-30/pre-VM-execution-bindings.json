@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-12-30T02:27:56.152004+00:00",
+  "frozen_review_commit": "dfd4a6150af8fa769034a246c41def9e3098a9ad",
+  "source_runtime_head_unchanged": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "files": {
+    "plan.json": "6459de7a1fdb36801f296139e0f9955ff598770868720d51b7eadb8213631865",
+    "lease_guard.py": "ffe7331fbd828c5bd17958096e4582e4282995831bc8528b35464f137c06d691",
+    "watchdog.py": "04d314029c4e0ff63050584389a6c4dd2127a1fb243080c51c43e387f005d69a",
+    "observer.py": "9b5977fa60738b667448698c9928cae4b125bcb2e5c65c6dc54670e6b2735684",
+    "prepare_guest.py": "c846da033156e36d70f5ffbbc3985cd98c36532fd7f7aee9b758519228f5e0b6",
+    "install_observer.py": "ad7a0b5c43258cfe726df6a9912c337592dea00be7e691a201372feb0f68bbfa",
+    "cleanup_guest.py": "7c0b6ef9aa9be51482a2f687049353b030422ef5022e66cd3206920ee93a08a3",
+    "RestoreMetadata.executed.m": "ac0faa066ae387cc1e854898e8658df91b65d66302ed3cb51bb50bb8cd9e8fbb",
+    "test_lease.py": "3af6de03184f33fb86d6dfae02399940458d38323da5bdc123b63392c874171a",
+    "test_prepare_guest.py": "be0899f3ea21d3b2eb7a55ee280ac08548c866cccd85736867f1a9efe16eaecc",
+    "test_cleanup_scope.py": "3fc7d55aa73ccf742c5c9682648567694b58e7dd9d46c164dc7f7ddc495dfcc6"
+  },
+  "VM_created": false,
+  "GCP_starts": 0
+}

@@ -1,0 +1,16 @@
+{
+  "errorCode": 10004,
+  "errorDomain": "VZErrorDomain",
+  "errorChain": [
+    {
+      "code": 10004,
+      "mentionsUnsupported": 0,
+      "domain": "VZErrorDomain",
+      "mentionsNetwork": 0,
+      "mentionsEntitlement": false
+    }
+  ],
+  "VMCreated": false,
+  "image_download_verified_before_metadata_read": true,
+  "original_failure_formatter_download_flag_was_not_transfer_state": true
+}

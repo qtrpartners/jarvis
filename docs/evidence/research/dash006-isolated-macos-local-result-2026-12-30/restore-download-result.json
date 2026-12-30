@@ -1,0 +1,11 @@
+{
+  "completed_at": "2026-12-30T02:30:13.778373+00:00",
+  "download_seconds": 1331.9520469580311,
+  "bytes": 15738221177,
+  "sha256": "62aad6a3849eca5f368dc6768356f7d9a939f05463989d18c04d36990dec105a",
+  "official_Apple_HTTP_status": 200,
+  "host_free_bytes": 49331195904,
+  "VM_created": false,
+  "GCP_starts": 0,
+  "verified": true
+}

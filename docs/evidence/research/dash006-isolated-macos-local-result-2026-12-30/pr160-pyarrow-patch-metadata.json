@@ -1,0 +1,54 @@
+{
+  "retrieved_at": "2026-12-30T02:20:32.179891+00:00",
+  "source": "https://pypi.org/pypi/pyarrow/26.0.1/json",
+  "package": "pyarrow",
+  "version": "26.0.1",
+  "requires_python": ">=3.11",
+  "requires_dist": null,
+  "CPython312_wheel_metadata": [
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-macosx_12_0_arm64.whl",
+      "size": 37290209,
+      "sha256": "217497a51fd41abb74502ba2f4900872e0944c226945c02ee8a1cb4f81df3392",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-macosx_12_0_x86_64.whl",
+      "size": 39757493,
+      "sha256": "a2c5e9cec45b318917b630dc040cf197aef624d94866ab2c8e709708057123d2",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_aarch64.whl",
+      "size": 51818506,
+      "sha256": "6c18167774fb599d42444b7ac558a893d49e750fb14232b538955e6f0d1d51ea",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "size": 55043763,
+      "sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-musllinux_1_2_aarch64.whl",
+      "size": 55438656,
+      "sha256": "40aea57ab8bd3cf35a11e604cd7d0c7436dc90d1ce9b88b6711ef2f1a232968e",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-musllinux_1_2_x86_64.whl",
+      "size": 58625736,
+      "sha256": "73534fbda7f73cab0791b569b93112d4c9e1546cedd0f309d1f69889beb6a08f",
+      "yanked": false
+    },
+    {
+      "filename": "pyarrow-26.0.1-cp312-cp312-win_amd64.whl",
+      "size": 29078866,
+      "sha256": "9379f0d1056cad6866c4697aec83a15830202ec7e0bd52f8bd508b316260fa61",
+      "yanked": false
+    }
+  ],
+  "wheel_bodies_downloaded": false,
+  "source_or_lock_changed": false
+}

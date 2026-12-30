@@ -1,0 +1,17 @@
+{
+  "download_seconds": 1331.9520469580311,
+  "download_limit_seconds": 1800,
+  "conservative_guest_lifecycle_seconds": 2736.369467020035,
+  "guest_work_limit_seconds": 3600,
+  "cleanup_to_detach_seconds": 210.63359594345093,
+  "cleanup_including_independent_readback_seconds": 283.75594902038574,
+  "cleanup_limit_seconds": 300,
+  "retained_allocated_bytes": 38468386816,
+  "retained_volume_cap_bytes": 47244640256,
+  "local_installation_starts_consumed": 1,
+  "further_local_starts_approved": 0,
+  "GCP_starts_added": 0,
+  "GCP_aggregate_usage_seconds_unchanged": 9399,
+  "GCP_ceiling_seconds_unchanged": 10800,
+  "incremental_client_plan_cap_USD_unchanged": 2.65
+}

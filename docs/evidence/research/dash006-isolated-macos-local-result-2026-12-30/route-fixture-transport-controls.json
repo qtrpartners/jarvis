@@ -1,0 +1,13 @@
+{
+  "positive_TLS": true,
+  "negative_TLS": true,
+  "unlisted_CONNECT_denied": true,
+  "native_guest_test": false,
+  "metrics": {
+    "proxy_denials": 1,
+    "proxy_connects": 2,
+    "bad_certificate_alerts": 1,
+    "bad_application_connections": 0,
+    "good_application_connections": 1
+  }
+}

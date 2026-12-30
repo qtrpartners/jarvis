@@ -53,6 +53,16 @@ Do not relabel the completed old-image functional evidence as a patched-runtime
 qualification. A patched lock/image changes the qualified baseline and requires
 its applicable checks and qualification. No exploit or vulnerability replay was run.
 
+Static follow-up matches the candidate lock to the base-image source lock and the
+qualified profile lock: all have SHA256
+`a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c`, pinning
+PyArrow25.0.1. The Docker recipe installs that frozen root lock and the core profile
+requires PyArrow. Source has normal Parquet reads through PyArrow; the Snappy
+writer default does not establish that other compressed inputs cannot reach the
+reader. This is stronger static provenance, not a new read of the actual image's
+installed package inventory or proof of advisory reachability. Remediation and
+the release hold remain open; no code, lock or image was changed.
+
 Four other open medium alerts concern Bleach, Pillow (two manifests) and Airflow
 connection-extra redaction. They remain inherited owner/security tracking items;
 none is dismissed here. No dependency is changed by this review.
@@ -66,3 +76,9 @@ and make the normal code-integration decision. A decision to integrate the code
 separately would not promote the vulnerable baseline or waive remaining browser,
 capacity/physical-recovery or full owner-acceptance gates. The recommended full
 release state remains blocked; no final owner acceptance request is made here.
+
+The [isolated Safari client attempt](evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md)
+installed the guest but did not reach verified native browser control; it adds no
+GCP/browser acceptance claim. Cleanup is independently verified. Candidate source
+remains46add40, all50 checks pass and zero formal reviews remain. The security and
+named owner merge/release dispositions above are unchanged.

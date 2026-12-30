@@ -1,0 +1,23 @@
+{
+  "vm_uuid": "1e8aab58-3e9c-4f6f-b951-8970aa5c42ba",
+  "checks": {
+    "cpu_count": true,
+    "memory": true,
+    "CPU_automatic_sizing_off": true,
+    "memory_automatic_sizing_off": true,
+    "host_location_off": true,
+    "camera_automatic_sharing_off": true,
+    "host_folders_off": true,
+    "host_defined_sharing_off": true,
+    "shared_profile_off": true,
+    "host_apps_off": true,
+    "guest_apps_off": true,
+    "smart_mount_off": true,
+    "clipboard_off": true,
+    "cloud_off": true,
+    "shared_NAT_network": true,
+    "automatic_start_off": true,
+    "stopped": true
+  },
+  "all_pass": true
+}

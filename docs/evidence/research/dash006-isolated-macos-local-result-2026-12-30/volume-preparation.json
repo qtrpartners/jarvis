@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-30T02:07:32.831542+00:00",
+  "mountpoint": "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-isolated-macos-storage-20261230/mount",
+  "device": "disk5s1",
+  "volume_bytes": 47034884096,
+  "volume_free_bytes": 46928683008,
+  "host_free_bytes": 65394577408,
+  "VM_created": false,
+  "VM_started": false,
+  "GCP_starts": 0
+}

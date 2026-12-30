@@ -1,0 +1,27 @@
+{
+  "prepared_at": "2026-12-30T02:14:33.533834+00:00",
+  "source_head": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "image_base_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "current_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "image_base_source_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "same_lock": true,
+  "pyarrow_locked_version": "25.0.1",
+  "core_profile_requires_pyarrow": true,
+  "frozen_Dockerfile_installs_root_lock": true,
+  "actual_qualified_image_installed_package_inventory_read_this_session": false,
+  "static_inventory_is_not_runtime_exposure_proof": true,
+  "normal_source_reads_use_pyarrow": [
+    "jobs/common/storage.py:read_parquet",
+    "jobs/common/data_access/client.py",
+    "jobs/common/research/runner.py"
+  ],
+  "write_parquet_defaults_to_snappy": true,
+  "snappy_writer_does_not_prove_other_compressed_inputs_unreachable": true,
+  "no_exploit_or_untrusted_sample_run": true,
+  "next_steps": [
+    "Read exact artifact existing SBOM/baked inventory without starting GCP if available",
+    "Prepare patched26.0.1 lock and compatible per-platform wheels in a separate candidate",
+    "Run applicable storage/data-access/research and dashboard CI; build/sign new image and requalify its exact digest",
+    "Retain prior functional pass as evidence of its original image only"
+  ]
+}

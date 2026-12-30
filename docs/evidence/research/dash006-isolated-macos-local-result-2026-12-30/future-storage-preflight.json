@@ -1,0 +1,9 @@
+{
+  "scope": "not an approval or a ready next lease",
+  "host_free_readback_bytes": 25572786176,
+  "maximum_remaining_image_growth_bytes": 8776253440,
+  "reserved_host_free_bytes": 17179869184,
+  "required_free_for_worst_case_growth_bytes": 25956122624,
+  "shortfall_at_final_readback_bytes": 383336448,
+  "new_start_ready": false
+}

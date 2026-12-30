@@ -1,0 +1,32 @@
+{
+  "vm_uuid": "1e8aab58-3e9c-4f6f-b951-8970aa5c42ba",
+  "controls": {
+    "cpu_count": true,
+    "memory": true,
+    "CPU_automatic_sizing_off": true,
+    "memory_automatic_sizing_off": true,
+    "host_location_off": true,
+    "camera_automatic_sharing_off": true,
+    "host_folders_off": true,
+    "host_defined_sharing_off": true,
+    "shared_profile_off": true,
+    "host_apps_off": true,
+    "guest_apps_off": true,
+    "smart_mount_off": true,
+    "clipboard_off": true,
+    "cloud_off": true,
+    "shared_NAT_network": true,
+    "automatic_start_off": true,
+    "stopped": true
+  },
+  "VM_bundle_allocated_bytes": 60014592,
+  "volume_free_bytes": 31114248192,
+  "host_free_bytes": 49264472064,
+  "VM_booted": false,
+  "all_required_controls_verified": true,
+  "at": "2026-12-30T02:34:21.054125+00:00",
+  "final_preboot_readback_passed": true,
+  "single_plain_sparse_disk_logical_MiB": 65536,
+  "disk_path_under_owned_VM": true,
+  "guest_automounts_disabled": true
+}

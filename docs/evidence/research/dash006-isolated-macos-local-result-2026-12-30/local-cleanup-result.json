@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-12-30T03:18:13.914952+00:00",
+  "vm_uuid": "1e8aab58-3e9c-4f6f-b951-8970aa5c42ba",
+  "GCP_starts": 0,
+  "guest_stopped_verified": true,
+  "retained_guest_home": "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-isolated-macos-storage-20261230/mount/VMs/jarvis-dash006-safari-20261230.macvm/",
+  "task_guest_unregistered_verified": true,
+  "task_observer_plist_absent": true,
+  "task_observer_unloaded_verified": true,
+  "task_volume_unmounted": true,
+  "retained_sparsebundle": "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-isolated-macos-storage-20261230/qualification.sparsebundle",
+  "retained_sparsebundle_allocated_bytes": 38468386816,
+  "completed_at": "2026-12-30T03:21:44.548508+00:00",
+  "cleanup_elapsed_seconds": 210.63359594345093
+}

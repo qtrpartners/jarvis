@@ -1,5 +1,23 @@
 # DASH-006 GCP client qualification and owner handoff
 
+Current checkpoint — December30 UTC: the [approved isolated Parallels attempt](
+evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md) downloaded
+and verified the Apple image, corrected the metadata helper entitlement, and
+installed the task guest with fixed2-CPU/4GiB resources and disabled host sharing.
+**Native guest Safari qualification did not run:** its adapter never supplied
+verified readiness before the prepared startup gate closed. Host-side TLS/proxy
+fixture controls pass; they are not a guest browser pass. All task resources are
+stopped/unregistered, the observer/listeners removed, and35.8GiB of bounded guest/
+installer storage retained unmounted. Independent cleanup completed within the
+original300s reservation, with the other two VM registrations/states unchanged.
+Host Safari automation is owner-confirmed Disabled; host trust/proxy/DNS/firewall
+unchanged. The one local lifecycle is consumed; no additional local or GCP start
+is approved. A new local lease needs actual bootstrap handoff and fresh storage
+headroom preflight. GCP remains9399/10800s,USD2.65; PR160 is unchanged46add40,
+all50 checks pass, draft/unmerged with zero formal reviews. Critical PyArrow,
+remaining client/support cells and scoped/full owner decisions remain open.
+Earlier checkpoints below are historical.
+
 Current checkpoint — December30 UTC: Safari18.1 local strict TLS and the corrected
 native Marimo editor check **pass**; the tested manual session proxy is rejected,
 so private-GCP Safari routing/qualification remains open. The [controlled result](

@@ -1,0 +1,12 @@
+{
+  "source": "Apple VZMacOSRestoreImage.loadFileURL",
+  "build": "24B83",
+  "minimumCPUCount": 2,
+  "minimumMemoryBytes": 4294967296,
+  "VMCreated": false,
+  "downloadURL": "file:///Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-isolated-macos-storage-20261230/mount/UniversalMac_15.1_24B83_Restore.ipsw",
+  "imageDownloaded": 1,
+  "OS": "15.1.0",
+  "restoreImageSupported": true,
+  "hardwareModelSupported": true
+}

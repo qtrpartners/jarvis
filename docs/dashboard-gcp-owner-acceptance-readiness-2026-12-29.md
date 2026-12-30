@@ -1,5 +1,23 @@
 # DASH-006 owner acceptance readiness — December30 UTC
 
+Current checkpoint — December30 UTC: the [approved isolated Parallels attempt](
+evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md) downloaded
+and verified the Apple image, corrected the metadata helper entitlement, and
+installed the task guest with fixed2-CPU/4GiB resources and disabled host sharing.
+**Native guest Safari qualification did not run:** its adapter never supplied
+verified readiness before the prepared startup gate closed. Host-side TLS/proxy
+fixture controls pass; they are not a guest browser pass. All task resources are
+stopped/unregistered, the observer/listeners removed, and35.8GiB of bounded guest/
+installer storage retained unmounted. Independent cleanup completed within the
+original300s reservation, with the other two VM registrations/states unchanged.
+Host Safari automation is owner-confirmed Disabled; host trust/proxy/DNS/firewall
+unchanged. The one local lifecycle is consumed; no additional local or GCP start
+is approved. A new local lease needs actual bootstrap handoff and fresh storage
+headroom preflight. GCP remains9399/10800s,USD2.65; PR160 is unchanged46add40,
+all50 checks pass, draft/unmerged with zero formal reviews. Critical PyArrow,
+remaining client/support cells and scoped/full owner decisions remain open.
+Earlier checkpoints below are historical.
+
 Current checkpoint — December30 UTC: Safari18.1 local strict TLS and the corrected
 native Marimo editor check **pass**; the tested manual session proxy is rejected,
 so private-GCP Safari routing/qualification remains open. The [controlled result](
@@ -58,7 +76,7 @@ native macOS clients. Original failures and scoped historical passes remain reta
 | Candidate CI |All50 PASS at46add40; standard macOS26 passes, original prototype failure and single passing retry retained. Paid Mac activation variable absent; dormant scoped workflow conditional remains |Maintainer/release review|
 | Native macOS default Firefox |[Current46add40 full private-GCP PASS](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md),146.0.1/macOS15.1 ARM64, full400s window and unchanged network preference, all reopening/revocation/cleanup gates pass |Technical cell complete; owner/version support decision pending|
 | Native macOS actual Chrome |[Current46add40 full private-GCP PASS](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md), signed159.0.8154.113/macOS15.1 ARM64, full400s window, all journey/cleanup gates pass; historical500 failure retained with original stack unavailable |Technical cell complete; owner/version support decision pending|
-| Safari18.1 |Local strict TLS and corrected native editor PASS; tested session proxy rejected; private GCP unqualified. Isolated Parallels plan awaiting resource decision; host automation Disabled confirmation pending |Maintainer routing prerequisites; owner resource/version/restoration decisions|
+| Safari18.1 |Operator local TLS/editor PASS; session proxy rejected. Isolated guest installed and retained, adapter readiness blocked; no native guest/GCP probe. Host automation Disabled confirmed |Maintainer verified guest control/routing; fresh bounded local lease and storage preflight; owner support decision|
 | macOS Intel / Linux ARM64 |CLI CI is narrower than native dashboard browsers; browser cells untested |Maintainer/operations: suitable native clients/runners and applicable tests|
 | Linux x86_64 scope |Current46add40 native Linux CI passes; complete private-GCP Chrome/default Firefox retain earlier dc6188a controller |Maintainer/reviewer: resolve exact-source integration boundary|
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|

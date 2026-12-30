@@ -12,7 +12,11 @@ Use the trusted private HTTPS Hub origin and your individual Hub login. Open the
 stable app URL through `ctl dashboard open APP_ID`. Each viewer has independent,
 ephemeral widget/Python state. A copied URL supplies no permission. Stop and retain
 bounded error metadata if normal TLS verification fails; certificate exceptions
-do not qualify a browser. Safari's trust/proxy prerequisites remain unresolved.
+do not qualify a browser. Safari18.1 local strict TLS and the corrected native
+editor check now pass; the tested manual session proxy is rejected. Private-GCP
+CA trust/routing and the full Safari journey remain unresolved. The isolated
+Parallels preparation uses guest-only routing/trust; operator trust/proxy stay
+unchanged. Keep measured old browser snapshots separate from maintained support.
 
 An update invalidates previous viewer sessions. Reopen the stable app URL and
 expect fresh widget state; do not reuse a retired session route. Rollback performs
@@ -95,5 +99,15 @@ another resource action. Never restart merely to inspect a failed run. Escalate
 an unresolved snapshot, resource residue, source mismatch or exhausted allowance
 to Joshua Myers with safe evidence and the remaining budget. Keep Safari remote
 automation Disabled outside an expressly approved Safari run. Windows remains
-owner-held. Browser/OS support scope, guide approval, merge and full owner acceptance
+owner-held. The critical inherited PyArrow dependency alert in the
+[merge review](dashboard-pr160-merge-review-2026-12-30.md) also requires exact
+artifact/security remediation or scoped disposition before release acceptance.
+Browser/OS support scope, guide approval, merge and full owner acceptance
 are separate decisions in the [readiness packet](dashboard-gcp-owner-acceptance-readiness-2026-12-29.md).
+
+The [isolated client result](evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md)
+retains an installed task guest after a blocked adapter handoff; it is unregistered
+before its storage is detached. A setup/ready confirmation is not a replacement
+for live guest identity, reachable driver and strict native-browser evidence.
+Do not restart it under the consumed installation grant. Host automation Disabled
+is confirmed and the host fixture/observer cleanup is independently verified.

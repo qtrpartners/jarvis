@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-30T03:18:13.914952+00:00",
+  "status": "blocked-before-native-guest-probe",
+  "reason": "Guest adapter startup window closed without a reachable port, host key or native metadata receipt",
+  "VM_installation_verified": true,
+  "VM_isolation_verified": true,
+  "Apple_restore_SHA256_verified": true,
+  "host_side_fixture_controls_pass": true,
+  "guest_native_probe_executed": false,
+  "guest_native_readiness_received": false,
+  "guest_host_key_received": false,
+  "GCP_starts": 0,
+  "host_trust_proxy_DNS_changes": false,
+  "host_Safari_automation_disabled_owner_confirmed": true,
+  "no_automatic_retry": true
+}

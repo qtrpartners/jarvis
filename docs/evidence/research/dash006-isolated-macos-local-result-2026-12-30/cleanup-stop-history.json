@@ -1,0 +1,8 @@
+{
+  "initial_force_stop_exit": 255,
+  "initial_error_body_retained": false,
+  "independent_state_after_initial_error": "stopping",
+  "subsequent_force_stop_exit": 0,
+  "terminal_stopped_readback_then_unregister_and_detach": true,
+  "original_cleanup_window_not_reset": true
+}

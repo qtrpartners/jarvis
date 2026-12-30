@@ -1,0 +1,16 @@
+{
+  "bootstrap_sha256": "335aab0dc0cf502111fd2e972ea971135728c028185727ecc935194d020332e1",
+  "proxy_port": 54509,
+  "deadline_epoch": 1798601768.179041,
+  "host_settings_changed": false,
+  "guest_only_changes": [
+    "test_CA",
+    "temporary HTTP/HTTPS proxy",
+    "Safari remote automation",
+    "temporary key-only SSH port-forward restricted to SafariDriver loopback port"
+  ],
+  "no_shell_sessions_or_password_auth": true,
+  "no_GCP_starts": true,
+  "shell_syntax_check_pass": true,
+  "sshd_parse_only_pass": true
+}

@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-30T02:32:39.853539+00:00",
+  "confirmed_prior_failure": "Required virtualization entitlement missing; installation service connection unavailable",
+  "SDK_header_requires_entitlement": true,
+  "task_helper_only": true,
+  "ad_hoc_signature": true,
+  "entitlements": {
+    "com.apple.security.virtualization": true
+  },
+  "binary_sha256_after": "88c29e091bdec1548579ac5ea757bc931eac8ca548c3ff076b6f288fdbdedc81",
+  "host_trust_proxy_DNS_changes": false,
+  "GCP_starts": 0,
+  "signed_helper_metadata_load_passed": true,
+  "VM_booted": false,
+  "first_signature_display_parse_error": "codesign modern display is human-readable; raw plist extraction verified separately",
+  "no_second_VM_creation": true
+}

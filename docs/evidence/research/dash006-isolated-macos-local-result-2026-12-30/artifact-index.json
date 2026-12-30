@@ -1,0 +1,267 @@
+{
+  "prepared_at": "2026-12-30T03:33:25.592988+00:00",
+  "files": {
+    "EXECUTION-TESTS.txt": {
+      "sha256": "e613e5a325046127e3caf751b04b2b94c04110f01b976e46a70052cabbd11c71",
+      "bytes": 260
+    },
+    "PR160-status.json": {
+      "sha256": "8836f7e0d2cc3f925ce75ccd67abd7df3b16a73a07baaa3ea50e529818430055",
+      "bytes": 173
+    },
+    "REVIEW.md": {
+      "sha256": "ef82ca39d90fc0c61fafea2453db52b698b9b13db83d15f5405f1445062be955",
+      "bytes": 6729
+    },
+    "RestoreMetadata.diagnostic.m": {
+      "sha256": "4e314d080651ab23c6204a9564f5cddb74bbbb928e79e581342bb19409ddadfd",
+      "bytes": 3106
+    },
+    "RestoreMetadata.executed.m": {
+      "sha256": "ac0faa066ae387cc1e854898e8658df91b65d66302ed3cb51bb50bb8cd9e8fbb",
+      "bytes": 2888
+    },
+    "cleanup-force-stop-diagnostic.json": {
+      "sha256": "a47dd6121fcd32919ce44752c9a9ce635a8895da1b0676d2949ff5851230f608",
+      "bytes": 102
+    },
+    "cleanup-stop-history.json": {
+      "sha256": "8cb3797cc99b995eb5f4d30838b5190b8e3d56b55d38abec49b34aa4c39ac922",
+      "bytes": 276
+    },
+    "cleanup-window.json": {
+      "sha256": "21cd6301f3f53a181240ac7340aaf77659212cd138def3c8111ecf02b9b45228",
+      "bytes": 110
+    },
+    "cleanup_guest.py": {
+      "sha256": "32cbd653c8667cbd078dc018661c2da772b2003f5ef0ac8109ddb663b2fc4e71",
+      "bytes": 5845
+    },
+    "configure_guest.py": {
+      "sha256": "ae363cc9e686cc054aed430112f09883a53e9a7fdff216ee171378b901c073a5",
+      "bytes": 5279
+    },
+    "create_local_volume.py": {
+      "sha256": "e0a37d640eb9c6bddf675eadfeada86d197b6e8d91c8e0d3dde266f279360d89",
+      "bytes": 1674
+    },
+    "download_restore.py": {
+      "sha256": "609fc9dedb6797b0443ecfdaaa6d5e6af52b88f58f0637157b86caf3985fd8ea",
+      "bytes": 2397
+    },
+    "first-boot-command-result.json": {
+      "sha256": "8d82136693f37350841b30e0eb0d013954fb3db46ad9d9c0077dfc32a698ecd3",
+      "bytes": 121
+    },
+    "future-storage-preflight.json": {
+      "sha256": "ceb545d26e3ca096dbf9ced672828ed76303e2e7e2e73a8c2f67530c28aa8a7b",
+      "bytes": 333
+    },
+    "guest-bootstrap-review.json": {
+      "sha256": "91fbde8f11e7a84426fb4546dcc0fd2500f2e9857b1ea1369aa7bec89ef81f16",
+      "bytes": 522
+    },
+    "guest-bootstrap.template.sh": {
+      "sha256": "865b280c93e9403a633eb254ed4322b0117c5fcfe7fbc72336cdd33cd2ccc7ab",
+      "bytes": 6317
+    },
+    "guest-instructions-cleanup.json": {
+      "sha256": "c284759b8c893adcfda76b11a43db1d63ccf57b399dd8ae404b29f3824f57072",
+      "bytes": 25
+    },
+    "guest_instructions.py": {
+      "sha256": "30b743156351963dd97b4a3dab4e52d773748f3b4e820645b6d174021c12e819",
+      "bytes": 2520
+    },
+    "guest_keyboard.py": {
+      "sha256": "77a007aa9dc3b44b039f3b70d69e7cc2001aeb2dce972908b76b3c682cd32072",
+      "bytes": 3504
+    },
+    "guest_route_fixture.py": {
+      "sha256": "2904977b4cee918b967c7dcd90a6a8563dbeaef8709810b01558f02dca400ec1",
+      "bytes": 16505
+    },
+    "host-Safari-restoration.json": {
+      "sha256": "c1c83112f5f48fa244e2d5cce7b7117fa49340ea59ecaf034bd1888ef74195d5",
+      "bytes": 189
+    },
+    "independent-local-cleanup.json": {
+      "sha256": "ea3b388138cdaabab4548aa328c09901616974486d4b1b7a84af58be11d3dd98",
+      "bytes": 538
+    },
+    "initial-fixture-controls-cleanup.json": {
+      "sha256": "be912177b0580e52fa6ae430b39a888de0cf5e9debf4ce9c563441c4c70ddba7",
+      "bytes": 350
+    },
+    "initial-loader-failure.json": {
+      "sha256": "5b657bb81e03bc1e989dfd5ad1e7e57ace64a82b961269c34b6e2655c661e74e",
+      "bytes": 396
+    },
+    "initial-route-fixture-transport-controls.json": {
+      "sha256": "ed143818dcff2eedda7d627c0f3a348e3d26586c05cae8ea060fbb4a5caaa850",
+      "bytes": 400
+    },
+    "install_observer.py": {
+      "sha256": "ad7a0b5c43258cfe726df6a9912c337592dea00be7e691a201372feb0f68bbfa",
+      "bytes": 2219
+    },
+    "isolation-verified.json": {
+      "sha256": "5b6688350a1f325674207304f6761252c9a961659f3a13f57a5fac55a7e94ab3",
+      "bytes": 973
+    },
+    "lease-closed.json": {
+      "sha256": "0553bc13b20377f17eb311f5ec7e11c1d932f50cccec6db4891ff6611a2866a0",
+      "bytes": 267
+    },
+    "lease-usage.json": {
+      "sha256": "afea57a958f5de2d139ea80639fadaaa102f6692e268aecc0d6e6d937a6f84e9",
+      "bytes": 668
+    },
+    "lease_guard.py": {
+      "sha256": "a02a118be6389f8bb99bf6f12e1bb9d7783e89ead3e87a4e08943a6fdacc1c59",
+      "bytes": 3214
+    },
+    "license-preflight.json": {
+      "sha256": "772f3898dce9d2a8d343b1516db692fc35629f2b8299cc6db8c654a20eeeb214",
+      "bytes": 104
+    },
+    "local-attempt-result.json": {
+      "sha256": "c3442872ab4f58c3924c315f55d5be38ab3afe4604d1edeee1af876821c5dd56",
+      "bytes": 631
+    },
+    "local-cleanup-result.json": {
+      "sha256": "29daadfb506cf91b7b44206c1260f44ee971226029eceadacc400af641b1f121",
+      "bytes": 807
+    },
+    "local-restore-container-diagnosis.json": {
+      "sha256": "79ceab484f28e49860dc162aac9ae20ecc660e4b24b1601fe4ce9bca6fbc4027",
+      "bytes": 1724
+    },
+    "local-restore-metadata.json": {
+      "sha256": "485ae7e934200f5d70f62db124347780209e52caf7960b886b543bf1de78d0d9",
+      "bytes": 435
+    },
+    "metadata-helper-correction.json": {
+      "sha256": "a1c93edfe2779c36a6ba8ecd4ca0aadb2f79da3cfcf58a2c3b38d6f57c91253a",
+      "bytes": 720
+    },
+    "metadata.entitlements.plist": {
+      "sha256": "5d95521eb14d3cce9af386b484a3c01d767df8681e56d277d999a8f2fa1aa85b",
+      "bytes": 243
+    },
+    "observer-installed.json": {
+      "sha256": "96115a3295114d9adde4b3f5a985168df29c0e8e1437081c68b22a2e716ededb",
+      "bytes": 266
+    },
+    "observer.py": {
+      "sha256": "9b5977fa60738b667448698c9928cae4b125bcb2e5c65c6dc54670e6b2735684",
+      "bytes": 693
+    },
+    "one-VM-shell-create.json": {
+      "sha256": "7598a10d5063e49417f2ed4f4e45ca85b662c32f72d4450a57bc190f44ee9f93",
+      "bytes": 112
+    },
+    "one-restore-download.json": {
+      "sha256": "24cab5b15ebb4bbd7c484109bbd0d9f75b24835debb5812da3af6a92fb88d6dd",
+      "bytes": 117
+    },
+    "one-task-disk-add.json": {
+      "sha256": "0acfad370f6c9570beeea00fad91089d3d942f688e509d80dc924fa8b1d8ae2b",
+      "bytes": 91
+    },
+    "owner-guest-setup-availability.json": {
+      "sha256": "09894e666ba572b2e4ef18d0d479d32059c340aa7559d90aba99b266b1135c30",
+      "bytes": 140
+    },
+    "owner-guest-setup-confirmation.json": {
+      "sha256": "9575811bf47421b5eed3b3a1eae5f4f9a8ccde18685c057e10d983180047b8b0",
+      "bytes": 205
+    },
+    "owner-vm-approval-provenance.json": {
+      "sha256": "e145ce0bd2f184705d2ad8c8242a11ef9aa9f4a3fddb169bc6650d5f03128fb4",
+      "bytes": 429
+    },
+    "owner-vm-lease.json": {
+      "sha256": "9bf426554ffe1d06376f5aee2be502ee16af35cf323c9ec423365d53ed24243f",
+      "bytes": 276
+    },
+    "plan.json": {
+      "sha256": "6459de7a1fdb36801f296139e0f9955ff598770868720d51b7eadb8213631865",
+      "bytes": 2099
+    },
+    "pr160-critical-static-inventory.json": {
+      "sha256": "6d0490a9106d245abe82e8d5e371ef8dbf3ec0c5c43cd70ec25a7b8626dc2d9d",
+      "bytes": 1400
+    },
+    "pr160-pyarrow-patch-metadata.json": {
+      "sha256": "178e04370cfdcf38ddae983a942d1493157db3221e55290321b2976daeffc2a9",
+      "bytes": 1825
+    },
+    "pre-VM-execution-bindings.json": {
+      "sha256": "e9537d715642cba0b5fa093690824b1be502bb960233ff2788d4fc736aebe8e1",
+      "bytes": 1277
+    },
+    "pre-disk-isolation-controls.json": {
+      "sha256": "0989ac7d003162abb2f5101b14813cbab6d7d41f954459d4abc02063dcea271b",
+      "bytes": 609
+    },
+    "prepare_guest.py": {
+      "sha256": "c846da033156e36d70f5ffbbc3985cd98c36532fd7f7aee9b758519228f5e0b6",
+      "bytes": 4438
+    },
+    "qualify_guest.py": {
+      "sha256": "4a7b5b67b83d44e7d035d7fffe15e388a0ba5cf5ddf01c1cc2beb57bdfebee28",
+      "bytes": 11198
+    },
+    "restore-download-result.json": {
+      "sha256": "66c8a187f2fd0d4f8a0615523f5ed4ec60b6f53bef8deccfe7bf3f50b3f2822b",
+      "bytes": 336
+    },
+    "route-fixture-cleanup.json": {
+      "sha256": "3813395d8057645e431df74caf5fc7d773f344fa79e290b24847a4e47ebb1e61",
+      "bytes": 350
+    },
+    "route-fixture-transport-controls.json": {
+      "sha256": "700aaddfbe97cf959d5e3296286c08fbcc7dcc338a68f04fcec786e1b8bc6f0b",
+      "bytes": 294
+    },
+    "runtime.json": {
+      "sha256": "63c9bb4d95e192dc9a6e4204fc71ab49b8aa24c810131ab07d8196059f5be73c",
+      "bytes": 253
+    },
+    "sshd-config-syntax-check.json": {
+      "sha256": "138f6b3bf12c9db167978291b99585b633f5b39b2f8773b10674235c426b30b6",
+      "bytes": 85
+    },
+    "start_guest.py": {
+      "sha256": "2c6e1d93cf0048e076f6cbf401f8f05dcd3c1a16a1d5d3e9196ee434a8b2d016",
+      "bytes": 2007
+    },
+    "stopped-VM-shell.json": {
+      "sha256": "256117117183cdf0264acb34d199273a134c7e1cc9d72886553ee9001b0a9514",
+      "bytes": 349
+    },
+    "test_cleanup_scope.py": {
+      "sha256": "c0cde644fbcd1eb265a9a7ab1a21a2b561c93eb24b7c30a9f5042997c9da91e5",
+      "bytes": 2332
+    },
+    "test_lease.py": {
+      "sha256": "48947b21e1b7a6415288cf32b6139a7a693ffa28b3f785e561aa37f173de4c87",
+      "bytes": 4327
+    },
+    "test_prepare_guest.py": {
+      "sha256": "be0899f3ea21d3b2eb7a55ee280ac08548c866cccd85736867f1a9efe16eaecc",
+      "bytes": 1075
+    },
+    "volume-preparation.json": {
+      "sha256": "02be507e6d174fe1973d7c8bdc30d3cf172aa8ada5faa8a279ba650c466b5858",
+      "bytes": 359
+    },
+    "watchdog.py": {
+      "sha256": "04d314029c4e0ff63050584389a6c4dd2127a1fb243080c51c43e387f005d69a",
+      "bytes": 2327
+    }
+  },
+  "raw_logs_screenshots_private_keys_token_state_and_license_serials_excluded": true,
+  "native_guest_probe_executed": false
+}
