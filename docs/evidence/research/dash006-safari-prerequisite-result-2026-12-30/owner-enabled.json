@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-30T01:07:45.128515+00:00",
+  "owner": "Joshua Myers",
+  "answer": "Enabled for this local diagnostic",
+  "owner_confirmed_remote_automation_enabled": true,
+  "review_commit": "175bf005ee508ac50b0b26dde63b81c6101d4ee4",
+  "diagnostic_sha256": "472ab4ec2a0ed4b5986c3d2ad9022898647c24dfffa9cb29a41ec689ee84aad4",
+  "maximum_local_seconds": 600,
+  "cleanup_allowance_seconds": 60,
+  "GCP_starts": 0,
+  "global_proxy_DNS_or_trust_changes": false,
+  "disable_remote_automation_again_after_run": true
+}

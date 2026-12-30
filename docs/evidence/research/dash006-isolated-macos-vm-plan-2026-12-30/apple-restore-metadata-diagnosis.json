@@ -1,0 +1,15 @@
+{
+  "errorCode": 10001,
+  "errorDomain": "VZErrorDomain",
+  "errorChain": [
+    {
+      "code": 10001,
+      "mentionsUnsupported": 0,
+      "domain": "VZErrorDomain",
+      "mentionsNetwork": 0,
+      "mentionsEntitlement": false
+    }
+  ],
+  "VMCreated": false,
+  "imageDownloaded": false
+}

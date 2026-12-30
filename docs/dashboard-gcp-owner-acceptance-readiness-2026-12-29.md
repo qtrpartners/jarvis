@@ -1,5 +1,24 @@
 # DASH-006 owner acceptance readiness — December30 UTC
 
+Current checkpoint — December30 UTC: Safari18.1 local strict TLS and the corrected
+native Marimo editor check **pass**; the tested manual session proxy is rejected,
+so private-GCP Safari routing/qualification remains open. The [controlled result](
+evidence/research/dash006-safari-prerequisite-result-2026-12-30/REVIEW.md) retains
+all failures, waited positive controls and stopped listeners/backends. The local
+grant expired; host remote automation restoration is awaiting Disabled confirmation.
+The owner selected an [isolated Parallels guest plan](
+evidence/research/dash006-isolated-macos-vm-plan-2026-12-30/REVIEW.md) for review;
+no image download, VM creation or new GCP start is approved or performed.
+The [complete PR160 merge review](dashboard-pr160-merge-review-2026-12-30.md)
+records all50 CI checks/current Firefox-Chrome GCP journeys passing, zero formal
+reviews and a **new critical inherited PyArrow25.0.1 dependency alert245**; patched
+26.0.1 baseline/exposure/security disposition remains open. No merge or full
+acceptance is requested. [Support decisions](dashboard-gcp-support-decisions-2026-12-30.md)
+and [operations/load/recovery owner review](dashboard-gcp-owner-review-2026-12-30.md)
+are prepared, with measured browser snapshots separated from current vendor tracks.
+Windows remains held; GCP usage9399/10800 seconds,USD2.65 cap, all starts consumed.
+Earlier checkpoints below are historical and do not override this status.
+
 **Full acceptance remains blocked; no final acceptance request is made here.**
 Joshua Myers is the named research/security/data/operations owner. A passing test
 and approved resource lease do not grant merge approval, a client/support waiver
@@ -36,16 +55,17 @@ native macOS clients. Original failures and scoped historical passes remain reta
 
 | Required area | Evidence / remaining work | Accountable owner |
 |---|---|---|
-| Candidate CI |All50 PASS at46add40; standard macOS26 passes, original prototype failure and single passing retry retained. Paid Mac selector remains removed |Maintainer/release review|
+| Candidate CI |All50 PASS at46add40; standard macOS26 passes, original prototype failure and single passing retry retained. Paid Mac activation variable absent; dormant scoped workflow conditional remains |Maintainer/release review|
 | Native macOS default Firefox |[Current46add40 full private-GCP PASS](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md),146.0.1/macOS15.1 ARM64, full400s window and unchanged network preference, all reopening/revocation/cleanup gates pass |Technical cell complete; owner/version support decision pending|
 | Native macOS actual Chrome |[Current46add40 full private-GCP PASS](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md), signed159.0.8154.113/macOS15.1 ARM64, full400s window, all journey/cleanup gates pass; historical500 failure retained with original stack unavailable |Technical cell complete; owner/version support decision pending|
-| Safari18.1 |Strict certificate/proxy prerequisites unresolved; current editor assertion unqualified; automation Disabled |Maintainer prerequisite preparation; owner automation/version decision|
+| Safari18.1 |Local strict TLS and corrected native editor PASS; tested session proxy rejected; private GCP unqualified. Isolated Parallels plan awaiting resource decision; host automation Disabled confirmation pending |Maintainer routing prerequisites; owner resource/version/restoration decisions|
 | macOS Intel / Linux ARM64 |CLI CI is narrower than native dashboard browsers; browser cells untested |Maintainer/operations: suitable native clients/runners and applicable tests|
 | Linux x86_64 scope |Current46add40 native Linux CI passes; complete private-GCP Chrome/default Firefox retain earlier dc6188a controller |Maintainer/reviewer: resolve exact-source integration boundary|
 | Windows11/WSL2/desktop |No suitable client; Google free-trial Windows create rejected and cleaned; owner explicitly holds Windows |Joshua Myers; held, no billing upgrade authorized|
 | Version/support contract |Actual measured versions are pinned; maintained-version/support-window decisions remain |Platform/owner|
 | Load/recovery |[Source applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md) complete:116/121 jobs files unchanged, five controller modules changed. Existing46add40 CI verifies9 native Linux functional/reopening/release/registry-recovery cases. Shared-runner performance explicitly unqualified; fixed-GCP p95/physical RTO stay historical; enlarged provider archive has synthetic compatibility evidence only |Operations/data/release owner: disposition of exact-candidate capacity and physical-recovery boundaries before acceptance|
 | Resource/cleanup |[Current run](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md): approved64MB SQL/2MB config/69MB archive policy installed; pre/post immutable snapshots pass, resource/local/native cleanup verified, VM TERMINATED/original1800s STOP.9399/10800s,USD2.65;16 plan VM-start allowances consumed, none further approved |Technical snapshot/cleanup evidence complete; operations acceptance/retention follow-up remain|
+| Critical dependency |Inherited runtime PyArrow25.0.1, alert245 critical; first patched26.0.1. Exact artifact exposure and patched-baseline compatibility/qualification remain open |Security/platform and named owner; release recommendation held|
 | Final decision |Required technical cells, owner review of the prepared operations guide, normal merge review and explicit named research/security/data/operations acceptance remain |Joshua Myers; **pending**|
 
 The [load/recovery applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md)

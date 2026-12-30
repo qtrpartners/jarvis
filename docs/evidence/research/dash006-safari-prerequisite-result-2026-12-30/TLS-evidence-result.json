@@ -1,0 +1,16 @@
+{
+  "same_original600s_window": true,
+  "GCP_qualification": false,
+  "global_trust_DNS_or_proxy_changed": false,
+  "accept_insecure_certs": false,
+  "native_peer_TLS_alerts": [
+    "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+    "SSLV3_ALERT_CERTIFICATE_UNKNOWN"
+  ],
+  "untrusted_application_requests": 0,
+  "untrusted_certificate_rejected": true,
+  "trusted_public_TLS_positive": false,
+  "all_owned_listeners_stopped": true,
+  "elapsed_from_original_start_seconds": 318.022356,
+  "completed_at": "2026-12-30T01:13:06.376288+00:00"
+}

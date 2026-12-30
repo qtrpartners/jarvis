@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-12-30T01:50:18.460935+00:00",
+  "binaries_downloaded": false,
+  "mozilla": {
+    "source": "https://product-details.mozilla.org/1.0/firefox_versions.json",
+    "HTTP_status": 200,
+    "versions": {
+      "LATEST_FIREFOX_VERSION": "162.0.2",
+      "FIREFOX_ESR": "153.9.0esr",
+      "FIREFOX_ESR_NEXT": ""
+    }
+  },
+  "chrome_mac_arm64": {
+    "source": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions?pageSize=1",
+    "HTTP_status": 200,
+    "versions": [
+      "160.0.8195.45"
+    ]
+  }
+}

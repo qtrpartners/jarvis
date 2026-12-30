@@ -1,5 +1,24 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — December30 UTC: Safari18.1 local strict TLS and the corrected
+native Marimo editor check **pass**; the tested manual session proxy is rejected,
+so private-GCP Safari routing/qualification remains open. The [controlled result](
+evidence/research/dash006-safari-prerequisite-result-2026-12-30/REVIEW.md) retains
+all failures, waited positive controls and stopped listeners/backends. The local
+grant expired; host remote automation restoration is awaiting Disabled confirmation.
+The owner selected an [isolated Parallels guest plan](
+evidence/research/dash006-isolated-macos-vm-plan-2026-12-30/REVIEW.md) for review;
+no image download, VM creation or new GCP start is approved or performed.
+The [complete PR160 merge review](dashboard-pr160-merge-review-2026-12-30.md)
+records all50 CI checks/current Firefox-Chrome GCP journeys passing, zero formal
+reviews and a **new critical inherited PyArrow25.0.1 dependency alert245**; patched
+26.0.1 baseline/exposure/security disposition remains open. No merge or full
+acceptance is requested. [Support decisions](dashboard-gcp-support-decisions-2026-12-30.md)
+and [operations/load/recovery owner review](dashboard-gcp-owner-review-2026-12-30.md)
+are prepared, with measured browser snapshots separated from current vendor tracks.
+Windows remains held; GCP usage9399/10800 seconds,USD2.65 cap, all starts consumed.
+Earlier checkpoints below are historical and do not override this status.
+
 Current result — December29 evening /December30 UTC: **exact-candidate native
 Firefox146.0.1 and actual signed Chrome159.0.8154.113 on macOS15.1 ARM64 both PASS
 the complete private-GCP functional journey.** The [completed run and independent

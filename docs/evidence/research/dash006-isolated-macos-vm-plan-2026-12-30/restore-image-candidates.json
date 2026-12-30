@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-12-30T01:33:10.997292+00:00",
+  "index_source": "https://api.ipsw.me/v4/device/MacBookPro18,3?type=ipsw",
+  "hardware_model": "MacBookPro18,3",
+  "firmware_candidates": [
+    {
+      "version": "15.1",
+      "buildid": "24B83",
+      "filesize": 15738221177,
+      "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12340/78D28AC4-CCFC-45D2-BD27-1E5D915E43F9/UniversalMac_15.1_24B83_Restore.ipsw",
+      "sha1sum": "eeddb24db9a655c287d2145ee852c9e39e15b44c",
+      "sha256sum": "62aad6a3849eca5f368dc6768356f7d9a939f05463989d18c04d36990dec105a",
+      "signed": true
+    },
+    {
+      "version": "27.3.1",
+      "buildid": "26C91",
+      "filesize": 25731481818,
+      "url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw",
+      "sha1sum": "5069a448777fa91c545c0175efa9fae459804ea1",
+      "sha256sum": "92b0957141a4685d6beed7c9b8c58b2384ca18c28c3bac627b0aa9e0c45845e8",
+      "signed": true
+    },
+    {
+      "version": "27.3",
+      "buildid": "26C62",
+      "filesize": 25967679363,
+      "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+      "sha1sum": "01a520263721633a6f67b70dd7c3b54d544824b6",
+      "sha256sum": "4a7db30fe135832b8955753c21722894324640f6cf772a5cb7522cda31d9cb87",
+      "signed": true
+    },
+    {
+      "version": "27.2.1",
+      "buildid": "26B131",
+      "filesize": 25595954706,
+      "url": "https://updates.cdn-apple.com/2026FallFCS/c202a724-db7e-4d56-917b-110aa0226507/UniversalMac_27.2.1_26B131_Restore.ipsw",
+      "sha1sum": "834e8fd6d68520b2cabf0dc66cea28c2fc1462df",
+      "sha256sum": "233e85a09887579d47d0b195e7db72be7f204261059c6946f719acf6b300814f",
+      "signed": true
+    }
+  ],
+  "image_downloaded": false,
+  "VM_created": false
+}

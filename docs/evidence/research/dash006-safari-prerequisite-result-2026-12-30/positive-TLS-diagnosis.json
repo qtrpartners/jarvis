@@ -1,0 +1,19 @@
+{
+  "same_original600s_window": true,
+  "GCP_start": false,
+  "global_settings_changed": false,
+  "direct_HTTPX_status": 200,
+  "direct_HTTPX_expected_title": true,
+  "page_classification": {
+    "ready": "complete",
+    "expectedTitle": true,
+    "atExample": true,
+    "offlineWarning": false,
+    "schemeHTTPS": true,
+    "proxyWarning": false,
+    "certificateWarning": false
+  },
+  "listener_stopped": true,
+  "elapsed_from_original_start_seconds": 397.722936,
+  "completed_at": "2026-12-30T01:14:26.076892+00:00"
+}

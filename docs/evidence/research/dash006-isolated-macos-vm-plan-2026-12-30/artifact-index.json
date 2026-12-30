@@ -1,0 +1,45 @@
+{
+  "prepared_at": "2026-12-30T01:56:32.713702+00:00",
+  "files": {
+    "REVIEW.md": {
+      "sha256": "b990b5d191eceb9e1cd846543c26443f2f820c31c1d3671a3be0467a9748c7eb",
+      "bytes": 4887
+    },
+    "RestoreMetadata.m": {
+      "sha256": "b26beddbabf57c4b6a94b0b22fa586fc0d9f961184109106c840e9917f41df86",
+      "bytes": 2824
+    },
+    "TESTS.txt": {
+      "sha256": "49fe5cdd09be599be22fb42e3c7d97012c13911d8c295add353669e0efa22159",
+      "bytes": 71
+    },
+    "VM-preparation-feasibility.json": {
+      "sha256": "a312609cd238e4d1c1c5187f95eb9906dc92091b627a1630578d98fde375e2f8",
+      "bytes": 884
+    },
+    "apple-restore-metadata-diagnosis.json": {
+      "sha256": "537062864e44edbcdc5f6b2050fcff67e8f38ede082b852326300220b3755f19",
+      "bytes": 293
+    },
+    "lease_guard.py": {
+      "sha256": "ffe7331fbd828c5bd17958096e4582e4282995831bc8528b35464f137c06d691",
+      "bytes": 3165
+    },
+    "plan.json": {
+      "sha256": "6459de7a1fdb36801f296139e0f9955ff598770868720d51b7eadb8213631865",
+      "bytes": 2099
+    },
+    "restore-image-candidates.json": {
+      "sha256": "a777c0d940163b82c20ae6e6ab4e78d3cbbc100304d53c06c196bc7757337920",
+      "bytes": 1871
+    },
+    "test_lease.py": {
+      "sha256": "8fdde631b0efcc9abce3213d4ec88e4dcc3620e390567ade272d110205b29c06",
+      "bytes": 3560
+    },
+    "watchdog.py": {
+      "sha256": "04d314029c4e0ff63050584389a6c4dd2127a1fb243080c51c43e387f005d69a",
+      "bytes": 2327
+    }
+  }
+}

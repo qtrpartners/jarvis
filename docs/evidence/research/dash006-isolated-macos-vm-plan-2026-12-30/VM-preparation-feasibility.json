@@ -1,0 +1,25 @@
+{
+  "verified_at": "2026-12-30T01:41:31.586786+00:00",
+  "official_Apple_HEAD_status": 200,
+  "official_Apple_bytes": 15738221177,
+  "candidate": {
+    "version": "15.1",
+    "buildid": "24B83",
+    "filesize": 15738221177,
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12340/78D28AC4-CCFC-45D2-BD27-1E5D915E43F9/UniversalMac_15.1_24B83_Restore.ipsw",
+    "sha1sum": "eeddb24db9a655c287d2145ee852c9e39e15b44c",
+    "sha256sum": "62aad6a3849eca5f368dc6768356f7d9a939f05463989d18c04d36990dec105a",
+    "signed": true
+  },
+  "host_sparse_file_test": {
+    "logical_bytes": 1073741824,
+    "allocated_bytes": 0
+  },
+  "host_free_bytes": 65401569280,
+  "proposed_scratch_volume_bytes": 47244640256,
+  "minimum_host_free_reserve_bytes": 17179869184,
+  "resource_capacity_passes_now": true,
+  "IPSW_downloaded": false,
+  "VM_created": false,
+  "VM_started": false
+}

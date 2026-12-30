@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-12-30T01:07:48.354110+00:00",
+  "scope": "local native Safari prerequisite controls only",
+  "GCP_qualification": false,
+  "global_proxy_DNS_or_trust_changed": false,
+  "listener_loopback_only": true,
+  "browser_version": "18.1",
+  "accept_insecure_certs": false,
+  "bypass_key_omitted": true,
+  "local_HTTP_positive": true,
+  "shadow_editor_controls": {
+    "deep_detects_shadow_editor": true,
+    "light_selector_misses_it": true,
+    "deep_confirms_absence_after_removal": true
+  },
+  "error_type": "RuntimeError",
+  "driver_listener_stopped": true,
+  "all_owned_listeners_stopped": true,
+  "private_GCP_TLS_and_routing_qualified": false,
+  "completed_at": "2026-12-30T01:07:50.318568+00:00",
+  "automatic_retry": false
+}

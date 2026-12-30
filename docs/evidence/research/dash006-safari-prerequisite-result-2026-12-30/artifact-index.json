@@ -1,0 +1,73 @@
+{
+  "prepared_at": "2026-12-30T01:56:32.713037+00:00",
+  "files": {
+    "DASH006-vendor-version-metadata.json": {
+      "sha256": "4247847df53a1cb3cccb332de9e9fe18cf06c826990f2deb53388743752a2493",
+      "bytes": 562
+    },
+    "REVIEW.md": {
+      "sha256": "d8bdaf9727b984233649d07bf091f104a48d3e32d105ca0ce010167dba135509",
+      "bytes": 2685
+    },
+    "TESTS.txt": {
+      "sha256": "b351756b6a93eb80e0199a4ca064f4a46c6716ff3d2a479a6bfd214b8e7601ad",
+      "bytes": 98
+    },
+    "TLS-evidence-result.json": {
+      "sha256": "59d282fed1822e6f59f5d0100ae658baa7435fa5011a201b8a548f314c81b0e0",
+      "bytes": 528
+    },
+    "continuation-result.json": {
+      "sha256": "bc0227108205b4b3f6c14940a7b35056e65458ed14854e59b6460d47aec3789a",
+      "bytes": 2096
+    },
+    "continue_controls.py": {
+      "sha256": "111548b871f5d8f8f8688c25515b890615351a87649ddf402a18d5f37cf36a12",
+      "bytes": 8334
+    },
+    "diagnose.py": {
+      "sha256": "472ab4ec2a0ed4b5986c3d2ad9022898647c24dfffa9cb29a41ec689ee84aad4",
+      "bytes": 19931
+    },
+    "one-TLS-observation.json": {
+      "sha256": "5e8f5123784a431ebb99eb806903af61cd3348d08d7cb981bd1cda44cda73587",
+      "bytes": 66
+    },
+    "one-continuation.json": {
+      "sha256": "8148ebdc7be07e9fbdf076599390279f3359fa0e110d77c75696c9e921cfb5cb",
+      "bytes": 86
+    },
+    "one-local-attempt.json": {
+      "sha256": "60f3da34674c8018f4912486468ae20b8bfa5700c751555351e8603a0d665f52",
+      "bytes": 70
+    },
+    "owner-enabled.json": {
+      "sha256": "cd8ccebdc835dc6ba38357f4e4e0c9a0c1bba4e914d6e3e540d5f88f15afd6c0",
+      "bytes": 524
+    },
+    "positive-TLS-diagnosis.json": {
+      "sha256": "a162799323f947a601f279acbfbe5cd70fd0b933a3e88948fc3baeb16a63fcf4",
+      "bytes": 521
+    },
+    "pr160-critical-alert245.json": {
+      "sha256": "9a8256726c022388193d4d7f114a18b9c8e3d2907c8c8666b15e84fc0d0d0c53",
+      "bytes": 697
+    },
+    "pr160-existing-security-alerts.json": {
+      "sha256": "2fb33f88ca4b4cf53ec8fe4a6647fcd9e35801e6f768acc788207ed46da52ecc",
+      "bytes": 1079
+    },
+    "result.json": {
+      "sha256": "7a7ab4b6ddd8b4b5da68ea42d2fd7c23fc22309f3e5e26d5b048cb7a8868e870",
+      "bytes": 749
+    },
+    "test_controls.py": {
+      "sha256": "0650b186ceb87eaf839764867070ae803eed47874048dcd327a6f726b56ff2cf",
+      "bytes": 1990
+    },
+    "tls_evidence.py": {
+      "sha256": "4e7ac2cce147a978df97e42743e60baa3ebb6ca386ef0c953180861c5bab556d",
+      "bytes": 5979
+    }
+  }
+}

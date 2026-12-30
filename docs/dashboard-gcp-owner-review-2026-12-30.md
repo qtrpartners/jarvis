@@ -1,0 +1,29 @@
+# Owner review packet
+
+Joshua Myers is the named research/security/data/operations owner. **Decisions are
+pending.** This packet requests review of concrete documents and boundaries; it
+does not ask for full DASH-006 acceptance while required technical/security cells
+remain open.
+
+| Review | Concrete subject | Requested decision |
+|---|---|---|
+| Support policy | [Client matrix and version proposal](dashboard-gcp-support-decisions-2026-12-30.md): measured159/146 browser snapshots versus current160/162 targets; all required untested cells open; Windows held | Approve the proposed release-specific policy/targets or identify changes; no unsupported-cell waiver |
+| Operations | [Current guide](dashboard-gcp-operations.md), current exact-candidate Firefox/Chrome evidence, stopped VM/retention and resource receipts | Approve as scoped engineering operations documentation or request changes |
+| Load/recovery boundaries | [Technical applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md): current functional/native registry evidence, historical fixed-host/physical RTO and live new snapshot writer | Accept the documented boundaries while keeping unmet full-acceptance gates open, or require additional specific evidence |
+| Security/merge | [PR160 review](dashboard-pr160-merge-review-2026-12-30.md): all50 checks and current GCP journeys pass, but new critical PyArrow alert245 remains | Security/platform remediation or explicit scoped disposition; named normal merge decision afterward |
+
+The earlier GCP grant is consumed. No further cloud start is authorized, despite
+1,401 seconds remaining under the10,800-second ceiling; USD2.65 cap remains. The
+selected isolated Parallels client is [prepared for a separate local resource
+decision](evidence/research/dash006-isolated-macos-vm-plan-2026-12-30/REVIEW.md), with
+no image download/VM creation yet. It changes neither host trust/proxy nor Windows.
+
+Safari's local strict TLS and corrected native editor controls pass; manual
+session proxy routing is rejected, and private-GCP Safari qualification remains
+open. Host Safari remote automation restoration is still awaiting the owner's
+Disabled confirmation; all diagnostic listeners/backends are stopped.
+
+Final acceptance must later identify the accepted exact commit/image/configuration,
+supported OS/architecture/browser patches and support window, evidence bundle,
+owned risks/remaining limitations, named approver and decision timestamp. Accepting
+this documentation is not that final decision, a merge, rollout or security waiver.
