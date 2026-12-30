@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-30T19:06:30.324638+00:00",
+  "observed_at": "2026-12-30T19:08:37.347684+00:00",
   "run": 52819616152,
   "url": "https://github.com/qtrpartners/jarvis/actions/runs/52819616152",
   "workflow": "maintenance-recovery.yml",
@@ -7,12 +7,12 @@
   "reviewed_tree": "b8659f025d0d04eea873144368a16e9d4ad1a24d",
   "attempt": 1,
   "created_at": "2026-12-30T19:05:26Z",
-  "status": "waiting",
-  "conclusion": null,
+  "status": "completed",
+  "conclusion": "success",
   "all50_exact_main_checks": "passed",
   "all12_push_workflows": "passed",
   "preflight_commit": "a314d76",
-  "actual_named_staging_approval": "pending",
+  "actual_named_staging_approval": "joshuamyers22; GitHub-approved staging; owner confirmed in chat",
   "agent_environment_approval_submitted": false,
   "invocation_consumed": true,
   "automatic_retry": false,
@@ -29,7 +29,7 @@
   },
   "input_artifact": 18260458255,
   "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
-  "accepted_recovery_record": false,
+  "accepted_recovery_record": true,
   "cloud_credentials": false,
   "image_access": false,
   "rebuilt": false,
@@ -37,5 +37,20 @@
   "resigned": false,
   "deployed": false,
   "production_remediated": false,
-  "full_dash006_accepted": false
+  "full_dash006_accepted": false,
+  "started_at": "2026-12-30T19:06:19Z",
+  "completed_at": "2026-12-30T19:06:34Z",
+  "job_seconds": 15,
+  "record_kind": "production-pyarrow-maintenance-verification-recovery",
+  "schema_version": 3,
+  "accepted_normal_production_release": false,
+  "artifact": 18269616400,
+  "artifact_bytes": 1432471,
+  "artifact_archive_sha256": "00a83f0db55f55946316a38eff608113bbe7d7987c4ef84e6a14688a2574bb80",
+  "post_download_validation": "passed: actual run/approval/source/digest, all file hashes, retained runtime and strict bundle receipt",
+  "runtime_versions": {
+    "apache-airflow": "3.3.2",
+    "pyarrow": "26.0.1"
+  },
+  "trust_or_transparency_bypasses": false
 }

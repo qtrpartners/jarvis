@@ -1,0 +1,13 @@
+{
+  "result": "pass",
+  "method": "cosign verify-blob-attestation",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+  "digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "predicate_type": "https://slsa.dev/provenance/v1",
+  "certificate_identity": "https://github.com/qtrpartners/jarvis/.github/workflows/maintenance-publication.yml@refs/heads/main",
+  "certificate_issuer": "https://token.actions.githubusercontent.com",
+  "claims_checked": true,
+  "trust_or_transparency_bypasses": false,
+  "bundle_sha256": "803a3cb2003d819b7a91834b1d703f658109d5167f96299e7a100c65f923f5da",
+  "verified_envelope_sha256": "bc7a200b259fdca52bb87c01be43c38e1ce574eedf0ae24678d580b111faaf7f"
+}

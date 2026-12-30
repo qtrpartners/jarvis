@@ -1,0 +1,77 @@
+{
+  "observed_at": "2026-12-30T19:07:24.296592+00:00",
+  "result": "pass",
+  "run": 52819616152,
+  "attempt": 1,
+  "verifier_commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "artifact": 18269616400,
+  "archive_sha256": "00a83f0db55f55946316a38eff608113bbe7d7987c4ef84e6a14688a2574bb80",
+  "job_seconds": 15.0,
+  "hard_stop_seconds": 600,
+  "actual_named_staging_approval": "joshuamyers22",
+  "image": {
+    "name": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+    "digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d"
+  },
+  "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "source_tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+  "producer": {
+    "commit": "7e861cb9d35f0b849642ba58662c138eca64f464",
+    "run": 52795592386,
+    "conclusion": "failure",
+    "failed_step": "Sign and independently verify image and explicit-source provenance",
+    "artifact": 18260458255,
+    "archive_sha256": "01468e9d2da9418decff7790489280893821f845e8445bf45692d83bf2d66ee1"
+  },
+  "record_kind": "production-pyarrow-maintenance-verification-recovery",
+  "schema_version": 3,
+  "strict_bundle_verification": {
+    "result": "pass",
+    "method": "cosign verify-blob-attestation",
+    "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+    "digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+    "predicate_type": "https://slsa.dev/provenance/v1",
+    "certificate_identity": "https://github.com/qtrpartners/jarvis/.github/workflows/maintenance-publication.yml@refs/heads/main",
+    "certificate_issuer": "https://token.actions.githubusercontent.com",
+    "claims_checked": true,
+    "trust_or_transparency_bypasses": false,
+    "bundle_sha256": "803a3cb2003d819b7a91834b1d703f658109d5167f96299e7a100c65f923f5da",
+    "verified_envelope_sha256": "bc7a200b259fdca52bb87c01be43c38e1ce574eedf0ae24678d580b111faaf7f"
+  },
+  "artifact_file_sha256": {
+    "arrow-runtime.json": "01683079468b59c7cb2797562a3e7da8adc38faf7fd95525a927a22a8e73fbdd",
+    "bundle-verification.json": "45d6386e4a5088412e0549c741c3a19353b7a3f63f36a119140c06491b1981f5",
+    "maintenance-recovery.json": "ef0f7cdb6c4a312067de9e21ba0d74e2dc6ce89e2bb34be164228f804ed17d0b",
+    "maintenance-source.json": "00aa3dbca4d575e2be1a20a169a63e56a4fbee5522a6c43941aabb2cab3c9f95",
+    "provenance-predicate.json": "93d9629747367b900bd920c61933a623677157e1e1f6577bc67e7abcf6c2827c",
+    "provenance.sigstore.json": "803a3cb2003d819b7a91834b1d703f658109d5167f96299e7a100c65f923f5da",
+    "runtime-versions.json": "65a5cf386432c5af9a4d4bf50abfaf01ddc02b44ef48447ca946b160b5298bcd",
+    "sbom.spdx.json": "315ecd712c3c1be9fc730e9ac6042b1240ce3a8cd67305832fbf9a84c5dc46f4",
+    "signature-verification.json": "251cefa17235d2524a4d31412741a7fe037b6895bf7cb2aa31051fe67e2c585b",
+    "smoke.log": "1a04b08acc89d1b2405a92e3f9e735e9e0766d0dfeb61a47dd20d843d38281ac",
+    "trivy.json": "e062eb9aae7b5a935f9c732acdfccd9b80d374df69900488ea818b21eeee0d4c",
+    "verified-provenance.json": "bc7a200b259fdca52bb87c01be43c38e1ce574eedf0ae24678d580b111faaf7f"
+  },
+  "runtime_versions": {
+    "apache-airflow": "3.3.2",
+    "pyarrow": "26.0.1"
+  },
+  "arrow_runtime": {
+    "pyarrow": "26.0.1",
+    "arrow_cpp": "26.0.1",
+    "brotli_available": true,
+    "synthetic_brotli_parquet_round_trip": true,
+    "pandas_read_compatible": true,
+    "polars_read_compatible": true,
+    "rows": 3,
+    "image_scan_performed": false
+  },
+  "rebuilt": false,
+  "republished": false,
+  "resigned": false,
+  "deployed": false,
+  "production_remediated": false,
+  "full_dash006_accepted": false,
+  "invocation_consumed": true,
+  "automatic_retry": false
+}

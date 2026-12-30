@@ -1,5 +1,20 @@
 # Test-only diagnostic candidate and unused verification review
 
+Completed verification — December 30 after 19:06 UTC: the owner-approved
+PR #168 merge `3de573c` has all 50 checks and all 12 push workflows passing.
+[Run 52819616152](https://github.com/qtrpartners/jarvis/actions/runs/52819616152)
+passed in 15 seconds after actual GitHub staging approval by `joshuamyers22`.
+[Validated result](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-validated-result.json) confirms schema 3, the actual verifier identity, frozen
+source/image and all evidence hashes, strict retained-bundle verification,
+PyArrow/Arrow C++ 26.0.1 and Airflow 3.3.2. The original producer remains failed.
+The single verification dispatch is consumed; no retry, image publication or
+production deployment occurred. Budgets are unchanged. The next security work is
+a reviewed maintenance staging/promotion consumer and exact-image staging/recovery
+evidence before desired-state/production approval and deployed health readback.
+Production exposure and full DASH-006 acceptance remain open.
+[Completed verification and production handoff](pyarrow-maintenance-verification-handoff-2026-12-30.md).
+Earlier waiting/pending states below are historical.
+
 Current checkpoint — December 30 after 19:05 UTC: all 50 checks and all 12
 push workflows pass at the owner-approved merge `3de573c`. Final source/input/
 protection preflight passes. [Verification run 52819616152](
