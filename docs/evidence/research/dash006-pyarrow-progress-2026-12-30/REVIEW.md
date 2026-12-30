@@ -1,14 +1,34 @@
 # Patched baseline and production exposure checkpoint
 
+Latest outcome: publication52795592386 failed at registry SLSA lookup after all
+earlier image/runtime/scan/image-signature gates passed. [Final result](
+maintenance-publication-failed-result.json). The image has PyArrow/Arrow C++26.0.1
+and Airflow3.3.2; no passing release record exists. Its single invocation is
+consumed with no retry. The correct local SLSA bundle passes strict pinned-CLI
+verification and all mismatched controls reject. The confirmed cause is Cosign's
+local-only `--bundle` behavior on its default signing-config path.
+[PR167 exact code/recovery review](../../../pyarrow-maintenance-recovery-review-2026-12-30.md)
+prepares the correction and a protected10-minute recovery of this one immutable
+evidence set without cloud credentials or image/build/push/signing operations.
+89 local tests pass; fresh CI and named merge/new-invocation approval are pending.
+All14 prior registry references remain unchanged; new candidate/signature storage
+has aUSD0.124/month upper estimate, within the existing allowance. Production
+exposure and full acceptance remain open; preceding running states are historical.
+
 Current checkpoint after16:32 UTC: PR166 is owner-approved and merged at7e861cb,
 with the exact reviewed tree. [Receipt](maintenance-context-owner-merge-receipt.json).
-Merged-main CI is running. The same approved single publication remains unused
-until all50 checks and the actual protection/source gates pass. The [live staging
+All50 merged-main checks and the actual source/protection gates pass. [Preflight](
+maintenance-corrected-main-final-preflight.json). The single approved run52795592386
+is dispatched at7e861cb with GitHub-recorded staging approval byjoshuamyers22.
+Source/protection/authentication steps pass and the legacy-source build is running.
+[Receipt](maintenance-publication-run-receipt.json). Its invocation is consumed;
+no automatic retry or passing publication result is claimed. The [live staging
 protection snapshot](maintenance-publication-protection-before.json) retains
 named review, no bypass, main branch policy and the unchanged identity/variables.
 [Registry baseline](maintenance-publication-registry-before.json) retains14
 existing image records and unchanged scanning/retention metadata, with no image
-content downloaded. No publication, production deployment or client start occurs.
+content downloaded. No image has been published, and no production deployment or
+client start occurs.
 
 Current execution hold: the owner approved one publication and its budgets;
 [authority remains unused](maintenance-publication-owner-approval.json). GitHub

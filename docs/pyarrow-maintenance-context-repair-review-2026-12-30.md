@@ -1,12 +1,23 @@
 # Maintenance publisher context repair and revised builder review
 
+Final publication outcome: the context correction passed its actual workflow
+steps, but the one publication failed later at SLSA registry lookup. Its invocation
+is consumed, with no retry or accepted release record. [Final result and PR167
+recovery review](pyarrow-maintenance-recovery-review-2026-12-30.md). The successful
+merge/source-context observations and intermediate running state below are historical.
+
 Completed owner decision: Joshua Myers approved PR166's exact head and the
 conditional same-tree builder authorization below. It merged normally at
 `7e861cb9d35f0b849642ba58662c138eca64f464`; the merged tree exactly matches
 `3052a688426acd43a625d7502a903b71f5280b27`. [Approval/merge receipt](
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-owner-merge-receipt.json).
-Exact merged-main CI is running. The same approved publication invocation remains
-unused pending its gates; actual protected staging review remains with the owner.
+All50 exact merged-main checks and the live source/protection preflight pass.
+The single approved [publication run52795592386](https://github.com/qtrpartners/jarvis/actions/runs/52795592386)
+is dispatched at that exact builder. GitHub records protected staging approval
+byjoshuamyers22; frozen-source/protection checks and cloud authentication pass,
+and the legacy-source build is running. [Dispatch/approval receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-run-receipt.json).
+The one invocation is consumed; no automatic retry is authorized. No passing
+publication result, production deployment or client start is claimed.
 The prior review and failure history below retain their original scope.
 
 Publication is blocked before dispatch. The owner approved the one invocation

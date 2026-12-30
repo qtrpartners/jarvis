@@ -1,0 +1,43 @@
+{
+  "observed_at": "2026-12-30T17:27:08.506647+00:00",
+  "run": 52795592386,
+  "existing_reference_count": 14,
+  "existing_versions_and_tags_unchanged": true,
+  "new_records": [
+    {
+      "createTime": "2026-12-30T17:03:59.059887Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10774",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:0eccef115e05129bea1860b9a0e50dbf925406ae0a092276125a94c72c500c75",
+        "subjectDigest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d"
+      },
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "tags": [],
+      "updateTime": "2026-12-30T17:03:59.059887Z",
+      "version": "sha256:0eccef115e05129bea1860b9a0e50dbf925406ae0a092276125a94c72c500c75"
+    },
+    {
+      "createTime": "2026-12-30T16:58:06.047983Z",
+      "metadata": {
+        "buildTime": "2026-12-30T16:52:18.391139778Z",
+        "imageSizeBytes": "1304119120",
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d"
+      },
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "tags": [
+        "maintenance-b36741c9100ec5fb2f7cc23d29caa75add1e18da-52795592386-1"
+      ],
+      "updateTime": "2026-12-30T16:58:06.047983Z",
+      "version": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d"
+    }
+  ],
+  "new_logical_compressed_bytes": 1304129894,
+  "monthly_31day_storage_upper_estimate_usd": 0.12378559263297924,
+  "image_contents_downloaded": false,
+  "registry_changes_by_agent_after_workflow": false,
+  "accepted_publication": false,
+  "note": "Image and image-signature bundle exist; SLSA bundle is retained in the GitHub artifact, not uploaded to registry. No passing release record."
+}

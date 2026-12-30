@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-12-30T17:43:09.835685+00:00",
+  "head": "2771b35cfe03d18ae5d26d3a8c2443f28de7683b",
+  "run": 52804142370,
+  "job": 163448936430,
+  "step": {
+    "name": "Verify the real retained bundle and mismatched-input rejection controls",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 7,
+    "started_at": "2026-12-30T17:37:23Z",
+    "completed_at": "2026-12-30T17:37:27Z"
+  },
+  "tests_passed": 10,
+  "real_cli_controls_required": true,
+  "cosign_version": "3.0.6",
+  "publication_or_recovery_executed": false
+}

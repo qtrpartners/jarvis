@@ -1,5 +1,25 @@
 # Owner review packet
 
+Current result: publication52795592386 failed only at the registry SLSA lookup
+after earlier gates passed. The correct retained bundle verifies locally, but
+the failed producer is not an accepted publication. [PR167 code and recovery
+review](pyarrow-maintenance-recovery-review-2026-12-30.md) prepares strict retained-
+bundle verification and one protected10-minute metadata recovery, without new
+cloud/image operations or budget increases. CI and exact merge/new-invocation
+approval are pending. Production remediation and full DASH-006 acceptance remain
+open. The original invocation is consumed; earlier running states are historical.
+
+Current publication state: the owner-approved repair is merged at7e861cb with its
+reviewed tree. All50 exact merged-main checks and live preflight gates pass.
+[Publication run52795592386](https://github.com/qtrpartners/jarvis/actions/runs/52795592386)
+is dispatched at that exact commit with GitHub-recorded staging approval
+byjoshuamyers22. Frozen-source/protection/authentication steps pass and the build
+is running. [Receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-run-receipt.json).
+The approved single invocation is consumed; no automatic retry is granted. No
+passing publication result, production deployment, client start or full acceptance
+is claimed.
+Earlier hold/unused-approval statements below retain their historical scope.
+
 Current publication hold: the owner approved the one invocation and budgets;
 that approval remains unused because the manual publisher is rejected at workflow
 validation before any job. Ordinary50 job checks passed separately. [PR166's

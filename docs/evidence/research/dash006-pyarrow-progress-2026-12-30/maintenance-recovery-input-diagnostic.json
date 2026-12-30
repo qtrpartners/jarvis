@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-12-30T17:28:15.326933+00:00",
+  "scope": "Read-only diagnostic validation; no recovery workflow or accepted release record created",
+  "original_run": 52795592386,
+  "original_conclusion": "failure",
+  "artifact": 18260458255,
+  "actual_archive_sha256": "01468e9d2da9418decff7790489280893821f845e8445bf45692d83bf2d66ee1",
+  "archive_and_file_hashes_match_frozen_inputs": true,
+  "producer_steps_and_staging_approval_match": true,
+  "retained_runtime_scan_sbom_and_signature_metadata_match": true,
+  "source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "producer": "7e861cb9d35f0b849642ba58662c138eca64f464",
+  "recovery_started": false
+}

@@ -1,5 +1,29 @@
 # One protected maintenance publication: execution review
 
+Final outcome: run52795592386 failed at SLSA registry lookup after the earlier
+image/runtime/scan/image-signature gates passed. Its one approved invocation is
+consumed, with no retry or accepted release record. [Final receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-failed-result.json).
+The correct retained bundle passes strict pinned-CLI verification. [PR167 and
+frozen recovery proposal](pyarrow-maintenance-recovery-review-2026-12-30.md) address
+the local-file/registry lookup mismatch without rebuilding or republishing this
+candidate. New code integration/execution approval is pending; the states below
+retain their historical timing.
+
+Current execution state: the owner-approved PR166 correction merged at7e861cb,
+with the exact reviewed tree, and all50 merged-main checks pass. The owner also
+approved using that corrected builder for this same single invocation and budgets.
+[Run52795592386](https://github.com/qtrpartners/jarvis/actions/runs/52795592386)
+is dispatched at7e861cb. GitHub records staging approval byjoshuamyers22 and the
+legacy-source build is running after successful source/protection/authentication
+steps. [Preflight](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-corrected-main-final-preflight.json)
+and [dispatch receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-run-receipt.json).
+The single invocation is consumed; no automatic retry or second start is approved.
+No passing publication result or production deployment is claimed. The original c30b5f2 hold
+and proposal below are historical; the revised builder is documented in the
+linked correction review and owner receipt.
+
 Execution hold discovered before dispatch: the owner approved this invocation
 and budgets, but GitHub separately rejects the publisher's job-level runner
 context. The50 ordinary job checks did not expose that zero-job workflow failure.

@@ -1,0 +1,76 @@
+# Retained provenance correction and recovery review
+
+The original [publication52795592386](https://github.com/qtrpartners/jarvis/actions/runs/52795592386)
+failed at SLSA registry lookup. Its one approved invocation is consumed, with no
+retry. [Final producer receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-failed-result.json).
+Build,8GiB ceiling, runtime, SBOM, HIGH/CRITICAL scan and image-signature checks
+passed. Actual PyArrow/Arrow C++ are26.0.1; Airflow remains3.3.2. The run lasted874
+seconds, within the90-minute hard stop. It produced no accepted release record.
+
+The existing candidate is
+`us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d`.
+[Registry readback](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-registry-after.json)
+confirms all14 prior versions/tags unchanged, and only this image plus its signing
+bundle added. Logical new compressed storage is1,304,129,894 bytes; a31-day upper
+storage estimate isUSD0.124. This is not a claim about total metered spending.
+
+## Confirmed cause and verification
+
+Cosign3.0.6's default signing-config path writes `--bundle` locally and returns
+before registry upload, as shown by the [pinned implementation](https://github.com/sigstore/cosign/blob/v3.0.6/cmd/cosign/cli/signcommon/common.go#L506).
+The next command searched the registry and found only the image-signing predicate.
+The retained file contains the actual SLSA statement for the correct image/source.
+
+[Read-only pinned-CLI verification](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-local-bundle-verification.json)
+passes the exact digest, SLSA type, signer and issuer. Wrong digest/type/identity/
+issuer each fail for their expected reason. Full certificate/transparency checks
+remain enabled. This diagnosis does not turn the failed producer into a pass.
+
+## Exact proposed code and execution
+
+[PR167](https://github.com/qtrpartners/jarvis/pull/167), head
+`2771b35cfe03d18ae5d26d3a8c2443f28de7683b`, tree
+`448d1b440eb88a0e5ffe4ad45adb6454ca67c8b0`, contains12 files:
+
+- Correct normal maintenance provenance verification to use the retained bundle,
+  then enforce the full existing source/builder/run/subject policy. Preserve and
+  hash the bundle and verification receipt. No verifier guard is relaxed.
+- Add a separate protected10-minute recovery workflow and reader frozen to the
+  original producer7e861cb/run52795592386, artifact18260458255, its archive/all10
+  file hashes and the existing image digest. It validates actual named approval,
+  complete CI workflow sets, original successful prerequisite steps, runtime,
+  scan, SBOM and fresh bundle verification.
+- Exercise actual pinned-CLI positive/negative controls in the existing Ubuntu
+  job, and add context lint for both manual workflows.89 local focused tests and
+  Ruff/actionlint/YAML/action-pin/shell checks pass. The [exact-head CI receipt](
+  evidence/research/dash006-pyarrow-progress-2026-12-30/pr167-checks-current.json)
+  is still in progress. The [actual Ubuntu verifier gate](
+  evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-ci-verifier-controls.json)
+  passes all10 tests, including the five required real-CLI controls.
+
+The recovery job has only GitHub read permissions, no OIDC permission, cloud
+credentials, image access, build, push, signing or deployment. It emits a distinct
+schema3 record retaining the failed producer and naming the new verifier's actual
+commit/run; normal promotion rejects it. [Actual frozen-input diagnostic](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-input-diagnostic.json)
+validates the original archive/hashes and retained runtime/scan/SBOM/signature
+metadata without executing recovery or creating an accepted release record.
+
+Proposed named authorization: merge this exact head after all50 PR checks pass,
+provided main still equals the reviewed base7e861cb; then use only its resulting
+same-tree main merge for one recovery invocation after all50 merged-main checks
+and the complete12 push-workflow set pass. Record the actual merge SHA and stop
+on any tree/main/protection drift or rejected workflow. Actual protected staging
+review remains with the owner. No administrator bypass or automatic retry is used.
+
+This is one new metadata verification invocation, not a retry of the publication.
+The original invocation is already consumed, so execution requires a fresh named
+decision. Its10-minute hard stop, approximately1.4MB metadata download and no cloud/
+new-image operations preserve the existing USD8 initial/USD1 monthly allowances;
+no cap increase is requested. Sourceb36741c and the image digest remain fixed.
+
+Code preparation and local verification are complete; neither PR167 merge nor
+recovery execution is approved. Production still references the vulnerable old
+image. Reviewed maintenance integration/promotion consumers, desired-state/
+protected production approval and deployed health/readback remain required.
+Windows stays held/required; patched client cells and full acceptance remain open.

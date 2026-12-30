@@ -1,11 +1,29 @@
 # Live Marimo dashboard publishing
 
+Latest result — December30: the approved publication52795592386 failed at SLSA
+registry lookup after build/size/runtime/SBOM/scan/image-signature success. Actual
+PyArrow26.0.1/Airflow3.3.2 candidatef460a55 exists; no accepted release record or
+production deployment exists. The invocation is consumed and was not retried.
+[PR167 and frozen recovery review](pyarrow-maintenance-recovery-review-2026-12-30.md)
+fix the confirmed local-bundle/registry-location mismatch and prepare a protected
+10-minute verification of retained metadata, with no image/GCP operations.
+89 local focused tests pass; fresh CI is running. Code integration/new recovery
+invocation need named approval after CI; budgets stayUSD8/USD1 monthly, with no
+increase. All14 prior registry references are preserved. Production exposure,
+client cells/held Windows and full owner acceptance remain open. Earlier states
+below retain their original scope.
+
 Latest checkpoint — December30 after16:32 UTC: owner-approved PR166 merged at
 7e861cb; the resulting tree equals the reviewed6171bcc candidate. The approved
 single publication may use that corrected builder after all50 merged-main checks
 and the existing source/protection gates pass. [Receipt](
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-owner-merge-receipt.json).
-Merged-main CI is running; no dispatch has occurred. USD8 initial/at mostUSD1
+All50 merged-main checks and the live preflight pass. [Publication run52795592386](
+https://github.com/qtrpartners/jarvis/actions/runs/52795592386) is dispatched at
+7e861cb. GitHub records staging approval byjoshuamyers22; the source/protection/
+authentication steps pass and the legacy-source build is running. The one
+invocation is consumed; no automatic retry or passing publication result is
+included. USD8 initial/at mostUSD1
 monthly retained-storage authorization,90-minute job and8GiB image limits remain
 unchanged. Actual protected staging review stays with the owner. No production
 deployment, client start or full DASH-006 acceptance is included.
