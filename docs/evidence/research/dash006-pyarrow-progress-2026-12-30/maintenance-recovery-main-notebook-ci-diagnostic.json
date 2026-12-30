@@ -1,0 +1,72 @@
+{
+  "observed_at": "2026-12-30T18:21:46.949919+00:00",
+  "head": "8e34518dfb93214b8da446a6d3f9bb9853af945f",
+  "run": 52807279908,
+  "failed_job": 163459696961,
+  "failure_stage": "test_linux.py:773; new-kernel readiness before REX006_PIDS_ENFORCED probe",
+  "diagnostic": {
+    "kernel_http_status": 200,
+    "execution_state": "idle",
+    "connections": 1,
+    "readiness": "probes=22, shell=False, iopub=True, matched_parents=0, iopub/status:3"
+  },
+  "nearby_proxy_errors": "EPIPE; causal relationship unproven",
+  "original_qualified": false,
+  "original_cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "artifact_sha256": {
+    "qualification.json": "af78ef512d43f7200b6f6eba57f80e7ec6428c4b81f6e93f226ee4c9c53865ec",
+    "native-linux-tests.xml": "a3673b3bfaf4b626a538069ed99a1435621cd6508c8f186610f487daafbfd17f"
+  },
+  "failed_log_sha256": "c91a580c4536e8c4e980de0ba92dddffa36d6a5d23d75352eb311e3294cd90ed",
+  "cause": "Unclassified; no notebook test or application change in PR167. Local direct-server checks do not reproduce the Linux Hub failure.",
+  "action": "One exact-commit targeted CI repeat after log/artifact inspection; code, tests, deadlines, runner and resource limits unchanged",
+  "repeat_result": "failure",
+  "additional_automatic_ci_repeats": false,
+  "recovery_invocation_started": false,
+  "repeat": {
+    "job": 163464579692,
+    "artifact": 18264028490,
+    "failure_stage": "test_linux.py:759; new-kernel readiness before BOB_ALIVE probe",
+    "readiness": "probes=22, shell=False, iopub=True, matched_parents=0, iopub/status:8",
+    "qualified": false,
+    "cleanup": {
+      "remaining_containers": 0,
+      "remaining_networks": 0,
+      "remaining_home_images": 0,
+      "errors": []
+    },
+    "artifact_sha256": {
+      "native-linux-tests.xml": "8ae18cf0b2079dec67e689ad43887c88446e51f811fc0c676e5aa29b4032f602",
+      "qualification.json": "7f465ab6fd9cc983d041d5b06ff07a82d851ff958f2ae53fe5e65e695b423dc6"
+    },
+    "failed_log_sha256": "ff0fb8247e1f4bc84498981073e30a9c54651bc479a5a960d88d1dba897d4c76"
+  },
+  "current_main_checks": {
+    "success": 49,
+    "failure": 1,
+    "pending": 0
+  },
+  "local_isolated_check": {
+    "kernel_cycles_passed": 12,
+    "platform": "macOS",
+    "same_installed_jupyter_versions": true,
+    "linux_hub_reproduced": false,
+    "temporary_server_stopped": true
+  },
+  "diagnostic_preparation": {
+    "pull_request": 168,
+    "head": "6880730ab585e0b225e85757acd83bee47cf6e44",
+    "base": "8e34518dfb93214b8da446a6d3f9bb9853af945f",
+    "focused_tests_passed": 15,
+    "ruff": "passed",
+    "actual_local_metadata_shell_and_control_replies": true,
+    "application_or_release_changes": false,
+    "ci": "running",
+    "merge_authorized": false
+  }
+}

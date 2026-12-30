@@ -5,8 +5,15 @@ Current checkpoint — December30 after17:54 UTC: owner-approved PR167 merged at
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-owner-merge-receipt.json).
 The owner also approved one protected10-minute verification of the frozen retained
 evidence, with no cloud credentials, image/build/push/signing/deployment operations
-or budget increase. Merged-main CI is running; the recovery invocation is unused
-until all50 checks and full push-workflow/source/protection gates pass. Actual
+or budget increase. Merged-main CI has49 passes and one repeated notebook failure;
+both failed artifacts show complete cleanup. [Failure/diagnostic receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-main-notebook-ci-diagnostic.json).
+The recovery invocation is unused and blocked until all50 checks and full
+push-workflow/source/protection gates pass. [Draft diagnostic PR168](
+https://github.com/qtrpartners/jarvis/pull/168) prepares active capture before
+failed-kernel deletion;15 focused tests and actual local metadata probes pass,
+with Linux CI running. No cause repair, revised-candidate merge or execution
+authorization is claimed. Actual
 staging review remains with the owner. The original publication remains failed;
 production exposure and full DASH-006 acceptance remain open.
 

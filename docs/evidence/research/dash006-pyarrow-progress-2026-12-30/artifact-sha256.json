@@ -23,6 +23,7 @@
   "maintenance-publication-run-receipt.json": "5cb6dc171545e1ab8879311342ad5d4d34974c40f5d96741c50b82f29a595ca5",
   "maintenance-recovery-ci-verifier-controls.json": "c98954fa29444d6834d8dd38f937516972131c9971953c0db6bd087de42f9d3f",
   "maintenance-recovery-input-diagnostic.json": "25c8d8928f346bbb9169b357708e900bd3e41a25a3b8b1c08c26ada8eeae611d",
+  "maintenance-recovery-main-notebook-ci-diagnostic.json": "6226ea146ec5c3cfa113da935ad38289d5cc48b11b9b2a849d17f1d17e055a5f",
   "maintenance-recovery-owner-merge-receipt.json": "e467701b511852c065fcfdc5ca86538015a1d67c54a99c1760d4a5956d6964f4",
   "maintenance-recovery-review-readiness.json": "da894a98a4ac9973a1c8fd3af8c02759c1babc91fe65411565887791fd602fba",
   "maintenance-staging-protection.json": "1daa960da03ca7cd3022452ceed9957447560df590e4268df80652b3a051e344",
