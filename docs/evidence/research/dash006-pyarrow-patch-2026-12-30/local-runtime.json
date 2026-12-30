@@ -1,0 +1,10 @@
+{
+  "pyarrow": "26.0.1",
+  "arrow_cpp": "26.0.1",
+  "brotli_available": true,
+  "synthetic_brotli_parquet_round_trip": true,
+  "pandas_read_compatible": true,
+  "polars_read_compatible": true,
+  "rows": 3,
+  "image_scan_performed": false
+}

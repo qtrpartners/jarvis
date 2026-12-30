@@ -1,0 +1,8 @@
+{
+  "base_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "patched_lock_sha256": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60",
+  "only_changed_package": "pyarrow",
+  "from": "25.0.1",
+  "to": "26.0.1",
+  "minimum_requirement": ">=26.0.1"
+}
