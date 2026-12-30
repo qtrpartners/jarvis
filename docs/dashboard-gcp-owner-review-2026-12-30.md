@@ -38,3 +38,23 @@ passes native component checks against pinned cached Linux Marimo backends. It
 leaves the full Hub/exact-candidate GCP Safari journey open. Independent cleanup
 passes, and host automation is owner-confirmed Disabled after this run. Local
 cleanup is complete. No VM/GCP start, merge or acceptance occurs.
+
+## Current scoped document decisions
+
+The [patched-baseline/security checkpoint](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
+updates the exact source/image and exposure status. PR163 is the focused main
+patch; PR160 has separate candidate CI. Production still references a vulnerable
+image and requires a separate reviewed repair path preserving its Airflow3.3
+baseline, or explicit broader migration review. No critical waiver is available.
+
+The owner may now approve the proposed support policy as dated compatibility
+evidence plus vendor-maintained release-specific production baselines, keeping
+missing cells owned and Windows held/required. This authorizes no OS/browser
+installation, unsupported-cell waiver or resource start.
+
+The owner may also approve the operations guide as scoped engineering
+documentation and acknowledge the documented functional/load/physical-recovery
+evidence boundaries. This does not turn shared-runner load into capacity
+acceptance, historical recovery into a fresh physical restore, or old-image
+browser passes into patched-image acceptance. Merge/release and final full
+DASH-006 acceptance remain separate exact-subject decisions.

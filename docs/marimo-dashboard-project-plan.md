@@ -1,5 +1,20 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — December30: the [PyArrow26.0.1 patch and production
+exposure review](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
+replace the old dependency baseline. PR160 now22ded14 has fresh CI pending after
+a test-only kernel-restart proof/diagnostic correction; c05cc40 had49/50 checks,
+all ten provider/profile builds and central provider security/image checks pass,
+with two distinct native notebook fixture failures retained. The focused
+[security PR163](https://github.com/qtrpartners/jarvis/pull/163) avoids coupling
+main's dependency repair to unfinished DASH-006 acceptance. Production's retained
+SBOM still contains25.0.1, so the critical finding remains open. A production-
+source backport preserves Airflow3.3 rather than implicitly upgrading to3.4.
+Full patched Safari/remaining client cells and named owner decisions remain open.
+No resource start, production mutation, merge or full acceptance occurs. Earlier
+checkpoints below retain their original source and image scope.
+
+
 Current checkpoint — December30,13:09 UTC: [native operator Safari local
 component qualification passes](evidence/research/dash006-safari-direct-local-result-2026-12-30/REVIEW.md)
 with strict TLS, corrected shadow-editor controls, token login and independent

@@ -1,5 +1,12 @@
 # PR160 technical merge review
 
+Current supplement — the [patched dependency and exposure review](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
+supersedes the old head/status below. PR160 is22ded14 with fresh CI pending; the
+source/lock floor is patched26.0.1. PR163 independently repairs main's dependency
+baseline. Production still references25.0.1, and native notebook fixture failures
+are retained. The critical release hold, named review and full acceptance gates
+remain open. The original technical review below is scoped to46add40.
+
 Reviewed subject: head `46add404b976d3401d9ae0ba832802b66f2c1bb1`, base
 `b27290f1f72a8fc8d67265fe7f82706b4f1682e2`. Technical disposition: **hold the
 release recommendation pending the critical inherited dependency finding and

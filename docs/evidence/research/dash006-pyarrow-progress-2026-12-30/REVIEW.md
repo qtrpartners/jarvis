@@ -1,0 +1,66 @@
+# Patched baseline and production exposure checkpoint
+
+PR160 originally passed50 checks at46add40. The PyArrow patch c05cc40 raises the
+minimum/lock to26.0.1 and changes no other resolved package. Its ten provider/
+profile builds and Arrow/C++26.0.1 Brotli/pandas/Polars checks pass. Central
+provider security/image jobs subsequently pass. Native notebook isolation is
+49/50 overall: attempt1 failed checkpoint409; attempt2 passed source recovery,
+then failed a new-kernel readiness probe after controller restart. The first409
+remains unclassified, not attributed to Arrow. Both artifacts report clean owned
+resource cleanup. No further blind rerun is requested.
+
+PR160 now has a test-only follow-up22ded14: retain the original live kernel and
+prove its in-memory marker survives restart under the same60-second TTL and
+resource limits. A fixture-only actual-Hub wrapper emits bounded checkpoint error
+codes without arbitrary exception text.19 relevant local tests pass. Fresh
+exact-head CI is pending. Product checkpoint/HTTP behavior is unchanged.
+
+The [image matrix](patched-image-matrix.json) records the actual tested merge
+bf827d5 separately from headc05cc40. Main added five planning documents; all
+Dockerfile build inputs and patched lock match. It is not a whole-tree-equality
+claim, new Safari pass or deployed-image claim.
+
+## Focused security repair
+
+[PR163](https://github.com/qtrpartners/jarvis/pull/163), head
+db3915ace1c13865787c54bbeff3419f71099425, is the same six-file dependency/image
+check change on main, excluding DASH-006 runtime handler changes. It has its own
+CI/image/security checks; those results do not automatically qualify PR160.
+[Source and remediation record](https://github.com/qtrpartners/jarvis/blob/db3915ace1c13865787c54bbeff3419f71099425/docs/pyarrow-security-remediation-2026-12-30.md).
+
+The critical finding remains open. The production research-job references
+digest2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3.
+Its retained release manifest binds that digest to SBOM SHA256
+f72258666f42c5b5a6586fd87547bc835e3f8e80e10484edb14c6ef7947d4ba5, containing
+PyArrow25.0.1. This is a manifest/hash cross-check, not a fresh signature-chain
+verification. [Selected evidence](production-sbom-selection.json). Three recent
+job executions were completed; production control/feed VMs are running, but their
+active container images are not yet verified. Cloud Scheduler API is disabled
+and was not enabled. [Read-only inventory](production-exposure-summary.json).
+
+The deployed releasedfdfd15 uses Airflow3.3; main uses3.4. Do not promote a
+current-main image as a dependency-only production repair. A minimal production-
+source backport is being prepared preserving Airflow3.3 and all unrelated locked
+packages. Actual build/scan/publication, staging, deployed digest/configuration
+readback and health checks still require the reviewed emergency release path.
+No production mutation, job execution, merge or critical-alert dismissal occurs.
+
+Known alert time2026-12-30T01:19:15Z gives policy deadlines2026-12-31T01:19:15Z
+for containment/risk reduction and2027-01-02T01:19:15Z for verified remediation,
+unless earlier receipt applies. Critical deadlines cannot be extended by waiver.
+The named release manager isjoshuamyers22. Source patch/build success alone does
+not meet the deployed-remediation definition.
+
+## Remaining owner and qualification gates
+
+Safari's local component pass does not cover full native Hub publication/update/
+rollback, native denial/revocation, recovery or private certificate/routing. It
+uses the legacy image, not this patched baseline. Native macOS Intel/Linux ARM64
+and other declared support cells remain open; Windows stays held and required.
+Owner support/version policy and operations/load/recovery document review are
+requested separately from merge, release, security disposition and full acceptance.
+No full-owner-acceptance request is made while these gates remain open.
+
+GCP remains9399/10800 seconds, USD2.65 cap, all starts consumed. The qualification
+VM remains TERMINATED; host Safari automation remains owner-confirmed Disabled.
+No new cloud/local VM start or browser qualification occurred in this patch work.

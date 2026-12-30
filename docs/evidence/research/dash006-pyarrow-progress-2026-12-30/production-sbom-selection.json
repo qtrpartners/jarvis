@@ -1,0 +1,23 @@
+{
+  "artifact_run": 50516208008,
+  "artifact_id": 17321394518,
+  "artifact_name": "qtr-jarvis-stage-research-base_sha256_2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3.spdx.json",
+  "sbom_sha256": "f72258666f42c5b5a6586fd87547bc835e3f8e80e10484edb14c6ef7947d4ba5",
+  "document_name": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+  "image_digest": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+  "selected_packages": [
+    {
+      "name": "libbrotli1",
+      "versionInfo": "1.1.0-2+deb13u1"
+    },
+    {
+      "name": "pyarrow",
+      "versionInfo": "25.0.1"
+    }
+  ],
+  "production_job_reference_matches_digest": true,
+  "running_control_feed_image_readback": "not yet established",
+  "release_manifest_binds_image_and_sbom": true,
+  "release_manifest_sha256": "12ab3f04b4b59f73e0641565be2c01a606428083e1c843eed261c5d4b6512b6b",
+  "fresh_signature_verification_performed": false
+}

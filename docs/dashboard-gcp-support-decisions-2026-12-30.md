@@ -8,8 +8,8 @@ production support. It changes no required cell and grants no waiver or resource
 
 | Required client path | Measured evidence | Remaining gate |
 |---|---|---|
-| macOS 15.1 ARM64 / Firefox 146.0.1, normal network preference | Full exact-candidate private-GCP journey PASS at46add40 | Maintained-version/support decision and owner acceptance |
-| macOS 15.1 ARM64 / signed Chrome 159.0.8154.113 | Full exact-candidate private-GCP journey PASS at46add40 | Maintained-version/support decision and owner acceptance |
+| macOS 15.1 ARM64 / Firefox 146.0.1, normal network preference | Full exact-candidate private-GCP journey PASS at46add40 | Applicable patched-image requalification, maintained-version/support decision and owner acceptance |
+| macOS 15.1 ARM64 / signed Chrome 159.0.8154.113 | Full exact-candidate private-GCP journey PASS at46add40 | Applicable patched-image requalification, maintained-version/support decision and owner acceptance |
 | macOS ARM64 / Safari 18.1 | Native strict TLS/editor controls and token-authenticated independent-widget component PASS on two cached Linux Marimo0.26.1 backends | Legacy cached image is not current GCP runtime; full Hub/private-GCP certificate, routing and release journey still required |
 | macOS Intel / declared Chrome, Firefox, Safari | Native host CLI CI passes; browser evidence unavailable | Native client/runner and browser journey; CLI is not browser acceptance |
 | Linux x86_64 / Chromium, Chrome, Firefox | Current-tree native functional/release/registry CI passes; full private-GCP Chrome/Firefox retain earlier dc6188a | Exact-source integration disposition or applicable fresh native evidence |
@@ -74,3 +74,7 @@ adds a measured native component pass and independently verified cleanup without
 a VM/GCP start or host trust/proxy/DNS change. Host automation is owner-confirmed Disabled after this latest run; local cleanup
 is complete.
 No full Hub or GCP cell closes.
+
+The [patched-baseline review](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
+keeps all older browser results on their original image. PyArrow26.0.1 image
+checks do not transfer a browser pass. The critical deployed finding remains open.

@@ -1,0 +1,8 @@
+{
+  "REVIEW.md": "e2a3d202e582753563121e000db651f949ec35909134ab2f88ced4357c4e9680",
+  "dependency-change.json": "5f33df3a14cbd42e1fdcfbf8e947e62d191ad92cb8b93d62941a9ca355674aff",
+  "local-runtime.json": "347b7c7bc6df6fa4679989002c1f60173fe50df5c4df434bba1b54cbfc353b7a",
+  "patched-image-matrix.json": "20bac636ab3fe6264a5db6e642c3d985260f9a361ee144e7a77b3ad08f5e4c11",
+  "production-exposure-summary.json": "c75785abc32c144392a6cee0ae8f45412e018517e03da25cc63c7d9404e3c86b",
+  "production-sbom-selection.json": "3894c30356780b0369f08e99262b6446e3bb1a50787d432ce58ee78ab80fdbf0"
+}

@@ -1,0 +1,17 @@
+{
+  "stage_qualification_vm": "TERMINATED",
+  "production_job_configured_digest": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+  "production_job_pyarrow_in_bound_SBOM": "25.0.1",
+  "recent_executions_observed": 3,
+  "recent_executions_completed": 3,
+  "Cloud_Scheduler_API": "disabled; not enabled",
+  "production_compute": {
+    "research-prod-control": "RUNNING",
+    "research-prod-feed": "RUNNING",
+    "research-prod-notebook": "TERMINATED"
+  },
+  "active_compute_container_image_identity": "not yet verified; no production SSH used",
+  "production_configuration_changes": false,
+  "GCP_starts": 0,
+  "VM_starts": 0
+}
