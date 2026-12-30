@@ -1,0 +1,65 @@
+{
+  "observed_at": "2026-12-30T18:52:38.992434+00:00",
+  "scope": "Read-only source/input/protection preflight; current-main CI still required",
+  "approved_verifier_commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "verifier_tree": "b8659f025d0d04eea873144368a16e9d4ad1a24d",
+  "original_producer": {
+    "id": 52795592386,
+    "head_sha": "7e861cb9d35f0b849642ba58662c138eca64f464",
+    "path": ".github/workflows/maintenance-publication.yml",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "original_artifact": {
+    "id": 18260458255,
+    "name": "gcp-maintenance-release-b36741c9100ec5fb2f7cc23d29caa75add1e18da-52795592386-1",
+    "size_in_bytes": 1428990,
+    "digest": "sha256:01468e9d2da9418decff7790489280893821f845e8445bf45692d83bf2d66ee1",
+    "expired": false,
+    "workflow_run": {
+      "id": 52795592386,
+      "repository_id": 1345495849,
+      "head_repository_id": 1345495849,
+      "head_branch": "main",
+      "head_sha": "7e861cb9d35f0b849642ba58662c138eca64f464"
+    }
+  },
+  "source": {
+    "pull_request": 164,
+    "head": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "merged": true,
+    "merged_by": "joshuamyers22",
+    "source_ci_passed": 8,
+    "producer_push_workflows_passed": 12
+  },
+  "environment": {
+    "name": "staging",
+    "can_admins_bypass": false,
+    "reviewers": [
+      "joshuamyers22"
+    ],
+    "deployment_branch_policy": {
+      "protected_branches": false,
+      "custom_branch_policies": true
+    },
+    "branch_policies": [
+      {
+        "id": 71635502,
+        "node_id": "MDE2OkdhdGVCcmFuY2hQb2xpY3k3MTYzNTUwMg==",
+        "name": "main",
+        "type": "branch"
+      }
+    ]
+  },
+  "recovery_workflow": {
+    "id": 474697990,
+    "name": "protected maintenance evidence recovery",
+    "path": ".github/workflows/maintenance-recovery.yml",
+    "state": "active"
+  },
+  "frozen_origin_validation": "passed",
+  "source_policy_validation": "passed",
+  "recovery_dispatched": false,
+  "invocation_consumed": false
+}

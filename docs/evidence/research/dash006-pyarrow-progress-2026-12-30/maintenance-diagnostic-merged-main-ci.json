@@ -1,0 +1,417 @@
+{
+  "observed_at": "2026-12-30T19:04:51.147781+00:00",
+  "head": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "tree": "b8659f025d0d04eea873144368a16e9d4ad1a24d",
+  "checks": [
+    {
+      "name": "centralized validation / image-test (gcp)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163493430831"
+    },
+    {
+      "name": "centralized validation / image-test (aws)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163493430686"
+    },
+    {
+      "name": "centralized validation / image-test (azure)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163493430680"
+    },
+    {
+      "name": "centralized validation / lint-and-test",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491913908"
+    },
+    {
+      "name": "centralized validation / security",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491913828"
+    },
+    {
+      "name": "centralized validation / terraform",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491913827"
+    },
+    {
+      "name": "centralized validation / host-image-template",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491913780"
+    },
+    {
+      "name": "centralized validation / authorize caller",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491771569"
+    },
+    {
+      "name": "AWS runtime contract (SDK fixtures)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491771387"
+    },
+    {
+      "name": "AWS foundation Terraform contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491771373"
+    },
+    {
+      "name": "database plugin conformance",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816681625/job/163491770845"
+    },
+    {
+      "name": "client",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680630/job/163491768993"
+    },
+    {
+      "name": "PostgreSQL 17 governance",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680820/job/163491768752"
+    },
+    {
+      "name": "PostgreSQL 16 reports cache retention",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680664/job/163491768737"
+    },
+    {
+      "name": "images (gcp, gpu)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768618"
+    },
+    {
+      "name": "images (gcp, core)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768561"
+    },
+    {
+      "name": "images (aws, core)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768532"
+    },
+    {
+      "name": "PostgreSQL 17 joined research journey",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491768432"
+    },
+    {
+      "name": "images (azure, quant)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768378"
+    },
+    {
+      "name": "images (azure, ml)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768336"
+    },
+    {
+      "name": "images (gcp, quant)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768323"
+    },
+    {
+      "name": "PostgreSQL 17 reports cache retention",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680664/job/163491768295"
+    },
+    {
+      "name": "images (azure, core)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768265"
+    },
+    {
+      "name": "images (gcp, ml)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768191"
+    },
+    {
+      "name": "images (aws, quant)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768178"
+    },
+    {
+      "name": "PostgreSQL 16 governance",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680820/job/163491768148"
+    },
+    {
+      "name": "infrastructure",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680630/job/163491768131"
+    },
+    {
+      "name": "host CLI (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680569/job/163491768096"
+    },
+    {
+      "name": "host CLI (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680569/job/163491768078"
+    },
+    {
+      "name": "Linux Chrome frozen-image Marimo run-mode prototype",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491768071"
+    },
+    {
+      "name": "images (aws, ml)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491768069"
+    },
+    {
+      "name": "PostgreSQL 17 workspace authority",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680648/job/163491768068"
+    },
+    {
+      "name": "compose",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680621/job/163491768013"
+    },
+    {
+      "name": "Linux two-user notebook isolation and recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680648/job/163491767974"
+    },
+    {
+      "name": "Linux frozen-image Marimo run-mode prototype",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767947"
+    },
+    {
+      "name": "host CLI (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680569/job/163491767893"
+    },
+    {
+      "name": "Linux Chrome managed dashboard native slice",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767883"
+    },
+    {
+      "name": "PostgreSQL 16 joined research journey",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767878"
+    },
+    {
+      "name": "host CLI (ubuntu-24.04-arm)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680569/job/163491767821"
+    },
+    {
+      "name": "tracking",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680672/job/163491767767"
+    },
+    {
+      "name": "Linux Firefox frozen-image Marimo run-mode prototype",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767765"
+    },
+    {
+      "name": "Linux Firefox managed dashboard native slice",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767736"
+    },
+    {
+      "name": "contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680701/job/163491767656"
+    },
+    {
+      "name": "PostgreSQL 16 collaboration authority",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680609/job/163491767605"
+    },
+    {
+      "name": "Linux managed dashboard native slice",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680578/job/163491767603"
+    },
+    {
+      "name": "Linux real-time collaboration and recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680609/job/163491767529"
+    },
+    {
+      "name": "host CLI (windows-2025)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680569/job/163491767416"
+    },
+    {
+      "name": "PostgreSQL 16 workspace authority",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680648/job/163491767287"
+    },
+    {
+      "name": "PostgreSQL 17 collaboration authority",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680609/job/163491767197"
+    },
+    {
+      "name": "lineage",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/qtrpartners/jarvis/actions/runs/52816680562/job/163491766950"
+    }
+  ],
+  "workflows": [
+    {
+      "id": 52816680630,
+      "path": ".github/workflows/azure-private-jobs.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680569,
+      "path": ".github/workflows/host-cli.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680672,
+      "path": ".github/workflows/tracking.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680562,
+      "path": ".github/workflows/lineage.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680820,
+      "path": ".github/workflows/research-governance.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680648,
+      "path": ".github/workflows/research-tenancy.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680701,
+      "path": ".github/workflows/research-profiles.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680621,
+      "path": ".github/workflows/marimo-operations.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680664,
+      "path": ".github/workflows/research-publication.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680609,
+      "path": ".github/workflows/research-collaboration.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816681625,
+      "path": ".github/workflows/ci.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 52816680578,
+      "path": ".github/workflows/research-integration.yml",
+      "head_sha": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+      "head_branch": "main",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

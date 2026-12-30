@@ -1,0 +1,31 @@
+{
+  "run": 52816680648,
+  "job": 163491767974,
+  "artifact": 18266729552,
+  "archive_sha256": "062d1aaf6b13608acffa0d28da5fbce7705fa764a437a0a115cbac6766819b82",
+  "source": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "qualified": true,
+  "lifecycle": {
+    "private_home_remounted": true,
+    "source_saves_extend_idle_with_private_home": true,
+    "restart_kept_session_and_deadline": true,
+    "watchdog_ttl_without_hub": true,
+    "native_cpu_throttling_observed": true,
+    "idle_expiry": true,
+    "authority_loss_stops_server_and_denies_admission": true,
+    "concurrency_released_charges_retained": true,
+    "credential_bundles_removed": true
+  },
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "readiness_failure_reproduced": false,
+  "original_failure_root_cause_repaired": false,
+  "artifact_file_sha256": {
+    "native-linux-tests.xml": "2636483534177d329a04e2029aaa3b3a9b2d2f58477137e70e909743d0c13f05",
+    "qualification.json": "f8b0a108bb1a20f9e5b1cfc49360a818d6cdf30842d4f90ee27280b40ca8ec5e"
+  }
+}
