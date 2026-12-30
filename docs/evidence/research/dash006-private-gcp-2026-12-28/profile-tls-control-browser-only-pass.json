@@ -1,0 +1,9 @@
+{
+  "scope": "throwaway localhost TLS/profile control only",
+  "global_trust_modified": false,
+  "profile_ca_tls_positive_pass": true,
+  "independent_context_uses_profile_trust": true,
+  "wrong_hostname_rejected": true,
+  "network_notify_changed_override": false,
+  "temporary_server_profile_and_key_removed": true
+}

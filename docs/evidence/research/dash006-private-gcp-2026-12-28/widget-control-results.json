@@ -1,0 +1,202 @@
+{
+  "scope": "local native arm64 UI controls; no GCP or frozen-image acceptance",
+  "marimo_version": "0.26.1",
+  "app_sha256": "7f2067c9f058d60189e86bee6a7cf19e37aab72de9fecfdebf9be88f4abcc7a1",
+  "controls": [
+    {
+      "browser": "chromium",
+      "version": "145.0.7632.6",
+      "pacing": false,
+      "bring_to_front": false,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.8302814170019701,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 0.8403668329992797,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "chromium",
+      "version": "145.0.7632.6",
+      "pacing": true,
+      "bring_to_front": false,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.8182534170045983,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 1.649792999989586,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "chromium",
+      "version": "145.0.7632.6",
+      "pacing": false,
+      "bring_to_front": true,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.8107295420195442,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 0.8296759589866269,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "firefox",
+      "version": "146.0.1",
+      "pacing": false,
+      "bring_to_front": false,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.35839425001177005,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 0.8772818750003353,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "firefox",
+      "version": "146.0.1",
+      "pacing": true,
+      "bring_to_front": false,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.8922204580157995,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 1.787445291003678,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "firefox",
+      "version": "146.0.1",
+      "pacing": false,
+      "bring_to_front": true,
+      "scope": "local native arm64 synthetic Marimo UI control only; not GCP qualification",
+      "steps": [
+        {
+          "actor": "first",
+          "passed": true,
+          "seconds": 0.36106683398247696,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        },
+        {
+          "actor": "second",
+          "passed": true,
+          "seconds": 0.8747768749890383,
+          "diagnostic": {
+            "document_has_focus": true,
+            "slider_count": 1,
+            "requested_value_reached": true,
+            "requested_result_visible": true
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "cloud_access": false,
+  "private_backups_accessed": false,
+  "temporary_backend_token_files_removed": true
+}

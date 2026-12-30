@@ -1,0 +1,8 @@
+{
+  "owner_explicit_additional_start": true,
+  "approved_node_seconds_ceiling": 4800,
+  "maximum_provider_seconds": 900,
+  "maximum_starts": 1,
+  "incremental_cap_usd": 2,
+  "manifest_sha256": "75432e0bc9adc3f59ee0e9c2f28b69d59c493d92a7d482b5de92bdfde92dce70"
+}

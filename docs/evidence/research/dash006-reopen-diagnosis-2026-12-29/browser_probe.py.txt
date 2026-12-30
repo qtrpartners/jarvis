@@ -1,0 +1,799 @@
+"""Private-GCP browser journey with normal TLS and disposable profile trust."""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import platform
+import re
+import shlex
+import socket
+import ssl
+import subprocess
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.async_api import Error as BrowserError
+from playwright.async_api import async_playwright
+
+BASE = "https://dash005.jarvis.internal"
+SOURCE = "d50690b81d07510b22980cb3d6c93a938ac43031"
+IMAGE = "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31"
+CA_HASH = "907943bfcc7c8c1e82f7618c57643b14ff09ac9ecebebfb8a20c5b290a60185a"
+CERT_HASH = "1a1719f65ff5ce2ca158d5813ea5217375397b4a64b34445534bc56bca315059"
+
+
+async def widget(page, mean, scale, *, record=None):
+    slider = page.get_by_role("slider")
+    old = int(await slider.evaluate("e => e.getAttribute('aria-valuenow') ?? e.value"))
+    await slider.focus()
+    started = time.monotonic()
+    deadline = started + 30
+    last_input = 0.0
+    try:
+        while old != scale:
+            # Preserve the proxy's existing 100ms burst guard. A user operation
+            # waits for its real governed result before another operation.
+            await asyncio.sleep(max(0, 0.15 - (time.monotonic() - last_input)))
+            next_value = old + (1 if old < scale else -1)
+            last_input = time.monotonic()
+            await page.keyboard.press("ArrowRight" if old < scale else "ArrowLeft")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("WidgetTargetExceededThirtySeconds")
+            await page.get_by_text(
+                f"Mean close: {mean * next_value:.4f}", exact=True
+            ).wait_for(timeout=remaining * 1000)
+            old = int(
+                await slider.evaluate("e => e.getAttribute('aria-valuenow') ?? e.value")
+            )
+            if old != next_value:
+                raise AssertionError("TrustedWidgetInputDidNotReachExpectedValue")
+        await page.get_by_text(f"Mean close: {mean * scale:.4f}", exact=True).wait_for(
+            timeout=max(1, (deadline - time.monotonic()) * 1000)
+        )
+        if record is not None:
+            record["passed"] = True
+        return time.monotonic() - started
+    finally:
+        if record is not None:
+            record["seconds"] = time.monotonic() - started
+            record["passed"] = record.get("passed", False)
+            record["closed"] = page.is_closed()
+            if not page.is_closed():
+                try:
+                    async with asyncio.timeout(2):
+                        record["document_has_focus"] = await page.evaluate(
+                            "document.hasFocus()"
+                        )
+                        record["slider_count"] = await slider.count()
+                        if record["slider_count"] == 1:
+                            record["requested_value_reached"] = await slider.evaluate(
+                                "(e,n) => Number(e.getAttribute('aria-valuenow') ?? e.value) === n",
+                                scale,
+                            )
+                        record["expected_result_visible"] = await page.get_by_text(
+                            f"Mean close: {mean * scale:.4f}", exact=True
+                        ).is_visible()
+                        record["trusted_input_counts"] = await page.evaluate(
+                            "window.__dash006InputCounts ?? null"
+                        )
+                        path = urlsplit(page.url).path
+                        record["at_dashboard"] = path.endswith("/dashboard/")
+                        record["at_oauth"] = path == "/hub/api/oauth2/authorize"
+                except (BrowserError, TimeoutError) as error:
+                    record["diagnostic_error_type"] = type(error).__name__
+
+
+async def login(browser, config, actor, contexts):
+    context = await browser.new_context(ignore_https_errors=False)
+    contexts.append(context)
+    await context.add_init_script("""(() => {
+      const counts = {trusted_arrows:0, trusted_slider_inputs:0};
+      Object.defineProperty(window, '__dash006InputCounts', {value:counts});
+      document.addEventListener('keydown', e => {
+        if (e.isTrusted && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) counts.trusted_arrows++;
+      }, true);
+      document.addEventListener('input', e => {
+        if (!e.isTrusted) return;
+        if (e.composedPath().some(n => n && n.matches && n.matches('[role=slider], input[type=range]'))) counts.trusted_slider_inputs++;
+      }, true);
+    })()""")
+    page = await context.new_page()
+    page.set_default_navigation_timeout(120000)
+    await page.goto(BASE + "/hub/login?next=%2Fhub%2Fhome")
+    if urlsplit(page.url).hostname != urlsplit(BASE).hostname:
+        raise ValueError("Foreign login origin")
+    await page.locator('input[name="username"]').fill(config["actors"][actor])
+    await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
+    await page.locator('input[type="submit"],button[type="submit"]').first.click()
+    await page.wait_for_url("**/hub/home", timeout=30000)
+    return page
+
+
+async def release_request(page, body=None):
+    endpoint = BASE + "/hub/api/dashboards/demo/releases"
+    if body is None:
+        reply = await page.request.get(endpoint, timeout=150000)
+    else:
+        cookies = await page.context.cookies([BASE + "/hub/"])
+        xsrf = unquote(next(c["value"] for c in cookies if c["name"] == "_xsrf"))
+        reply = await page.request.post(
+            endpoint,
+            data=body,
+            timeout=150000,
+            headers={"X-XSRFToken": xsrf, "Referer": BASE + "/hub/home"},
+        )
+    if reply.status != 200:
+        raise AssertionError("OwnerReleaseHTTP" + str(reply.status))
+    return await reply.json()
+
+
+def route_kind(url):
+    path = urlsplit(str(url)).path
+    if path.endswith("/dashboard/"):
+        return "viewer"
+    if path == "/hub/api/oauth2/authorize":
+        return "oauth"
+    if path == "/hub/dashboards/demo":
+        return "managed"
+    if path.startswith("/hub/"):
+        return "hub"
+    return "other"
+
+
+async def page_state(page, mean):
+    result = {"closed": page.is_closed()}
+    if not result["closed"]:
+        try:
+            async with asyncio.timeout(2):
+                result["route"] = route_kind(page.url)
+                result["slider_count"] = await page.get_by_role("slider").count()
+                result["open_button_count"] = await page.get_by_role(
+                    "button", name="Open dashboard", exact=True
+                ).count()
+                result["default_result_visible"] = await page.get_by_text(
+                    f"Mean close: {mean * 2:.4f}", exact=True
+                ).is_visible()
+                result["document_has_focus"] = await page.evaluate(
+                    "document.hasFocus()"
+                )
+                if result["slider_count"] == 1:
+                    result["at_default_slider"] = await page.get_by_role(
+                        "slider"
+                    ).evaluate(
+                        "e => Number(e.getAttribute('aria-valuenow') ?? e.value)===2"
+                    )
+        except (BrowserError, TimeoutError) as error:
+            result["error_type"] = type(error).__name__
+    return result
+
+
+async def public_viewer_status(page, expected):
+    reply = await page.request.get(BASE + "/hub/api/dashboards/demo", timeout=5000)
+    value = {"http_status": reply.status}
+    if reply.status == 200:
+        body = await reply.json()
+        value["state"] = (
+            body.get("state")
+            if body.get("state") in {"running", "stopped"}
+            else "other"
+        )
+        value["release_matches_expected"] = body.get("release") == expected
+        value["version"] = body.get("version")
+    return value
+
+
+async def viewer(page, origin, mean, record=None):
+    started = time.monotonic()
+    trace = []
+
+    def document(reply):
+        if len(trace) < 32 and reply.request.is_navigation_request():
+            trace.append(
+                {
+                    "seconds": round(time.monotonic() - started, 3),
+                    "status": reply.status,
+                    "route": route_kind(reply.url),
+                }
+            )
+
+    if record is not None:
+        page.on("response", document)
+    try:
+        async with asyncio.timeout(120):
+            if record is not None:
+                record["stage"] = "managed_get"
+            response = await page.goto(BASE + "/hub/dashboards/demo")
+            if record is not None:
+                record["managed_final_status"] = response.status if response else None
+                record["after_get"] = await page_state(page, mean)
+            button = page.get_by_role("button", name="Open dashboard", exact=True)
+            if await button.count():
+                if record is not None:
+                    record["stage"] = "open_post"
+                await button.click(timeout=120000)
+            if record is not None:
+                record["stage"] = "route"
+            await page.wait_for_url(
+                lambda u: (
+                    urlsplit(u).path.endswith("/dashboard/")
+                    or urlsplit(u).path == "/hub/api/oauth2/authorize"
+                ),
+                timeout=120000,
+                wait_until="commit",
+            )
+            if urlsplit(page.url).path == "/hub/api/oauth2/authorize":
+                await page.locator(
+                    'button[type="submit"],input[type="submit"]'
+                ).first.click()
+            if record is not None:
+                record["stage"] = "slider"
+            await page.get_by_role("slider").wait_for(timeout=120000)
+            if record is not None:
+                record["stage"] = "result"
+            await page.get_by_text(f"Mean close: {mean * 2:.4f}", exact=True).wait_for(
+                timeout=30000
+            )
+            if urlsplit(page.url).hostname != urlsplit(origin).hostname:
+                raise ValueError("ForeignAppOrigin")
+            if await page.locator(".cm-content").count():
+                raise AssertionError("EditorExposed")
+            if record is not None:
+                record["passed"] = True
+            return time.monotonic() - started
+    finally:
+        if record is not None:
+            record["seconds"] = time.monotonic() - started
+            record["documents"] = trace
+            record["final_state"] = await page_state(page, mean)
+            page.remove_listener("response", document)
+
+
+def validate(config, ca):
+    required = {
+        "base_url",
+        "image",
+        "source_revision",
+        "actors",
+        "reviews",
+        "release_id",
+        "update_release_id",
+        "operation_id",
+        "case",
+        "mean_close",
+        "origins",
+        "ca_pem_base64",
+    }
+    if (
+        set(config) != required
+        or config["base_url"] != BASE
+        or config["image"] != IMAGE
+        or config["source_revision"] != SOURCE
+    ):
+        raise ValueError("WrongApprovedSubject")
+    if (
+        set(config["actors"]) != {"alice", "bob", "third"}
+        or len(set(config["actors"].values())) != 3
+    ):
+        raise ValueError("WrongSyntheticActors")
+    if (
+        set(config["origins"]) != {"alice", "bob"}
+        or len(set(config["origins"].values())) != 2
+    ):
+        raise ValueError("WrongOriginalOrigins")
+    for value in config["origins"].values():
+        url = urlsplit(value)
+        if (
+            url.scheme != "https"
+            or not (url.hostname or "").endswith(".dash005.jarvis.internal")
+            or url.username
+            or url.password
+            or url.port not in {None, 443}
+            or url.path not in {"", "/"}
+            or url.query
+            or url.fragment
+        ):
+            raise ValueError("ForeignOrigin")
+    if set(config["reviews"]) != {"initial", "update", "rollback"}:
+        raise ValueError("WrongExactReviews")
+    if config["case"] not in {
+        "linux-chrome",
+        "linux-firefox",
+        "macos-arm64-firefox",
+        "macos-arm64-chrome",
+    }:
+        raise ValueError("WrongCase")
+    for value in [
+        config["operation_id"],
+        config["release_id"],
+        config["update_release_id"],
+        *config["reviews"].values(),
+    ]:
+        if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value):
+            raise ValueError("InvalidIdentity")
+    if not isinstance(config["mean_close"], (int, float)) or not __import__(
+        "math"
+    ).isfinite(config["mean_close"]):
+        raise ValueError("InvalidMetric")
+    if hashlib.sha256(ssl.PEM_cert_to_DER_cert(ca.read_text())).hexdigest() != CA_HASH:
+        raise ValueError("WrongTaskCA")
+
+
+def tls_preflight(ca, origin, forward_port=None, forward_host="127.0.0.1"):
+    hostname = urlsplit(origin).hostname
+    target = (forward_host, forward_port) if forward_port else (hostname, 443)
+    context = ssl.create_default_context(cafile=str(ca))
+    with (
+        socket.create_connection(target, timeout=10) as raw,
+        context.wrap_socket(raw, server_hostname=hostname) as stream,
+    ):
+        if (
+            hashlib.sha256(stream.getpeercert(binary_form=True)).hexdigest()
+            != CERT_HASH
+        ):
+            raise ValueError("WrongTaskLeaf")
+    try:
+        with (
+            socket.create_connection(target, timeout=10) as raw,
+            ssl.create_default_context().wrap_socket(raw, server_hostname=hostname),
+        ):
+            pass
+    except ssl.SSLCertVerificationError:
+        return {
+            "chain_and_hostname_verified": True,
+            "exact_leaf_verified": True,
+            "untrusted_chain_rejected": True,
+        }
+    raise AssertionError("UnexpectedSystemTaskTrust")
+
+
+async def control(args, config, action):
+    if action not in {"group-revoke", "source-revoke", "summary"}:
+        raise ValueError("UnknownControl")
+    if args.control_socket:
+
+        def request():
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+                channel.settimeout(10)
+                channel.connect(args.control_socket)
+                channel.sendall(
+                    (
+                        json.dumps(
+                            {
+                                "action": action,
+                                "operation": config["operation_id"],
+                                "case": config["case"],
+                            }
+                        )
+                        + "\n"
+                    ).encode()
+                )
+                response = channel.makefile("rb").readline(8193)
+                if len(response) > 8192:
+                    raise ValueError("ControlResponseBoundExceeded")
+                value = json.loads(response)
+                if "error_type" in value:
+                    raise RuntimeError("BoundedControlFailed")
+                return value
+
+        return await asyncio.to_thread(request)
+    command = [
+        args.control_python,
+        args.control_script,
+        action,
+        config["operation_id"],
+        config["case"],
+    ]
+    if args.remote_control:
+        remote = (
+            "sudo -n env PYTHONPATH=/opt/jarvis-dash005/source:/opt/jarvis-dash005 "
+            + shlex.join(command)
+        )
+        command = [
+            args.remote_control,
+            "compute",
+            "ssh",
+            "dash005-20261228",
+            "--tunnel-through-iap",
+            "--project=qtr-jarvis-stage",
+            "--zone=us-central1-a",
+            "--quiet",
+            "--command=" + remote,
+            "--ssh-flag=-oConnectTimeout=10",
+        ]
+        if args.ssh_control_path:
+            command.extend(
+                [
+                    "--ssh-flag=-oControlPath=" + args.ssh_control_path,
+                    "--ssh-flag=-oControlMaster=auto",
+                ]
+            )
+    reply = await asyncio.to_thread(
+        subprocess.run, command, capture_output=True, timeout=45, check=False
+    )
+    if reply.returncode:
+        raise RuntimeError("BoundedControlFailed")
+    return json.loads(reply.stdout)
+
+
+async def deny(page, url, deadline):
+    while True:
+        response = await page.request.get(
+            url.rstrip("/") + "/health", max_redirects=0, timeout=3000
+        )
+        if response.status == 403:
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError("ActiveDenialExceededFiveSeconds")
+        await asyncio.sleep(0.05)
+
+
+async def publish(page, review, expected_release, report, field):
+    status = await release_request(page)
+    started = time.monotonic()
+    result = await release_request(
+        page,
+        {
+            "action": "publish",
+            "review": review,
+            "expected_version": status["version"],
+            "request": uuid.uuid4().hex,
+        },
+    )
+    if (
+        result.get("state") != "committed"
+        or result.get("version") != status["version"] + 1
+    ):
+        raise AssertionError("PublicationReceiptNotCommitted")
+    accepted = await release_request(page)
+    if (
+        accepted["active_release"] != expected_release
+        or accepted["version"] != result["version"]
+    ):
+        raise AssertionError("WrongPublishedRelease")
+    report[field] = {"passed": True, "seconds": time.monotonic() - started}
+
+
+async def qualify(args, config, report):
+    report["stage"] = "tls_preflight"
+    ca = args.directory / "task-ca.pem"
+    report["tls"] = {
+        key: tls_preflight(ca, origin, args.forward_port, args.forward_host)
+        for key, origin in {"hub": BASE, **config["origins"]}.items()
+    }
+    options = {"headless": True}
+    if args.proxy:
+        options["proxy"] = {"server": args.proxy}
+    contexts = []
+    browser = persistent = None
+    original_error = False
+    report["stage"] = "browser_launch"
+    runtime = await async_playwright().start()
+    try:
+        if args.browser == "firefox":
+            # A profile CA is the sole intentional profile customization.
+            # No network.notify.changed override or enterprise trust switch.
+            profile = args.directory / "firefox-profile"
+            persistent = await runtime.firefox.launch_persistent_context(
+                str(profile), **options
+            )
+            browser = persistent.browser
+        else:
+            options["executable_path"] = args.chrome_binary
+            if platform.system() == "Linux" and os.geteuid() == 0:
+                options["args"] = ["--no-sandbox"]
+            browser = await runtime.chromium.launch(**options)
+        report["browser_version"] = browser.version
+        report["profile"] = {
+            "ephemeral": True,
+            "task_ca_only": True,
+            "ignore_https_errors": False,
+            "bypass_csp": False,
+            "network_notify_changed_override": False,
+            "network_setting": "default",
+            "launch_arguments": options.get("args", []),
+            "browser_proxy": bool(args.proxy),
+        }
+        report["stage"] = "owner_login_and_publication"
+        owner = await login(browser, config, "alice", contexts)
+        if (await release_request(owner))["state"] != "unpublished":
+            raise AssertionError("FixtureMustStartUnpublished")
+        await publish(
+            owner,
+            config["reviews"]["initial"],
+            config["release_id"],
+            report,
+            "owner_publication",
+        )
+        report["stage"] = "audience_login"
+        bob = await login(browser, config, "bob", contexts)
+        third = await login(browser, config, "third", contexts)
+        response = await third.goto(BASE + "/hub/dashboards/demo")
+        if response is None or response.status != 403:
+            raise AssertionError("UngrantedThirdNotDenied")
+        report["third_actor_denied"] = True
+        for actor, page in [("alice", owner), ("bob", bob)]:
+            counts = {
+                "websockets_opened": 0,
+                "websockets_closed": 0,
+                "websocket_frames_received": 0,
+                "http_errors": {},
+                "request_failures": 0,
+            }
+            report["browser_event_counts"][actor] = counts
+
+            def opened(channel, counts=counts):
+                counts["websockets_opened"] += 1
+
+                def closed(*_):
+                    counts["websockets_closed"] += 1
+
+                def frame(*_):
+                    counts["websocket_frames_received"] += 1
+
+                channel.on("close", closed)
+                channel.on("framereceived", frame)
+
+            def failed(*_, counts=counts):
+                counts["request_failures"] += 1
+
+            def response(reply, counts=counts):
+                if reply.status >= 400:
+                    key = str(reply.status)
+                    counts["http_errors"][key] = counts["http_errors"].get(key, 0) + 1
+
+            page.on("websocket", opened)
+            page.on("requestfailed", failed)
+            page.on("response", response)
+        mean = config["mean_close"]
+        report["stage"] = "initial_viewers"
+        report["cold_seconds"] = [
+            await viewer(owner, config["origins"]["alice"], mean),
+            await viewer(bob, config["origins"]["bob"], mean),
+        ]
+        report["stage"] = "independent_widgets"
+        report["widget_seconds"] = []
+        report["widget_checks"] = []
+        for actor, page, target in [("alice", owner, 3), ("bob", bob, 4)]:
+            check = {"actor": actor, "passed": False}
+            report["widget_checks"].append(check)
+            try:
+                elapsed = await widget(page, mean, target, record=check)
+                report["widget_seconds"].append(elapsed)
+                if actor == "alice":
+                    await bob.get_by_text(
+                        f"Mean close: {mean * 2:.4f}", exact=True
+                    ).wait_for(timeout=5000)
+            finally:
+                (args.directory / "progress.json").write_text(
+                    json.dumps(
+                        {
+                            "stage": report["stage"],
+                            "widget_checks": report["widget_checks"],
+                        },
+                        indent=2,
+                    )
+                    + "\n"
+                )
+        await owner.get_by_text(f"Mean close: {mean * 3:.4f}", exact=True).wait_for(
+            timeout=5000
+        )
+        await bob.get_by_text(f"Mean close: {mean * 4:.4f}", exact=True).wait_for(
+            timeout=5000
+        )
+        report["individual_group_independent_state"] = True
+        reply = await third.goto(owner.url)
+        if reply is None or reply.status != 403:
+            raise AssertionError("CopiedRouteNotDenied")
+        report["copied_route_denied"] = True
+        report["stage"] = "reconnect"
+        started = time.monotonic()
+        await bob.reload()
+        await bob.get_by_role("slider").wait_for(timeout=120000)
+        value = int(
+            await bob.get_by_role("slider").evaluate(
+                "e => e.getAttribute('aria-valuenow') ?? e.value"
+            )
+        )
+        await bob.get_by_text(f"Mean close: {mean * value:.4f}", exact=True).wait_for(
+            timeout=30000
+        )
+        report["reconnect_recovery"] = {
+            "passed": True,
+            "seconds": time.monotonic() - started,
+        }
+        for label, review, release in [
+            ("update", config["reviews"]["update"], config["update_release_id"]),
+            ("rollback", config["reviews"]["rollback"], config["release_id"]),
+        ]:
+            report["stage"] = label
+            old = [owner.url, bob.url]
+            await publish(owner, review, release, report, label)
+            deadline = time.monotonic() + 5
+            await asyncio.gather(
+                *(deny(page, url, deadline) for page, url in zip([owner, bob], old))
+            )
+            report[label + "_reopen"] = []
+            for actor, page in [("alice", owner), ("bob", bob)]:
+                observation = {
+                    "actor": actor,
+                    "passed": False,
+                    "before": await public_viewer_status(page, release),
+                }
+                report[label + "_reopen"].append(observation)
+                try:
+                    elapsed = await viewer(
+                        page, config["origins"][actor], mean, observation
+                    )
+                    report.setdefault(label + "_cold_seconds", []).append(elapsed)
+                except (BrowserError, TimeoutError) as error:
+                    observation["error_type"] = type(error).__name__
+                    observation[
+                        "public_status_after_failure"
+                    ] = await public_viewer_status(page, release)
+                    (args.directory / "reopen-progress.json").write_text(
+                        json.dumps(report[label + "_reopen"], indent=2) + "\n"
+                    )
+                    # Counterfactual only after the original gate has failed.
+                    # Keep its failure; compare the existing context with a new
+                    # login while the accepted release remains unchanged.
+                    fresh = await login(browser, config, actor, contexts)
+
+                    async def compare(candidate, actor=actor):
+                        check = {"passed": False}
+                        try:
+                            await viewer(
+                                candidate, config["origins"][actor], mean, check
+                            )
+                        except (BrowserError, TimeoutError) as failure:
+                            check["error_type"] = type(failure).__name__
+                        return check
+
+                    observation["counterfactual"] = dict(
+                        zip(
+                            ["existing_context", "fresh_context"],
+                            await asyncio.gather(compare(page), compare(fresh)),
+                        )
+                    )
+                    raise
+            if args.diagnose_reopen:
+                report["diagnostic_update_reopen_pass"] = True
+                return
+        report["stage"] = "group_revocation"
+        started = time.monotonic()
+        await control(args, config, "group-revoke")
+        await deny(bob, bob.url, started + 5)
+        report["group_revocation_seconds"] = time.monotonic() - started
+        if report["group_revocation_seconds"] > 5:
+            raise AssertionError("GroupRevokeExceededFiveSeconds")
+        await widget(owner, mean, 3)
+        report["allowed_peer_survives_group_revoke"] = True
+        report["stage"] = "source_revocation"
+        started = time.monotonic()
+        await control(args, config, "source-revoke")
+        await deny(owner, owner.url, started + 5)
+        report["source_revocation_seconds"] = time.monotonic() - started
+        if report["source_revocation_seconds"] > 5:
+            raise AssertionError("SourceRevokeExceededFiveSeconds")
+        summary = await control(args, config, "summary")
+        if summary["live_sessions"]:
+            raise AssertionError("RevokedSessionStillLive")
+        report["revoked_live_sessions"] = 0
+        report["stage"] = "unpublish"
+        status = await release_request(owner)
+        body = {
+            "action": "unpublish",
+            "expected_version": status["version"],
+            "request": uuid.uuid4().hex,
+        }
+        first = await release_request(owner, body)
+        if first != await release_request(owner, body):
+            raise AssertionError("UnpublishRetryChanged")
+        if first["state"] != "unpublished":
+            raise AssertionError("UnpublishFailed")
+        report["owner_unpublish_and_durable_retry"] = True
+        report["qualified_client_slice"] = True
+        report["stage"] = "complete"
+    except BaseException:
+        original_error = True
+        raise
+    finally:
+        errors = []
+        for context in contexts:
+            try:
+                await context.close()
+            except BrowserError:
+                errors.append("context_close")
+        try:
+            if persistent:
+                await persistent.close()
+            elif browser:
+                await browser.close()
+            report["browser_closed"] = browser is not None
+        except BrowserError:
+            errors.append("browser_close")
+        await runtime.stop()
+        report["cleanup_errors"] = errors
+        if errors and not original_error:
+            raise AssertionError("BrowserCleanupFailed")
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diagnose-reopen", action="store_true")
+    parser.add_argument("--browser", choices=["chrome", "firefox"], required=True)
+    parser.add_argument("--directory", type=Path, required=True)
+    parser.add_argument("--chrome-binary")
+    parser.add_argument("--control-script", required=True)
+    parser.add_argument("--control-python", required=True)
+    parser.add_argument("--remote-control")
+    parser.add_argument("--control-socket")
+    parser.add_argument("--ssh-control-path")
+    parser.add_argument("--proxy")
+    parser.add_argument("--forward-port", type=int)
+    parser.add_argument("--forward-host", default="127.0.0.1")
+    args = parser.parse_args()
+    config = json.loads((args.directory / "client-config.json").read_text())
+    validate(config, args.directory / "task-ca.pem")
+    report = {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "operation_id": config["operation_id"],
+        "case": config["case"],
+        "source_revision": SOURCE,
+        "image": IMAGE,
+        "release_id": config["release_id"],
+        "os": platform.platform(),
+        "architecture": platform.machine(),
+        "effective_uid": os.geteuid(),
+        "browser": args.browser,
+        "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "qualified_client_slice": False,
+        "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+        "performance_qualified": False,
+        "owner_acceptance": False,
+        "full_DASH006_complete": False,
+    }
+
+    report["browser_event_counts"] = {}
+
+    async def run():
+        async with asyncio.timeout(900):
+            await qualify(args, config, report)
+
+    code = 0
+    try:
+        asyncio.run(run())
+    except (
+        BrowserError,
+        AssertionError,
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RuntimeError,
+        TimeoutError,
+        subprocess.SubprocessError,
+    ) as error:
+        report["error_type"] = type(error).__name__
+        symbols = re.findall(
+            r"\b(?:NS_ERROR_[A-Z0-9_]+|SSL_ERROR_[A-Z0-9_]+|SEC_ERROR_[A-Z0-9_]+|ERR_[A-Z0-9_]+)\b",
+            str(error),
+        )
+        report["network_error_symbols"] = sorted(set(symbols))[:8]
+        code = 1
+    finally:
+        report["completed_at"] = datetime.now(timezone.utc).isoformat()
+        (args.directory / "browser-result.json").write_text(
+            json.dumps(report, indent=2) + "\n"
+        )
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,91 @@
+{
+  "captured_at": "2026-12-29T04:31:46.865074+00:00",
+  "scope": "Controlled quota traceback, local synthetic race proof and corrected source only",
+  "owner_acceptance": false,
+  "files": {
+    "README.md": {
+      "bytes": 2582,
+      "sha256": "87c96862a5ca72a416c75b643daf6dc1532420371ef902b92023c62927eebefc"
+    },
+    "after-firefox-cleanup.json": {
+      "bytes": 563,
+      "sha256": "4e6dea35af6f14f3fb5d7a3ac302491a564bab0477ade1c349a93fd056bc0c5d"
+    },
+    "before-firefox-controller.json": {
+      "bytes": 308,
+      "sha256": "a8fbb5d56c06a6dae117d2468f797a537a4c00fde471faa015b41a67dc8ec3e7"
+    },
+    "candidate-ci-clearance.json": {
+      "bytes": 9209,
+      "sha256": "6ee25acffa450bfe541ea7c7616e541da8a0aca74d28ce84f058e385d7e4cd5a"
+    },
+    "candidate-manifest.json": {
+      "bytes": 6213,
+      "sha256": "75432e0bc9adc3f59ee0e9c2f28b69d59c493d92a7d482b5de92bdfde92dce70"
+    },
+    "controlled-exceptions.json": {
+      "bytes": 2071,
+      "sha256": "20ced9dd879b186b7470cdb4f87ae5c719d9505f53cd2c4e7d3a75ebad8b4228"
+    },
+    "corrected-sources.tar.gz": {
+      "bytes": 26057,
+      "sha256": "a7f7f8e3d1426ea8dfc4e1d99e2ef19ddf54ff4d40fcdb6e48673ad3c76136e5"
+    },
+    "correction-validation.json": {
+      "bytes": 2978,
+      "sha256": "aba78cce8c722ead81a7432d573266cb87c1360fd36b1a8cc55264978248f5c6"
+    },
+    "execution.json": {
+      "bytes": 2036,
+      "sha256": "ec970c3edc009f0513f40bf3c1b073f8e8af16455e9009a7d6add54f5a1fcc20"
+    },
+    "final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "final-owned-cleanup.json": {
+      "bytes": 565,
+      "sha256": "f61602f87e61d39238d1420641d26e8c6beb224a14bb6364320a756da295d18d"
+    },
+    "final-vm-readback.json": {
+      "bytes": 1402,
+      "sha256": "45831e423bea086bbeb6111d02f72a3237db46bf2e7378bafe6e05bce2c45218"
+    },
+    "firefox-controlled-result.json": {
+      "bytes": 10514,
+      "sha256": "2ee05dd5dab34a1636fd1cf18253914a416c742a4cebc0d6094b00850f78e345"
+    },
+    "initial-loaded-controller.json": {
+      "bytes": 308,
+      "sha256": "a8fbb5d56c06a6dae117d2468f797a537a4c00fde471faa015b41a67dc8ec3e7"
+    },
+    "owner-additional-start-context.json": {
+      "bytes": 441,
+      "sha256": "787964a85478d9820937c0854e1da8ebd092985a46c2d1bb5d48e88081975e19"
+    },
+    "owner-additional-start.json": {
+      "bytes": 262,
+      "sha256": "667683a477e9ed060769d92f4057ff81276eaf9e063b9b1051818c9277917112"
+    },
+    "restored-stopped-vm.json": {
+      "bytes": 439,
+      "sha256": "ee92ef1bf470a9ce64ea903ed80be262037d1fbd4e775ba783d62b33b3b75c36"
+    },
+    "snapshot-baseline-binding.json": {
+      "bytes": 383,
+      "sha256": "52716206a2a5b6ead34b6951299c86dd3ca8b3f86a72a9fd03a4dc30251b1165"
+    },
+    "snapshot-baseline-result.json": {
+      "bytes": 633,
+      "sha256": "20552537c26f0c9ac7c0b9e6e00b32da1dfd43c23c6ee01e660dcfe456bdb1be"
+    },
+    "snapshot-control.py.txt": {
+      "bytes": 2936,
+      "sha256": "64c8b5959d03daf017eee06b9efca8ea283a14cecaecc8565887a63075b83fee"
+    },
+    "snapshot-corrected-result.json": {
+      "bytes": 470,
+      "sha256": "f653d6db19fc2980c1d385244ef7253e035e157eefba439fe2ef056576df6f1c"
+    }
+  }
+}

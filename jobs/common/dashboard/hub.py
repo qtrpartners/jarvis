@@ -9,13 +9,14 @@ from urllib.parse import urlsplit
 import psycopg
 from jupyterhub import orm, roles
 from jupyterhub.apihandlers.base import APIHandler
-from jupyterhub.handlers.base import BaseHandler
+from jupyterhub.handlers.base import BaseHandler, PrefixRedirectHandler
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from tornado import web
 
 from jobs.common.dashboard.broker import DashboardBroker
-from jobs.common.workspaces.models import WorkspaceError
+from jobs.common.resources import ResourceError
+from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
 
@@ -24,6 +25,36 @@ def dashboards():
     if DASHBOARDS is None:
         raise web.HTTPError(404)
     return DASHBOARDS
+
+
+def is_viewer_account(account):
+    with dashboards().registry() as registry:
+        return registry.is_viewer_account(account)
+
+
+class UnavailableViewerHandler(PrefixRedirectHandler):
+    """Deny dashboard traffic that falls through a missing backend proxy route."""
+
+    async def prepare(self):
+        # Viewer-host cookies cannot authenticate a Hub request here. This is
+        # only a denial: persistent native membership never grants access or
+        # starts a server. Do not depend on an already-retired session row.
+        self.set_header("Cache-Control", "no-store")
+        try:
+            async with asyncio.timeout(1):
+                unavailable = await asyncio.to_thread(is_viewer_account, self.path_args[0])
+        except (TimeoutError, WorkspaceError, psycopg.Error):
+            unavailable = True
+        if unavailable:
+            self.set_status(503)
+            self.set_header("Content-Type", "text/plain; charset=utf-8")
+            self.finish("Dashboard unavailable")
+            return
+        await super().prepare()
+
+    def get(self, account):
+        # A non-dashboard account retains JupyterHub's normal canonical redirect.
+        return super().get()
 
 
 def synchronization_records():
@@ -130,6 +161,63 @@ def viewer(handler, identifier):
         raise web.HTTPError(403, "Dashboard unavailable") from None
 
 
+async def current_viewer_ready(bot, identifier, account, *, stable=False):
+    """Hub readiness alone can still describe a superseded release."""
+    if bot is None or not bot.spawner.ready:
+        return False
+    spawner = bot.spawner
+    sid = spawner.workspace_session
+    if not sid:
+        return False
+    try:
+        binding = await asyncio.to_thread(authorize_native, identifier, sid)
+    except WorkspaceError:
+        binding = None
+    except psycopg.Error:
+        raise web.HTTPError(503, "Dashboard readiness unavailable") from None
+    # Another request may have started or stopped this account during the SQL
+    # read. Never use an earlier decision to stop its replacement session.
+    if spawner.workspace_session != sid or spawner.pending:
+        if (
+            stable
+            and spawner.pending != "stop"
+            and not (spawner.workspace_session is None and not spawner.ready)
+        ):
+            raise web.HTTPError(409, "Dashboard is starting or stopping")
+        return False
+    if binding and binding["account"] != account:
+        raise web.HTTPError(503, "Dashboard readiness unavailable")
+    return bool(spawner.ready and binding)
+
+
+def native_cleanup_pending(identifier, account):
+    """A stopped Hub spawner can still have a native admission claim being cleaned."""
+    try:
+        with dashboards().registry() as registry:
+            record = registry.account(account)
+            own = [row for row in registry.sessions() if row["username"] == account]
+            if not own:
+                return False
+            if len(own) != 1:
+                raise web.HTTPError(503, "Dashboard cleanup unavailable")
+            try:
+                binding = registry.session_binding(own[0]["id"])
+            except WorkspaceError:
+                # A concurrent cleanup can remove the row after the first read.
+                if not any(row["username"] == account for row in registry.sessions()):
+                    return False
+                raise web.HTTPError(409, "Dashboard is starting or stopping") from None
+            if binding["account"] != account or binding["app"] != identifier:
+                raise web.HTTPError(503, "Dashboard cleanup unavailable")
+            if (binding["release"], binding["version"]) == (record["release"], record["version"]):
+                # A different controller/request owns a current session. Never
+                # stop it on behalf of a stale local Hub observation.
+                raise web.HTTPError(409, "Dashboard is starting or stopping")
+            return True
+    except psycopg.Error:
+        raise web.HTTPError(503, "Dashboard cleanup unavailable") from None
+
+
 class StartingAccount(BaseHandler):
     async def refresh_auth(self, user, force=False):
         if getattr(self, "_starting_account", None) != user.name:
@@ -147,40 +235,101 @@ class StartingAccount(BaseHandler):
         account = viewer(self, identifier)
         await synchronize(self.db, self.users)
         bot = self.users[account]
-        if bot.spawner.pending:
-            raise web.HTTPError(409, "Dashboard is starting or stopping")
-        if not bot.spawner.ready:
-            with dashboards().registry() as registry:
-                record = registry.account(account)
-                limit = registry.release(record["release"]).limits.cold_seconds
-                if not registry.cold_capacity(identifier):
-                    raise web.HTTPError(429, "Dashboard cold-start capacity is busy; retry later")
-            deadline = asyncio.get_running_loop().time() + limit
-            self._starting_account = account
+        with dashboards().registry() as registry:
+            record = registry.account(account)
+            limit = registry.release(record["release"]).limits.cold_seconds
+        deadline = asyncio.get_running_loop().time() + limit
+        self._starting_account = account
+        try:
+            # GET only renders a form. This authorized POST serializes with
+            # background cleanup, using one deadline for cleanup and startup.
+            async with asyncio.timeout_at(deadline):
+                while True:
+                    if viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
+                    if bot.spawner.pending == "stop":
+                        await asyncio.sleep(0.05)
+                        if viewer(self, identifier) != account:
+                            raise web.HTTPError(403)
+                        continue
+                    if bot.spawner.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
+                    if await current_viewer_ready(bot, identifier, account, stable=True):
+                        break
+                    if bot.spawner.pending == "stop":
+                        continue
+                    if bot.spawner.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
+                    spawner = bot.spawner
+                    sid = spawner.workspace_session
+                    native_pending = await asyncio.to_thread(
+                        native_cleanup_pending, identifier, account
+                    )
+                    if viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
+                    current = bot.spawner
+                    if current is not spawner or current.workspace_session != sid:
+                        if current.pending and current.pending != "stop":
+                            raise web.HTTPError(409, "Dashboard is starting or stopping")
+                        continue
+                    if current.pending == "stop":
+                        continue
+                    if current.pending:
+                        raise web.HTTPError(409, "Dashboard is starting or stopping")
+                    if current.ready:
+                        future = await self.stop_single_user(bot)
+                        if future is not None:
+                            await asyncio.shield(future)
+                        if bot.spawner.ready or bot.spawner.pending:
+                            raise web.HTTPError(503, "Dashboard cleanup unavailable")
+                        continue
+                    if native_pending:
+                        await asyncio.sleep(0.05)
+                        continue
+                    with dashboards().registry() as registry:
+                        if not registry.cold_capacity(identifier):
+                            raise web.HTTPError(
+                                429, "Dashboard cold-start capacity is busy; retry later"
+                            )
+                    # The maintained call can return at slow_spawn_timeout
+                    # while its supervised startup/proxy future is pending.
+                    try:
+                        await self.spawn_single_user(bot)
+                        future = bot.spawner._spawn_future
+                        if future is not None:
+                            await asyncio.shield(future)
+                    except WorkspaceConcurrencyError as error:
+                        viewer(self, identifier)
+                        if not error.same_account:
+                            raise web.HTTPError(
+                                429, "Dashboard viewer capacity is busy; retry later"
+                            ) from None
+                        # Admission can race cleanup after the preceding read.
+                        # Recheck fresh native state inside the same deadline;
+                        # a current replacement is rejected by the next read.
+                        await asyncio.sleep(0.05)
+                        continue
+                    if not await current_viewer_ready(bot, identifier, account, stable=True):
+                        raise web.HTTPError(503, "Dashboard readiness unavailable")
+                    break
+        except TimeoutError:
+            raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
+        except (WorkspaceError, ResourceError):
+            # Native claim races and resource-policy denials remain bounded.
+            # Recheck current authorization and capacity before reporting busy.
+            viewer(self, identifier)
             try:
-                # The maintained call can return at slow_spawn_timeout while
-                # its supervised startup/proxy future is still pending.
-                await self.spawn_single_user(bot)
-                future = bot.spawner._spawn_future
-                if future is not None:
-                    remaining = max(0, deadline - asyncio.get_running_loop().time())
-                    await asyncio.wait_for(asyncio.shield(future), timeout=remaining)
-                if not bot.spawner.ready:
-                    raise web.HTTPError(503, "Dashboard readiness unavailable")
-            except TimeoutError:
-                raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
-            except (WorkspaceError, web.HTTPError):
-                # The native claim serializes the cap across controllers. A
-                # race after the optimistic precheck still returns bounded busy.
-                viewer(self, identifier)
                 with dashboards().registry() as registry:
-                    if not registry.cold_capacity(identifier):
-                        raise web.HTTPError(
-                            429, "Dashboard cold-start capacity is busy; retry later"
-                        ) from None
-                raise
-            finally:
-                self._starting_account = None
+                    capacity = registry.cold_capacity(identifier)
+            except (WorkspaceError, psycopg.Error):
+                raise web.HTTPError(503, "Dashboard startup unavailable") from None
+            if not capacity:
+                raise web.HTTPError(
+                    429, "Dashboard cold-start capacity is busy; retry later"
+                ) from None
+            raise web.HTTPError(503, "Dashboard startup unavailable") from None
+        finally:
+            self._starting_account = None
         # Recheck after an asynchronous cold start. Revocation during startup
         # never yields an authorized route from an earlier decision.
         if viewer(self, identifier) != account:
@@ -201,7 +350,7 @@ class DashboardPage(StartingAccount):
             "Content-Security-Policy",
             "default-src 'none'; form-action 'self' " + origin + "; frame-ancestors 'none'",
         )
-        if bot and bot.spawner.ready:
+        if await current_viewer_ready(bot, identifier, account):
             self.redirect(bot.url + "dashboard/")
             return
         self.set_header("Content-Type", "text/html; charset=utf-8")
@@ -234,7 +383,9 @@ class DashboardHandler(StartingAccount, APIHandler):
                 "app": identifier,
                 "release": record["release"],
                 "version": record["version"],
-                "state": "running" if bot and bot.spawner.ready else "stopped",
+                "state": (
+                    "running" if await current_viewer_ready(bot, identifier, account) else "stopped"
+                ),
                 "state_notice": release.state_notice,
                 "data_disclosure": release.data_disclosure,
                 "url": "/hub/dashboards/" + identifier,

@@ -1,0 +1,95 @@
+"""Test-only reopen observations; original Hub handlers execute unchanged."""
+
+import inspect
+import json
+import time
+from functools import wraps
+
+import psycopg
+from jobs.common.workspaces.models import WorkspaceError
+
+PREFIX = "dash_reopen_probe:"
+COUNT = 0
+ACTORS = {}
+
+
+def snapshot(handler, app):
+    from jobs.common.dashboard.hub import dashboards
+
+    name = getattr(handler.current_user, "name", None)
+    known = ACTORS.get(name)
+    if known is None:
+        return {"actor": "other"}
+    actor, account = known
+    bot = handler.users.get(account)
+    if bot is None:
+        return {"actor": actor, "ready": False, "pending": False, "has_session": False}
+    spawner = bot.spawner
+    sid = spawner.workspace_session
+    result = {
+        "actor": actor,
+        "ready": bool(spawner.ready),
+        "pending": bool(spawner.pending),
+        "has_session": bool(sid),
+        "native_session_live": False,
+        "native_session_current": False,
+    }
+    if sid:
+        with dashboards().registry() as registry:
+            result["native_session_live"] = any(
+                row["id"] == sid for row in registry.sessions()
+            )
+            try:
+                registry.authorize_session(app, sid)
+                result["native_session_current"] = True
+            except WorkspaceError:
+                pass
+    return result
+
+
+def observed(original, stage, observe=snapshot):
+    @wraps(original)
+    async def call(handler, app, *args, **kwargs):
+        global COUNT
+        started = time.monotonic()
+        event = {"stage": stage}
+        try:
+            event["before"] = observe(handler, app)
+        except (OSError, WorkspaceError, KeyError, AttributeError, psycopg.Error):
+            event["before"] = {"probe_error": True}
+        try:
+            result = original(handler, app, *args, **kwargs)
+            return await result if inspect.isawaitable(result) else result
+        finally:
+            try:
+                event["after"] = observe(handler, app)
+            except (OSError, WorkspaceError, KeyError, AttributeError, psycopg.Error):
+                event["after"] = {"probe_error": True}
+            event["status"] = handler.get_status()
+            event["seconds"] = round(time.monotonic() - started, 6)
+            if COUNT < 128:
+                print(PREFIX + json.dumps(event, separators=(",", ":")), flush=True)
+                COUNT += 1
+
+    return call
+
+
+def main():
+    from jobs.common.dashboard.hub import DashboardPage
+    from jobs.common.workspaces.hub import main as run
+    from provider_runtime import world
+
+    w = world()
+    ACTORS.update(
+        {
+            w["users"][a]["username"]: (a, w["accounts"][a]["username"])
+            for a in ["alice", "bob"]
+        }
+    )
+    DashboardPage.get = observed(DashboardPage.get, "get")
+    DashboardPage.post = observed(DashboardPage.post, "post")
+    run()
+
+
+if __name__ == "__main__":
+    main()

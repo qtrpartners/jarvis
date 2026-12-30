@@ -1,0 +1,179 @@
+{
+  "captured_at": "2026-12-29T00:17:28.241129+00:00",
+  "scope": "Controlled browser qualification evidence and reviewed harness sources; no raw logs, configs, browser state, credentials or private backups",
+  "owner_acceptance": false,
+  "files": {
+    "CORRECTION-V4.md": {
+      "bytes": 2532,
+      "sha256": "5525f520875678c9009bbbb314fc4ffeb83e3fe5f034f2403ffd87c4c5cfd21e"
+    },
+    "DIAGNOSTIC-V3.md": {
+      "bytes": 3930,
+      "sha256": "7ba241dfa2f80504b3357766a32ca75153e6add486910d1ee83da3998b9dc58f"
+    },
+    "attempt1-chrome-browser-result.json": {
+      "bytes": 1832,
+      "sha256": "3ab68443526a71835e4e0aba00c854499f57cd2b12c443634666e252e2ff67fc"
+    },
+    "attempt1-chrome-controlled-result.json": {
+      "bytes": 2532,
+      "sha256": "002a95376a176ba850524c560e465ef0026864bc0a26761b7686b4011077bb05"
+    },
+    "attempt1-execution.json": {
+      "bytes": 988,
+      "sha256": "f3ed9e3ca9edc9c2614a57bdd359e0ce8f4dc8c311bb536f61f5ce0272c1ee78"
+    },
+    "attempt1-final-owned-cleanup.json": {
+      "bytes": 564,
+      "sha256": "c16b495e290350f0b5fb11b813496cabae7f409c7547433ba858180159608089"
+    },
+    "attempt1-stopped-vm-readback.json": {
+      "bytes": 326,
+      "sha256": "f0d3e7d70263ec1834a8f09f487a059b508907147a96ca131cc999cc622c37de"
+    },
+    "attempt2-chrome-browser-result.json": {
+      "bytes": 2008,
+      "sha256": "4782d7f970b731742377ce9f2d359a120131e1760c3ae0ae050b11c625a66c97"
+    },
+    "attempt2-chrome-controlled-result.json": {
+      "bytes": 2708,
+      "sha256": "53471f25c0ec1c78678134d1cf9d5a374abfbbccdf918097f909219e955f89d7"
+    },
+    "attempt2-execution.json": {
+      "bytes": 955,
+      "sha256": "1c70eb6acf69177810019ba53ab8bb9a0e7b6b177dcbfcc33c6a479ff2fada61"
+    },
+    "attempt2-final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "attempt2-final-owned-cleanup.json": {
+      "bytes": 564,
+      "sha256": "c9647acb9a52d47b3ae006c26e0039e5bb90fe1bf893fa273f3483202a465bee"
+    },
+    "attempt2-prior-operation-cleanup-recovery.json": {
+      "bytes": 250,
+      "sha256": "5753506fe6fd72cb203d6ad9ca9242cf4d7ffb1f3e831b496dc28d6b5dd983de"
+    },
+    "attempt2-stopped-vm-readback.json": {
+      "bytes": 326,
+      "sha256": "f0d3e7d70263ec1834a8f09f487a059b508907147a96ca131cc999cc622c37de"
+    },
+    "browser_probe_v4.py.txt": {
+      "bytes": 25854,
+      "sha256": "eda80483f996ccfbdd3d558a8d8e0e4569608c8d1237bdc4108b110eb0cbacc7"
+    },
+    "continuation-execution.json": {
+      "bytes": 1576,
+      "sha256": "2e3c6f55d2dbed80b1ff5059c638ee22758b6c18950669e5e3a22025a5d43ac3"
+    },
+    "continuation-final-client-cleanup.json": {
+      "bytes": 140,
+      "sha256": "4fecb7cce4342d7539f7c261cd028ab8bdd54f2669bd955273887068880be4c8"
+    },
+    "continuation-final-owned-cleanup.json": {
+      "bytes": 563,
+      "sha256": "2b4eed4a893263007f831a7539c82630371ca5813318014bbae3fd81bfccce58"
+    },
+    "continuation-prior-linux-firefox-v3-controlled-result.json": {
+      "bytes": 4339,
+      "sha256": "cfa7f555d4a4e0eb1b14c460172c2d4f38322d4cdd584a12ff4a78a51b497dda"
+    },
+    "continuation-stopped-vm-readback.json": {
+      "bytes": 326,
+      "sha256": "f0d3e7d70263ec1834a8f09f487a059b508907147a96ca131cc999cc622c37de"
+    },
+    "diagnostic-execution.json": {
+      "bytes": 962,
+      "sha256": "2dd40a84fd915ceade4eb45c5b9f911edc3e18ca3de59089b49369582c7d4a6f"
+    },
+    "diagnostic-macos-firefox-browser-result.json": {
+      "bytes": 3311,
+      "sha256": "c9d4e7c53ee533897a15bc7de83b335beb102cf39405204e8e1cd4f94a5a03f9"
+    },
+    "diagnostic-safari-component-blocked.json": {
+      "bytes": 96,
+      "sha256": "f5ee3430822cf87ad71a6a185ed24ba552b865af867dc41de802872359734e24"
+    },
+    "diagnostic-safari-component-owned-cleanup.json": {
+      "bytes": 59,
+      "sha256": "36ca2f26e06a6a76af6bd5d9cd21af86b61daf8ff294f442940930e9bb1c794b"
+    },
+    "final-local-process-readback.json": {
+      "bytes": 156,
+      "sha256": "1db600da195b4dc03f45ed436804442e5f6096d27e31d6a5568665b6f6ee21e2"
+    },
+    "final-private-gcp-vm-readback.json": {
+      "bytes": 1432,
+      "sha256": "25749ad236573006149cac81cb8bd619215332aa6402f9c9ebda2a15ab4c7a65"
+    },
+    "macos-chrome-download-disposition.json": {
+      "bytes": 608,
+      "sha256": "35d9b532bf7b7c251c2bfa6cdfc855b4be77af98eda4b413b2a5e7e785fd0f97"
+    },
+    "main-b27290f-ci-clearance.json": {
+      "bytes": 10932,
+      "sha256": "3887f49b7bd56678f5b6c1abf2d180a643053c2c26bc4da565cef30464f4d9fa"
+    },
+    "plan-manifest-v2.json": {
+      "bytes": 3681,
+      "sha256": "a178d93c6a612d23bcef6e655f480c66fabe0f638fb064d98a41a04899afcd57"
+    },
+    "plan-manifest-v3.json": {
+      "bytes": 5092,
+      "sha256": "38853973988f5e8753d2bedb6184020d1c44108daa113c709ad3555d70d5ddbd"
+    },
+    "plan-manifest-v4.json": {
+      "bytes": 1503,
+      "sha256": "6b79698d11802e3e9ed13a1bf115ef91b163150edb2f9522a34ff40b7e4fc4cb"
+    },
+    "plan-manifest.json": {
+      "bytes": 2704,
+      "sha256": "a19260fb81c13e6130112505c9a5496902c07f9aebf3340c28da224f74b907b8"
+    },
+    "profile-tls-control-attempt1-failed.json": {
+      "bytes": 390,
+      "sha256": "59222cfe4f8a7a3a67518380b5d53d3fee4a6fdbf5e9a6633a08c6fd8cc6dc64"
+    },
+    "profile-tls-control-browser-only-pass.json": {
+      "bytes": 317,
+      "sha256": "64b26ef6895b2fe6643ab43bdfd52c59ba4f4e72e11f29e3e221a1cad9be5c22"
+    },
+    "profile-tls-control-result.json": {
+      "bytes": 417,
+      "sha256": "74c38065026e0040f7394ac92424a94f5261a1ca121ea25e07336f314c0fd4b6"
+    },
+    "qualification-disposition.json": {
+      "bytes": 2323,
+      "sha256": "1ee34d5423730217bb911778c9c0b070160091a206b468effe3f2f1ed40af497"
+    },
+    "reviewed-harness-source-index.json": {
+      "bytes": 3169,
+      "sha256": "685cc3b7902c8e04040bd3b66a447262ebbd2a9af208db3e7a48cf386ca3afbf"
+    },
+    "reviewed-harness-sources.tar.gz": {
+      "bytes": 43613,
+      "sha256": "537677bed92d137f1c91c92cc36ba055c4e263c64f9ac980fb21c674ed0fe29a"
+    },
+    "safari-default-session-prerequisite.json": {
+      "bytes": 232,
+      "sha256": "d7703a8fa732e0b8eb619ae3e14aefba72363ce450d195cd5dbd18af6442ff08"
+    },
+    "safari-restoration-owner-confirmed.json": {
+      "bytes": 268,
+      "sha256": "48a95c9780cb77eea75f8a0703361777714eb31a66f8cbe78687332318e45e31"
+    },
+    "test_widget_pacing.py.txt": {
+      "bytes": 1738,
+      "sha256": "833d324c4a122f3b8590fa217d601c99eb53653d095f430dccd0591d72df05a6"
+    },
+    "validation-v4.txt": {
+      "bytes": 96,
+      "sha256": "5d48e6ec01e79453af4e292df9a85df4132e9a388f424577a475ed467e768c8f"
+    },
+    "widget-control-results.json": {
+      "bytes": 5700,
+      "sha256": "55d57110f941f14bd14a80bd008fe3754c708f875252b65c64bd2a118b41b326"
+    }
+  }
+}

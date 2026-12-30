@@ -1,0 +1,63 @@
+"""The real 100ms widget ingress contract must survive a two-step target."""
+
+import asyncio
+import time
+import unittest
+
+import browser_probe_v4 as probe
+
+
+class Page:
+    def __init__(self):
+        self.value = 2
+        self.completed = 2
+        self.last_post = 0.0
+        self.posts = []
+        self.keyboard = self
+
+    def get_by_role(self, _):
+        return self
+
+    async def evaluate(self, _):
+        return self.value
+
+    async def focus(self):
+        pass
+
+    async def press(self, direction):
+        now = time.monotonic()
+        if now - self.last_post < 0.1:
+            raise RuntimeError("PublishedWidgetIngress429")
+        if self.completed != self.value:
+            raise RuntimeError("PreviousGovernedResultNotObserved")
+        self.last_post = now
+        self.posts.append(now)
+        self.value += 1 if direction == "ArrowRight" else -1
+
+    def get_by_text(self, text, exact):
+        assert exact
+        page = self
+
+        class Result:
+            async def wait_for(self, timeout):
+                assert timeout <= 30000
+                await asyncio.sleep(0.005)
+                assert text == f"Mean close: {page.value * 10:.4f}"
+                page.completed = page.value
+
+        return Result()
+
+
+class PacingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_two_real_steps_fit_one_unchanged_total_query_deadline(self):
+        page = Page()
+        seconds = await probe.widget(page, 10, 4)
+        self.assertEqual(page.value, 4)
+        self.assertEqual(page.completed, 4)
+        self.assertEqual(len(page.posts), 2)
+        self.assertGreaterEqual(page.posts[1] - page.posts[0], 0.1)
+        self.assertLess(seconds, 30)
+
+
+if __name__ == "__main__":
+    unittest.main()

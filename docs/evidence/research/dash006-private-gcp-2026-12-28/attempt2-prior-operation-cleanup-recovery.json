@@ -1,0 +1,8 @@
+{
+  "prior_owned_client_containers": 0,
+  "prior_owned_client_networks": 0,
+  "prior_owned_client_images": 0,
+  "prior_operation_directory_removed": true,
+  "base_already_absent_before_recovery": true,
+  "no_new_qualification_before_cleanup": true
+}

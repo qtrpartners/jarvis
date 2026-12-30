@@ -59,6 +59,7 @@ def harness_identity():
         "tests/test_dashboard/" + name
         for name in [
             "browser_runtime.py",
+            "network_namespace.py",
             "safari_probe.py",
             "test_run_mode.py",
             "test_linux.py",

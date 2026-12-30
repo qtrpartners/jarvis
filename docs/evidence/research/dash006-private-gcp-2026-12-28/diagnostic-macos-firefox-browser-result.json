@@ -1,0 +1,119 @@
+{
+  "observed_at": "2026-12-28T23:57:36.155706+00:00",
+  "operation_id": "58689018d24544208e13842b66bbc5e5",
+  "case": "macos-arm64-firefox",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "effective_uid": 501,
+  "browser": "firefox",
+  "harness_sha256": "e24ba40707fb2090fc3ad7d4169dfa6e5fa9b7c3063c776b3c9a2acb11d09945",
+  "qualified_client_slice": false,
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 1,
+      "websockets_closed": 0,
+      "websocket_frames_received": 35,
+      "http_errors": {
+        "403": 1
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 1,
+      "websockets_closed": 0,
+      "websocket_frames_received": 35,
+      "http_errors": {
+        "403": 1,
+        "429": 1
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "independent_widgets",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 25.21131304197479
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    35.45634166599484,
+    31.776686500001233
+  ],
+  "widget_seconds": [
+    0.8454597919771913
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.8454607919848058,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": false,
+      "seconds": 30.022836000018287,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": false,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "error_type": "TimeoutError",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-28T23:59:45.548671+00:00"
+}

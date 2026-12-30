@@ -1,0 +1,16 @@
+{
+  "candidate": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+  "workflow_run": 52429081230,
+  "job": 162185186891,
+  "phase": "centralized minimal lint-and-test",
+  "failed_tests": 2,
+  "passed_tests": 1051,
+  "skipped_tests": 249,
+  "cause_confirmed": true,
+  "cause": "Two tests import the optional workspace Hub while dockerspawner is not installed in this minimal job.",
+  "controller_failure": false,
+  "runtime_bytes_changed_by_followup": false,
+  "fresh_ci_required": true,
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}

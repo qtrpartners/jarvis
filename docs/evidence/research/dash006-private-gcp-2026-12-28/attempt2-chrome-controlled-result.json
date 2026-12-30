@@ -1,0 +1,78 @@
+{
+  "browser": "chrome",
+  "qualified_client_slice": false,
+  "task_image": "dash006-client-b1844697d5ac4459:qualified-tools",
+  "base_image": "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914",
+  "observed_at": "2026-12-28T23:40:35.040930+00:00",
+  "operation_id": "b1844697d5ac445980460b859388213f",
+  "case": "linux-chrome",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "effective_uid": 0,
+  "harness_sha256": "2312971c79632ce497d11df4c655ed159efa8372d7193fdcb144ea8958b8bf8f",
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "stage": "independent_widgets",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "159.0.8154.112",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [
+      "--no-sandbox"
+    ],
+    "browser_proxy": true
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 26.091122005000003
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    32.373163773,
+    32.859472815000004
+  ],
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "error_type": "TimeoutError",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-28T23:42:42.626372+00:00",
+  "client_network": {
+    "native_architecture": "x86_64",
+    "separate_network_namespace": true,
+    "internal_only": true,
+    "metadata_or_internet_route": false,
+    "only_tls_relay_target": "10.253.120.10:443",
+    "allowed_origin_count": 3,
+    "no_docker_socket_mount": true,
+    "physical_client_host": "retained GCP fixture host; browser isolated in task container",
+    "cross_VM_firewall_qualified": false
+  },
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true
+}

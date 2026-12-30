@@ -1,0 +1,54 @@
+{
+  "observed_at": "2026-12-28T23:33:44.553112+00:00",
+  "operation_id": "f9fd3f8c80474a6fb5e4999b976ced4b",
+  "case": "linux-chrome",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "effective_uid": 0,
+  "browser": "chrome",
+  "harness_sha256": "a14548b2cda6c1fae251150f1f5da0df2eb0aeba7908f409e30d369573b9c304",
+  "qualified_client_slice": false,
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "stage": "owner_login_and_publication",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "159.0.8154.112",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [
+      "--no-sandbox"
+    ],
+    "browser_proxy": true
+  },
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "error_type": "KeyError",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-28T23:34:10.649857+00:00"
+}

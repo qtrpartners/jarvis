@@ -1,0 +1,56 @@
+{
+  "disks": [
+    {
+      "architecture": "X86_64",
+      "autoDelete": false,
+      "boot": true,
+      "deviceName": "persistent-disk-0",
+      "diskSizeGb": "30",
+      "guestOsFeatures": [
+        {
+          "type": "UEFI_COMPATIBLE"
+        },
+        {
+          "type": "VIRTIO_SCSI_MULTIQUEUE"
+        },
+        {
+          "type": "GVNIC"
+        },
+        {
+          "type": "SEV_CAPABLE"
+        },
+        {
+          "type": "SEV_LIVE_MIGRATABLE_V2"
+        },
+        {
+          "type": "SUSPEND_SAFE_FPR"
+        }
+      ],
+      "index": 0,
+      "interface": "SCSI",
+      "kind": "compute#attachedDisk",
+      "licenses": [
+        "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/licenses/debian-12-bookworm"
+      ],
+      "mode": "READ_WRITE",
+      "source": "https://www.googleapis.com/compute/v1/projects/qtr-jarvis-stage/zones/us-central1-a/disks/dash005-20261228-validation",
+      "type": "PERSISTENT"
+    }
+  ],
+  "id": "6192284370663884062",
+  "lastStartTimestamp": "2026-12-28T15:56:41.398-08:00",
+  "lastStopTimestamp": "2026-12-28T16:09:23.178-08:00",
+  "name": "dash005-20261228",
+  "scheduling": {
+    "automaticRestart": false,
+    "instanceTerminationAction": "STOP",
+    "maxRunDuration": {
+      "nanos": 0,
+      "seconds": "1800"
+    },
+    "onHostMaintenance": "MIGRATE",
+    "preemptible": false,
+    "provisioningModel": "STANDARD"
+  },
+  "status": "TERMINATED"
+}

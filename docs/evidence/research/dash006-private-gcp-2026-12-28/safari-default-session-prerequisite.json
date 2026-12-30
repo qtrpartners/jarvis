@@ -1,0 +1,8 @@
+{
+  "scope": "native Safari default session prerequisite only",
+  "global_trust_or_proxy_changed": false,
+  "default_session_created": true,
+  "browser_version": "18.1",
+  "accept_insecure_certs": true,
+  "listener_stopped": true
+}

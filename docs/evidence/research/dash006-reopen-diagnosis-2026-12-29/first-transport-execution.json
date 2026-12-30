@@ -1,0 +1,25 @@
+{
+  "operation_id": "114ab7f60c4a4e938285786483f63cbf",
+  "phase": "diagnostic",
+  "started_at": "2026-12-29T00:36:39.752846+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "maximum_vm_seconds": 1800,
+  "maximum_starts_this_diagnosis": 1,
+  "maximum_aggregate_node_seconds": 3600,
+  "aggregate_incremental_cap_usd": 2,
+  "windows_held": true,
+  "vm_start_attempted": true,
+  "qualified_phase": false,
+  "cleanup_verified": false,
+  "owner_acceptance": false,
+  "previous_conservative_seconds": 1340,
+  "review_manifest_sha256": "acb61e12e3c9a13c9637008d7d9f5982c333780d694a32be8c34551d7f9fa4bc",
+  "error_type": "RuntimeError",
+  "error_code": "CommandFailure13",
+  "cleanup_errors": [
+    "OwnedCleanup:RuntimeError",
+    "VMStop:RuntimeError"
+  ],
+  "completed_at": "2026-12-29T00:38:31.483565+00:00"
+}

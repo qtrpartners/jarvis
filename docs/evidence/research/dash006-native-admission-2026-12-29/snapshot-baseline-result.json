@@ -1,0 +1,30 @@
+{
+  "scope": "Local synthetic reconciliation ordering control, no GCP operation",
+  "new_current_viewer_stopped_from_stale_snapshot": true,
+  "events": [
+    {
+      "event": "proxy_delete",
+      "actor": "bob"
+    },
+    {
+      "event": "new_viewer_admitted",
+      "actor": "alice",
+      "native_current": true
+    },
+    {
+      "event": "stop",
+      "actor": "bob",
+      "native_current_at_stop": false
+    },
+    {
+      "event": "proxy_delete",
+      "actor": "alice"
+    },
+    {
+      "event": "stop",
+      "actor": "alice",
+      "native_current_at_stop": true
+    }
+  ],
+  "original_http500_cause_confirmed": false
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
+from jupyterhub.handlers.base import PrefixRedirectHandler
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
@@ -510,7 +512,39 @@ def configure(c, config: HubConfig, env=None):
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 
+async def stop_reconciled_user(proxy, user, spawner):
+    # Claim the stop before proxy deletion yields. Authorized dashboard opens
+    # then wait for this cleanup instead of racing a second stop or spawn.
+    spawner._stop_pending = True
+    try:
+        await proxy.delete_user(user)
+        await user.stop()
+    finally:
+        spawner._stop_pending = False
+
+
 class WorkspaceHub(JupyterHub):
+    def init_handlers(self):
+        super().init_handlers()
+        if broker().config.dashboards:
+            from jobs.common.dashboard.hub import UnavailableViewerHandler
+
+            # extra_handlers are mounted under /hub, after the first redirect.
+            # Intercept only dashboard paths at the outside-prefix fallback;
+            # requests served by a live user proxy never reach this handler.
+            for index, (_, handler, *_) in enumerate(self.handlers):
+                if handler is PrefixRedirectHandler:
+                    self.handlers.insert(
+                        index,
+                        (
+                            re.escape(self.base_url) + r"user/([^/]+)/dashboard(?:/.*)?",
+                            UnavailableViewerHandler,
+                        ),
+                    )
+                    break
+            else:
+                raise WorkspaceError("dashboard fallback handler unavailable")
+
     async def start(self):
         await super().start()
 
@@ -534,16 +568,23 @@ class WorkspaceHub(JupyterHub):
                     await sync_apps(self.db, self.users)
                     with dashboards().registry() as registry:
                         live.update(s["id"] for s in registry.sessions())
-                for user in list(self.users.values()):
-                    spawner = user.spawners.get("")
+                # Keep each spawner/session generation paired with this native
+                # snapshot. Cleanup of another user yields; a newly admitted
+                # viewer must be evaluated against the next fresh snapshot.
+                candidates = [
+                    (user, spawner, spawner.workspace_session)
+                    for user in list(self.users.values())
+                    if isinstance(spawner := user.spawners.get(""), WorkspaceSpawner)
+                ]
+                for user, spawner, sid in candidates:
                     if (
-                        isinstance(spawner, WorkspaceSpawner)
+                        user.spawners.get("") is spawner
+                        and spawner.workspace_session == sid
                         and spawner.ready
                         and not spawner.pending
-                        and spawner.workspace_session not in live
+                        and sid not in live
                     ):
-                        await self.proxy.delete_user(user)
-                        await user.stop()
+                        await stop_reconciled_user(self.proxy, user, spawner)
             except WorkspaceError:
                 self.log.error("workspace reconciliation failed closed")
 

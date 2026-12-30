@@ -1,0 +1,50 @@
+[
+  {
+    "actor": "alice",
+    "passed": false,
+    "before": {
+      "http_status": 200,
+      "state": "running",
+      "release_matches_expected": true,
+      "version": 30
+    },
+    "stage": "slider",
+    "managed_final_status": 403,
+    "after_get": {
+      "closed": false,
+      "route": "viewer",
+      "slider_count": 0,
+      "open_button_count": 0,
+      "default_result_visible": false,
+      "document_has_focus": true
+    },
+    "seconds": 120.02690661499997,
+    "documents": [
+      {
+        "seconds": 0.229,
+        "status": 302,
+        "route": "managed"
+      },
+      {
+        "seconds": 0.289,
+        "status": 403,
+        "route": "viewer"
+      }
+    ],
+    "final_state": {
+      "closed": false,
+      "route": "viewer",
+      "slider_count": 0,
+      "open_button_count": 0,
+      "default_result_visible": false,
+      "document_has_focus": true
+    },
+    "error_type": "TimeoutError",
+    "public_status_after_failure": {
+      "http_status": 200,
+      "state": "stopped",
+      "release_matches_expected": true,
+      "version": 30
+    }
+  }
+]

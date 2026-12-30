@@ -5,6 +5,19 @@ JPR-030 and DASH-006 require technical qualification and explicit owner acceptan
 with no mandatory duration or dated observation calendar. Earlier pilot scheduling
 references below are historical; cleanup, retention and technical targets remain.
 
+Current DASH-006 gate — retired-route denial correction, December 29: the fresh
+native macOS trace observes canonical-Hub 302 responses for Alice's old health
+route after native 403. A scoped fallback handler now returns explicit 503 before
+that first redirect for persistent dashboard viewer bindings. Ordinary workspace
+redirects and the exact five-second 403/503 predicate remain. Local 228 cases
+pass, 70 native/provider fixtures skip, and Ruff/type checks pass. Fresh CI/review
+and a new exact five-module provider subject remain required. No provider rerun
+or merge is performed. Usage remains 7,167/7,400 seconds with USD 2.10 cap and all
+nine starts consumed. Full client qualification, Windows hold and explicit owner
+acceptance stay open. See the [fix and verification boundary](
+dashboard-retired-route-denial-2026-12-29.md).
+Older status paragraphs below describe earlier checkpoints.
+
 Status: required, in progress. Source `d50690b` has 46/46 passing PR checks and
 passes all five unchanged ten-viewer warm p95 batches on the fixed GCP host
 (1.367–1.411 seconds). The exact deployment, USD 11 regional cap and private

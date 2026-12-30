@@ -1,0 +1,155 @@
+{
+  "frozen_at": "2026-12-29T03:52:37.423669+00:00",
+  "scope": "Prepared one additional 900-second instrumented qualification after confirmed denial-helper timing correction; explicit additional-start approval required",
+  "candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "runtime_app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "runtime_app_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "profile_lock_sha256": "a7a7c95388e4f0c5c6d4ae03f7bc125a8dc290cd79b795cdb48cd457a352be7c",
+  "prior_conservative_seconds": 3719,
+  "maximum_run_seconds": 900,
+  "extra_stop_readback_reservation_seconds": 120,
+  "original_node_seconds_ceiling": 3600,
+  "test_stop_seconds": 800,
+  "incremental_cap_usd": 2,
+  "required_pr_checks_success": 50,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backups_accessed": false,
+  "owner_acceptance": false,
+  "controller_source_files": {
+    "jobs/common/dashboard/hub.py": "controller_dashboard_hub.py",
+    "jobs/common/workspaces/hub.py": "controller_workspace_hub.py"
+  },
+  "controller_modules": {
+    "jobs.common.dashboard.hub": {
+      "path": "overlay/dashboard/hub.py",
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "jobs.common.workspaces.hub": {
+      "path": "overlay/workspaces/hub.py",
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    }
+  },
+  "payload_files": [
+    "provider_control.py",
+    "browser_probe.py",
+    "observed_hub.py",
+    "observed_serve.py",
+    "browser_bootstrap.py",
+    "linux_case.py",
+    "connect_proxy.py",
+    "component_service.py",
+    "controller_dashboard_hub.py",
+    "controller_workspace_hub.py",
+    "candidate_hub.py",
+    "candidate_serve.py",
+    "exception_observer.py"
+  ],
+  "files": {
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 36381,
+      "sha256": "e21c95f695c941dd81d51f210623caf6af97e7e459517207ed1c4b0794a4720f"
+    },
+    "candidate_hub.py": {
+      "bytes": 2148,
+      "sha256": "158c690a7e9b96d6709c562df96694b457f0c7810d0d22d45ddb1f3da3c8323c"
+    },
+    "candidate_serve.py": {
+      "bytes": 759,
+      "sha256": "26b25ed089301a44fdffef9f48848fce1a552472c4dd3f0d8002c35b9b289e51"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "controller_dashboard_hub.py": {
+      "bytes": 20609,
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "controller_workspace_hub.py": {
+      "bytes": 24793,
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    },
+    "coordinator_base.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "execute_candidate.py": {
+      "bytes": 19835,
+      "sha256": "f9dfeb2fe4f8c9559c5883eefd0c30b0c497ab7d743bfd6ff7261c846f00790c"
+    },
+    "linux_case.py": {
+      "bytes": 12146,
+      "sha256": "9257b941e56ac5819044b747d3dae1307b4cb896632509b869c37294d240deec"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "provider_control.py": {
+      "bytes": 7524,
+      "sha256": "08ec91dbcba3890d063c34f12f351f1549d56f7e2ab5fd02c85507fa1db67a78"
+    },
+    "test_candidate_guards.py": {
+      "bytes": 4229,
+      "sha256": "828c9bd0b8d4a3fb7e9f0ba801ee8ec6f80a34eb317ccefce0147c2abd40ed26"
+    },
+    "test_candidate_loader.py": {
+      "bytes": 2610,
+      "sha256": "17d974d4030a551c2490451d3dbed3b4eb70f7ecad1ef5515f81bef4c8c27339"
+    },
+    "test_publication_response.py": {
+      "bytes": 2295,
+      "sha256": "0ac245b45250f7e912f56610dd8b30b2543a841f81b50e08f60f086eee155719"
+    },
+    "test_widget_pacing.py": {
+      "bytes": 1735,
+      "sha256": "37c58a94d135f4c0b906469648cacfbfe810fce0646185d3fade85a895f03a47"
+    },
+    "test_revocation_deadline.py": {
+      "bytes": 3526,
+      "sha256": "e5c6df1a014ed6107392a83cc55ddb3bf78bfae4042fed817566392734e1ee8e"
+    },
+    "exception_observer.py": {
+      "bytes": 2699,
+      "sha256": "b652e7c5d6368c9ffa7c671212055ea207df3fae659e257400136b712caea813"
+    },
+    "test_exception_observer.py": {
+      "bytes": 1123,
+      "sha256": "e15133122de83fecbb946c6b77f93678ad0b344e0a1918d2f2a4ff2a8e99a490"
+    },
+    "test_owner_time_gate.py": {
+      "bytes": 1590,
+      "sha256": "e586eedf01d80876079ab32a5886e52b9c31f55e3b938f46ac17782781b53484"
+    },
+    "test_denial_deadline.py": {
+      "bytes": 4596,
+      "sha256": "b98e075b1e54c10239fb32008cb2f3518854d2e83e03b62d684a1f1fc9b54cc4"
+    },
+    "test_native_authorization_contract.py": {
+      "bytes": 5032,
+      "sha256": "9ec2e8d0d7ea295f933b0e7404c23fd654cd16c218d03f5e52330386f853599e"
+    }
+  },
+  "previous_operation": "9d646cc47f7a40f88a165d3620fa7eb8",
+  "qualification_correction": "Share the original five-second deadline across exact native403 and independent old-route403/503 after proving the same sessions native200 before activation. Retry per-request timeout within that budget and reject late success. Actual synthetic session IDs stay only in provider/client memory, never evidence. No controller bytes change; priorHTTP500 remains unresolved.",
+  "previous_manifest_sha256": "76bee12ed49484969f2ce8de5341ce62fd03009f6df1da0bcc4b13cb3b7d0cf0",
+  "exception_observer": true,
+  "proposed_reserved_total_seconds": 4739,
+  "owner_time_extension_granted": true,
+  "approved_node_seconds_ceiling": 4800,
+  "owner_additional_start_granted": false,
+  "previous_preexecution_manifest_sha256": "0cf742fcc58534519d2100f30b7de3d50b1becaa9d2ff32bcadeae658fa9d39f"
+}

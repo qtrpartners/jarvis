@@ -1,0 +1,57 @@
+{
+  "frozen_at": "2026-12-29T00:36:36.823651+00:00",
+  "authority": "Current owner instruction to complete diagnosing updated-viewer reopening before rerunning qualification",
+  "scope": "One read-only observed-handler diagnosis; no full qualification claim until cause established",
+  "app_source": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "previous_conservative_execution_seconds": 1340,
+  "maximum_new_lease_seconds": 1800,
+  "maximum_total_reserved_seconds": 3140,
+  "existing_aggregate_time_ceiling_seconds": 3600,
+  "incremental_cap_usd": 2,
+  "windows_held": true,
+  "safari_automation": "Disabled",
+  "private_backups_accessed": false,
+  "owner_acceptance": false,
+  "files": {
+    "browser_bootstrap.py": {
+      "bytes": 1641,
+      "sha256": "0b1cd07185f4efb48716e933db4af4d6b58a96fb1bacf9f8ecb86d6adc2f337e"
+    },
+    "browser_probe.py": {
+      "bytes": 31542,
+      "sha256": "cd0a2a194f8cbcdbf7c49c19de19a707129adf1f751c34bac4372aceff1aa1bb"
+    },
+    "component_service.py": {
+      "bytes": 6013,
+      "sha256": "c26e68a99b2e05cacb4ee06a39be85504ef56d3b809531c59af89d4e699c28c5"
+    },
+    "connect_proxy.py": {
+      "bytes": 2148,
+      "sha256": "827533774d0bd0cf7d27df3e65d1d2831db2423bf1738d5cf70b6f03f4c01527"
+    },
+    "execute_reopen.py": {
+      "bytes": 34318,
+      "sha256": "21ccdb0aca611305a87c2bc76f3338f1d6f845b1691f3981f16c2c8571a7991c"
+    },
+    "linux_case.py": {
+      "bytes": 12189,
+      "sha256": "35fcbba9cfb3e75987480648f344f488e9913b87ff887533a30bd1e551621f37"
+    },
+    "observed_hub.py": {
+      "bytes": 2933,
+      "sha256": "150e8c5f6079b4295d139edf0846781c698e857ecae0c0503304b617ad6740f2"
+    },
+    "observed_serve.py": {
+      "bytes": 715,
+      "sha256": "3e2c49220b2c83cca3765c3f3b140e4a568783e7f23b33a7c898d4df47212a03"
+    },
+    "provider_control.py": {
+      "bytes": 6335,
+      "sha256": "05ab3994f4d3bc76bd79ebe7e9084692edd55c5101de8f4537ff0c3200ad52df"
+    },
+    "test_observer.py": {
+      "bytes": 2231,
+      "sha256": "5ca2d730de2bec9d21c6898dd8cd7b6747a2e9df9dc9a989733d6fd155354bae"
+    }
+  }
+}

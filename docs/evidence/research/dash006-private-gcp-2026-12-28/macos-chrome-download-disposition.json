@@ -1,0 +1,9 @@
+{
+  "scope": "Native macOS Chrome preflight; browser not executed",
+  "cft_archive_sha256": "5e17989f49537c43cc79c976d395f59fdae24d3e5c819922fd7ead662d9ad743",
+  "cft_code_signature": "ad-hoc, Google team identity absent",
+  "stable_image_sha256": "670a56bce0c974532c5f4e73052cf2bfe966568c0c9b9f6e632434c4ff61feb8",
+  "stable_team_identifier": "EQHXZ8M8AV",
+  "stable_code_verification": "invalid signature in arm64 architecture",
+  "guard_disposition": "No signature rewriting, quarantine removal, security override or launch. Native Chrome remains blocked. Preserve original downloads and hash results."
+}

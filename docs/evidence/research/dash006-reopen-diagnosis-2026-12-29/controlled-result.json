@@ -1,0 +1,295 @@
+{
+  "browser": "firefox",
+  "qualified_client_slice": false,
+  "task_image": "dash006-client-114ab7f60c4a4e93:qualified-tools",
+  "base_image": "mcr.microsoft.com/playwright/python@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914",
+  "observed_at": "2026-12-29T00:41:53.952960+00:00",
+  "operation_id": "114ab7f60c4a4e938285786483f63cbf",
+  "case": "linux-firefox",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "Linux-6.1.0-58-cloud-amd64-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "effective_uid": 0,
+  "harness_sha256": "cd0a2a194f8cbcdbf7c49c19de19a707129adf1f751c34bac4372aceff1aa1bb",
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "owner_acceptance": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 1,
+      "websockets_closed": 1,
+      "websocket_frames_received": 35,
+      "http_errors": {
+        "403": 2,
+        "503": 5,
+        "409": 1
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 12,
+      "websockets_closed": 11,
+      "websocket_frames_received": 71,
+      "http_errors": {
+        "403": 2,
+        "503": 1
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "update",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 22.650145656999996
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    29.207098207,
+    29.88136381099997
+  ],
+  "widget_seconds": [
+    0.89292704799999,
+    1.789426146999972
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.8929275680000046,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.78942658699998,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 5.285723738999991
+  },
+  "update": {
+    "passed": true,
+    "seconds": 17.802892697999994
+  },
+  "update_reopen": [
+    {
+      "actor": "alice",
+      "passed": false,
+      "before": {
+        "http_status": 200,
+        "state": "running",
+        "release_matches_expected": true,
+        "version": 30
+      },
+      "stage": "slider",
+      "managed_final_status": 403,
+      "after_get": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 0,
+        "open_button_count": 0,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 120.02690661499997,
+      "documents": [
+        {
+          "seconds": 0.229,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 0.289,
+          "status": 403,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 0,
+        "open_button_count": 0,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "error_type": "TimeoutError",
+      "public_status_after_failure": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 30
+      },
+      "counterfactual": {
+        "existing_context": {
+          "passed": false,
+          "stage": "route",
+          "managed_final_status": 200,
+          "after_get": {
+            "closed": false,
+            "route": "managed",
+            "slider_count": 0,
+            "open_button_count": 1,
+            "default_result_visible": false,
+            "document_has_focus": true
+          },
+          "seconds": 120.00795509099999,
+          "documents": [
+            {
+              "seconds": 0.291,
+              "status": 200,
+              "route": "managed"
+            },
+            {
+              "seconds": 0.748,
+              "status": 409,
+              "route": "managed"
+            }
+          ],
+          "final_state": {
+            "closed": false,
+            "route": "managed",
+            "slider_count": 0,
+            "open_button_count": 0,
+            "default_result_visible": false,
+            "document_has_focus": true
+          },
+          "error_type": "TimeoutError"
+        },
+        "fresh_context": {
+          "passed": true,
+          "stage": "result",
+          "managed_final_status": 200,
+          "after_get": {
+            "closed": false,
+            "route": "managed",
+            "slider_count": 0,
+            "open_button_count": 1,
+            "default_result_visible": false,
+            "document_has_focus": true
+          },
+          "seconds": 28.248211620000006,
+          "documents": [
+            {
+              "seconds": 0.212,
+              "status": 200,
+              "route": "managed"
+            },
+            {
+              "seconds": 9.299,
+              "status": 302,
+              "route": "managed"
+            },
+            {
+              "seconds": 9.35,
+              "status": 302,
+              "route": "viewer"
+            },
+            {
+              "seconds": 9.405,
+              "status": 200,
+              "route": "oauth"
+            },
+            {
+              "seconds": 9.574,
+              "status": 302,
+              "route": "oauth"
+            },
+            {
+              "seconds": 9.66,
+              "status": 302,
+              "route": "other"
+            },
+            {
+              "seconds": 14.974,
+              "status": 200,
+              "route": "viewer"
+            }
+          ],
+          "final_state": {
+            "closed": false,
+            "route": "viewer",
+            "slider_count": 1,
+            "open_button_count": 0,
+            "default_result_visible": true,
+            "document_has_focus": true,
+            "at_default_slider": true
+          }
+        }
+      }
+    }
+  ],
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "error_type": "TimeoutError",
+  "network_error_symbols": [],
+  "completed_at": "2026-12-29T00:47:50.775575+00:00",
+  "client_network": {
+    "native_architecture": "x86_64",
+    "separate_network_namespace": true,
+    "internal_only": true,
+    "metadata_or_internet_route": false,
+    "only_tls_relay_target": "10.253.120.10:443",
+    "allowed_origin_count": 3,
+    "no_docker_socket_mount": true,
+    "physical_client_host": "retained GCP fixture host; browser isolated in task container",
+    "cross_VM_firewall_qualified": false
+  },
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true
+}

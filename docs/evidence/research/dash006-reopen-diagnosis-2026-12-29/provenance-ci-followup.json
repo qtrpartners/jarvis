@@ -1,0 +1,19 @@
+{
+  "prior_provenance_sha256": "13b1b3f18c6538b30f0bf95643dab0c247b0072bcd7a7f815e2a1064066e6c05",
+  "files": {
+    "CI-DEPENDENCY-REASSESSMENT.md": {
+      "bytes": 1488,
+      "sha256": "0cb5213f8c45a2c8419d9da9352e269b827f0ae7149c493e845d5724288084b7"
+    },
+    "ci-minimal-dependency-result.json": {
+      "bytes": 543,
+      "sha256": "92f52da0367f8dbd58d8512889c99b55debc91fa4bb985b5494f5e550e93b023"
+    },
+    "candidate-validation-ci-followup.json": {
+      "bytes": 1709,
+      "sha256": "91f9eb36e8335706fee7f9e41d8553371d0f58852eb4ce2bcd519d50b0e2a3b7"
+    }
+  },
+  "prior_evidence_unchanged": true,
+  "owner_acceptance": false
+}

@@ -19,6 +19,14 @@ class WorkspaceError(RuntimeError):
     """A safe, bounded workspace failure without credentials or source contents."""
 
 
+class WorkspaceConcurrencyError(WorkspaceError):
+    """Native admission is busy; identify an existing account without exposing it."""
+
+    def __init__(self, *, same_account: bool):
+        self.same_account = same_account
+        super().__init__("workspace concurrency quota exceeded")
+
+
 class Endpoint(Model):
     hostname: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$")
     address: str

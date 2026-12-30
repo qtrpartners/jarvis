@@ -1,0 +1,41 @@
+{
+  "captured_at": "2026-12-29T01:55:36.959799+00:00",
+  "correction_pass": 3,
+  "local_validation": {
+    "dashboard_workspace_collaboration_passed": 190,
+    "fixture_skipped": 65,
+    "old_get_race_regressions_failed": 3,
+    "corrected_get_race_regressions_passed": 3,
+    "ruff": "pass",
+    "mypy_jobs_ctl": "146 source files pass"
+  },
+  "files": {
+    "jobs/common/dashboard/hub.py": {
+      "bytes": 20609,
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "jobs/common/workspaces/hub.py": {
+      "bytes": 24793,
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    },
+    "tests/test_dashboard/test_hub.py": {
+      "bytes": 7244,
+      "sha256": "fb204688dfb8f5f08452778ef7f0923ee23ddc060db6a964752ae56167b5d227"
+    },
+    "tests/test_dashboard/test_reopening.py": {
+      "bytes": 11095,
+      "sha256": "bf08519e46acf99ffd8a8c852af10c9d79a43f6ad7dfea517407a7297c8bbcbf"
+    },
+    "tests/test_dashboard/test_linux.py": {
+      "bytes": 42341,
+      "sha256": "a51b2d48384fbbc91d21ce34c8b6d8c416ee312d24df3c79df8468bb7bc137d4"
+    },
+    "tests/test_dashboard/test_reopen_denial.py": {
+      "bytes": 1193,
+      "sha256": "c4eaea61a0b703cfbb2a69d660ef9dfefc923526896bd4e3ae1bf1d425db0442"
+    }
+  },
+  "fresh_ci_required": true,
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}

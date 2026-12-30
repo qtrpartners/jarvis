@@ -1,0 +1,17 @@
+{
+  "head": "8ce5cf2de1befe56d65e187e9a120fcb8e3bbf53",
+  "run": 52846707194,
+  "job": 163593777939,
+  "artifact": 18281540064,
+  "failure": "restore POST returned409 before first call to the kernel helper",
+  "source_stage": "test_collaboration/test_linux.py restore assertion",
+  "root_cause": "Not established; typed server-stage and SQLSTATE capture added for the next diagnostic run",
+  "behavior_change": false,
+  "retry_or_restore_bypass": false,
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  }
+}

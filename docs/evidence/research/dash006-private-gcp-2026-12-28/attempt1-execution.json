@@ -1,0 +1,24 @@
+{
+  "operation_id": "f9fd3f8c80474a6fb5e4999b976ced4b",
+  "phase": "linux",
+  "started_at": "2026-12-28T23:31:13.004500+00:00",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "maximum_vm_seconds": 1800,
+  "maximum_aggregate_starts": 2,
+  "aggregate_incremental_cap_usd": 2,
+  "windows_held": true,
+  "vm_start_attempted": true,
+  "qualified_phase": false,
+  "cleanup_verified": false,
+  "owner_acceptance": false,
+  "review_manifest_sha256": "a19260fb81c13e6130112505c9a5496902c07f9aebf3340c28da224f74b907b8",
+  "private_tls_hub_ready_at": "2026-12-28T23:32:02.832303+00:00",
+  "error_type": "RuntimeError",
+  "error_code": "CommandFailure15",
+  "vm_terminated_at": "2026-12-28T23:35:29.009909+00:00",
+  "cleanup_errors": [
+    "OwnedCleanup:RuntimeError"
+  ],
+  "completed_at": "2026-12-28T23:35:29.010440+00:00"
+}

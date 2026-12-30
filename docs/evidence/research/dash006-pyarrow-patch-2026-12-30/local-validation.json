@@ -1,0 +1,28 @@
+{
+  "selected_unique_tests_passed": 227,
+  "native_tests_skipped": 60,
+  "initial_run": {
+    "passed": 218,
+    "failed": 9,
+    "skipped": 60,
+    "failure_class": "sandbox socket/process restrictions"
+  },
+  "permission_corrected_retest": {
+    "passed": 9,
+    "failed": 0
+  },
+  "ruff": "PASS",
+  "mypy": "PASS (146 source files)",
+  "bash_syntax": "PASS",
+  "lock_only_package_change": "PyArrow 25.0.1 -> 26.0.1",
+  "old_image_negative_control": {
+    "image_id": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+    "installed_pyarrow": "25.0.1",
+    "exit_code": 1,
+    "expected_rejection": true
+  },
+  "new_image_built_locally": false,
+  "new_candidate_browser_qualification": false,
+  "GCP_starts": 0,
+  "VM_starts": 0
+}

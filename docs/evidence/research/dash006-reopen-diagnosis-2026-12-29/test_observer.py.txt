@@ -1,0 +1,70 @@
+import asyncio
+import contextlib
+import io
+import json
+import unittest
+from types import SimpleNamespace
+
+import observed_hub
+
+
+class ObserverTests(unittest.TestCase):
+    def setUp(self):
+        observed_hub.COUNT = 0
+
+    def test_original_handler_runs_once_and_return_is_preserved(self):
+        calls = []
+
+        async def original(handler, app):
+            calls.append(app)
+            return "original-result"
+
+        handler = SimpleNamespace(get_status=lambda: 302)
+        state = {"actor": "alice", "ready": True, "native_session_live": False}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = asyncio.run(
+                observed_hub.observed(original, "get", lambda *_: state)(
+                    handler, "demo"
+                )
+            )
+        self.assertEqual(result, "original-result")
+        self.assertEqual(calls, ["demo"])
+        event = json.loads(output.getvalue().split(":", 1)[1])
+        self.assertEqual(event["before"], state)
+        self.assertEqual(event["status"], 302)
+        self.assertEqual(set(event), {"stage", "before", "after", "status", "seconds"})
+
+    def test_original_failure_is_preserved(self):
+        async def original(*_):
+            raise ValueError("original failure")
+
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertRaisesRegex(ValueError, "original failure"),
+        ):
+            asyncio.run(
+                observed_hub.observed(original, "post", lambda *_: {"actor": "alice"})(
+                    SimpleNamespace(get_status=lambda: 503), "demo"
+                )
+            )
+
+    def test_event_count_is_bounded(self):
+        async def original(*_):
+            return None
+
+        output = io.StringIO()
+        handler = SimpleNamespace(get_status=lambda: 200)
+
+        async def run():
+            call = observed_hub.observed(original, "get", lambda *_: {"actor": "alice"})
+            for _ in range(140):
+                await call(handler, "demo")
+
+        with contextlib.redirect_stdout(output):
+            asyncio.run(run())
+        self.assertEqual(len(output.getvalue().splitlines()), 128)
+
+
+if __name__ == "__main__":
+    unittest.main()

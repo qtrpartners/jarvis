@@ -496,6 +496,29 @@ print('DENIED')
                 restored = await api.post(
                     endpoint, json={"action": "restore", "epoch": 1, "snapshot": snapshot}
                 )
+                if restored.status_code != 200:
+                    try:
+                        with CollaborationRegistry(config, f["controller_env"]) as registry:
+                            state = registry.db.execute(
+                                "SELECT epoch,state FROM collaboration_document "
+                                "WHERE id=%s AND hub=%s",
+                                (doc.id, config.hub),
+                            ).fetchone()
+                            sessions = registry.db.execute(
+                                "SELECT status,count(*) FROM collaboration_session "
+                                "WHERE document_id=%s AND hub=%s GROUP BY status",
+                                (doc.id, config.hub),
+                            ).fetchall()
+                        evidence["restore_failure_state"] = {
+                            "http_status": restored.status_code,
+                            "epoch": state[0] if state else None,
+                            "state": state[1]
+                            if state and state[1] in {"ready", "restoring"}
+                            else "other",
+                            "session_counts": dict(sessions),
+                        }
+                    except Exception:
+                        evidence["restore_failure_state"] = {"metadata_unavailable": True}
                 assert restored.status_code == 200 and restored.json()["epoch"] == 2
                 restarted = await api.post(endpoint, json={"action": "start"})
                 assert restarted.status_code == 200
@@ -708,7 +731,13 @@ def test_real_time_collaboration_and_recovery(collaboration, tmp_path):
             process.wait(timeout=20)
         with log.open("ab") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_collaboration.diagnostic_hub",
+                    "--config",
+                    str(config_path),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -737,7 +766,13 @@ def test_real_time_collaboration_and_recovery(collaboration, tmp_path):
         hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
         with log.open("wb") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_path)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_collaboration.diagnostic_hub",
+                    "--config",
+                    str(config_path),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,

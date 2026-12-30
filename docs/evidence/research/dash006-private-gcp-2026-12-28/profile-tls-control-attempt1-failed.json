@@ -1,0 +1,8 @@
+{
+  "observed_at": "2026-12-28T23:16:53.576471+00:00",
+  "scope": "throwaway localhost TLS preflight only, no cloud start",
+  "error": "SSL_ERROR_UNKNOWN",
+  "certificate_fixture": "same self-signed CA used as server leaf",
+  "disposition": "retained failure; next control uses distinct CA and serverAuth leaf with CA:false; no TLS bypass",
+  "temporary_profile_server_key_cleanup": true
+}

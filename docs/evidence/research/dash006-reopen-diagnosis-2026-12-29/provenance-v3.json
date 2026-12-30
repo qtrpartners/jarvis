@@ -1,0 +1,19 @@
+{
+  "prior_provenance_sha256": "89866198ed1451634a0b74bc063927fe4f7b4c098278bc077b5d362afd013cbb",
+  "files": {
+    "CLEANUP-RACE-CORRECTION.md": {
+      "bytes": 2311,
+      "sha256": "28e542a58edef250d3f882cf67ee9eb7e6d77f7316865126850a0720d0ff5ff3"
+    },
+    "ci-cleanup-race-result.json": {
+      "bytes": 1102,
+      "sha256": "56fd848834c0386150f80c0f439b3ee53f6ebade7ff7a38ffb0ad36dba5f068f"
+    },
+    "candidate-validation-v3.json": {
+      "bytes": 1384,
+      "sha256": "207d6da2595c96f97873d3376f709d8eace0ed64a8a2b0740da25ef5255f8882"
+    }
+  },
+  "prior_evidence_unchanged": true,
+  "owner_acceptance": false
+}

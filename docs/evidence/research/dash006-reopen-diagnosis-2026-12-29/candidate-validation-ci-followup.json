@@ -1,0 +1,46 @@
+{
+  "captured_at": "2026-12-29T02:08:36.669895+00:00",
+  "reassessment": "Minimal optional dependency; runtime correction remains unchanged",
+  "runtime_same_as": "fb8ee1f1e51a0832ee4642367ef41e67c20d36b9",
+  "validation": {
+    "focused_full_workspace_passed": 27,
+    "controlled_minimal_optional_skipped": 2,
+    "controlled_minimal_failed": 0,
+    "ruff": "pass",
+    "workflow_yaml_and_workspace_test_inclusion": "pass",
+    "last_shared_controller_suite_passed": 190,
+    "last_shared_controller_suite_fixture_skipped": 65
+  },
+  "files": {
+    "jobs/common/dashboard/hub.py": {
+      "bytes": 20609,
+      "sha256": "f332bf7b63c824271ec6e0a89efa8f57b70568c1dd1605e35b1466af171c98c1"
+    },
+    "jobs/common/workspaces/hub.py": {
+      "bytes": 24793,
+      "sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34"
+    },
+    "tests/test_dashboard/test_hub.py": {
+      "bytes": 7244,
+      "sha256": "fb204688dfb8f5f08452778ef7f0923ee23ddc060db6a964752ae56167b5d227"
+    },
+    "tests/test_dashboard/test_reopening.py": {
+      "bytes": 11280,
+      "sha256": "5463c6e6b08db6495540886c2e57f7525b72b5f4640dd6c71ad30f80d9f76869"
+    },
+    "tests/test_dashboard/test_linux.py": {
+      "bytes": 42341,
+      "sha256": "a51b2d48384fbbc91d21ce34c8b6d8c416ee312d24df3c79df8468bb7bc137d4"
+    },
+    "tests/test_dashboard/test_reopen_denial.py": {
+      "bytes": 1193,
+      "sha256": "c4eaea61a0b703cfbb2a69d660ef9dfefc923526896bd4e3ae1bf1d425db0442"
+    },
+    ".github/workflows/research-integration.yml": {
+      "bytes": 9272,
+      "sha256": "cf04b052d9f670f644f0d11d769c58b050add084c8ab1a44bc5c1c14cd628196"
+    }
+  },
+  "qualification_rerun": false,
+  "owner_acceptance": false
+}

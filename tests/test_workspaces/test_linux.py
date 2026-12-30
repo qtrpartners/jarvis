@@ -120,11 +120,18 @@ def execute_kernel(server, token, code, kernel):
         + "/api/kernels/"
         + kernel
         + "/channels?session_id="
-        + identifier
     )
-    connection = websocket.create_connection(
-        address, timeout=45, header=["Authorization: token " + token], origin=server.rstrip("/")
-    )
+
+    def connect(session, timeout):
+        return websocket.create_connection(
+            address + session,
+            timeout=timeout,
+            header=["Authorization: token " + token],
+            origin=server.rstrip("/"),
+            http_no_proxy=["*"],
+        )
+
+    connection = connect(identifier, 45)
     message = {
         "header": {
             "msg_id": identifier,
@@ -161,6 +168,8 @@ def execute_kernel(server, token, code, kernel):
         # HTTP creation precedes kernel readiness. Establish both shell and
         # IOPub channels before sending user code; metadata probes are safe to retry.
         deadline = time.monotonic() + 45
+        opened_at = deadline - 45
+        reconnected = False
         last_probe = 0.0
         readiness = KernelReadiness()
         while not ready:
@@ -194,6 +203,25 @@ def execute_kernel(server, token, code, kernel):
                     "native kernel readiness exceeded its budget: "
                     + json.dumps(state, sort_keys=True)
                 )
+            if not reconnected and now - opened_at >= 5:
+                # A live kernel can have one stalled WebSocket bridge. Replace
+                # that metadata-only connection once, without restarting the
+                # kernel, extending this deadline, or replaying user execution.
+                connection.close(timeout=min(1, deadline - now))
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    continue
+                from tests.test_workspaces.kernel_diagnostic import record_transport
+
+                reconnected = True
+                record_transport("reconnect_before_execute")
+                session = uuid.uuid4().hex
+                connection = connect(session, remaining)
+                connection.settimeout(1)
+                message["header"]["session"] = session
+                readiness = KernelReadiness()
+                last_probe = 0.0
+                continue
             if now - last_probe >= 2:
                 probe = uuid.uuid4().hex
                 connection.send(
@@ -211,7 +239,13 @@ def execute_kernel(server, token, code, kernel):
             value = receive()
             if value is None:
                 continue
+            if time.monotonic() >= deadline:
+                continue
             ready = readiness.observe(value)
+        if reconnected:
+            from tests.test_workspaces.kernel_diagnostic import record_transport
+
+            record_transport("ready_after_reconnect")
         connection.send(json.dumps(message))
         deadline = time.monotonic() + 45
         while True:
@@ -406,25 +440,33 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
     assert api.post(config.public_url + "/hub/api/workspaces", json={"action": "stop"}).is_success
     policy("workspace_ttl_v1", 60, 20)
     server, session = start()
-    assert "BUSY_CHILD" in execute(
+    # Prove adoption of the same live kernel, rather than spend the unchanged
+    # absolute lease starting an unrelated replacement kernel under CPU load.
+    created = api.post(server.rstrip("/") + "/api/kernels", json={"name": "python3"})
+    assert created.status_code == 201
+    retained_kernel = created.json()["id"]
+    assert "BUSY_CHILD" in execute_kernel(
         server,
         token,
+        "restart_marker='rex006-live-kernel';"
         "import subprocess,sys;subprocess.Popen([sys.executable,'-c',"
         "'import time;end=time.monotonic()+100\\nwhile time.monotonic()<end:pass'],"
         "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);"
         "print('BUSY_CHILD')",
-        keep_kernel=True,
+        retained_kernel,
     )
     restart()
     with Registry(config, env) as registry:
         adopted = next(s for s in registry.sessions() if s["username"] == username)
         assert adopted["id"] == session["id"] and adopted["deadline"] == session["deadline"]
-    assert "RESTART_ADOPTED" in execute(
+    assert "RESTART_ADOPTED" in execute_kernel(
         server,
         token,
+        "assert restart_marker=='rex006-live-kernel';"
         "from pathlib import Path;stats=dict(line.split() for line in "
         "Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines());"
         "assert int(stats['nr_throttled'])>0;print('RESTART_ADOPTED')",
+        retained_kernel,
     )
     container = controller.client.containers.get(session["container_id"])
     stop_hub()
@@ -486,6 +528,7 @@ def qualify_lifecycle(f, config, env, api, token, controller, restart, stop_hub)
         "private_home_remounted": True,
         "source_saves_extend_idle_with_private_home": True,
         "restart_kept_session_and_deadline": True,
+        "same_kernel_and_state_survived_restart": True,
         "watchdog_ttl_without_hub": True,
         "native_cpu_throttling_observed": True,
         "idle_expiry": True,
@@ -553,6 +596,7 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         RESOURCE_SNAPSHOT,
         failure_observer,
         metadata_probe,
+        transport_observer,
     )
 
     def observe_kernel_failure(server, token, kernel):
@@ -593,6 +637,12 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         )
 
     observer_token = failure_observer.set(observe_kernel_failure)
+    evidence["kernel_transport"] = {"reconnect_before_execute": 0, "ready_after_reconnect": 0}
+
+    def observe_transport(event):
+        evidence["kernel_transport"][event] += 1
+
+    transport_token = transport_observer.set(observe_transport)
     log = tmp_path / "hub.log"
     diagnostic_stop = threading.Event()
     container_diagnostics = {}
@@ -622,7 +672,13 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         stop_hub()
         with log.open("ab") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_file)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_workspaces.checkpoint_hub",
+                    "--config",
+                    str(config_file),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -654,7 +710,13 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
         hosts.write_bytes(original_hosts + ("\n127.0.0.1 " + " ".join(domains) + "\n").encode())
         with log.open("wb") as output:
             process = subprocess.Popen(
-                [sys.executable, "-m", "jobs.common.workspaces.hub", "--config", str(config_file)],
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.test_workspaces.checkpoint_hub",
+                    "--config",
+                    str(config_file),
+                ],
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -1073,6 +1135,7 @@ print('REX006_PIDS_ENFORCED')
         diagnostic_stop.set()
         diagnostic_thread.join(timeout=5)
         failure_observer.reset(observer_token)
+        transport_observer.reset(transport_token)
         if process is not None:
             with __import__("contextlib").suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGTERM)

@@ -1,0 +1,9 @@
+{
+  "candidate_revision": "7bdae9e3ac9db59d4cd74c66d4d04287ed3b73da",
+  "workspace_hub_sha256": "a5cb5a9bad261c7ff5941b7fec39c62365872420d47570b0f062cdc3e1983d34",
+  "test_sha256": "d7949805f2f4eceecfd2417814db2c8ff293cdf42e7c6ede7a3f408f4d40e7dd",
+  "selected_cases": 5,
+  "expected_regression_failures": 4,
+  "passing_control_cases": 1,
+  "original_http500_cause_claimed": false
+}

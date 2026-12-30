@@ -104,12 +104,15 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
     async def run():
         bot = SimpleNamespace(
             url="https://viewer.example/user/app/",
-            spawner=SimpleNamespace(pending=False, ready=False, _spawn_future=None),
+            spawner=SimpleNamespace(
+                pending=False, ready=False, workspace_session=None, _spawn_future=None
+            ),
         )
         registry = SimpleNamespace(
             account=lambda _: {"release": "retained"},
             release=lambda _: SimpleNamespace(limits=SimpleNamespace(cold_seconds=1)),
             cold_capacity=lambda _: True,
+            sessions=lambda: [],
         )
         monkeypatch.setattr(
             hub, "dashboards", lambda: SimpleNamespace(registry=lambda: nullcontext(registry))
@@ -119,15 +122,22 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
             pass
 
         monkeypatch.setattr(hub, "synchronize", synchronize)
+
+        async def ready(*_, **kwargs):
+            return bot.spawner.ready
+
+        monkeypatch.setattr(hub, "current_viewer_ready", ready)
         checks = []
 
         def viewer(*_):
-            checks.append(True)
-            if revoke and len(checks) > 1:
+            checks.append(bot.spawner.ready)
+            if revoke and bot.spawner.ready:
                 raise web.HTTPError(403)
             return "app"
 
         monkeypatch.setattr(hub, "viewer", viewer)
+
+        spawn_entered = asyncio.Event()
 
         class Handler:
             db = None
@@ -135,11 +145,12 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
 
             async def spawn_single_user(self, _):
                 bot.spawner._spawn_future = asyncio.get_running_loop().create_future()
+                spawn_entered.set()
                 # Match maintained slow_spawn_timeout: return before readiness.
 
         handler = Handler()
         task = asyncio.create_task(hub.StartingAccount.start_viewer(handler, "demo"))
-        await asyncio.sleep(0)
+        await asyncio.wait_for(spawn_entered.wait(), timeout=1)
         assert bot.spawner._spawn_future is not None and not task.done()
         assert handler._starting_account == "app"
         bot.spawner.ready = True
@@ -150,7 +161,8 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
             assert error.value.status_code == 403
         else:
             assert await task == bot.url + "dashboard/"
-        assert len(checks) == 2 and handler._starting_account is None
+        assert checks[0] is False and checks[-1] is True
+        assert handler._starting_account is None
 
     asyncio.run(run())
 
