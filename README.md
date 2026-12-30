@@ -149,6 +149,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Live Marimo dashboard publishing plan](docs/marimo-dashboard-project-plan.md) (required; fixed-host qualification retained; technical/client/provider and owner acceptance open)
 - [Dashboard owner publication and release management](docs/dashboard-release-management.md) (native publication, load and registry/controller recovery qualified)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
+- [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001–008; required, planned)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)
 - [Terraform provider guide](terraform/README.md)

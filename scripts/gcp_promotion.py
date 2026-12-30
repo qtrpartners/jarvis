@@ -50,7 +50,7 @@ def api(path: str, *, private: bool = False, payload: dict | None = None) -> Any
     return json.loads(subprocess.check_output(command, input=data, env=env, text=True))
 
 
-def open_proposal(m: dict) -> dict:
+def open_proposal(m: dict, *, evidence_description: str | None = None) -> dict:
     """Create a proposal; this path never approves or merges the change."""
     repos = api("installation/repositories", private=True)
     require(
@@ -91,6 +91,12 @@ def open_proposal(m: dict) -> dict:
         private=True,
         payload={"ref": f"refs/heads/{branch}", "sha": commit["sha"]},
     )
+    if evidence_description is None:
+        evidence_description = (
+            f"Passing publication: https://github.com/{SOURCE_REPO}/actions/runs/{m['publication_run_id']}\n\n"
+            f"Passing staging integration: https://github.com/{SOURCE_REPO}/actions/runs/{m['integration_run_id']}\n\n"
+            f"Passing staging recovery: https://github.com/{SOURCE_REPO}/actions/runs/{m['recovery_run_id']}\n\n"
+        )
     pull = api(
         f"{prefix}/pulls",
         private=True,
@@ -100,10 +106,8 @@ def open_proposal(m: dict) -> dict:
             "base": "main",
             "body": f"{m['reason']}\n\nSource: `{m['source_commit']}`\n\n"
             f"Digest: `{m['image']['digest']}`\n\n"
-            f"Passing publication: https://github.com/{SOURCE_REPO}/actions/runs/{m['publication_run_id']}\n\n"
-            f"Passing staging integration: https://github.com/{SOURCE_REPO}/actions/runs/{m['integration_run_id']}\n\n"
-            f"Passing staging recovery: https://github.com/{SOURCE_REPO}/actions/runs/{m['recovery_run_id']}\n\n"
-            "The release manager must approve this exact commit and merge this PR. "
+            + evidence_description
+            + "The release manager must approve this exact commit and merge this PR. "
             "Application deployment requires a separate protected production approval. "
             "The heartbeat fixture emits no market data.",
         },
@@ -198,6 +202,18 @@ def validate_manifest(m: dict) -> None:
 
 def validate_integration(run: dict, evidence: dict, m: dict) -> None:
     passing_run(run, "staging-integration")
+    validate_integration_payload(
+        run,
+        evidence,
+        m["source_commit"],
+        f"{SOURCE_IMAGE}@{m['image']['digest']}",
+        str(m["publication_run_id"]),
+    )
+
+
+def validate_integration_payload(
+    run: dict, evidence: dict, source_commit: str, image_reference: str, release_run_id: str
+) -> None:
     require(
         evidence.get("schema_version") == 1 and evidence.get("result") == "pass",
         "Staging integration did not pass",
@@ -205,9 +221,9 @@ def validate_integration(run: dict, evidence: dict, m: dict) -> None:
     require(
         evidence.get("run_id") == f"{run['id']}-{run['run_attempt']}"
         and evidence.get("project") == "qtr-jarvis-stage"
-        and evidence.get("source_commit") == m["source_commit"]
-        and evidence.get("release_run_id") == str(m["publication_run_id"])
-        and evidence.get("image_reference") == f"{SOURCE_IMAGE}@{m['image']['digest']}",
+        and evidence.get("source_commit") == source_commit
+        and evidence.get("release_run_id") == release_run_id
+        and evidence.get("image_reference") == image_reference,
         "Staging evidence does not match this publication, digest, and run attempt",
     )
     success = evidence.get("success", {})
@@ -226,6 +242,10 @@ def validate_integration(run: dict, evidence: dict, m: dict) -> None:
 
 def validate_recovery(run: dict, evidence: dict) -> None:
     passing_run(run, "recovery-drill")
+    validate_recovery_payload(evidence, f"quarterly-{run['id']}")
+
+
+def validate_recovery_payload(evidence: dict, ticket: str) -> None:
     require(
         evidence.get("status") == "passed"
         and evidence.get("environment") == "stage"
@@ -246,7 +266,7 @@ def validate_recovery(run: dict, evidence: dict) -> None:
         "Every restore cleanup must pass",
     )
     require(
-        evidence.get("ticket") == f"quarterly-{run['id']}",
+        evidence.get("ticket") == ticket,
         "Recovery evidence does not belong to this workflow run",
     )
 
@@ -311,6 +331,38 @@ def one_json(directory: Path, pattern: str) -> dict:
     paths = list(directory.rglob(pattern))
     require(len(paths) == 1, f"Expected exactly one {pattern} evidence record")
     return json.loads(paths[0].read_text())
+
+
+def load_reviewed_manifest(pull_request: int, root: Path) -> dict:
+    """Share the exact-final-commit/private-blob boundary across release types."""
+    prefix = f"repos/{LIVE_REPO}"
+    pull = api(f"{prefix}/pulls/{pull_request}", private=True)
+    reviews = api(f"{prefix}/pulls/{pull_request}/reviews?per_page=100", private=True)
+    files = api(f"{prefix}/pulls/{pull_request}/files?per_page=2", private=True)
+    require(len(reviews) < 100, "Review history exceeds bounded resolver; manual review needed")
+    head = reviewed_pull_request(pull, reviews, files)
+    approved = api(f"{prefix}/contents/{LIVE_PATH}?ref={head}", private=True)
+    live = api(f"{prefix}/contents/{LIVE_PATH}?ref=main", private=True)
+    require(
+        approved.get("type") == "file"
+        and approved.get("size", 65537) <= 65536
+        and approved.get("sha") == live.get("sha"),
+        "Live manifest differs from the reviewed file",
+    )
+    manifest = json.loads(base64.b64decode(approved["content"], validate=False))
+    (root / "review.json").write_text(
+        json.dumps(
+            {
+                "pull_request": pull["html_url"],
+                "reviewed_commit": head,
+                "manifest_blob": approved["sha"],
+                "reviewer": REVIEWER,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    return manifest
 
 
 def verify_evidence(m: dict, root: Path) -> None:
@@ -392,35 +444,9 @@ def main() -> None:
         result = open_proposal(m)
         (root / "proposal.json").write_text(json.dumps(result, indent=2) + "\n")
     elif args.action == "reviewed":
-        prefix = f"repos/{LIVE_REPO}"
-        pull = api(f"{prefix}/pulls/{args.pull_request}", private=True)
-        reviews = api(f"{prefix}/pulls/{args.pull_request}/reviews?per_page=100", private=True)
-        files = api(f"{prefix}/pulls/{args.pull_request}/files?per_page=2", private=True)
-        require(len(reviews) < 100, "Review history exceeds bounded resolver; manual review needed")
-        head = reviewed_pull_request(pull, reviews, files)
-        approved = api(f"{prefix}/contents/{LIVE_PATH}?ref={head}", private=True)
-        live = api(f"{prefix}/contents/{LIVE_PATH}?ref=main", private=True)
-        require(
-            approved.get("type") == "file"
-            and approved.get("size", 65537) <= 65536
-            and approved.get("sha") == live.get("sha"),
-            "Live manifest differs from the reviewed file",
-        )
-        m = json.loads(base64.b64decode(approved["content"], validate=False))
+        m = load_reviewed_manifest(args.pull_request, root)
         validate_manifest(m)
         verify_evidence(m, root / "verified")
-        (root / "review.json").write_text(
-            json.dumps(
-                {
-                    "pull_request": pull["html_url"],
-                    "reviewed_commit": head,
-                    "manifest_blob": approved["sha"],
-                    "reviewer": REVIEWER,
-                },
-                indent=2,
-            )
-            + "\n"
-        )
     else:
         m = json.loads(args.manifest.read_text())
         verify_evidence(m, root / "verified")
