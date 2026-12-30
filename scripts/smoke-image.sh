@@ -36,6 +36,9 @@ notebook="jarvis-smoke-notebook-${run_suffix}"
 feed="jarvis-smoke-feed-${run_suffix}"
 
 docker image inspect "$image" >/dev/null
+docker run --rm --read-only --network none --cap-drop ALL \
+  --security-opt no-new-privileges --interactive --entrypoint python "$image" - \
+  < "$(dirname "${BASH_SOURCE[0]}")/check-pyarrow-runtime.py"
 fernet_key=$(docker run --rm --entrypoint python "$image" -c \
   'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
 

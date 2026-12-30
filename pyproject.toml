@@ -16,7 +16,7 @@ dependencies = [
   "polars>=1.0",
   "numpy>=1.26",
   "scipy>=1.13",
-  "pyarrow>=16.0",
+  "pyarrow>=26.0.1",
   "duckdb>=1.0",
   # --- storage (provider-neutral) ------------------------------------------
   "fsspec>=2024.6.0",
