@@ -7,5 +7,6 @@
   "exact-head-ci.json": "aad719a9cb9fe641da35514477fd7430bb8569efe0b26bf12b70cffb1ffb8cef",
   "file-inventory.json": "e52bb3f4b60529a0f59c6b5f7b2ab6a46c8a5dd5dc6809b20b6752a7091b0b70",
   "native-results.json": "9fa9231de8063bd44d431c60ea10487496fcd954a3a2d59d6710553ad4f79003",
-  "notebook-qualification.json": "0eea56f9951379e3b3d0cd4109d1b1f13016da203bbf188b3abea015eb621b30"
+  "notebook-qualification.json": "0eea56f9951379e3b3d0cd4109d1b1f13016da203bbf188b3abea015eb621b30",
+  "owner-source-merge-receipt.json": "5a6e548e3b714c3c4c82866a9199e1cdac93f9f1e7029eeb6c4e89bf017df124"
 }

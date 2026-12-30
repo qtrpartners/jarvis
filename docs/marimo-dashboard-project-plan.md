@@ -1,5 +1,18 @@
 # Live Marimo dashboard publishing
 
+Kernel follow-up owner-approved merge — December 30: the owner approved
+PR #170 at `453de160aeec6c0e0a1d02eb81a3f3fdb40937d6` in the frozen
+32c15be source-only review. It merged normally as
+`276781785aaa8df62dfae161139090446a03bd3c`, preserving the exact reviewed
+tree `f0f0eed96de1ad196919541311dda03731240ff9` and expected parents.
+[Owner merge receipt](evidence/research/kernel-shell-stream-ci-2026-12-30/owner-source-merge-receipt.json).
+All 50 PR checks and all 12 first-attempt PR workflows passed; merged-main CI
+is running and must pass before privileged use. The ipykernel 7.4.0 correction
+is source-integrated. The historical collaboration restore409 is still unexplained.
+Private-GCP/client qualification, production remediation and full acceptance
+remain open. No publication, deployment or resource start occurred. Earlier
+pending-approval/source-candidate states below are historical.
+
 Kernel follow-up source review ready — December 30: PR #160 is merged at
 `d77b270b7829d8277f42172bfb3e7ba072a75ceb`; its merged-main notebook CI
 failed. [PR #170](https://github.com/qtrpartners/jarvis/pull/170) at

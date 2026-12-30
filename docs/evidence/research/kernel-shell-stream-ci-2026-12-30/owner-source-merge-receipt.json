@@ -1,0 +1,17 @@
+{
+  "headRefOid": "453de160aeec6c0e0a1d02eb81a3f3fdb40937d6",
+  "mergeCommit": {
+    "oid": "276781785aaa8df62dfae161139090446a03bd3c"
+  },
+  "mergedAt": "2026-12-30T23:27:15Z",
+  "state": "MERGED",
+  "tree": "f0f0eed96de1ad196919541311dda03731240ff9",
+  "parents": [
+    "d77b270b7829d8277f42172bfb3e7ba072a75ceb",
+    "453de160aeec6c0e0a1d02eb81a3f3fdb40937d6"
+  ],
+  "scope": "explicit owner-approved source-only merge; normal merged-main CI; no resource start/publication/deployment/full acceptance",
+  "owner_approval": "User explicitly answered approve to the frozen exact-head PR170 source-only merge question",
+  "frozen_review": "32c15be7c6e749a11567b21156ccde3703fd96f3",
+  "merged_main_ci": "running; must clear before privileged use"
+}
