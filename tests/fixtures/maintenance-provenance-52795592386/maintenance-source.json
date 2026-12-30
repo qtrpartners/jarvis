@@ -1,0 +1,19 @@
+{
+  "commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "repository": "qtrpartners/jarvis",
+  "ref": "refs/pull/164/head",
+  "tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+  "base": "dfdfd15aeae0051a100572bd87f5fec6b5ecdb1b",
+  "base_image": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+  "lock_sha256": "70e27d4a15f8b446ca612dea8f64e4b8242375689f94043811a11577c1d6cc2d",
+  "dockerfile_sha256": "c20863acc1bb12a1f791f70910104461db564d19560b2419a8ef5a11b2c93030",
+  "builder_commit": "7e861cb9d35f0b849642ba58662c138eca64f464",
+  "builder_context": {
+    "repository": "qtrpartners/jarvis",
+    "ref": "refs/heads/main",
+    "event": "workflow_dispatch",
+    "workflow_ref": "qtrpartners/jarvis/.github/workflows/maintenance-publication.yml@refs/heads/main",
+    "builder_commit": "7e861cb9d35f0b849642ba58662c138eca64f464"
+  },
+  "invocation": "https://github.com/qtrpartners/jarvis/actions/runs/52795592386/attempts/1"
+}

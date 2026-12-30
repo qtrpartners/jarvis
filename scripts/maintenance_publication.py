@@ -218,6 +218,40 @@ def validate_verified_attestation(rows, expected, image, digest):
     require(matches == 1, "Verified provenance does not uniquely match source, builder and image")
 
 
+def validate_runtime_evidence(evidence):
+    from scripts.release_evidence import _validate_scan
+
+    _validate_scan(json.loads((evidence / "trivy.json").read_text()))
+    require(
+        "all Jarvis roles passed for gcp" in (evidence / "smoke.log").read_text().splitlines(),
+        "Legacy role smoke gate did not pass",
+    )
+    arrow = json.loads((evidence / "arrow-runtime.json").read_text())
+    require(
+        arrow.get("pyarrow") == arrow.get("arrow_cpp") == "26.0.1"
+        and all(
+            arrow.get(k) is True
+            for k in (
+                "synthetic_brotli_parquet_round_trip",
+                "pandas_read_compatible",
+                "polars_read_compatible",
+            )
+        ),
+        "Arrow compatibility failed",
+    )
+    runtime = json.loads((evidence / "runtime-versions.json").read_text())
+    require(
+        runtime == {"apache-airflow": "3.3.2", "pyarrow": "26.0.1"},
+        "Production dependency baseline changed",
+    )
+    sbom = json.loads((evidence / "sbom.spdx.json").read_text())
+    packages = {p.get("name", "").lower(): p.get("versionInfo") for p in sbom.get("packages", [])}
+    require(
+        packages.get("pyarrow") == "26.0.1" and packages.get("apache-airflow") == "3.3.2",
+        "Scanned SBOM differs from the approved runtime",
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["preflight", "predicate", "evidence"])
@@ -282,37 +316,7 @@ def main():
             json.dumps(expected, indent=2) + "\n"
         )
         return
-    from scripts.release_evidence import _validate_scan
-
-    _validate_scan(json.loads((args.evidence / "trivy.json").read_text()))
-    require(
-        "all Jarvis roles passed for gcp" in (args.evidence / "smoke.log").read_text().splitlines(),
-        "Legacy role smoke gate did not pass",
-    )
-    arrow = json.loads((args.evidence / "arrow-runtime.json").read_text())
-    require(
-        arrow.get("pyarrow") == arrow.get("arrow_cpp") == "26.0.1"
-        and all(
-            arrow.get(k) is True
-            for k in (
-                "synthetic_brotli_parquet_round_trip",
-                "pandas_read_compatible",
-                "polars_read_compatible",
-            )
-        ),
-        "Arrow compatibility failed",
-    )
-    runtime = json.loads((args.evidence / "runtime-versions.json").read_text())
-    require(
-        runtime == {"apache-airflow": "3.3.2", "pyarrow": "26.0.1"},
-        "Production dependency baseline changed",
-    )
-    sbom = json.loads((args.evidence / "sbom.spdx.json").read_text())
-    packages = {p.get("name", "").lower(): p.get("versionInfo") for p in sbom.get("packages", [])}
-    require(
-        packages.get("pyarrow") == "26.0.1" and packages.get("apache-airflow") == "3.3.2",
-        "Scanned SBOM differs from the approved runtime",
-    )
+    validate_runtime_evidence(args.evidence)
     raw = (args.evidence / "verified-provenance.json").read_text()
     try:
         rows = json.loads(raw)
@@ -332,6 +336,7 @@ def main():
         "provenance.sigstore.json",
         "provenance-predicate.json",
         "verified-provenance.json",
+        "bundle-verification.json",
     ]
     artifacts = {}
     for name in required:
@@ -355,6 +360,7 @@ def main():
         "artifacts": artifacts,
         "runtime_contract": "production-dfdfd15-airflow3.3",
         "deployed": False,
+        "provenance_transport": "retained Sigstore bundle",
     }
     (args.evidence / "maintenance-release.json").write_text(json.dumps(result, indent=2) + "\n")
 

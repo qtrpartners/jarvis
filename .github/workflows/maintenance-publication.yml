@@ -151,7 +151,7 @@ jobs:
           cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" --output json "$IMAGE@$DIGEST" > "$EVIDENCE_DIRECTORY/signature-verification.json"
           python -m scripts.maintenance_publication predicate --source "$SOURCE_DIRECTORY" --evidence "$EVIDENCE_DIRECTORY" --image "$IMAGE" --digest "$DIGEST"
           cosign attest --yes --type "$predicate_type" --predicate "$EVIDENCE_DIRECTORY/provenance-predicate.json" --bundle "$EVIDENCE_DIRECTORY/provenance.sigstore.json" "$IMAGE@$DIGEST"
-          cosign verify-attestation --type "$predicate_type" --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" --output json "$IMAGE@$DIGEST" > "$EVIDENCE_DIRECTORY/verified-provenance.json"
+          python -m scripts.maintenance_bundle --evidence "$EVIDENCE_DIRECTORY" --image "$IMAGE" --digest "$DIGEST"
           python -m scripts.maintenance_publication evidence --source "$SOURCE_DIRECTORY" --evidence "$EVIDENCE_DIRECTORY" --image "$IMAGE" --digest "$DIGEST"
       - name: Retain maintenance evidence without triggering ordinary integration
         if: always()
