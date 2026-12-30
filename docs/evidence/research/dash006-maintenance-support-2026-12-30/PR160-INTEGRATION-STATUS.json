@@ -1,0 +1,55 @@
+{
+  "observed_at": "2026-12-30T20:52:51.458746+00:00",
+  "pr": 160,
+  "metadata": {
+    "baseRefName": "main",
+    "baseRefOid": "b27290f1f72a8fc8d67265fe7f82706b4f1682e2",
+    "headRefOid": "eb15fc0603eafd7d1b74e765103ba15112fb6ae6",
+    "isDraft": true,
+    "mergeable": "MERGEABLE",
+    "state": "OPEN"
+  },
+  "all_50_recorded_checks_pass": true,
+  "recorded_test_merge": "86007f57e704cd2f20682be843c397b83e8c92c1",
+  "recorded_test_base": "b27290f1f72a8fc8d67265fe7f82706b4f1682e2",
+  "current_main": "947456adb45b2123df5d8245493b30de8dfa96c1",
+  "local_merge_preview_tree": "0dc8c7ccdf46a035e828d1f42654ce61879936da",
+  "local_merge_preview": "clean; no working tree or branch change",
+  "effective_changed_paths_against_current_main": 135,
+  "dependency_files_unchanged_against_current_main": true,
+  "fresh_current_main_integration_ci": "not established by older check set",
+  "exact_owner_source_merge_approval": "not recorded",
+  "remaining_release_acceptance_gates": [
+    "applicable patched-image native macOS/private-GCP qualification",
+    "Safari full Hub journey",
+    "held Windows and remaining client cells",
+    "production remediation and actual version/health readback",
+    "explicit full owner acceptance"
+  ],
+  "source_merge_vs_release": "A separate source-only integration decision need not imply deployment or full client acceptance",
+  "runtime_module_identity": {
+    "jobs/common/dashboard/hub.py": "be4e5bf864afe33741c1122d2cfc494ec19f00b6",
+    "jobs/common/dashboard/store.py": "e1498d064e5033fa52a6ef894697e77dd02c6be3",
+    "jobs/common/workspaces/hub.py": "4cc6b7f6ece496238e62fd755f321866a1bae765",
+    "jobs/common/workspaces/models.py": "1cfc2b4bb033cc01ad89fcc191a7371e4fde889b",
+    "jobs/common/workspaces/store.py": "caae6c7c5000f3f634e3e6e57550e731126078d9"
+  },
+  "runtime_identity_scope": "All five runtime files identical across older 46add40 qualified candidate, eb15fc0 head, and current-main local merge preview; this does not qualify the patched image or establish fresh integration CI.",
+  "pr160_source_mutation": "Clean current-main merge only; no extra application or dependency edits",
+  "pr160_metadata_update": "Corrected PR body to actual refreshed c25574c candidate, pending current-main CI, completed owner document decisions and separate source/release approvals; draft unchanged",
+  "current_main_refresh": {
+    "observed_at": "2026-12-30T21:05:27.661470+00:00",
+    "previous_head": "eb15fc0603eafd7d1b74e765103ba15112fb6ae6",
+    "head": "c25574cb05e7a78a83b61f6292aac952e0642155",
+    "main_merged_into_candidate": "947456adb45b2123df5d8245493b30de8dfa96c1",
+    "tree": "0dc8c7ccdf46a035e828d1f42654ce61879936da",
+    "tree_matches_prior_clean_preview": true,
+    "method": "Fast-forward existing PR branch with a clean merge of current main; no force push",
+    "ci": "running",
+    "paid_runner_activation_variable_present": false,
+    "draft": true,
+    "merge_authority": "pending separate exact owner approval",
+    "privileged_dispatch": false,
+    "client_qualification_or_production_resource_start": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-30T20:52:50.789407+00:00",
+  "pr": {
+    "headRefOid": "ee5056ec2b50b08dee7ae14f3003cad74b0f97b1",
+    "mergeCommit": {
+      "oid": "947456adb45b2123df5d8245493b30de8dfa96c1"
+    },
+    "mergedAt": "2026-12-30T20:50:46Z",
+    "state": "MERGED",
+    "url": "https://github.com/qtrpartners/jarvis/pull/169"
+  },
+  "tree": "78071fbb5e6b626ab3377758d0d9b7ff796c8272",
+  "parents": [
+    "3de573c729be59abd2415a752c8fb89b599c8c8a",
+    "ee5056ec2b50b08dee7ae14f3003cad74b0f97b1"
+  ],
+  "approved_head": "ee5056ec2b50b08dee7ae14f3003cad74b0f97b1",
+  "owner_approval": "Explicit source-only merge approval in current owner session",
+  "approval_scope": [
+    "PR169 exact source merge",
+    "normal merged-main CI verification"
+  ],
+  "merge_method": "normal merge; --match-head-commit; no admin bypass",
+  "merged_main_ci": "all50 checks and all12 push workflows pass",
+  "new_resource_lease": false,
+  "privileged_dispatch": false,
+  "private_release_proposal": false,
+  "production_deployment": false,
+  "budget_increase": false,
+  "full_dashboard_acceptance": false
+}

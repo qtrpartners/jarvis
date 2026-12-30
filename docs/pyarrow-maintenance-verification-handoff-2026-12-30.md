@@ -1,5 +1,20 @@
 # Verified maintenance evidence and remaining production handoff
 
+Completed source integration — December 30: the owner approved the exact
+PR #169 head `ee5056e`. It merged normally at
+`947456adb45b2123df5d8245493b30de8dfa96c1`, preserving reviewed tree
+`78071fbb5e6b626ab3377758d0d9b7ff796c8272`; all 50 merged-main checks and all
+12 push workflows pass. [Owner merge receipt](evidence/research/dash006-maintenance-support-2026-12-30/OWNER-SOURCE-MERGE-RECEIPT.json)
+and [main CI clearance](evidence/research/dash006-maintenance-support-2026-12-30/MERGED-MAIN-CI-CLEARANCE.json).
+The maintenance support implementation is integrated. Fresh bounded execution
+leases and actual protected reviews remain necessary before live staging/physical
+restore, private proposal, image copy or deployment; no such action occurred.
+Production exposure, patched-image client qualification and full DASH-006 owner
+acceptance remain open. PR #160 remains draft at refreshed `c25574c`: current-main integration CI
+is running, and exact source merge approval remains separate from release/client
+acceptance. [Current integration status](evidence/research/dash006-maintenance-support-2026-12-30/PR160-INTEGRATION-STATUS.json).
+Earlier pending-source and CI states below are historical.
+
 Maintenance support checkpoint — December 30: [PR #169](https://github.com/qtrpartners/jarvis/pull/169)
 implements the frozen maintenance evidence consumer, bounded legacy staging,
 physical restore, private proposal and protected production promotion paths.
