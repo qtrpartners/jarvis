@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-30T19:06:30.324638+00:00",
+  "run": 52819616152,
+  "url": "https://github.com/qtrpartners/jarvis/actions/runs/52819616152",
+  "workflow": "maintenance-recovery.yml",
+  "verifier_commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "reviewed_tree": "b8659f025d0d04eea873144368a16e9d4ad1a24d",
+  "attempt": 1,
+  "created_at": "2026-12-30T19:05:26Z",
+  "status": "waiting",
+  "conclusion": null,
+  "all50_exact_main_checks": "passed",
+  "all12_push_workflows": "passed",
+  "preflight_commit": "a314d76",
+  "actual_named_staging_approval": "pending",
+  "agent_environment_approval_submitted": false,
+  "invocation_consumed": true,
+  "automatic_retry": false,
+  "hard_stop_minutes": 10,
+  "budgets": {
+    "initial_usd": 8,
+    "retained_image_storage_usd_per_month": 1,
+    "increased": false
+  },
+  "original_producer": {
+    "run": 52795592386,
+    "conclusion": "failure",
+    "invocation_consumed": true
+  },
+  "input_artifact": 18260458255,
+  "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "accepted_recovery_record": false,
+  "cloud_credentials": false,
+  "image_access": false,
+  "rebuilt": false,
+  "republished": false,
+  "resigned": false,
+  "deployed": false,
+  "production_remediated": false,
+  "full_dash006_accepted": false
+}

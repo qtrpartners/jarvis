@@ -1,5 +1,15 @@
 # Patched baseline and production exposure checkpoint
 
+Current checkpoint — December 30 after 19:05 UTC: all 50 checks and all 12
+push workflows pass at the owner-approved merge `3de573c`. Final source/input/
+protection preflight passes. [Verification run 52819616152](
+https://github.com/qtrpartners/jarvis/actions/runs/52819616152) is dispatched at that
+exact commit and waiting for actual named staging review. [Run receipt](maintenance-recovery-run-receipt.json).
+The single 10-minute verification dispatch is consumed, with no automatic retry
+or passing recovery result claimed. Budgets remain unchanged. No production
+deployment or full DASH-006 acceptance is included. Earlier pending-CI and
+unused-invocation statements below are historical.
+
 Current checkpoint — December 30 after 18:48 UTC: the owner approved PR #168
 and moving the existing unused verification invocation to its resulting merge.
 It merged normally at `3de573c` with the exact reviewed tree. [Merge receipt](maintenance-diagnostic-owner-merge-receipt.json).
