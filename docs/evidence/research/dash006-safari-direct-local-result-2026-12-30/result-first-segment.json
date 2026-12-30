@@ -1,0 +1,51 @@
+{
+  "started_at": "2026-12-30T13:07:37.618617+00:00",
+  "scope": "native macOS Safari local component qualification only",
+  "qualified_local_component": false,
+  "qualified_Hub_service": false,
+  "private_GCP_qualified": false,
+  "image_id": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "image_architecture": "arm64",
+  "browser_expected": {
+    "name": "Safari",
+    "version": "18.1",
+    "build": "20619.2.8.11.10",
+    "OS": "macOS 15.1 / 24B83 ARM64"
+  },
+  "host_trust_proxy_DNS_changes": false,
+  "VM_starts": 0,
+  "GCP_starts": 0,
+  "cookie_check_scope": "synthetic HTTP loopback control only",
+  "capabilities": {
+    "safari:platformVersion": "15.1",
+    "browserVersion": "18.1",
+    "browserName": "Safari",
+    "acceptInsecureCerts": false,
+    "safari:platformBuildVersion": "24B83",
+    "platformName": "macOS"
+  },
+  "strict_capability_returned_false": true,
+  "strict_public_TLS_positive": true,
+  "untrusted_native_TLS_alerts": [
+    "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+    "SSLV3_ALERT_CERTIFICATE_UNKNOWN"
+  ],
+  "untrusted_application_requests": 0,
+  "strict_untrusted_TLS_negative": true,
+  "automation_windows_same_origin_cookie_isolated": true,
+  "cookie_behavior_is_not_Hub_user_acceptance": true,
+  "shadow_editor_controls": {
+    "deep_detects_shadow_editor": true,
+    "light_selector_misses_it": true,
+    "deep_confirms_absence_after_removal": true
+  },
+  "synthetic_notebook_sha256": "6bd5f59ed736b9a917f64e49260139e0b9bed068ccbb2adb5598fffb50e522b2",
+  "failure_stage": "linux_backends",
+  "failure_type": "RuntimeError",
+  "bounded_failure_code": "OwnedLinuxBackendExited",
+  "owned_containers_remaining": 0,
+  "owned_driver_stopped": true,
+  "cleanup_errors": [],
+  "temporary_controls_removed": true,
+  "completed_at": "2026-12-30T13:07:41.158816+00:00"
+}

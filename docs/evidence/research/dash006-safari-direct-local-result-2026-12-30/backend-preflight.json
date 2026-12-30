@@ -1,0 +1,11 @@
+{
+  "scope": "backend startup only; native Safari not run",
+  "image_id": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "ready": true,
+  "http_status": 303,
+  "versions": {
+    "marimo": "0.26.1",
+    "pyarrow": "25.0.1"
+  },
+  "owned_containers_remaining": 0
+}

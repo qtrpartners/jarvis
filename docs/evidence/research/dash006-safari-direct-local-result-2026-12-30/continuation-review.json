@@ -1,0 +1,7 @@
+{
+  "reason": "Docker created state was rejected before asynchronous start; task cleanup then killed the started container. Wait through nonterminal startup states.",
+  "original_work_window_unchanged": true,
+  "resource_limits_unchanged": true,
+  "GCP_starts": 0,
+  "VM_starts": 0
+}

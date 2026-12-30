@@ -1,0 +1,29 @@
+{
+  "scope": "local native Safari component only; no Hub or GCP acceptance",
+  "image_id": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "image_source": "750a954b979ed8491dd78bf11f9845dce7fb2765",
+  "image_architecture": "arm64",
+  "image_is_current_GCP_candidate": false,
+  "browser": {
+    "name": "Safari",
+    "version": "18.1",
+    "build": "20619.2.8.11.10",
+    "OS": "macOS 15.1 / 24B83 ARM64"
+  },
+  "container_prefix": "dash006-safari-direct-local-20261230-",
+  "label": "dash006-safari-direct-local-20261230",
+  "work_seconds": 900,
+  "cleanup_seconds": 120,
+  "maximum_containers": 2,
+  "container_cpu": 1,
+  "container_memory_bytes": 1073741824,
+  "host_trust_proxy_DNS_changes": false,
+  "GCP_starts": 0,
+  "VM_starts": 0,
+  "harness_sha256": {
+    "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-direct-local-20261230/local_qualification.py": "1a2e7b01ef3657c885ec7751c0a188358495a97363ecf68e5df66f16ef091d45",
+    "/Users/josh/jarvis-dash006-client-qualification-2026-12-28/safari-prerequisites-20261230/diagnose.py": "472ab4ec2a0ed4b5986c3d2ad9022898647c24dfffa9cb29a41ec689ee84aad4",
+    "/Users/josh/Projects/jarvis-dash006-private-gcp/tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+    "/Users/josh/Projects/jarvis-dash006-private-gcp/tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071"
+  }
+}

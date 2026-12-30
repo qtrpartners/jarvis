@@ -1,5 +1,18 @@
 # DASH-006 GCP client qualification and owner handoff
 
+Current checkpoint — December30,13:09 UTC: [native operator Safari local
+component qualification passes](evidence/research/dash006-safari-direct-local-result-2026-12-30/REVIEW.md)
+with strict TLS, corrected shadow-editor controls, token login and independent
+widget recomputation against two pinned cached Linux Marimo backends. A harness
+Docker-startup race was corrected within the original900-second window; its failed
+first segment is retained. Independent cleanup confirms no task containers,
+listeners or temporary controls. Final owner confirmation of host automation
+Disabled is pending. The old cached image is not the current frozen GCP runtime;
+full Hub/private-GCP Safari, other required client/support cells, PyArrow security
+disposition and owner review/acceptance remain open. No VM/GCP start occurred;
+Windows remains held. Earlier checkpoints below are historical.
+
+
 Current checkpoint — December30 UTC: the [approved isolated Parallels attempt](
 evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md) downloaded
 and verified the Apple image, corrected the metadata helper entitlement, and

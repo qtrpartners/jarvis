@@ -1,0 +1,38 @@
+[
+  {
+    "action": "create",
+    "timeNano": 1798636060797464461,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": null
+  },
+  {
+    "action": "attach",
+    "timeNano": 1798636060800971919,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": null
+  },
+  {
+    "action": "start",
+    "timeNano": 1798636060891623795,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": null
+  },
+  {
+    "action": "kill",
+    "timeNano": 1798636061019249420,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": null
+  },
+  {
+    "action": "die",
+    "timeNano": 1798636061115619503,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": "137"
+  },
+  {
+    "action": "destroy",
+    "timeNano": 1798636061141117628,
+    "name": "dash006-safari-direct-local-20261230-0",
+    "exitCode": null
+  }
+]

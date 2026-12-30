@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-12-30T13:09:06.691148+00:00",
+  "task_containers_remaining": 0,
+  "preflight_containers_remaining": 0,
+  "matching_driver_or_runner_processes": [],
+  "temporary_control_directories": [],
+  "host_automation_final_state": "awaiting owner disable confirmation",
+  "GCP_starts": 0,
+  "VM_starts": 0,
+  "cleanup_verified": true
+}

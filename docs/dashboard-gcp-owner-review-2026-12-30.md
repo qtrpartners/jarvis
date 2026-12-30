@@ -32,3 +32,9 @@ Final acceptance must later identify the accepted exact commit/image/configurati
 supported OS/architecture/browser patches and support window, evidence bundle,
 owned risks/remaining limitations, named approver and decision timestamp. Accepting
 this documentation is not that final decision, a merge, rollout or security waiver.
+
+The [latest direct local Safari run](evidence/research/dash006-safari-direct-local-result-2026-12-30/REVIEW.md)
+passes native component checks against pinned cached Linux Marimo backends. It
+leaves the full Hub/exact-candidate GCP Safari journey open. Independent cleanup
+passes; host automation disable confirmation is pending for this run. The older
+Disabled receipt above is historical. No VM/GCP start, merge or acceptance occurs.
