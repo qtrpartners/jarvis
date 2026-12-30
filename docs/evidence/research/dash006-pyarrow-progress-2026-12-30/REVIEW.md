@@ -1,5 +1,15 @@
 # Patched baseline and production exposure checkpoint
 
+Current checkpoint after16:32 UTC: PR166 is owner-approved and merged at7e861cb,
+with the exact reviewed tree. [Receipt](maintenance-context-owner-merge-receipt.json).
+Merged-main CI is running. The same approved single publication remains unused
+until all50 checks and the actual protection/source gates pass. The [live staging
+protection snapshot](maintenance-publication-protection-before.json) retains
+named review, no bypass, main branch policy and the unchanged identity/variables.
+[Registry baseline](maintenance-publication-registry-before.json) retains14
+existing image records and unchanged scanning/retention metadata, with no image
+content downloaded. No publication, production deployment or client start occurs.
+
 Current execution hold: the owner approved one publication and its budgets;
 [authority remains unused](maintenance-publication-owner-approval.json). GitHub
 rejects the manual publisher workflow before creating jobs because `runner.temp`

@@ -1,5 +1,15 @@
 # Live Marimo dashboard publishing
 
+Latest checkpoint — December30 after16:32 UTC: owner-approved PR166 merged at
+7e861cb; the resulting tree equals the reviewed6171bcc candidate. The approved
+single publication may use that corrected builder after all50 merged-main checks
+and the existing source/protection gates pass. [Receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-owner-merge-receipt.json).
+Merged-main CI is running; no dispatch has occurred. USD8 initial/at mostUSD1
+monthly retained-storage authorization,90-minute job and8GiB image limits remain
+unchanged. Actual protected staging review stays with the owner. No production
+deployment, client start or full DASH-006 acceptance is included.
+
 Latest checkpoint — December30: the owner approved one protected publication and
 its USD8/retained-storage budget. The invocation remains unused: pre-dispatch
 inspection found a separate zero-job workflow validation failure outside the50

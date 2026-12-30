@@ -1,5 +1,14 @@
 # Maintenance publisher context repair and revised builder review
 
+Completed owner decision: Joshua Myers approved PR166's exact head and the
+conditional same-tree builder authorization below. It merged normally at
+`7e861cb9d35f0b849642ba58662c138eca64f464`; the merged tree exactly matches
+`3052a688426acd43a625d7502a903b71f5280b27`. [Approval/merge receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-owner-merge-receipt.json).
+Exact merged-main CI is running. The same approved publication invocation remains
+unused pending its gates; actual protected staging review remains with the owner.
+The prior review and failure history below retain their original scope.
+
 Publication is blocked before dispatch. The owner approved the one invocation
 and its budgets in the [frozen publication review](pyarrow-maintenance-publication-run-review-2026-12-30.md).
 That authority remains unused. [Approval and zero-job history receipt](

@@ -1,0 +1,45 @@
+{
+  "observed_at": "2026-12-30T16:37:06.678033+00:00",
+  "builder": "7e861cb9d35f0b849642ba58662c138eca64f464",
+  "environment": {
+    "name": "staging",
+    "required_reviewers": [
+      "joshuamyers22"
+    ],
+    "can_admins_bypass": false,
+    "prevent_self_review": [
+      false
+    ],
+    "branch_policies": [
+      {
+        "name": "main",
+        "type": "branch"
+      }
+    ]
+  },
+  "variables": {
+    "GCP_STAGING_PROJECT_ID": {
+      "scope": "staging",
+      "value": "qtr-jarvis-stage"
+    },
+    "GCP_STAGING_WIF_PROVIDER": {
+      "scope": "staging",
+      "value": "projects/793552056690/locations/global/workloadIdentityPools/research-stage-github/providers/jarvis-stage"
+    },
+    "GCP_STAGING_CI_SERVICE_ACCOUNT": {
+      "scope": "staging",
+      "value": "research-stage-ci@qtr-jarvis-stage.iam.gserviceaccount.com"
+    },
+    "GCP_STAGING_IMAGE": {
+      "scope": "staging",
+      "value": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base"
+    }
+  },
+  "identity_provider": {
+    "attributeCondition": "assertion.repository == 'qtrpartners/jarvis' && assertion.repository_id == '1345495849' && assertion.repository_owner_id == '330644834' && assertion.environment == 'staging' && assertion.ref == 'refs/heads/main'",
+    "name": "projects/793552056690/locations/global/workloadIdentityPools/research-stage-github/providers/jarvis-stage",
+    "state": "ACTIVE"
+  },
+  "configuration_changes": false,
+  "publication_dispatched": false
+}

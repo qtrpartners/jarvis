@@ -1,0 +1,232 @@
+{
+  "observed_at": "2026-12-30T16:35:12.644289+00:00",
+  "builder": "7e861cb9d35f0b849642ba58662c138eca64f464",
+  "phase": "Pre-publication baseline; no dispatch yet",
+  "repository": {
+    "createTime": "2026-12-19T12:57:17.884892Z",
+    "format": "DOCKER",
+    "labels": {
+      "application": "jarvis",
+      "component": "research-platform",
+      "cost_center": "research",
+      "environment": "stage",
+      "goog-terraform-provisioned": "true",
+      "managed_by": "terraform",
+      "owner": "platform"
+    },
+    "mode": "STANDARD_REPOSITORY",
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research",
+    "registryUri": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research",
+    "satisfiesPzi": true,
+    "updateTime": "2026-12-27T13:34:41.396457Z",
+    "vulnerabilityScanningConfig": {
+      "enablementState": "SCANNING_DISABLED",
+      "enablementStateReason": "API containerscanning.googleapis.com is not enabled.",
+      "lastEnableTime": "2026-12-19T12:57:09.449163117Z"
+    }
+  },
+  "existing_images": [
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:146e74f2f7a7872774cdced6298c772f48b099c178a4800ebad09fd2b39bfedd",
+      "tags": [],
+      "createTime": "2026-12-25T16:55:58.885103Z",
+      "updateTime": "2026-12-25T16:55:58.885103Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10818",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:146e74f2f7a7872774cdced6298c772f48b099c178a4800ebad09fd2b39bfedd",
+        "subjectDigest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:1c2539a35c1c38c93f86d0626412db77e091bcaf0a5d4f18ce2ad393aed42067",
+      "tags": [],
+      "createTime": "2026-12-25T16:56:04.041823Z",
+      "updateTime": "2026-12-25T16:56:04.041823Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10820",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:1c2539a35c1c38c93f86d0626412db77e091bcaf0a5d4f18ce2ad393aed42067",
+        "subjectDigest": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:1d3d986b100f420c9f65408b677c4541a9a27b38db0b76370e5758d9f61f9252",
+      "tags": [
+        "3ef02d04bcb3363991ce15381bcbae151e228db5-50946708312-1"
+      ],
+      "createTime": "2026-12-22T01:49:24.810463Z",
+      "updateTime": "2026-12-22T01:49:24.810463Z",
+      "metadata": {
+        "buildTime": "2026-12-22T01:47:11.992521942Z",
+        "imageSizeBytes": "1294294876",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:1d3d986b100f420c9f65408b677c4541a9a27b38db0b76370e5758d9f61f9252"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:1d50da9c3e4672bc91929b1e905d1fa83aa4ca5ec4cc7a214cadbffbf3cf34f5",
+      "tags": [],
+      "createTime": "2026-12-19T17:46:05.126543Z",
+      "updateTime": "2026-12-19T17:46:05.126543Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10945",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:1d50da9c3e4672bc91929b1e905d1fa83aa4ca5ec4cc7a214cadbffbf3cf34f5",
+        "subjectDigest": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:20837d1d0a1f1033b683a0e924d00d3b021331760d1a6c373dcd0663b25c05f5",
+      "tags": [],
+      "createTime": "2026-12-19T16:34:50.530847Z",
+      "updateTime": "2026-12-19T16:34:50.530847Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10626",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:20837d1d0a1f1033b683a0e924d00d3b021331760d1a6c373dcd0663b25c05f5",
+        "subjectDigest": "sha256:2a490ef1fe66c06d64e975d4b3c1fc2c01ad7a66256c4df35833454245bd2d14"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:2a490ef1fe66c06d64e975d4b3c1fc2c01ad7a66256c4df35833454245bd2d14",
+      "tags": [
+        "4ffaba789e864e1b69f557ea617ce247fcaa05a6-50507837584-1"
+      ],
+      "createTime": "2026-12-19T16:27:58.856079Z",
+      "updateTime": "2026-12-19T16:27:58.856079Z",
+      "metadata": {
+        "buildTime": "2026-12-19T16:25:51.524925951Z",
+        "imageSizeBytes": "1292898595",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:2a490ef1fe66c06d64e975d4b3c1fc2c01ad7a66256c4df35833454245bd2d14"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3",
+      "tags": [
+        "dfdfd15aeae0051a100572bd87f5fec6b5ecdb1b-50516208008-2"
+      ],
+      "createTime": "2026-12-19T17:38:52.806111Z",
+      "updateTime": "2026-12-19T17:38:52.806111Z",
+      "metadata": {
+        "buildTime": "2026-12-19T17:36:49.436577348Z",
+        "imageSizeBytes": "1292871899",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:399299ae489883f6fe26fd594a467620bf8c8b9253b115dc8a918323fca0f790",
+      "tags": [],
+      "createTime": "2026-12-22T01:56:46.167343Z",
+      "updateTime": "2026-12-22T01:56:46.167343Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "11010",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:399299ae489883f6fe26fd594a467620bf8c8b9253b115dc8a918323fca0f790",
+        "subjectDigest": "sha256:1d3d986b100f420c9f65408b677c4541a9a27b38db0b76370e5758d9f61f9252"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:79230776b333453b4b25073a9036b307487873a364581b4e93f69d4b44086ad1",
+      "tags": [],
+      "createTime": "2026-12-20T17:23:01.801663Z",
+      "updateTime": "2026-12-20T17:23:01.801663Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10726",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:79230776b333453b4b25073a9036b307487873a364581b4e93f69d4b44086ad1",
+        "subjectDigest": "sha256:83006ccd09c32b2e6f765a9745c6f7744abaead890cf1be4a1a2b617761dc743"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:7a16fbd5461726add15a6a800060916a4842843f749dd475cf80b9042eddc072",
+      "tags": [],
+      "createTime": "2026-12-22T01:56:53.127663Z",
+      "updateTime": "2026-12-22T01:56:53.127663Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10945",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:7a16fbd5461726add15a6a800060916a4842843f749dd475cf80b9042eddc072",
+        "subjectDigest": "sha256:1d3d986b100f420c9f65408b677c4541a9a27b38db0b76370e5758d9f61f9252"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:83006ccd09c32b2e6f765a9745c6f7744abaead890cf1be4a1a2b617761dc743",
+      "tags": [
+        "2de1f2b6fc324f1ef01699ce29bbbf197a465699-50655062152-1"
+      ],
+      "createTime": "2026-12-20T17:16:31.750335Z",
+      "updateTime": "2026-12-20T17:16:31.750335Z",
+      "metadata": {
+        "buildTime": "2026-12-20T17:14:29.260505852Z",
+        "imageSizeBytes": "1292849671",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:83006ccd09c32b2e6f765a9745c6f7744abaead890cf1be4a1a2b617761dc743"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e",
+      "tags": [
+        "465d26679ad1203bcce5b4e910a3f2bd9058e515-51816525288-1"
+      ],
+      "createTime": "2026-12-25T16:48:42.998863Z",
+      "updateTime": "2026-12-25T16:48:42.998863Z",
+      "metadata": {
+        "buildTime": "2026-12-25T16:46:59.802375262Z",
+        "imageSizeBytes": "1377034977",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:8979eca260c7a05b4e1135331a517c4740667f1953aa44b8b5abcb30baf3e76e"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:9eaced7f33eec4cb11e4178b2fae65a5f17e041ac1dabf0e7b4f2ae1ccd8e528",
+      "tags": [],
+      "createTime": "2026-12-20T17:22:56.569023Z",
+      "updateTime": "2026-12-20T17:22:56.569023Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10626",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:9eaced7f33eec4cb11e4178b2fae65a5f17e041ac1dabf0e7b4f2ae1ccd8e528",
+        "subjectDigest": "sha256:83006ccd09c32b2e6f765a9745c6f7744abaead890cf1be4a1a2b617761dc743"
+      }
+    },
+    {
+      "package": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base",
+      "version": "sha256:d2387b3d691a45c261df652d9edbff2aa90500ba49683addd09466964990662d",
+      "tags": [],
+      "createTime": "2026-12-19T17:45:57.851087Z",
+      "updateTime": "2026-12-19T17:45:57.851087Z",
+      "metadata": {
+        "artifactType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+        "imageSizeBytes": "10866",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research/dockerImages/base@sha256:d2387b3d691a45c261df652d9edbff2aa90500ba49683addd09466964990662d",
+        "subjectDigest": "sha256:2d9ab91a4882a3d91fd3b9ccee5a93135524edb031d72d19df916a1210068ee3"
+      }
+    }
+  ],
+  "image_contents_downloaded": false
+}

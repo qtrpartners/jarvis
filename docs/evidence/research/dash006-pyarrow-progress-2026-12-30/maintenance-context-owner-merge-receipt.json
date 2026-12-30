@@ -1,0 +1,35 @@
+{
+  "observed_at": "2026-12-30T16:33:11.227829+00:00",
+  "owner": "Joshua Myers",
+  "answer": "approved",
+  "review_commit": "e87c87e",
+  "approved_head": "6171bcca3bcc09893fbd5107b7597dfd4532a3fa",
+  "approved_tree": "3052a688426acd43a625d7502a903b71f5280b27",
+  "merge": {
+    "commit": "7e861cb9d35f0b849642ba58662c138eca64f464",
+    "merged_at": "2026-12-30T16:32:37Z",
+    "merged_by": "joshuamyers22",
+    "url": "https://github.com/qtrpartners/jarvis/pull/166",
+    "tree_matches_reviewed_head": true
+  },
+  "revised_builder_authority": {
+    "builder": "7e861cb9d35f0b849642ba58662c138eca64f464",
+    "conditions": [
+      "Current main equals this same-tree merge",
+      "All50 exact merged-main job checks pass",
+      "No rejected zero-job workflow record for builder",
+      "Frozen source/CI and staging protection match",
+      "Actual owner staging-environment approval remains required"
+    ],
+    "single_existing_publication_invocation": true,
+    "initial_budget_usd": 8,
+    "retained_candidate_storage_usd_per_month": 1,
+    "job_minutes": 90,
+    "raw_image_ceiling_gib": 8,
+    "automatic_retry": false,
+    "production_deployment": false,
+    "client_start": false
+  },
+  "publication_dispatched": false,
+  "invocation_consumed": false
+}
