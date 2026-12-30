@@ -1,0 +1,25 @@
+[
+  {
+    "type": "CaptureCanaryError",
+    "frames": [
+      {
+        "file": "web.py",
+        "line": 2002,
+        "function": "_execute",
+        "role": "library"
+      },
+      {
+        "file": "exception_observer.py",
+        "line": 83,
+        "function": "get",
+        "role": "library"
+      }
+    ],
+    "http_status": 500,
+    "method": "GET",
+    "handler": "DiagnosticCaptureCanary",
+    "route": "canary",
+    "canary": true,
+    "seconds_since_install": 9.283527
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "frozen_at": "2026-12-30T00:29:28.958469+00:00",
+  "manifest_sha256": "f4feb9dff4ec31736803d466d4d07cfc3dae940e723fd9af650470537448218d",
+  "archive_sha256": "54c4a468ade89e67dc4365cec89cb9fde428adeb1700c6e907cc433fdbf87016",
+  "candidate": "46add404b976d3401d9ae0ba832802b66f2c1bb1",
+  "frozen_files": 80,
+  "changed_existing_files": [
+    "QUALIFICATION-TESTS.txt",
+    "VERIFICATION.md",
+    "local_schedule.py",
+    "mac_clients.py",
+    "prepared-launch-agent.plist",
+    "prepared-native-client-preflight.json",
+    "scheduled_worker.py"
+  ],
+  "added_files": [
+    "test_unattended_retry.py"
+  ],
+  "adapter_mode": "0700",
+  "original_frozen_bindings_unchanged": true,
+  "five_runtime_overlays_unchanged": true,
+  "BrowserProbe_observer_quota_snapshot_and_cleanup_unchanged": true,
+  "one_new_direct_worker_invocation": true,
+  "same_unused_VM_start": true,
+  "additional_VM_start_allowances": 0,
+  "previous_consumed_VM_start_allowances": 15,
+  "previous_aggregate_seconds": 8573,
+  "worst_reserved_seconds": 10793,
+  "aggregate_ceiling_seconds": 10800,
+  "incremental_cap_usd": 2.65,
+  "provider_STOP_seconds": 2100,
+  "client_order": [
+    "firefox",
+    "chrome"
+  ],
+  "full_seconds_each": 400,
+  "start_window_expires_UTC": "2026-12-30T02:00:00+00:00"
+}

@@ -1,0 +1,1176 @@
+{
+  "case": "macos-arm64-firefox",
+  "browser": "firefox",
+  "qualified_client_slice": true,
+  "owner_acceptance": false,
+  "private_GCP_qualification_scope": "native macOS functional journey; no load or physical recovery claim",
+  "client_window_reservation": {
+    "browser": "firefox",
+    "reserved_at_monotonic": 283425.079956541,
+    "remaining_test_seconds_at_reservation": 1721,
+    "configured_browser_seconds": 400,
+    "coordinator_timeout_seconds": 420,
+    "post_case_reserve_seconds": 120,
+    "coordinator_deadline_monotonic": 283845.079956541,
+    "client_budget_clipped": false
+  },
+  "observed_at": "2026-12-30T00:32:42.799855+00:00",
+  "operation_id": "769fd30c3b214af896de0626544f5d06",
+  "source_revision": "d50690b81d07510b22980cb3d6c93a938ac43031",
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/dash005-20261228/core@sha256:04c72cf1ef58a1bc7a0eeff73d6cbd09db5dd6caeab17cb82b666565c0c1cd31",
+  "release_id": "bfed9d8c967848958c3785fe5ae97379",
+  "os": "macOS-15.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "effective_uid": 501,
+  "harness_sha256": "6018b33d2d31d63a33526120a5414e1b6fb6565df422c60705350a33ee5fe3e2",
+  "scope": "private GCP synthetic browser functional journey; physical replacement recovery retained separately",
+  "performance_qualified": false,
+  "full_DASH006_complete": false,
+  "browser_event_counts": {
+    "alice": {
+      "websockets_opened": 4,
+      "websockets_closed": 4,
+      "websocket_frames_received": 95,
+      "http_errors": {
+        "403": 3,
+        "503": 1
+      },
+      "request_failures": 0
+    },
+    "bob": {
+      "websockets_opened": 17,
+      "websockets_closed": 14,
+      "websocket_frames_received": 121,
+      "http_errors": {
+        "403": 8,
+        "503": 8
+      },
+      "request_failures": 0
+    }
+  },
+  "stage": "complete",
+  "tls": {
+    "hub": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "alice": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    },
+    "bob": {
+      "chain_and_hostname_verified": true,
+      "exact_leaf_verified": true,
+      "untrusted_chain_rejected": true
+    }
+  },
+  "browser_version": "146.0.1",
+  "profile": {
+    "ephemeral": true,
+    "task_ca_only": true,
+    "ignore_https_errors": false,
+    "bypass_csp": false,
+    "network_notify_changed_override": false,
+    "network_setting": "default",
+    "launch_arguments": [],
+    "browser_proxy": true,
+    "chromium_sandbox_requested": null
+  },
+  "owner_publication": {
+    "passed": true,
+    "seconds": 28.99393516598502
+  },
+  "third_actor_denied": true,
+  "cold_seconds": [
+    38.38233791699167,
+    35.51881208299892
+  ],
+  "widget_seconds": [
+    0.8751116660423577,
+    1.7430351250222884
+  ],
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.875112000037916,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.7430354169919156,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ],
+  "individual_group_independent_state": true,
+  "copied_route_denied": true,
+  "reconnect_recovery": {
+    "passed": true,
+    "seconds": 5.5108802919858135
+  },
+  "update_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "update": {
+    "passed": true,
+    "seconds": 21.033454500022344
+  },
+  "update_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.1680620419792831,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.1680692919762805
+      },
+      "seconds": 0.3122743330313824
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.15981395897688344,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.15983483399031684
+      },
+      "seconds": 0.3109243329963647
+    }
+  ],
+  "update_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 81
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 33.77530554198893,
+      "documents": [
+        {
+          "seconds": 0.404,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.272,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.378,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.467,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.788,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.921,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.264,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 81
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 33.660173500014935,
+      "documents": [
+        {
+          "seconds": 0.376,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.775,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 11.808,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 11.894,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.193,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 12.315,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 17.648,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "update_cold_seconds": [
+    33.77529358299216,
+    33.660158208047505
+  ],
+  "rollback_native_authorization_before": [
+    {
+      "actor": "alice",
+      "native_status": 200
+    },
+    {
+      "actor": "bob",
+      "native_status": 200
+    }
+  ],
+  "rollback": {
+    "passed": true,
+    "seconds": 20.375409542000853
+  },
+  "rollback_old_route_denial": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.19665991701185703,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.19667262496659532
+      },
+      "seconds": 0.33581804198911414
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "native_status": 403,
+      "old_route": {
+        "passed": true,
+        "statuses": [
+          {
+            "seconds": 0.15506941598141566,
+            "status": 403
+          }
+        ],
+        "request_timeouts": 0,
+        "seconds": 0.1550917910062708
+      },
+      "seconds": 0.30063591594807804
+    }
+  ],
+  "rollback_reopen": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 82
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 32.66279583296273,
+      "documents": [
+        {
+          "seconds": 0.373,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 10.664,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 10.76,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 10.849,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.146,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 11.282,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 16.626,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "before": {
+        "http_status": 200,
+        "state": "stopped",
+        "release_matches_expected": true,
+        "version": 82
+      },
+      "stage": "result",
+      "managed_final_status": 200,
+      "after_get": {
+        "closed": false,
+        "route": "managed",
+        "slider_count": 0,
+        "open_button_count": 1,
+        "default_result_visible": false,
+        "document_has_focus": true
+      },
+      "seconds": 35.064920208009426,
+      "documents": [
+        {
+          "seconds": 0.353,
+          "status": 200,
+          "route": "managed"
+        },
+        {
+          "seconds": 13.098,
+          "status": 302,
+          "route": "managed"
+        },
+        {
+          "seconds": 13.193,
+          "status": 302,
+          "route": "viewer"
+        },
+        {
+          "seconds": 13.28,
+          "status": 200,
+          "route": "oauth"
+        },
+        {
+          "seconds": 13.583,
+          "status": 302,
+          "route": "oauth"
+        },
+        {
+          "seconds": 13.717,
+          "status": 302,
+          "route": "other"
+        },
+        {
+          "seconds": 19.054,
+          "status": 200,
+          "route": "viewer"
+        }
+      ],
+      "final_state": {
+        "closed": false,
+        "route": "viewer",
+        "slider_count": 1,
+        "open_button_count": 0,
+        "default_result_visible": true,
+        "document_has_focus": true,
+        "at_default_slider": true
+      }
+    }
+  ],
+  "rollback_cold_seconds": [
+    32.66278324997984,
+    35.06491566699697
+  ],
+  "group_revocation": {
+    "passed": true,
+    "samples": [
+      {
+        "seconds": 0.14621187502052635,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 0.3106469580088742,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 0.4809728330001235,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 0.6499313749955036,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 0.819048167031724,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 0.9865968330414034,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.1541937080328353,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.3161354170297273,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.4837650830158964,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.6535598330083303,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.8196903750067577,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 1.9859845830360427,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 2.1624281250406057,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 2.3297779580461793,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 2.500866833026521,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 2.666982208029367,
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      {
+        "seconds": 2.8919430420501158,
+        "alice_sessions": 1,
+        "bob_sessions": 0,
+        "live_sessions": 1
+      }
+    ],
+    "method": "bounded-persistent-observer",
+    "clock_starts_before_mutation_dispatch": true,
+    "deadline_seconds": 5,
+    "scope_bound_operation_case_action_nonce": true,
+    "post_deadline_records_cannot_qualify": true,
+    "observer_ready": {
+      "kind": "ready",
+      "baseline": {
+        "alice_sessions": 1,
+        "bob_sessions": 1,
+        "live_sessions": 2
+      },
+      "import_seconds": 0.7112925850000238,
+      "client_setup_seconds": 0.9998205839656293
+    },
+    "timing_frames": [
+      {
+        "kind": "commit",
+        "server_commit_ack_seconds": 0.04582524300002433,
+        "server_control_return_seconds": 0.046783590000018194,
+        "client_receive_seconds": 0.07605887501267716,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.0468433699999764,
+        "server_after_seconds": 0.11807165699997313,
+        "server_since_commit_seconds": 0.0722464139999488,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.14621187502052635,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.2183034189999944,
+        "server_after_seconds": 0.28256759999999304,
+        "server_since_commit_seconds": 0.2367423569999687,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.3106469580088742,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.38276998300000287,
+        "server_after_seconds": 0.4516348139999877,
+        "server_since_commit_seconds": 0.4058095709999634,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.4809728330001235,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.5518323360000181,
+        "server_after_seconds": 0.6231153919999883,
+        "server_since_commit_seconds": 0.577290148999964,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.6499313749955036,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.723309444999984,
+        "server_after_seconds": 0.7920695249999881,
+        "server_since_commit_seconds": 0.7462442819999637,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.819048167031724,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.8922910869999896,
+        "server_after_seconds": 0.9563502679999942,
+        "server_since_commit_seconds": 0.9105250249999699,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 0.9865968330414034,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.0566246500000034,
+        "server_after_seconds": 1.1260702060000085,
+        "server_since_commit_seconds": 1.0802449629999842,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.1541937080328353,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.2263164080000024,
+        "server_after_seconds": 1.2902488589999734,
+        "server_since_commit_seconds": 1.244423615999949,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.3161354170297273,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.3904550909999784,
+        "server_after_seconds": 1.4575121600000216,
+        "server_since_commit_seconds": 1.4116869169999973,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.4837650830158964,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.5577272830000197,
+        "server_after_seconds": 1.6230953020000243,
+        "server_since_commit_seconds": 1.577270059,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.6535598330083303,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.723289713999975,
+        "server_after_seconds": 1.7934191339999757,
+        "server_since_commit_seconds": 1.7475938909999513,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.8196903750067577,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.893607836000001,
+        "server_after_seconds": 1.9584502220000104,
+        "server_since_commit_seconds": 1.912624978999986,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 1.9859845830360427,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 2.0586495939999736,
+        "server_after_seconds": 2.134825472999978,
+        "server_since_commit_seconds": 2.0890002299999537,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 2.1624281250406057,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 2.234981785000002,
+        "server_after_seconds": 2.3019379149999963,
+        "server_since_commit_seconds": 2.256112671999972,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 2.3297779580461793,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 2.402144206999992,
+        "server_after_seconds": 2.4738853480000103,
+        "server_since_commit_seconds": 2.428060104999986,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 2.500866833026521,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 2.5740970800000014,
+        "server_after_seconds": 2.6409885099999997,
+        "server_since_commit_seconds": 2.5951632669999753,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 1,
+          "live_sessions": 2
+        },
+        "client_receive_seconds": 2.666982208029367,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 2.741149151000002,
+        "server_after_seconds": 2.8599113039999793,
+        "server_since_commit_seconds": 2.814086060999955,
+        "counts": {
+          "alice_sessions": 1,
+          "bob_sessions": 0,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 2.8919430420501158,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "end",
+        "server_elapsed_seconds": 2.85997620400002,
+        "sample_count": 17,
+        "expected_peer_state_observed": true,
+        "client_receive_seconds": 2.8921287920093164,
+        "post_five_second_deadline": false
+      }
+    ],
+    "mutation_dispatched": true,
+    "route_denial": {
+      "passed": true,
+      "statuses": [
+        {
+          "seconds": 0.18080787500366569,
+          "status": 403
+        }
+      ],
+      "request_timeouts": 0,
+      "seconds": 0.18083983403630555
+    },
+    "denial_seconds": 0.25738241703948006,
+    "native_state_receipt_seconds": 2.8919430420501158,
+    "five_second_observation_passed": true,
+    "seconds": 2.8922730830381624,
+    "observer_close_seconds": 9.624985978007317e-06,
+    "observer_process_stopped": true
+  },
+  "group_revocation_seconds": 2.8922730830381624,
+  "allowed_peer_survives_group_revoke": true,
+  "source_revocation": {
+    "passed": true,
+    "samples": [
+      {
+        "seconds": 0.1395185420406051,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 0.30474562500603497,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 0.4733547500218265,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 0.6420651249936782,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 0.8017561250017025,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 0.9832105420064181,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 1.1453860840410925,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 1.3156177920172922,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 1.4817792920512147,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 1.6532121670315973,
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      {
+        "seconds": 1.8206717920256779,
+        "bob_sessions": 0,
+        "alice_sessions": 0,
+        "live_sessions": 0
+      }
+    ],
+    "method": "bounded-persistent-observer",
+    "clock_starts_before_mutation_dispatch": true,
+    "deadline_seconds": 5,
+    "scope_bound_operation_case_action_nonce": true,
+    "post_deadline_records_cannot_qualify": true,
+    "observer_ready": {
+      "kind": "ready",
+      "baseline": {
+        "bob_sessions": 0,
+        "alice_sessions": 1,
+        "live_sessions": 1
+      },
+      "import_seconds": 0.7203217939999718,
+      "client_setup_seconds": 0.9097172920010053
+    },
+    "timing_frames": [
+      {
+        "kind": "commit",
+        "server_commit_ack_seconds": 0.044690676999948664,
+        "server_control_return_seconds": 0.04555792299998984,
+        "client_receive_seconds": 0.07562266703462228,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.04562394399999903,
+        "server_after_seconds": 0.11270093499996392,
+        "server_since_commit_seconds": 0.06801025800001526,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.1395185420406051,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.21285041799995952,
+        "server_after_seconds": 0.27335012599996844,
+        "server_since_commit_seconds": 0.22865944900001978,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.30474562500603497,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.37355846999997766,
+        "server_after_seconds": 0.44344078899996475,
+        "server_since_commit_seconds": 0.3987501120000161,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.4733547500218265,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.543711911999992,
+        "server_after_seconds": 0.612947156999951,
+        "server_since_commit_seconds": 0.5682564800000023,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.6420651249936782,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.7131800909999697,
+        "server_after_seconds": 0.7749158669999474,
+        "server_since_commit_seconds": 0.7302251899999987,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.8017561250017025,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 0.8752748019999785,
+        "server_after_seconds": 0.9504283149999537,
+        "server_since_commit_seconds": 0.9057376380000051,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 0.9832105420064181,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.0506835289999685,
+        "server_after_seconds": 1.1179613409999547,
+        "server_since_commit_seconds": 1.073270664000006,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 1.1453860840410925,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.2182101249999846,
+        "server_after_seconds": 1.2869456969999646,
+        "server_since_commit_seconds": 1.242255020000016,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 1.3156177920172922,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.3871595699999943,
+        "server_after_seconds": 1.4531573049999906,
+        "server_since_commit_seconds": 1.408466628000042,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 1.4817792920512147,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.5533922089999805,
+        "server_after_seconds": 1.6254171209999981,
+        "server_since_commit_seconds": 1.5807264440000495,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 1,
+          "live_sessions": 1
+        },
+        "client_receive_seconds": 1.6532121670315973,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "sample",
+        "server_before_seconds": 1.7256028559999663,
+        "server_after_seconds": 1.7945321679999893,
+        "server_since_commit_seconds": 1.7498414910000406,
+        "counts": {
+          "bob_sessions": 0,
+          "alice_sessions": 0,
+          "live_sessions": 0
+        },
+        "client_receive_seconds": 1.8206717920256779,
+        "post_five_second_deadline": false
+      },
+      {
+        "kind": "end",
+        "server_elapsed_seconds": 1.794603507999966,
+        "sample_count": 11,
+        "expected_peer_state_observed": true,
+        "client_receive_seconds": 1.8207018750254065,
+        "post_five_second_deadline": false
+      }
+    ],
+    "mutation_dispatched": true,
+    "route_denial": {
+      "passed": true,
+      "statuses": [
+        {
+          "seconds": 0.18495904101291671,
+          "status": 403
+        }
+      ],
+      "request_timeouts": 0,
+      "seconds": 0.1849863749812357
+    },
+    "denial_seconds": 0.2608159170486033,
+    "native_state_receipt_seconds": 1.8206717920256779,
+    "five_second_observation_passed": true,
+    "seconds": 1.8207456670352258,
+    "observer_close_seconds": 2.2090389393270016e-06,
+    "observer_process_stopped": true
+  },
+  "source_revocation_seconds": 1.8207456670352258,
+  "revoked_live_sessions": 0,
+  "owner_unpublish_and_durable_retry": true,
+  "browser_closed": true,
+  "cleanup_errors": [],
+  "phase_budget_expired": false,
+  "phase_budget_seconds": 400,
+  "completed_at": "2026-12-30T00:37:50.769859+00:00",
+  "actual_profile_network_notify_override": false,
+  "client_fixture_cleanup_errors": [],
+  "ephemeral_browser_stores_removed": true,
+  "client_network": {
+    "authenticated_IAP_loopback_relay": true,
+    "approved_TLS_origin_count": 3,
+    "TLS_terminated_by_relay": false,
+    "global_DNS_proxy_trust_changed": false,
+    "cross_VM_firewall_qualified": false
+  }
+}

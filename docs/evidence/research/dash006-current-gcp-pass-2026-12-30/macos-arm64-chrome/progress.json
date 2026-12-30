@@ -1,0 +1,37 @@
+{
+  "stage": "independent_widgets",
+  "widget_checks": [
+    {
+      "actor": "alice",
+      "passed": true,
+      "seconds": 0.8224739999859594,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 1,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    },
+    {
+      "actor": "bob",
+      "passed": true,
+      "seconds": 1.6374078749795444,
+      "closed": false,
+      "document_has_focus": true,
+      "slider_count": 1,
+      "requested_value_reached": true,
+      "expected_result_visible": true,
+      "trusted_input_counts": {
+        "trusted_arrows": 2,
+        "trusted_slider_inputs": 0
+      },
+      "at_dashboard": true,
+      "at_oauth": false
+    }
+  ]
+}

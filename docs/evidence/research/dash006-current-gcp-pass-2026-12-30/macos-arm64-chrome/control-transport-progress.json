@@ -1,0 +1,16 @@
+[
+  {
+    "action": "current-viewer-sessions",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.1886904999846593
+  },
+  {
+    "action": "current-viewer-sessions",
+    "transport": "existing-authenticated-SSH-master",
+    "passed": true,
+    "returncode": 0,
+    "seconds": 1.106834832986351
+  }
+]

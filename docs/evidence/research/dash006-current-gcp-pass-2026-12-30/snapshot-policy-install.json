@@ -1,0 +1,12 @@
+{
+  "snapshot_policy_installed": true,
+  "previous_source_sha256": "ddf3f5143458a68476bc5300b45d57c067866f9b92d493ac3c46e514c1bde87e",
+  "new_source_sha256": "3eeb024eb5aefaa8390a3ec18ae242506b138f6f7c78c66b475b14a2ebe0d6ad",
+  "helper_source_sha256": "135f2cd9a209b5224c7f38561310c645e072bcaa0ff39847fea8dc571c399731",
+  "previous_dump_limit_bytes": 50000000,
+  "dump_limit_bytes": 64000000,
+  "archive_limit_bytes": 69000000,
+  "source_mode_and_owner_preserved": true,
+  "existing_backups_or_database_rows_read_or_changed": false,
+  "existing_backup_retention_unchanged": true
+}

@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-12-30T00:30:05.883778+00:00",
+  "worker_invocations": 1,
+  "qualification_completed": true,
+  "exit_code": 0,
+  "executor_output_sha256": "081a935de51cee0a4c0bbf4adf80035d83bdbfc24468968fd0b23b6e6417066f",
+  "completed_at": "2026-12-30T00:44:14.066750+00:00",
+  "automatic_retry": false,
+  "merge_or_owner_acceptance": false
+}

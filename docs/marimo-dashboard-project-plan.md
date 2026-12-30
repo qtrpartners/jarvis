@@ -1,5 +1,23 @@
 # Live Marimo dashboard publishing
 
+Current result — December29 evening /December30 UTC: **exact-candidate native
+Firefox146.0.1 and actual signed Chrome159.0.8154.113 on macOS15.1 ARM64 both PASS
+the complete private-GCP functional journey.** The [completed run and independent
+cleanup verification](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md)
+retain full400s windows, strict TLS/profile checks, independent viewers, denial,
+reconnect, update/rollback reopening, persistent group/source revocation and
+unpublish/durable retry. All five46add40 module hashes match live PID2324 before/
+after both clients; all50 exact-head CI checks pass. Approved64MB snapshot policy
+is installed and fresh pre/post immutable snapshots/readbacks pass. Overall,
+snapshot and resource cleanup pass; independent VM readback is TERMINATED with
+original1800s STOP/no restart restored. Local task stores/socket/processes and
+remote owned resources are cleared; data/charges/backups retained.826 conservative
+seconds used, aggregate9399/10800s, USD2.65 cap,1401s remain; no further start/retry
+is approved. The earlier7:01pm local-preflight failure remains retained. PR160
+stays draft/unmerged; remaining client/support cells, load/physical-recovery
+applicability, guide review and explicit named full owner acceptance remain open.
+Windows held; Safari Disabled. Earlier checkpoints below are historical.
+
 Current result — December29,7:01pm Indianapolis: **the scheduled worker ran
 once and failed local preflight after six seconds; no VM/browser started.**
 The [controlled result and diagnosis](evidence/research/dash006-scheduled-preflight-result-2026-12-30/REVIEW.md)

@@ -72,18 +72,21 @@ physical-provider boundaries.
 ## Bounded qualification and escalation
 
 The retained resource is VM `dash005-20261228`, ID `6192284370663884062`, in
-`us-central1-a`. The approved unused start has a 2,100-second provider STOP,
+`us-central1-a`. The completed qualification used a 2,100-second provider STOP,
 no automatic restart, full 400-second native Firefox then Chrome windows and a
 120-second additional stop/readback reservation. Aggregate ceiling is 10,800
-seconds and the incremental client-plan cap is USD 2.65; 8,573 seconds were used
-before this start. Worst reservation is 10,793 seconds. The cost model is not an
+seconds and the incremental client-plan cap is USD 2.65; 9,399 seconds are now used,
+with 1,401 remaining. The completed start reserved at most 10,793 aggregate seconds.
+No further start or retry is approved. The cost model is not an
 invoice. A required failure stops later clients; no automatic retry is authorized.
 
-The original local job was paused after an offline result-gate defect was found.
-The [corrected exact-plan review](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
-records explicit approval to rebind the same unused start and independent readback
-of the replacement7:01pm Indianapolis December29 job, waiting with zero runs.
-Preserve both frozen plans and receipts. This guide grants no additional start.
+The original scheduled worker failed local preflight without starting GCP. Its
+[authorized corrected direct retry](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md)
+passes both full native macOS browser journeys and both immutable snapshots; final
+SQL is55,087,159 bytes. The paired64MB policy is installed/live-verified, and the VM
+is stopped with its original1,800-second STOP/no-restart policy restored. Preserve
+the original failures, frozen plans and receipts. A future larger restore still
+requires the pinned matching provider pair; no new physical restore was exercised.
 
 After execution, verify owned viewer/container/network/operation/local-profile and
 listener cleanup independently, read back VM TERMINATED and the original 1,800-second

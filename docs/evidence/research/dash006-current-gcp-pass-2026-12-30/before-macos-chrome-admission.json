@@ -1,0 +1,22 @@
+{
+  "server_utc_day": "2026-12-30",
+  "remaining_browsers": 1,
+  "reserved_small_envelopes_per_browser": 12,
+  "minimum_CPU_seconds_required": 21960,
+  "minimum_memory_GiB_seconds_required": 43920,
+  "charged_CPU_seconds_today": 16470,
+  "charged_memory_GiB_seconds_today": 32940,
+  "current_unexpired_running_count": 0,
+  "synthetic_actor_charged_CPU_seconds": {
+    "alice": 10980,
+    "bob": 5490
+  },
+  "read_only": true,
+  "quota_and_history_unchanged": true,
+  "budget_is_preflight_not_an_exclusive_reservation": true,
+  "scope": "dev",
+  "scope_from_actual_HubConfig": true,
+  "base_and_managed_catalogues_match": true,
+  "resource_module_sha256": "760469fcc262fa6d4c64c8d000a898c21d451e4a7d5e30f7811fe1e92a49c4a3",
+  "identifiers_labels_principals_and_dataset_rows_excluded": true
+}

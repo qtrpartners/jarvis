@@ -1,11 +1,11 @@
 # Exact-candidate GCP result review
 
-Prepared offline December 29. **No new live result or owner acceptance is recorded.**
+Prepared December29; the [completed exact-candidate Firefox/Chrome run](
+evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md) now passes functional,
+snapshot and cleanup gates. Independent VM/local verification is complete. **Full
+owner acceptance remains pending.** The earlier local-preflight failure is retained.
 Use the production-project-template release-readiness and verification-loop model:
-each requirement has an exact subject, evidence, a pass rule and an accountable
-decision. The [corrected plan](evidence/research/dash006-full-qualification-exit-fix-2026-12-29/REVIEW.md)
-is owner-approved and scheduled as one waiting replacement job for7:01pm Indianapolis
-December29. Its start remains unused; the original worker path is not loaded.
+each requirement has an exact subject, evidence, pass rule and accountable decision.
 
 ## Evidence to inspect after the single attempt
 
@@ -46,7 +46,7 @@ required client/support cells and normal merge review have an explicit dispositi
 
 | Decision field | Required entry |
 |---|---|
-| Candidate and approved evidence bundle | Exact commit, artifact/manifest identities and permanent evidence links; pending |
+| Candidate and approved evidence bundle | Candidate46add40 and [completed bundle](evidence/research/dash006-current-gcp-pass-2026-12-30/REVIEW.md) prepared; owner decision pending |
 | Accepted browser/OS versions and support window | Named measured cells, support policy and owned unresolved cells; pending |
 | Security/data review | Current grants, revocation, isolation, snapshot custody and restore compatibility disposition; pending |
 | Operations review | [Technical source-applicability review](evidence/research/dash006-source-applicability-2026-12-29/REVIEW.md) complete; owner disposition of current capacity/physical-recovery boundaries, guide approval, cleanup, retention and monitoring/support ownership pending |

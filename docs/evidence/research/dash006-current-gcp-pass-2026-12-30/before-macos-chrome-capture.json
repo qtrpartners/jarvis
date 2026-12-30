@@ -1,0 +1,38 @@
+{
+  "ready": {
+    "installed": true,
+    "hook": "tornado.send_error",
+    "pid": 2324,
+    "observer_source_sha256": "afd130c4a1fe503828af9d0c8c3edf6d71cdb63bc536e74463d3000a6028a6a4",
+    "hub_dispatch_inherited": true,
+    "status": 500,
+    "maximum_records": 8,
+    "canary_route_registered": true,
+    "messages_paths_urls_headers_locals_excluded": true
+  },
+  "events": [
+    {
+      "type": "CaptureCanaryError",
+      "frames": [
+        {
+          "file": "web.py",
+          "line": 2002,
+          "function": "_execute",
+          "role": "library"
+        },
+        {
+          "file": "exception_observer.py",
+          "line": 83,
+          "function": "get",
+          "role": "library"
+        }
+      ],
+      "http_status": 500,
+      "method": "GET",
+      "handler": "DiagnosticCaptureCanary",
+      "route": "canary",
+      "canary": true,
+      "seconds_since_install": 9.283527
+    }
+  ]
+}
