@@ -8,9 +8,13 @@ that zero-job workflow validation failure. [PR166 correction/revised review](
 ../../../pyarrow-maintenance-context-repair-review-2026-12-30.md) resolves the same
 path in a runner step and adds a SHA256-verified actionlint CI step. Both workflows
 pass context lint, all shell blocks pass syntax checks and45 existing tests pass.
-[Local evidence](maintenance-context-correction-validation.json). Fresh CI and
-the revised exact-head merge/builder decision are pending. No dispatch, cloud
-authentication, resource start, publication or production change occurred.
+[Local evidence](maintenance-context-correction-validation.json). All50 exact-head
+PR166 checks now pass, including actual CI actionlint with its verified archive.
+The original notebook readiness/cleanup failure and passing diagnostic repeat
+remain retained, without a root-cause repair claim. The revised exact-head
+merge/builder decision is pending. No publication-job
+OIDC credentials were issued; no dispatch, resource start, publication or
+production change occurred.
 
 Latest checkpoint after15:27 UTC: PR164 and PR165 are owner-approved and merged
 at86f4f25 andc30b5f2. [Receipt](maintenance-owner-merge-receipt.json).

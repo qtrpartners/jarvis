@@ -1,0 +1,60 @@
+{
+  "observed_at": "2026-12-30T16:01:21.882653+00:00",
+  "head": "6171bcca3bcc09893fbd5107b7597dfd4532a3fa",
+  "actual_ci_merge": "fb0bfae91c57396dcfc4dc6c478fe9a6428268b0",
+  "run": 52785407035,
+  "initial_failed_job": 163384722877,
+  "stage": "test_linux.py:927 BOB_SURVIVED_MISSING_MOUNT new-kernel readiness",
+  "failure": {
+    "kernel_http_status": 200,
+    "execution_state": "idle",
+    "connections": 1,
+    "readiness": "probes=22, shell=False, iopub=True, matched_parents=0, messages={iopub/status:8}"
+  },
+  "nearby_proxy_errors": "EPIPE observed; causal relationship unproven",
+  "initial_result": {
+    "qualified": false,
+    "source_recovery_actual_kernel_result": 30,
+    "cleanup": {
+      "remaining_containers": 0,
+      "remaining_networks": 0,
+      "remaining_home_images": 1,
+      "errors": [
+        "filesystem"
+      ]
+    }
+  },
+  "retained_artifact_hashes": {
+    "qualification.json": "73846c8c12f6f2ceb978e75d064e82158cee616c70cf1c3bb41b96d1aeaaec57",
+    "native-linux-tests.xml": "7028b56145344a375c61d2d35db6a915bdbf1daac5422074717125a058542d43"
+  },
+  "cause": "Unclassified; not attributed to the two workflow-only changes or claimed fixed",
+  "action": "One exact-head diagnostic repeat requested after log/artifact inspection; no code, test, deadline, resource or runner change",
+  "repeat_result": "pass",
+  "additional_retries_authorized_by_this_diagnostic": false,
+  "publication_dispatches": 0,
+  "verified_at": "2026-12-30T16:08:24.004786+00:00",
+  "repeat_job": 163389311875,
+  "repeat_artifact": 18256547599,
+  "repeat_qualification": {
+    "qualified": true,
+    "cleanup": {
+      "remaining_containers": 0,
+      "remaining_networks": 0,
+      "remaining_home_images": 0,
+      "errors": []
+    },
+    "runtime": {
+      "image": "sha256:3a0bd2346a92c6e4bf59d9792b8680e582e980e70111669225e705f1c2c2bef9",
+      "profile_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+      "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60",
+      "inventory_hash": "4dc2cfd813abe636907caf0d97197a8c5d4749d98edf1cd90839862da114d0e8",
+      "source_sha": "fb0bfae91c57396dcfc4dc6c478fe9a6428268b0"
+    }
+  },
+  "repeat_artifact_hashes": {
+    "qualification.json": "5942a354c5763068e5a4fcb54377a90781cd2ac03a2fdd18a6427a5fa06b9601",
+    "artifact-18256547599.zip": "84bfcb1c4833a7e9e9d9a3b3cf0a25c1f79fdef168052c91e49e782786b93709",
+    "native-linux-tests.xml": "89215a80d76cc3bae5406b42c2db66ee47efb451622f4f4a0c35e76a8449d0f6"
+  }
+}

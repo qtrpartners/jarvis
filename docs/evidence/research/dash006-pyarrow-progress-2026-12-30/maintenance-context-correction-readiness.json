@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-30T16:10:36.888326+00:00",
+  "head": "6171bcca3bcc09893fbd5107b7597dfd4532a3fa",
+  "all_50_exact_head_job_checks_pass": true,
+  "maintenance_workflow_records_for_head": [],
+  "no_rejected_workflow_record_observed_for_head": true,
+  "actual_ubuntu_actionlint_pass": true,
+  "manual_dispatches": 0,
+  "limit": "Absence of a rejected workflow record is an observation, not a successful protected invocation; actual CI actionlint validates expressions"
+}

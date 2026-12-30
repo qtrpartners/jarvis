@@ -7,7 +7,9 @@ passing ordinary job checks. [PR166 and revised builder review](
 pyarrow-maintenance-context-repair-review-2026-12-30.md) correct the unsupported
 job-level runner context and add a verified context-lint CI gate. Both workflows
 pass local actionlint and45 maintenance/release/promotion tests pass. Fresh CI
-is running. A revised exact-head merge/builder decision is needed before using
+now has all50 checks passing; the first notebook readiness/cleanup failure and
+successful exact-head repeat remain retained without a claimed root-cause fix.
+A revised exact-head merge/builder decision is needed before using
 the existing single invocation. No publication, deployment or resource start
 occurred. Production exposure and full client/owner acceptance remain open.
 

@@ -33,8 +33,27 @@ and runs without cloud credentials. Existing runner timeout/cache limits remain.
 original workflow fails context lint; both corrected workflows pass; all embedded
 shell blocks pass `bash -n`;45 existing maintenance/release/promotion tests pass.
 [Exact-head CI receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/pr166-checks-current.json)
-is still in progress. A merge recommendation is conditional on completion of
-all50 exact-head checks and the actual new Ubuntu lint step passing.
+now records all50 checks passing at the exact reviewed head. The [actual Ubuntu lint step passes](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-correction-ci-lint.json),
+including its pinned archive checksum verification. [Readiness receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-correction-readiness.json)
+also records no rejected publisher workflow for this head. No protected
+invocation has run. Technical recommendation: ready for the named merge and
+revised-builder decision, with both notebook attempts retained below.
+
+The first notebook isolation/recovery job failed a new-kernel readiness check
+after the missing-mount test: kernel HTTP200/idle, IOPub traffic, no matching shell
+reply within its unchanged budget. Its artifact has source recovery result30,
+but `qualified:false` and cleanup with one home image plus a filesystem error.
+Nearby proxy EPIPE errors are retained without a causal claim. The test and
+application are unchanged by this two-workflow diff. One exact-head diagnostic
+repeat passed after inspection; no fixture/threshold/resource change or
+further automatic repeat is included. [Original failure receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-context-notebook-ci-diagnostic.json).
+The repeat's actual artifact reports `qualified:true` and zero remaining task
+containers, networks or home images, with no cleanup errors. The original failure
+and its cleanup residue remain retained. The cause is unclassified and is not
+claimed repaired by this workflow fix; named review must include that limitation.
 
 ## Revised decision boundary
 
@@ -50,6 +69,9 @@ merged-main checks pass, and no zero-job workflow-validation failures exist for
 that builder. Record the actual merge SHA before dispatch. Any tree drift,
 unreviewed main update, failed/pending CI or changed protection stops execution.
 No administrator bypass is included.
+
+Before merging, verify main still equals the reviewed basec30b5f2. The approved
+legacy application source and all publication spending/start limits stay fixed.
 
 The same original single invocation remains limited to90 minutes and an8GiB raw
 image, frozen sourceb36741c, USD8 initially and up to USD1/month retained candidate
