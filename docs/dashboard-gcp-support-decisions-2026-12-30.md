@@ -71,6 +71,6 @@ is confirmed. Another local/GCP start requires its own applicable resource grant
 
 The [direct local Safari result](evidence/research/dash006-safari-direct-local-result-2026-12-30/REVIEW.md)
 adds a measured native component pass and independently verified cleanup without
-a VM/GCP start or host trust/proxy/DNS change. Host automation disable confirmation
-is pending for this latest run; the older Disabled receipt above is historical.
+a VM/GCP start or host trust/proxy/DNS change. Host automation is owner-confirmed Disabled after this latest run; local cleanup
+is complete.
 No full Hub or GCP cell closes.

@@ -4,8 +4,9 @@
   "preflight_containers_remaining": 0,
   "matching_driver_or_runner_processes": [],
   "temporary_control_directories": [],
-  "host_automation_final_state": "awaiting owner disable confirmation",
+  "host_automation_final_state": "Disabled (owner-confirmed after resource cleanup)",
   "GCP_starts": 0,
   "VM_starts": 0,
-  "cleanup_verified": true
+  "cleanup_verified": true,
+  "owner_disable_confirmation_recorded_at": "2026-12-30T13:11:58.724697+00:00"
 }

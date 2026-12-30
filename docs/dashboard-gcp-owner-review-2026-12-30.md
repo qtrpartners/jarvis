@@ -36,5 +36,5 @@ this documentation is not that final decision, a merge, rollout or security waiv
 The [latest direct local Safari run](evidence/research/dash006-safari-direct-local-result-2026-12-30/REVIEW.md)
 passes native component checks against pinned cached Linux Marimo backends. It
 leaves the full Hub/exact-candidate GCP Safari journey open. Independent cleanup
-passes; host automation disable confirmation is pending for this run. The older
-Disabled receipt above is historical. No VM/GCP start, merge or acceptance occurs.
+passes, and host automation is owner-confirmed Disabled after this run. Local
+cleanup is complete. No VM/GCP start, merge or acceptance occurs.

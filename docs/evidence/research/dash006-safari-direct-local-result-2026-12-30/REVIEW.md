@@ -46,8 +46,10 @@ Only task resources were stopped/removed. No VM/GCP start, image download, host
 trust, proxy, DNS or firewall modification occurred. GCP usage remains9399/10800
 seconds with USD2.65 cap; no further GCP start is approved. Windows stays held.
 
-The owner confirmed automation enabled for this run; its final disable
-confirmation is **pending**. The task's SafariDriver listener is stopped.
+The owner confirmed automation enabled for this run, then explicitly confirmed
+it **Disabled** after cleanup. The [restoration receipt](host-setting-restored.json)
+records owner attestation, not automated setting readback. The task's SafariDriver
+listener is stopped; local resource and setting cleanup are complete.
 
 This pass establishes **local native Safari component compatibility only**.
 Actual Hub publication/update/rollback, grant denial/revocation, recovery, private

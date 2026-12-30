@@ -6,8 +6,8 @@ with strict TLS, corrected shadow-editor controls, token login and independent
 widget recomputation against two pinned cached Linux Marimo backends. A harness
 Docker-startup race was corrected within the original900-second window; its failed
 first segment is retained. Independent cleanup confirms no task containers,
-listeners or temporary controls. Final owner confirmation of host automation
-Disabled is pending. The old cached image is not the current frozen GCP runtime;
+listeners or temporary controls. The owner has confirmed host automation
+Disabled after cleanup. The old cached image is not the current frozen GCP runtime;
 full Hub/private-GCP Safari, other required client/support cells, PyArrow security
 disposition and owner review/acceptance remain open. No VM/GCP start occurred;
 Windows remains held. Earlier checkpoints below are historical.

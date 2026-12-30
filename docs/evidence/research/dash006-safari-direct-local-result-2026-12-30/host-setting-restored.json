@@ -1,0 +1,7 @@
+{
+  "setting": "Safari Allow remote automation",
+  "final_state": "Disabled",
+  "confirmation_method": "explicit owner confirmation after cleanup request",
+  "recorded_at": "2026-12-30T13:11:58.724697+00:00",
+  "automated_setting_readback": false
+}
