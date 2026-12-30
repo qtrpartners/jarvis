@@ -1,5 +1,14 @@
 # Owner review packet
 
+Latest security/integration status — December30 after15:00 UTC: PR163's approved
+source patch is merged and GitHub source alert245 is fixed. Production repair is
+still required. [PR164/PR165 exact-head review](pyarrow-maintenance-merge-review-2026-12-30.md)
+records all8/all50 checks passing and requests source/controller integration
+only; no publication or deployment is authorized. PR160eb15fc0 has47 passing
+checks and three running native checks at the retained observation. The earlier
+table/status below is historical; scoped document approvals remain valid and
+full acceptance remains pending.
+
 Joshua Myers is the named research/security/data/operations owner. **Support
 policy and scoped operations/evidence-boundary documentation are approved.**
 [Approval receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/owner-document-decisions.json).
@@ -28,7 +37,7 @@ manual session proxy routing is rejected. Private-GCP Safari remains open.
 Host remote automation is now owner-confirmed Disabled; task listeners/backends
 are stopped. Resource approval and the owner's setup/ready reports do not approve
 these operations/support documents, waive security findings, merge or grant full
-acceptance. The table's scoped document decisions remain pending.
+acceptance. The table's scoped document decisions are now approved in the linked receipt.
 
 Final acceptance must later identify the accepted exact commit/image/configuration,
 supported OS/architecture/browser patches and support window, evidence bundle,

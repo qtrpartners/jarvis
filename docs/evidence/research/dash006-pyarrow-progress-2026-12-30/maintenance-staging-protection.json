@@ -1,0 +1,46 @@
+{
+  "name": "staging",
+  "can_admins_bypass": false,
+  "deployment_branch_policy": {
+    "protected_branches": false,
+    "custom_branch_policies": true
+  },
+  "protection_rules": [
+    {
+      "type": "required_reviewers",
+      "prevent_self_review": false,
+      "reviewers": [
+        {
+          "type": "User",
+          "reviewer": {
+            "login": "joshuamyers22",
+            "id": 199981107,
+            "node_id": "U_kgDOC-t4Mw",
+            "avatar_url": "https://avatars.githubusercontent.com/u/199981107?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/joshuamyers22",
+            "html_url": "https://github.com/joshuamyers22",
+            "followers_url": "https://api.github.com/users/joshuamyers22/followers",
+            "following_url": "https://api.github.com/users/joshuamyers22/following{/other_user}",
+            "gists_url": "https://api.github.com/users/joshuamyers22/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/joshuamyers22/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/joshuamyers22/subscriptions",
+            "organizations_url": "https://api.github.com/users/joshuamyers22/orgs",
+            "repos_url": "https://api.github.com/users/joshuamyers22/repos",
+            "events_url": "https://api.github.com/users/joshuamyers22/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/joshuamyers22/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "branch_policy",
+      "prevent_self_review": null,
+      "reviewers": null
+    }
+  ],
+  "observed_at": "2026-12-30T15:01:39.057035+00:00"
+}

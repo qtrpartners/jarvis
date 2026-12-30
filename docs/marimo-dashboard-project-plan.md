@@ -1,10 +1,22 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — December30 after15:00 UTC: PR163's owner-approved source
+repair merged at22c6a52 and GitHub marks source alert245 fixed, without dismissal.
+Production exposure is still open. [PR164b36741c and PR165f815cb8](
+pyarrow-maintenance-merge-review-2026-12-30.md) have all8 and all50 checks passing,
+respectively; exact-head merge decisions remain pending. The protected maintenance
+publisher is prepared, with no publication or deployment authorized. PR160eb15fc0
+has47 passing checks and three native dashboard checks running; its updated
+patched-image browser baseline still needs qualification. Support policy and
+scoped operations/load/recovery documents are owner-approved. Windows remains
+held/required, missing native cells remain open, and full owner acceptance is
+pending. The older checkpoints below are historical.
+
 Owner document checkpoint — December30: Joshua Myers [approved support policy
 and the scoped operations/load/recovery evidence boundaries](evidence/research/dash006-pyarrow-progress-2026-12-30/owner-document-decisions.json).
 This closes those document decisions only. Security/production remediation,
 patched-image client qualification, held/missing native cells, merge/release and
-full owner acceptance remain open. Draft PR164 isolates the production-source
+full owner acceptance remain open. PR164 isolates the production-source
 PyArrow backport from current main's Airflow upgrade.
 
 

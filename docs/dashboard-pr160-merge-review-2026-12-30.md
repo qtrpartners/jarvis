@@ -1,5 +1,13 @@
 # PR160 technical merge review
 
+Latest status — December30 after15:00 UTC: PR160eb15fc0 has47 checks passing and
+three native dashboard checks running. It includes PyArrow26.0.1 and subsequent
+test-only kernel-survival/network-isolation changes. PR163's approved source
+repair is merged; GitHub marks main's alert245 fixed, while deployed exposure
+remains open. [Maintenance review](pyarrow-maintenance-merge-review-2026-12-30.md).
+No patched-image macOS/GCP/Safari pass or PR160 merge approval is claimed. The
+supplement and original46add40 review below retain their historical scope.
+
 Current supplement — the [patched dependency and exposure review](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
 supersedes the old head/status below. PR160 is22ded14 with fresh CI pending; the
 source/lock floor is patched26.0.1. PR163 independently repairs main's dependency

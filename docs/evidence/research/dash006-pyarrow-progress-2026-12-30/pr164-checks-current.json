@@ -1,0 +1,92 @@
+{
+  "baseRefName": "maintenance/production-dfdfd15",
+  "headRefOid": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "isDraft": false,
+  "mergeable": "MERGEABLE",
+  "number": 164,
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:47:47Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163308499113",
+      "name": "centralized validation / authorize caller",
+      "startedAt": "2026-12-30T13:47:44Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:48:54Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163308620545",
+      "name": "centralized validation / lint-and-test",
+      "startedAt": "2026-12-30T13:47:54Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:48:43Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163308620526",
+      "name": "centralized validation / terraform",
+      "startedAt": "2026-12-30T13:47:52Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:47:59Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163308620640",
+      "name": "centralized validation / host-image-template",
+      "startedAt": "2026-12-30T13:47:52Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:48:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163308620611",
+      "name": "centralized validation / security",
+      "startedAt": "2026-12-30T13:47:52Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:58:51Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163309254261",
+      "name": "centralized validation / image-test (gcp)",
+      "startedAt": "2026-12-30T13:48:59Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:55:56Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163309254322",
+      "name": "centralized validation / image-test (aws)",
+      "startedAt": "2026-12-30T13:49:00Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T13:55:59Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52763073071/job/163309254405",
+      "name": "centralized validation / image-test (azure)",
+      "startedAt": "2026-12-30T13:49:07Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    }
+  ],
+  "url": "https://github.com/qtrpartners/jarvis/pull/164",
+  "observed_at": "2026-12-30T15:01:39.057035+00:00"
+}

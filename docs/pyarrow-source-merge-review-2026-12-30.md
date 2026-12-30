@@ -1,5 +1,13 @@
 # PyArrow source-patch merge review
 
+Completed decision: Joshua Myers approved merging the exact `db3915a` head below.
+PR163 merged normally at `22c6a522ccf23e03a2e654106caa83e554e9c5f4` on
+2026-12-30 at 14:16:02 UTC. GitHub alert245 is fixed on main, not dismissed.
+[Scoped owner and merge receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/pr163-owner-merge-receipt.json).
+Production remediation remains open. The original pre-merge review follows;
+[PR164/PR165's current merge review](pyarrow-maintenance-merge-review-2026-12-30.md)
+supersedes its preparation status.
+
 Exact subject: [PR163](https://github.com/qtrpartners/jarvis/pull/163),
 `db3915ace1c13865787c54bbeff3419f71099425`, six files. All50 checks pass;
 [controlled receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/security-pr163-checks.json).

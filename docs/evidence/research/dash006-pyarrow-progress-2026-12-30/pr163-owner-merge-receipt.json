@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-30T15:01:39.057035+00:00",
+  "owner_approval": {
+    "owner": "Joshua Myers",
+    "exact_head": "db3915ace1c13865787c54bbeff3419f71099425",
+    "decision": "Approve merging PR163 at db3915a",
+    "scope": "Source integration only; no publication, deployment, resource start or full DASH-006 acceptance"
+  },
+  "pull": {
+    "number": 163,
+    "html_url": "https://github.com/qtrpartners/jarvis/pull/163",
+    "merged": true,
+    "merged_at": "2026-12-30T14:16:02Z",
+    "merge_commit_sha": "22c6a522ccf23e03a2e654106caa83e554e9c5f4"
+  },
+  "head": "db3915ace1c13865787c54bbeff3419f71099425",
+  "merged_by": "joshuamyers22",
+  "source_alert": {
+    "number": 245,
+    "state": "fixed",
+    "fixed_at": "2026-12-30T14:17:10Z",
+    "dismissed_at": null
+  },
+  "production_remediation": "open; referenced deployed-image SBOM contains PyArrow25.0.1"
+}

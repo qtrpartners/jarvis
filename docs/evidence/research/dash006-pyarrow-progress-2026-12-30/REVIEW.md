@@ -1,5 +1,24 @@
 # Patched baseline and production exposure checkpoint
 
+Current checkpoint, December30 after 15:00 UTC: the owner-approved PR163 head
+db3915a merged at22c6a52; GitHub source alert245 is fixed, without dismissal.
+[Receipt](pr163-owner-merge-receipt.json). Production exposure remains open.
+PR164b36741c has8/8 passing checks and PR165f815cb8 has50/50. Both are ready for
+the separate exact-head integration decision in the [maintenance merge review](
+../../../pyarrow-maintenance-merge-review-2026-12-30.md). The owner selected
+preparation only; neither maintenance merge nor publication is approved.
+
+PR160eb15fc0 has47 checks passing and three native dashboard checks running at
+the [current observation](pr160-checks-current.json). Following the preserved
+2763f52 failure, the browser trace established a client `ERR_NETWORK_CHANGED`
+before the reopened form POST reached the Hub. A Linux test-only browser network
+namespace now isolates the fixture from root Docker interface changes. It keeps
+the original authentication, denial and application checks.82 local tests pass,
+one native-only test is skipped on macOS; actual Linux CI is still pending.
+The earlier kernel-survival fixture correction is also retained. Neither fix
+claims a fresh macOS/GCP/Safari qualification pass. Earlier checkpoints below
+retain their original source and observation time.
+
 PR160 originally passed50 checks at46add40. The PyArrow patch c05cc40 raises the
 minimum/lock to26.0.1 and changes no other resolved package. Its ten provider/
 profile builds and Arrow/C++26.0.1 Brotli/pandas/Polars checks pass. Central
