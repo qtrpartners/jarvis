@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def ctl(args: list[str], log: Path) -> str:
     return result.stdout
 
 
-def setup_ssh() -> str:
+def setup_ssh(*, entrypoint: Path | None = None) -> str:
     # gcloud manages short-lived OS Login credentials and records each VM host
     # key. No private key is sent to a host or artifact.
     key = RUNTIME / "production-ssh-key"
@@ -107,7 +108,17 @@ def setup_ssh() -> str:
         + " JARVIS_PRODUCTION_SSH_USER="
         + shlex.quote(username)
         + " exec "
-        + shlex.join([sys.executable, "-m", "scripts.gcp_promotion_deploy", "ssh"])
+        + shlex.join(
+            [
+                sys.executable,
+                *(
+                    [str(entrypoint)]
+                    if entrypoint is not None
+                    else ["-m", "scripts.gcp_promotion_deploy"]
+                ),
+                "ssh",
+            ]
+        )
         + ' "$@"\n'
     )
     binary.chmod(0o700)
@@ -164,9 +175,15 @@ def current_releases(filename: str) -> dict:
     return releases
 
 
-def deploy(manifest: Path, evidence: Path) -> None:
+def deploy(
+    manifest: Path,
+    evidence: Path,
+    *,
+    manifest_validator: Callable[[dict], None] = validate_manifest,
+    ssh_entrypoint: Path | None = None,
+) -> None:
     m = json.loads(manifest.read_text())
-    validate_manifest(m)
+    manifest_validator(m)
     evidence.mkdir(parents=True, exist_ok=True)
     RUNTIME.mkdir(parents=True, exist_ok=True)
     before = json.loads(
@@ -194,7 +211,7 @@ def deploy(manifest: Path, evidence: Path) -> None:
         ),
         check=True,
     )
-    username = setup_ssh()
+    username = setup_ssh() if ssh_entrypoint is None else setup_ssh(entrypoint=ssh_entrypoint)
     env = RUNTIME / "production-readonly.env"
     env.write_text("")
     env.chmod(0o600)

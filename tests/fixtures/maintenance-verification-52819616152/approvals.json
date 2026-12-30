@@ -1,0 +1,13 @@
+[
+  {
+    "state": "approved",
+    "user": {
+      "login": "joshuamyers22"
+    },
+    "environments": [
+      {
+        "name": "staging"
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-12-30T19:48:44.468715+00:00",
+  "actual_frozen_checkout_source_check": "passed",
+  "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "source_tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+  "ctl_loaded_from_frozen_checkout": true,
+  "trusted_entrypoint_help": "passed",
+  "cloud_action": false,
+  "host_runtime_installation": false,
+  "scope": "Real frozen-source import and tree check; runner dependency versions and live staging/production remain future execution gates"
+}

@@ -19,6 +19,15 @@ obligations complement the automated boundaries below; record evidence with
 | `production-proposal.yml` | Explicit dispatch with passing publication, integration, and recovery runs | Short-lived App token on `jarvis-live` only; no cloud credential | A desired-state PR for human review |
 | `production-promotion.yml` | Explicit dispatch with a reviewed and merged manifest PR | Read-only App resolver, then separate protected production OIDC job | Same digest copied and signed, application convergence and cleanup evidence |
 | `recovery-drill.yml` | Schedule or explicit dispatch | Staging OIDC inside the protected `staging` environment | Isolated quarterly recovery evidence; never image publication |
+| `maintenance-staging.yml` / `maintenance-staging-recovery.yml` | Explicit dispatch with pinned execution review | Actual owner staging review, exact-main CI and frozen verification before staging OIDC | Exact-image legacy-source integration and physical-restore evidence |
+| `maintenance-production-proposal.yml` | Explicit dispatch with matching maintenance qualification | Release App scoped to `jarvis-live`; no cloud credential | Distinct maintenance desired-state PR for exact-commit owner review |
+| `maintenance-production-promotion.yml` | Explicit dispatch with reviewed maintenance manifest and lease | Read-only App resolver, then independently approved production OIDC | Copy the same frozen digest and read back Airflow/PyArrow versions after deployment |
+
+The [maintenance contract](pyarrow-maintenance-staging-promotion-2026-12-30.md)
+is limited to its one verified PyArrow repair. Normal publication/promotion
+continues rejecting its distinct schema. Merging these manual paths grants no
+resource start or deployment; new bounded execution leases and actual protected
+reviews remain required.
 
 The publisher checks exact main CI, branch, and origin repository inside the
 protected staging job. It checks out `github.sha`, disables persisted checkout

@@ -1,0 +1,204 @@
+name: maintenance staging integration
+on:
+  workflow_dispatch:
+    inputs:
+      lease_review:
+        description: Pinned owner-approved execution-lease review URL; merging grants no start
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: staging-integration
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: exercise staging success and controlled failure
+    if: github.ref == 'refs/heads/main' && github.repository == 'qtrpartners/jarvis'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      deployments: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MAINTENANCE_LEASE_REVIEW: ${{ inputs.lease_review }}
+      AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: google-cloud-platform://
+      GCP_STAGING_PROJECT_ID: ${{ vars.GCP_STAGING_PROJECT_ID }}
+      GCP_STAGING_REGION: ${{ vars.GCP_STAGING_REGION }}
+      GCP_STAGING_DATA_URI: ${{ vars.GCP_STAGING_DATA_URI }}
+      GCP_STAGING_SCRATCH_URI: ${{ vars.GCP_STAGING_SCRATCH_URI }}
+      GCP_STAGING_AIRFLOW_LOGS_URI: ${{ vars.GCP_STAGING_AIRFLOW_LOGS_URI }}
+      GCP_STAGING_WIF_PROVIDER: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+      GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
+      GCP_STAGING_JOB_SERVICE_ACCOUNT: ${{ vars.GCP_STAGING_JOB_SERVICE_ACCOUNT }}
+      GCP_STAGING_RESOURCE_ADMISSION: ${{ vars.GCP_STAGING_RESOURCE_ADMISSION }}
+
+    steps:
+      - name: Check out trusted resolver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.12'}
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        with: {cosign-release: v3.0.6}
+      - name: Require exact-main CI, actual named approval and the frozen maintenance proof
+        id: release
+        run: |
+          set -euo pipefail
+          python -m scripts.maintenance_subject guard --workflow maintenance-staging --environment staging
+          python -m scripts.maintenance_subject resolve --output "$RUNNER_TEMP/maintenance-subject" --github-output "$GITHUB_OUTPUT"
+          harness="$RUNNER_TEMP/maintenance-harness"
+          mkdir -p "$harness"
+          cp -R scripts "$harness/scripts"
+          echo "MAINTENANCE_HARNESS=$harness" >> "$GITHUB_ENV"
+          echo "STAGING_HARNESS=$harness/scripts/gcp_staging_integration.py" >> "$GITHUB_ENV"
+          git rev-parse HEAD > "$harness/scripts/gcp_staging_integration.py.commit"
+
+      - name: Check out the released source exactly
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.release_commit }}
+          path: maintenance-source
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          version: "0.13.4"
+
+      - name: Install and verify the exact legacy configuration and dependencies
+        working-directory: maintenance-source
+        run: |
+          set -euo pipefail
+          uv sync --frozen --extra gcp
+          PYTHONPATH="$PWD" uv run --frozen python "$MAINTENANCE_HARNESS/scripts/maintenance_runner.py" check-source --source "$PWD"
+
+      - name: Require the staging boundary
+        shell: bash
+        env:
+          IMAGE_REFERENCE: ${{ steps.release.outputs.image_reference }}
+        run: |
+          set -euo pipefail
+          required=(
+            GCP_STAGING_PROJECT_ID GCP_STAGING_REGION GCP_STAGING_DATA_URI
+            GCP_STAGING_SCRATCH_URI GCP_STAGING_AIRFLOW_LOGS_URI
+            GCP_STAGING_WIF_PROVIDER GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT
+            GCP_STAGING_JOB_SERVICE_ACCOUNT
+            GCP_STAGING_RESOURCE_ADMISSION
+          )
+          for name in "${required[@]}"; do
+            [[ -n "${!name:-}" ]] || {
+              echo "staging environment variable ${name} is required" >&2
+              exit 1
+            }
+          done
+          [[ "$GCP_STAGING_PROJECT_ID" == qtr-jarvis-stage ]]
+          [[ "$GCP_STAGING_REGION" == us-central1 ]]
+          [[ "$GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT" == *@"$GCP_STAGING_PROJECT_ID".iam.gserviceaccount.com ]]
+          [[ "$GCP_STAGING_JOB_SERVICE_ACCOUNT" == *@"$GCP_STAGING_PROJECT_ID".iam.gserviceaccount.com ]]
+          [[ "$IMAGE_REFERENCE" =~ @sha256:[0-9a-f]{64}$ ]]
+
+      - name: Authenticate as the staging integration identity
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ env.GCP_STAGING_PROJECT_ID }}
+          workload_identity_provider: ${{ env.GCP_STAGING_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_STAGING_INTEGRATION_SERVICE_ACCOUNT }}
+
+      - name: Install Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          version: ">= 540.0.0"
+
+      - name: Reverify the original maintenance image signature by digest
+        shell: bash
+        env:
+          IMAGE_REFERENCE: ${{ steps.release.outputs.image_reference }}
+        run: |
+          set -euo pipefail
+          registry="${IMAGE_REFERENCE%%/*}"
+          gcloud auth configure-docker "$registry" --quiet
+          mkdir -p staging-evidence
+          cosign verify \
+            --certificate-identity "${{ steps.release.outputs.certificate_identity }}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            --output json \
+            "$IMAGE_REFERENCE" > staging-evidence/cosign-verification.json
+
+      - name: Run the legacy-source staging DAG acceptance gate
+        working-directory: maintenance-source
+        shell: bash
+        env:
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow-p43
+          IMAGE_REFERENCE: ${{ steps.release.outputs.image_reference }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/staging-evidence"
+          cp "${STAGING_HARNESS}.commit" "$GITHUB_WORKSPACE/staging-evidence/harness-commit.txt"
+          sha256sum "$STAGING_HARNESS" > "$GITHUB_WORKSPACE/staging-evidence/harness-sha256.txt"
+          export AIRFLOW__CORE__EXECUTOR=LocalExecutor
+          export AIRFLOW__CORE__PARALLELISM=1
+          export AIRFLOW__CORE__LOAD_EXAMPLES=False
+          export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
+          export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="sqlite:///$AIRFLOW_HOME/airflow.db"
+          export AIRFLOW__CORE__EXECUTION_API_SERVER_URL=http://127.0.0.1:8793/execution/
+          export AIRFLOW__API_AUTH__JWT_SECRET="$(uv run --frozen python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          echo "::add-mask::$AIRFLOW__API_AUTH__JWT_SECRET"
+          export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+          uv run --frozen airflow db migrate > "$GITHUB_WORKSPACE/staging-evidence/airflow-db-migrate.log" 2>&1
+          uv run --frozen airflow api-server --apps execution \
+            --host 127.0.0.1 --port 8793 --workers 1 \
+            > "$GITHUB_WORKSPACE/staging-evidence/execution-api.log" 2>&1 &
+          api_pid=$!
+          cleanup_api() {
+            kill "$api_pid" 2>/dev/null || true
+            wait "$api_pid" 2>/dev/null || true
+          }
+          trap cleanup_api EXIT
+          ready=false
+          for _ in $(seq 1 60); do
+            kill -0 "$api_pid" || { echo "Execution API exited" >&2; exit 1; }
+            if curl --silent --fail http://127.0.0.1:8793/execution/health >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          [[ "$ready" == true ]] || { echo "Execution API was not ready" >&2; exit 1; }
+          logical_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          uv run --frozen python "$STAGING_HARNESS" run \
+            --project "$GCP_STAGING_PROJECT_ID" \
+            --region "$GCP_STAGING_REGION" \
+            --data-uri "$GCP_STAGING_DATA_URI" \
+            --scratch-uri "$GCP_STAGING_SCRATCH_URI" \
+            --airflow-logs-uri "$GCP_STAGING_AIRFLOW_LOGS_URI" \
+            --image-reference "$IMAGE_REFERENCE" \
+            --source-commit "${{ steps.release.outputs.release_commit }}" \
+            --release-run-id "52819616152" \
+            --job-service-account "$GCP_STAGING_JOB_SERVICE_ACCOUNT" \
+            --admission-config "$GCP_STAGING_RESOURCE_ADMISSION" \
+            --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --logical-date "$logical_date" \
+            --evidence-dir "$GITHUB_WORKSPACE/staging-evidence"
+
+          uv run --frozen python "$MAINTENANCE_HARNESS/scripts/maintenance_runner.py" finalize --mode integration --evidence-dir "$GITHUB_WORKSPACE/staging-evidence"
+
+      - name: Retain maintenance integration and cleanup evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: staging-evidence/
+          if-no-files-found: error
+          retention-days: 90
