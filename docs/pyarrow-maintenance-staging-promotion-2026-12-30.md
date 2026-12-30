@@ -24,7 +24,8 @@ It retains Airflow 3.3.2 and changes PyArrow/Arrow C++ to 26.0.1.
 
 Every workflow is manual, main-only and repository-only. The actual actor must be
 `joshuamyers22`, on attempt 1, with the complete 12 exact-main push workflows
-passing, including all 50 unique CI job results with no skips. Staging and production require actual named environment approval,
+passing, including all 50 unique CI job results with no skips. Main and approval
+are rechecked immediately before cloud credentials. Staging and production require actual named environment approval,
 administrator bypass disabled and a main-only environment branch policy.
 Normal and maintenance workflows share their operation's concurrency groups.
 

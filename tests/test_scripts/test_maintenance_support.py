@@ -366,6 +366,7 @@ def test_workflows_are_manual_pinned_and_gate_credentials_after_evidence():
             if auth is not None:
                 before = "\n".join(s.get("run", "") for s in job["steps"][:auth])
                 assert "maintenance_subject guard" in before
+                assert "maintenance_subject guard" in job["steps"][auth - 1].get("run", "")
                 assert (
                     "maintenance_subject resolve" in before
                     or "maintenance_promotion verify" in before
