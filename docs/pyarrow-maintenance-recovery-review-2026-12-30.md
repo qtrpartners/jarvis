@@ -12,7 +12,9 @@ The one recovery invocation remains unused and blocked; no further automatic
 main repeat is planned. [Draft diagnostic PR168](https://github.com/qtrpartners/jarvis/pull/168)
 captures active backend/proxy observations without qualifying failures or changing
 application/release behavior.15 focused tests and actual local metadata probes
-pass; Linux CI is running and the cause remains unclassified. No merge or revised
+pass; all50 candidate checks and all12 PR workflows pass. The cause remains
+unclassified. [Revised exact-source review](pyarrow-maintenance-diagnostic-candidate-review-2026-12-30.md).
+No merge or revised
 execution candidate is approved. Actual protected staging review remains separate. The original publication
 remains failed and its invocation consumed. The proposal below is the approved scope.
 

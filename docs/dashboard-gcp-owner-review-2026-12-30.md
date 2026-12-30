@@ -1,5 +1,17 @@
 # Owner review packet
 
+Current hold — December 30: PR #167 is merged at `8e34518`; its push CI has
+49 passes and one repeated notebook readiness failure. Both failed artifacts
+report complete cleanup. The protected evidence-verification invocation remains
+unused. [PR #168 and revised candidate review](pyarrow-maintenance-diagnostic-candidate-review-2026-12-30.md)
+add test-only active failure capture. The instrumented notebook attempt passes
+with complete cleanup, without reproducing or resolving the earlier failure.
+All 50 candidate checks and all 12 PR workflows pass. A revised verifier commit requires an owner decision;
+no new invocation or budget increase is requested. Actual staging review remains
+separate. Production exposure and full DASH-006 acceptance remain open.
+
+Earlier checkpoints retain their original scope.
+
 Current decision: the owner approved PR167 and one protected10-minute verification
 of retained evidence. The reviewed tree merged at8e34518. [Receipt](
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-owner-merge-receipt.json).
