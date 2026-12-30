@@ -10,7 +10,8 @@ local-only `--bundle` behavior on its default signing-config path.
 [PR167 exact code/recovery review](../../../pyarrow-maintenance-recovery-review-2026-12-30.md)
 prepares the correction and a protected10-minute recovery of this one immutable
 evidence set without cloud credentials or image/build/push/signing operations.
-89 local tests pass; fresh CI and named merge/new-invocation approval are pending.
+89 local tests and all50 exact-head CI checks pass; named merge/new-invocation
+approval is pending. The actual Ubuntu verifier controls pass with none skipped.
 All14 prior registry references remain unchanged; new candidate/signature storage
 has aUSD0.124/month upper estimate, within the existing allowance. Production
 exposure and full acceptance remain open; preceding running states are historical.

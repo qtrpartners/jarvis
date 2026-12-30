@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-12-30T17:51:53.800346+00:00",
+  "head": "2771b35cfe03d18ae5d26d3a8c2443f28de7683b",
+  "tree": "448d1b440eb88a0e5ffe4ad45adb6454ca67c8b0",
+  "base": "7e861cb9d35f0b849642ba58662c138eca64f464",
+  "all50_checks_pass": true,
+  "no_rejected_workflow_record_observed": true,
+  "actual_required_ubuntu_cli_controls": "pass;10 tests including5 real controls",
+  "local_focused_tests_passed": 89,
+  "original_publication_result": "failure; consumed; no retry",
+  "new_recovery_execution": "not authorized or started",
+  "proposed_recovery_minutes": 10,
+  "cloud_credentials_or_image_operations": false,
+  "proposed_budget_increase": false,
+  "production_deployment": false
+}

@@ -5,8 +5,8 @@ after earlier gates passed. The correct retained bundle verifies locally, but
 the failed producer is not an accepted publication. [PR167 code and recovery
 review](pyarrow-maintenance-recovery-review-2026-12-30.md) prepares strict retained-
 bundle verification and one protected10-minute metadata recovery, without new
-cloud/image operations or budget increases. CI and exact merge/new-invocation
-approval are pending. Production remediation and full DASH-006 acceptance remain
+cloud/image operations or budget increases. All50 exact-head CI checks pass;
+exact merge/new-invocation approval is pending. Production remediation and full DASH-006 acceptance remain
 open. The original invocation is consumed; earlier running states are historical.
 
 Current publication state: the owner-approved repair is merged at7e861cb with its

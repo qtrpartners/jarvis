@@ -7,7 +7,7 @@ production deployment exists. The invocation is consumed and was not retried.
 [PR167 and frozen recovery review](pyarrow-maintenance-recovery-review-2026-12-30.md)
 fix the confirmed local-bundle/registry-location mismatch and prepare a protected
 10-minute verification of retained metadata, with no image/GCP operations.
-89 local focused tests pass; fresh CI is running. Code integration/new recovery
+89 local focused tests and all50 exact-head CI checks pass. Code integration/new recovery
 invocation need named approval after CI; budgets stayUSD8/USD1 monthly, with no
 increase. All14 prior registry references are preserved. Production exposure,
 client cells/held Windows and full owner acceptance remain open. Earlier states

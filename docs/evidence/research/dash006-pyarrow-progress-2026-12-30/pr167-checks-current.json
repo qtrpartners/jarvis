@@ -1,7 +1,8 @@
 {
   "baseRefName": "main",
+  "baseRefOid": "7e861cb9d35f0b849642ba58662c138eca64f464",
   "headRefOid": "2771b35cfe03d18ae5d26d3a8c2443f28de7683b",
-  "isDraft": true,
+  "isDraft": false,
   "mergeable": "MERGEABLE",
   "number": 167,
   "state": "OPEN",
@@ -218,16 +219,6 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142065/job/163448936512",
-      "name": "Linux two-user notebook isolation and recovery",
-      "startedAt": "2026-12-30T17:37:10Z",
-      "status": "IN_PROGRESS",
-      "workflowName": "research tenancy"
-    },
-    {
-      "__typename": "CheckRun",
       "completedAt": "2026-12-30T17:37:54Z",
       "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142129/job/163448936638",
@@ -275,6 +266,16 @@
       "startedAt": "2026-12-30T17:37:10Z",
       "status": "COMPLETED",
       "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T17:43:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142065/job/163448936512",
+      "name": "Linux two-user notebook isolation and recovery",
+      "startedAt": "2026-12-30T17:37:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research tenancy"
     },
     {
       "__typename": "CheckRun",
@@ -388,16 +389,6 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142083/job/163448936226",
-      "name": "Linux managed dashboard native slice",
-      "startedAt": "2026-12-30T17:37:10Z",
-      "status": "IN_PROGRESS",
-      "workflowName": "research integration"
-    },
-    {
-      "__typename": "CheckRun",
       "completedAt": "2026-12-30T17:37:23Z",
       "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142959/job/163448938768",
@@ -408,22 +399,32 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142083/job/163448936144",
-      "name": "Linux Chrome managed dashboard native slice",
+      "completedAt": "2026-12-30T17:49:30Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142083/job/163448936226",
+      "name": "Linux managed dashboard native slice",
       "startedAt": "2026-12-30T17:37:10Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "research integration"
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2026-12-30T17:50:26Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142083/job/163448936144",
+      "name": "Linux Chrome managed dashboard native slice",
+      "startedAt": "2026-12-30T17:37:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T17:47:27Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142083/job/163448936326",
       "name": "Linux Firefox managed dashboard native slice",
       "startedAt": "2026-12-30T17:37:10Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "research integration"
     },
     {
@@ -468,32 +469,32 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2026-12-30T17:46:47Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142959/job/163450536640",
       "name": "centralized validation / image-test (gcp)",
       "startedAt": "2026-12-30T17:39:50Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "ci"
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2026-12-30T17:45:37Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142959/job/163450536670",
       "name": "centralized validation / image-test (aws)",
       "startedAt": "2026-12-30T17:39:51Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "ci"
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2026-12-30T17:46:12Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52804142959/job/163450536765",
       "name": "centralized validation / image-test (azure)",
       "startedAt": "2026-12-30T17:39:50Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "ci"
     },
     {
@@ -508,5 +509,5 @@
     }
   ],
   "url": "https://github.com/qtrpartners/jarvis/pull/167",
-  "observed_at": "2026-12-30T17:43:09.835685+00:00"
+  "observed_at": "2026-12-30T17:51:53.800346+00:00"
 }

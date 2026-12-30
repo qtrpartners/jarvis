@@ -44,9 +44,15 @@ remain enabled. This diagnosis does not turn the failed producer into a pass.
   job, and add context lint for both manual workflows.89 local focused tests and
   Ruff/actionlint/YAML/action-pin/shell checks pass. The [exact-head CI receipt](
   evidence/research/dash006-pyarrow-progress-2026-12-30/pr167-checks-current.json)
-  is still in progress. The [actual Ubuntu verifier gate](
+  now records all50 checks passing at the exact reviewed head. The [actual Ubuntu verifier gate](
   evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-ci-verifier-controls.json)
   passes all10 tests, including the five required real-CLI controls.
+
+[Final readiness receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-review-readiness.json)
+records the exact source/tree/base and no rejected workflow for this head.
+Technical recommendation: ready for the named exact-head integration and single
+verification-invocation decision below. No merge or recovery execution is granted
+by these passing checks.
 
 The recovery job has only GitHub read permissions, no OIDC permission, cloud
 credentials, image access, build, push, signing or deployment. It emits a distinct
