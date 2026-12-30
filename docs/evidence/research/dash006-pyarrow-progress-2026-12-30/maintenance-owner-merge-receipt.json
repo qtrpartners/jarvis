@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-12-30T15:30:31.371297+00:00",
+  "decision": {
+    "owner": "Joshua Myers",
+    "answer": "approvedr",
+    "context": "Approval of both exact-head merges requested in the previous turn",
+    "review_commit": "74e63a7",
+    "scope": "PR164 and PR165 integration only",
+    "publication": false,
+    "deployment": false,
+    "resource_start": false,
+    "full_dashboard_acceptance": false
+  },
+  "merges": [
+    {
+      "number": 164,
+      "url": "https://github.com/qtrpartners/jarvis/pull/164",
+      "approved_head": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+      "target": "maintenance/production-dfdfd15",
+      "merge_commit": "86f4f25371154ec4eb27a19b4f4d6df6b39e6902",
+      "merged_at": "2026-12-30T15:27:24Z",
+      "merged_by": "joshuamyers22"
+    },
+    {
+      "number": 165,
+      "url": "https://github.com/qtrpartners/jarvis/pull/165",
+      "approved_head": "f815cb87f66a0d25c35c8c11dc78e70f0f3478b1",
+      "target": "main",
+      "merge_commit": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+      "merged_at": "2026-12-30T15:27:34Z",
+      "merged_by": "joshuamyers22"
+    }
+  ]
+}

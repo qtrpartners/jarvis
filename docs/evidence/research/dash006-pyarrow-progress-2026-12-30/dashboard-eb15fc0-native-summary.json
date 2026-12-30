@@ -1,0 +1,461 @@
+{
+  "observed_at": "2026-12-30T15:30:31.371297+00:00",
+  "source_head": "eb15fc0603eafd7d1b74e765103ba15112fb6ae6",
+  "actual_ci_merge": "86007f57e704cd2f20682be843c397b83e8c92c1",
+  "integration_run": 52773678368,
+  "cases": [
+    {
+      "artifact": "rex008-dashboard-chrome-86007f57e704cd2f20682be843c397b83e8c92c1",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "693d6f8237eecbec2ed57820429487e7356c0e039cc2be648b2cad98a9800c37",
+      "reports": [
+        {
+          "file": "dashboard-native-load.json",
+          "sha256": "5839d91d9b1f1847c69c3f98d2e78eb32eff9cd22fa59867b717cae45c31a471",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "chrome",
+            "browser_version": "159.0.8154.112",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "load_qualification": {
+            "scope": "functional",
+            "performance_qualified": false,
+            "warm_p95_target_seconds": 2,
+            "capacity_minimum_cpus": 16,
+            "capacity_minimum_memory_bytes": 64424509440
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-native-slice.json",
+          "sha256": "d87a599bf7de9e7e3e75ad10aa8830755810b994b3a77c91ff3612fa4c9447b5",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "chrome",
+            "browser_version": "159.0.8154.112",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "owner_http_update_and_rollback_reopen_both_viewers": true,
+          "publish_native_sessions_denied": true,
+          "rollback_native_sessions_denied": true,
+          "load_qualification": {
+            "scope": null,
+            "performance_qualified": false
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-release-transaction.json",
+          "sha256": "74a89e8316d791bf463a932a03994243c07ae13d907640388b3fb257900a7deb",
+          "qualified_release_transaction": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "owned_candidate_containers_remaining": 0,
+          "projected_credentials_remaining": 0,
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1"
+        }
+      ]
+    },
+    {
+      "artifact": "rex008-dashboard-chromium-86007f57e704cd2f20682be843c397b83e8c92c1",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "e9820ca471e9f191ea33fff7f8f9151a3dd3c0afa7378b96ab8093f37593bd58",
+      "reports": [
+        {
+          "file": "dashboard-native-load.json",
+          "sha256": "2668b28d4a2c3a52e58deb0164240d86c0d108d1039f249566f1386465fd64f3",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "chromium",
+            "browser_version": "145.0.7632.6",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "load_qualification": {
+            "scope": "functional",
+            "performance_qualified": false,
+            "warm_p95_target_seconds": 2,
+            "capacity_minimum_cpus": 16,
+            "capacity_minimum_memory_bytes": 64424509440
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-native-slice.json",
+          "sha256": "215400667ec89eda20e18e3dd40d77e244f87d849c9e99c851fab9bcbd063786",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "chromium",
+            "browser_version": "145.0.7632.6",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "owner_http_update_and_rollback_reopen_both_viewers": true,
+          "publish_native_sessions_denied": true,
+          "rollback_native_sessions_denied": true,
+          "load_qualification": {
+            "scope": null,
+            "performance_qualified": false
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-release-transaction.json",
+          "sha256": "c1e867a972d72c886dcdf0ff5ad30bd8bc5ddba11acee28844be6d6225870c67",
+          "qualified_release_transaction": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "owned_candidate_containers_remaining": 0,
+          "projected_credentials_remaining": 0,
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1"
+        }
+      ]
+    },
+    {
+      "artifact": "rex008-dashboard-firefox-86007f57e704cd2f20682be843c397b83e8c92c1",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "b89dd8297f8c22af0185fa192dd7d077a110714e876dbf4dd2aaf9eac8f4613a",
+      "reports": [
+        {
+          "file": "dashboard-native-load.json",
+          "sha256": "deb639b09840b58789a3ed3858259348c2006694968b18edd7bd13dc92322c54",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "firefox",
+            "browser_version": "146.0.1",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "load_qualification": {
+            "scope": "functional",
+            "performance_qualified": false,
+            "warm_p95_target_seconds": 2,
+            "capacity_minimum_cpus": 16,
+            "capacity_minimum_memory_bytes": 64424509440
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-native-slice.json",
+          "sha256": "5ad2bb48100ecf08e0cf194b12d3cd9c8c26d1a545649b69912918c09a25ea37",
+          "qualified_slice": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "browser_transport": {
+            "kind": "owned Linux network namespace",
+            "global_browser_preferences_changed": false,
+            "owned_namespace_removed": true,
+            "owned_link_removed": true
+          },
+          "client": {
+            "browser": "firefox",
+            "browser_version": "146.0.1",
+            "os": "Linux",
+            "os_release": "7.0.0-1020-azure",
+            "os_version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+            "architecture": "x86_64",
+            "native_safari": false,
+            "provider_acceptance": false
+          },
+          "cleanup": {
+            "containers": 0,
+            "networks": 0,
+            "home_images": 0,
+            "errors": []
+          },
+          "owner_http_update_and_rollback_reopen_both_viewers": true,
+          "publish_native_sessions_denied": true,
+          "rollback_native_sessions_denied": true,
+          "load_qualification": {
+            "scope": null,
+            "performance_qualified": false
+          },
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1",
+          "harness": {
+            "git_revision": "86007f57e704cd2f20682be843c397b83e8c92c1",
+            "dirty": false,
+            "files": {
+              "tests/test_dashboard/browser_runtime.py": "abc668d374c6a6dcca45a5951472b7f1c86beba60733ce2e562dc54d2b3d9de2",
+              "tests/test_dashboard/network_namespace.py": "289f0c902eba60724f34212f057e29bc6628f6c2d0e01395e7eb72573965c733",
+              "tests/test_dashboard/safari_probe.py": "5ffbdb5f279faf56b71b67293248469f4555cfcbde666682f07545206f9b90de",
+              "tests/test_dashboard/test_run_mode.py": "f3b7eef58f7e963474f94cbe963945f195f01edacf4c2f205966cea32d113071",
+              "tests/test_dashboard/test_linux.py": "da9d7e4fe2ec70480ab1335387cdc7e09149f1bb9fbafa7977f9d7feba6781fd",
+              "tests/test_dashboard/load_browser.py": "2778b8fcbd89f786122f4d4ae4a6eca89f732289ad6a332264d7147cece74ec4",
+              "tests/test_dashboard/load_diagnostics.py": "4e3cabfd826bb9b6e0f5917ba6b647f1869b30d623c4e1d8686049c135909203",
+              "tests/test_dashboard/load_qualification.py": "fb5afdd901cdf5c791e128d3971198ff6589d9f5a2136191de0d1b21f099a936",
+              "tests/test_dashboard/navigation_probe.py": "043aa55e0174a44244b44ffcaf1d98f30705b741ba3176448e9aa80d61f1213a",
+              "tests/test_dashboard/navigation_hub.py": "a59c9dffced72765630ade01607401233eebce3e9449dad72964b4d6f8767f95"
+            }
+          }
+        },
+        {
+          "file": "dashboard-release-transaction.json",
+          "sha256": "11a62c5f591c2ac564f4a519388935ea7bd0982a1cd397f3187161ab75a904ab",
+          "qualified_release_transaction": true,
+          "service_acceptance": false,
+          "provider_acceptance": false,
+          "owned_candidate_containers_remaining": 0,
+          "projected_credentials_remaining": 0,
+          "profile": {
+            "profile": "core",
+            "cloud": "gcp",
+            "architecture": "amd64",
+            "policy_hash": "4d8b8fc0f811149806bd3997877c22894c2a831b98dde9efdd91deacace46981",
+            "lock_hash": "1d2917ce6816078aa7ceaadd5ec8635c77b5a1a14d0613224c32a7d90972dc60"
+          },
+          "pyarrow": "26.0.1"
+        }
+      ]
+    }
+  ],
+  "exported_image_artifact": [
+    {
+      "id": 18251217154,
+      "name": "qualification-gcp-core-86007f57e704cd2f20682be843c397b83e8c92c1",
+      "size_in_bytes": 919973767,
+      "digest": "sha256:dd63753f2c2d8b95324397922c196faade5072d3bad840b3d448a808a00c1ba3",
+      "expired": false
+    }
+  ],
+  "image_archive_downloaded_or_loaded": false,
+  "temporary_export_label_removed": true,
+  "scope": "Dated Linux functional CI; no production capacity, macOS, Safari or private-GCP acceptance"
+}

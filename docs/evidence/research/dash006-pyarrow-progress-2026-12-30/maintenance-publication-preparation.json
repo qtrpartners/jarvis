@@ -1,0 +1,49 @@
+{
+  "observed_at": "2026-12-30T15:33:09.071933+00:00",
+  "builder": {
+    "commit": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+    "tree": "9cd229d2b56f5351bebdbb5d02ffaabcb361d629",
+    "matches_reviewed_pr165_tree": true
+  },
+  "merged_backport_tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+  "repository_visibility": "public",
+  "registry": {
+    "format": "DOCKER",
+    "mode": "STANDARD_REPOSITORY",
+    "name": "projects/qtr-jarvis-stage/locations/us-central1/repositories/research",
+    "vulnerabilityScanningConfig": {
+      "enablementState": "SCANNING_DISABLED",
+      "enablementStateReason": "API containerscanning.googleapis.com is not enabled.",
+      "lastEnableTime": "2026-12-19T12:57:09.449163117Z"
+    }
+  },
+  "cache_usage": {
+    "full_name": "qtrpartners/jarvis",
+    "active_caches_size_in_bytes": 10714625334,
+    "active_caches_count": 153
+  },
+  "cache_storage_limit": {
+    "max_cache_size_gb": 10
+  },
+  "proposed_budget_usd": 8,
+  "proposed_retained_candidate_storage_usd_per_month": 1,
+  "billing_hard_cap": false,
+  "publication_authorized": false,
+  "publication_dispatched": false,
+  "cost_model": {
+    "image_raw_ceiling_gib": 8,
+    "storage_allowance_gib": 9,
+    "registry_usd_per_gib_hour": 0.000136986,
+    "first_30day_storage_usd": 0.88766928,
+    "three_full_image_downloads_gib": 24,
+    "conservative_internet_usd_per_gib": 0.23,
+    "transfer_reserve_usd": 5.5200000000000005,
+    "first_30day_modeled_total_usd": 6.40766928
+  },
+  "pricing_sources": [
+    "https://cloud.google.com/artifact-registry/pricing",
+    "https://cloud.google.com/vpc/network-pricing",
+    "https://cloud.google.com/artifact-analysis/pricing",
+    "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+  ]
+}

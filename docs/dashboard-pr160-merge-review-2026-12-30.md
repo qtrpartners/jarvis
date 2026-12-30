@@ -1,5 +1,14 @@
 # PR160 technical merge review
 
+Latest observation after15:27 UTC: PR160eb15fc0 has all50 checks passing.
+[Actual native-suite summary](evidence/research/dash006-pyarrow-progress-2026-12-30/dashboard-eb15fc0-native-summary.json)
+records each Linux browser's8 passing tests, confirmed network-change POST
+regression and clean owned-resource cleanup. The artifacts identify the actual
+CI merge86007f5 separately from the reviewed PR head. These are dated Linux
+functional results; patched macOS/Safari/private-GCP qualification remains open.
+PR164/PR165's approved merges are complete; production publication/remediation
+and PR160 merge/full acceptance remain separate pending decisions.
+
 Latest status — December30 after15:00 UTC: PR160eb15fc0 has47 checks passing and
 three native dashboard checks running. It includes PyArrow26.0.1 and subsequent
 test-only kernel-survival/network-isolation changes. PR163's approved source

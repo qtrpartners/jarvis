@@ -1,5 +1,14 @@
 # Owner review packet
 
+Latest integration decision: the owner-approved PR164/PR165 merges are complete.
+[Receipts](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json).
+Exact merged-main CI is running; the [publication invocation review](
+pyarrow-maintenance-publication-run-review-2026-12-30.md) is a separate pending
+budget/dispatch decision. PR160eb15fc0 has all50 checks passing, with three
+actual Linux functional browser suites and verified task cleanup. Production
+remediation, patched macOS/Safari/private-GCP qualification and held/missing
+native cells remain open. No publication, deployment or full acceptance occurs.
+
 Latest security/integration status — December30 after15:00 UTC: PR163's approved
 source patch is merged and GitHub source alert245 is fixed. Production repair is
 still required. [PR164/PR165 exact-head review](pyarrow-maintenance-merge-review-2026-12-30.md)

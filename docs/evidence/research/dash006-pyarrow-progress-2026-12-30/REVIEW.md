@@ -1,5 +1,21 @@
 # Patched baseline and production exposure checkpoint
 
+Latest checkpoint after15:27 UTC: PR164 and PR165 are owner-approved and merged
+at86f4f25 andc30b5f2. [Receipt](maintenance-owner-merge-receipt.json).
+The main publisher's new CI is running; no publication is approved or dispatched.
+The [one-run review](../../../pyarrow-maintenance-publication-run-review-2026-12-30.md)
+freezes the builder/source, runtime/size bounds and proposed separate spending/
+continuing retention allowance. PR160eb15fc0 now has all50 checks passing.
+[Actual native artifacts](dashboard-eb15fc0-native-summary.json) confirm8 tests
+passing without skips/errors in each Linux Chromium/Chrome/Firefox suite,
+including the in-flight POST during a host bridge change. Current harness hashes
+match; actual CI merge86007f5 is recorded separately from PR headeb15fc0. Each
+functional report records clean task namespace/link/container cleanup. These
+dated functional results are not capacity, macOS or private-GCP acceptance.
+The temporary image-export opt-in label is removed; the exact exported archive's
+identity is retained, but the archive has not been downloaded or loaded.
+Prior checkpoint statements below are historical.
+
 Current checkpoint, December30 after 15:00 UTC: the owner-approved PR163 head
 db3915a merged at22c6a52; GitHub source alert245 is fixed, without dismissal.
 [Receipt](pr163-owner-merge-receipt.json). Production exposure remains open.

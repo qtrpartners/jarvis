@@ -388,16 +388,6 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773678368/job/163344613535",
-      "name": "Linux managed dashboard native slice",
-      "startedAt": "2026-12-30T14:48:31Z",
-      "status": "IN_PROGRESS",
-      "workflowName": "research integration"
-    },
-    {
-      "__typename": "CheckRun",
       "completedAt": "2026-12-30T14:48:40Z",
       "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773679168/job/163344624671",
@@ -408,22 +398,32 @@
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773678368/job/163344613435",
-      "name": "Linux Chrome managed dashboard native slice",
-      "startedAt": "2026-12-30T14:48:30Z",
-      "status": "IN_PROGRESS",
+      "completedAt": "2026-12-30T15:08:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773678368/job/163344613535",
+      "name": "Linux managed dashboard native slice",
+      "startedAt": "2026-12-30T14:48:31Z",
+      "status": "COMPLETED",
       "workflowName": "research integration"
     },
     {
       "__typename": "CheckRun",
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2026-12-30T15:07:42Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773678368/job/163344613435",
+      "name": "Linux Chrome managed dashboard native slice",
+      "startedAt": "2026-12-30T14:48:30Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-30T15:05:37Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/52773678368/job/163344613357",
       "name": "Linux Firefox managed dashboard native slice",
       "startedAt": "2026-12-30T14:48:31Z",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "research integration"
     },
     {
@@ -508,5 +508,5 @@
     }
   ],
   "url": "https://github.com/qtrpartners/jarvis/pull/160",
-  "observed_at": "2026-12-30T15:01:39.057035+00:00"
+  "observed_at": "2026-12-30T15:30:31.371297+00:00"
 }

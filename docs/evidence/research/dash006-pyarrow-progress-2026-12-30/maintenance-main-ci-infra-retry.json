@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-12-30T15:34:00.709845+00:00",
+  "head": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+  "workflow_run": 52780768449,
+  "failed_job": 163368792837,
+  "name": "host CLI (macos-15-intel)",
+  "failed_step": "uv sync --frozen --extra dev",
+  "failure": "Request to https://pypi.org/simple/hatchling/ failed after 3 retries in48.1 seconds: connection timed out",
+  "tests_reached": false,
+  "action": "One targeted exact-commit job retry requested; no code, dependency, threshold, runner or protection change",
+  "retry_result": "pending",
+  "publication_authorized": false
+}

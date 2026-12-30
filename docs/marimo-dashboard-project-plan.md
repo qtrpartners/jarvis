@@ -1,5 +1,19 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — December30 after15:27 UTC: the owner-approved PR164 and
+PR165 merges are complete at86f4f25/c30b5f2, respectively. Their [merge receipts](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json)
+grant no publication or deployment. Exact merged-main CI is running. The
+[bounded publication review](pyarrow-maintenance-publication-run-review-2026-12-30.md)
+freezes both sources and exposes continuing registry storage costs for the next
+separate decision. PR160eb15fc0 now has all50 checks passing. Three actual Linux
+browser suites each pass8 tests, including the network-change POST regression,
+with task namespaces/links and containers cleaned. [Native evidence summary](
+evidence/research/dash006-pyarrow-progress-2026-12-30/dashboard-eb15fc0-native-summary.json).
+These are dated functional CI results, not production capacity or new patched
+macOS/Safari/private-GCP passes. Production exposure, held Windows, remaining
+native cells and full owner acceptance remain open. Earlier checkpoints follow.
+
 Current checkpoint — December30 after15:00 UTC: PR163's owner-approved source
 repair merged at22c6a52 and GitHub marks source alert245 fixed, without dismissal.
 Production exposure is still open. [PR164b36741c and PR165f815cb8](
