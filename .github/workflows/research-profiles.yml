@@ -90,3 +90,63 @@ jobs:
         run: |
           uv sync --frozen --extra dev --extra gcp --no-install-package ray
           uv run --frozen pytest -q tests/test_ctl/test_managed_session_live.py
+
+      - name: Export the tested GCP core image for labelled qualification
+        if: >-
+          github.event_name == 'pull_request' && matrix.cloud == 'gcp' &&
+          matrix.profile == 'core' &&
+          contains(github.event.pull_request.labels.*.name, 'qualification-image')
+        env:
+          CANDIDATE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import resource, shutil, subprocess
+          from pathlib import Path
+          size = int(subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Size}}', 'profile:ci']))
+          assert shutil.disk_usage('.').free >= size + 2 * 1024**3, 'Insufficient export disk reserve'
+          Path('.runtime/qualification-image').mkdir(parents=True, exist_ok=True)
+          resource.setrlimit(resource.RLIMIT_FSIZE, (4 * 1024**3, 4 * 1024**3))
+          subprocess.run(['bash', '-o', 'pipefail', '-c',
+                          'docker save profile:ci | gzip -1 > .runtime/qualification-image/gcp-core.tar.gz'],
+                         check=True)
+          PY
+          python - <<'PY'
+          import hashlib, json, os, subprocess, tomllib
+          from pathlib import Path
+          root = Path('.runtime/qualification-image')
+          archive = root / 'gcp-core.tar.gz'
+          assert 0 < archive.stat().st_size <= 4 * 1024**3, 'Export archive exceeds 4 GiB'
+          digest = hashlib.sha256()
+          with archive.open('rb') as stream:
+              for block in iter(lambda: stream.read(1024 * 1024), b''):
+                  digest.update(block)
+          image = json.loads(subprocess.check_output(['docker', 'image', 'inspect', 'profile:ci']))[0]
+          profile = json.loads(Path('.runtime/profile-evidence/runtime-profile.json').read_text())
+          lock = hashlib.sha256(Path('uv.lock').read_bytes()).hexdigest()
+          packages = tomllib.loads(Path('uv.lock').read_text())['package']
+          arrow = next(p['version'] for p in packages if p['name'] == 'pyarrow')
+          assert profile['lock_hash'] == lock and profile['inventory']['pyarrow'] == arrow
+          (root / 'manifest.json').write_text(json.dumps({
+              'schema_version': 1, 'candidate_head': os.environ['CANDIDATE_HEAD'],
+              'checkout_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'checkout_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'image_id': image['Id'], 'architecture': image['Architecture'],
+              'cloud': 'gcp', 'profile': 'core', 'lock_sha256': lock,
+              'inventory_sha256': profile['inventory_hash'],
+              'archive_sha256': digest.hexdigest(), 'archive_bytes': archive.stat().st_size,
+          }, sort_keys=True) + '\n')
+          PY
+
+      - name: Retain the opt-in tested GCP image for one day
+        if: >-
+          github.event_name == 'pull_request' && matrix.cloud == 'gcp' &&
+          matrix.profile == 'core' &&
+          contains(github.event.pull_request.labels.*.name, 'qualification-image')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: qualification-gcp-core-${{ github.sha }}
+          path: .runtime/qualification-image/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
