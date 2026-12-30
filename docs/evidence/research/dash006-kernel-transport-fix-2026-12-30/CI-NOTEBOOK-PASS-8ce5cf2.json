@@ -1,0 +1,42 @@
+{
+  "head": "8ce5cf2de1befe56d65e187e9a120fcb8e3bbf53",
+  "run": 52846707351,
+  "job": 163593775745,
+  "artifact": 18281420298,
+  "source_sha": "834695653f306b4aff62509213263f85542df425",
+  "qualified": true,
+  "negative_checks": {
+    "peer_route_token_and_revoke_denied": true,
+    "peer_network_and_metadata_denied": true,
+    "home_and_scratch_enospc": true,
+    "native_pid_exhaustion_enforced": true,
+    "explicit_selected_source_grants_and_cas": true,
+    "failed_provision_removes_secrets_and_keeps_charge_and_peer": true,
+    "missing_mount_stops_only_owner_and_recovers": true,
+    "revocation_stops_peer_and_invalidates_tokens": true,
+    "fresh_login_after_revocation_denied": true
+  },
+  "lifecycle": {
+    "private_home_remounted": true,
+    "source_saves_extend_idle_with_private_home": true,
+    "restart_kept_session_and_deadline": true,
+    "same_kernel_and_state_survived_restart": true,
+    "watchdog_ttl_without_hub": true,
+    "native_cpu_throttling_observed": true,
+    "idle_expiry": true,
+    "authority_loss_stops_server_and_denies_admission": true,
+    "concurrency_released_charges_retained": true,
+    "credential_bundles_removed": true
+  },
+  "kernel_transport": {
+    "reconnect_before_execute": 0,
+    "ready_after_reconnect": 0
+  },
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_networks": 0,
+    "remaining_home_images": 0,
+    "errors": []
+  },
+  "provider_acceptance": false
+}

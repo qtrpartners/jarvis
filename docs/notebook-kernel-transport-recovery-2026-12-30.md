@@ -54,3 +54,22 @@ budget. Both task servers/kernels and their isolated containers are removed.
 Fresh exact-head CI remains required before source-only merge approval. These
 local results do not qualify Safari/private-GCP clients, production capacity,
 physical recovery, production deployment or full DASH-006 acceptance.
+
+## Subsequent CI boundary
+
+At8ce5cf2, the actual native notebook job passes its full lifecycle, quota,
+revocation, retained-kernel restart and recovery checks with complete cleanup.
+Its transport counters are zero: this particular CI attempt did not need a
+replacement. The three natural recoveries above were observed in the Linux
+component reproduction. [Actual notebook result](evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-NOTEBOOK-PASS-8ce5cf2.json).
+
+The same CI set has a separate collaboration restore409 before invoking the
+kernel helper. Its exact cause is not established; no restore behavior change or
+retry bypass is proposed. A test-only Hub wrapper preserves the original
+decorated handler and exception, and records only a whitelisted stage, exception
+category and SQLSTATE on409. A failure-only scoped metadata query records the
+document epoch/state and session-status counts, without notebook/backup contents
+or arbitrary exception text. Three diagnostic controls pass; combined focused
+validation is25 tests. The next full CI run is instrumented for this separate
+failure; a passing repeat would not prove its cause was fixed.
+[Retained collaboration failure](evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-COLLABORATION-BLOCK-8ce5cf2.json).
