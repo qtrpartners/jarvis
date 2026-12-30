@@ -1,0 +1,47 @@
+{
+  "observed_at": "2026-12-30T18:49:57.127934+00:00",
+  "owner": "Joshua Myers",
+  "answer": "approved",
+  "approved_review_commit": "709af5bb8cc5d4599b8d5ec6397fdd9be9b3a138",
+  "approved_review": "docs/pyarrow-maintenance-diagnostic-candidate-review-2026-12-30.md",
+  "pull_request": 168,
+  "approved_head": "6880730ab585e0b225e85757acd83bee47cf6e44",
+  "approved_tree": "b8659f025d0d04eea873144368a16e9d4ad1a24d",
+  "approved_base": "8e34518dfb93214b8da446a6d3f9bb9853af945f",
+  "merge": {
+    "commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+    "merged_at": "2026-12-30T18:48:18Z",
+    "merged_by": "joshuamyers22",
+    "tree_matches_reviewed_head": true,
+    "administrator_bypass": false
+  },
+  "approved_recovery": {
+    "existing_unused_invocations": 1,
+    "new_invocations": 0,
+    "verifier_commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+    "workflow": "maintenance-recovery.yml",
+    "hard_stop_minutes": 10,
+    "original_producer_run": 52795592386,
+    "input_artifact": 18260458255,
+    "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+    "initial_budget_usd": 8,
+    "retained_candidate_storage_usd_per_month": 1,
+    "budget_increase": false,
+    "cloud_credentials": false,
+    "image_access": false,
+    "rebuild": false,
+    "push": false,
+    "signing": false,
+    "deployment": false,
+    "automatic_retry": false
+  },
+  "conditions": [
+    "All50 exact merged-main checks pass",
+    "Complete12 push-workflow set succeeds",
+    "Main/tree/source/protection/input unchanged",
+    "Actual named staging approval remains separate and required"
+  ],
+  "original_notebook_failure_root_cause": "Unclassified; no repair claimed",
+  "recovery_dispatched": false,
+  "invocation_consumed": false
+}

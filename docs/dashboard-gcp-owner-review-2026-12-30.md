@@ -1,5 +1,14 @@
 # Owner review packet
 
+Current checkpoint — December 30 after 18:48 UTC: the owner approved PR #168
+and moving the existing unused verification invocation to its resulting merge.
+It merged normally at `3de573c` with the exact reviewed tree. [Merge receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-diagnostic-owner-merge-receipt.json).
+Merged-main CI is running; the single protected 10-minute verification remains
+unused pending all 50 checks, all 12 push workflows and source/protection/input
+gates. Actual named staging review remains separate. Budgets are unchanged.
+The earlier notebook failure remains unclassified; production exposure and full
+DASH-006 acceptance remain open.
+
 Current hold — December 30: PR #167 is merged at `8e34518`; its push CI has
 49 passes and one repeated notebook readiness failure. Both failed artifacts
 report complete cleanup. The protected evidence-verification invocation remains
