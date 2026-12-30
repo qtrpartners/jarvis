@@ -9,6 +9,13 @@ from urllib.parse import urlsplit, urlunsplit
 from tests.test_workspaces.kernel_readiness import KernelReadiness
 
 failure_observer = ContextVar("native_kernel_failure_observer", default=None)
+transport_observer = ContextVar("native_kernel_transport_observer", default=None)
+
+
+def record_transport(event):
+    observer = transport_observer.get()
+    if observer is not None:
+        observer(event)
 
 
 def capture_failure(server, token, kernel):

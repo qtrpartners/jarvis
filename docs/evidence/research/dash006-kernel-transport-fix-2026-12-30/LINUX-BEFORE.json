@@ -1,0 +1,45 @@
+{
+  "observed_at": "2026-12-30T21:47:20.371178+00:00",
+  "scope": "Local Linux ARM64 kernel transport; not full Hub/provider/patched-image qualification",
+  "image": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "matching_locked_package_versions": {
+    "jupyter-server": "2.21.1",
+    "jupyter-client": "8.10.0",
+    "ipykernel": "7.3.0",
+    "pyzmq": "27.2.0",
+    "websocket-client": "1.9.2"
+  },
+  "limits": {
+    "cpus": 1,
+    "memory": "1GiB",
+    "pids": 128,
+    "network": "none; container loopback only",
+    "root_filesystem": "read-only",
+    "tmpfs": "256MiB"
+  },
+  "cloud_resource_start": false,
+  "host_proxy_trust_dns_changes": false,
+  "attempts": 299,
+  "passes": 298,
+  "failures": [
+    {
+      "cycle": 82,
+      "connection": 1,
+      "pass": false,
+      "seconds": 45.16,
+      "error": "native kernel readiness exceeded its budget: {\"connections\": 1, \"execution_state\": \"idle\", \"kernel_http_status\": 200, \"readiness\": \"probes=22, shell=False, iopub=True, matched_parents=0, messages={'iopub/status': 3}\"}",
+      "fresh": {
+        "connected": true,
+        "shell_reply": true,
+        "control_reply": true,
+        "readiness": "probes=2, shell=True, iopub=True, matched_parents=5, messages={'control/kernel_info_reply': 1, 'iopub/status': 12, 'shell/kernel_info_reply': 1}",
+        "elapsed_seconds": 0.042
+      }
+    }
+  ],
+  "recovered_attempts": [],
+  "seconds": 155.22,
+  "task_kernels_deleted": true,
+  "task_server_stopped": true,
+  "container_removed": true
+}
