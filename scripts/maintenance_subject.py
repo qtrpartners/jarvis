@@ -93,6 +93,29 @@ def named_approval(approvals: list, environment: str) -> None:
     )
 
 
+def require_complete_ci(commit: str) -> None:
+    runs = api(f"{BASE}/actions/runs?branch=main&event=push&per_page=100&head_sha={commit}")[
+        "workflow_runs"
+    ]
+    recovery.validate_push_ci(runs, commit)
+    jobs = []
+    for run in runs:
+        result = api(f"{BASE}/actions/runs/{run['id']}/jobs?per_page=100")
+        require(
+            result.get("total_count") == len(result.get("jobs", [])) and len(result["jobs"]) < 100,
+            "CI job set is incomplete or excessive",
+        )
+        jobs.extend(result["jobs"])
+    require(
+        len(jobs) == 50
+        and len({job.get("id") for job in jobs}) == 50
+        and all(
+            job.get("status") == "completed" and job.get("conclusion") == "success" for job in jobs
+        ),
+        "All50 exact-main CI jobs must pass without skips",
+    )
+
+
 def unpack_archive(data: bytes, target: Path, *, names: set | None = None) -> None:
     require(not target.exists() and not target.is_symlink(), "Artifact target already exists")
     require(0 < len(data) <= 64 * 1024**2, "Artifact download exceeds budget")
@@ -297,12 +320,7 @@ def guard(workflow: str, environment: str | None = None) -> None:
         "Untrusted maintenance dispatcher",
     )
     require(api(f"{BASE}/git/ref/heads/main")["object"]["sha"] == commit, "Main changed")
-    recovery.validate_push_ci(
-        api(f"{BASE}/actions/runs?branch=main&event=push&per_page=100&head_sha={commit}")[
-            "workflow_runs"
-        ],
-        commit,
-    )
+    require_complete_ci(commit)
     run = api(f"{BASE}/actions/runs/{run_id}")
     require(
         run.get("head_sha") == commit

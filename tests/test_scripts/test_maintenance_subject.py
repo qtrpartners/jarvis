@@ -211,8 +211,19 @@ def guard_context(monkeypatch):
         },
         module.BASE + "/actions/runs/123/approvals": approvals,
     }
+    for index, item in enumerate(runs):
+        item["id"] = 1000 + index
+        count = 39 if index == 0 else 1
+        jobs = [
+            {"id": 10000 + index * 100 + n, "status": "completed", "conclusion": "success"}
+            for n in range(count)
+        ]
+        responses[f"{module.BASE}/actions/runs/{item['id']}/jobs?per_page=100"] = {
+            "total_count": count,
+            "jobs": jobs,
+        }
     monkeypatch.setattr(module, "api", lambda path: responses[path])
-    return run, runs, environment, approvals
+    return run, runs, environment, approvals, responses
 
 
 def test_actual_dispatcher_guard_requires_complete_ci_and_real_approval(guard_context):
@@ -233,12 +244,14 @@ def test_actual_dispatcher_guard_requires_complete_ci_and_real_approval(guard_co
         "branch",
         "lease",
         "no_environment",
+        "skipped_job",
+        "missing_job",
     ],
 )
 def test_guard_stops_before_any_cloud_credential_when_a_gate_is_missing(
     guard_context, monkeypatch, case
 ):
-    run, runs, environment, approvals = guard_context
+    run, runs, environment, approvals, responses = guard_context
     if case == "retry":
         run["run_attempt"] = 2
     elif case == "actor":
@@ -259,6 +272,12 @@ def test_guard_stops_before_any_cloud_credential_when_a_gate_is_missing(
         monkeypatch.setenv("GITHUB_REF", "refs/heads/other")
     elif case == "lease":
         monkeypatch.delenv("MAINTENANCE_LEASE_REVIEW")
+    elif case in {"skipped_job", "missing_job"}:
+        jobs = next(v for key, v in responses.items() if "/jobs?" in key)
+        if case == "skipped_job":
+            jobs["jobs"][0]["conclusion"] = "skipped"
+        else:
+            jobs["jobs"].pop()
     with pytest.raises(ValueError):
         module.guard("maintenance-staging", None if case == "no_environment" else "staging")
 

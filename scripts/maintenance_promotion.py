@@ -100,12 +100,7 @@ def qualification(run_id: int, mode: str, target: Path) -> tuple[dict, dict]:
     run = normal.api(f"{subject.BASE}/actions/runs/{run_id}")
     normal.passing_run(run, workflow)
     subject.named_approval(normal.api(f"{subject.BASE}/actions/runs/{run_id}/approvals"), "staging")
-    recovery.validate_push_ci(
-        normal.api(
-            f"{subject.BASE}/actions/runs?branch=main&event=push&per_page=100&head_sha={run['head_sha']}"
-        )["workflow_runs"],
-        run["head_sha"],
-    )
+    subject.require_complete_ci(run["head_sha"])
     artifacts = normal.api(f"{subject.BASE}/actions/runs/{run_id}/artifacts?per_page=100")[
         "artifacts"
     ]

@@ -24,7 +24,7 @@ It retains Airflow 3.3.2 and changes PyArrow/Arrow C++ to 26.0.1.
 
 Every workflow is manual, main-only and repository-only. The actual actor must be
 `joshuamyers22`, on attempt 1, with the complete 12 exact-main push workflows
-passing. Staging and production require actual named environment approval,
+passing, including all 50 unique CI job results with no skips. Staging and production require actual named environment approval,
 administrator bypass disabled and a main-only environment branch policy.
 Normal and maintenance workflows share their operation's concurrency groups.
 
@@ -71,7 +71,7 @@ The [read-only consumer proof](evidence/research/dash006-maintenance-support-202
 uses the actual public verifier/artifact and fresh pinned Cosign. The
 [frozen-checkout interoperability proof](evidence/research/dash006-maintenance-support-2026-12-30/FROZEN-CHECKOUT-INTEROPERABILITY.json)
 checks the actual legacy source/tree and `ctl` selection. The focused local suite
-passes 214 tests, including real CLI controls and unchanged normal release,
+passes 216 tests, including real CLI controls and unchanged normal release,
 staging, recovery and deployment contracts. These are software/preparation
 results; live qualification and production execution remain pending.
 
