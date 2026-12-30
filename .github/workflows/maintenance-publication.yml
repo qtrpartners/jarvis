@@ -32,10 +32,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       MAINTENANCE_SOURCE: ${{ inputs.source_commit }}
-      SOURCE_DIRECTORY: ${{ runner.temp }}/maintenance-source
       EVIDENCE_DIRECTORY: evidence/maintenance
       IMAGE: us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base
     steps:
+      - name: Resolve the task source directory after runner allocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'SOURCE_DIRECTORY=%s/maintenance-source\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Check out the trusted main publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false, fetch-depth: 0}
