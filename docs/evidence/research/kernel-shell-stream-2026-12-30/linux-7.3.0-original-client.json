@@ -1,0 +1,1811 @@
+{
+  "kind": "local exact-package loopback reproduction",
+  "attempts": [
+    {
+      "cycle": 0,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.658
+    },
+    {
+      "cycle": 0,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.093
+    },
+    {
+      "cycle": 0,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 1,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.614
+    },
+    {
+      "cycle": 1,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.093
+    },
+    {
+      "cycle": 1,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 2,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.641
+    },
+    {
+      "cycle": 2,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.094
+    },
+    {
+      "cycle": 2,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 3,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.628
+    },
+    {
+      "cycle": 3,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 3,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 4,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.604
+    },
+    {
+      "cycle": 4,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 4,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 5,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.185
+    },
+    {
+      "cycle": 5,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 5,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 6,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.598
+    },
+    {
+      "cycle": 6,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.095
+    },
+    {
+      "cycle": 6,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 7,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.707
+    },
+    {
+      "cycle": 7,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 7,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 8,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.585
+    },
+    {
+      "cycle": 8,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.092
+    },
+    {
+      "cycle": 8,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.09
+    },
+    {
+      "cycle": 9,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.68
+    },
+    {
+      "cycle": 9,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.095
+    },
+    {
+      "cycle": 9,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 10,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.706
+    },
+    {
+      "cycle": 10,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 10,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 11,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.602
+    },
+    {
+      "cycle": 11,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.092
+    },
+    {
+      "cycle": 11,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 12,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.602
+    },
+    {
+      "cycle": 12,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 12,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 13,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.132
+    },
+    {
+      "cycle": 13,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 13,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.108
+    },
+    {
+      "cycle": 14,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.618
+    },
+    {
+      "cycle": 14,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 14,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 15,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.188
+    },
+    {
+      "cycle": 15,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.108
+    },
+    {
+      "cycle": 15,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 16,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.654
+    },
+    {
+      "cycle": 16,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 16,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 17,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.642
+    },
+    {
+      "cycle": 17,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 17,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 18,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.75
+    },
+    {
+      "cycle": 18,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 18,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 19,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.639
+    },
+    {
+      "cycle": 19,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 19,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 20,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.604
+    },
+    {
+      "cycle": 20,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 20,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 21,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.744
+    },
+    {
+      "cycle": 21,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 21,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 22,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.165
+    },
+    {
+      "cycle": 22,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 22,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 23,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.663
+    },
+    {
+      "cycle": 23,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 23,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 24,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.68
+    },
+    {
+      "cycle": 24,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 24,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.111
+    },
+    {
+      "cycle": 25,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.617
+    },
+    {
+      "cycle": 25,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 25,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 26,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.192
+    },
+    {
+      "cycle": 26,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.11
+    },
+    {
+      "cycle": 26,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 27,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.156
+    },
+    {
+      "cycle": 27,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 27,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 28,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.609
+    },
+    {
+      "cycle": 28,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 28,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 29,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.6
+    },
+    {
+      "cycle": 29,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 29,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 30,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.656
+    },
+    {
+      "cycle": 30,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 30,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 31,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.591
+    },
+    {
+      "cycle": 31,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 31,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 32,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.603
+    },
+    {
+      "cycle": 32,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.094
+    },
+    {
+      "cycle": 32,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 33,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.606
+    },
+    {
+      "cycle": 33,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 33,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 34,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.672
+    },
+    {
+      "cycle": 34,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 34,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 35,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.196
+    },
+    {
+      "cycle": 35,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 35,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 36,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.692
+    },
+    {
+      "cycle": 36,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 36,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.094
+    },
+    {
+      "cycle": 37,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.173
+    },
+    {
+      "cycle": 37,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 37,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 38,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.718
+    },
+    {
+      "cycle": 38,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 38,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 39,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.666
+    },
+    {
+      "cycle": 39,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 39,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.113
+    },
+    {
+      "cycle": 40,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.599
+    },
+    {
+      "cycle": 40,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.091
+    },
+    {
+      "cycle": 40,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 41,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.169
+    },
+    {
+      "cycle": 41,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.115
+    },
+    {
+      "cycle": 41,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 42,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.603
+    },
+    {
+      "cycle": 42,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.095
+    },
+    {
+      "cycle": 42,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 43,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.656
+    },
+    {
+      "cycle": 43,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 43,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 44,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.648
+    },
+    {
+      "cycle": 44,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 44,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 45,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.596
+    },
+    {
+      "cycle": 45,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 45,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 46,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.606
+    },
+    {
+      "cycle": 46,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 46,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 47,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.649
+    },
+    {
+      "cycle": 47,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 47,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 48,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.607
+    },
+    {
+      "cycle": 48,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 48,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 49,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.163
+    },
+    {
+      "cycle": 49,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 49,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 50,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.271
+    },
+    {
+      "cycle": 50,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 50,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 51,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.62
+    },
+    {
+      "cycle": 51,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 51,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 52,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.612
+    },
+    {
+      "cycle": 52,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.091
+    },
+    {
+      "cycle": 52,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 53,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.61
+    },
+    {
+      "cycle": 53,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.089
+    },
+    {
+      "cycle": 53,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 54,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.623
+    },
+    {
+      "cycle": 54,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 54,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 55,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.646
+    },
+    {
+      "cycle": 55,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 55,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 56,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.613
+    },
+    {
+      "cycle": 56,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 56,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 57,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.601
+    },
+    {
+      "cycle": 57,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.09
+    },
+    {
+      "cycle": 57,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 58,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.616
+    },
+    {
+      "cycle": 58,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.091
+    },
+    {
+      "cycle": 58,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.095
+    },
+    {
+      "cycle": 59,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.175
+    },
+    {
+      "cycle": 59,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 59,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 60,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.597
+    },
+    {
+      "cycle": 60,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.092
+    },
+    {
+      "cycle": 60,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 61,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.596
+    },
+    {
+      "cycle": 61,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.093
+    },
+    {
+      "cycle": 61,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 62,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.108
+    },
+    {
+      "cycle": 62,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 62,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 63,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.18
+    },
+    {
+      "cycle": 63,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 63,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 64,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.661
+    },
+    {
+      "cycle": 64,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 64,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 65,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.667
+    },
+    {
+      "cycle": 65,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 65,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 66,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.615
+    },
+    {
+      "cycle": 66,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 66,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 67,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.688
+    },
+    {
+      "cycle": 67,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 67,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 68,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.687
+    },
+    {
+      "cycle": 68,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 68,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 69,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.669
+    },
+    {
+      "cycle": 69,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 69,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 70,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.675
+    },
+    {
+      "cycle": 70,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 70,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 71,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.624
+    },
+    {
+      "cycle": 71,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.095
+    },
+    {
+      "cycle": 71,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 72,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.67
+    },
+    {
+      "cycle": 72,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 72,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 73,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.6
+    },
+    {
+      "cycle": 73,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 73,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 74,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.604
+    },
+    {
+      "cycle": 74,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 74,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 75,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.66
+    },
+    {
+      "cycle": 75,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 75,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 76,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.599
+    },
+    {
+      "cycle": 76,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.091
+    },
+    {
+      "cycle": 76,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.092
+    },
+    {
+      "cycle": 77,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.666
+    },
+    {
+      "cycle": 77,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 77,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 78,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.164
+    },
+    {
+      "cycle": 78,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 78,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 79,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.605
+    },
+    {
+      "cycle": 79,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.093
+    },
+    {
+      "cycle": 79,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 80,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.596
+    },
+    {
+      "cycle": 80,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.098
+    },
+    {
+      "cycle": 80,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 81,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.607
+    },
+    {
+      "cycle": 81,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.09
+    },
+    {
+      "cycle": 81,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 82,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.638
+    },
+    {
+      "cycle": 82,
+      "connection": 1,
+      "pass": false,
+      "seconds": 45.16,
+      "error": "native kernel readiness exceeded its budget: {\"connections\": 1, \"execution_state\": \"idle\", \"kernel_http_status\": 200, \"readiness\": \"probes=22, shell=False, iopub=True, matched_parents=0, messages={'iopub/status': 3}\"}",
+      "fresh": {
+        "connected": true,
+        "shell_reply": true,
+        "control_reply": true,
+        "readiness": "probes=2, shell=True, iopub=True, matched_parents=5, messages={'control/kernel_info_reply': 1, 'iopub/status': 12, 'shell/kernel_info_reply': 1}",
+        "elapsed_seconds": 0.042
+      }
+    },
+    {
+      "cycle": 83,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.627
+    },
+    {
+      "cycle": 83,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.094
+    },
+    {
+      "cycle": 83,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 84,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.714
+    },
+    {
+      "cycle": 84,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.108
+    },
+    {
+      "cycle": 84,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 85,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.598
+    },
+    {
+      "cycle": 85,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 85,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.097
+    },
+    {
+      "cycle": 86,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.168
+    },
+    {
+      "cycle": 86,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 86,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 87,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.603
+    },
+    {
+      "cycle": 87,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 87,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 88,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.62
+    },
+    {
+      "cycle": 88,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.096
+    },
+    {
+      "cycle": 88,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.099
+    },
+    {
+      "cycle": 89,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.673
+    },
+    {
+      "cycle": 89,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 89,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 90,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.172
+    },
+    {
+      "cycle": 90,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.112
+    },
+    {
+      "cycle": 90,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 91,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.651
+    },
+    {
+      "cycle": 91,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.094
+    },
+    {
+      "cycle": 91,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 92,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.1
+    },
+    {
+      "cycle": 92,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 92,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 93,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.692
+    },
+    {
+      "cycle": 93,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.102
+    },
+    {
+      "cycle": 93,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.105
+    },
+    {
+      "cycle": 94,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.171
+    },
+    {
+      "cycle": 94,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 94,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 95,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.605
+    },
+    {
+      "cycle": 95,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.092
+    },
+    {
+      "cycle": 95,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 96,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.666
+    },
+    {
+      "cycle": 96,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.101
+    },
+    {
+      "cycle": 96,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.109
+    },
+    {
+      "cycle": 97,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.67
+    },
+    {
+      "cycle": 97,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.104
+    },
+    {
+      "cycle": 97,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.106
+    },
+    {
+      "cycle": 98,
+      "connection": 0,
+      "pass": true,
+      "seconds": 1.138
+    },
+    {
+      "cycle": 98,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.107
+    },
+    {
+      "cycle": 98,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.103
+    },
+    {
+      "cycle": 99,
+      "connection": 0,
+      "pass": true,
+      "seconds": 0.603
+    },
+    {
+      "cycle": 99,
+      "connection": 1,
+      "pass": true,
+      "seconds": 0.1
+    },
+    {
+      "cycle": 99,
+      "connection": 2,
+      "pass": true,
+      "seconds": 0.1
+    }
+  ],
+  "cloud_resources": false,
+  "server_stopped": true,
+  "seconds": 155.22,
+  "task_kernel_list_empty": true
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "cached-7.3.0",
+    "exit": 1,
+    "accepted": false,
+    "expected_accepted": false,
+    "stdout": "",
+    "stderr_tail": [
+      "RuntimeError: ipykernel runtime lacks the supported 7.4.0 shell-stream baseline"
+    ]
+  },
+  {
+    "case": "official-wheel-7.4.0",
+    "exit": 0,
+    "accepted": true,
+    "expected_accepted": true,
+    "stdout": "{\"ipykernel\": \"7.4.0\", \"minimum\": \"7.4.0\", \"functional_kernel_test\": false}",
+    "stderr_tail": []
+  }
+]

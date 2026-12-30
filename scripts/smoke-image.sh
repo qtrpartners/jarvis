@@ -53,6 +53,12 @@ docker run --rm --read-only --network none --cap-drop ALL \
   --security-opt no-new-privileges --interactive --entrypoint python "$image" - \
   < "$(dirname "${BASH_SOURCE[0]}")/check-pyarrow-runtime.py" \
   | tee "${JARVIS_ARROW_EVIDENCE_FILE:-/dev/null}"
+# Check the actual installed kernel, independently of the source lock. Native
+# authenticated kernel tests separately exercise readiness and execution.
+docker run --rm --read-only --network none --cap-drop ALL \
+  --security-opt no-new-privileges --interactive --entrypoint python "$image" - \
+  < "$(dirname "${BASH_SOURCE[0]}")/check-kernel-runtime.py" \
+  | tee "${JARVIS_KERNEL_EVIDENCE_FILE:-/dev/null}"
 if [[ $cloud == aws ]]; then
   docker run --rm --entrypoint python "$image" -c '
 import hashlib, json, ssl
