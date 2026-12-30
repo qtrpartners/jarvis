@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-12-30T19:56:21.412104+00:00",
+  "scope": "Actual read-only GitHub CI topology and complete-CI guard validation; no dispatcher impersonation or privileged execution",
+  "commit": "3de573c729be59abd2415a752c8fb89b599c8c8a",
+  "push_workflows": 12,
+  "unique_ci_jobs": 50,
+  "all_status_completed": true,
+  "all_conclusion_success": true,
+  "skipped_jobs_accepted": false,
+  "guard_function": "scripts.maintenance_subject.require_complete_ci",
+  "cloud_action": false
+}

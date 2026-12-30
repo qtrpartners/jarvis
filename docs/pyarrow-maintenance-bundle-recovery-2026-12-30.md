@@ -57,7 +57,10 @@ evidence, then performs fresh pinned-CLI verification of the retained SLSA bundl
 and exact-source policy. A distinct schema3 `maintenance-recovery.json` preserves
 the original failed producer and identifies the new verifier commit/run separately.
 It is not an ordinary release or a retroactive successful producer. Normal
-promotion rejects it; any maintenance consumer requires explicit reviewed support.
+promotion rejects it. The separate [maintenance staging/promotion support](
+pyarrow-maintenance-staging-promotion-2026-12-30.md) consumes the actual verified
+run/artifact, preserves that failure and retains exact-image qualification and
+private/production approval boundaries. Source integration grants no execution.
 
 Proposed execution: one protected10-minute invocation, no automatic retry. It
 downloads approximately1.4MB of metadata, with a4MB archive/20MB extraction guard,

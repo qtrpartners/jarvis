@@ -1,5 +1,11 @@
 # Reviewed production promotion
 
+The frozen Airflow 3.3.2 / PyArrow 26.0.1 repair has a separate
+[maintenance staging/promotion contract](pyarrow-maintenance-staging-promotion-2026-12-30.md).
+It consumes the actual schema-3 verification record, preserves the failed
+original producer and uses distinct manual workflows and private desired state.
+The normal release path below retains its existing evidence requirements.
+
 Production consumes the exact signed staging image digest. The staging publisher
 builds it once; production copies the image and re-verifies the source signature
 and provenance. There is no production rebuild. The explicitly approved
