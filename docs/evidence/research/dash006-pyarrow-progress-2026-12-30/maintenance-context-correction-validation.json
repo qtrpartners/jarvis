@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-12-30T15:55:06.571177+00:00",
+  "original_builder": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+  "correction_head": "6171bcca3bcc09893fbd5107b7597dfd4532a3fa",
+  "correction_tree": "3052a688426acd43a625d7502a903b71f5280b27",
+  "files": [
+    ".github/workflows/host-cli.yml",
+    ".github/workflows/maintenance-publication.yml"
+  ],
+  "linter": "actionlint1.7.12",
+  "original_exit_code": 1,
+  "original_diagnostic": "../../../../private/tmp/jarvis-maintenance-context-baseline.yml:35:29: context \"runner\" is not allowed here. available contexts are \"github\", \"inputs\", \"matrix\", \"needs\", \"secrets\", \"strategy\", \"vars\". see https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability for more details [expression]\n   |\n35 |       SOURCE_DIRECTORY: ${{ runner.temp }}/maintenance-source\n   |                             ^~~~~~~~~~~",
+  "corrected_exit_code": 0,
+  "shell_blocks": "pass bash -n",
+  "local_maintenance_release_promotion_tests": {
+    "passed": 45,
+    "failed": 0
+  },
+  "publication_dispatches": 0,
+  "resource_starts": 0,
+  "production_mutations": 0,
+  "scope": "Workflow context correction and CI expression validation; no source/runtime/security permission change"
+}

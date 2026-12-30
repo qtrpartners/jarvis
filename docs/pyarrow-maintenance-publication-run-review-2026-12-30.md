@@ -1,5 +1,12 @@
 # One protected maintenance publication: execution review
 
+Execution hold discovered before dispatch: the owner approved this invocation
+and budgets, but GitHub separately rejects the publisher's job-level runner
+context. The50 ordinary job checks did not expose that zero-job workflow failure.
+[Correction and revised builder review](pyarrow-maintenance-context-repair-review-2026-12-30.md).
+No publication was dispatched; the single approved invocation remains unused.
+The original c30b5f2-bound proposal and dry-check observations below are retained.
+
 Prepared after the owner-approved PR164 and PR165 merges. No publication has
 been dispatched. This is the concrete subject for a separate invocation decision.
 

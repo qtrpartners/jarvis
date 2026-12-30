@@ -1,0 +1,53 @@
+{
+  "observed_at": "2026-12-30T15:55:11.066200+00:00",
+  "owner": "Joshua Myers",
+  "answer": "approved",
+  "scope": {
+    "one_workflow_dispatch": true,
+    "builder": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+    "source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "initial_budget_usd": 8,
+    "retained_candidate_storage_usd_per_month": 1,
+    "job_hard_stop_minutes": 90,
+    "image_raw_ceiling_gib": 8,
+    "automatic_retry": false,
+    "production_deployment": false,
+    "client_resource_start": false
+  },
+  "review_commit": "d34b28d",
+  "authority_consumed": false,
+  "dispatches": 0,
+  "status": "Approved but blocked before dispatch by invalid job-level runner context; revised corrected builder authorization required",
+  "workflow_history": [
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-30T15:33:44Z",
+      "databaseId": 52781889232,
+      "event": "push",
+      "headSha": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+      "status": "completed",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52781889232",
+      "job_count": 0
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-30T15:27:37Z",
+      "databaseId": 52780765691,
+      "event": "push",
+      "headSha": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3",
+      "status": "completed",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52780765691",
+      "job_count": 0
+    },
+    {
+      "conclusion": "failure",
+      "createdAt": "2026-12-30T14:33:58Z",
+      "databaseId": 52771108188,
+      "event": "push",
+      "headSha": "f815cb87f66a0d25c35c8c11dc78e70f0f3478b1",
+      "status": "completed",
+      "url": "https://github.com/qtrpartners/jarvis/actions/runs/52771108188",
+      "job_count": 0
+    }
+  ]
+}

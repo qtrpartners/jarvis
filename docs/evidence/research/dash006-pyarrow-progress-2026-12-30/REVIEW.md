@@ -1,5 +1,17 @@
 # Patched baseline and production exposure checkpoint
 
+Current execution hold: the owner approved one publication and its budgets;
+[authority remains unused](maintenance-publication-owner-approval.json). GitHub
+rejects the manual publisher workflow before creating jobs because `runner.temp`
+is referenced in job `env`. The50 ordinary job checks passed but did not include
+that zero-job workflow validation failure. [PR166 correction/revised review](
+../../../pyarrow-maintenance-context-repair-review-2026-12-30.md) resolves the same
+path in a runner step and adds a SHA256-verified actionlint CI step. Both workflows
+pass context lint, all shell blocks pass syntax checks and45 existing tests pass.
+[Local evidence](maintenance-context-correction-validation.json). Fresh CI and
+the revised exact-head merge/builder decision are pending. No dispatch, cloud
+authentication, resource start, publication or production change occurred.
+
 Latest checkpoint after15:27 UTC: PR164 and PR165 are owner-approved and merged
 at86f4f25 andc30b5f2. [Receipt](maintenance-owner-merge-receipt.json).
 All50 exact merged-main checks now pass atc30b5f2; no publication is approved or dispatched.

@@ -28,7 +28,7 @@
   "proposed_budget_usd": 8,
   "proposed_retained_candidate_storage_usd_per_month": 1,
   "billing_hard_cap": false,
-  "publication_authorized": false,
+  "publication_authorized": true,
   "publication_dispatched": false,
   "cost_model": {
     "image_raw_ceiling_gib": 8,
@@ -62,5 +62,13 @@
       "dockerfile_sha256": "c20863acc1bb12a1f791f70910104461db564d19560b2419a8ef5a11b2c93030"
     },
     "current_main": "c30b5f2a45ad1b59fe7537c849c462dacc346fc3"
+  },
+  "execution_eligible": false,
+  "subsequent_blocker": {
+    "observed_at": "2026-12-30T15:55:11.066200+00:00",
+    "kind": "Workflow validation failure outside normal job-check rollup",
+    "detail": "job env uses runner.temp, which is unavailable at job env scope",
+    "repair_pr": 166,
+    "unused_authority": "One approved invocation/budget remains unused; frozen c30 builder must be revised after correction review"
   }
 }

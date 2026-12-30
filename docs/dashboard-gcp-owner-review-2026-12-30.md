@@ -1,5 +1,12 @@
 # Owner review packet
 
+Current publication hold: the owner approved the one invocation and budgets;
+that approval remains unused because the manual publisher is rejected at workflow
+validation before any job. Ordinary50 job checks passed separately. [PR166's
+two-file correction and revised builder review](pyarrow-maintenance-context-repair-review-2026-12-30.md)
+preserve the same source/limits/protections and need a new merge/builder decision
+after fresh CI. No publication, deployment or client start occurred.
+
 Latest integration decision: the owner-approved PR164/PR165 merges are complete.
 [Receipts](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json).
 All50 exact merged-main checks pass atc30b5f2; the [publication invocation review](

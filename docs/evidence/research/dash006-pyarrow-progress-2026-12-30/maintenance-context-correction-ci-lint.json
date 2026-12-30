@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-12-30T15:57:00.970317+00:00",
+  "head": "6171bcca3bcc09893fbd5107b7597dfd4532a3fa",
+  "run": 52785406925,
+  "job": 163384723345,
+  "step": {
+    "name": "Validate protected publication workflow contexts",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 3,
+    "started_at": "2026-12-30T15:53:28Z",
+    "completed_at": "2026-12-30T15:53:28Z"
+  },
+  "archive_checksum_verified": true,
+  "actionlint_result": "pass",
+  "archive_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+  "scope": "Actual existing Ubuntu CI job; not a publication or cloud-authentication run"
+}

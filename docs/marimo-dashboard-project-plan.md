@@ -1,5 +1,16 @@
 # Live Marimo dashboard publishing
 
+Latest checkpoint — December30: the owner approved one protected publication and
+its USD8/retained-storage budget. The invocation remains unused: pre-dispatch
+inspection found a separate zero-job workflow validation failure outside the50
+passing ordinary job checks. [PR166 and revised builder review](
+pyarrow-maintenance-context-repair-review-2026-12-30.md) correct the unsupported
+job-level runner context and add a verified context-lint CI gate. Both workflows
+pass local actionlint and45 maintenance/release/promotion tests pass. Fresh CI
+is running. A revised exact-head merge/builder decision is needed before using
+the existing single invocation. No publication, deployment or resource start
+occurred. Production exposure and full client/owner acceptance remain open.
+
 Current checkpoint — December30 after15:27 UTC: the owner-approved PR164 and
 PR165 merges are complete at86f4f25/c30b5f2, respectively. Their [merge receipts](
 evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-owner-merge-receipt.json)
