@@ -1,7 +1,9 @@
 # Owner review packet
 
-Joshua Myers is the named research/security/data/operations owner. **Decisions are
-pending.** This packet requests review of concrete documents and boundaries; it
+Joshua Myers is the named research/security/data/operations owner. **Support
+policy and scoped operations/evidence-boundary documentation are approved.**
+[Approval receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/owner-document-decisions.json).
+Security/merge/release and full acceptance decisions remain pending. This packet requests review of concrete documents and boundaries; it
 does not ask for full DASH-006 acceptance while required technical/security cells
 remain open.
 
@@ -58,3 +60,9 @@ evidence boundaries. This does not turn shared-runner load into capacity
 acceptance, historical recovery into a fresh physical restore, or old-image
 browser passes into patched-image acceptance. Merge/release and final full
 DASH-006 acceptance remain separate exact-subject decisions.
+
+The owner explicitly approved the support policy and scoped documentation/
+evidence boundaries in the linked receipt. This closes those document decisions
+only. [Draft maintenance PR164](https://github.com/qtrpartners/jarvis/pull/164)
+prepares the minimal production-source dependency backport with98 local tests
+passing; its exact image/CI and protected publication route remain pending.

@@ -64,3 +64,18 @@ No full-owner-acceptance request is made while these gates remain open.
 GCP remains9399/10800 seconds, USD2.65 cap, all starts consumed. The qualification
 VM remains TERMINATED; host Safari automation remains owner-confirmed Disabled.
 No new cloud/local VM start or browser qualification occurred in this patch work.
+
+## Recorded owner document decisions
+
+Joshua Myers explicitly approved the proposed support policy and scoped
+operations/load/recovery documentation boundaries for the a5118f2 packet.
+[Receipt](owner-document-decisions.json). Missing native cells and held Windows
+remain required; there is no OS/browser install, resource start, merge, release,
+security waiver or full-acceptance grant.
+
+The minimal production-source backport is now
+[draft PR164](https://github.com/qtrpartners/jarvis/pull/164), targeting a
+maintenance review branch at the deployed sourcedfdfd15. Only PyArrow changes
+resolved version; Airflow3.3.2 remains.98 local jobs/operator tests and normal
+Arrow/C++26.0.1 compatibility pass. Its exact CI/image/scan and protected
+maintenance publication/rollout route remain pending; the branch is not deployed.

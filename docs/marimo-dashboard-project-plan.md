@@ -1,5 +1,13 @@
 # Live Marimo dashboard publishing
 
+Owner document checkpoint — December30: Joshua Myers [approved support policy
+and the scoped operations/load/recovery evidence boundaries](evidence/research/dash006-pyarrow-progress-2026-12-30/owner-document-decisions.json).
+This closes those document decisions only. Security/production remediation,
+patched-image client qualification, held/missing native cells, merge/release and
+full owner acceptance remain open. Draft PR164 isolates the production-source
+PyArrow backport from current main's Airflow upgrade.
+
+
 Current checkpoint — December30: the [PyArrow26.0.1 patch and production
 exposure review](evidence/research/dash006-pyarrow-progress-2026-12-30/REVIEW.md)
 replace the old dependency baseline. PR160 now22ded14 has fresh CI pending after

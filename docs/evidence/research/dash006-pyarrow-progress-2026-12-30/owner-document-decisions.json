@@ -1,0 +1,15 @@
+{
+  "recorded_at": "2026-12-30T13:48:46.858163+00:00",
+  "owner": "Joshua Myers",
+  "reviewed_packet_commit": "a5118f2",
+  "support_policy": "APPROVED",
+  "operations_guide_as_scoped_engineering_documentation": "APPROVED",
+  "functional_load_and_historical_physical_recovery_boundaries": "APPROVED",
+  "vendor_maintained_production_baselines_required": true,
+  "Windows": "held and still required",
+  "authorizes_OS_or_browser_installation": false,
+  "authorizes_resource_start": false,
+  "authorizes_merge_or_production_change": false,
+  "security_remediation_or_waiver": "not approved by these document decisions",
+  "full_DASH006_acceptance": false
+}

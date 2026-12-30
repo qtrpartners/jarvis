@@ -1,7 +1,9 @@
 # Dashboard client matrix and proposed support policy
 
-Owner decision pending. Joshua Myers is the named research/security/data/operations
-owner. This document records measured compatibility separately from maintained
+Owner policy approved by Joshua Myers on December30,2026.
+[Scoped approval receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/owner-document-decisions.json).
+Technical qualification, merge/release and full acceptance remain pending.
+Joshua Myers is the named research/security/data/operations owner. This document records measured compatibility separately from maintained
 production support. It changes no required cell and grants no waiver or resource start.
 
 ## Current evidence and required cells
