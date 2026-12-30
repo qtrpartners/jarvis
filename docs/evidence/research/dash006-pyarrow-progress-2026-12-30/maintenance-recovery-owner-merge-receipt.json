@@ -1,0 +1,40 @@
+{
+  "observed_at": "2026-12-30T17:56:30.575360+00:00",
+  "owner": "Joshua Myers",
+  "answer": "approved merge and one evidence-verification run",
+  "review_commit": "a983fea",
+  "approved_head": "2771b35cfe03d18ae5d26d3a8c2443f28de7683b",
+  "approved_tree": "448d1b440eb88a0e5ffe4ad45adb6454ca67c8b0",
+  "merge": {
+    "commit": "8e34518dfb93214b8da446a6d3f9bb9853af945f",
+    "merged_at": "2026-12-30T17:54:50Z",
+    "merged_by": "joshuamyers22",
+    "tree_matches_reviewed_head": true
+  },
+  "approved_recovery": {
+    "workflow": "maintenance-recovery.yml",
+    "verifier_commit": "8e34518dfb93214b8da446a6d3f9bb9853af945f",
+    "invocations": 1,
+    "hard_stop_minutes": 10,
+    "original_producer_run": 52795592386,
+    "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+    "input_artifact": 18260458255,
+    "initial_budget_usd": 8,
+    "retained_candidate_storage_usd_per_month": 1,
+    "budget_increase": false,
+    "cloud_credentials": false,
+    "rebuild": false,
+    "push": false,
+    "signing": false,
+    "deployment": false,
+    "automatic_retry": false
+  },
+  "conditions": [
+    "All50 exact merged-main checks pass",
+    "Complete12 push-workflow set succeeds",
+    "Main/tree/source/protection unchanged",
+    "Actual named staging approval remains required"
+  ],
+  "recovery_dispatched": false,
+  "invocation_consumed": false
+}

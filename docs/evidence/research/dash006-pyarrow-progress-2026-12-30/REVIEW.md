@@ -1,5 +1,13 @@
 # Patched baseline and production exposure checkpoint
 
+Current checkpoint after17:54 UTC: PR167 and one protected10-minute verification
+are owner-approved. The code merged at8e34518 with the reviewed tree. [Receipt](
+maintenance-recovery-owner-merge-receipt.json). Merged-main CI is running; the
+single recovery invocation remains unused pending all50 checks, the complete
+push-workflow set and source/protection gates. No cloud credentials or image/
+build/push/signing/deployment operations are included. Original publication52795592386
+remains failed/consumed; production exposure and full acceptance remain open.
+
 Latest outcome: publication52795592386 failed at registry SLSA lookup after all
 earlier image/runtime/scan/image-signature gates passed. [Final result](
 maintenance-publication-failed-result.json). The image has PyArrow/Arrow C++26.0.1

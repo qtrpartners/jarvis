@@ -1,5 +1,15 @@
 # Live Marimo dashboard publishing
 
+Current checkpoint — December30 after17:54 UTC: owner-approved PR167 merged at
+8e34518 with its exact reviewed tree. [Receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-owner-merge-receipt.json).
+The owner also approved one protected10-minute verification of the frozen retained
+evidence, with no cloud credentials, image/build/push/signing/deployment operations
+or budget increase. Merged-main CI is running; the recovery invocation is unused
+until all50 checks and full push-workflow/source/protection gates pass. Actual
+staging review remains with the owner. The original publication remains failed;
+production exposure and full DASH-006 acceptance remain open.
+
 Latest result — December30: the approved publication52795592386 failed at SLSA
 registry lookup after build/size/runtime/SBOM/scan/image-signature success. Actual
 PyArrow26.0.1/Airflow3.3.2 candidatef460a55 exists; no accepted release record or

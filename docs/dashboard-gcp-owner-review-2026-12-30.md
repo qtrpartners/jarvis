@@ -1,5 +1,13 @@
 # Owner review packet
 
+Current decision: the owner approved PR167 and one protected10-minute verification
+of retained evidence. The reviewed tree merged at8e34518. [Receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-owner-merge-receipt.json).
+Merged-main CI is running; recovery has not started. Its cloud/image/write and
+budget boundaries remain unchanged, and actual staging review remains separate.
+The original failed publication is not relabelled, and production deployment/
+full DASH-006 acceptance remain open. Earlier pending-approval states are historical.
+
 Current result: publication52795592386 failed only at the registry SLSA lookup
 after earlier gates passed. The correct retained bundle verifies locally, but
 the failed producer is not an accepted publication. [PR167 code and recovery

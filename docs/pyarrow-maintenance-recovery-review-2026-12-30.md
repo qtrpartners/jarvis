@@ -1,5 +1,14 @@
 # Retained provenance correction and recovery review
 
+Completed owner decision: Joshua Myers approved this exact code merge and one
+protected10-minute evidence-verification invocation. PR167 merged normally at
+`8e34518dfb93214b8da446a6d3f9bb9853af945f`, with the exact reviewed tree
+`448d1b440eb88a0e5ffe4ad45adb6454ca67c8b0`. [Approval/merge receipt](
+evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-recovery-owner-merge-receipt.json).
+Merged-main CI is running. The one recovery invocation is unused pending its
+gates; actual protected staging review remains separate. The original publication
+remains failed and its invocation consumed. The proposal below is the approved scope.
+
 The original [publication52795592386](https://github.com/qtrpartners/jarvis/actions/runs/52795592386)
 failed at SLSA registry lookup. Its one approved invocation is consumed, with no
 retry. [Final producer receipt](evidence/research/dash006-pyarrow-progress-2026-12-30/maintenance-publication-failed-result.json).
