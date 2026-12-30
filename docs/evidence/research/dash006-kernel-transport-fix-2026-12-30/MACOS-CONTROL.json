@@ -1,0 +1,10 @@
+{
+  "scope": "Local macOS exact-package loopback control; failure not reproduced",
+  "connections": 90,
+  "passes": 90,
+  "failures": 0,
+  "task_kernels_deleted": true,
+  "task_server_stopped": true,
+  "private_runtime_directory_removed": true,
+  "full_safari_or_gcp_acceptance": false
+}

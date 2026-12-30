@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-12-30T21:47:20.371178+00:00",
+  "parent": "c25574cb05e7a78a83b61f6292aac952e0642155",
+  "original_regression_control": "Expected readiness failure; no code sent",
+  "focused_tests": {
+    "passed": 25,
+    "kernel_controls": 22,
+    "collaboration_capture_controls": 3,
+    "failed": 0
+  },
+  "cases": [
+    "healthy connection requires no replacement",
+    "stalled metadata-only connection replaced once",
+    "persistent IOPub-only, shell-only, or unrelated-parent replies still fail",
+    "replacement consumes original45second readiness budget",
+    "late readiness cannot send code",
+    "execution timeout never reconnects or replays code",
+    "failure capture precedes final socket close"
+  ],
+  "host_installed_python_files_match_package_RECORD": true,
+  "five_runtime_files_unchanged": true,
+  "dependency_files_changed": false,
+  "ci": {
+    "8ce5cf2_native_notebook": "success; full lifecycle and cleanup",
+    "8ce5cf2_collaboration": "restore409; root cause not established",
+    "fresh_instrumented_candidate": "pending"
+  },
+  "upstream_trigger": "Not attributed; diagnosed fixture defect is using one stalled connection for the entire readiness budget despite a responsive kernel",
+  "production_or_full_client_acceptance": false
+}

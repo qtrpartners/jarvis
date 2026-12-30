@@ -1,75 +1,108 @@
-# PR160 current-main source integration review
+# PR160 source integration review after kernel qualification repair
 
-[PR #160](https://github.com/qtrpartners/jarvis/pull/160) is refreshed at
-`c25574cb05e7a78a83b61f6292aac952e0642155`, tree
-`0dc8c7ccdf46a035e828d1f42654ce61879936da`, against main
-`947456adb45b2123df5d8245493b30de8dfa96c1`. The clean main merge preserves
-the exact previously inspected preview tree. The PR remains draft and unmerged.
-This is a source integration review; release and client acceptance are separate.
+The current [PR #160](https://github.com/qtrpartners/jarvis/pull/160) candidate is
+`61e4f5f46587884e3a45dba49d29f71e0f660ded`, tree
+`0dfa23a3cac57db4356a8e621acec3f76e977305`, against main
+`947456adb45b2123df5d8245493b30de8dfa96c1`. This review concerns source-only
+integration. Named owner approval remains pending; no merge or privileged run is
+included. All50 exact-head checks and all12 first-attempt PR workflows pass.
 
-## Evidence and scope
+## Resulting behavior and scope
 
-The complete two-page GitHub inventory has 135 paths: five runtime modules,
-three workflows, regression/test-fixture changes, plans and retained evidence.
-There is no further `pyproject.toml` or `uv.lock` difference against current main.
-The inherited source baseline is patched PyArrow26.0.1. Source integration does
-not change the separate production maintenance image's Airflow3.3.2 scope.
-[Complete file inventory](evidence/research/dash006-maintenance-support-2026-12-30/PR160-CURRENT-MAIN-FILE-INVENTORY.json).
+The five runtime modules are byte-identical to the earlier reviewed46add40
+candidate. They recheck native release/session authority when reopening,
+coordinate cleanup/spawner generations, and return403/503 for retired dashboard
+routes before Hub fallback while preserving ordinary routing and403/429 behavior.
+There is no dependency-file difference against current main's patched
+PyArrow26.0.1 baseline. Production's separate maintenance image retains its
+Airflow3.3.2 scope; this code decision grants no migration or rollout.
 
-All five runtime files are byte-identical across the older 46add40 qualified
-candidate, prior eb15fc0, and the current merged tree. Their earlier inspected
-behavior rechecks native release/session authority on reopening, coordinates
-cleanup/spawner generations, and denies retired dashboard routes with403/503
-before the Hub fallback while preserving ordinary routing and403/429 semantics.
-The [original technical review](dashboard-pr160-merge-review-2026-12-30.md)
-retains its dated runtime and old-image scope. [Runtime identity and refresh
-record](evidence/research/dash006-maintenance-support-2026-12-30/PR160-INTEGRATION-STATUS.json).
+The complete paginated inventory matches the actual current-main Git diff:
+147 paths covering the five runtime modules, three workflows, regression and
+fixture changes, plans and retained evidence. The temporary paid-runner
+activation variable is absent; normal CI applies. The labelled GCP core export
+remains opt-in, bounded at4GiB/one day; no new qualification resource is started.
+[File inventory](evidence/research/dash006-kernel-transport-fix-2026-12-30/CURRENT-FILE-INVENTORY.json).
 
-The three workflow differences extend joined PostgreSQL/browser regression
-coverage, verify the macOS26 ARM64 host, and retain an opt-in, labelled GCP core
-image export bounded at4GiB for one day. The temporary paid-runner activation
-variable is absent; the refresh uses the normal host matrix. No privileged
-workflow is dispatched by this review or the branch refresh.
+## Confirmed kernel fixture defect and repair
 
-All50 current-head checks have completed:49 pass and one fails, in the
-[actual native notebook job](https://github.com/qtrpartners/jarvis/actions/runs/52839366384/job/163568797612).
-The original WebSocket received IOPub status but no shell reply within the
-unchanged45second readiness budget, before the native quota code ran. Active
-failure capture finds a responsive kernel over fresh authenticated Hub and direct
-owned-backend connections, no recorded OOM/PID-limit event, and complete cleanup.
-The exact original-connection cause remains unresolved. These diagnostic probes
-preserve the required failure and do not qualify the operation. No retry or fix
-is claimed. [CI block and diagnostics](evidence/research/dash006-maintenance-support-2026-12-30/PR160-CI-BLOCK.json).
+The prior c25574c CI failed when one authenticated kernel WebSocket received
+IOPub status but no matching shell reply for45seconds. Fresh connections to the
+same kernel worked, and resource/correct-cleanup diagnostics remained healthy.
+A standalone Linux ARM64 reproduction, without Hub/proxy, produced the identical
+failure in one of299 attempts. A new metadata connection replied in0.042seconds.
+The fixture had no recovery for its stalled connection. The deeper upstream
+Jupyter/ZMQ trigger is not attributed to a particular upstream bug.
 
-Disposition: **hold source integration for diagnosis and a confirmed fix, followed
-by successful current-head CI**. No source merge approval is requested while this
-check fails. The proposed exact-c255 decision below is withdrawn while CI is
-failing; a confirmed fix needs a fresh head/tree and renewed source review.
-PR169's merged-main50-check/12-workflow success remains distinct and
-complete. The source-only scope below applies only after CI clearance; remaining
-client/release acceptance gates retain their separate scope.
+After five seconds of incomplete readiness, replace that metadata-only connection
+once, using the same kernel/authorization and only the remaining original
+45second budget. Require a matching shell reply and actual IOPub traffic on the
+replacement. Send user code once, retain matching completion checks, and never
+reconnect or replay after execution is sent. Persistent failure still fails and
+captures diagnostics; transport counters make recovery visible.
 
-## Proposed owner source-only decision after CI clearance
+The old helper fails the deterministic regression control. All22 kernel controls
+pass after the fix, including persistent/incomplete/unrelated replies, late
+readiness rejection and no execution replay. The same Linux reproduction passes
+all300 attempts; three naturally stalled connections recover in5.76/5.718/5.167
+seconds before execution. The macOS loopback control has90 passes without
+reproducing the failure. Task servers/kernels/containers are stopped/removed;
+local runtime configuration is removed. These are scoped component controls,
+not patched-image, private-GCP, Safari or production acceptance.
 
-Approve integrating only the exact head/tree above after the complete current
-CI set passes and main remains the reviewed base. Verify the actual merge tree
-and require its complete merged-main CI before later privileged use. The
+At8ce5cf2, the actual native notebook CI job passes the full quota, revocation,
+retained-kernel restart and recovery journey with complete cleanup. Its transport
+counters are zero, so that particular attempt did not exercise a replacement.
+[Natural failure](evidence/research/dash006-kernel-transport-fix-2026-12-30/LINUX-BEFORE.json),
+[natural recovery](evidence/research/dash006-kernel-transport-fix-2026-12-30/LINUX-AFTER.json),
+[actual native result](evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-NOTEBOOK-PASS-8ce5cf2.json).
+
+## Separate collaboration restore history
+
+The same8ce5cf2 CI has an unexpected collaboration restore409 before it invokes
+the kernel helper. Cleanup is complete; its exact cause is not established.
+The current candidate adds bounded test-only capture of the original exception's
+whitelisted stage/category/SQLSTATE and failure-only scoped document epoch/state
+and session-status counts. Original decorated handlers, exceptions, authorization
+and restore behavior remain intact. No source/backup contents, arbitrary error
+text or credential values are logged. Three capture controls pass, for25 focused
+controls overall. A passing repeat would not establish that the earlier conflict
+was fixed. [Retained restore conflict](evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-COLLABORATION-BLOCK-8ce5cf2.json).
+
+Current candidate CI disposition: all50 exact-head checks and all12 first-attempt
+PR workflows pass; no rejected workflow is omitted from those counts. The actual
+tested merge tree matches this reviewed tree, and main remains the reviewed base.
+Both the native notebook and collaboration jobs pass, with their actual runtime
+source bound to this tested merge. [Current native results](evidence/research/dash006-kernel-transport-fix-2026-12-30/CURRENT-NATIVE-RESULTS.json).
+The earlier collaboration
+restore409 did not recur; its cause remains unestablished and no fix is claimed.
+[Exact-head readiness](evidence/research/dash006-kernel-transport-fix-2026-12-30/EXACT-HEAD-CI-READINESS.json).
+
+Technical recommendation: present this exact candidate for named source-only
+integration approval with the retained restore uncertainty explicit. Approval is
+still pending; this is not release or full client acceptance.
+
+## Proposed source-only owner decision after CI clearance
+
+Review this exact head/tree and the explicitly retained restore409 uncertainty.
+After complete CI clearance, approve code integration only, then verify the
+actual merge tree and its complete merged-main CI. The
 [release policy](https://github.com/qtrpartners/jarvis/blob/947456adb45b2123df5d8245493b30de8dfa96c1/docs/release-policy.md)
 requires recorded explicit release-manager delegation for the exact change/run;
 agent authorship or self-review is not approval.
 
-This decision grants source integration only. It grants no cloud/client start,
-private release proposal, production image copy, migration, deployment, budget
-increase or acceptance waiver. Existing task starts remain consumed. Applicable
-patched-image native macOS/private-GCP tests, Safari's full Hub journey, held
-Windows/remaining cells and explicit full DASH-006 owner acceptance stay open.
-Approved support-policy and scoped operations/load/recovery document decisions
-remain complete.
+This decision grants no GCP/client start, private proposal, image copy, migration,
+deployment, budget increase or acceptance waiver. Existing starts remain
+consumed. Applicable patched-image macOS/private-GCP qualification, Safari's full
+Hub journey, held Windows/remaining cells and explicit full DASH-006 owner
+acceptance remain open. Support policy and scoped operations/load/recovery
+document decisions are already approved.
 
+PR169's source integration and all50 main checks/all12 push workflows are complete.
 Production exposure remains open pending verified remediation or withdrawal.
-The recorded containment/risk-reduction deadline is2026-12-31T01:19:15Z and
+Its recorded containment/risk-reduction deadline is2026-12-31T01:19:15Z and
 verified-remediation deadline is2027-01-02T01:19:15Z unless an earlier receipt
-applies. A code merge does not close the finding or extend either deadline.
+applies. Code integration does not close the finding or extend deadlines.
 Fresh bounded staging/physical-restore leases, concrete private manifest review,
-protected owner approvals and actual deployed version/health/cleanup verification
-remain necessary for production remediation.
+protected reviews and actual deployed version/health/cleanup verification remain
+required for production remediation.

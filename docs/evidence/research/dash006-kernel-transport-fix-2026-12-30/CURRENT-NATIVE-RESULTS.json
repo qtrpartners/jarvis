@@ -1,0 +1,73 @@
+{
+  "head": "61e4f5f46587884e3a45dba49d29f71e0f660ded",
+  "ci_test_merge": "6ff4a33b7d32d80dcc7341765c2bcc67f2b964be",
+  "results": [
+    {
+      "role": "notebook",
+      "run": 52848519124,
+      "job": 163600026546,
+      "artifact": 18281775988,
+      "qualified": true,
+      "qualification_sha256": "d221b72b31a227db68e4644e79fbb49c98f14c9285f500822ca8baaac38adc57",
+      "runtime_source": "6ff4a33b7d32d80dcc7341765c2bcc67f2b964be",
+      "cleanup": {
+        "remaining_containers": 0,
+        "remaining_networks": 0,
+        "remaining_home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": {
+        "reconnect_before_execute": 0,
+        "ready_after_reconnect": 0
+      },
+      "restore_failure_state_present": false,
+      "lifecycle": {
+        "private_home_remounted": true,
+        "source_saves_extend_idle_with_private_home": true,
+        "restart_kept_session_and_deadline": true,
+        "same_kernel_and_state_survived_restart": true,
+        "watchdog_ttl_without_hub": true,
+        "native_cpu_throttling_observed": true,
+        "idle_expiry": true,
+        "authority_loss_stops_server_and_denies_admission": true,
+        "concurrency_released_charges_retained": true,
+        "credential_bundles_removed": true
+      }
+    },
+    {
+      "role": "collaboration",
+      "run": 52848518970,
+      "job": 163600025931,
+      "artifact": 18281741170,
+      "qualified": true,
+      "qualification_sha256": "9b9951ebb0c8f74372ee98116240750bb52b2c531e6ea47c91ffc250b663c1c1",
+      "runtime_source": "6ff4a33b7d32d80dcc7341765c2bcc67f2b964be",
+      "cleanup": {
+        "containers": 0,
+        "networks": 0,
+        "home_images": 0,
+        "errors": []
+      },
+      "kernel_transport": null,
+      "restore_failure_state_present": false,
+      "passed_checks": {
+        "two_individual_browser_logins": true,
+        "individual_connection_audit": true,
+        "concurrent_edit_convergence": true,
+        "offline_updates_reconnect_without_overwrite": true,
+        "hub_restart_preserves_session_deadline_and_converges": true,
+        "execution_contents_state_control_proxy_denied": true,
+        "private_homes_and_credentials_absent": true,
+        "database_metadata_egress_denied": true,
+        "active_editor_revoked_other_editor_continues": true,
+        "restore_new_epoch_exact_source_and_stale_client_denial": true,
+        "restored_snapshot_executes_under_private_identity": true,
+        "private_peer_network_denied": true,
+        "idle_shutdown_with_periodic_checkpoints": true,
+        "reserved_charges_retained": true
+      }
+    }
+  ],
+  "historical_restore409": "Did not recur in this attempt; cause not established; no fix claimed",
+  "provider_or_full_client_acceptance": false
+}

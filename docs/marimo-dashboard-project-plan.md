@@ -1,5 +1,21 @@
 # Live Marimo dashboard publishing
 
+PR160 source-only review ready — December30: exact head61e4f5f, tree
+`0dfa23a3cac57db4356a8e621acec3f76e977305`, has all50 checks and all12
+first-attempt PR workflows passing against unchanged main947456a. The actual
+merge-test tree matches the reviewed tree. The stalled kernel connection is
+reproduced in standalone Linux and corrected with one metadata-only replacement
+inside the original45second readiness budget, without execution replay. All25
+focused controls and300 post-fix Linux attempts pass, including three natural
+recoveries. [Exact source-only integration review](dashboard-pr160-current-main-merge-review-2026-12-30.md)
+and [CI clearance](evidence/research/dash006-kernel-transport-fix-2026-12-30/EXACT-HEAD-CI-READINESS.json).
+A separate8ce5cf2 collaboration restore409 did not recur in this instrumented CI
+attempt; its cause remains unknown, no fix is claimed, and bounded capture is
+retained. Named exact owner source merge approval remains pending. No merge,
+GCP/client start, private proposal, production deployment or full owner acceptance
+occurred. Remaining client and production execution gates stay separate. Earlier
+failed/pending candidate states below retain their historical scope.
+
 PR160 current-main CI block — December30: refreshed headc25574c has
 all50 checks completed:49 pass and the native notebook readiness check fails.
 [Actual failure and active diagnostics](evidence/research/dash006-maintenance-support-2026-12-30/PR160-CI-BLOCK.json)

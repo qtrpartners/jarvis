@@ -1,0 +1,889 @@
+{
+  "head": "61e4f5f46587884e3a45dba49d29f71e0f660ded",
+  "base": "947456adb45b2123df5d8245493b30de8dfa96c1",
+  "count": 147,
+  "files": [
+    {
+      "filename": ".github/workflows/host-cli.yml",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 1
+    },
+    {
+      "filename": ".github/workflows/research-integration.yml",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2
+    },
+    {
+      "filename": ".github/workflows/research-profiles.yml",
+      "status": "modified",
+      "additions": 60,
+      "deletions": 0
+    },
+    {
+      "filename": "PRODUCTION_PLAN.md",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/dashboard-gcp-client-acceptance-2026-12-28.md",
+      "status": "modified",
+      "additions": 37,
+      "deletions": 18
+    },
+    {
+      "filename": "docs/dashboard-native-admission-diagnosis-2026-12-29.md",
+      "status": "added",
+      "additions": 86,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/dashboard-private-gcp-client-handoff-2026-12-28.md",
+      "status": "added",
+      "additions": 129,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/dashboard-pyarrow-remediation-2026-12-30.md",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/dashboard-retired-route-denial-2026-12-29.md",
+      "status": "added",
+      "additions": 101,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/dashboard-viewer-reopening-diagnosis-2026-12-29.md",
+      "status": "added",
+      "additions": 142,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-COLLABORATION-BLOCK-8ce5cf2.json",
+      "status": "added",
+      "additions": 17,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/CI-NOTEBOOK-PASS-8ce5cf2.json",
+      "status": "added",
+      "additions": 42,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/LINUX-AFTER.json",
+      "status": "added",
+      "additions": 61,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/LINUX-BEFORE.json",
+      "status": "added",
+      "additions": 45,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/VALIDATION.json",
+      "status": "added",
+      "additions": 30,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-kernel-transport-fix-2026-12-30/artifact-sha256.json",
+      "status": "added",
+      "additions": 7,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/README.md",
+      "status": "added",
+      "additions": 37,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/after-firefox-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/before-firefox-controller.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/candidate-ci-clearance.json",
+      "status": "added",
+      "additions": 256,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/candidate-manifest.json",
+      "status": "added",
+      "additions": 155,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/controlled-exceptions.json",
+      "status": "added",
+      "additions": 99,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/corrected-sources.tar.gz",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/correction-validation.json",
+      "status": "added",
+      "additions": 78,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/execution.json",
+      "status": "added",
+      "additions": 47,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/final-client-cleanup.json",
+      "status": "added",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/final-owned-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/final-vm-readback.json",
+      "status": "added",
+      "additions": 55,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/firefox-controlled-result.json",
+      "status": "added",
+      "additions": 427,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/initial-loaded-controller.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/owner-additional-start-context.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/owner-additional-start.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/provenance.json",
+      "status": "added",
+      "additions": 91,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/restored-stopped-vm.json",
+      "status": "added",
+      "additions": 17,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/snapshot-baseline-binding.json",
+      "status": "added",
+      "additions": 9,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/snapshot-baseline-result.json",
+      "status": "added",
+      "additions": 30,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/snapshot-control.py.txt",
+      "status": "added",
+      "additions": 55,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-native-admission-2026-12-29/snapshot-corrected-result.json",
+      "status": "added",
+      "additions": 21,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/CORRECTION-V4.md",
+      "status": "added",
+      "additions": 37,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/DIAGNOSTIC-V3.md",
+      "status": "added",
+      "additions": 59,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt1-chrome-browser-result.json",
+      "status": "added",
+      "additions": 54,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt1-chrome-controlled-result.json",
+      "status": "added",
+      "additions": 69,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt1-execution.json",
+      "status": "added",
+      "additions": 24,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt1-final-owned-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt1-stopped-vm-readback.json",
+      "status": "added",
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-chrome-browser-result.json",
+      "status": "added",
+      "additions": 63,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-chrome-controlled-result.json",
+      "status": "added",
+      "additions": 78,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-execution.json",
+      "status": "added",
+      "additions": 22,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-final-client-cleanup.json",
+      "status": "added",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-final-owned-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-prior-operation-cleanup-recovery.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/attempt2-stopped-vm-readback.json",
+      "status": "added",
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/browser_probe_v4.py.txt",
+      "status": "added",
+      "additions": 665,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/continuation-execution.json",
+      "status": "added",
+      "additions": 34,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/continuation-final-client-cleanup.json",
+      "status": "added",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/continuation-final-owned-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/continuation-prior-linux-firefox-v3-controlled-result.json",
+      "status": "added",
+      "additions": 147,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/continuation-stopped-vm-readback.json",
+      "status": "added",
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/diagnostic-execution.json",
+      "status": "added",
+      "additions": 23,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/diagnostic-macos-firefox-browser-result.json",
+      "status": "added",
+      "additions": 119,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/diagnostic-safari-component-blocked.json",
+      "status": "added",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/diagnostic-safari-component-owned-cleanup.json",
+      "status": "added",
+      "additions": 4,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/final-local-process-readback.json",
+      "status": "added",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/final-private-gcp-vm-readback.json",
+      "status": "added",
+      "additions": 56,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/macos-chrome-download-disposition.json",
+      "status": "added",
+      "additions": 9,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/main-b27290f-ci-clearance.json",
+      "status": "added",
+      "additions": 306,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/plan-manifest-v2.json",
+      "status": "added",
+      "additions": 102,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/plan-manifest-v3.json",
+      "status": "added",
+      "additions": 140,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/plan-manifest-v4.json",
+      "status": "added",
+      "additions": 38,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/plan-manifest.json",
+      "status": "added",
+      "additions": 76,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/profile-tls-control-attempt1-failed.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/profile-tls-control-browser-only-pass.json",
+      "status": "added",
+      "additions": 9,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/profile-tls-control-result.json",
+      "status": "added",
+      "additions": 11,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/provenance.json",
+      "status": "added",
+      "additions": 179,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/qualification-disposition.json",
+      "status": "added",
+      "additions": 37,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/reviewed-harness-source-index.json",
+      "status": "added",
+      "additions": 98,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/reviewed-harness-sources.tar.gz",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/safari-default-session-prerequisite.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/safari-restoration-owner-confirmed.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/test_widget_pacing.py.txt",
+      "status": "added",
+      "additions": 63,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/validation-v4.txt",
+      "status": "added",
+      "additions": 4,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-private-gcp-2026-12-28/widget-control-results.json",
+      "status": "added",
+      "additions": 202,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-pyarrow-patch-2026-12-30/REVIEW.md",
+      "status": "added",
+      "additions": 62,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-pyarrow-patch-2026-12-30/artifact-sha256.json",
+      "status": "added",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-pyarrow-patch-2026-12-30/dependency-change.json",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-pyarrow-patch-2026-12-30/local-runtime.json",
+      "status": "added",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-pyarrow-patch-2026-12-30/local-validation.json",
+      "status": "added",
+      "additions": 28,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/CI-ASSERTION-CORRECTION.md",
+      "status": "added",
+      "additions": 22,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/CI-DEPENDENCY-REASSESSMENT.md",
+      "status": "added",
+      "additions": 24,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/CLEANUP-RACE-CORRECTION.md",
+      "status": "added",
+      "additions": 36,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/README.md",
+      "status": "added",
+      "additions": 20,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/browser-result.json",
+      "status": "added",
+      "additions": 279,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/browser_probe.py.txt",
+      "status": "added",
+      "additions": 799,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/candidate-validation-ci-followup.json",
+      "status": "added",
+      "additions": 46,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/candidate-validation-v2.json",
+      "status": "added",
+      "additions": 35,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/candidate-validation-v3.json",
+      "status": "added",
+      "additions": 41,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/ci-cleanup-race-result.json",
+      "status": "added",
+      "additions": 30,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/ci-first-candidate-result.json",
+      "status": "added",
+      "additions": 36,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/ci-minimal-dependency-result.json",
+      "status": "added",
+      "additions": 16,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/ci-native-controller-clearance.json",
+      "status": "added",
+      "additions": 163,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/controlled-result.json",
+      "status": "added",
+      "additions": 295,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/diagnostic-sources.tar.gz",
+      "status": "added",
+      "additions": 0,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/disposition.json",
+      "status": "added",
+      "additions": 59,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/final-client-cleanup.json",
+      "status": "added",
+      "additions": 6,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/final-owned-cleanup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/first-transport-execution.json",
+      "status": "added",
+      "additions": 25,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/hub-reopen-observations.json",
+      "status": "added",
+      "additions": 202,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/observed_hub.py.txt",
+      "status": "added",
+      "additions": 95,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/provenance-ci-followup.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/provenance-native-clearance.json",
+      "status": "added",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/provenance-v2.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/provenance-v3.json",
+      "status": "added",
+      "additions": 19,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/provenance.json",
+      "status": "added",
+      "additions": 83,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/recovered-execution.json",
+      "status": "added",
+      "additions": 30,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/reopen-progress.json",
+      "status": "added",
+      "additions": 50,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/resume_diagnosis.py.txt",
+      "status": "added",
+      "additions": 110,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/review-manifest.json",
+      "status": "added",
+      "additions": 57,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/source-index.json",
+      "status": "added",
+      "additions": 46,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/source-setup-recovery.json",
+      "status": "added",
+      "additions": 4,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/stopped-vm-readback.json",
+      "status": "added",
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-reopen-diagnosis-2026-12-29/test_observer.py.txt",
+      "status": "added",
+      "additions": 70,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/evidence/research/dash006-retired-route-fix-2026-12-29/local-verification.json",
+      "status": "added",
+      "additions": 53,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/marimo-dashboard-project-plan.md",
+      "status": "modified",
+      "additions": 13,
+      "deletions": 0
+    },
+    {
+      "filename": "docs/notebook-kernel-transport-recovery-2026-12-30.md",
+      "status": "added",
+      "additions": 75,
+      "deletions": 0
+    },
+    {
+      "filename": "jobs/common/dashboard/hub.py",
+      "status": "modified",
+      "additions": 187,
+      "deletions": 36
+    },
+    {
+      "filename": "jobs/common/dashboard/store.py",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 0
+    },
+    {
+      "filename": "jobs/common/workspaces/hub.py",
+      "status": "modified",
+      "additions": 47,
+      "deletions": 6
+    },
+    {
+      "filename": "jobs/common/workspaces/models.py",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 0
+    },
+    {
+      "filename": "jobs/common/workspaces/store.py",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 3
+    },
+    {
+      "filename": "tests/test_collaboration/diagnostic_hub.py",
+      "status": "added",
+      "additions": 79,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_collaboration/test_diagnostic_hub.py",
+      "status": "added",
+      "additions": 53,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_collaboration/test_linux.py",
+      "status": "modified",
+      "additions": 37,
+      "deletions": 2
+    },
+    {
+      "filename": "tests/test_dashboard/browser_runtime.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/network_namespace.py",
+      "status": "added",
+      "additions": 205,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/test_fallback.py",
+      "status": "added",
+      "additions": 187,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/test_hub.py",
+      "status": "modified",
+      "additions": 17,
+      "deletions": 5
+    },
+    {
+      "filename": "tests/test_dashboard/test_linux.py",
+      "status": "modified",
+      "additions": 123,
+      "deletions": 21
+    },
+    {
+      "filename": "tests/test_dashboard/test_network_namespace.py",
+      "status": "added",
+      "additions": 145,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/test_registry.py",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/test_reopen_denial.py",
+      "status": "added",
+      "additions": 32,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_dashboard/test_reopening.py",
+      "status": "added",
+      "additions": 882,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_workspaces/checkpoint_hub.py",
+      "status": "added",
+      "additions": 42,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_workspaces/kernel_diagnostic.py",
+      "status": "modified",
+      "additions": 7,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_workspaces/test_checkpoint_diagnostics.py",
+      "status": "added",
+      "additions": 18,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_workspaces/test_kernel_transport.py",
+      "status": "added",
+      "additions": 184,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/test_workspaces/test_linux.py",
+      "status": "modified",
+      "additions": 72,
+      "deletions": 9
+    },
+    {
+      "filename": "tests/test_workspaces/test_registry.py",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 2
+    }
+  ]
+}
