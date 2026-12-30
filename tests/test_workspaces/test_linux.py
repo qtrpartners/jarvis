@@ -167,6 +167,11 @@ def execute_kernel(server, token, code, kernel):
             now = time.monotonic()
             if now >= deadline:
                 state = {"readiness": readiness.diagnostic()}
+                from tests.test_workspaces.kernel_diagnostic import capture_failure
+
+                observed = capture_failure(server, token, kernel)
+                if observed is not None:
+                    state["active_observer"] = observed
                 try:
                     with httpx.Client(
                         trust_env=False, timeout=3, headers={"Authorization": "token " + token}
@@ -544,6 +549,50 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
             ],
         },
     }
+    from tests.test_workspaces.kernel_diagnostic import (
+        RESOURCE_SNAPSHOT,
+        failure_observer,
+        metadata_probe,
+    )
+
+    def observe_kernel_failure(server, token, kernel):
+        from urllib.parse import urlsplit
+
+        actor = next(name for name, value in servers.items() if value == server)
+        owned = client.containers.list(
+            filters={
+                "label": [
+                    "jarvis.workspace.hub=" + config.hub,
+                    "jarvis.workspace.kind=server",
+                    "jarvis.workspace.user=" + users[actor].username,
+                ],
+            }
+        )
+        assert len(owned) == 1, "ambiguous owned diagnostic backend"
+        container = owned[0]
+        container.reload()
+        observation = {"actor": actor, "original_readiness_failed": True}
+        evidence["kernel_readiness_failure"] = observation
+        result = container.exec_run(["python", "-c", RESOURCE_SNAPSHOT])
+        observation["resource_exit_code"] = result.exit_code
+        if result.exit_code == 0:
+            assert len(result.output) <= 16384
+            observation["resources"] = json.loads(result.output)
+        networks = container.attrs["NetworkSettings"]["Networks"]
+        assert len(networks) == 1, "ambiguous owned diagnostic network"
+        address = next(iter(networks.values()))["IPAddress"]
+        assert urlsplit(server).scheme == "http", "synthetic HTTP fixture only"
+        # Both probes precede deletion of the failed kernel. Neither executes
+        # user code, retries the operation, nor changes the required failure.
+        observation["fresh_hub_connection"] = metadata_probe(server, token, kernel)
+        observation["direct_owned_backend"] = metadata_probe(
+            server,
+            token,
+            kernel,
+            backend=address + ":8888",
+        )
+
+    observer_token = failure_observer.set(observe_kernel_failure)
     log = tmp_path / "hub.log"
     diagnostic_stop = threading.Event()
     container_diagnostics = {}
@@ -1023,6 +1072,7 @@ print('REX006_PIDS_ENFORCED')
                 print(filtered)
         diagnostic_stop.set()
         diagnostic_thread.join(timeout=5)
+        failure_observer.reset(observer_token)
         if process is not None:
             with __import__("contextlib").suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGTERM)
