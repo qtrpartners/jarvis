@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-31T05:04:40.744134+00:00",
+  "lease_review": "https://github.com/qtrpartners/jarvis/blob/2c1171c47bd2873c5d3eb7358d0e061123e7979e/docs/evidence/research/pyarrow-maintenance-registry-ready-qualification-2026-12-31/REVIEW.md",
+  "explicit_owner_approval": "IAM apply and both conditional staging phases approved in chat",
+  "harness": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "integration_run": 52905697927,
+  "integration_url": "https://github.com/qtrpartners/jarvis/actions/runs/52905697927",
+  "integration_start_authority_consumed": true,
+  "integration_status": "awaiting actual named GitHub staging approval; no first job step observed",
+  "independent_observer": "verified alive, waiting for first job step",
+  "recovery_dispatches_used": 0,
+  "source_notebook_status_at_fresh_preflight": "RUNNING",
+  "source_notebook_identity": "1655388099525320374",
+  "resource_preflight": "pass after correcting read-only disk name/projection; no start consumed by those reads",
+  "source_sql": {
+    "version": "POSTGRES_16",
+    "state": "RUNNABLE",
+    "tier": "db-g1-small",
+    "disk_gib": 10,
+    "pitr": true
+  },
+  "source_disk_gib": 200,
+  "snapshot_retention_days": [
+    3
+  ],
+  "cumulative_incremental_cap_usd": "5.00",
+  "includes_prior_attempts": true,
+  "phase_start_cutoff": "2026-12-31T08:00:00Z",
+  "production_restart_authorized": false,
+  "full_owner_acceptance": false
+}

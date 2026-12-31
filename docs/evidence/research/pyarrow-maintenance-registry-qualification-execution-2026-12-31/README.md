@@ -1,0 +1,7 @@
+# Approved staging registry repair and qualification dispatch
+
+The owner approved the [frozen lease](https://github.com/qtrpartners/jarvis/blob/2c1171c47bd2873c5d3eb7358d0e061123e7979e/docs/evidence/research/pyarrow-maintenance-registry-ready-qualification-2026-12-31/REVIEW.md). The one saved Terraform apply succeeded and repository membership was verified at 2026-12-31T05:01:21.830287+00:00. Only the staging recovery identity’s scoped repository Reader membership was added; it persists after qualification. No production or workload change was included.
+
+[Integration run 52905697927](https://github.com/qtrpartners/jarvis/actions/runs/52905697927) was dispatched once at exact main `930e52366ae4a17515d07bbf91c2f188c06c8fc3` and waits for its separate named GitHub staging review. The independent observer is alive and waits for the actual first job step before starting the 45-minute clock. No integration pass or physical restore is claimed.
+
+Recovery remains unused and conditional on this same-harness integration, trusted artifact validation and independent cleanup passing. The original staging notebook was RUNNING at fresh preflight; its one approved pause/restoration occurs before any recovery dispatch. USD 5 remains cumulative including previous attempts; all new starts must begin before 08:00Z December 31. Production remains under separate scoped containment, with its finding open.

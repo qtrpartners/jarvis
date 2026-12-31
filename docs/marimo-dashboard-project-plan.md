@@ -1,5 +1,8 @@
 # Live Marimo dashboard publishing
 
+Approved staging IAM applied; fresh integration waiting for named review — December 31 UTC:
+The owner approved the frozen IAM/qualification lease. The exact saved plan applied once and repository Reader access for the staging recovery identity is verified. [Integration 52905697927](https://github.com/qtrpartners/jarvis/actions/runs/52905697927) is dispatched at main930e523 and waits for the separate GitHub staging review; the bounded independent observer is alive. Fresh resource, source-identity, PITR and retention checks pass. The original staging notebook remains RUNNING; recovery is unused and conditional on the same-harness integration and cleanup passing. The cumulative USD 5 cap and 08:00Z new-start cutoff remain. [Execution receipts](evidence/research/pyarrow-maintenance-registry-qualification-execution-2026-12-31/README.md). Production remains contained with the finding open; no restart or full DASH-006 acceptance is authorized. Earlier statuses below are historical.
+
 Registry source/main CI complete; live IAM and fresh qualification review ready — December31 UTC:
 Owner-approved PR #172 merged normally at `930e52366ae4a17515d07bbf91c2f188c06c8fc3`,
 preserving reviewed tree 17ff50d and expected parents. All 50 merged-main checks

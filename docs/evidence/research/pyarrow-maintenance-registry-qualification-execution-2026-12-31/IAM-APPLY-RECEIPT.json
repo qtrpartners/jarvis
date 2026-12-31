@@ -1,0 +1,19 @@
+{
+  "completed_at": "2026-12-31T05:01:21.830287+00:00",
+  "source_merge": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "plan_sha256": "9931a4bfe911dc57eaeb41c28bceb09121e756d61dfae197d58141704eff17bf",
+  "applied_binding": {
+    "project": "qtr-jarvis-stage",
+    "location": "us-central1",
+    "repository": "research",
+    "role": "roles/artifactregistry.reader",
+    "member": "serviceAccount:research-stage-recovery@qtr-jarvis-stage.iam.gserviceaccount.com"
+  },
+  "repository_readback": {
+    "expected_membership_present": true,
+    "etag": "BwZj5unPV3M="
+  },
+  "new_state_generation": "1798693281040741",
+  "production_change": false,
+  "new_resource_start": false
+}
