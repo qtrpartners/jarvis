@@ -1,0 +1,15 @@
+{
+  "available": true,
+  "version": "lsblk from util-linux 2.38.1",
+  "old_top_level_records": 19,
+  "old_children_records": 0,
+  "tree_top_level_records": 18,
+  "tree_children_records": 1,
+  "old_disk_children_records": 0,
+  "tree_disk_children_records": 1,
+  "same_device_paths": true,
+  "GCP_calls": 0,
+  "host_or_production_mounts": 0,
+  "read_only": true,
+  "container_image": "ghcr.io/astral-sh/uv@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58"
+}

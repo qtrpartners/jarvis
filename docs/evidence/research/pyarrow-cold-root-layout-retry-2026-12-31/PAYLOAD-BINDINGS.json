@@ -1,0 +1,15 @@
+{
+  "source_commit": "0e8fc2465affde94d82cd5f361db3395182e11b6",
+  "payload_zip_sha256": "318db99b298151028bce009f9ea4cda4841872cab9839b7b554711c114c25813",
+  "all_five_runtime_modules_match_source": true,
+  "package_initializer": "Frozen empty package stub; source initializer contains only a docstring.",
+  "members_sha256": {
+    "scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/cold_host_inventory.py": "f1854c6d651fe5edf39224baec66f9e4f030f4fa7e16cbbd58f66f0740316454",
+    "scripts/cold_host_masks.py": "c83e96982fffd9895185c5452e18b770cc20c4d6e557ab9e7aa8e342af9d01dc",
+    "scripts/cold_rehearsal_guest.py": "b2d3595344603fc3442761455a97f087eed5d06b8be0daa73cf238dfc799d2d1",
+    "scripts/maintenance_forward_repair.py": "1ac0757870b708418823f378b3197861cf74927a6f5e174627d9388bd1e9147d",
+    "scripts/maintenance_forward_rehearsal.py": "99cbb84bd1b50e20808733b4e70fd59386f465ab2f47075144d036401f498479"
+  },
+  "payload_changed_from_previous_approved_inert_rehearsal": false
+}

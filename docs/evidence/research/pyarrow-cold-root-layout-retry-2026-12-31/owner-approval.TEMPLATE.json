@@ -1,0 +1,19 @@
+{
+  "owner": "joshuamyers22",
+  "inspection_only_authorized": false,
+  "manual_inspection_delegation_authorized": false,
+  "shortened_notice_authorized": false,
+  "inert_clone_rw_rehearsal_authorized": false,
+  "helper_logging_startup_authorized": false,
+  "one_task_key_registration_authorized": false,
+  "original_production_boot_or_disk_write_authorized": false,
+  "deployment_authorized": false,
+  "plan_sha256": "87e9c756b162736dc23226bf7d909a2f7181219be81fa1fe32a11a1436f67532",
+  "inspection_cap_usd": "0.50",
+  "cumulative_maintenance_cap_usd": "8.00",
+  "starts_allowed": 1,
+  "starts_used": 0,
+  "start_not_before": "2026-12-31T20:00:00Z",
+  "start_before": "2026-12-31T23:00:00Z",
+  "review": "<immutable review URL after publication>"
+}

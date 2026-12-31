@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-31T20:09:48.057363+00:00",
+  "tests": 121,
+  "pytest_exit": 0,
+  "ruff_exit": 0,
+  "previous_flat_query_fails_corrected_tree_query_passes": true,
+  "all_mountpoints_multiple_mount_case_passes": true,
+  "failure_layout_diagnostic_captured_and_bounded": true,
+  "wrong_root_and_wrong_device_still_refused": true,
+  "native_Debian12_contract": "LOCAL-LINUX-ROOTFIX-CONTRACT.json",
+  "GCP_root_layout_rerun": false,
+  "key_registration_attempts": 0,
+  "resource_starts": 0
+}

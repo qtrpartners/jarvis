@@ -1,0 +1,14 @@
+{
+  "result": "pass",
+  "version": "lsblk from util-linux 2.38.1",
+  "new_query_accepted": true,
+  "tree_child_records": 1,
+  "MOUNTPOINTS_values_array_or_null": true,
+  "record_count": 19,
+  "GCP_calls": 0,
+  "host_or_production_mounts": 0,
+  "unprivileged": true,
+  "read_only": true,
+  "network": false,
+  "image": "ghcr.io/astral-sh/uv@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58"
+}
