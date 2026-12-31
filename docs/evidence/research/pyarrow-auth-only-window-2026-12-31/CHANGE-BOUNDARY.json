@@ -1,0 +1,26 @@
+{
+  "old_plan_sha256": "9132cd983033648bd786c893447f23f610ec96b5c84806c2bd4ce43184e26ab9",
+  "new_plan_sha256": "86760b00b95bc883f270c38e1f20f7ada19bcf3b992319561c8317bf2e3caedb",
+  "changed_plan_fields": [
+    "start_not_before",
+    "start_before",
+    "cleanup_deadline",
+    "cleanup_max_seconds_after_start"
+  ],
+  "unchanged_code_sha256": {
+    "diag_controls.py": "dd435db6ad876b9883ee25d0ee43aad25d89ff8776a67546be479be413863ed7",
+    "auth_observer.py": "3ded6c04d833205694dacfd9570a5a57e51fc651f3adaeb753ad7bafe51d9904",
+    "client_key.pub": "4bf71d4a0b09d8c177ef15dcf7a932473fa395b600663c828d28744caa94884a"
+  },
+  "diagnostic_scope_approval_received": true,
+  "window_amendment_approved": false,
+  "starts_allowed_total": 1,
+  "starts_used": 0,
+  "new_key_registration_attempts": 0,
+  "new_resource_cost": 0,
+  "original_changes_authorized": false,
+  "production_copies_authorized": false,
+  "phase_cap_usd": "0.05",
+  "cumulative_cap_usd": "7.00",
+  "additional_reservation_above_prior_proposal": "0"
+}

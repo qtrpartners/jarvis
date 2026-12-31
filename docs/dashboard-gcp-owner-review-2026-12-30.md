@@ -1,5 +1,8 @@
 # Owner review packet
 
+Approved diagnostic awaiting time-only amendment — December31 UTC:
+The owner approved the authentication diagnostic's scope/cost, but processing resumed at18:55Z after its18:00Z creation cutoff. The frozen expiry guard refused registration; zero keys registered, zero resource starts/probes, and zero new spend. The [time-only amendment](evidence/research/pyarrow-auth-only-window-2026-12-31/REVIEW.md) preserves the same unused start, unchanged code and USD0.05/USD7 caps; it proposes creation19:00–23:00Z today, cleanup within one hour of actual start and by00:00Z. No window extension is inferred, no additional phase or reservation is requested, and no new resource is started. All inventory/repair and production acceptance boundaries remain open. Earlier states below are historical.
+
 Authentication-only diagnostic prepared; PR173 CI passes — December31 UTC:
 [PR173](https://github.com/qtrpartners/jarvis/pull/173) at `0e8fc2465affde94d82cd5f361db3395182e11b6` now has all50 exact-head checks passing. Chrome's new per-request evidence records eight403 denials in0.036758–0.076003 seconds; the earlier timeout's cause remains unresolved, with no deadline/assertion relaxation. This is source CI evidence, not production/client acceptance.
 

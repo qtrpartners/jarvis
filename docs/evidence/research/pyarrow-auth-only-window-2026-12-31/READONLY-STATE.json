@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-31T18:57:53.282226+00:00",
+  "originals_stopped_identities_attachments_networks_tags_metadata_unchanged": true,
+  "original_boot_disks_unchanged": true,
+  "unstarted_helper_and_boot_absent": true,
+  "same_idle_batch": true,
+  "active_batch_executions": 0,
+  "readonly": true,
+  "resource_mutations": 0
+}
