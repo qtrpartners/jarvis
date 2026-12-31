@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-12-31T19:11:51.144354+00:00",
+  "focused_regression_tests": 10,
+  "ruff_pass": true,
+  "retained_actual_GCE_response_host_keys": 3,
+  "reconstructed_known_hosts_matches_successfully_pinned_file": true,
+  "executed_operator_sha256": "5159f01d4c475950ba4c77176b0b5135766e27a1b146cd00c4e541ffbf57acf9",
+  "prepared_fixed_operator_sha256": "ae8557f7ae704d01db7cd27691dd08a558f4670b38d04ebb40405cfd2fbb0098",
+  "parser_sha256": "5229d99fff5079f5cd7e006fdcd44817c08cf1550dc4aa7b70a278021dbcee84",
+  "test_sha256": "719ff0ea8080e99ebd85611fb408519dac37125b4b8b58b7242013162447f5d0",
+  "patch_sha256": "77e4c6f5346f95fdf5a8d9958250fbe04bfa92dbe57fd3c4e624e2766d9b8e87",
+  "source_guards_and_guest_payload_changed_during_phase": false,
+  "new_GCP_calls": 0,
+  "GCP_rerun_qualified": false,
+  "ruff_scope": [
+    "gce_guest_attributes.py",
+    "test_gce_guest_attributes.py",
+    "operator_runtime.next.py"
+  ]
+}

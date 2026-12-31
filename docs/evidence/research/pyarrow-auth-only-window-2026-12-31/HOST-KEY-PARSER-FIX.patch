@@ -1,0 +1,71 @@
+--- a/operator_runtime.py
++++ b/operator_runtime.py
+@@ -1,10 +1,8 @@
+ """Manual approved-phase I/O; frozen guards remain the sole mutation planners."""
+ 
+-import base64
+ import hashlib
+ import json
+ import os
+-import re
+ import signal
+ import subprocess
+ import time
+@@ -18,6 +16,8 @@
+ from urllib.request import Request, urlopen
+ 
+ import diag_controls as c
++
++from gce_guest_attributes import host_keys
+ 
+ os.umask(0o077)
+ ROOT = Path(__file__).resolve().parent
+@@ -203,14 +203,10 @@
+         return None, []
+     items = value.get("queryValue", {}).get("items", [])
+     state = None
+-    hosts = []
++    hosts = host_keys(value)
+     for item in items:
+         if item.get("namespace") == "jarvis-authdiag" and item.get("key") == "latest":
+             state = json.loads(item["value"])
+-        if item.get("namespace") == "hostkeys":
+-            key = item["value"].strip()
+-            if re.fullmatch(r"(ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/=]+(?: .*)?", key):
+-                hosts.append(key)
+     return state, hosts
+ 
+ 
+@@ -332,7 +328,7 @@
+     errors = []
+     try:
+         run_phase()
+-    except BaseException:
++    except BaseException:  # noqa: BLE001 - preserve interruption evidence and continue owned cleanup
+         (ROOT / "phase-failure-private.txt").write_text(traceback.format_exc())
+         errors.append("phase")
+         print("Phase stopped; private diagnostic retained. Cleanup begins without retry.", flush=True)
+@@ -344,20 +340,20 @@
+                 if vm is not None:
+                     value = compute(BASE + "/instances/" + NAME + "/serialPort", extra={"port": 1, "start": 0})
+                     save("clean-helper-serial-private.json", value)
+-            except BaseException:
++            except BaseException:  # noqa: BLE001 - preserve interruption evidence and continue owned cleanup
+                 (ROOT / "serial-capture-failure-private.txt").write_text(traceback.format_exc())
+             try:
+                 result = cleanup_owned()
+                 save("resource-cleanup-result.json", result)
+                 print(json.dumps(result), flush=True)
+-            except BaseException:
++            except BaseException:  # noqa: BLE001 - preserve interruption evidence and continue owned cleanup
+                 errors.append("resource-cleanup")
+                 (ROOT / "resource-cleanup-failure-private.txt").write_text(traceback.format_exc())
+         if (ROOT / "key-registration-intent.json").exists():
+             try:
+                 remove_key()
+                 print("Task OS Login key absence verified.", flush=True)
+-            except BaseException:
++            except BaseException:  # noqa: BLE001 - preserve interruption evidence and continue owned cleanup
+                 errors.append("key-cleanup")
+                 (ROOT / "key-cleanup-failure-private.txt").write_text(traceback.format_exc())
+         save("phase-execution-result.json", {"finished": now().isoformat(), "errors": errors, "independent_absence_pending": True, "automatic_retry": False})
