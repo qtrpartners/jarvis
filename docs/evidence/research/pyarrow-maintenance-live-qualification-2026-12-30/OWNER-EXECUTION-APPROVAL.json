@@ -22,5 +22,16 @@
   "integration_run": 52868963966,
   "actual_staging_approval": "pending; owner asked to review run52868963966 in GitHub",
   "cloud_resources_created": false,
-  "source_notebook_pause_performed": false
+  "source_notebook_pause_performed": false,
+  "integration_github_staging_approval": {
+    "owner": "joshuamyers22",
+    "state": "approved"
+  },
+  "integration_result": "failure before task execution; relative DAG path rejected by Airflow3.3.2",
+  "integration_start_consumed": true,
+  "recovery_start_consumed": false,
+  "recovery_progression": "blocked because required integration did not pass; cannot repurpose as retry",
+  "independent_job_and_execution_cleanup": "verified; repeated active-resource absence completed",
+  "staging_notebook_pause_performed": false,
+  "new_retry_authorized": false
 }

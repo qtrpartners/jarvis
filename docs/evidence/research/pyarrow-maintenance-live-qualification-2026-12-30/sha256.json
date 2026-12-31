@@ -1,8 +1,11 @@
 {
   "COST-MODEL.json": "b846f6df7c9e587c6f5f445677fc194275a399f971f1c3b647279b22489978bb",
-  "OWNER-EXECUTION-APPROVAL.json": "f23eda935e85087e99b25d96d3d00bf566152d04e3dfa2245181faa86e78f4b2",
+  "OWNER-EXECUTION-APPROVAL.json": "72c488030afe0219a6f2f634f6f32278ed7805eae631541fd6bd2314743eb5ca",
   "PREPARATION.json": "0841e8900582d1e88cd307d65b50c2ecb10aed197ead69a31b6b28c00a672096",
   "REVIEW.md": "5b31dabb6d494f31476ca3f7ed26eb94a16ecdeffd5ab2992894266d85756cbe",
+  "actual-attempt-receipt.json": "9ec11b791a3dd32c1c91a5f71e57d791f5d697fd21011128cea65ce8cc4f6f35",
+  "actual-failed-integration.json": "8344dcb2cea0531fab242c54ce53f9edbcd0431d7c533ef0f3ff8ebdfe18fbac",
   "lease_observer.py": "2f1b7b8be55e76845d52e62005a4940c11c6d15e7395b0553dcd4b23dafba895",
+  "offline-cli-comparison.json": "b1251b1b646f9bd811ca98b06d6b6347b10d6a30d1cffb145bfc6b4e6013aa3c",
   "test_lease_observer.py": "76bef4aaeede280df3ef6e90621db479042827bd17945d6902cf8c5891766e7e"
 }

@@ -1,5 +1,22 @@
 # Owner review packet
 
+Maintenance integration failed; confirmed wrapper fix in review — December30:
+[run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966)
+passed its actual named staging approval and frozen proof/signature/source checks,
+then Airflow3.3.2 rejected a relative DAG-file path before task execution.
+[Actual result and independent cleanup](evidence/research/pyarrow-maintenance-live-qualification-2026-12-30/actual-attempt-receipt.json).
+The exact task job is absent, execution readback is empty and the independent
+observer completed its absence window. The staging notebook remained RUNNING;
+recovery was not started. The sole integration start is consumed, no retry is
+authorized, and unused recovery authority cannot substitute for a retry.
+[PR171](https://github.com/qtrpartners/jarvis/pull/171) at a457237 canonicalizes
+only the verified frozen DAG path;166 focused controls and the actual Airflow3.3.2
+authenticated offline CLI before/after comparison pass. Full exact-head CI is
+running before source-only owner review. The frozen repair image is unchanged.
+Production decisions remain separately gated in the private incident/review;
+no production change, restore, client start or full acceptance occurred.
+Earlier pending/running/approved states below retain their historical scope.
+
 Maintenance execution approved / integration waiting — December 30: the owner
 approved the frozen31ff4c8 lease, USD5 total new allowance, one integration and
 one dependent recovery dispatch, including the staging-notebook pause/restart.

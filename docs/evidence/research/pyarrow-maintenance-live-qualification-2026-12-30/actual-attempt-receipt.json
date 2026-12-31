@@ -1,0 +1,23 @@
+{
+  "run": 52868963966,
+  "job": 163669263209,
+  "artifact": 18294503250,
+  "harness": "276781785aaa8df62dfae161139090446a03bd3c",
+  "github_owner_staging_approval": "joshuamyers22; approved",
+  "result": "failure",
+  "cause": "Airflow3.3.2 DAG bundle rejects relative DAG file path before task execution",
+  "controlled_failure_probe_reached": false,
+  "qualification_pass": false,
+  "integration_start_consumed": true,
+  "recovery_started": false,
+  "staging_notebook_paused": false,
+  "cleanup": {
+    "workflow_job_deletion": "pass",
+    "independent_exact_job_readback": "not found",
+    "independent_execution_list": [],
+    "observer_repeated_active_resource_absence_seconds_at_least": 180,
+    "observer_control_latency_is_server_cleanup_duration": false
+  },
+  "qualification_sha256": "8344dcb2cea0531fab242c54ce53f9edbcd0431d7c533ef0f3ff8ebdfe18fbac",
+  "new_attempt_authorized": false
+}
