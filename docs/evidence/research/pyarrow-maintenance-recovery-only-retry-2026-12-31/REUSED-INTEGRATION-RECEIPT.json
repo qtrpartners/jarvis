@@ -1,0 +1,29 @@
+{
+  "trusted_qualification_validation": "pass",
+  "run": 52905697927,
+  "harness": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "verified_at": "2026-12-31T05:16:12.706206+00:00",
+  "run_url": "https://github.com/qtrpartners/jarvis/actions/runs/52905697927",
+  "result": "pass",
+  "frozen_image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "runner_runtime": {
+    "apache-airflow": "3.3.2",
+    "pyarrow": "26.0.1"
+  },
+  "actual_named_staging_approval": "verified joshuamyers22 approved staging",
+  "required_checks": "trusted artifact validation passes success output, controlled failure, remote logs and workflow cleanup",
+  "artifact": {
+    "id": 18305896665,
+    "name": "maintenance-staging-52905697927-1",
+    "sha256": "0348f1e67dba0650259e020fd79c309de09ad171e83af224e7fb816b4b5c8194",
+    "bytes": 16140,
+    "archive_digest_verified": true
+  },
+  "independent_cleanup": {
+    "run_id": "52905697927",
+    "readback_completed_at": "2026-12-31T05:19:06.367311+00:00",
+    "repeated_absence_observation_window_seconds": 214.76,
+    "observation_window_is_server_cleanup_duration": false,
+    "active_task_resources_absent": true
+  }
+}

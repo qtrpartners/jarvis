@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-31T13:18:34.272627+00:00",
+  "same_original_three_vms_terminated": true,
+  "active_batch_executions": 0,
+  "manual_invocation_freeze_still_required": true,
+  "production_runtime_repaired": false,
+  "finding_closed": false,
+  "production_action_performed": false
+}

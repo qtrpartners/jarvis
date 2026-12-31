@@ -1,0 +1,11 @@
+{
+  "run_id": 52907930195,
+  "read_only": true,
+  "method": "completed cancelled job has zero steps; inventory and scoped SQL-operation readbacks, never missing-log inference",
+  "repeated_absence_observation_window_seconds": 202.318,
+  "observation_window_is_server_cleanup_duration": false,
+  "observation_count": 6,
+  "readback_completed_at": "2026-12-31T13:18:02.251837+00:00",
+  "source_same_identity_running": true,
+  "physical_restore_qualified": false
+}

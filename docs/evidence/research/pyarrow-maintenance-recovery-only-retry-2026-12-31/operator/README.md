@@ -1,0 +1,11 @@
+# Unapproved recovery-only replacement preparation
+
+The previous run52907930195 canceled with no steps and no actual named staging review. Its original source is now same-ID RUNNING. The start command failed locally but the server operation completed; no new start was required. Independent read-only absence checks passed across202.318seconds. Original helpers and records remain unchanged in the earlier cohort.
+
+This isolated directory prepares one replacement recovery only at unchanged main930e523. It reuses validated integration52905697927, its independently observed cleanup and the already applied scoped Reader receipt. No additional integration, IAM apply or publication is proposed. No real owner-execution-approval.json or owner-iam-apply-approval.json exists here. Templates do not authorize execution.
+
+New control_diagnostics.py retains bounded private failed-call stdout/stderr, hashes, exit/timeout and control duration in mode0600. No automatic retry. Restoration reads server state after an uncertain start response and requires same-ID RUNNING; it never repeats start or hides the command error. The start call is bounded to240seconds plus surrounding30-second reads. Offline tests:76 pass; Ruff passes. These are preparation controls, not live restore evidence.
+
+Before any approved recovery: revalidate the retained integration artifact with the trusted exact-main consumer, refresh baseline and source/resource/retention checks, verify existing repo Reader, then launch the pause/restoration supervisor. Verify the original notebook TERMINATED before dispatch, with a live heartbeat. The dispatch and actual first step must precede16:00Z December31. Separate actual named GitHub staging review still required. Keep the operator machine awake/connected through cleanup/restoration.
+
+One180-minute phase plus30-minute cleanup reserve; source pause includes review wait and remains bounded to210minutes (abort180, cleanup25, restore5). No dispatch within ten minutes of pause verification causes restoration. Both one-use mutation counters and all ownership/source/cleanup/chronology guards remain. First required failure blocks qualification. USD5 stays cumulative across all prior attempts; no cap increase. No production action, browser run, Windows waiver or full owner acceptance.

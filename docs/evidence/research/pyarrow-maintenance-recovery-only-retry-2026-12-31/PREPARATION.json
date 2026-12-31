@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-12-31T13:17:59.675122+00:00",
+  "harness": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "source_same_identity_running": true,
+  "scoped_repository_reader_present": true,
+  "sql_version": "POSTGRES_16",
+  "sql_state": "RUNNABLE",
+  "sql_tier": "db-g1-small",
+  "sql_disk_gib": 10,
+  "pitr": true,
+  "source_disk_gib": 200,
+  "ci": "all50 checks/all12 first-attempt push workflows pass",
+  "offline_safety_tests_passed": 76,
+  "ruff": "pass",
+  "new_authorization_files_present": false,
+  "new_starts": 0,
+  "new_iam_applies": 0,
+  "approval": "pending"
+}

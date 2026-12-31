@@ -1,0 +1,46 @@
+{
+  "observed_at": "2026-12-31T13:13:58.530268+00:00",
+  "run_id": 52907930195,
+  "conclusion": "cancelled",
+  "actual_named_staging_approval": false,
+  "workflow_job_count": 1,
+  "workflow_step_count": 0,
+  "restore_exercises_executed": false,
+  "supervisor_error_at": "2026-12-31T06:35:38.212046+00:00",
+  "confirmed_trigger": "GitHub run metadata/control call returned nonzero; supervisor canceled its owned run",
+  "underlying_control_call_cause": "unknown: stderr was not retained",
+  "original_source_identity": "1655388099525320374",
+  "source_readback": {
+    "id": "1655388099525320374",
+    "status": "RUNNING",
+    "observed_at": "2026-12-31T13:12:06.674573+00:00"
+  },
+  "source_start_server_operation": {
+    "name": "operation-1798700920488-663e8b16c408c-e1dcae8f-d7010a1f",
+    "targetId": "1655388099525320374",
+    "status": "DONE",
+    "insertTime": "2026-12-31T07:08:40.784Z",
+    "startTime": "2026-12-31T07:08:40.809Z",
+    "endTime": "2026-12-31T07:08:48.510Z",
+    "error_present": false
+  },
+  "client_start_command": "returned nonzero despite server DONE; original stderr not retained",
+  "fresh_qualification": "not passed",
+  "historical_TIMELY_RUNNING_readback": "not established; first fresh same-ID RUNNING readback retained at13:12Z",
+  "lease_cutoff": "2026-12-31T08:00:00Z",
+  "lease_status": "expired",
+  "new_start_performed": false,
+  "automatic_retry": false,
+  "production_restart_authorized": false,
+  "independent_cleanup": {
+    "run_id": 52907930195,
+    "read_only": true,
+    "method": "completed cancelled job has zero steps; inventory and scoped SQL-operation readbacks, never missing-log inference",
+    "repeated_absence_observation_window_seconds": 202.318,
+    "observation_window_is_server_cleanup_duration": false,
+    "observation_count": 6,
+    "readback_completed_at": "2026-12-31T13:18:02.251837+00:00",
+    "source_same_identity_running": true,
+    "physical_restore_qualified": false
+  }
+}
