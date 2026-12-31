@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-12-31T02:59:51.160210+00:00",
+  "run": 52890311095,
+  "url": "https://github.com/qtrpartners/jarvis/actions/runs/52890311095",
+  "harness": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
+  "workflow": ".github/workflows/maintenance-staging.yml",
+  "actor": "joshuamyers22",
+  "attempt": 1,
+  "dispatch_calls": 1,
+  "status": "waiting",
+  "pending_environment": "staging",
+  "executed_steps": 0,
+  "job": 163740480538,
+  "independent_observer": "armed; waits for actual first job step",
+  "phase_window_minutes": 45,
+  "cleanup_reserve_minutes": 30,
+  "new_phase_start_cutoff": "2026-12-31T06:00:00Z",
+  "budget_usd": "5.00 total including failed run52868963966",
+  "recovery_dispatches_used": 0,
+  "staging_source_pause_performed": false,
+  "production_restart_authorized": false,
+  "qualification": "not yet established"
+}

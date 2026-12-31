@@ -14,6 +14,6 @@
   "owner_explicit_approval": true,
   "pr_checks_pass": 50,
   "pr_first_attempt_workflows_pass": 12,
-  "merged_main_ci": "running",
+  "merged_main_ci": "all50 checks and all12 first-attempt push workflows pass",
   "production_restart_authorized": false
 }

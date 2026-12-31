@@ -25,9 +25,14 @@
   "client_start_authorized": false,
   "full_dash006_acceptance": false,
   "actual_harness_merge_sha": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
-  "integration_dispatches_used": 0,
+  "integration_dispatches_used": 1,
   "recovery_dispatches_used": 0,
   "source_merged_at": "2026-12-31T02:38:02Z",
   "actual_merge_tree_verified": "d8436144a66a76732c641c2e3f87dfa82e71e771",
-  "merged_main_ci": "running; cloud starts blocked until all50/12 pass"
+  "merged_main_ci": "all50 checks and all12 first-attempt push workflows pass",
+  "merged_main_ci_checked_at": "2026-12-31T02:58:04.669720+00:00",
+  "integration_dispatch_status": "waiting for actual named GitHub staging review; zero steps at readback",
+  "integration_run": 52890311095,
+  "integration_gate_observed_at": "2026-12-31T02:59:51.160210+00:00",
+  "independent_observer_armed": true
 }

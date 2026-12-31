@@ -1,6 +1,6 @@
 # Live Marimo dashboard publishing
 
-Corrected maintenance source merged; replacement execution approved — December 31 UTC:
+Corrected maintenance main CI cleared; integration awaiting protected review — December 31 UTC:
 [PR171](https://github.com/qtrpartners/jarvis/pull/171) at
 `69bf3fcf49634eea2ff58d73636b04c0fb9d2209` has all 50 exact-head checks
 and all 12 first-attempt PR workflows passing. The tested merge preserves its
@@ -10,13 +10,17 @@ clocks. The frozen maintenance image is unchanged.
 [Exact source and replacement execution review](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/REVIEW.md)
 was explicitly approved by the owner, including the staging pause/restoration.
 PR171 merged normally at `41bdd689b99c42e903fda8d82e0ce25b6e59e4ce`,
-preserving the reviewed tree and parents. Actual merged-main CI is running;
-cloud starts remain blocked until all 50 checks and 12 push workflows pass.
+preserving the reviewed tree and parents. All 50 merged-main checks and all 12
+first-attempt push workflows pass; the fresh trusted exact-main guard also passes.
+[Main CI receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/merged-main-ci.json).
 The lease permits one replacement integration and one dependent physical
 recovery, keeping USD 5 total including the consumed failed run. The staging-only
 notebook pause/restoration is explicit; 23 offline operator controls pass.
-The prior lease expired and grants no retry. No replacement dispatch, physical
-restore or staging pause has occurred. Production is under separately approved
+The prior lease expired and grants no retry. The single replacement integration
+dispatch is consumed by [run52890311095](https://github.com/qtrpartners/jarvis/actions/runs/52890311095),
+waiting for its actual named staging review with zero steps executed at readback.
+[Dispatch receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/integration-dispatch-receipt.json).
+Its independent observer is armed. No physical restore or staging pause has occurred. Production is under separately approved
 scoped running-workload containment; its exact incident/restart details remain
 private. The security finding stays open. Production restart needs a separately
 reviewed cold-start and failure procedure. Client qualification and full DASH-006
