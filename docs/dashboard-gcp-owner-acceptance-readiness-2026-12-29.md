@@ -1,5 +1,14 @@
 # DASH-006 owner acceptance readiness — December30 UTC
 
+Cold-host inspection completed; deployment review NO-GO — December 31 UTC:
+The owner-approved [clone-only inspection](evidence/research/pyarrow-production-cold-host-inspection-2026-12-31/RESULT.md) completed once for all three roles. Read-only copies confirm enabled, unmasked Compose startup and retained release references; all six enumerated containers have Docker restart policy `no`. Seven local unit entries per role remain outside the content allowlist, and complete persistent-mount preservation is not established. The existing cold-start and role/batch fallback paths remain unsuitable.
+
+Helper/boot and all three copies are deleted; all eleven exact operations are DONE without errors. The first observer timed out after its last 177.780042-second sample and remains failed; a fresh ten-sample 190.322830-second read-only absence window passes. Same original VMs remain stopped/protected, all original boot/nonboot attachments/networks/tags match the frozen baseline, and the unchanged batch has zero active executions. Task access keys and temporary host assertion are cleaned.
+
+One diagnostic phase is consumed; no additional resource phase or original-disk write/start/deployment is authorized. The approved maintenance ceiling is now USD 6 (USD 1 inspection allocation), not a new client-run lease.
+
+Next: resolve remaining unit/mount inventory, prepare and rehearse the exact offline inhibition/preservation transaction, and implement/test forward-only failure containment before separate production review. Staging integration/physical recovery remain passing; the production finding stays OPEN. Source PR160 is integrated; patched-image browsers, Safari's full Hub journey, held/required Windows and full DASH-006 acceptance remain incomplete. Earlier statuses below are historical.
+
 Current checkpoint — December30 UTC: the [approved isolated Parallels attempt](
 evidence/research/dash006-isolated-macos-local-result-2026-12-30/REVIEW.md) downloaded
 and verified the Apple image, corrected the metadata helper entitlement, and
