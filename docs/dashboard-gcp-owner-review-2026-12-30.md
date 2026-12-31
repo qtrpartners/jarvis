@@ -1,5 +1,10 @@
 # Owner review packet
 
+Fresh native mask/restore lease prepared — December31 UTC:
+The [frozen proposal](evidence/research/pyarrow-cold-native-mask-lease-2026-12-31/REVIEW.md) uses the exact validated isolated-session launcher, binds all14 assets including manual I/O, and reserves all remaining full180-second role/model windows plus120seconds stop margin before copy writes.131 control tests/Ruff and the final nine-command/one-authentication local builder fixture pass. Fresh read-only original-state/attachment, batch, name-absence, quota/price and all50 exact-head CI checks pass at PR173 head0e8fc246. The new task key is verified unregistered; no GCP acquisition has occurred.
+
+Approval is pending for one new1500-second helper/three-copy phase, USD0.50 phase cap and cumulative ceiling8.00→8.50, retaining every prior reservation atUSD8.4315504050. Phase begin21:00–23:00Z today, creation within15minutes/by23:15Z, cleanup/independent180s-ten-sample absence within75minutes and by00:15Z. Previous starts remain consumed. New all-role RO review must precede native masks/readback/inert restore/equality/final inhibition; no original write/boot, merge/deployment or acceptance is included. Production remains contained with the finding OPEN and the original deadline unchanged. The real adapter/supervisor and all client/owner gates remain separate. Earlier states below are historical.
+
 Corrected root and all-role inventory pass; rehearsal stopped before writes — December31 UTC:
 The [approved actual result](evidence/research/pyarrow-cold-root-layout-retry-2026-12-31/ACTUAL-RESULT.md) proves the corrected clean-helper root probe and read-only inventories for all three roles (665 unit records each; six containers total). All seven previously omitted units per role and observed persistent mappings are reviewed; no data-disk contents or runtime environment values were read/exported. Exact review bindings permit only inert-copy mask preservation, not production boot safety.
 

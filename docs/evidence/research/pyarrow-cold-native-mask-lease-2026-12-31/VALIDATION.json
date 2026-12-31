@@ -1,0 +1,22 @@
+{
+  "GCP_resource_or_key_mutations": 0,
+  "first_local_collection_failure": "The old failed-root fixture helper was initially omitted; collection stopped before execution. Supplying the unchanged fixture resolves it.",
+  "first_loopback_setup_failure": "The existing Paramiko environment lacked pytest; combining the existing task-local dependency paths resolves it without installation.",
+  "inherited_manual_IO_lint": "Removed unused import; documented deliberate broad catches for interruption diagnostics and cleanup; formatted helper before freezing.",
+  "launcher_matches_prior_actual_tool_boundary_proof": true,
+  "live_native_mask_restore_rehearsal": "PENDING OWNER LEASE APPROVAL",
+  "local_native_builder": "Nine commands, one authenticated connection, missing-master fallback refused.",
+  "new_regressions": "Reject prior USD8 approval; reserve three180s role windows plus one180s model window and120s stop margin at first rehearsal, with exact boundary/short-timeout refusal.",
+  "pytest_failed": 0,
+  "pytest_passed": 131,
+  "repository_profile_check": {
+    "command": "ruff check . with inherited repository pyproject.toml",
+    "result": "19 archival-support/test style findings: import classification, inherited long lines and exception/zip style. This preparation does not claim a repository-wide lint pass; production source and its50 checks are unchanged."
+  },
+  "result": "PASS",
+  "ruff": "PASS in the staged bundle, including frozen manual I/O helper and changed control/tests.",
+  "ruff_command": "ruff check --isolated . (standalone operator archive); scoped changed files also pass in private staging.",
+  "source_PR173_changed": false,
+  "source_runtime_modules_byte_identical": 5,
+  "warning": "One intentional duplicate ZIP-member negative-test warning."
+}

@@ -1,0 +1,51 @@
+{
+  "source_head": "0e8fc2465affde94d82cd5f361db3395182e11b6",
+  "payload_sha256": "318db99b298151028bce009f9ea4cda4841872cab9839b7b554711c114c25813",
+  "runtime_modules_verified": 5,
+  "members": [
+    {
+      "module": "scripts/__init__.py",
+      "payload_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_sha256": "b9066324f46f4a8926e4c43109b1d2d478564b7c4f0292815d6cf587b7382291",
+      "byte_identical": false,
+      "initializer_stub": true
+    },
+    {
+      "module": "scripts/cold_host_inventory.py",
+      "payload_sha256": "f1854c6d651fe5edf39224baec66f9e4f030f4fa7e16cbbd58f66f0740316454",
+      "source_sha256": "f1854c6d651fe5edf39224baec66f9e4f030f4fa7e16cbbd58f66f0740316454",
+      "byte_identical": true,
+      "initializer_stub": false
+    },
+    {
+      "module": "scripts/cold_host_masks.py",
+      "payload_sha256": "c83e96982fffd9895185c5452e18b770cc20c4d6e557ab9e7aa8e342af9d01dc",
+      "source_sha256": "c83e96982fffd9895185c5452e18b770cc20c4d6e557ab9e7aa8e342af9d01dc",
+      "byte_identical": true,
+      "initializer_stub": false
+    },
+    {
+      "module": "scripts/cold_rehearsal_guest.py",
+      "payload_sha256": "b2d3595344603fc3442761455a97f087eed5d06b8be0daa73cf238dfc799d2d1",
+      "source_sha256": "b2d3595344603fc3442761455a97f087eed5d06b8be0daa73cf238dfc799d2d1",
+      "byte_identical": true,
+      "initializer_stub": false
+    },
+    {
+      "module": "scripts/maintenance_forward_repair.py",
+      "payload_sha256": "1ac0757870b708418823f378b3197861cf74927a6f5e174627d9388bd1e9147d",
+      "source_sha256": "1ac0757870b708418823f378b3197861cf74927a6f5e174627d9388bd1e9147d",
+      "byte_identical": true,
+      "initializer_stub": false
+    },
+    {
+      "module": "scripts/maintenance_forward_rehearsal.py",
+      "payload_sha256": "99cbb84bd1b50e20808733b4e70fd59386f465ab2f47075144d036401f498479",
+      "source_sha256": "99cbb84bd1b50e20808733b4e70fd59386f465ab2f47075144d036401f498479",
+      "byte_identical": true,
+      "initializer_stub": false
+    }
+  ],
+  "launcher_matches_exact_boundary_proof": true,
+  "boundary_proof_sha256": "0a8ae8b13d8366aa6eb77ec4b8317af205d80e6fb53b4822de905da82afba74c"
+}

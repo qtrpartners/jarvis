@@ -1,0 +1,19 @@
+{
+  "GCP_mutations_for_preparation": 0,
+  "all_asset_hashes_bound": 14,
+  "all_five_proposed_objects_absent": true,
+  "boot_and_separate_data_attachments_unchanged": true,
+  "checks_passing": 50,
+  "checks_total": 50,
+  "failures": 0,
+  "fresh_task_key_unregistered": true,
+  "full_phase_quota_headroom": true,
+  "hourly_N1_USD": "0.04749975",
+  "observed_at": "2026-12-31T21:00:13.945018+00:00",
+  "originals_stopped_protected_unchanged": true,
+  "primary_posix_identity_matches": true,
+  "private_key_state_receipt_sha256": "64a4e10a247e0fb8e3c9454886024ada188e726d68aa436e2eb7dd1404ed7119",
+  "private_preflight_sha256": "23eb66d81198b546f6968f6b64adec550864a5b0cae92d59969e8d9ecd502416",
+  "same_idle_batch_no_active_executions": true,
+  "source_head": "0e8fc2465affde94d82cd5f361db3395182e11b6"
+}

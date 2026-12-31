@@ -1,0 +1,8 @@
+{
+  "proof_review": "../pyarrow-cold-master-lifecycle-2026-12-31/REVIEW.md",
+  "proof_sha256": "0a8ae8b13d8366aa6eb77ec4b8317af205d80e6fb53b4822de905da82afba74c",
+  "native_entry_sha256": "1663f49591b1ff4629d4c598e23ac1843453bed07f289b6242eb4858573ae938",
+  "candidate_byte_identical_to_cross_tool_test": true,
+  "new_authentication_after_boundary": false,
+  "fresh_GCP_rehearsal_not_run": true
+}
