@@ -1,0 +1,20 @@
+{
+  "CLONE": {
+    "endTime": "2026-12-31T13:43:21.713Z",
+    "name": "2bf98bf1-6b42-47be-87e1-e2d500000032",
+    "operationType": "CLONE",
+    "startTime": "2026-12-31T13:35:12.277Z",
+    "status": "DONE",
+    "targetId": "recovery-drill-20261231t133507z-25be2f5b-sql",
+    "server_operation_seconds": 489.436
+  },
+  "DELETE": {
+    "endTime": "2026-12-31T13:49:00.413Z",
+    "name": "1c8774e8-e3ff-4802-b396-f32500000032",
+    "operationType": "DELETE",
+    "startTime": "2026-12-31T13:47:11.521Z",
+    "status": "DONE",
+    "targetId": "recovery-drill-20261231t133507z-25be2f5b-sql",
+    "server_operation_seconds": 108.892
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-12-31T14:00:58.197054+00:00",
+  "same_original_three_vms_terminated": true,
+  "active_batch_executions": 0,
+  "execution_inventory_complete": true,
+  "manual_invocation_freeze_still_required": true,
+  "production_runtime_repaired": false,
+  "finding_closed": false,
+  "production_action_performed": false,
+  "production_restart_authorized": false,
+  "full_DASH006_owner_acceptance": false,
+  "Windows": "held and required"
+}

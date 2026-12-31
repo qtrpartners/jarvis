@@ -1,0 +1,64 @@
+{
+  "recorded_at": "2026-12-31T14:03:24.811407+00:00",
+  "result": "pass with manual independent cleanup verification after original automated observer failure",
+  "harness": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "integration_run": 52905697927,
+  "recovery_run": 52973016601,
+  "lease_review": "https://github.com/qtrpartners/jarvis/blob/46c2e641c74566fe9f3c017fd3adcd623fb2364d/docs/evidence/research/pyarrow-maintenance-recovery-only-retry-2026-12-31/REVIEW.md",
+  "image_reference": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "runner_runtime": {
+    "apache-airflow": "3.3.2",
+    "pyarrow": "26.0.1"
+  },
+  "trusted_actual_artifact_validation": "pass",
+  "actual_named_staging_approval": "verified joshuamyers22 approved staging",
+  "exercises": {
+    "cloud_sql": "passed",
+    "notebook_volume": "passed",
+    "object_version": "passed",
+    "preflight": "passed",
+    "terraform_state": "passed"
+  },
+  "workflow_cleanup": {
+    "cloud_sql": "passed",
+    "notebook_volume": "passed",
+    "object_version": "passed",
+    "terraform_state": "passed"
+  },
+  "physical_SQL_validation": {
+    "target_separate_from_source": true,
+    "instance_state": "RUNNABLE",
+    "sql_query": "passed",
+    "airflow_db_check": "passed",
+    "reported_RPO_objective_seconds": 300,
+    "measured_RTO_seconds": 664,
+    "RTO_target_seconds": 7200,
+    "RPO_boundary": "reported/configured300-second objective; not an independent observed production data-loss experiment"
+  },
+  "artifact": {
+    "id": 18335315062,
+    "name": "maintenance-staging-recovery-52973016601-1",
+    "sha256": "3fd2246a22869db1cef5a6146293cd79c826c673b82ce325e3f219d3c4770690",
+    "bytes": 3459,
+    "archive_digest_verified": true
+  },
+  "independent_active_resource_absence_window_seconds": 204.221,
+  "independent_observation_is_server_cleanup_duration": false,
+  "source_same_identity_running_verified_at": "2026-12-31T13:59:25.662787+00:00",
+  "source_identity": "1655388099525320374",
+  "source_pause_preceded_dispatch": true,
+  "source_restored_after_independent_cleanup": true,
+  "source_start_control_error": null,
+  "source_pause_verified_to_running_verified_seconds": 1965.814,
+  "temporary_idle_sleep_assertion_ended": true,
+  "cumulative_incremental_cap_usd": "5.00",
+  "cost_reservation_usd": "4.9693574850",
+  "final_provider_invoice_known": false,
+  "retained_snapshot_and_backup_storage": "original model reservations remain; no claim of zero retained storage/billing",
+  "new_production_approval": false,
+  "production_action_performed": false,
+  "full_DASH006_acceptance": false,
+  "actual_first_job_step_started_at": "2026-12-31T13:34:17+00:00",
+  "queue_time_excluded": true
+}

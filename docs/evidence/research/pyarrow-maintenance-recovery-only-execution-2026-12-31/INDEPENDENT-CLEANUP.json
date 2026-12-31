@@ -1,0 +1,32 @@
+{
+  "run_id": "52973016601",
+  "phase": "recovery",
+  "method": "manual read-only fallback: exact run/log/immutable resource identities; paired server operation IDs directly DONE; inventory and known-instance operation readbacks",
+  "original_observer_result": "failed at deleted-target operations list; retained, not converted to an empty list",
+  "repeated_absence_observation_window_seconds": 204.221,
+  "observation_window_is_server_cleanup_duration": false,
+  "observation_count": 6,
+  "readback_completed_at": "2026-12-31T13:59:13.220530+00:00",
+  "active_owned_resources": 0,
+  "exact_SQL_operations": {
+    "CLONE": {
+      "endTime": "2026-12-31T13:43:21.713Z",
+      "name": "2bf98bf1-6b42-47be-87e1-e2d500000032",
+      "operationType": "CLONE",
+      "startTime": "2026-12-31T13:35:12.277Z",
+      "status": "DONE",
+      "targetId": "recovery-drill-20261231t133507z-25be2f5b-sql"
+    },
+    "DELETE": {
+      "endTime": "2026-12-31T13:49:00.413Z",
+      "name": "1c8774e8-e3ff-4802-b396-f32500000032",
+      "operationType": "DELETE",
+      "startTime": "2026-12-31T13:47:11.521Z",
+      "status": "DONE",
+      "targetId": "recovery-drill-20261231t133507z-25be2f5b-sql"
+    }
+  },
+  "source_restoration": "separate supervisor/readback required",
+  "retained_snapshot_cost": "recycle-bin storage remains reserved",
+  "new_resource_start": false
+}

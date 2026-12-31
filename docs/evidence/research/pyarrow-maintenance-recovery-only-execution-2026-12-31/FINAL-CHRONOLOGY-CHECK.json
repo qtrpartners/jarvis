@@ -1,0 +1,7 @@
+{
+  "run_id": "52973016601",
+  "result": "pass",
+  "harness": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "source_pause_preceded_dispatch": true,
+  "source_restored_after_independent_cleanup": true
+}

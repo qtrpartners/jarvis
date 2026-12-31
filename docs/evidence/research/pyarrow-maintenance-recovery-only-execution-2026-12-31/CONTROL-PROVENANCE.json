@@ -1,0 +1,11 @@
+{
+  "approved_operator_manifest_unchanged": true,
+  "original_frozen_modules_verified": 18,
+  "fallback": "new separate read-only verifier; original running/frozen controls were not edited",
+  "fallback_tests_passed": 8,
+  "prior_operator_tests_passed": 76,
+  "qualifying_resource_retries": 0,
+  "new_integration_dispatches": 0,
+  "new_iam_applies": 0,
+  "new_production_actions": 0
+}

@@ -1,0 +1,16 @@
+{
+  "failure_at": "2026-12-31T13:52:31.653095+00:00",
+  "failed_control_call": "sql operations list on the exact already-deleted target",
+  "returncode": 1,
+  "response_category": "not authorized or instance may not exist; not treated as resource absence",
+  "failed_control_call_seconds": 0.624,
+  "duration_is_resource_runtime": false,
+  "private_stderr_retained": true,
+  "raw_diagnostics_published": false,
+  "original_automated_observer_completed": false,
+  "manual_read_only_fallback": "paired server audit records recover exact CLONE/DELETE operation IDs; direct operation reads prove DONE/no error; exact-run logs bind one clone target; immutable resource inventory and current-instance pending-operation reads repeat for>=180seconds",
+  "new_resource_start": false,
+  "fallback_tests_passed": 8,
+  "frozen_operator_tests_passed": 76,
+  "ruff": "pass"
+}
