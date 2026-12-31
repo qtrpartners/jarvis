@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-31T20:38:36.362683+00:00",
+  "authenticated_connections_total": 2,
+  "cloud_calls": 0,
+  "commands": [
+    "before-parent-exit-inherited",
+    "before-parent-exit-isolated",
+    "after-parent-exit-isolated"
+  ],
+  "connections_total": 2,
+  "exact_candidate_hash_matches_fixture": true,
+  "exact_candidate_sha256": "1663f49591b1ff4629d4c598e23ac1843453bed07f289b6242eb4858573ae938",
+  "host_SSH_changed": false,
+  "inherited_socket_exists": false,
+  "isolated_post_boundary_command_passed": true,
+  "isolated_socket_exists": true,
+  "launcher_hashes": {
+    "inherited": "796d37dccdbc29fcdf7fa593122bc0e027058eeb27d798e7d3e064e1b5f703ba",
+    "isolated": "1663f49591b1ff4629d4c598e23ac1843453bed07f289b6242eb4858573ae938"
+  },
+  "limitation": "Local loopback nc proxy reproduces the tool-parent lifetime defect and same close/Broken pipe signature. It does not instrument the prior GCP proxy/server exit and is not GCP repair qualification.",
+  "missing_master_fallback": "refused",
+  "new_authentication_after_boundary": false,
+  "result": "PASS; local transport lifecycle defect reproduced and candidate correction verified"
+}

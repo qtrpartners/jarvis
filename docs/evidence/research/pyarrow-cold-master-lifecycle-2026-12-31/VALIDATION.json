@@ -1,0 +1,15 @@
+{
+  "GCP_calls_for_local_diagnosis": 0,
+  "exact_candidate_local_proxy": "PASS",
+  "failed_local_attempts": "Two environment/import setup failures before listening, then one fixture channel-reference failure; retained privately. Channel-corrected fixture and final exact-candidate check pass. These local development attempts are not GCP grant retries.",
+  "new_key_registration_or_resource_start": false,
+  "new_lease_approved": false,
+  "original_frozen_lease_assets_changed": false,
+  "pytest": {
+    "failed": 0,
+    "passed": 122,
+    "warning": "Intentional duplicate ZIP-member negative-test fixture emits one stdlib warning."
+  },
+  "ruff": "PASS for candidate_native_entry.py content and changed test_native_entry.py",
+  "source_PR173_changed": false
+}

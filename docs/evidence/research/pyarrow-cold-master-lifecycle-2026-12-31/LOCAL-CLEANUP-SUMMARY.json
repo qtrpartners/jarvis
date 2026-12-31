@@ -1,0 +1,8 @@
+{
+  "all_owned_fixture_control_directories_absent": true,
+  "at": "2026-12-31T20:39:45.771663+00:00",
+  "fixture_private_and_public_keys_removed": true,
+  "fixture_servers_exited": true,
+  "private_receipt_sha256": "187a6e717fc6688dc54f53e74631788ed9363bf664eb9c386e1cdc076dfc2e93",
+  "task_specific_process_readback": "No matching task SSH/IAP/fixture processes; only the inspection command itself matched."
+}
