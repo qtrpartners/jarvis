@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-31T19:43:38.676111+00:00",
+  "focused_guard_tests": 116,
+  "pytest_exit_code": 0,
+  "ruff_exit_code": 0,
+  "pytest_summary": "116 passed; intentional duplicate zip-member refusal fixture emits one warning",
+  "real_local_master_fixture": "nine commands / one authenticated connection; missing-master fallback refused",
+  "source_runtime_payload_unchanged": true,
+  "actual_GCP_native_master_root_qualified": false,
+  "key_registration_attempts": 0,
+  "resource_starts": 0,
+  "exact_assets": 13,
+  "plan_sha256": "b028e58f761b977b2bf305a5f9ebdd8b7cd3e960a168c1e8a5024d7fcbe7b25e",
+  "new_key_is_local_unregistered_only": true,
+  "previous_GCP_native_auth_probe_scope": "one non-root probe passed with manual parser handoff; historical rejection cause remains unproved"
+}

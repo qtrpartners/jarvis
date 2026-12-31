@@ -1,0 +1,18 @@
+{
+  "result": "pass",
+  "kind": "real-loopback-OpenSSH/Paramiko fixture",
+  "authenticated_connections": 1,
+  "authenticated_sessions": 1,
+  "public_key_offer_and_signature_callbacks": 2,
+  "reused_commands": 9,
+  "missing_master_fallback": "refused",
+  "GCP_calls": 0,
+  "host_SSH_settings_changed": false,
+  "production_native_builder_used": true,
+  "fixture_transport_override": "loopback only; production IAP not qualified by fixture",
+  "native_entry_sha256": "796d37dccdbc29fcdf7fa593122bc0e027058eeb27d798e7d3e064e1b5f703ba",
+  "bounded_master_sha256": "0ff9b4ff39a102f8ea768d7287b8b5011393671eb704771842860a7af43f064e",
+  "fixture_sha256": "3228fadf23918f8855afa2774ce5bc19c9da00ce97b638fe9a377a4c129d7b21",
+  "scope_controls_sha256": "100d431cf0a608edec2001cf665935427749392ed2c48409b8718f73d83ba770",
+  "initial_fixture_public_mode_refusal_retained_in_verification_notes": true
+}

@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-12-31T19:38:47.308051+00:00",
+  "originals_stopped_protected_identities_attachments_networks_tags_metadata_unchanged": true,
+  "all_five_proposed_resource_objects_absent": true,
+  "same_idle_batch": true,
+  "active_batch_executions": 0,
+  "source_image_pinned_and_ready": true,
+  "quota_sufficient_for_entire_phase": true,
+  "pricing_recheck": "pass; fresh catalog read after rate-limit window",
+  "hourly_N1_quote_USD": "0.04749975",
+  "source_head": "0e8fc2465affde94d82cd5f361db3395182e11b6",
+  "exact_head_passing_checks": 50,
+  "key_registration_attempts": 0,
+  "resource_starts": 0,
+  "preparation_only": true
+}
