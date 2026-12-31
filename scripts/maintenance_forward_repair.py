@@ -31,8 +31,15 @@ def require_qualified_cloud_adapter() -> None:
 class Subject:
     image: str
     forbidden_digests: tuple[str, ...]
+    job_name: str = "projects/qtr-jarvis-prod/locations/us-central1/jobs/research-job"
 
     def validate(self) -> None:
+        if not re.fullmatch(
+            r"projects/qtr-jarvis-prod/locations/us-central1/jobs/"
+            r"(?:research-job|jarvis-forward-[a-z0-9-]{1,38})",
+            self.job_name,
+        ):
+            raise ValueError("Exact production or isolated qualification job required")
         if not re.fullmatch(
             r"us-central1-docker\.pkg\.dev/qtr-jarvis-prod/research/base:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}",
             self.image,
@@ -54,10 +61,11 @@ class OwnedExecution:
     token: str
     image: str
 
-    def validate(self, token: str, image: str) -> None:
+    def validate(self, token: str, image: str, *, job_name: str | None = None) -> None:
+        parent = job_name or "projects/qtr-jarvis-prod/locations/us-central1/jobs/research-job"
         if (
             not re.fullmatch(
-                r"projects/qtr-jarvis-prod/locations/us-central1/jobs/research-job/executions/[a-z0-9-]+",
+                re.escape(parent) + r"/executions/[a-z0-9-]+",
                 self.name,
             )
             or not re.fullmatch(
@@ -153,7 +161,7 @@ def run(adapter: Adapter, subject: Subject, journal: Path) -> dict:
         owned = call("locate-probe", adapter.locate_owned_probe, token, subject.image)
         if owned is None:
             raise RuntimeError("Probe submission has no positively owned execution")
-        owned.validate(token, subject.image)
+        owned.validate(token, subject.image, job_name=subject.job_name)
         call("verify-probe", adapter.verify_probe, owned)
         call("verify-all", adapter.verify_all, subject.image)
         call("finish-candidate", adapter.finish_candidate)
@@ -181,7 +189,7 @@ def run(adapter: Adapter, subject: Subject, journal: Path) -> dict:
             try:
                 owned = adapter.locate_owned_probe(token, subject.image)
                 if owned is not None:
-                    owned.validate(token, subject.image)
+                    owned.validate(token, subject.image, job_name=subject.job_name)
                     adapter.cancel_owned_probe(owned)
             except BaseException as error:
                 errors.append("owned-probe/" + type(error).__name__)

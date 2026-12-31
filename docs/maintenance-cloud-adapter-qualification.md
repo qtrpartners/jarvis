@@ -1,0 +1,72 @@
+# Real control-plane adapter and independent supervisor
+
+This successor implements Google REST operations and a separate GCE supervisor for
+isolated qualification. It does not enable production: the existing protected
+promotion/runner gate still raises before production credentials, and the new
+adapter independently rejects production scope. Original-host offline repair and
+application activation remain separately reviewed transactions.
+
+The adapter uses exact VM/boot disk IDs, private network/metadata/service-account
+bindings, absolute provider stop deadlines, a pinned image and exact Cloud Run
+job UID/template. It prepares all roles before activation. Image-only job PATCH
+uses the current etag and retained template. Every mutation gets an immutable
+intent first. Compute request UUIDs support read-only reconciliation after lost
+replies; mutations are never blindly resubmitted. Probe submission occurs once;
+execution cancellation requires matching parent, UID, token and immutable image.
+Missing operation receipts or foreign/incomplete inventories cannot establish
+containment. An error response is not logged with private configuration content.
+
+GCS journal objects use ifGenerationMatch=0. A fresh supervisor heartbeat is
+required for forward work; an abort tombstone stops further mutations. The worker
+has an independent heartbeat thread. The supervisor runs on its own separately
+bound GCE VM and uses that VM's metadata credential, not an operator key/session.
+It only stops the three scoped VMs and cancels a positively owned execution.
+Independent stops run concurrently so an active probe is not delayed behind
+serial shutdowns. It requires all operation outcomes resolved, roles stopped and
+all executions inactive across at least180seconds/ten observations. State loss
+still permits separately journaled, identity-checked emergency stops, while
+unresolved state keeps containment unverified. It never treats a stop request as
+readback success or accepts a production release.
+
+The native connector polls measured guest key visibility/stock-hook readiness and
+strict authenticated GCE host keys before one explicit-key authentication per role.
+It isolates the initial SSH/proxy session, retains the offered/accepted key trace,
+and thereafter disables proxy/authentication fallback. A missing master never
+triggers a reconnect. Each host action preserves private local stdout/stderr and
+its timed outcome. The separate host capsule checks its own GCE ID **and name**;
+production names cannot run this qualification capsule even if directly invoked.
+
+The host capsule uses the actual patched image in fresh isolated version-probe
+containers, not the production application stack. It verifies offline unit masks,
+refuses unknown daemon preimages or retained auto-restart policies, restores only
+stock Docker/containerd units, and leaves application units masked. Preparation
+must complete before activation. Containers use no network, no bind mounts,
+read-only root, dropped capabilities and restart=no. Actual container versions
+must be Airflow3.3.2/PyArrow26.0.1/Arrow C++26.0.1. No runtime environment values,
+production configuration, database, notebook or backup contents are needed.
+This validates the real provider/runtime control path, not original application
+migration, mounts, repair activation or production business acceptance.
+
+The qualification-only runner supports a reviewed worker-loss fault after exactly
+one job submission and durable operation receipt. It records the fault then sends
+SIGKILL only to its own worker. The separate supervisor must still cancel the owned
+execution, stop every role and collect independent readback. This behavior cannot
+be selected through the protected production entry point.
+
+Local qualification includes the real JSON/HTTP serialization boundary and a real
+worker SIGKILL with a separate supervisor process. The provider service is a
+loopback fixture and its policy clock is accelerated; those results are not live
+GCP evidence. Other controls cover stale heartbeats, wrong identities, mutable or
+forbidden image pins, resource/configuration drift, foreign executions, lost
+submission replies, journal immutability, redirects, retained container restart,
+mask preservation and native no-fallback behavior. Existing cold-repair, runner
+and protected-source regressions remain in the focused suite. Ubuntu host-CLI CI
+runs the new tests explicitly, without installing a new runtime dependency.
+
+Live qualification needs a fresh owner-approved resource/IAM/cost lease. Earlier
+rehearsal starts are consumed. No new GCP resources, key registrations, role
+bindings or live fault exercises are authorized/performed by this source change.
+The security finding stays OPEN; source merge, original repair/deployment and
+full DASH-006 acceptance remain separate. Source/model/native-copy evidence is
+retained at its original commits and is not relabeled as qualification of these
+new modules.
