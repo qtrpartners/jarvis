@@ -410,10 +410,13 @@ output "iam_contract" {
         google_artifact_registry_repository_iam_member.runtime_readers["notebook"].role,
       ])
       ci = [google_artifact_registry_repository_iam_member.ci_writer.role]
-      recovery = var.env == "prod" ? [] : sort([
-        google_storage_bucket_iam_member.recovery_data_canary[0].role,
-        google_storage_bucket_iam_member.recovery_evidence[0].role,
-      ])
+      recovery = var.env == "prod" ? [] : sort(concat(
+        [
+          google_storage_bucket_iam_member.recovery_data_canary[0].role,
+          google_storage_bucket_iam_member.recovery_evidence[0].role,
+        ],
+        google_artifact_registry_repository_iam_member.recovery_reader[*].role,
+      ))
       integration = var.env == "stage" ? sort([
         google_artifact_registry_repository_iam_member.integration_reader[0].role,
         google_storage_bucket_iam_member.integration_data[0].role,
