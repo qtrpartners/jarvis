@@ -1,0 +1,18 @@
+{
+  "GCP_mutations": 0,
+  "all_17_proposed_resource_names_absent": true,
+  "all_names_absent": true,
+  "batch_idle": true,
+  "checks_passing": 50,
+  "checks_total": 50,
+  "full_4_CPU_110_GiB_4_VM_headroom": true,
+  "key_unregistered": true,
+  "latest_N1_hourly_quote_USD": "0.04749975",
+  "observed_at": "2026-12-31T22:52:04.718906+00:00",
+  "original_observed_at": "2026-12-31T22:52:01.693026+00:00",
+  "originals_unchanged_stopped": true,
+  "pre_acquisition_recheck_required": true,
+  "primary_posix_identity_matches": true,
+  "private_preflight_sha256": "0d0107dba9a689f6b9685d488b83ebc5bea5fdac4c86876f4ef953b21e13725c",
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+}

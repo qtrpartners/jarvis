@@ -1,0 +1,78 @@
+{
+  "VM_starts": 7,
+  "VMs": 4,
+  "automatic_retry": false,
+  "clean_boot_GiB": {
+    "control": 30,
+    "feed": 30,
+    "notebook": 30,
+    "watch": 20
+  },
+  "cleanup_before": "2027-01-01T03:30:00Z",
+  "conditional_IAM_expiry": "2027-01-01T03:30:00Z",
+  "creation_seconds": 1200,
+  "cumulative_cap_USD": "10.00",
+  "existing_IAM_containers_changed": [
+    "project: operations metadata read only, new watcher principal",
+    "research artifact repository: reader only, new host principal"
+  ],
+  "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "job_submissions": 1,
+  "key_TTL_seconds": 3600,
+  "key_registrations": 1,
+  "native_authentications": 3,
+  "new_custom_roles": 4,
+  "new_private_bucket": 1,
+  "new_private_job": 1,
+  "new_resource_bindings": [
+    "watcher VMStop on only three new role VMs",
+    "watcher DiskRead on only three new boot disks",
+    "watcher RunCancel on only new job",
+    "watcher objectCreator/objectViewer on only new private bucket"
+  ],
+  "new_resource_names": "exact fresh jarvis-forward-<eight-hex> prefix, privately frozen; no original names allowed",
+  "new_service_accounts": 3,
+  "not_before": "2026-12-31T23:00:00Z",
+  "original_changes_allowed": false,
+  "owner_acceptance_granted": false,
+  "phase_cap_USD": "1.50",
+  "phase_seconds": 5400,
+  "private_only": true,
+  "private_plan_sha256": "c759ee9b3dbea6da51cf761fff2b3e635013543edc7d9d7a8c657c532593080e",
+  "production_deployment_allowed": false,
+  "role_absolute_STOP_seconds_after_begin": 3600,
+  "schema_version": 1,
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6",
+  "source_merge_allowed": false,
+  "start_before": "2027-01-01T02:00:00Z",
+  "status": "PREPARED_UNAPPROVED_UNSTARTED",
+  "supervisor_permissions": {
+    "DiskRead": [
+      "compute.disks.get"
+    ],
+    "OpsRead": [
+      "compute.zoneOperations.get",
+      "compute.zoneOperations.list",
+      "run.operations.get"
+    ],
+    "RunCancel": [
+      "run.jobs.get",
+      "run.jobs.run",
+      "run.executions.cancel",
+      "run.executions.get",
+      "run.executions.list"
+    ],
+    "VmStop": [
+      "compute.instances.get",
+      "compute.instances.stop"
+    ]
+  },
+  "type": "n1-standard-1",
+  "versions": {
+    "airflow": "3.3.2",
+    "arrow_cpp": "26.0.1",
+    "pyarrow": "26.0.1"
+  },
+  "watcher_absolute_DELETE_seconds_after_begin": 5400,
+  "worker_SIGKILL": 1
+}

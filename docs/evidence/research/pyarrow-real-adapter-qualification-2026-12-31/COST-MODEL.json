@@ -1,0 +1,34 @@
+{
+  "CloudRun": ".01",
+  "compute": {
+    "VMs": 4,
+    "hourly_allowance_each": ".10",
+    "latest_live_N1_hourly_quote": "0.04749975",
+    "reservation": ".60",
+    "reserved_hours_each": "1.5"
+  },
+  "currency": "USD",
+  "disks": {
+    "hourly_GiB_ceiling": ".000232877",
+    "new_GiB": 110,
+    "reservation": ".051232940",
+    "reserved_hours": 2,
+    "source": "https://cloud.google.com/compute/disks-image-pricing"
+  },
+  "evidence_storage": ".10",
+  "existing_production_baseline_and_regular_CI_separate": true,
+  "final_bill": false,
+  "free_tier_credits_discounts_assumed": false,
+  "network_logs": ".25",
+  "new_allocation_requested": "1.50",
+  "new_worst_case": "1.211232940",
+  "package_download_egress": ".20",
+  "paid_larger_runner_included": false,
+  "phase_cap": "1.50",
+  "previous_approved_cumulative_ceiling": "8.50",
+  "previous_reservation_reclaimed": false,
+  "proposed_cumulative_ceiling": "10.00",
+  "provider_billing_kill_switch": false,
+  "retained_prior_worst_cases": "8.4315504050",
+  "total_worst_cases_retained": "9.6427833450"
+}

@@ -1,0 +1,19 @@
+{
+  "GCP_mutations": 0,
+  "finding": "OPEN",
+  "lease_and_bootstrap_tests": {
+    "failed": 0,
+    "fixture": "pure scope/cost/IAM/ownership guards, real shell syntax, exact bundle extraction, bootstrap/host-agent compatibility; no cloud executor",
+    "passed": 36
+  },
+  "live_qualification": "NOT RUN; approval pending",
+  "observed_at": "2026-12-31T23:03:17.508220+00:00",
+  "production_accepted": false,
+  "ruff": "pass",
+  "source_focused_tests": {
+    "failed": 0,
+    "fixture": "loopback HTTP provider and accelerated clock; actual local worker SIGKILL and independent supervisor process; not GCP",
+    "passed": 164
+  },
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+}
