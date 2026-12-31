@@ -66,6 +66,11 @@ run "least_privilege_identity_contract" {
   command = apply
 
   assert {
+    condition     = length(google_artifact_registry_repository_iam_member.recovery_reader) == 0
+    error_message = "Development must not inherit staging recovery image-read access."
+  }
+
+  assert {
     condition     = toset(keys(google_service_account.roles)) == toset(["deployer", "ci", "recovery", "integration", "control", "job", "feed", "notebook", "research"])
     error_message = "Every automation and runtime role must have a separate user-managed service account."
   }
@@ -537,6 +542,37 @@ run "staging_integration_identity_is_narrow" {
   }
 }
 
+run "staging_recovery_verifies_only_its_image_repository" {
+  command = apply
+
+  variables {
+    env                = "stage"
+    github_environment = "staging"
+  }
+
+  override_resource {
+    target = google_service_account.roles["recovery"]
+    values = {
+      email = "mock-recovery@jarvis-research-dev.iam.gserviceaccount.com"
+      name  = "projects/jarvis-research-dev/serviceAccounts/mock-recovery@jarvis-research-dev.iam.gserviceaccount.com"
+    }
+  }
+
+  assert {
+    condition = (
+      length(google_artifact_registry_repository_iam_member.recovery_reader) == 1 &&
+      google_artifact_registry_repository_iam_member.recovery_reader[0].project == var.project_id &&
+      google_artifact_registry_repository_iam_member.recovery_reader[0].location == google_artifact_registry_repository.images.location &&
+      google_artifact_registry_repository_iam_member.recovery_reader[0].repository == google_artifact_registry_repository.images.repository_id &&
+      google_artifact_registry_repository_iam_member.recovery_reader[0].role == "roles/artifactregistry.reader" &&
+      google_artifact_registry_repository_iam_member.recovery_reader[0].member == "serviceAccount:${google_service_account.roles["recovery"].email}" &&
+      contains(output.iam_contract.resource_roles.recovery, "roles/artifactregistry.reader") &&
+      !contains(output.iam_contract.runtime_project_roles.recovery, "roles/artifactregistry.reader")
+    )
+    error_message = "Staging recovery needs image/signature downloads only from its repository, with no project-wide registry grant."
+  }
+}
+
 run "production_recovery_automation_is_disabled" {
   command = plan
 
@@ -554,6 +590,7 @@ run "production_recovery_automation_is_disabled" {
       length(google_service_account_iam_member.recovery_act_as_control) == 0 &&
       length(google_storage_bucket_iam_member.recovery_data_canary) == 0 &&
       length(google_storage_bucket_iam_member.recovery_evidence) == 0 &&
+      length(google_artifact_registry_repository_iam_member.recovery_reader) == 0 &&
       length(google_service_account_iam_member.integration_workload_identity) == 0 &&
       length(google_project_iam_custom_role.staging_integration) == 0 &&
       length(google_project_iam_member.integration_cloud_run) == 0 &&
