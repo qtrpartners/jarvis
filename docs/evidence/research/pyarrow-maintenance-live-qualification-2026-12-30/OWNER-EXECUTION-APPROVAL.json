@@ -1,0 +1,26 @@
+{
+  "approved_at": "2026-12-31T00:15:30.762057+00:00",
+  "scope": "one integration dispatch; one dependent physical recovery dispatch after integration/cleanup pass; staging-notebook pause and prior-state restoration",
+  "lease_review": "https://github.com/qtrpartners/jarvis/blob/31ff4c85897cfd7e92db4a7cf25566cbe984939a/docs/evidence/research/pyarrow-maintenance-live-qualification-2026-12-30/REVIEW.md",
+  "harness": "276781785aaa8df62dfae161139090446a03bd3c",
+  "new_incremental_ceiling_usd": "5.00",
+  "starts_authorized": {
+    "integration": 1,
+    "recovery": 1
+  },
+  "starts_consumed": {
+    "integration": 1,
+    "recovery": 0
+  },
+  "production_changes_authorized": false,
+  "client_starts_authorized": false,
+  "github_named_staging_reviews": "still separately required",
+  "integration_dispatch_requested_at": "2026-12-31T00:16:28.448138+00:00",
+  "integration_dispatch_status": "actual run waiting for protected staging approval",
+  "stale_unstarted_run_cancelled": 51817997260,
+  "integration_dispatch_exit": 0,
+  "integration_run": 52868963966,
+  "actual_staging_approval": "pending; owner asked to review run52868963966 in GitHub",
+  "cloud_resources_created": false,
+  "source_notebook_pause_performed": false
+}

@@ -1,5 +1,18 @@
 # Owner review packet
 
+Maintenance execution approved / integration waiting — December 30: the owner
+approved the frozen31ff4c8 lease, USD5 total new allowance, one integration and
+one dependent recovery dispatch, including the staging-notebook pause/restart.
+[Authorization/dispatch receipt](evidence/research/pyarrow-maintenance-live-qualification-2026-12-30/OWNER-EXECUTION-APPROVAL.json).
+The sole integration dispatch is consumed by
+[run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966)
+at exact main2767817; it is waiting for the actual named GitHub staging approval.
+The independent observer supervisor is ready, counting the window from the first
+actual job step. No cloud task or notebook pause has begun. Recovery remains
+unstarted and conditional on passing integration and cleanup. Production/client
+execution and full acceptance remain separately gated. Earlier pending-lease
+states below are historical.
+
 Frozen maintenance live-qualification lease prepared — December 30: source/main
 integration is complete at `276781785aaa8df62dfae161139090446a03bd3c`.
 The [fresh execution review](evidence/research/pyarrow-maintenance-live-qualification-2026-12-30/REVIEW.md)
