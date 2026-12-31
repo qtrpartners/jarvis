@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-12-31T16:51:27.536754+00:00",
+  "approved_review_commit": "f1a1d993df4f5073cdb4421746042e581a7cffcf",
+  "phase_result": "FAILED at initial public-key authentication; one start consumed",
+  "gcloud_compute_ssh_attempts": 1,
+  "client_exit_code": 255,
+  "authenticated_master_established": false,
+  "stock_root_probe_or_guest_payload_executed": false,
+  "copy_attachments": 0,
+  "copy_reads_or_writes": 0,
+  "inventory_or_native_mask_or_model_rehearsal_completed": false,
+  "public_key_registered_and_future_expiry_verified": true,
+  "key_seconds_remaining_at_rejection": 3598.109,
+  "LOGIN_and_ADMIN_LOGIN_policy_success_for_exact_helper": true,
+  "authentication_rejection_root_cause": "UNRESOLVED; client offered-key and guest auth-journal detail not retained",
+  "propagation_or_guest_PAM_failure_claimed": false,
+  "automatic_auth_or_resource_retry": false,
+  "cleanup": {
+    "helper_and_new_boot_absent": true,
+    "three_never_attached_copies_absent": true,
+    "exact_operations_done_without_error": 8,
+    "attach_operations": 0,
+    "independent_absence_seconds": 190.354269,
+    "samples": 10,
+    "original_stopped_protected_identities_attachments_networks_unchanged": true,
+    "batch_identity_config_unchanged_and_active_executions": 0,
+    "task_key_host_alias_empty_socket_directory_and_idle_assertion_removed": true
+  },
+  "cost": {
+    "phase_cap_usd": "0.50",
+    "cumulative_cap_usd": "7.00",
+    "combined_worst_case_reservations_usd": "6.9410019650",
+    "final_provider_bill_verified": false
+  },
+  "remaining_approved_starts": 0,
+  "production_finding": "OPEN",
+  "production_approval_requested": false,
+  "private_evidence_sha256": {
+    "owner-approval.json": "79fc5c569507177d3139bdb672e5096b90b9c8cdd9770ee7f8ff4049fb92589f",
+    "execution-intent.json": "9a4bc150477b3a10b3d2455de48e7109c4600fa48fe43bd859e65870b5745705",
+    "open-master-command-result.json": "9c4361f1eb9830f0c44bf21e38fdc220ae2277042d2926683ad494ccd3e31bde",
+    "failed-master-key-presence-private.json": "4be21239767d708344e6574dc300e67f7b0530d210ade024f6f4f0e4a51874e5",
+    "auth-prerequisite-findings-private.json": "64b8ad45c0f1057223223352caa4d529295b954c084b33249c58691a0aadc304",
+    "dataplane-auth-correlation-private.json": "b1a7b2222fa1dcce84b6ec175e424cc4784c4eba2439466f5f93e70ea76aee0c",
+    "initial-auth-audit-summary-private.json": "a7cd60a4c32a75a2454ea0b287743528dd018bebe7955d2b43e4c8a4d1d7b7ed",
+    "independent-absence-final-private.json": "83e871f8ceb30e3c9facde694a623456df95c775d685a695dd50644abe907989",
+    "final-exact-task-operations-private.json": "031512daa0b4e67b37d185ca1570f56ac6ec98feccb4a8bd6d3b9f855982ff63",
+    "final-containment-attachments-private.json": "083e8ceb166631a903ae0bf844075763aa5482c3cbe689b3fe9de5e69896610d",
+    "task-access-and-host-cleanup.json": "2b0f17bd5e7df063e65f63ee2112c939b3c3c5c520d550c22b7fe4d466273e8b"
+  }
+}

@@ -1,5 +1,12 @@
 # Live Marimo dashboard publishing
 
+Corrected GCP attempt failed at initial authentication; originals contained — December31 UTC:
+The [actual one-auth attempt](evidence/research/pyarrow-cold-master-rehearsal-2026-12-31/ACTUAL-RESULT.md) consumed its sole start and stopped on initial public-key rejection before a master, copy attachment, guest probe, inventory or write/model rehearsal existed. The key was registered/unexpired and exact-instance LOGIN/ADMIN_LOGIN policy checks both allowed access, but the offered-key trace and guest auth journal are missing; the actual rejection cause is not established. No auth retry or new start is granted.
+
+Helper/boot and all never-attached copies are removed; all eight create/delete operations are DONE, independent absence190.354269s/ten samples passes, originals remain stopped/protected with every boot/data attachment/network/tag unchanged, batch stays idle, and exact task keys/host alias/empty control directory/assertion are cleaned. Existing USD7 is unchanged; worst-case reservations6.9410019650 are retained. Only the preceding control read-only inventory is complete; feed/notebook and native mask/preservation remain blocked. A control-only private preimage diff is prepared, not authorized original repair.
+
+PR173 candidate `0e8fc2465affde94d82cd5f361db3395182e11b6` adds safe per-request denial timing/status/cancelled-stage evidence at the unchanged five-second limit and exact denial assertions.144 focused local tests/Ruff pass; exact-head CI is running. The previous Chrome deadline failure remains explicit and unproved; production adapter/supervision is unqualified. No production approval or full acceptance is requested. Earlier states below are historical.
+
 Inert inventory attempt stopped; one-authentication replacement prepared — December31 UTC:
 The [approved attempt](evidence/research/pyarrow-cold-inventory-rehearsal-2026-12-31/ACTUAL-RESULT.md) completed control's read-only inventory, then failed before feed SSH on a confirmed OS Login key-expiry PATCH/HTTP409 concurrent-mutation error. Notebook and every copy-write/model action remained unstarted. The single start is consumed; helper/boot/copies/keys are removed, all11 operations DONE, independent cleanup192.542284s/ten samples pass, and original stopped identities/boot/data attachments remain unchanged with zero active batch. Seven control names resolve to two masked package-update units and five stock OS aliases; feed/notebook contents/mounts remain unmeasured.
 
