@@ -46,12 +46,29 @@ pytestmark = [
 ]
 
 
-async def previous_viewer_denied(page, endpoint, old_url, sid):
-    denied = await page.request.get(
-        endpoint + "/authorize", params={"session": sid}, max_redirects=0, timeout=5000
+async def previous_viewer_denied(page, endpoint, old_url, sid, *, observations=None, viewer=None):
+    async def observed_get(stage, url, **kwargs):
+        started = time.monotonic()
+        row = {"viewer": viewer, "stage": stage}
+        try:
+            result = await page.request.get(url, max_redirects=0, timeout=5000, **kwargs)
+            row["status"] = result.status
+            return result
+        except BaseException as error:
+            # The enclosing hard deadline cancels this task. Retain that stage
+            # and elapsed time without serializing cookies, URLs or session IDs.
+            row["error_type"] = type(error).__name__
+            raise
+        finally:
+            row["elapsed_seconds"] = round(time.monotonic() - started, 6)
+            if observations is not None:
+                observations.append(row)
+
+    denied = await observed_get(
+        "native-authority", endpoint + "/authorize", params={"session": sid}
     )
     assert denied.status == 403
-    unavailable = await page.request.get(old_url, max_redirects=0, timeout=5000)
+    unavailable = await observed_get("retired-route", old_url)
     # An old backend already unavailable during cleanup can return503;
     # native authority must independently return the exact403 above.
     assert unavailable.status in {403, 503}
@@ -107,10 +124,15 @@ async def reopen_updated_viewers(f, config, pages, review, release, evidence):
             assert response.json()["version"] == version
             denied_at = time.monotonic()
             route_statuses = []
+            observations = evidence.setdefault(action + "_denial_observations", [])
             async with asyncio.timeout(5):
-                for page, old_url, sid in zip(pages, old_urls, old_sessions, strict=True):
+                for index, (page, old_url, sid) in enumerate(
+                    zip(pages, old_urls, old_sessions, strict=True)
+                ):
                     route_statuses.append(
-                        await previous_viewer_denied(page, endpoint, old_url, sid)
+                        await previous_viewer_denied(
+                            page, endpoint, old_url, sid, observations=observations, viewer=index
+                        )
                     )
             assert time.monotonic() - denied_at <= 5
             evidence[action + "_native_sessions_denied"] = True
