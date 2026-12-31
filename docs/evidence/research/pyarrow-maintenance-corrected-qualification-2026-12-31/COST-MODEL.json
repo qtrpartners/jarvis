@@ -1,0 +1,67 @@
+{
+  "currency": "USD",
+  "new_incremental_ceiling": "5.00 total including original consumed attempt; no additional USD5 grant",
+  "prior_client_cap_unchanged": "2.65",
+  "not_a_new_publication": "retained existing image only",
+  "resource_compute_hours_reserved": "3.5",
+  "snapshot_retention_max_days": 7,
+  "actual_system_retention_days": 3,
+  "no_free_credits_or_discounts_assumed": true,
+  "items": [
+    {
+      "description": "integration cpu and memory; 1800s reservation",
+      "reserved_usd": "0.036000"
+    },
+    {
+      "description": "SQL shared core 3.5h",
+      "reserved_usd": "0.1225"
+    },
+    {
+      "description": "SQL SSD 10GiB 3.5h",
+      "reserved_usd": "0.0081506950"
+    },
+    {
+      "description": "replacement VM 3.5h at conservative .10/h allowance",
+      "reserved_usd": "0.350"
+    },
+    {
+      "description": "restored plus boot disk 220GiB 3.5h at SSD ceiling",
+      "reserved_usd": "0.1793152900"
+    },
+    {
+      "description": "snapshot full 200GiB, 3.5h live plus maximum 7d recycle bin",
+      "reserved_usd": "2.3493099000"
+    },
+    {
+      "description": "network, logs, small object and evidence storage allowance",
+      "reserved_usd": "0.30"
+    },
+    {
+      "description": "clone-only initial plus one scheduled backup contingency, 20GiB for30d",
+      "reserved_usd": "1.578081600"
+    },
+    {
+      "description": "prior failed no-execution integration allowance",
+      "reserved_usd": ".01"
+    }
+  ],
+  "modeled_total_usd": "4.9333574850",
+  "remaining_contingency_usd": "0.0666425150",
+  "github_standard_runner_cost": "0; public repository, standard Ubuntu runners only",
+  "preexisting_baseline_cost": "excluded; no expansion to preexisting machine sizes, SQL tiers, disks or retention policies",
+  "sources": {
+    "run": "https://cloud.google.com/run/pricing",
+    "sql": "https://cloud.google.com/sql/pricing",
+    "disk": "https://cloud.google.com/compute/disks-image-pricing",
+    "retention": "https://docs.cloud.google.com/compute/docs/disks/configure-recycle-bin",
+    "default_vm": "https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/create",
+    "github": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+  },
+  "limitations": "Operator-enforced scope and cost allowance, not a provider billing kill switch. API delay or failed cleanup requires immediate escalation; never claim resource absence from command success or latency alone.",
+  "new_phase_start_cutoff": "2026-12-31T06:00:00Z",
+  "prior_failed_run": 52868963966,
+  "prior_failed_run_cpu_execution_seconds": 0,
+  "prior_failed_run_billing": "not a final invoice; include .01 allowance",
+  "backup_contingency_gib": 20,
+  "source_pause_maximum_minutes": 210
+}

@@ -1,5 +1,25 @@
 # Live Marimo dashboard publishing
 
+Corrected maintenance source and replacement lease ready — December 31 UTC:
+[PR171](https://github.com/qtrpartners/jarvis/pull/171) at
+`69bf3fcf49634eea2ff58d73636b04c0fb9d2209` has all 50 exact-head checks
+and all 12 first-attempt PR workflows passing. The tested merge preserves its
+reviewed tree. The Airflow 3.3.2 relative DAG-path failure is reproduced and fixed;
+a separate governance test fixture now uses explicit partition and observation
+clocks. The frozen maintenance image is unchanged.
+[Exact source and replacement execution review](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/REVIEW.md)
+awaits owner approval. It requests a normal source-only merge, passing actual
+merged-main CI, then one replacement integration and one dependent physical
+recovery, keeping USD 5 total including the consumed failed run. The staging-only
+notebook pause/restoration is explicit; 23 offline operator controls pass.
+The prior lease expired and grants no retry. No replacement dispatch, physical
+restore or staging pause has occurred. Production is under separately approved
+scoped running-workload containment; its exact incident/restart details remain
+private. The security finding stays open. Production restart needs a separately
+reviewed cold-start and failure procedure. Client qualification and full DASH-006
+acceptance remain open; Windows remains held and required. Earlier states below
+retain their historical scope.
+
 Maintenance integration failed; confirmed wrapper fix in review — December30:
 [run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966)
 passed its actual named staging approval and frozen proof/signature/source checks,

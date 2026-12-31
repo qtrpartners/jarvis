@@ -1,0 +1,72 @@
+[
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/actual-attempt-receipt.json",
+    "sha": "4fe463d9c75d34f0da58b268ceddc9111fe05165",
+    "status": "added",
+    "additions": 23,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/actual-failed-integration.json",
+    "sha": "5c4e8ae58c9e04f4b8549a9b0049142a8cdc343d",
+    "status": "added",
+    "additions": 16,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/governance-clock-regression.json",
+    "sha": "b2c320ae7c4220f0b8b2f8acf580cef9deab195c",
+    "status": "added",
+    "additions": 29,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/offline-cli-comparison.json",
+    "sha": "47aa8bbf8b2bc14e7d8dac63679699e99f0bb493",
+    "status": "added",
+    "additions": 29,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/offline_reproduction.py",
+    "sha": "680954c48d14eb7520bd9f21fb013598ab830f14",
+    "status": "added",
+    "additions": 131,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/evidence/research/maintenance-dag-path-fix-2026-12-31/sha256.json",
+    "sha": "5e784dba7ff48bae934673aae77408ba07202b37",
+    "status": "added",
+    "additions": 7,
+    "deletions": 0
+  },
+  {
+    "filename": "docs/maintenance-dag-path-fix-2026-12-31.md",
+    "sha": "b0a9f4e6913b4c7d16927698c85a373c60a83c94",
+    "status": "added",
+    "additions": 70,
+    "deletions": 0
+  },
+  {
+    "filename": "scripts/maintenance_legacy_staging.py",
+    "sha": "34acf76b40d4cdfeb8c6ecd16e1d7cbf9078dc86",
+    "status": "modified",
+    "additions": 20,
+    "deletions": 0
+  },
+  {
+    "filename": "tests/test_governance/test_observability.py",
+    "sha": "7d44ad708e08cdd5e4fe31735b03f7e50a0a1b78",
+    "status": "modified",
+    "additions": 34,
+    "deletions": 7
+  },
+  {
+    "filename": "tests/test_scripts/test_maintenance_support.py",
+    "sha": "8bfbfcab4ebf978c24aeb208c9be35f49b5cc982",
+    "status": "modified",
+    "additions": 61,
+    "deletions": 0
+  }
+]

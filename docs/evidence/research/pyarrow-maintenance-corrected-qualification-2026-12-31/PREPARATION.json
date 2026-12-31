@@ -1,0 +1,26 @@
+{
+  "source_notebook_status": "RUNNING",
+  "source_identity_record": "retained privately in fresh read-only baseline; recheck before pause",
+  "source_sql": {
+    "state": "RUNNABLE",
+    "tier": "db-g1-small",
+    "ssd_gib": 10,
+    "pitr": true
+  },
+  "proposed_operator_controls": {
+    "offline_tests_passed": 23,
+    "live_readonly_baseline": "pass",
+    "pause_or_restoration_executed": false
+  },
+  "prior_integration": {
+    "run": 52868963966,
+    "result": "failure before task execution",
+    "start_consumed": true,
+    "job_and_executions_absent": true
+  },
+  "prior_recovery": "unstarted; original lease cutoff expired; cannot repurpose as retry",
+  "budget": "USD5 total including failed attempt; no extra USD5",
+  "new_workflow_dispatches": 0,
+  "source_only_merge_approval": "pending",
+  "replacement_run_approval": "pending"
+}

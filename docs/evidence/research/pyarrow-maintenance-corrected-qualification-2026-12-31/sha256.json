@@ -1,0 +1,16 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "COST-MODEL.json": "f756978ec82876755cb4b193838f4f49204b7efb435fc0359a76c74373c50aaa",
+    "PREPARATION.json": "27372912bebf8da1921efd36bbde575e2f270be82b84dbd0adcf844608d4bc34",
+    "REVIEW.md": "c79722e7b603d9628d2315f0f74f75578e3076f972470879f0c25101b997feb6",
+    "exact-head-ci.json": "28f56ae3fcc39eea5526d08de9d029aa8f15a632aa05d4f878156e658262c5f5",
+    "file-inventory.json": "4ae06beb4119e0ce5c68e18c27bec794bb029bc24bc78c5a55beff674ddc9052",
+    "lease_observer.py": "9ab78c7b93a5fa0beaa9fe7d82d647d9492ea468f602c4540250397ecb9ee889",
+    "pause_recovery_source.py": "6af072caa68c91e22357846f0defc114e248934ac5f78ef16e1d97b28df6f767",
+    "staging_pause.py": "7970c21ffb490adcc7e3d61d56fb23625d61b8847b6dcf6398d8783aa3361a87",
+    "start_phase_observer.py": "752e6325314a33d76b7d9e2e742a67977fd88f4eb21a2f3b97d4fea91fb5e1b4",
+    "test_lease_observer.py": "64c79901a10830858dc1b46572c7eaf0c377667fdfe88dfdd841b3d9ae35c58a",
+    "test_staging_pause.py": "40c382cf67e158698621297be06b27dd0c17a9b36c788d8e366031447d73967d"
+  }
+}
