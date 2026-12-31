@@ -1,0 +1,17 @@
+{
+  "GCP_mutations": 0,
+  "all_names_absent": true,
+  "batch_idle": true,
+  "checks_passing": 50,
+  "checks_total": 50,
+  "full_headroom": true,
+  "hourly_N1_quote_USD": "0.04749975",
+  "immediate_pre_acquisition_refresh_required": true,
+  "observed_at": "2026-12-31T23:17:42.747407+00:00",
+  "original_observed_at": "2026-12-31T23:17:40.070084+00:00",
+  "originals_unchanged_stopped": true,
+  "primary_identity_matches": true,
+  "private_preflight_sha256": "e64078b47e414e48eea5d825a43c2a7f4bcba79cf05bfbe7182a53c67e08d851",
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6",
+  "task_key_unregistered": true
+}

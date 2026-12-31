@@ -1,0 +1,22 @@
+{
+  "GCP_mutations_for_new_proposal": 0,
+  "corrected_lease_bootstrap_tests": {
+    "failed": 0,
+    "new_cases": [
+      "repository unconditional binding preserves existing members",
+      "repository exception cannot grant project-wide reader",
+      "unexpected repository conditions never stripped",
+      "explicit owner approval of expiry exception required"
+    ],
+    "passed": 40
+  },
+  "live_qualification": "NOT RUN",
+  "observed_at": "2026-12-31T23:23:27.031081+00:00",
+  "owner_approval": false,
+  "ruff": "pass",
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6",
+  "source_tests_retained": {
+    "fixture": "local HTTP provider/accelerated clock; actual local worker SIGKILL/separate process, not GCP",
+    "passed": 164
+  }
+}

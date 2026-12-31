@@ -1,0 +1,62 @@
+{
+  "VM_starts": 7,
+  "VMs": 4,
+  "clean_boot_GiB": {
+    "control": 30,
+    "feed": 30,
+    "notebook": 30,
+    "watch": 20
+  },
+  "cleanup_before": "2027-01-01T03:30:00Z",
+  "custom_permissions": {
+    "DiskRead": [
+      "compute.disks.get"
+    ],
+    "OpsRead": [
+      "compute.zoneOperations.get",
+      "compute.zoneOperations.list",
+      "run.operations.get"
+    ],
+    "RunCancel": [
+      "run.jobs.get",
+      "run.jobs.run",
+      "run.executions.cancel",
+      "run.executions.get",
+      "run.executions.list"
+    ],
+    "VmStop": [
+      "compute.instances.get",
+      "compute.instances.stop"
+    ]
+  },
+  "custom_roles": 4,
+  "image_digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "job_submissions": 1,
+  "key_TTL_seconds": 3600,
+  "key_registrations": 1,
+  "machine_type": "n1-standard-1",
+  "native_authentications": 3,
+  "not_before": "2026-12-31T23:15:00Z",
+  "original_actions": false,
+  "other_IAM_conditions_expire": "2027-01-01T03:30:00Z",
+  "owner_acceptance": false,
+  "phase_cap_USD": "1.50",
+  "phase_seconds": 5400,
+  "private_bucket": 1,
+  "private_job": 1,
+  "private_only": true,
+  "private_plan_sha256": "cdbe916b1fdde06adb81cfc363004a5dea6446dcbf7b7c72855787b832d46105",
+  "production_deployment": false,
+  "proposed_cumulative_cap_USD": "11.50",
+  "repository_expiry_exception": "new-host-only-revoked-on-cleanup",
+  "repository_grant": "unconditional reader only to new keyless host account on same research repository; explicit revocation/deletion cleanup; no IAM auto-expiry",
+  "retry": false,
+  "role_absolute_STOP_seconds_after_begin": 3600,
+  "service_accounts": 3,
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6",
+  "source_merge": false,
+  "start_before": "2027-01-01T02:00:00Z",
+  "status": "PREPARED_UNAPPROVED_UNSTARTED",
+  "watcher_absolute_DELETE_seconds_after_begin": 5400,
+  "worker_only_SIGKILL": 1
+}
