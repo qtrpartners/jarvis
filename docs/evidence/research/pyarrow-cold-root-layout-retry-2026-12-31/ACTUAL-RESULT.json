@@ -1,0 +1,153 @@
+{
+  "DASH006_acceptance": false,
+  "accounting": {
+    "all_retained_worst_cases_USD": "7.9511392850",
+    "approved_cumulative_ceiling_USD": "8.00",
+    "approved_phase_cap_USD": "0.50",
+    "no_remaining_start_grant": true,
+    "not_actual_bill": true,
+    "phase_retained_worst_case_USD": "0.480411120",
+    "unused_reservations_reclaimed": false
+  },
+  "approved_review_commit": "5096a7cb47acbb852f5a58bc94116275a253a261",
+  "cleanup": {
+    "all_task_resources_absent": true,
+    "batch_unchanged_active_executions": 0,
+    "helper_delete_control_call_seconds": 48.769965,
+    "helper_delete_server_seconds": 47.616,
+    "independent_elapsed_seconds": 191.830366,
+    "independent_samples": 10,
+    "local_key_pin_and_socket_directory_removed": true,
+    "originals_stopped_protected_unchanged": true,
+    "server_and_control_latencies_distinguished": true,
+    "server_operations_DONE_error_free": 11,
+    "task_key_absent": true,
+    "unrelated_keys_unchanged": true
+  },
+  "exact_head_CI": {
+    "at_admission": true,
+    "passing": 50,
+    "total": 50
+  },
+  "failure": {
+    "cause_of_remote_close": "UNRESOLVED; mtime/order is not a server or proxy exit-cause measurement.",
+    "command_dispatched": false,
+    "confirmed_boundary": "Local owned control socket lstat raised FileNotFoundError before any SSH command launch.",
+    "last_inventory_finished": "2026-12-31T20:22:31.328976+00:00",
+    "live_36_case_model": "NOT RUN",
+    "master_log_last_mtime": "2026-12-31T20:22:56.343621+00:00",
+    "native_mask_restore_preservation": "NOT RUN",
+    "no_copy_writes": true,
+    "reconnect_or_guest_action_retry": false,
+    "rehearse_control_intent_recorded": true,
+    "retained_master_log": "Remote-host close then disconnect/Broken pipe; no control-persist timeout recorded."
+  },
+  "initial_admission_429": {
+    "before_key_or_resource_intent": true,
+    "identity_or_quota_changed": false,
+    "one_explicitly_permitted_manual_recheck": "passed"
+  },
+  "inventories": [
+    {
+      "all_container_restart_policies": "no",
+      "bytes_read": 169548,
+      "canonical_inventory_sha256": "527b8e7c989b4bbebd237f8e5528b40ad8ab80dc7351d4709149625b478efcaf",
+      "clone_writes_performed": false,
+      "containers": 3,
+      "environment_values_exported": false,
+      "files_read": 244,
+      "previously_omitted_units_classified": 7,
+      "private_review_sha256": "f8c8ba102a400d39d85aa8a1ae783cde6c2cd0fd6c660a3867d055941929f39f",
+      "production_boot_safety_established": false,
+      "review_binding_sha256": "bf438a6d2bcc4f7624189a12e914345f974997896dcd15dd6bb2afb0e3d354bd",
+      "role": "control",
+      "runtime_environment_files_read": false,
+      "unclassified_or_remote_mount_types_observed": false,
+      "unit_records": 665
+    },
+    {
+      "all_container_restart_policies": "no",
+      "bytes_read": 167908,
+      "canonical_inventory_sha256": "9dc388d9142ac28ebb05596996dd5493b97061d41bd28b31f496e7fea8bf481a",
+      "clone_writes_performed": false,
+      "containers": 2,
+      "environment_values_exported": false,
+      "files_read": 243,
+      "previously_omitted_units_classified": 7,
+      "private_review_sha256": "49f5a1f867dbcdd9d304bca5be812add93cf245b9e2a3651aa50611dd19f6d54",
+      "production_boot_safety_established": false,
+      "review_binding_sha256": "5fd6d7284a11a3b3188dfee237c5a56e5f0079ca44fa746acf87c0658418f587",
+      "role": "feed",
+      "runtime_environment_files_read": false,
+      "unclassified_or_remote_mount_types_observed": false,
+      "unit_records": 665
+    },
+    {
+      "all_container_restart_policies": "no",
+      "bytes_read": 166442,
+      "canonical_inventory_sha256": "91e17ceb4c7c89ee5a8660a77d92f4d8287ef37de0cfc2398cf50683e278ae3b",
+      "clone_writes_performed": false,
+      "containers": 1,
+      "environment_values_exported": false,
+      "files_read": 242,
+      "previously_omitted_units_classified": 7,
+      "private_review_sha256": "9d1503c833071bccd32456656e596c1a616c695ce0b16934d6379196b997554b",
+      "production_boot_safety_established": false,
+      "review_binding_sha256": "734d9a50d4a5310385adbcff9d4b78c742bcdcb05306f25ddec865dfdca8d290",
+      "role": "notebook",
+      "runtime_environment_files_read": false,
+      "unclassified_or_remote_mount_types_observed": false,
+      "unit_records": 665
+    }
+  ],
+  "merge_or_deployment_performed": false,
+  "operator_review": {
+    "activation_paths": "Observed compose/storage/Docker/socket/containerd paths are covered by the frozen mask set for inert-copy rehearsal only.",
+    "all_three_exact_bindings_reviewed": true,
+    "booted_notebook_mount_verified": false,
+    "out_of_allowlist_script_bodies_verified": false,
+    "persistent_mappings": "Observed root/EFI fstab, two read-only script binds and notebook RW host-directory bind reviewed against unchanged attachment metadata; no named/remote volume observed.",
+    "previously_omitted_units": "Two existing package-update masks and five vendor OS aliases per role; no missing target in observed records.",
+    "production_boot_safety_established": false,
+    "separate_notebook_data_disk_contents_read": false
+  },
+  "original_remediation_deadline_UTC": "2027-01-02T01:19:15Z",
+  "overall_result": "INCOMPLETE; stopped before any rehearsal command reached the helper",
+  "private_evidence_hashes": {
+    "exact-task-operations-private.json": "7e8104c48f7465ca036ab8a76738b4ee2154a832040e1128ffc3308074989a0e",
+    "independent-absence-final-private.json": "4c1f3093c3caf2c2cdac93da146bd2d1b289c2f3501123131c0d2b776340040c",
+    "local-access-cleanup.json": "c0bc7f477ed1b096d8a137e543ed188b6905df7564825aa4bf992674661edc35",
+    "private-evidence-bindings.json": "60a0b187425c3b2092d882b19755cf68a441411fe7f541106a258693e151381d",
+    "resource-cleanup-result.json": "639016da95e08abe8615066bbbad0ea5d2c834293b722654045aa75c27700887",
+    "reviewed-stage-failure-private.json": "2272e394cd8f7251104069b43c632c2b60aaef931c4a332e737187a66c7646fd",
+    "task-key-removal-verified.json": "37acb681f8f7a3337d557d3d772f06d148336db40699fa00e99785823306b396"
+  },
+  "private_plan_sha256": "87e9c756b162736dc23226bf7d909a2f7181219be81fa1fe32a11a1436f67532",
+  "production_security_finding": "OPEN",
+  "recorded_at": "2026-12-31T20:33:02.771049+00:00",
+  "remaining_gates": [
+    "Resolve and locally verify master/proxy lifecycle across inventory review before proposing any new start.",
+    "Native mask/apply/restore/preimage comparison/final inhibition on all three inert role copies.",
+    "Real forward-only production cloud adapter and independent failure supervisor, beyond the existing stateful model.",
+    "Exact offline original-disk repair/activation review and separately protected production approval."
+  ],
+  "resource_phase": {
+    "boot_copies_attached": 3,
+    "boot_copies_created": 3,
+    "clean_boot_before_any_clones": "PASS",
+    "clone_boots": 0,
+    "copy_sizes_GiB": [
+      30,
+      30,
+      200
+    ],
+    "helper_creations": 1,
+    "key_registrations": 1,
+    "native_authentication_attempts": 1,
+    "one_start_consumed": true,
+    "original_writes_or_boots": 0,
+    "root_probe": "PASS; actual tree/version diagnostics retained privately"
+  },
+  "schema_version": 1,
+  "source_head": "0e8fc2465affde94d82cd5f361db3395182e11b6"
+}
