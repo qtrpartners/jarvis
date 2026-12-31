@@ -1,0 +1,29 @@
+{
+  "airflow": "3.3.2",
+  "source": "minimal EmptyOperator DAG; actual LocalExecutor and authenticated loopback execution API; no cloud operators",
+  "network": "container none",
+  "cloud_actions": false,
+  "cases": [
+    {
+      "case": "before",
+      "exit": 1,
+      "relative_bundle_error": true,
+      "seconds_not_measured": true
+    },
+    {
+      "case": "after",
+      "exit": 0,
+      "relative_bundle_error": false,
+      "seconds_not_measured": true
+    }
+  ],
+  "cached_component_image": "sha256:9211502d9fc56c3d71354c860fcb496d110fa2ff3a434701dd57e6e4f9bef150",
+  "frozen_cloud_image_qualified": false,
+  "full_provider_qualification": false,
+  "local_container_cleanup": "--rm plus exact task-label fallback; verified separately",
+  "controls": {
+    "focused_maintenance_tests_passed": 166,
+    "skipped": 6,
+    "ruff": "pass"
+  }
+}
