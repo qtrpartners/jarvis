@@ -24,6 +24,25 @@ LIMITS = {
 }
 
 
+def absolute_dag_file(command: list[str], source: Path) -> list[str]:
+    """Airflow 3.3.2 requires a file path inside its absolute DAG bundle root."""
+    if command[:3] != ["airflow", "dags", "test"]:
+        return command
+    flag = "--dagfile-path"
+    policy.require(command.count(flag) == 1, "Expected one frozen staging DAG file")
+    index = command.index(flag) + 1
+    policy.require(
+        index < len(command) and command[index] == "dags/staging_integration.py",
+        "Only the frozen staging DAG file may be normalized",
+    )
+    root = source.resolve()
+    path = (root / command[index]).resolve()
+    policy.require(path.is_relative_to(root) and path.is_file(), "Frozen staging DAG is missing")
+    result = command.copy()
+    result[index] = str(path)
+    return result
+
+
 def bounded_create(command: list[str], run_id: str) -> list[str]:
     if command[:4] != ["gcloud", "run", "jobs", "create"]:
         return command
@@ -79,6 +98,7 @@ def main() -> int:
 
     class BoundedRunner(base):
         def run(self, command, **kwargs):
+            command = absolute_dag_file(command, Path.cwd())
             return super().run(bounded_create(command, run_id), **kwargs)
 
     legacy.CommandRunner = BoundedRunner

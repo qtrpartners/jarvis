@@ -20,6 +20,67 @@ from scripts import maintenance_subject as subject
 from tests.test_scripts.test_maintenance_subject import LEASE
 
 
+def test_legacy_dag_file_is_absolute_without_changing_execution_arguments(tmp_path):
+    dag = tmp_path / "dags" / "staging_integration.py"
+    dag.parent.mkdir()
+    dag.write_text("# frozen DAG fixture\n")
+    command = [
+        "airflow",
+        "dags",
+        "test",
+        "--use-executor",
+        "staging_integration",
+        "2026-12-31T01:44:50+00:00",
+        "--dagfile-path",
+        "dags/staging_integration.py",
+        "--conf",
+        '{"mode":"success"}',
+    ]
+    normalized = legacy.absolute_dag_file(command, tmp_path)
+    assert normalized[command.index("--dagfile-path") + 1] == str(dag.resolve())
+    assert [(a, b) for a, b in zip(command, normalized, strict=True) if a != b] == [
+        ("dags/staging_integration.py", str(dag.resolve()))
+    ]
+    assert command[command.index("--dagfile-path") + 1] == "dags/staging_integration.py"
+    assert legacy.absolute_dag_file(["airflow", "db", "migrate"], tmp_path) == [
+        "airflow",
+        "db",
+        "migrate",
+    ]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        [],
+        ["--dagfile-path"],
+        ["--dagfile-path", "/other.py"],
+        ["--dagfile-path", "../other.py"],
+        [
+            "--dagfile-path",
+            "dags/staging_integration.py",
+            "--dagfile-path",
+            "dags/staging_integration.py",
+        ],
+    ],
+)
+def test_legacy_dag_path_normalization_rejects_changed_scope(tmp_path, value):
+    with pytest.raises(ValueError):
+        legacy.absolute_dag_file(["airflow", "dags", "test", *value], tmp_path)
+
+
+def test_legacy_dag_path_requires_a_real_file_inside_the_frozen_source(tmp_path):
+    command = ["airflow", "dags", "test", "--dagfile-path", "dags/staging_integration.py"]
+    with pytest.raises(ValueError):
+        legacy.absolute_dag_file(command, tmp_path)
+    external = tmp_path.parent / (tmp_path.name + "-outside.py")
+    external.write_text("# outside\n")
+    (tmp_path / "dags").mkdir()
+    (tmp_path / "dags" / "staging_integration.py").symlink_to(external)
+    with pytest.raises(ValueError):
+        legacy.absolute_dag_file(command, tmp_path)
+
+
 def manifest():
     return {
         "schema_version": 2,

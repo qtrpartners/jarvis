@@ -22,6 +22,7 @@ from jobs.common.research.observability import (
     report,
     storage_health,
 )
+from tests.test_data_access.test_derived_jobs import DAY
 from tests.test_governance.test_authority import client
 from tests.test_governance.test_cost_evidence import native_billing
 
@@ -59,9 +60,21 @@ def price(cloud="gcp"):
     )
 
 
-def test_complete_scoped_view_preserves_stale_unknown_and_real_quality(governed_native):
+@pytest.mark.parametrize(
+    "offset",
+    [
+        timedelta(days=10, hours=23, minutes=59, seconds=59),
+        timedelta(days=11, seconds=1),
+        timedelta(days=366),
+    ],
+    ids=["before-midnight", "after-midnight", "next-year"],
+)
+def test_complete_scoped_view_preserves_stale_unknown_and_real_quality(governed_native, offset):
     f = governed_native
     env = configuration(f)
+    # Publication fixtures use DAY; moving wall-clock windows eventually exclude
+    # them. Bind the requested source partition and observation clock explicitly.
+    stamp = datetime.combine(DAY, datetime.min.time(), tzinfo=UTC) + offset
     client(f).read(Query(dataset="ohlcv_hourly", max_rows=10))
     append_observation(
         operator(f),
@@ -69,6 +82,7 @@ def test_complete_scoped_view_preserves_stale_unknown_and_real_quality(governed_
         "dependency",
         "source_database",
         Dependency(state="incident", code="outage"),
+        observed_at=stamp,
     )
     append_observation(
         operator(f),
@@ -76,7 +90,7 @@ def test_complete_scoped_view_preserves_stale_unknown_and_real_quality(governed_
         "storage",
         "workspace",
         StorageHealth(state="healthy", mounted=True),
-        observed_at=datetime.now(UTC) - timedelta(minutes=10),
+        observed_at=stamp - timedelta(minutes=10),
     )
     value = Usage(
         resource_class="small",
@@ -90,17 +104,30 @@ def test_complete_scoped_view_preserves_stale_unknown_and_real_quality(governed_
         region="us-central1",
     )
     append_observation(
-        f["policies"]["alice"].governance.authority, env, "usage", "alice_attempt", value
+        f["policies"]["alice"].governance.authority,
+        env,
+        "usage",
+        "alice_attempt",
+        value,
+        observed_at=stamp,
     )
     append_observation(
-        f["policies"]["bob"].governance.authority, env, "usage", "bob_attempt", value
+        f["policies"]["bob"].governance.authority,
+        env,
+        "usage",
+        "bob_attempt",
+        value,
+        observed_at=stamp,
     )
-    append_observation(operator(f), env, "pricing", "gcp_central", price(), ttl_seconds=86400)
+    append_observation(
+        operator(f), env, "pricing", "gcp_central", price(), ttl_seconds=86400, observed_at=stamp
+    )
     observed = report(
         f["policies"]["alice"],
         env,
-        datetime.now(UTC).date() - timedelta(days=10),
-        datetime.now(UTC).date() + timedelta(days=1),
+        DAY,
+        DAY + timedelta(days=1),
+        now=stamp,
     )
     assert observed["principal"] == "alice" and "bob_attempt" not in observed["usage"]
     assert observed["usage"]["alice_attempt"]["observation"]["cpu_seconds"] == 69.4

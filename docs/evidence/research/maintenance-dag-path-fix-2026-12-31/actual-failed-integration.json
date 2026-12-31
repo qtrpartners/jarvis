@@ -1,0 +1,16 @@
+{
+  "cleanup": {
+    "status": "pass"
+  },
+  "ephemeral_job": "jarvis-p43-52868963966-1",
+  "error": "successful staging DAG run failed",
+  "generated_at": "2026-12-31T01:44:58.389224+00:00",
+  "image_reference": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "project": "qtr-jarvis-stage",
+  "region": "us-central1",
+  "release_run_id": "52819616152",
+  "result": "failed",
+  "run_id": "52868963966-1",
+  "schema_version": 1,
+  "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da"
+}
