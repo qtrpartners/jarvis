@@ -1,4 +1,5 @@
 import io
+import json
 from urllib.error import HTTPError
 
 import pytest
@@ -79,3 +80,30 @@ def test_optional_404_only_applies_to_reads():
         api.request(
             "storage.googleapis.com", "storage/v1/b/fixture", method="POST", data={}, optional=True
         )
+
+
+def test_active_trace_is_private_retains_failure_and_redacts_bearer(tmp_path):
+    tmp_path.chmod(0o700)
+    api = GoogleJSON(evidence=tmp_path)
+    api.access_token = lambda: "fixture-bearer"
+
+    class Opener:
+        def open(self, request, timeout):
+            raise HTTPError(
+                request.full_url,
+                503,
+                "unavailable",
+                {},
+                io.BytesIO(b'{"error":"schema bad fixture-bearer"}'),
+            )
+
+    api.opener = Opener()
+    with pytest.raises(ProviderError):
+        api.request("run.googleapis.com", "v2/projects/fixture", method="POST", data={})
+    files = list(tmp_path.glob("*.json"))
+    assert len(files) == 2
+    assert all("fixture-bearer" not in p.read_text() for p in files)
+    response = json.loads((tmp_path / "response-1.json").read_text())
+    assert response["status"] == 503 and "schema bad" in response["body"]
+    assert "<redacted-bearer>" in response["body"]
+    assert all(p.stat().st_mode & 0o077 == 0 for p in files)

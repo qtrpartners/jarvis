@@ -39,7 +39,9 @@ def main():
     parser.add_argument("--journal", type=Path, required=True)
     args = parser.parse_args()
     scope = json.loads(args.scope.read_text())
-    api = GoogleJSON()
+    trace = Path(scope["operator_auth"]["evidence_directory"]) / "provider"
+    trace.mkdir(mode=0o700)
+    api = GoogleJSON(scope["operator_auth"]["gcloud"], evidence=trace)
     state = GCSState(api, scope["state_bucket"], scope["prefix"])
     adapter = QualificationAdapter(
         scope, json.loads(args.approval.read_text()), api, state, NativeHosts(scope, api)

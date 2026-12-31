@@ -33,7 +33,10 @@ strict authenticated GCE host keys before one explicit-key authentication per ro
 It isolates the initial SSH/proxy session, retains the offered/accepted key trace,
 and thereafter disables proxy/authentication fallback. A missing master never
 triggers a reconnect. Each host action preserves private local stdout/stderr and
-its timed outcome. The separate host capsule checks its own GCE ID **and name**;
+its timed outcome. Both live entry points require a verified private provider
+trace sink before RPCs. Captures include bounded failure responses with bearer
+redaction; supervisor trace chunks and a manifest are exported to the new private
+lease bucket before cleanup. The separate host capsule checks its own GCE ID **and name**;
 production names cannot run this qualification capsule even if directly invoked.
 
 The host capsule uses the actual patched image in fresh isolated version-probe
@@ -70,3 +73,12 @@ The security finding stays OPEN; source merge, original repair/deployment and
 full DASH-006 acceptance remain separate. Source/model/native-copy evidence is
 retained at its original commits and is not relabeled as qualification of these
 new modules.
+
+A read-only real-provider preparation check confirms the operations-list names/done
+projection. A nested metadata/name/uid projection returns400; this failed read
+is retained privately. The published operation metadata type is an Any payload. The runtime
+reads full metadata only for the new isolated scope and checks name/UID against
+the frozen lease. No existing production environment/configuration values were
+read to validate that schema. API references: [RunJob](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs/run),
+[CancelExecution](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs.executions/cancel),
+[Operations.List](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.operations/list).

@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from scripts.maintenance_cloud_adapter import ROLES, CloudAdapter, active
-from scripts.maintenance_cloud_io import FileState, GCSState, GoogleJSON
+from scripts.maintenance_cloud_io import FileState, GCSState, GoogleJSON, canonical, digest
 
 
 def pulse(adapter, identity, kind):
@@ -185,7 +185,13 @@ def main():
     parser.add_argument("--approval", required=True, type=Path)
     args = parser.parse_args()
     scope = json.loads(args.scope.read_text())
-    api = GoogleJSON(metadata=True)
+    fallback_root = Path("/run/jarvis-forward-supervisor") / scope["prefix"]
+    fallback_root.mkdir(parents=True, mode=0o700)
+    if fallback_root.resolve() != fallback_root:
+        raise ValueError("Real private supervisor journal directory required")
+    trace = fallback_root / "provider"
+    trace.mkdir(mode=0o700)
+    api = GoogleJSON(metadata=True, evidence=trace)
     state = GCSState(api, scope["state_bucket"], scope["prefix"])
     adapter = CloudAdapter(scope, json.loads(args.approval.read_text()), api, state, None)
     with urlopen(
@@ -196,11 +202,40 @@ def main():
         timeout=5,
     ) as response:
         identity = response.read(128).decode()
-    fallback_root = Path("/run/jarvis-forward-supervisor") / scope["prefix"]
-    fallback_root.mkdir(parents=True, mode=0o700)
-    if fallback_root.resolve() != fallback_root:
-        raise ValueError("Real private supervisor journal directory required")
     result = Supervisor(adapter, identity, fallback=FileState(fallback_root)).watch()
+    # A separate non-capturing exporter avoids recursive trace generation. Only
+    # this new private lease bucket is writable; no operator key is uploaded.
+    exporter = GCSState(GoogleJSON(metadata=True), scope["state_bucket"], scope["prefix"])
+    parts, records, size, count = [], [], 0, 0
+
+    def export_part():
+        if adapter.clock() >= adapter.cleanup_end - 120:
+            raise TimeoutError("Trace export exhausted cleanup reserve")
+        name = f"supervisor-trace-part-{len(parts)}.json"
+        value = {"scope_sha256": adapter.scope_sha, "records": records}
+        exporter.create(name, value)
+        parts.append({"name": name, "sha256": digest(value), "records": len(records)})
+
+    for path in sorted(trace.glob("*.json")):
+        value = {"file": path.name, "value": json.loads(path.read_text())}
+        length = len(canonical(value))
+        if size + length > 1024**2 and records:
+            export_part()
+            records, size = [], 0
+        records.append(value)
+        size += length
+        count += 1
+    if records:
+        export_part()
+    exporter.create(
+        "supervisor-trace-manifest.json",
+        {
+            "scope_sha256": adapter.scope_sha,
+            "complete": True,
+            "records": count,
+            "parts": parts,
+        },
+    )
     print(
         json.dumps(
             {"containment_verified": result["containment_verified"], "production_accepted": False}

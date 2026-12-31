@@ -13,6 +13,8 @@ import re
 import stat
 import subprocess
 import tempfile
+import threading
+import time
 from pathlib import Path
 from typing import Protocol
 from urllib.error import HTTPError
@@ -42,13 +44,71 @@ class NoRedirect(HTTPRedirectHandler):
         raise RuntimeError("Authenticated provider redirects are forbidden")
 
 
+class PrivateTrace:
+    """Verified private capture before RPC, including bounded failure responses."""
+
+    def __init__(self, root: Path):
+        info = root.lstat()
+        if (
+            root.is_symlink()
+            or not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != os.geteuid()
+            or stat.S_IMODE(info.st_mode) != 0o700
+        ):
+            raise ValueError("Owned mode0700 provider evidence directory required")
+        self.root, self.lock, self.counter, self.bytes = root, threading.Lock(), 0, 0
+
+    def write(self, name, value):
+        raw = canonical(value)
+        with self.lock:
+            self.bytes += len(raw)
+            if self.bytes > 64 * 1024**2:
+                raise RuntimeError("Provider trace budget exhausted; no further forward work")
+        fd = os.open(self.root / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def begin(self, host, path, method, query, body):
+        with self.lock:
+            self.counter += 1
+            number = self.counter
+        self.write(
+            f"request-{number}.json",
+            {
+                "at": time.time(),
+                "host": host,
+                "path": path,
+                "method": method,
+                "query": query,
+                "body_sha256": None if body is None else hashlib.sha256(body).hexdigest(),
+            },
+        )
+        return number
+
+    def finish(self, number, status, body, token):
+        clean = body.replace(token.encode(), b"<redacted-bearer>")
+        self.write(
+            f"response-{number}.json",
+            {
+                "at": time.time(),
+                "status": status,
+                "body_sha256": hashlib.sha256(body).hexdigest(),
+                "body": clean[: 256 * 1024].decode(errors="replace"),
+                "truncated": len(clean) > 256 * 1024,
+            },
+        )
+
+
 class GoogleJSON:
     """Existing gcloud identity; no login, registration, shell, SDK SSH or retry."""
 
-    def __init__(self, gcloud: str = "gcloud", *, metadata: bool = False):
+    def __init__(self, gcloud: str = "gcloud", *, metadata: bool = False, evidence=None):
         self.gcloud = gcloud
         self.metadata = metadata
         self.opener = build_opener(NoRedirect())
+        self.trace = PrivateTrace(evidence) if evidence is not None else None
 
     def access_token(self):
         if self.metadata:
@@ -90,17 +150,29 @@ class GoogleJSON:
             method=method,
             headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
         )
+        number = self.trace.begin(host, path, method, query, raw) if self.trace else None
         try:
             with self.opener.open(req, timeout=30) as response:
+                status = getattr(response, "status", 200)
                 value = response.read(MAX_BYTES + 1)
         except HTTPError as error:
+            if self.trace:
+                self.trace.finish(number, error.code, error.read(MAX_BYTES + 1), token)
             if optional and method == "GET" and error.code == 404:
                 return None
             # Error bodies can contain private job configuration; do not export them.
             raise ProviderError(error.code) from None
+        except Exception as error:
+            if self.trace:
+                self.trace.finish(
+                    number, type(error).__name__, getattr(error, "partial", b""), token
+                )
+            raise
+        if self.trace:
+            self.trace.finish(number, status, value, token)
         if len(value) > MAX_BYTES:
             raise ValueError("Provider response exceeds bound")
-        return json.loads(value)
+        return json.loads(value) if value else {}
 
 
 class State(Protocol):
