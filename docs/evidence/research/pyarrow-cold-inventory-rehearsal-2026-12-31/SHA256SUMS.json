@@ -1,0 +1,12 @@
+{
+  "COST-MODEL.json": "f00e4b6700ab7be5f962d3101d35b3645e0c6c27eee7e3646adcccb22e90c0ff",
+  "OPERATOR.md": "79196832d60b0857238efeec451066d604a188878c75725943edc2d8d9c13996",
+  "OWNER-APPROVAL-TEMPLATE.json": "652f97ff6b059455389fb25ec03318610a286b4e73c3b41be3cc5065cba5df3d",
+  "PLAN.json": "fdd106d58ad5b5259c9c40bcf33c6145649697a17687bd7a4df9b99ca9cbe6d7",
+  "PRIVATE-ASSET-SHA256SUMS.json": "ab1524f56a0cd72612795f1ccd36984c1f44ea6bd93a57c7980091e42fcd3e7b",
+  "REVIEW.md": "ec21e1a74ed5cf968418e21023f6d9257aeda490fb6e2b7ec5b8f491b1bd3379",
+  "operator/guest_bootstrap.py": "0a2e705be9431ce505d6340eb342aa8d882412f780a34e9526a0703ef511501c",
+  "operator/inspection_controls.py": "da07d024ca7d5dabc02361473997f3c24d7f263f2ea31497fb0b9649df13a468",
+  "operator/test_guest_scope.py": "209d6e3d95dec5607f7283fd70bcdecf731f27623650b9e73d753002625c7fc0",
+  "operator/test_inspection_controls.py": "1c04d33c5ee31df6df59bfd61a66d249ba6e51f2924e8456c782036af9019e34"
+}

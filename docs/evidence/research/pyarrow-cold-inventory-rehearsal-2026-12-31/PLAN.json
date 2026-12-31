@@ -1,0 +1,41 @@
+{
+  "private_canonical_plan_sha256": "a2ca22f0daf4f51299f7c05183ec8ef9d408b25be7299c02cba8146329b3d274",
+  "source_commit": "7b869073e47ead1399a30f6665fa7f665da28551",
+  "source_pull_request": 173,
+  "start_not_before": "2026-12-31T16:00:00Z",
+  "start_before": "2026-12-31T16:30:00Z",
+  "final_cleanup_deadline": "2026-12-31T18:00:00Z",
+  "starts_allowed": 1,
+  "starts_used": 0,
+  "automatic_retry": false,
+  "boot_copy_sizes_gib": {
+    "control": 30,
+    "feed": 30,
+    "notebook": 200
+  },
+  "helper": {
+    "stock_vendor_image_pinned": true,
+    "machine_type": "n1-standard-1",
+    "boot_gib": 20,
+    "max_seconds": 2700,
+    "termination_action": "DELETE",
+    "public_ip": false,
+    "service_account": false,
+    "scopes": false,
+    "production_copies_attached_at_initial_boot": 0
+  },
+  "new_copy_attachment_mode": "READ_WRITE",
+  "initial_inventory_mount": "ro,noload,nodev,nosuid,noexec",
+  "rw_rehearsal_mount": "rw,noload,nodev,nosuid,noexec; clean ext4 and exact inventory review required",
+  "copy_auto_delete": false,
+  "explicit_copy_cleanup_required": true,
+  "original_disk_write_or_boot_authorized": false,
+  "clone_boot_authorized": false,
+  "production_deployment_authorized": false,
+  "owner_approval_recorded": false,
+  "local_source_tests_passed": 130,
+  "local_operator_scope_tests_passed": 50,
+  "model_fault_cases_passed": 36,
+  "production_cloud_adapter_qualified": false,
+  "all_applicable_CI_complete": false
+}

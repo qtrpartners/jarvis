@@ -1,0 +1,28 @@
+{
+  "currency": "USD",
+  "prior_maintenance_ceiling": "6.00",
+  "proposed_cumulative_maintenance_ceiling": "7.00",
+  "new_inspection_allocation": "1.00",
+  "prior_frozen_qualification_reservation": "5.7149741650",
+  "new_source_boot_clone_gib": 260,
+  "new_helper_boot_gib": 20,
+  "total_new_provisioned_gib": 280,
+  "hours_reserved": "3",
+  "disk_rate_ceiling_per_gib_hour": "0.000232877",
+  "disk_reservation": "0.195616680",
+  "VM_hourly_planning_allowance": "0.10",
+  "VM_reservation": "0.30",
+  "network_logs_evidence_allowance": "0.25",
+  "new_modeled_total": "0.745616680",
+  "combined_modeled_total": "6.4605908450",
+  "free_credits_discounts_assumed": false,
+  "new_snapshots": 0,
+  "no_new_recycle_bin_storage": true,
+  "baseline_costs": "preexisting production SQL/disks/network and prior qualification retention remain separate baseline/reservations",
+  "VM_rate_boundary": "conservative planning allowance, not a retrieved SKU quote; recheck allowance before acquisition and hold if insufficient",
+  "sources": {
+    "disks": "https://cloud.google.com/compute/disks-image-pricing",
+    "vm": "https://cloud.google.com/products/compute/pricing"
+  },
+  "not_a_provider_billing_kill_switch": true
+}
