@@ -1,0 +1,13 @@
+{
+  "result": "pass",
+  "kind": "real-loopback-OpenSSH/Paramiko fixture",
+  "authenticated_connections": 1,
+  "authenticated_sessions": 1,
+  "public_key_offer_and_signature_callbacks": 2,
+  "reused_commands": 7,
+  "missing_master_fallback": "refused",
+  "GCP_calls": 0,
+  "host_SSH_settings_changed": false,
+  "client_sha256": "0ff9b4ff39a102f8ea768d7287b8b5011393671eb704771842860a7af43f064e",
+  "fixture_sha256": "d5448a44b115214224daae36040f7c4c426679206dbf4ff1125c13622a8345b4"
+}

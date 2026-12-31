@@ -1,0 +1,14 @@
+{
+  "COST-MODEL.json": "fdd30fbd08e7f3a1710d4751f8897d1c0ae75a74afe95f5b9026106a112fee34",
+  "LOCAL-MASTER-PROOF.json": "23d7622c285c70bba7213d826e3e8655b8e2086d5031538c2d505d00cbd1c26d",
+  "OWNER-APPROVAL-TEMPLATE.json": "fb4c442d4c431ae67f0ae184c138bf07c89d89f7a53d9edbd6e1e54673048ad7",
+  "PLAN.json": "7338369f638ff0f8978c0a09a45c0d5b84083730a61612a751f15dab959a4aba",
+  "PRIVATE-ASSET-SHA256SUMS.json": "7320117491c72b807cf188b23ecbd0849c552623a4660e630e882fca96458606",
+  "REVIEW.md": "232dd8a31d897cfcc14f57f08819ebd1cace7bc1539af43fdeae3a75aba64532",
+  "operator/bounded_master.py": "0ff9b4ff39a102f8ea768d7287b8b5011393671eb704771842860a7af43f064e",
+  "operator/guest_bootstrap.py": "0a2e705be9431ce505d6340eb342aa8d882412f780a34e9526a0703ef511501c",
+  "operator/inspection_controls.py": "d871f9863b20d88569b6dc715e3bab9284f60a8a89c8aaa51e36ed68ffeee45c",
+  "operator/test_guest_scope.py": "c72c3a1f519e59041e0e7e0f1241c0ef941a7109d3aae1e3df4f581ba7ad90de",
+  "operator/test_inspection_controls.py": "9e4f28fec4a5f347237a7d6e43fc3fa32ebb1cc4b535e0044067883cbc335995",
+  "operator/test_real_master.py": "d5448a44b115214224daae36040f7c4c426679206dbf4ff1125c13622a8345b4"
+}

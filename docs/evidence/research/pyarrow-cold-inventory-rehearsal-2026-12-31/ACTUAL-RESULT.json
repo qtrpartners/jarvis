@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-12-31T16:24:02.625114+00:00",
+  "frozen_review_commit": "fd4210e95f171724a3864d360c640158aa47c7f9",
+  "phase_result": "failed before feed SSH; one approved start consumed",
+  "control_read_only_inventory": "pass",
+  "control_unit_records": 665,
+  "control_allowlisted_file_reads": 244,
+  "control_bytes_read": 169548,
+  "previously_omitted_control_units": 7,
+  "control_omitted_units": "two masked package update units and five standard OS aliases",
+  "feed_guest_execution": "not started: OS Login sshPublicKeys expiry PATCH HTTP409 ABORTED",
+  "notebook_inventory": "not attempted",
+  "any_copy_write_or_mask_rehearsal_started": false,
+  "automatic_resource_or_guest_retry": false,
+  "cleanup": {
+    "all_task_resources_absent": true,
+    "all11_task_operations_done_without_error": true,
+    "independent_absence_seconds": 192.542284,
+    "samples": 10,
+    "originals_stopped_protected_attachments_unchanged": true,
+    "batch_identity_config_unchanged_and_active_count": 0,
+    "task_access_master_or_host_settings_residue": false
+  },
+  "finding": "OPEN",
+  "production_approval_requested": false,
+  "private_evidence_sha256": {
+    "owner-approval.json": "18e58035cd56692935a4dc59aeaea37f5f48a8a707a184201d9319fafa1e7da8",
+    "execution-intent.json": "b334793f41f51b675bf0a576edeee5f038fbb15676dff2dd2c9fe83871059b16",
+    "inventory-control-private.json": "9ba1d733b788ae25f7717c9fe9b45e98f756ecef82b0516b22823f617aec04a1",
+    "inventory-feed-command-result.json": "86e94522768c00b1c911c80cc76e04ed4e5eba535cb6ab9506fd1f8cd016f2e8",
+    "feed-ssh-abort-diagnosis-private.json": "ee3e22e4d7bc100e2b3420d5adaabe1e12f8ec7208fc282e3b2a5673d5d02eb2",
+    "partial-inventory-review-private.json": "effeb5d671f284d17f9eaf5953b4152e427991164f9735ab555464a23b086f63",
+    "independent-absence-final-private.json": "2a1cb6e21def492cf40c9ff0624ab84ebc142b6beba0a5a9f408d517826ecf01",
+    "final-exact-task-operations-private.json": "92a3e0ad8eb36436d83398eefa933b3aa887f276bbc2ede0f41cd863e618a73d",
+    "final-containment-attachments-private.json": "05efa581b40b28d29a5aa8289c36fed13ebac50f0931f32ab094760f5392d189",
+    "task-access-and-host-cleanup.json": "44e5cb4c60cb84786f7f6cddf4e8c405a8831bed3811b68bb21e4aeb22385a16"
+  }
+}

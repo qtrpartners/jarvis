@@ -1,0 +1,32 @@
+{
+  "currency": "USD",
+  "existing_cumulative_ceiling": "7.00",
+  "new_cumulative_ceiling": "7.00",
+  "additional_allocation_requested": "0.00",
+  "one_phase_cap": "0.50",
+  "prior_retained_worst_case_reservations": "6.4605908450",
+  "new_copy_and_boot_gib": 280,
+  "disk_hours_reserved": 2,
+  "disk_rate_ceiling_per_gib_hour": "0.000232877",
+  "new_disk_reservation": "0.130411120",
+  "helper_hours_reserved": 1,
+  "helper_hourly_allowance": ".10",
+  "new_helper_reservation": ".10",
+  "network_logs_evidence_reservation": ".25",
+  "new_modeled_reservation": "0.480411120",
+  "combined_modeled_reservation": "6.9410019650",
+  "free_credits_or_unused_prior_reservations_reclaimed": false,
+  "final_provider_bill_verified": false,
+  "provider_billing_kill_switch": false,
+  "creation_window": [
+    "2026-12-31T16:30:00Z",
+    "2026-12-31T16:55:00Z"
+  ],
+  "provider_helper_delete_seconds": 1500,
+  "final_cleanup_deadline": "2026-12-31T18:00:00Z",
+  "rate_sources": [
+    "https://cloud.google.com/compute/disks-image-pricing",
+    "https://cloud.google.com/products/compute/pricing"
+  ],
+  "live_N1_quote_recheck_before_acquisition_required": true
+}
