@@ -12,9 +12,11 @@
   "local_identity_mock_tests_passed": 34,
   "live_iam_apply": false,
   "signature_bypass": false,
-  "source_only_merge_approval": "pending",
+  "source_only_merge_approval": "owner explicitly approved; normally merged930e523",
   "exact_head_ci": "all50 checks and all12 first-attempt PR workflows pass",
   "remaining_starts_under_previous_lease": 0,
   "production_restart_authorized": false,
-  "tested_merge": "d4f97a67710f776a2f4bea3b6b2b74e6517604a2"
+  "tested_merge": "d4f97a67710f776a2f4bea3b6b2b74e6517604a2",
+  "actual_merge": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "merged_main_ci": "all50/12 pass"
 }

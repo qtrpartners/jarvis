@@ -1,0 +1,18 @@
+{
+  "owner": "joshuamyers22",
+  "recorded_at": "2026-12-31T03:55:50.573387+00:00",
+  "authorization": "Explicit approve reply to the frozen PR172 source-only merge question",
+  "review": "https://github.com/qtrpartners/jarvis/blob/cbe489efd075c1bb7c96810f997e1613783c9f80/docs/maintenance-recovery-registry-source-merge-review-2026-12-31.md",
+  "pr": 172,
+  "head": "0dc2add9297d33dc7592ef503f8e4f2dcbcd204d",
+  "base": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
+  "tree": "17ff50df7d026b05f2412ae9bfa3321173bb25cc",
+  "normal_source_merge_authorized": true,
+  "live_iam_apply_authorized": false,
+  "new_qualification_starts_authorized": false,
+  "production_restart_authorized": false,
+  "actual_merge": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "merged_at": "2026-12-31T03:55:55Z",
+  "actual_tree": "17ff50df7d026b05f2412ae9bfa3321173bb25cc",
+  "merged_main_ci": "all50 checks and all12 first-attempt push workflows pass"
+}

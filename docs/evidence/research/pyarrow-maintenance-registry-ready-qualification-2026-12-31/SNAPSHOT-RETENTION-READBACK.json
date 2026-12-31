@@ -1,0 +1,9 @@
+{
+  "observed_at": "2026-12-31T04:42:50.627441+00:00",
+  "project": "qtr-jarvis-stage",
+  "retention_days_observed": [
+    3
+  ],
+  "modeled_upper_bound_days": 7,
+  "method": "GET only; no policy change"
+}

@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-12-31T04:22:59.794007+00:00",
+  "source_notebook_identity": "1655388099525320374",
+  "source_notebook_status": "RUNNING",
+  "control_status": "RUNNING",
+  "sql_state": "RUNNABLE",
+  "sql_tier": "db-g1-small",
+  "sql_size_gib": 10,
+  "pitr_enabled": true,
+  "notebook_disk_gib": 200,
+  "operator_offline_tests_passed": 69,
+  "ruff": "pass",
+  "new_live_qualification_starts": 0,
+  "live_iam_apply_performed": false,
+  "owner_iam_apply_approval": "pending",
+  "owner_new_execution_lease_approval": "pending",
+  "snapshot_retention_readback": {
+    "observed_at": "2026-12-31T04:42:50.627441+00:00",
+    "project": "qtr-jarvis-stage",
+    "retention_days_observed": [
+      3
+    ],
+    "modeled_upper_bound_days": 7,
+    "method": "GET only; no policy change"
+  }
+}

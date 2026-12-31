@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-12-31T04:17:54.652754+00:00",
+  "source_merge": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+  "project": "qtr-jarvis-stage",
+  "backend_bucket": "qtr-jarvis-stage-tfstate-793552056690",
+  "backend_prefix": "environments/stage",
+  "target": "module.platform.google_artifact_registry_repository_iam_member.recovery_reader[0]",
+  "plan_sha256": "9931a4bfe911dc57eaeb41c28bceb09121e756d61dfae197d58141704eff17bf",
+  "managed_changes": [
+    {
+      "address": "module.platform.google_artifact_registry_repository_iam_member.recovery_reader[0]",
+      "actions": [
+        "create"
+      ]
+    }
+  ],
+  "apply_executed": false,
+  "live_iam_apply_approval": "pending",
+  "sensitive_plan_contents": "retained privately; never publish raw plan/state",
+  "exact_binding": {
+    "project": "qtr-jarvis-stage",
+    "location": "us-central1",
+    "repository": "research",
+    "role": "roles/artifactregistry.reader",
+    "member": "serviceAccount:research-stage-recovery@qtr-jarvis-stage.iam.gserviceaccount.com"
+  },
+  "scope_validation": "pass: one addition, zero updates or destroys",
+  "partial_targeted_plan": true,
+  "state_generation_unchanged_by_planning": true,
+  "state_generation": "1798316422971026",
+  "raw_plan_location": "Private local saved plan; contains sensitive state and is not published",
+  "pre_apply_membership_present": false
+}

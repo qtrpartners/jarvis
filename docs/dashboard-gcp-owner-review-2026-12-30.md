@@ -1,29 +1,27 @@
 # Owner review packet
 
-Frozen maintenance integration passed; recovery permission gate blocked — December31 UTC:
-[Integration52890311095](https://github.com/qtrpartners/jarvis/actions/runs/52890311095)
-passes trusted validation, success/failure output and remote logs, workflow cleanup
-and a fresh independent182.585-second absence window. The initial observer's
-metadata-read failure remains recorded. [Integration result](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/integration-result-receipt.json).
-[Recovery52892826109](https://github.com/qtrpartners/jarvis/actions/runs/52892826109)
-fails at fresh Cosign verification: its existing identity lacks repository download
-permission. Restore exercises are skipped; no physical restore is qualified.
-Independent208.866-second cleanup checks pass, with no drill resources or pending
-source clone. The original staging notebook is restored RUNNING at03:29:43Z.
-[Failure and restoration receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/recovery-failure-receipt.json).
-The operator's SQL query omitted mandatory--instance; the read-only cleanup uses
-correct scoping. The run started before the planned source pause was verified;
-future preparation must resolve that dispatch/review race. Both approved starts
-are consumed. No IAM grant, automatic retry or additional start is authorized.
-[PR172](https://github.com/qtrpartners/jarvis/pull/172) at0dc2add proposes a
-staging-only repository reader declaration. All34 mocked identity tests and all50 exact-head checks/all12 first-attempt
-PR workflows pass. The tested merge preserves the reviewed tree.
-[Source-only merge review](maintenance-recovery-registry-source-merge-review-2026-12-31.md)
-awaits the named owner; no grant or retry is included. Live Terraform apply
-and fresh execution leases remain separate. Production's scoped containment and
-private incident boundary remain; the security finding is open. Production
-restart, patched dashboard clients and full DASH-006 acceptance remain open.
-Windows stays held and required. Earlier states below are historical.
+Registry source/main CI complete; live IAM and fresh qualification review ready — December31 UTC:
+Owner-approved PR #172 merged normally at `930e52366ae4a17515d07bbf91c2f188c06c8fc3`,
+preserving reviewed tree 17ff50d and expected parents. All 50 merged-main checks
+and all 12 first-attempt push workflows pass. The real staging Terraform plan
+has exactly one repository-reader addition, zero updates/destroys and no workload
+or image changes. Planning left canonical state generation/size unchanged.
+[Fresh guarded IAM/qualification review](evidence/research/pyarrow-maintenance-registry-ready-qualification-2026-12-31/REVIEW.md)
+awaits explicit owner approval: one saved-plan IAM apply and one new integration,
+then one dependent physical recovery, with the cumulative USD 5 ceiling unchanged.
+The cost reservation is USD 4.969357485 including prior attempts. All 69 offline
+operator controls pass; the source pause is verified before recovery dispatch,
+and restoration/one-use/cleanup guards are assembled. No live grant or new start
+has occurred. Previous starts are consumed; actual named staging reviews remain.
+
+Integration 52890311095 passed at earlier harness 41bdd689, with trusted probes,
+remote logs and independently repeated cleanup observations. Recovery 52892826109
+failed signature access before exercises. No restore resources were created;
+cleanup passed and the original staging notebook was restored RUNNING. A new
+phase pair must share the same current 930e523 harness. Production stays under
+separate scoped containment, with its finding open. Production restart, patched
+browser clients and full owner acceptance remain separate; Windows remains held
+and required. Earlier statuses below retain their historical scope.
 
 Maintenance integration failed; confirmed wrapper fix in review — December30:
 [run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966)
