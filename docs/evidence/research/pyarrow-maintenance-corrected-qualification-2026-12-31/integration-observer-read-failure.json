@@ -1,0 +1,22 @@
+{
+  "run": 52890311095,
+  "failed_call": {
+    "at": "2026-12-31T03:10:59.344253+00:00",
+    "command_prefix": [
+      "gh",
+      "api",
+      "repos/qtrpartners/jarvis/git/commits/41bdd689b99c42e903fda8d82e0ce25b6e59e4ce"
+    ],
+    "exit": 1,
+    "control_call_seconds": 10.109,
+    "duration_is_resource_runtime": false
+  },
+  "original_observer_completed_absence_window": false,
+  "last_saved_scan_start": "2026-12-31T03:10:08.145496+00:00",
+  "original_stderr_retained": false,
+  "underlying_cause": "not established",
+  "subsequent_exact_run_tree_and_parents_reads": "pass",
+  "new_resource_starts": 0,
+  "original_observer_resource_mutations": 0,
+  "resolution": "fresh independent read-only 180s absence window; no qualification rerun; retain gap and original failed-call evidence"
+}

@@ -1,0 +1,9 @@
+{
+  "project": "qtr-jarvis-stage",
+  "name": "research-stage-notebook",
+  "identity": "1655388099525320374",
+  "prior_status": "RUNNING",
+  "pause_requested_at": "2026-12-31T03:19:42.554477+00:00",
+  "stop_requested": true,
+  "paused_verified_at": "2026-12-31T03:20:36.524886+00:00"
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:13:25.567608+00:00",
+      "readback_at": "2026-12-31T03:13:25.777317+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.21,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:13:25.777650+00:00",
+      "readback_at": "2026-12-31T03:13:25.998436+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.221,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 0.0
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:13:56.004877+00:00",
+      "readback_at": "2026-12-31T03:13:56.215587+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.211,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:13:56.215692+00:00",
+      "readback_at": "2026-12-31T03:13:56.429410+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.214,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 30.431
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:14:26.436670+00:00",
+      "readback_at": "2026-12-31T03:14:26.629260+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.193,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:14:26.629348+00:00",
+      "readback_at": "2026-12-31T03:14:26.836951+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.208,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 60.838
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:14:56.839981+00:00",
+      "readback_at": "2026-12-31T03:14:57.048641+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.208,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:14:57.048685+00:00",
+      "readback_at": "2026-12-31T03:14:57.262442+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.214,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 91.264
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:15:27.268490+00:00",
+      "readback_at": "2026-12-31T03:15:27.472936+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.204,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:15:27.472993+00:00",
+      "readback_at": "2026-12-31T03:15:27.704165+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.231,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 121.706
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:15:57.711378+00:00",
+      "readback_at": "2026-12-31T03:15:57.936218+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.225,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:15:57.936372+00:00",
+      "readback_at": "2026-12-31T03:15:58.174346+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.238,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 152.176
+  },
+  {
+    "job": {
+      "requested_at": "2026-12-31T03:16:28.180492+00:00",
+      "readback_at": "2026-12-31T03:16:28.380858+00:00",
+      "http_status": 404,
+      "data": {},
+      "control_call_seconds": 0.2,
+      "duration_is_server_cleanup_time": false
+    },
+    "executions": {
+      "requested_at": "2026-12-31T03:16:28.380944+00:00",
+      "readback_at": "2026-12-31T03:16:28.583556+00:00",
+      "http_status": 200,
+      "data": {},
+      "control_call_seconds": 0.203,
+      "duration_is_server_cleanup_time": false
+    },
+    "completed_absence_window_seconds": 182.585
+  }
+]

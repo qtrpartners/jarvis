@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-12-31T03:10:49.075123+00:00",
+  "run": 52890311095,
+  "artifact": 18300051112,
+  "archive_digest": "sha256:7eda68b3a24d19c52e6ceaf00efaf534bbee85f850806993be243614de14a4d6",
+  "trusted_validation": "pass",
+  "workflow_cleanup": "pass",
+  "independent_job_absent": {
+    "requested_at": "2026-12-31T03:09:49.962215+00:00",
+    "readback_at": "2026-12-31T03:09:50.166501+00:00",
+    "control_call_seconds": 0.204,
+    "http_status": 404,
+    "data": {},
+    "duration_is_server_cleanup_time": false
+  },
+  "independent_execution_list_empty": {
+    "requested_at": "2026-12-31T03:09:50.166671+00:00",
+    "readback_at": "2026-12-31T03:09:50.376097+00:00",
+    "control_call_seconds": 0.209,
+    "http_status": 200,
+    "data": {},
+    "duration_is_server_cleanup_time": false
+  },
+  "both_known_executions_completed": true,
+  "observer_absence_window": "pass: seven fresh readback pairs spanning182.585seconds; exact run identity reverified before/after",
+  "source_notebook_paused": false,
+  "production_restart_authorized": false,
+  "all_integration_and_cleanup_gates": "pass",
+  "original_observer_failure": "retained separately; original underlying metadata-read cause unconfirmed",
+  "qualification_reruns": 0
+}

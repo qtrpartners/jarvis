@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "pyarrow-maintenance-staging-integration",
+  "result": "pass",
+  "run_id": "52890311095-1",
+  "harness_commit": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
+  "configuration_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "image_reference": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "verification_run": 52819616152,
+  "verification_artifact": 18269616400,
+  "runner_runtime": {
+    "apache-airflow": "3.3.2",
+    "pyarrow": "26.0.1"
+  },
+  "lease_review": "https://github.com/qtrpartners/jarvis/blob/7fb3a1f73796a71604f11fafeb6b82a3d0ce6e54/docs/evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/REVIEW.md",
+  "evidence": {
+    "cleanup": {
+      "status": "pass"
+    },
+    "controlled_failure": {
+      "airflow_remote_logs": [
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:07:26.934598+00:00/:",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:07:26.934598+00:00/task_id=run_staging_probe/:",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:07:26.934598+00:00/task_id=run_staging_probe/attempt=1.log"
+      ],
+      "dag_state": "failed",
+      "partition_absent": true,
+      "probe_id": "p43-52890311095-1-failure"
+    },
+    "ephemeral_job": "jarvis-p43-52890311095-1",
+    "generated_at": "2026-12-31T03:01:39.107319+00:00",
+    "image_reference": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+    "project": "qtr-jarvis-stage",
+    "region": "us-central1",
+    "release_run_id": "52819616152",
+    "result": "pass",
+    "run_id": "52890311095-1",
+    "schema_version": 1,
+    "source_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "success": {
+      "airflow_remote_logs": [
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:01:53.098211+00:00/:",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:01:53.098211+00:00/task_id=run_staging_probe/:",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:01:53.098211+00:00/task_id=run_staging_probe/attempt=1.log",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:01:53.098211+00:00/task_id=verify_staging_probe/:",
+        "gs://qtr-jarvis-stage-logs-793552056690/dag_id=staging_integration/run_id=manual__2026-12-31T03:01:53.098211+00:00/task_id=verify_staging_probe/attempt=1.log"
+      ],
+      "completion_marker": {
+        "bytes": 337,
+        "completed_at": "2026-12-31T03:06:52.718823+00:00",
+        "job": "staging_probe",
+        "mode": "success",
+        "probe_id": "p43-52890311095-1-success",
+        "rows": 1,
+        "run_date": "2026-12-31",
+        "run_id": "manual__2026-12-31T03:01:53.098211+00:00"
+      },
+      "dag_state": "success",
+      "partition": "gs://qtr-jarvis-stage-data-793552056690/integration/staging_probe/dt=2026-12-31/probe_id=p43-52890311095-1-success",
+      "payload": {
+        "cloud": "gcp",
+        "environment": "stage",
+        "padding": "p4.3-integration-evidence-p4.3-integration-evidence-p4.3-integration-evidence-p4.3-integration-evidence-",
+        "probe_id": "p43-52890311095-1-success",
+        "result": "pass",
+        "run_date": "2026-12-31",
+        "run_id": "manual__2026-12-31T03:01:53.098211+00:00",
+        "schema_version": 1
+      },
+      "probe_id": "p43-52890311095-1-success"
+    }
+  },
+  "application_harness_commit": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "application_harness_sha256": "9c7dbd3c9cf62636d84c8bfc53493b88ec87617895e2f86c15af89d56c487516",
+  "resource_contract": "legacy-p43-bounded",
+  "execution_limits": {
+    "tasks": 1,
+    "parallelism": 1,
+    "cpu": "1",
+    "memory": "1Gi",
+    "timeout_seconds": 600,
+    "max_retries": 0
+  }
+}

@@ -1,34 +1,27 @@
 # Owner review packet
 
-Corrected maintenance main CI cleared; integration running — December 31 UTC:
-[PR171](https://github.com/qtrpartners/jarvis/pull/171) at
-`69bf3fcf49634eea2ff58d73636b04c0fb9d2209` has all 50 exact-head checks
-and all 12 first-attempt PR workflows passing. The tested merge preserves its
-reviewed tree. The Airflow 3.3.2 relative DAG-path failure is reproduced and fixed;
-a separate governance test fixture now uses explicit partition and observation
-clocks. The frozen maintenance image is unchanged.
-[Exact source and replacement execution review](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/REVIEW.md)
-was explicitly approved by the owner, including the staging pause/restoration.
-PR171 merged normally at `41bdd689b99c42e903fda8d82e0ce25b6e59e4ce`,
-preserving the reviewed tree and parents. All 50 merged-main checks and all 12
-first-attempt push workflows pass; the fresh trusted exact-main guard also passes.
-[Main CI receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/merged-main-ci.json).
-The lease permits one replacement integration and one dependent physical
-recovery, keeping USD 5 total including the consumed failed run. The staging-only
-notebook pause/restoration is explicit; 23 offline operator controls pass.
-The prior lease expired and grants no retry. The single replacement integration
-dispatch is consumed by [run52890311095](https://github.com/qtrpartners/jarvis/actions/runs/52890311095),
-after its actual named staging approval. Its first job step started at
-03:00:38Z; the approved execution deadline is03:45:38Z, excluding queue time.
-[Dispatch receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/integration-dispatch-receipt.json).
-Its independent observer is running and has observed the exact bounded task job.
-GCP is importing the exact f460 image; no integration pass is claimed yet.
-No physical restore or staging pause has occurred. Production is under separately approved
-scoped running-workload containment; its exact incident/restart details remain
-private. The security finding stays open. Production restart needs a separately
-reviewed cold-start and failure procedure. Client qualification and full DASH-006
-acceptance remain open; Windows remains held and required. Earlier states below
-retain their historical scope.
+Frozen maintenance integration passed; recovery permission gate blocked — December31 UTC:
+[Integration52890311095](https://github.com/qtrpartners/jarvis/actions/runs/52890311095)
+passes trusted validation, success/failure output and remote logs, workflow cleanup
+and a fresh independent182.585-second absence window. The initial observer's
+metadata-read failure remains recorded. [Integration result](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/integration-result-receipt.json).
+[Recovery52892826109](https://github.com/qtrpartners/jarvis/actions/runs/52892826109)
+fails at fresh Cosign verification: its existing identity lacks repository download
+permission. Restore exercises are skipped; no physical restore is qualified.
+Independent208.866-second cleanup checks pass, with no drill resources or pending
+source clone. The original staging notebook is restored RUNNING at03:29:43Z.
+[Failure and restoration receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/recovery-failure-receipt.json).
+The operator's SQL query omitted mandatory--instance; the read-only cleanup uses
+correct scoping. The run started before the planned source pause was verified;
+future preparation must resolve that dispatch/review race. Both approved starts
+are consumed. No IAM grant, automatic retry or additional start is authorized.
+[PR172](https://github.com/qtrpartners/jarvis/pull/172) at0dc2add proposes a
+staging-only repository reader declaration. All34 mocked identity tests pass;
+exact-head CI is running before source-only owner review. Live Terraform apply
+and fresh execution leases remain separate. Production's scoped containment and
+private incident boundary remain; the security finding is open. Production
+restart, patched dashboard clients and full DASH-006 acceptance remain open.
+Windows stays held and required. Earlier states below are historical.
 
 Maintenance integration failed; confirmed wrapper fix in review — December30:
 [run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966)

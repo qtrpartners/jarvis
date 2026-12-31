@@ -1,0 +1,18 @@
+{
+  "run_id": "52890311095",
+  "phase": "integration",
+  "observed_at": "2026-12-31T03:16:29.730367+00:00",
+  "method": "fresh independent read-only GET window after original observer metadata-read failure",
+  "samples": 7,
+  "first_complete_readback": "2026-12-31T03:13:25.998436+00:00",
+  "last_complete_readback": "2026-12-31T03:16:28.583556+00:00",
+  "repeated_absence_observation_window_seconds": 182.585,
+  "all_job_readbacks_http404": true,
+  "all_execution_lists_empty_without_omitted_pages": true,
+  "both_previously_observed_executions_completed": true,
+  "source_run_identity_reverified_before_and_after": true,
+  "resource_mutations": 0,
+  "qualification_restarts": 0,
+  "server_cleanup_duration": "not inferred from API latency or sampling interval",
+  "original_observer_failure": "retained; original failed-call stderr not captured, underlying cause unconfirmed; subsequent exact GitHub identity reads pass"
+}
