@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-31T02:59:51.160210+00:00",
+  "observed_at": "2026-12-31T03:06:29.995469+00:00",
   "run": 52890311095,
   "url": "https://github.com/qtrpartners/jarvis/actions/runs/52890311095",
   "harness": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
@@ -7,11 +7,9 @@
   "actor": "joshuamyers22",
   "attempt": 1,
   "dispatch_calls": 1,
-  "status": "waiting",
-  "pending_environment": "staging",
-  "executed_steps": 0,
+  "status": "in_progress",
   "job": 163740480538,
-  "independent_observer": "armed; waits for actual first job step",
+  "independent_observer": "running; exact task job observed",
   "phase_window_minutes": 45,
   "cleanup_reserve_minutes": 30,
   "new_phase_start_cutoff": "2026-12-31T06:00:00Z",
@@ -19,5 +17,10 @@
   "recovery_dispatches_used": 0,
   "staging_source_pause_performed": false,
   "production_restart_authorized": false,
-  "qualification": "not yet established"
+  "qualification": "not yet established",
+  "named_staging_review": "actual GitHub approval by joshuamyers22 verified",
+  "actual_first_job_step": "2026-12-31T03:00:38Z",
+  "phase_deadline": "2026-12-31T03:45:38Z",
+  "provider_startup": "container image import in progress at 03:05:56Z readback",
+  "live_resource_contract": "exact f460 image; 1 task, parallelism1,1vCPU,1GiB,600s,zero task retries"
 }

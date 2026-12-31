@@ -1,6 +1,6 @@
 # Live Marimo dashboard publishing
 
-Corrected maintenance main CI cleared; integration awaiting protected review — December 31 UTC:
+Corrected maintenance main CI cleared; integration running — December 31 UTC:
 [PR171](https://github.com/qtrpartners/jarvis/pull/171) at
 `69bf3fcf49634eea2ff58d73636b04c0fb9d2209` has all 50 exact-head checks
 and all 12 first-attempt PR workflows passing. The tested merge preserves its
@@ -18,9 +18,12 @@ recovery, keeping USD 5 total including the consumed failed run. The staging-onl
 notebook pause/restoration is explicit; 23 offline operator controls pass.
 The prior lease expired and grants no retry. The single replacement integration
 dispatch is consumed by [run52890311095](https://github.com/qtrpartners/jarvis/actions/runs/52890311095),
-waiting for its actual named staging review with zero steps executed at readback.
+after its actual named staging approval. Its first job step started at
+03:00:38Z; the approved execution deadline is03:45:38Z, excluding queue time.
 [Dispatch receipt](evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/integration-dispatch-receipt.json).
-Its independent observer is armed. No physical restore or staging pause has occurred. Production is under separately approved
+Its independent observer is running and has observed the exact bounded task job.
+GCP is importing the exact f460 image; no integration pass is claimed yet.
+No physical restore or staging pause has occurred. Production is under separately approved
 scoped running-workload containment; its exact incident/restart details remain
 private. The security finding stays open. Production restart needs a separately
 reviewed cold-start and failure procedure. Client qualification and full DASH-006
