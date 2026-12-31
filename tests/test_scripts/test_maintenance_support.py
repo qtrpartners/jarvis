@@ -361,7 +361,7 @@ def test_cleanup_survives_source_ci_or_dependency_failure(tmp_path, monkeypatch)
     monkeypatch.setattr(
         runner.staging, "check_source", lambda *a: pytest.fail("cleanup rechecked source")
     )
-    monkeypatch.setattr(runner.subject, "guard", lambda *a: pytest.fail("cleanup rechecked CI"))
+    monkeypatch.setattr(subject, "guard", lambda *a: pytest.fail("cleanup rechecked CI"))
     monkeypatch.setattr(
         sys,
         "argv",
@@ -512,49 +512,31 @@ def test_qualification_harness_and_fresh_run_bindings_are_required(tmp_path, mon
             promotion.verify_evidence(manifest(), tmp_path)
 
 
-@pytest.mark.parametrize("bad_runtime", [False, True])
-def test_maintenance_deployment_success_requires_all_role_runtime_readbacks(
-    tmp_path, monkeypatch, bad_runtime
-):
-    manifest_path = tmp_path / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest()))
-    monkeypatch.setenv("MAINTENANCE_LEASE_REVIEW", LEASE)
-    monkeypatch.setenv("GITHUB_SHA", "a" * 40)
-    monkeypatch.setenv("GITHUB_RUN_ID", "50")
-    monkeypatch.setattr(staging, "check_source", lambda root: None)
-    monkeypatch.setattr(staging, "check_runtime", lambda: staging.RUNTIME)
-    monkeypatch.setattr(subject, "guard", lambda workflow, environment: None)
-
-    def deployed(path, evidence, *, manifest_validator, ssh_entrypoint, batch_validator):
-        manifest_validator(json.loads(path.read_text()))
-        assert ssh_entrypoint.name == "maintenance_runner.py"
-        assert batch_validator is runner.legacy_batch_images
-        (evidence / "deployment.json").write_text('{"result":"pass"}')
-
-    monkeypatch.setattr(runner.deploy, "deploy", deployed)
-    monkeypatch.setattr(runner, "legacy_batch_images", lambda m, **kw: {"medium": "verified"})
-    reference = f"{normal.TARGET_IMAGE}:{promotion.TAG}@{subject.recovery.DIGEST}"
-
-    def read(role, command):
-        versions = {**staging.RUNTIME, "arrow_cpp": "26.0.1"}
-        if bad_runtime and role == "feed":
-            versions["pyarrow"] = "25.0.1"
-        return json.dumps({"image_reference": reference, "runtime_versions": [versions]})
-
-    monkeypatch.setattr(runner.deploy, "ssh", read)
+def test_cold_contained_maintenance_cannot_delegate_to_legacy_deploy(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        runner.deploy, "deploy", lambda *a, **kw: pytest.fail("unsafe legacy deploy")
+    )
+    monkeypatch.setattr(
+        runner.deploy, "output", lambda *a: pytest.fail("cloud action before inhibition")
+    )
+    monkeypatch.setattr(
+        staging, "check_source", lambda *a: pytest.fail("legacy deployment entered")
+    )
     monkeypatch.setattr(
         sys,
         "argv",
-        ["runner", "deploy", "--manifest", str(manifest_path), "--evidence-dir", str(tmp_path)],
+        [
+            "runner",
+            "deploy",
+            "--manifest",
+            str(tmp_path / "absent.json"),
+            "--evidence-dir",
+            str(tmp_path),
+        ],
     )
-    path = tmp_path / "maintenance-deployment.json"
-    if bad_runtime:
-        with pytest.raises(ValueError, match="Deployed runtime versions differ"):
-            runner.main()
-        assert not path.exists()
-    else:
+    with pytest.raises(RuntimeError, match="Cold-contained maintenance deployment is blocked"):
         runner.main()
-        assert set(json.loads(path.read_text())["runtime_readback"]) == set(runner.deploy.ROLES)
+    assert not (tmp_path / "maintenance-deployment.json").exists()
 
 
 def test_actual_frozen_staging_client_validates_without_new_jobs_modules(tmp_path):
