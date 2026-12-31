@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "purpose": "one-authentication-diagnostic-only-no-production-copies",
+  "created_at": "2026-12-31T17:16:57.635632+00:00",
+  "start_not_before": "2026-12-31T17:30:00+00:00",
+  "start_before": "2026-12-31T18:00:00+00:00",
+  "cleanup_deadline": "2026-12-31T19:00:00+00:00",
+  "helper_max_run_seconds": 300,
+  "provider_action": "DELETE",
+  "one_probe_only": true,
+  "one_key_registration_only": true,
+  "task_key_expiry_seconds": 3600,
+  "production_copies_allowed": false,
+  "original_changes_allowed": false,
+  "helper_only_log_level": "DEBUG3",
+  "helper_startup_auth_policy_change": false,
+  "guest_attribute_write_interval_seconds": 20,
+  "external_guest_attribute_read_interval_min_seconds": 15,
+  "phase_cap_usd": "0.05",
+  "cumulative_maintenance_cap_usd": "7.00",
+  "code_sha256": {
+    "diag_controls.py": "dd435db6ad876b9883ee25d0ee43aad25d89ff8776a67546be479be413863ed7",
+    "auth_observer.py": "3ded6c04d833205694dacfd9570a5a57e51fc651f3adaeb753ad7bafe51d9904",
+    "client_key.pub": "4bf71d4a0b09d8c177ef15dcf7a932473fa395b600663c828d28744caa94884a"
+  },
+  "private_plan_sha256": "9132cd983033648bd786c893447f23f610ec96b5c84806c2bd4ce43184e26ab9",
+  "helper_shape": "one n1-standard-1; clean pinned Debian12 x86; one new20GiB standard boot; no SA/scopes/public IP; no attachments; no restart",
+  "helper_source_image_name": "debian-12-bookworm-v20261222",
+  "source_candidate": "0e8fc2465affde94d82cd5f361db3395182e11b6",
+  "qualification_run_authorized": false,
+  "production_merge_or_deployment_authorized": false
+}

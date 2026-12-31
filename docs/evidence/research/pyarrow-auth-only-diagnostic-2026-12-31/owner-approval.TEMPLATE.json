@@ -1,0 +1,19 @@
+{
+  "owner": "joshuamyers22",
+  "auth_diagnostic_authorized": false,
+  "one_key_registration_authorized": false,
+  "new_helper_logging_startup_authorized": false,
+  "shortened_notice_authorized": false,
+  "manual_operator_delegation_authorized": false,
+  "original_change_authorized": false,
+  "production_copies_authorized": false,
+  "merge_or_production_deploy_authorized": false,
+  "plan_sha256": "9132cd983033648bd786c893447f23f610ec96b5c84806c2bd4ce43184e26ab9",
+  "phase_cap_usd": "0.05",
+  "cumulative_cap_usd": "7.00",
+  "starts_allowed": 1,
+  "starts_used": 0,
+  "start_not_before": "2026-12-31T17:30:00+00:00",
+  "start_before": "2026-12-31T18:00:00+00:00",
+  "review": "<immutable review URL after publication>"
+}

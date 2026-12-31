@@ -1,5 +1,10 @@
 # Live Marimo dashboard publishing
 
+Authentication-only diagnostic prepared; PR173 CI passes — December31 UTC:
+[PR173](https://github.com/qtrpartners/jarvis/pull/173) at `0e8fc2465affde94d82cd5f361db3395182e11b6` now has all50 exact-head checks passing. Chrome's new per-request evidence records eight403 denials in0.036758–0.076003 seconds; the earlier timeout's cause remains unresolved, with no deadline/assertion relaxation. This is source CI evidence, not production/client acceptance.
+
+The [authentication-only proposal](evidence/research/pyarrow-auth-only-diagnostic-2026-12-31/REVIEW.md) is prepared, unapproved and unstarted: one clean private5-minute helper, no production copies/attachments, one one-hour OS Login key registration and helper-only DEBUG3 logging, then at most one native verbose SSH probe after key visibility/readiness.23 local controls/Ruff pass. It requests USD0.05 inside the unchanged USD7 ceiling, conservatively reserving USD6.9903170450 with every prior worst case retained. Creation17:30–18:00Z/cleanup19:00Z today; no retry or original changes. All prior starts are consumed. Previous resources/access are independently verified removed; production stays stopped, feed/notebook inventory and native mask/preservation remain incomplete, and the actual adapter/supervisor remain unqualified. No production approval or full acceptance is requested. Earlier states below are historical.
+
 Corrected GCP attempt failed at initial authentication; originals contained — December31 UTC:
 The [actual one-auth attempt](evidence/research/pyarrow-cold-master-rehearsal-2026-12-31/ACTUAL-RESULT.md) consumed its sole start and stopped on initial public-key rejection before a master, copy attachment, guest probe, inventory or write/model rehearsal existed. The key was registered/unexpired and exact-instance LOGIN/ADMIN_LOGIN policy checks both allowed access, but the offered-key trace and guest auth journal are missing; the actual rejection cause is not established. No auth retry or new start is granted.
 

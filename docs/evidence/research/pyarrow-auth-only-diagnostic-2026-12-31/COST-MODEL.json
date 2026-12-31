@@ -1,0 +1,23 @@
+{
+  "currency": "USD",
+  "ceiling_unchanged": "7.00",
+  "phase_cap": "0.05",
+  "previous_all_reserved_worst_cases": "6.9410019650",
+  "new_clean_boot_gib": 20,
+  "disk_hours_reserved": 2,
+  "disk_rate_ceiling_usd_per_gib_hour": ".000232877",
+  "disk_reserved": "0.009315080",
+  "N1_hourly_compute_allowance": ".10",
+  "compute_hours_reserved": ".2",
+  "compute_reserved": "0.020",
+  "network_log_evidence_allowance": "0.020",
+  "incremental_worst_case_reserved": "0.049315080",
+  "cumulative_worst_case_reserved": "6.9903170450",
+  "previous_reservations_reclaimed": false,
+  "credits_or_discounts_assumed": false,
+  "existing_production_baseline_separate": true,
+  "provider_billing_kill_switch": false,
+  "final_bill": false,
+  "live_quote_recheck_before_acquisition": true,
+  "paid_larger_runner_authorized": false
+}

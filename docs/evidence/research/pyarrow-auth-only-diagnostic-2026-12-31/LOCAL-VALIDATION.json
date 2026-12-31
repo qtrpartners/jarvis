@@ -1,0 +1,26 @@
+{
+  "recorded_at": "2026-12-31T17:19:13.984960+00:00",
+  "results": [
+    {
+      "kind": "ruff",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "pytest",
+      "exit_code": 0,
+      "stdout": ".......................                                                  [100%]\n23 passed in 0.05s\n",
+      "stderr": ""
+    }
+  ],
+  "tests": 23,
+  "cloud_calls": 0,
+  "host_auth_log_reads": 0,
+  "qualified_GCP_authentication": false,
+  "code_sha256": {
+    "diag_controls.py": "dd435db6ad876b9883ee25d0ee43aad25d89ff8776a67546be479be413863ed7",
+    "auth_observer.py": "3ded6c04d833205694dacfd9570a5a57e51fc651f3adaeb753ad7bafe51d9904",
+    "client_key.pub": "4bf71d4a0b09d8c177ef15dcf7a932473fa395b600663c828d28744caa94884a"
+  }
+}

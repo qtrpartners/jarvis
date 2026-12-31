@@ -1,0 +1,73 @@
+{
+  "source_pr": 173,
+  "source_head": "0e8fc2465affde94d82cd5f361db3395182e11b6",
+  "workflow_run": "https://github.com/qtrpartners/jarvis/actions/runs/53002536794",
+  "artifact_id": 18346697425,
+  "artifact_name": "rex008-dashboard-chrome-c52aeaf7aaf43c2978228bb2ea56eefd343cb6a5",
+  "artifact_merge_sha": "c52aeaf7aaf43c2978228bb2ea56eefd343cb6a5",
+  "retained_zip_sha256": "99664e45d2b20e7319ab82d71b94b306114229bb8a11a662da65e13276ea8682",
+  "retained_zip_bytes": 22118,
+  "qualified_slice": true,
+  "service_acceptance": false,
+  "provider_acceptance": false,
+  "publish_denial_observations": [
+    {
+      "viewer": 0,
+      "stage": "native-authority",
+      "status": 403,
+      "elapsed_seconds": 0.050193
+    },
+    {
+      "viewer": 0,
+      "stage": "retired-route",
+      "status": 403,
+      "elapsed_seconds": 0.051771
+    },
+    {
+      "viewer": 1,
+      "stage": "native-authority",
+      "status": 403,
+      "elapsed_seconds": 0.038428
+    },
+    {
+      "viewer": 1,
+      "stage": "retired-route",
+      "status": 403,
+      "elapsed_seconds": 0.051566
+    }
+  ],
+  "rollback_denial_observations": [
+    {
+      "viewer": 0,
+      "stage": "native-authority",
+      "status": 403,
+      "elapsed_seconds": 0.055306
+    },
+    {
+      "viewer": 0,
+      "stage": "retired-route",
+      "status": 403,
+      "elapsed_seconds": 0.076003
+    },
+    {
+      "viewer": 1,
+      "stage": "native-authority",
+      "status": 403,
+      "elapsed_seconds": 0.036758
+    },
+    {
+      "viewer": 1,
+      "stage": "retired-route",
+      "status": 403,
+      "elapsed_seconds": 0.051665
+    }
+  ],
+  "cleanup": {
+    "containers": 0,
+    "networks": 0,
+    "home_images": 0,
+    "errors": []
+  },
+  "earlier_timeout_cause_resolved": false,
+  "new_private_GCP_run": false
+}
