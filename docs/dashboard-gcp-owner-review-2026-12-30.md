@@ -1,5 +1,19 @@
 # Owner review packet
 
+Frozen maintenance live-qualification lease prepared — December 30: source/main
+integration is complete at `276781785aaa8df62dfae161139090446a03bd3c`.
+The [fresh execution review](evidence/research/pyarrow-maintenance-live-qualification-2026-12-30/REVIEW.md)
+requests one integration dispatch and one dependent physical recovery dispatch,
+USD5 total new incremental allowance, separate actual staging reviews and a
+scoped staging-notebook pause/restart. Both workflows remain unstarted. Exact
+retained image/verifier metadata and protected staging rules are checked; the
+independent observer passes12 controls and live read-only baseline capture.
+Source notebook is currently RUNNING, SQL/PITR is ready and snapshot recycle
+retention is included in the cost model. Production's01:19:15Z containment and
+January2 remediation deadlines remain unchanged. Production execution, client
+qualification and full owner acceptance remain separate and open. Earlier
+source-integration/lease states below are historical.
+
 Kernel source integration complete — December 30: owner-approved PR #170 is
 merged at `276781785aaa8df62dfae161139090446a03bd3c`, preserving the exact
 reviewed tree. All 50 required merged-main checks and all 12 first-attempt push

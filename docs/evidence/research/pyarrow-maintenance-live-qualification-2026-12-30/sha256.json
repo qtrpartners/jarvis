@@ -1,0 +1,7 @@
+{
+  "COST-MODEL.json": "b846f6df7c9e587c6f5f445677fc194275a399f971f1c3b647279b22489978bb",
+  "PREPARATION.json": "0841e8900582d1e88cd307d65b50c2ecb10aed197ead69a31b6b28c00a672096",
+  "REVIEW.md": "5b31dabb6d494f31476ca3f7ed26eb94a16ecdeffd5ab2992894266d85756cbe",
+  "lease_observer.py": "2f1b7b8be55e76845d52e62005a4940c11c6d15e7395b0553dcd4b23dafba895",
+  "test_lease_observer.py": "76bef4aaeede280df3ef6e90621db479042827bd17945d6902cf8c5891766e7e"
+}
