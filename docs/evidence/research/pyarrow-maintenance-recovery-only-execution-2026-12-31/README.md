@@ -1,0 +1,7 @@
+# Approved recovery-only replacement dispatch
+
+The owner approved the [frozen lease](https://github.com/qtrpartners/jarvis/blob/46c2e641c74566fe9f3c017fd3adcd623fb2364d/docs/evidence/research/pyarrow-maintenance-recovery-only-retry-2026-12-31/REVIEW.md). Retained integration52905697927 was revalidated with the trusted actual-artifact consumer. Exact-main CI/all50 checks/all12 workflows and fresh scoped Reader, source identity, source-disk/schedule, SQL/PITR and retention checks pass. No new integration or IAM apply occurred.
+
+[Recovery52973016601](https://github.com/qtrpartners/jarvis/actions/runs/52973016601) is dispatched once at the same930e523 harness and waits for its separate actual named GitHub staging review. Source notebook was verified TERMINATED at 2026-12-31T13:26:39.848919+00:00, before dispatch intent at 2026-12-31T13:27:26.783910+00:00. Both observers are alive; a temporary idle-sleep assertion is capped at210minutes and tied to supervisor lifetime. No persistent host setting changed. No physical restore is qualified yet.
+
+Source pause includes review wait: cancel by 2026-12-31T16:25:46.906098+00:00, restore by 2026-12-31T16:55:46.906098+00:00. New start/first step cutoff16:00Z. The one replacement start and source pause are consumed. No automatic retry. USD5 remains cumulative across all prior attempts. Production remains separately contained, finding OPEN, with no production action authorized. See [dispatch receipt](APPROVAL-DISPATCH-RECEIPT.json).
