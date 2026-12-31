@@ -1,4 +1,4 @@
-# Legacy staging DAG path correction
+# Maintenance staging path and CI fixture clock corrections
 
 The first approved maintenance integration
 [run52868963966](https://github.com/qtrpartners/jarvis/actions/runs/52868963966/job/163669263209)
@@ -42,6 +42,24 @@ evidence and does not qualify the cloud repair. The initial local fixture lacked
 the execution API; it was corrected to mirror that part of the workflow before
 claiming a passing comparison. [Actual comparison](evidence/research/maintenance-dag-path-fix-2026-12-31/offline-cli-comparison.json)
 and [reproducer](evidence/research/maintenance-dag-path-fix-2026-12-31/offline_reproduction.py).
+
+## Separate CI fixture calendar correction
+
+The first source candidate a457237 failed PostgreSQL16 governance CI at
+[the actual job](https://github.com/qtrpartners/jarvis/actions/runs/52882492426/job/163714382633).
+The test's moving ten-day window began on December21 after UTC midnight, while
+its fixed source publication is December20. It therefore observed `unknown`
+instead of its intended `stale` assertion. This is separate from the DAG path
+failure and changes no production data or runtime behavior.
+
+The original assertion reproduces on the same pinned PostgreSQL16 image locally.
+Bind its requested source partition to fixture DAY and explicitly inject the
+observation/report clock. Cases before midnight, after midnight and in the next
+year retain the stale-data, unknown-health, real-quality and tenant-scope checks.
+All79 native governance tests pass afterward; the owned local database container
+is removed. [Actual CI failure and local comparison](evidence/research/maintenance-dag-path-fix-2026-12-31/governance-clock-regression.json).
+No failed CI attempt is relabelled as passing or blindly rerun; updated source
+gets a fresh full exact-head CI set.
 
 The focused maintenance suite passes166 tests with6 existing optional external-
 tool controls skipped locally. Ruff and whitespace checks pass. Full exact-head

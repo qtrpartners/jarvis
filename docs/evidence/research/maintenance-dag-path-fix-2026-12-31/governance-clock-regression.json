@@ -1,0 +1,29 @@
+{
+  "first_candidate": "a4572373966a50b15875de6948117172e08cba68",
+  "actual_ci_failure": {
+    "run": 52882492426,
+    "job": 163714382633,
+    "test": "test_complete_scoped_view_preserves_stale_unknown_and_real_quality[postgresql]",
+    "observed_utc_date": "2026-12-31",
+    "fixed_dataset_partition": "2026-12-20",
+    "old_request_start": "2026-12-21",
+    "actual": "unknown",
+    "expected": "stale"
+  },
+  "cause": "The wall-clock ten-day request window aged past the fixed synthetic publication partition; not an Airflow path or production runtime change",
+  "local_before": {
+    "same_assertion_reproduced": true,
+    "exit": 1,
+    "image": "postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa"
+  },
+  "correction": "Bind source partition window to fixture DAY and inject observed/report timestamps at before-midnight, after-midnight and next-year cases",
+  "local_after": {
+    "governance_suite_passed": 79,
+    "exit": 0,
+    "seconds": 12.8,
+    "owned_container_removed": true,
+    "cloud_actions": false
+  },
+  "production_runtime_or_policy_changes": false,
+  "ci_rerun_of_failed_head": false
+}
