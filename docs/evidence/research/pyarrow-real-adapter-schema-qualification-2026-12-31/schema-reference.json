@@ -1,0 +1,19 @@
+{
+  "accepted_HTTP": 200,
+  "comparison_excludes_only": [
+    "query.jobId",
+    "data.template.template.serviceAccount",
+    "data.labels.jarvis-forward"
+  ],
+  "future_identity_qualified": false,
+  "job_absent": true,
+  "mode": "retained-prototype-schema",
+  "normalized_request_sha256": "1ce7711dc733a9520f5ccc6bee1991b81d4cdadcfffc735489d00d4540d1ba82",
+  "observed_at": "2026-12-31T23:30:22.438417+00:00",
+  "private_absence_receipt_sha256": "33477a2f5e1beec09b4557e45ba11bcfac51cf0e9a6ef1a8433119fa3df44b74",
+  "private_request_receipt_sha256": "3e766baac4a55d71260ef2362e52c33bad0555dcdff1e37aff3cf07ea091d866",
+  "private_response_receipt_sha256": "ebd996028d4176934da9d9c0ef29d273b45b3e299f9bd4c72859f3e3dd6459eb",
+  "returned_operation_ephemeral": true,
+  "runtime_or_IAM_qualified": false,
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+}

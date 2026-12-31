@@ -1,0 +1,38 @@
+{
+  "GCP_mutations": 0,
+  "N1_hourly_quote_USD": "0.04749975",
+  "all_names_absent": true,
+  "batch_idle": true,
+  "catalog_scans": 0,
+  "checks_passing": 50,
+  "checks_total": 50,
+  "direct_public_pricing_reads": 4,
+  "full_4_CPU_110GiB_4_VM_headroom": true,
+  "new_task_key_unregistered": true,
+  "observed_at": "2026-12-31T23:45:03.642631+00:00",
+  "original_observed_at": "2026-12-31T23:45:01.033793+00:00",
+  "originals_unchanged_stopped": true,
+  "primary_identity_matches": true,
+  "private_preflight_sha256": "c7409fd8fe2f3e82540cbb8f6b321ed6c7b382f98df6fe492ce4b2ba7ee2a001",
+  "prototype_schema": {
+    "accepted_HTTP": 200,
+    "comparison_excludes_only": [
+      "query.jobId",
+      "data.template.template.serviceAccount",
+      "data.labels.jarvis-forward"
+    ],
+    "future_identity_qualified": false,
+    "job_absent": true,
+    "mode": "retained-prototype-schema",
+    "normalized_request_sha256": "1ce7711dc733a9520f5ccc6bee1991b81d4cdadcfffc735489d00d4540d1ba82",
+    "observed_at": "2026-12-31T23:30:22.438417+00:00",
+    "private_absence_receipt_sha256": "33477a2f5e1beec09b4557e45ba11bcfac51cf0e9a6ef1a8433119fa3df44b74",
+    "private_request_receipt_sha256": "3e766baac4a55d71260ef2362e52c33bad0555dcdff1e37aff3cf07ea091d866",
+    "private_response_receipt_sha256": "ebd996028d4176934da9d9c0ef29d273b45b3e299f9bd4c72859f3e3dd6459eb",
+    "returned_operation_ephemeral": true,
+    "runtime_or_IAM_qualified": false,
+    "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+  },
+  "refresh_before_acquisition": true,
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+}

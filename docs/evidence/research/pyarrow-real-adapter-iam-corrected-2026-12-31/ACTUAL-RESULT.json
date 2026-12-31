@@ -1,0 +1,316 @@
+{
+  "DASH006_acceptance": false,
+  "actual_actions": {
+    "VM_starts": 0,
+    "VMs_created": 0,
+    "accepted_delete_requests": 8,
+    "custom_roles_created": 4,
+    "disks_created": 0,
+    "empty_bucket_created": 1,
+    "job_submissions": 0,
+    "jobs_created": 0,
+    "key_registrations": 0,
+    "native_authentications": 0,
+    "successful_IAM_adds": 4,
+    "successful_IAM_removals": 4,
+    "supervisors_booted": 0,
+    "task_accounts_created": 3,
+    "worker_SIGKILL": 0,
+    "workers_run": 0
+  },
+  "approved_cumulative_ceiling_USD": "11.50",
+  "approved_phase_cap_USD": "1.50",
+  "approved_review_commit": "5bb870d4eb3b468eea0f3bf3fa74d845a781d9a2",
+  "cleanup": {
+    "batch_idle": true,
+    "bucket_absent": true,
+    "custom_roles_deleted_in_provider_retention": 4,
+    "deleted_service_accounts_absent": 3,
+    "elapsed_seconds": 217.60785637499066,
+    "local_access_absent": true,
+    "never_created_VMs": 4,
+    "never_created_disks": 4,
+    "never_created_jobs": 1,
+    "observed_at": "2026-12-31T23:36:16.199197+00:00",
+    "originals_unchanged_stopped": true,
+    "passed": true,
+    "production_accepted": false,
+    "stable_samples": 10,
+    "task_grants_absent": true,
+    "total_samples": 10,
+    "wall_clock_accelerated": false
+  },
+  "final_bill": false,
+  "finding": "OPEN",
+  "mutation_receipts": [
+    {
+      "at": "2026-12-31T23:27:50.020584+00:00",
+      "elapsed_seconds": 0.6797630839864723,
+      "label": "create-role-RunCancel",
+      "method": "POST",
+      "private_request_sha256": "eca593d63c164d306643ab6bac1a679e1b0236bd903f0aec58f40ca24f54acb0",
+      "private_response_sha256": "4de4feaf1826611312cf7ffd668a1c96a9e7389ef4a0608de40ef2401404a19f",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:53.800211+00:00",
+      "elapsed_seconds": 0.5188548339647241,
+      "label": "cleanup-delete-role-RunCancel",
+      "method": "DELETE",
+      "private_request_sha256": "022cb1876046f8fe42fb0c388f0937a8b710a22ddc9f197b7930e14d44afa696",
+      "private_response_sha256": "14aacb4bfbc4138be40c4afbf1e07db23e4425cbd197fab8203332b7b944e4c5",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:44.354237+00:00",
+      "elapsed_seconds": 0.6560211250325665,
+      "label": "create-role-DiskRead",
+      "method": "POST",
+      "private_request_sha256": "a89f03c511370d6024347bf83db008fe7fdfb3e45e262589aa4f4a8adb20fedd",
+      "private_response_sha256": "02590bdece2f904c348d9e37ad29ca395fdd317cd8b940b548db8c4fc1e7837f",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:46.735518+00:00",
+      "elapsed_seconds": 0.24575320800067857,
+      "label": "cleanup-delete-sa-watch",
+      "method": "DELETE",
+      "private_request_sha256": "70bb9c01405ab3773808a94c450fe641652011690374988aed13b141fee89f07",
+      "private_response_sha256": "b73fa4e4665ee37b4570b4165ce4d58cdd761a5363996426c76d1aeb29702910",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:51.010233+00:00",
+      "elapsed_seconds": 0.5218677500379272,
+      "label": "cleanup-delete-role-DiskRead",
+      "method": "DELETE",
+      "private_request_sha256": "eed20a49b6ea9391e1e87227a5b72f2520e8d58772603f6530d2b6f11a9227af",
+      "private_response_sha256": "78fb145c299acddeef23419fbc0d75a3c380b4b59221c6b433d63e0c59f23ae6",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:52.894603+00:00",
+      "elapsed_seconds": 0.7926695419591852,
+      "label": "create-bucket",
+      "method": "POST",
+      "private_request_sha256": "3d0f3f978d1e96da065a2a6ab773229bed9e5d3f49d50be0f40909ecfe83f7d7",
+      "private_response_sha256": "8b9558ac199fed548ca84f56c80df12d21e9f7db7832cfb13d3b21eccf70c8ea",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:32.965608+00:00",
+      "elapsed_seconds": 0.8414822079939768,
+      "label": "create-sa-host",
+      "method": "POST",
+      "private_request_sha256": "de4e5cc9e6d208890f6cf66b945ff1a9cf7ce2921c9af551d8c1d206724c9318",
+      "private_response_sha256": "e9d92c1a8e5f5d44ce242e000001f493ef9e32ffe97f074a94dcc1d12cf29c35",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:28:37.248390+00:00",
+      "elapsed_seconds": 0.31138379202457145,
+      "label": "add-repository-815546983026b0a0",
+      "method": "POST",
+      "private_request_sha256": "03398d2d24789e52a0932be7e6ee0c6d42f14a191aeacc0d44cd770684024fb0",
+      "private_response_sha256": "466cb259c9239144a9af80c2ceb6ba8d1935e37569d4b04e5ab8cc712f5c5815",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:47.082834+00:00",
+      "elapsed_seconds": 0.856839458050672,
+      "label": "create-role-OpsRead",
+      "method": "POST",
+      "private_request_sha256": "a1f97c91e847241a661d38fadc6efc071245a8b63fbd5ac0b4b595bfb715c1ff",
+      "private_response_sha256": "6df650cde52604c160bc191ace3a5653e6322f120cbe3cca42b16b5bd3aca15a",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:44.232920+00:00",
+      "elapsed_seconds": 0.4970662919804454,
+      "label": "cleanup-delete-bucket-bucket",
+      "method": "DELETE",
+      "private_request_sha256": "e0d25c2e1452c02ea3cbea87da775f5c3573a956691253eb31e0789657fe4637",
+      "private_response_sha256": "6e865c07cc4b750eb437e88754285548e2f8cc2fa0d41a4df02ac03284ec2ac3",
+      "status": 204
+    },
+    {
+      "at": "2026-12-31T23:31:49.071575+00:00",
+      "elapsed_seconds": 0.546068416966591,
+      "label": "cleanup-delete-role-VmStop",
+      "method": "DELETE",
+      "private_request_sha256": "d09f45b0f4f77536ca6a44bcf814ae135a021f527a8def1e4923cc61bf592a54",
+      "private_response_sha256": "30629161d629fabe487a0f955b572c6823ff33be024267e6fc58280dac03c0a0",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:28:34.858928+00:00",
+      "elapsed_seconds": 0.7935597919858992,
+      "label": "add-project-71fb40988e6d8e5c",
+      "method": "POST",
+      "private_request_sha256": "cf99a50851d1d4d7c7f821c3a2f71922a4b375b1f05cb0ac05ea8b4a6ae08bbd",
+      "private_response_sha256": "de97f5dcb77825f8a9747427b5662a5581e648329fea13e87a910f2f998f5266",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:28:32.936743+00:00",
+      "elapsed_seconds": 0.39286470896331593,
+      "label": "add-bucket-cc8ee8d548690f4c",
+      "method": "PUT",
+      "private_request_sha256": "e9a62c9e2495533cc3a27d6b30bdd00c1daf96a3e0ffe2f2a068c56afc8afc82",
+      "private_response_sha256": "cccfebe33e9445447d47f6220c1dcc476bf0cebcff83b602ea115f9366d8e27e",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:41.573271+00:00",
+      "elapsed_seconds": 0.6298169170040637,
+      "label": "create-role-VmStop",
+      "method": "POST",
+      "private_request_sha256": "42911376dec624fbdee5ebe3a694e91d864f2cc597006afdc1a522c648f851de",
+      "private_response_sha256": "1801ed77d8ba1a4be2d3c445bfaa5efd14957f7413871961d028a0170650569d",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:28:30.947027+00:00",
+      "elapsed_seconds": 0.4773396669770591,
+      "label": "add-bucket-1fffc6942d59413c",
+      "method": "PUT",
+      "private_request_sha256": "0142b8bf45198a3f2df35f486f98f422e8af26cb71c6665363a0d2b93f107ef3",
+      "private_response_sha256": "3f9a830508822639c87b5f52a241b23035b8a3dcac02165f59396d277a425bff",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:45.669654+00:00",
+      "elapsed_seconds": 0.2215461250161752,
+      "label": "cleanup-delete-sa-host",
+      "method": "DELETE",
+      "private_request_sha256": "f68df423c943fe40baa2856c836fa1754e714455f7055d595ed7e52d035f54b8",
+      "private_response_sha256": "88e85dd4b7a4a0b552dcc72362417c0ebdfc740ed74f34ecb0fb3876f5acbdf8",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:40.217680+00:00",
+      "elapsed_seconds": 0.40985562501009554,
+      "label": "remove-bucket-1fffc6942d59413c",
+      "method": "PUT",
+      "private_request_sha256": "b8d788111337583b2520587d251ac14987190492eb49f83a8253c19fb558117b",
+      "private_response_sha256": "60c834bb6583bf7d3b310d3967157b073061354299b9d60b7004c0ece1a77b08",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:38.493488+00:00",
+      "elapsed_seconds": 0.7388500419910997,
+      "label": "create-sa-probe",
+      "method": "POST",
+      "private_request_sha256": "19439a8e11803cace5464b961b4034715318a7be592500018e943d6f5bb47dd2",
+      "private_response_sha256": "7919d6627b1e24aa021329ce01cd017f111cc04002ac85c282926a10574a3cd2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:42.027894+00:00",
+      "elapsed_seconds": 0.40788108395645395,
+      "label": "remove-bucket-cc8ee8d548690f4c",
+      "method": "PUT",
+      "private_request_sha256": "49fbee941250e3549d03a236a957d174d7419032a50c182043d9adb450c468fe",
+      "private_response_sha256": "c2143917223dde23e0961580687df031a3efc6d758cf868079252c2372469a0c",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:38.147020+00:00",
+      "elapsed_seconds": 0.6023880839929916,
+      "label": "remove-project-71fb40988e6d8e5c",
+      "method": "POST",
+      "private_request_sha256": "66da84b808535fd91a663eca68cf3375fafdb4364a6cbe395778ea6276f7f401",
+      "private_response_sha256": "51f4a64440dbc5c4f2e40a9061948e6d9139f6c73100a6527babf1200df18ca4",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:47.846536+00:00",
+      "elapsed_seconds": 0.2768637500121258,
+      "label": "cleanup-delete-sa-probe",
+      "method": "DELETE",
+      "private_request_sha256": "5b792df176825617c65e6930e2910408a7e431ac4dfb31d4189f2276dbe126fa",
+      "private_response_sha256": "154b440ae50f28e63b57d9e5066c9329275dca9cc76c01c8ee0f891a778e7156",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:52.456301+00:00",
+      "elapsed_seconds": 0.2678706670412794,
+      "label": "cleanup-delete-role-OpsRead",
+      "method": "DELETE",
+      "private_request_sha256": "8ef0eeedf3f7b5539b0b35a43eda1612e01dabe6fa9629f26dbec0282530b5d4",
+      "private_response_sha256": "5f02fbc035768b596243d8d3142a5cb368e16264144c16e39f24af06196806d0",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:31:36.251284+00:00",
+      "elapsed_seconds": 0.3457071669981815,
+      "label": "remove-repository-815546983026b0a0",
+      "method": "POST",
+      "private_request_sha256": "d73c8c1e5760b945270229c085642b51d326c4415304f60031e15975340e98b6",
+      "private_response_sha256": "9610a147f359e725a477a216b46fa00c0a6bc248fcab6b16770e7c9895878a69",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:27:35.905304+00:00",
+      "elapsed_seconds": 0.46241924999048933,
+      "label": "create-sa-watch",
+      "method": "POST",
+      "private_request_sha256": "3ca48c05663dff71315583c41391cd4c933b96f22dead8d0e730f9a58dd33435",
+      "private_response_sha256": "b1094d8e58f3e8952bff27bd14d6c7773c87a985ba17431796106990e991ca89",
+      "status": 200
+    },
+    {
+      "at": "2026-12-31T23:28:40.106345+00:00",
+      "elapsed_seconds": 0.2784410839667544,
+      "label": "create-job",
+      "method": "POST",
+      "private_request_sha256": "db10a73a7beb96391a24c87557a30b4b6dbec3ecec83324e56e6c8bdaeafea22",
+      "private_response_sha256": "b590994f82c2568b6dc9418a0c99f8eb0b3a79b1bb337122d279a600b2c043b2",
+      "status": 400
+    }
+  ],
+  "phase": {
+    "at": "2026-12-31T23:27:30.859473+00:00",
+    "no_retry": true,
+    "phase_consumed": true,
+    "plan_sha256": "cdbe916b1fdde06adb81cfc363004a5dea6446dcbf7b7c72855787b832d46105"
+  },
+  "production_acceptance": false,
+  "production_changes": false,
+  "qualification": "NOT RUN: failed at CreateJob schema",
+  "remediation_deadline": "2027-01-02T01:19:15Z",
+  "repository_correction": {
+    "cleanup_revoke_and_readback_passed": true,
+    "project_wide_reader_grant": false,
+    "unconditional_exact_member_write_and_readback_passed": true
+  },
+  "required_failure": {
+    "HTTP": 400,
+    "job_absent_on_direct_readback": true,
+    "job_creation_retried": false,
+    "provider_message": "Violation in CreateJobRequest.job: job.name must be empty on CreateJobRequest.",
+    "stage": "CreateJob",
+    "status": "INVALID_ARGUMENT"
+  },
+  "reservation_reclaimed": false,
+  "retained_worst_cases_USD": "10.8540162850",
+  "schema_diagnosis": {
+    "corrected_body_omits_name": true,
+    "ephemeral_validation_operation_not_job_or_runtime": true,
+    "future_account_or_runtime_validation": false,
+    "job_absent_after_validation": true,
+    "non_persisting_validateOnly_HTTP": 200,
+    "operation_GET_returned_404": true,
+    "private_absence_receipt_sha256": "33477a2f5e1beec09b4557e45ba11bcfac51cf0e9a6ef1a8433119fa3df44b74",
+    "private_response_receipt_sha256": "ebd996028d4176934da9d9c0ef29d273b45b3e299f9bd4c72859f3e3dd6459eb",
+    "prototype_probe_account_existed_at_validation": true,
+    "returned_operation_name_present": true
+  },
+  "schema_version": 1,
+  "source_CI": {
+    "passing": 50,
+    "total": 50
+  },
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6",
+  "source_merge": false
+}

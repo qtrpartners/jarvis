@@ -1,0 +1,20 @@
+{
+  "exact_future_identity_validated": false,
+  "exact_validateOnly_required_after_account_creation_before_CreateJob": true,
+  "lease_bootstrap_schema_price_tests": {
+    "failed": 0,
+    "passed": 55
+  },
+  "live_qualification": "NOT RUN",
+  "new_owner_grant": false,
+  "new_proposal_GCP_mutations": 0,
+  "observed_at": "2026-12-31T23:48:33.256469+00:00",
+  "prototype_job_absent": true,
+  "retained_prototype_validateOnly_HTTP": 200,
+  "retained_source_tests": {
+    "fixture": "local HTTP provider/accelerated clock; actual local worker SIGKILL and independent process; not GCP",
+    "passed": 164
+  },
+  "ruff": "pass",
+  "source_head": "9fa9d823fdcbf125386b1734e305a238676806d6"
+}
