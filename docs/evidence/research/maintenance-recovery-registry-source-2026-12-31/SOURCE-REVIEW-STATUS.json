@@ -1,0 +1,20 @@
+{
+  "pr": 172,
+  "head": "0dc2add9297d33dc7592ef503f8e4f2dcbcd204d",
+  "base": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
+  "tree": "17ff50df7d026b05f2412ae9bfa3321173bb25cc",
+  "changed_files": [
+    "terraform/gcp/iam.tf",
+    "terraform/gcp/outputs.tf",
+    "terraform/gcp/tests/identity.tftest.hcl",
+    "docs/maintenance-recovery-registry-fix-2026-12-31.md"
+  ],
+  "local_identity_mock_tests_passed": 34,
+  "live_iam_apply": false,
+  "signature_bypass": false,
+  "source_only_merge_approval": "pending",
+  "exact_head_ci": "all50 checks and all12 first-attempt PR workflows pass",
+  "remaining_starts_under_previous_lease": 0,
+  "production_restart_authorized": false,
+  "tested_merge": "d4f97a67710f776a2f4bea3b6b2b74e6517604a2"
+}

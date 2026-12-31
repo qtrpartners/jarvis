@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "EXACT-HEAD-CI.json": "eeaafa86f191f6a52c89d6e841d5a11279d51af553309229dd8335f917084fa4",
+    "SOURCE-REVIEW-STATUS.json": "a98df50f25c5e08516bec45e7ef429836cbfa6d01cd44742d9e1e41cb3d9e3b4",
+    "operator-components/PREPARATION.json": "0a2837f204748e4b0baeab05de10d3bbebe0b4e61a1137efe1fc58cab6b8284d",
+    "operator-components/README.md": "bbcb57401822760e865fd65dd155b1fcf1ef08902653deef33dde761ef98473b",
+    "operator-components/lease_observer.py": "f8611c6ea3916355a2824bb41bcfe39ef0f1547c1eacb700dfd61dd266959f53",
+    "operator-components/recovery_dispatch_gate.py": "7a115fa36b1331a3381f7c0788d2cc47735bd35f2e40c47ea345db9cae3c48ce",
+    "operator-components/sha256.json": "5add398b0dae26821a4de82e4c4f7332481c7a5719fb8ed719a5a51ab4d3bd10",
+    "operator-components/staging_pause.py": "7970c21ffb490adcc7e3d61d56fb23625d61b8847b6dcf6398d8783aa3361a87",
+    "operator-components/test_lease_observer.py": "9d07c7bc7c360951fafaa7414e6d574ca4c1569b3e51c6b0c7668b429c378b9a",
+    "operator-components/test_recovery_dispatch_gate.py": "cb6cb35c9b46ddbadbe6c1eec0dbb66cc293ac7a3e3dd3d18480958a2170721e",
+    "operator-components/test_staging_pause.py": "c6a16a36b0f44665d00c150966224cb811e65d2332fefa3232caf47af8f3c1ff"
+  },
+  "scope": "source-only review; no IAM apply or execution authority"
+}

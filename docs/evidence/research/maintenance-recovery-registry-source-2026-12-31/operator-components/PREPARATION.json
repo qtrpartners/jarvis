@@ -1,0 +1,10 @@
+{
+  "source_head": "0dc2add9297d33dc7592ef503f8e4f2dcbcd204d",
+  "offline_controls_passed": 40,
+  "ruff": "pass",
+  "live_component_execution": false,
+  "owner_execution_approval_file_created": false,
+  "new_resource_starts": 0,
+  "remaining_lifecycle_work": "integrate tested pre-dispatch source-state guard with bounded pause/restoration supervisor and one-use dispatcher before any new execution lease",
+  "source_merge_grants_execution_authority": false
+}

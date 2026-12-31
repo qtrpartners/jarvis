@@ -16,8 +16,10 @@ correct scoping. The run started before the planned source pause was verified;
 future preparation must resolve that dispatch/review race. Both approved starts
 are consumed. No IAM grant, automatic retry or additional start is authorized.
 [PR172](https://github.com/qtrpartners/jarvis/pull/172) at0dc2add proposes a
-staging-only repository reader declaration. All34 mocked identity tests pass;
-exact-head CI is running before source-only owner review. Live Terraform apply
+staging-only repository reader declaration. All34 mocked identity tests and all50 exact-head checks/all12 first-attempt
+PR workflows pass. The tested merge preserves the reviewed tree.
+[Source-only merge review](maintenance-recovery-registry-source-merge-review-2026-12-31.md)
+awaits the named owner; no grant or retry is included. Live Terraform apply
 and fresh execution leases remain separate. Production's scoped containment and
 private incident boundary remain; the security finding is open. Production
 restart, patched dashboard clients and full DASH-006 acceptance remain open.
