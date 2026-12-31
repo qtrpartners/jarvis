@@ -1,0 +1,13 @@
+{
+  "COST-MODEL.json": "c0f18403fa675a031edada5a6cf518a0ff8ea83ca982c15b692fe9e230c13c8d",
+  "INSPECTION-PLAN.json": "c13979487aa06188a184e1ed33da0126c786192e0b1faf956d98e4f77c715b12",
+  "OPERATOR.md": "6ae9b55fbc4ae548b94fce706504f9ea1a0755dbcda398c1991f4f5513589469",
+  "OWNER-APPROVAL-TEMPLATE.json": "9210d2dca6cabe0e407c0a87cadf9c3a76c6174c06d704f08e692de87d9992e8",
+  "PREPARATION.json": "e3710e5cdd7afd8607397499fedf19c69e9618221da31b120de6cfa5c47f0cff",
+  "REVIEW.md": "065606e5aded520d614b0de03ba29dfc1ebecd7effca61530fb12c08bd83b461",
+  "SOURCE-FINDINGS.json": "9f041e3ed2b18fdf09ad73960d363aba305702b98f38f7a708a950a9ea9fdef8",
+  "operator/guest_inspector.py": "424371896cced8054a8587604408542cb8d6f0af2fb3100a42b6896faab318d4",
+  "operator/inspection_controls.py": "eb7fb009af45f9f444fd8450b4361dcc8dc861e32a97bd4b6f857d62508cad10",
+  "operator/test_guest_inspector.py": "9b39825d8ef18c08aeb3ed06e10b31e41590be9079daadd02463b2a0f6becc87",
+  "operator/test_inspection_controls.py": "667846752b836469224af0b13318fba9449aaaf05d4d772764cbc5ad053271a4"
+}

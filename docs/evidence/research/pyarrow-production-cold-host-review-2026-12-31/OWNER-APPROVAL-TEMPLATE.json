@@ -1,0 +1,19 @@
+{
+  "owner": "joshuamyers22",
+  "operator": "Codex assistant",
+  "reviewer": "joshuamyers22",
+  "recovery_owner": "joshuamyers22",
+  "inspection_only_authorized": false,
+  "manual_inspection_delegation_authorized": false,
+  "shortened_notice_authorized": false,
+  "original_production_boot_or_disk_write_authorized": false,
+  "deployment_authorized": false,
+  "plan_sha256": "bb4c53af3ded57a16caa4501a7e4afbeef4e270ceb06b7ef0423d8836423a077",
+  "review": "PENDING_FROZEN_OWNER_REVIEW",
+  "inspection_cap_usd": "1.00",
+  "cumulative_maintenance_cap_usd": "6.00",
+  "starts_allowed": 1,
+  "starts_used": 0,
+  "start_not_before": "2026-12-31T15:00:00Z",
+  "start_before": "2026-12-31T16:00:00Z"
+}

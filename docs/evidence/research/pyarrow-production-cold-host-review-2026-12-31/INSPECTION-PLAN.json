@@ -1,0 +1,47 @@
+{
+  "prefix": "jarvis-coldinspect-20261231-39df83d8",
+  "private_plan_canonical_sha256": "bb4c53af3ded57a16caa4501a7e4afbeef4e270ceb06b7ef0423d8836423a077",
+  "private_plan_file_sha256": "cfdfdc8659c61816d82fb8c8bff404a4bfd167dd1aa359594de3894f9683f824",
+  "private_plan_location": "/Users/josh/jarvis-production-cold-repair-review-20261231/inspection-plan-private.json",
+  "source_numeric_identities_and_network_bindings": "retained privately; immutable identifiers/fresh state are checked by guards",
+  "new_disk_names": {
+    "control": "jarvis-coldinspect-20261231-39df83d8-control",
+    "feed": "jarvis-coldinspect-20261231-39df83d8-feed",
+    "notebook": "jarvis-coldinspect-20261231-39df83d8-notebook"
+  },
+  "new_helper_name": "jarvis-coldinspect-20261231-39df83d8-helper",
+  "new_boot_clone_sizes_gib": [
+    30,
+    30,
+    200
+  ],
+  "new_helper_boot_gib": 20,
+  "machine_type": "n1-standard-1",
+  "helper_image_name": "debian-12-bookworm-v20261222",
+  "helper_image_id": "7433673130595801415",
+  "helper_image_self_link": "https://www.googleapis.com/compute/v1/projects/debian-cloud/global/images/debian-12-bookworm-v20261222",
+  "attached_service_accounts": 0,
+  "external_addresses": 0,
+  "new_IAM_or_firewall_grants": 0,
+  "helper_max_run_seconds": 3600,
+  "provider_termination_action": "DELETE",
+  "clone_attachment_mode": "READ_ONLY",
+  "clone_auto_delete": false,
+  "clone_deletion": "explicit cleanup after immutable identity and users-empty readback",
+  "creation_window_seconds": 900,
+  "cleanup_reserve_seconds": 1800,
+  "repeat_absence_seconds": 180,
+  "start_not_before": "2026-12-31T15:00:00Z",
+  "start_before": "2026-12-31T16:00:00Z",
+  "window_end": "2026-12-31T18:00:00Z",
+  "source_originals_must_remain": "TERMINATED/unchanged",
+  "code_sha256": {
+    "inspection_controls.py": "eb7fb009af45f9f444fd8450b4361dcc8dc861e32a97bd4b6f857d62508cad10",
+    "guest_inspector.py": "424371896cced8054a8587604408542cb8d6f0af2fb3100a42b6896faab318d4"
+  },
+  "new_snapshots": 0,
+  "new_resources_created": 0,
+  "new_inspection_authority_granted": false,
+  "clean_initial_boot_with_no_production_clones": true,
+  "explicit_post_boot_RO_attachments": 3
+}

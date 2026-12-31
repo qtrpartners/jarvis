@@ -1,0 +1,48 @@
+[
+  {
+    "id": "CH-01",
+    "finding": "Deployment starts notebook then assumes control/feed SSH are live; unsafe cold-host bootstrap",
+    "source": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+    "path": "scripts/gcp_promotion_deploy.py",
+    "line": 211,
+    "disposition": "BLOCK existing deploy entrypoint"
+  },
+  {
+    "id": "CH-02",
+    "finding": "Frozen role failure path can select previous vulnerable release",
+    "source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "path": "ctl/commands/deploy.py",
+    "line": 487,
+    "disposition": "Require fail-closed maintenance path before release"
+  },
+  {
+    "id": "CH-03",
+    "finding": "Frozen outer exception can restore prior batch image",
+    "source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+    "path": "ctl/commands/deploy.py",
+    "line": 779,
+    "disposition": "Cover batch failure as well as role failure"
+  },
+  {
+    "id": "CH-04",
+    "finding": "Existing cleanup targets notebook, not emergency recontainment of all three roles/batch",
+    "source": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+    "path": "scripts/gcp_promotion_deploy.py",
+    "line": 321,
+    "disposition": "Require full owned-release failure containment and independent readback"
+  },
+  {
+    "id": "CH-05",
+    "finding": "Factory Compose supervisor and Docker restart policies permit boot restart; actual stopped filesystem state remains unknown",
+    "source": "930e52366ae4a17515d07bbf91c2f188c06c8fc3",
+    "path": "packer/gcp/files/jarvis-compose@.service",
+    "line": 18,
+    "disposition": "Actual cold configuration inspection before any original boot"
+  },
+  {
+    "id": "CH-06",
+    "finding": "Read-only clone disks cannot auto-delete with helper VM",
+    "provider_source": "https://docs.cloud.google.com/compute/docs/disks/modify-persistent-disk",
+    "disposition": "Explicit per-clone cleanup, cost reservation and repeated absence proof"
+  }
+]
