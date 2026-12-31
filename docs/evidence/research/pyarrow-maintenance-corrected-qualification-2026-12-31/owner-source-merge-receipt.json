@@ -1,0 +1,19 @@
+{
+  "recorded_at": "2026-12-31T02:39:02.178537+00:00",
+  "source_pr": 171,
+  "head": "69bf3fcf49634eea2ff58d73636b04c0fb9d2209",
+  "base": "276781785aaa8df62dfae161139090446a03bd3c",
+  "tree": "d8436144a66a76732c641c2e3f87dfa82e71e771",
+  "merge": "41bdd689b99c42e903fda8d82e0ce25b6e59e4ce",
+  "normal_merge_parents": [
+    "276781785aaa8df62dfae161139090446a03bd3c",
+    "69bf3fcf49634eea2ff58d73636b04c0fb9d2209"
+  ],
+  "approved_review": "https://github.com/qtrpartners/jarvis/blob/7fb3a1f73796a71604f11fafeb6b82a3d0ce6e54/docs/evidence/research/pyarrow-maintenance-corrected-qualification-2026-12-31/REVIEW.md",
+  "owner": "joshuamyers22",
+  "owner_explicit_approval": true,
+  "pr_checks_pass": 50,
+  "pr_first_attempt_workflows_pass": 12,
+  "merged_main_ci": "running",
+  "production_restart_authorized": false
+}
