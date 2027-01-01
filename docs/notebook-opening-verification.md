@@ -68,7 +68,11 @@ Native results are recorded on the dependent draft PR after CI completes. This
 record does not claim provider acceptance, full browser/platform qualification,
 production rollout, AF-001 delivery or closure of the broader UX-003/IDE/XPL work.
 
-The initial native Windows job exceeded its former 15-minute budget during the
-expanded host suite, before the installer check. Its budget is now 30 minutes
-(other hosts remain at 15), with the existing quiet command and per-test durations.
-Native DACL verification and all client/installer assertions remain enabled.
+The serial Windows host suite exceeded both its former 15-minute budget and a
+30-minute diagnostic budget, before installation; GitHub published timeout
+annotations but no usable job log. CI now separates the 100 existing Windows host
+tests plus the installed-wheel check from the 35 new notebook tests. Both Windows
+jobs have a 30-minute limit, quiet output, per-test durations and fail-fast errors;
+passing runs still execute all 135 cases. Other hosts retain their complete suite
+and 15-minute limit. Native DACL verification and every client/installer assertion
+remain enabled. Results of the separated native jobs are recorded on the PR.

@@ -65,6 +65,29 @@ jobs:
         env:
           JARVIS_TEST_REQUIRE_COSIGN: '1'
         run: uv run --frozen pytest -q tests/test_scripts/test_maintenance_bundle.py tests/test_scripts/test_maintenance_subject.py tests/test_scripts/test_maintenance_publisher_provenance.py
-      - run: uv run --frozen pytest -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
+      - if: matrix.os != 'windows-2025'
+        run: uv run --frozen pytest -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
+      - name: Verify existing Windows host contracts
+        if: matrix.os == 'windows-2025'
+        run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py --ignore=tests/test_host/test_notebook_open.py --ignore=tests/test_host/test_notebook_transport.py
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py
+  windows-notebooks:
+    name: Windows notebook authority and readiness
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      JARVIS_HOST_ONLY: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: 0.13.4
+          python-version: '3.12'
+      - run: uv sync --frozen --extra dev
+      # Keep every real DACL check, while isolating the new cases from the
+      # established host/installer suite. A failure publishes its log promptly.
+      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host/test_notebook_open.py tests/test_host/test_notebook_transport.py
