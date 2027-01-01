@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import secrets
+import stat
 import subprocess
 from pathlib import Path
 
@@ -78,7 +80,15 @@ def execute_command(args):
 
 
 def stage(
-    request, helper, disk, source_files, source_hashes, *, command=execute_command, mount_base
+    request,
+    helper,
+    disk,
+    source_files,
+    source_hashes,
+    *,
+    command=execute_command,
+    mount_base,
+    postgres_archive=None,
 ):
     """One role, one RW transition. All failure exits keep the copy unbootable."""
     role, prefix, identity = request["role"], request["prefix"], request["identity"]
@@ -151,12 +161,49 @@ def stage(
             source_files,
             source_hashes,
         )
+        if role == "control":
+            if postgres_archive is None:
+                raise ValueError("Control requires the prefetched immutable database fixture")
+            source = Path(postgres_archive)
+            info = source.lstat()
+            if (
+                source.is_symlink()
+                or not stat.S_ISREG(info.st_mode)
+                or info.st_nlink != 1
+                or not 0 < info.st_size <= 1024**3
+            ):
+                raise ValueError("One bounded regular fixture archive required")
+            fixture_dir = target / "opt/jarvis-copy-rehearsal/fixtures"
+            fixture_dir.mkdir(mode=0o700)
+            hasher = hashlib.sha256()
+            with source.open("rb") as src, (fixture_dir / "postgres.tar").open("xb") as dst:
+                for block in iter(lambda: src.read(1024**2), b""):
+                    dst.write(block)
+                    hasher.update(block)
+                dst.flush()
+                os.fsync(dst.fileno())
+            if hasher.hexdigest() != request.get("postgres_tar_sha256"):
+                raise ValueError("Prefetched database archive hash differs")
+            result["postgres_tar_sha256"] = hasher.hexdigest()
         for unit in masks.MASKS:
             if (
                 command(["systemctl", "--root=" + str(target), "is-enabled", unit]).strip()
                 != "masked"
             ):
                 raise ValueError("Native systemd inhibition readback failed")
+        complete = {
+            "role": role,
+            "contract_sha256": result["offline_contract"]["contract_sha256"],
+            "source_sha256": source_hashes,
+            "postgres_tar_sha256": result.get("postgres_tar_sha256"),
+            "original_changes_authorized": False,
+        }
+        boot.write_owned(
+            target,
+            "var/lib/jarvis-copy-rehearsal/offline-complete.json",
+            json.dumps(complete, sort_keys=True).encode(),
+        )
+        result["offline_receipt_sha256"] = contract.digest(complete)
         command(["sync", "--file-system", str(target)])
         return result
     finally:

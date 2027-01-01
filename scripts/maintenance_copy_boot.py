@@ -427,11 +427,20 @@ def ready_copy(config: dict):
         raise ValueError("Only a positively named disposable copy can boot this capsule")
     root = Path("/")
     staged = json.loads((root / "var/lib/jarvis-copy-rehearsal/staging.json").read_text())
+    complete = json.loads(
+        (root / "var/lib/jarvis-copy-rehearsal/offline-complete.json").read_text()
+    )
     document = json.loads((root / contract.CONTRACT).read_text())
     if (
         contract.digest(document) != config["copy_contract_sha256"]
         or staged["offline_contract"]["contract_sha256"] != config["copy_contract_sha256"]
         or not Path("/etc/cloud/cloud-init.disabled").is_file()
+        or complete.get("contract_sha256") != config["copy_contract_sha256"]
+        or complete.get("role") != role
+        or complete.get("source_sha256") != staged["source_sha256"]
+        or complete.get("original_changes_authorized") is not False
+        or role == "control"
+        and not re.fullmatch(r"[0-9a-f]{64}", complete.get("postgres_tar_sha256") or "")
     ):
         raise ValueError(
             "Complete owner-bound offline preparation is required before boot readiness"
@@ -460,6 +469,7 @@ def ready_copy(config: dict):
                 "instance_id": identity,
                 "role": role,
                 "contract_sha256": config["copy_contract_sha256"],
+                "offline_receipt_sha256": contract.digest(complete),
                 "preservation": preserved,
                 "original_changes_authorized": False,
             }

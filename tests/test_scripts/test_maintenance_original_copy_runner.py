@@ -9,6 +9,7 @@ from scripts import maintenance_native_hosts as native
 from scripts import maintenance_original_copy_runner as runner
 from scripts.maintenance_cloud_adapter import COMPUTE
 from scripts.maintenance_cloud_io import FileState, digest
+from scripts.maintenance_native_connector import Connector
 from scripts.maintenance_supervisor import pulse
 from tests.test_scripts.test_maintenance_cloud_adapter import API, Clock, Hosts, scope_fixture
 from tests.test_scripts.test_maintenance_native_hosts import configured
@@ -149,3 +150,16 @@ def test_capsule_selection_is_hash_bound_and_cannot_select_arbitrary_file(tmp_pa
         Path(native.__file__).with_name("maintenance_original_host_agent.py").read_bytes()
     ).hexdigest()
     assert native.NativeHosts(value, capsule_name="maintenance_original_host_agent.py")
+
+
+def test_helper_connector_cannot_authenticate_an_original_or_any_role_outside_its_scope(tmp_path):
+    value = configured(tmp_path)
+    value["vms"] = {"helper": {"name": value["prefix"] + "-helper", "id": "123"}}
+    connector = Connector(value, None, helper_only=True)
+    with pytest.raises(ValueError, match="outside"):
+        connector.connect("control")
+    with pytest.raises(ValueError, match="Production authentication"):
+        Connector(value, None)
+    value["vms"]["helper"]["name"] = "research-prod-control"
+    with pytest.raises(ValueError, match="Production authentication"):
+        Connector(value, None, helper_only=True)

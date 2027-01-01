@@ -41,7 +41,7 @@ Historical network timeout causes also remain unresolved. These limits are
 explicit, and neither requires opening the production gates to integrate source.
 
 Fresh local validation at the reviewed parent passed 228 integration and support
-tests. The follow-on copy candidate also passed 302 selected source regression
+tests. The follow-on copy candidate also passed 305 selected source regression
 and copy tests, including real filesystem preservation and existing socket and
 worker-loss fixtures. Those local results are not new cloud qualification.
 

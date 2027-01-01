@@ -1,3 +1,4 @@
+import hashlib
 import json
 import shutil
 
@@ -117,6 +118,9 @@ def mounted(tmp_path):
         return ""
 
     files, source_hashes = payload()
+    archive = tmp_path / "postgres.tar"
+    archive.write_bytes(b"synthetic-database-archive")
+    request["postgres_tar_sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
 
     def run():
         return offline.stage(
@@ -127,6 +131,7 @@ def mounted(tmp_path):
             source_hashes,
             command=command,
             mount_base=tmp_path / "mount",
+            postgres_archive=archive,
         )
 
     return run, state, calls, request, backing
@@ -147,6 +152,17 @@ def test_inventory_only_has_no_rw_transition(mounted):
     request["action"] = "inspect"
     assert not run()["clone_writes_performed"]
     assert state["ro"] and not any(c[:2] == ["blockdev", "--setrw"] for c in calls)
+
+
+def test_incomplete_archive_cannot_publish_boot_readiness(mounted):
+    run, state, _, request, backing = mounted
+    request["postgres_tar_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="archive hash"):
+        run()
+    assert state["ro"]
+    assert not (backing / "var/lib/jarvis-copy-rehearsal/offline-complete.json").exists()
+    document = json.loads((backing / contract.CONTRACT).read_text())
+    assert contract.verify_preservation(backing, document)["all10masked"]
 
 
 @pytest.mark.parametrize("failure", ["clean", "binding", "unmount_failure"])

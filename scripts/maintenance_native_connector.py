@@ -34,10 +34,15 @@ def private(path, *, directory=False):
 
 
 class Connector:
-    def __init__(self, scope, api):
-        if scope.get("kind") != "qualification" or any(
-            scope["vms"][role]["name"] != scope["prefix"] + "-" + role
-            for role in ("control", "feed", "notebook")
+    def __init__(self, scope, api, *, helper_only=False):
+        self.roles = ("helper",) if helper_only else ("control", "feed", "notebook")
+        if (
+            scope.get("kind") != "qualification"
+            or not re.fullmatch(r"jarvis-forward-[0-9a-f]{8}", scope.get("prefix", ""))
+            or set(scope["vms"]) != set(self.roles)
+            or any(
+                scope["vms"][role]["name"] != scope["prefix"] + "-" + role for role in self.roles
+            )
         ):
             raise ValueError("Production authentication is outside this qualification connector")
         self.scope, self.api = scope, api
@@ -48,6 +53,8 @@ class Connector:
             raise ValueError("Exact safe primary POSIX identity required")
 
     def connect(self, role):
+        if role not in self.roles:
+            raise ValueError("Native authentication role is outside this connector's scope")
         vm = self.scope["vms"][role]
         prefix = self.root / (role + "-connect")
         intent = prefix.with_suffix(".json")

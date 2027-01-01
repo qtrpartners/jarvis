@@ -40,6 +40,13 @@ def guest(tmp_path, role="control"):
         "copy_contract_sha256": result["contract_sha256"],
         "retained_commands": application.COMMANDS[role],
     }
+    complete = {
+        "role": role,
+        "contract_sha256": result["contract_sha256"],
+        "original_changes_authorized": False,
+    }
+    (root / "var/lib/jarvis-copy-rehearsal/offline-complete.json").write_text(json.dumps(complete))
+    host["offline_receipt_sha256"] = contract.digest(complete)
     request = {
         "role": role,
         "prefix": "jarvis-forward-1234abcd",
@@ -197,6 +204,13 @@ def test_single_use_mutation_marker_rejects_replay(tmp_path):
     value.marker("activate")
     with pytest.raises(FileExistsError):
         value.marker("activate")
+
+
+def test_partial_offline_transaction_cannot_enter_native_activation(tmp_path):
+    value = guest(tmp_path)
+    (value.root / "var/lib/jarvis-copy-rehearsal/offline-complete.json").unlink()
+    with pytest.raises(FileNotFoundError):
+        runtime.CopyGuest(value.request, root=value.root, runner=value.run)
 
 
 def test_native_cli_keeps_fixed_private_socket_and_stdin_secret(tmp_path):

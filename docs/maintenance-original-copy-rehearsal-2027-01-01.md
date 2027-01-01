@@ -13,7 +13,7 @@ The application remains Airflow3.3.2/PyArrow26.0.1/ArrowC++26.0.1, source
 The candidate requires that manifest in the production repository, with config
 digest `sha256:a9282aaf8bf4b268e732eba573e703f4ec5fadfe0b59b14f687e3b047aae5415`.
 Read-only OCI inspection confirms linux/amd64, user `app`, the retained entrypoint,
-no declared automatic volumes and 1,304,107,302 compressed layer bytes. No image
+no declared automatic volumes and 1,304,107,305 compressed layer bytes. No image
 has been pulled or copied by this preparation.
 
 All seven previously inspected Compose hashes matched tracked Git blobs.
@@ -94,7 +94,7 @@ approval. Windows remains held and required; DASH-006 acceptance stays open.
 
 ## Local validation
 
-302 selected source tests pass, including 131 new copy-focused cases. Tests use
+305 selected source tests pass, including 134 new copy-focused cases. Tests use
 real inert filesystem trees plus explicit REST/native boundary fixtures; they
 cover altered identities/configuration, partial staging failure, dirty
 filesystems, failed unmount, firewall drift, changed container mounts/ports and

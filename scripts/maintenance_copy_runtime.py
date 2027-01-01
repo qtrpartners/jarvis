@@ -50,6 +50,15 @@ rows=sum(p.read_metadata(f).num_rows for f in files)
 assert rows>=2
 print(json.dumps({'parts':len(files),'synthetic_rows':rows}))
 """
+NETWORK_PROOF = """import json,socket
+result={}
+for label,address,port in [('metadata','169.254.169.254',80),('public','1.1.1.1',443)]:
+    try:
+        with socket.create_connection((address,port),timeout=2):result[label]=True
+    except OSError:result[label]=False
+assert result=={'metadata':False,'public':False}
+print(json.dumps(result))
+"""
 
 
 class Commands:
@@ -121,6 +130,9 @@ class CopyGuest:
         self.expires = datetime.fromisoformat(request["expires"].replace("Z", "+00:00")).timestamp()
         self.host = request["host"]
         self.document = json.loads((root / contract.CONTRACT).read_text())
+        complete = json.loads(
+            (root / "var/lib/jarvis-copy-rehearsal/offline-complete.json").read_text()
+        )
         contract.validate_identity(self.document["identity"], self.role)
         if (
             contract.digest(self.document) != self.host["copy_contract_sha256"]
@@ -129,6 +141,10 @@ class CopyGuest:
             or self.document["identity"]["copy_name"] != self.prefix + "-" + self.role
             or self.document["role"] != self.role
             or self.document["original_changes_authorized"] is not False
+            or contract.digest(complete) != self.host["offline_receipt_sha256"]
+            or complete.get("contract_sha256") != self.host["copy_contract_sha256"]
+            or complete.get("role") != self.role
+            or complete.get("original_changes_authorized") is not False
         ):
             raise ValueError("Exact disposable-copy preservation contract required")
         self.state = root / "run/jarvis-copy-rehearsal"
@@ -511,6 +527,27 @@ class CopyGuest:
             "io.jarvis.copy=" + self.prefix,
             self.network,
         )
+        denied = json.loads(
+            self.docker(
+                "run",
+                "--rm",
+                "--network",
+                self.network,
+                "--cap-drop",
+                "ALL",
+                "--security-opt",
+                "no-new-privileges",
+                "--entrypoint",
+                "python",
+                application.APP_IMAGE,
+                "-c",
+                NETWORK_PROOF,
+                timeout=15,
+            )
+        )
+        if denied != {"metadata": False, "public": False}:
+            raise ValueError("Application network must deny metadata and public egress")
+        self.private_write("network-denial.json", denied)
         if self.role == "control":
             db = model["services"]["copy-db"]
             db_env = self.private_write(
@@ -714,6 +751,11 @@ class CopyGuest:
     def verify(self):
         preserved = self.inhibited()
         model = self.model()
+        if json.loads((self.state / "network-denial.json").read_text()) != {
+            "metadata": False,
+            "public": False,
+        }:
+            raise ValueError("Complete network-denial preparation receipt required")
         networks = json.loads(self.docker("network", "inspect", self.network))
         if len(networks) != 1 or networks[0].get("Internal") is not True:
             raise ValueError("Application network lost its internal-only boundary")
