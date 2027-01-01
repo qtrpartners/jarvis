@@ -305,20 +305,20 @@
       "workflowName": "research profiles"
     },
     {
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
-      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53074084355/job/164348151160",
-      "name": "Linux managed dashboard native slice",
-      "status": "IN_PROGRESS",
-      "workflowName": "research integration"
-    },
-    {
       "completedAt": "2027-01-01T02:11:41Z",
       "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53074084626/job/164348152130",
       "name": "centralized validation / authorize caller",
       "status": "COMPLETED",
       "workflowName": "ci"
+    },
+    {
+      "completedAt": "2027-01-01T02:28:51Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53074084355/job/164348151160",
+      "name": "Linux managed dashboard native slice",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
     },
     {
       "completedAt": "2027-01-01T02:26:04Z",
@@ -329,11 +329,11 @@
       "workflowName": "research integration"
     },
     {
-      "completedAt": "0001-01-01T00:00:00Z",
-      "conclusion": "",
+      "completedAt": "2027-01-01T02:29:38Z",
+      "conclusion": "SUCCESS",
       "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53074084355/job/164348151094",
       "name": "Linux Firefox managed dashboard native slice",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "workflowName": "research integration"
     },
     {
@@ -402,8 +402,8 @@
     }
   ],
   "failing": 0,
-  "passing": 48,
-  "pending": 2,
+  "passing": 50,
+  "pending": 0,
   "source_head": "4d93d42290990f9f2b0ec977647ee54af76caaa2",
   "total": 50
 }

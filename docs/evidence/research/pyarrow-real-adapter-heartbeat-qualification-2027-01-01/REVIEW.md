@@ -53,7 +53,7 @@ research-job still requires the original tagged production reference; production
 entry gates remain closed.106 focused source tests and Ruff pass;101 separate
 lease/bootstrap/schema/registry/price/cleanup tests and Ruff pass, with40 frozen assets.
 [Validation](VALIDATION.json), [bundle](BUNDLE-INDEX.json).
-Current exact-head CI: **48/50 passing, 0 failing, 2 pending/running**. [Snapshot](CI-RESULT.json).
+Current exact-head CI: **50/50 passing, 0 failing, 0 pending/running**. [Snapshot](CI-RESULT.json).
 All50 exact-head checks must pass before acquisition,regardless of owner approval.
 The old native-route CI timeout at775c7c3f remains a separate unresolved observation;
 no browser assertion or five-second denial deadline changed.
