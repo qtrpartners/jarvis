@@ -155,6 +155,14 @@ Tailscale is optional to enable; network reachability never replaces environment
 application or data permissions. Funnel/public exposure is outside this private
 research contract. The backend is planned, not implemented or qualified.
 
+The [performance delivery plan](docs/performance-efficiency-project-plan.md)
+adds PERF-001–009 within P12: non-blocking Airflow waits, end-to-end streaming,
+query/index tuning, reusable versioned intermediates, bounded parameter sweeps,
+duplicate-work suppression, measured placement/sizing, opt-in warm execution and
+stage-level regression budgets. Reuse existing batching, incremental processing,
+scoped connections, profiles and caching. Baselines and numerical/access/recovery
+equivalence precede claimed gains; no optimization is implemented by this edit.
+
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
 define native CLI, Linux-container runtime, CPU architecture, setup, filesystem,
@@ -1531,8 +1539,9 @@ Scope amendment 2027-01-01: required ES-01–07 in the
 [efficiency/security delivery plan](docs/efficiency-security-project-plan.md)
 extend UX-009/010/011 and existing runtime/identity contracts with the concrete
 survey findings below. Their evidence remains local/code-level until each item
-passes implementation and affected native qualification. These items do not
-independently adopt the entire separate PERF proposal.
+passes implementation and affected native qualification. These ES slices extend
+the required PERF-001–009 plan integrated alongside them; shared work is counted
+once and opt-in warm capacity remains bounded and measurement-dependent.
 
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
@@ -1563,6 +1572,10 @@ independently adopt the entire separate PERF proposal.
 - **P12.10 / UX-010 — Input/cache efficiency.** Measure read/validation/compute
   cost and cache reasons; implement justified bounded improvements preserving
   current grants, exact input/source/runtime identity and mandatory validation.
+  PERF-001–009's [detailed plan](docs/performance-efficiency-project-plan.md)
+  extends this work plus UX-009/011 and AF with scheduler capacity, streaming,
+  query plans/intermediates, sweeps/coalescing, placement and warm execution.
+  PERF-009 establishes stage-level correctness/performance regression baselines.
 - **P12.11 / UX-011 — Trusted efficient CI.** Measure queue/build/test/cache cost;
   implement conservative dependency-aware check selection and compatible shared
   caches, retaining affected checks and full release/scheduled qualification.
@@ -1743,6 +1756,7 @@ does not itself fix a finding or authorize production changes.
 | Warehouse ingestion | portable reads plus materialization/type/snapshot/cursor/limit contracts | independently exercise Snowflake, BigQuery, Redshift and Databricks SQL auth, full/incremental-or-reconciled extraction, cancellation and staging cleanup | per-source/provider evidence, source-change consistency, bounded compute/egress, credential/state recovery and replay |
 | Further efficiency and speed | ordering/nullability/collation, exact validation/checksums, deadline/thread ownership, SDK/cache/CI trust contracts | independent query plans, streaming/variable-width memory, delayed auth/connect, Hub saturation, rotation and changed/revoked input checks | native stage/latency/memory/bytes/RPC/runner-cost evidence, supported limits, full affected release checks and rollback |
 | Security strengthening | complete scan/coverage/freshness schemas, metadata TLS/identity/role/request/firewall/egress contracts | stale/missing/secret/unfixed scan cases, wrong-CA/identity, oversized/slow/overload requests and interrupted-rule/connector denials | deployed-digest rescan, exception expiry, native provider/source lifecycle/recovery and current deployment-boundary evidence |
+| Research performance | representative fixtures and phase identities, numerical equivalence, bounded streaming/sweep/coalescing contracts | baseline vs deferred-wait/query/incremental/sizing/warm measurements; current-grant and duplicate/cancellation fault cases | native supported load/latency/memory/bytes/cost observations, stage budgets, rollback and full affected release qualification |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1991,6 +2005,9 @@ The production release should leave behind:
   console/hub integration, schedule promotion/recovery and measured efficiency decisions;
 - a qualified optional-access matrix, private Tailscale/Serve configuration and
   scoped diagnostics, reconnect/revoke and recovery evidence for TS-001–006;
+- PERF-001–009 benchmark fixtures, source/runtime/input identities and stage-level
+  latency/memory/bytes/allocation records, correctness/revocation proof, supported
+  workload limits and measured optimization/rollback decisions;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and
@@ -2237,7 +2254,8 @@ identity and agent ADRs. Do not add this allowance to the stale historical table
 and present the sum as a current completion forecast. No pilot duration or paid
 execution is authorized by adding these requirements.
 
-P12 / UX-001–012 (including AF-001–006) has no approved incremental estimate yet.
+P12 / UX-001–012 (including AF-001–006 and PERF-001–009) has no approved
+incremental estimate yet.
 Re-estimate after interface/authentication, optional local Airflow and performance/
 CI dependency spikes. Count existing IDE/XPL/TEAM/DASH/REX foundations once; do not
 add unpriced work to stale historical totals and present a current completion forecast.

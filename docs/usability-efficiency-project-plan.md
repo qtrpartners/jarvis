@@ -321,6 +321,15 @@ rights; Funnel is excluded from private research access. No user must adopt
 Tailscale to use another qualified access path. Support remains planned until
 its declared native boundaries pass; these subitems do not renumber UX-001–012.
 
+[PERF-001–009](performance-efficiency-project-plan.md) adds the nine concrete
+performance deliverables to UX-009/010/011 and the existing Airflow/research
+contracts: non-blocking waits, end-to-end streaming, query/index tuning, reusable
+intermediates, parameter sweeps, request coalescing, placement/sizing, bounded
+warm execution and stage-level regression budgets. Existing primitives remain
+credited once. Establish PERF-009 baselines before claiming gains; numerical
+correctness, current permissions, exact source/input/runtime identities and
+accounting/recovery cannot be weakened for speed. Work remains planned, not measured.
+
 All UX work items are required and planned. Existing JPR/REX/DASH/IDE/XPL/TEAM
 implementation remains credited once; UX work integrates or improves those
 features rather than starting alternate identity, workspace or publication systems.

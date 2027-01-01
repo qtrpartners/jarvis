@@ -10,7 +10,8 @@ required, planned work in the [companion delivery plan](efficiency-security-proj
 under P12 / ES-01–07 and P14 / SS-01–07. That document defines current scope,
 owners, dependencies and technical acceptance; the survey below retains its
 original baseline and measurement limits. The delivery branch also integrates
-the earlier P13 connector/ingestion amendment without changing surveyed-main history.
+the earlier P13 connector/ingestion, PERF-001–009 and optional Tailscale plans,
+reconciling their shared scope without changing surveyed-main history.
 
 The best next investments are to remove avoidable database sorting, bound the
 entire data-read lifecycle, reduce validation memory, finish moving blocking

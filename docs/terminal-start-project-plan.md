@@ -132,6 +132,12 @@ bounded, idempotent cleanup without deleting retained work.
 
 ## Integration and delivery priority
 
+[PERF-001–009](performance-efficiency-project-plan.md) adds measured research
+execution improvements alongside UX-009's startup/reconnect work. In particular,
+opt-in bounded warm workers are distinct from image caching, saved files or a
+user's live interpreter. Preserve current grants, per-job isolation and resource/
+idle budgets; claim speedups only against declared cold/warm native baselines.
+
 P12 / UX-001–012's [usability plan](usability-efficiency-project-plan.md) maps
 this terminal interface to the broader setup, diagnostics, run and continuity
 work. [AF-001–006](airflow-research-integration-project-plan.md) adds an optional

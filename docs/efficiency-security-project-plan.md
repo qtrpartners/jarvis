@@ -32,13 +32,15 @@ adopts shared deadlines, bounded validation, scoped transport and SS-07 before
 enabling new source families. Preserve existing PostgreSQL readers and managed
 workspace/viewer controls while independently qualifying changed paths.
 
-The separate PERF-001–009 proposal reviewed by the survey remains a source of
-related work, not an additional implementation claim. ES-01 concretizes PERF-003's
-query tuning; ES-02 concretizes PERF-002 streaming; ES-06 overlaps PERF-006
-preparation/coalescing; ES-07 implements UX-011 detail. PERF-001's deferred remote
-waits and PERF-009's measurements remain useful existing proposals. This amendment
-requires the ES/SS rows explicitly and does not independently adopt the rest of
-that draft, such as general warm execution capacity. Count shared work once.
+Integration amendment 2027-01-01: the required
+[PERF-001–009 delivery plan](performance-efficiency-project-plan.md) is now included
+alongside this plan and the optional [Tailscale backend plan](tailscale-access-project-plan.md).
+ES-01 concretizes PERF-003's query tuning; ES-02 concretizes PERF-002 streaming;
+ES-06 overlaps PERF-006 preparation/coalescing; ES-07 implements UX-011 detail.
+PERF-001 owns deferred remote waits and PERF-009 supplies measurements. Preserve
+PERF-008's opt-in, bounded and measured warm-capacity contract and the independent
+non-Tailscale access paths. These are required delivery capabilities with explicit
+enablement choices, not implemented services. Count shared work once.
 
 ## Required efficiency deliverables
 
