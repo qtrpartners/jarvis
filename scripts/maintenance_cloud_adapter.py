@@ -68,8 +68,47 @@ def containers(value):
     return value["template"]["template"]["containers"]
 
 
+def terminal_cancelled(execution):
+    """Cloud Run may omit completionTime when cancellation precedes startup."""
+    generation = execution.get("generation")
+    if (
+        execution.get("reconciling", False) is not False
+        or not isinstance(generation, str)
+        or not re.fullmatch(r"[1-9][0-9]{0,18}", generation)
+        or execution.get("observedGeneration") != generation
+    ):
+        return False
+    counts = {
+        k: execution.get(k, 0)
+        for k in ["runningCount", "succeededCount", "failedCount", "cancelledCount"]
+    }
+    task_count = execution.get("taskCount")
+    if (
+        type(task_count) is not int
+        or task_count <= 0
+        or any(type(v) is not int or v < 0 for v in counts.values())
+        or counts["runningCount"] != 0
+        or counts["succeededCount"] != 0
+        or counts["failedCount"] != 0
+        or counts["cancelledCount"] != task_count
+    ):
+        return False
+    conditions = execution.get("conditions")
+    if not isinstance(conditions, list) or any(not isinstance(c, dict) for c in conditions):
+        return False
+    completed = [c for c in conditions if c.get("type") == "Completed"]
+    return (
+        len(completed) == 1
+        and completed[0].get("state") == "CONDITION_FAILED"
+        and completed[0].get("executionReason") == "CANCELLED"
+    )
+
+
 def active(execution):
-    return not execution.get("completionTime") or execution.get("runningCount", 0) != 0
+    running = execution.get("runningCount", 0)
+    if type(running) is not int or running != 0:
+        return True
+    return not execution.get("completionTime") and not terminal_cancelled(execution)
 
 
 def same_image(actual, expected):

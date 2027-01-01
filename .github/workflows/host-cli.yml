@@ -68,6 +68,7 @@ jobs:
           tests/test_scripts/test_maintenance_cloud_adapter.py
           tests/test_scripts/test_maintenance_cloud_io.py
           tests/test_scripts/test_maintenance_read_timeouts.py
+          tests/test_scripts/test_maintenance_cancelled_execution.py
           tests/test_scripts/test_maintenance_heartbeat.py
           tests/test_scripts/test_maintenance_cloud_supervisor.py
           tests/test_scripts/test_maintenance_host_agent.py

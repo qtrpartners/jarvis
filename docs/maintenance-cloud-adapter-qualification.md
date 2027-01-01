@@ -38,6 +38,23 @@ Heartbeat freshness and its five-second acceptance budget are unchanged, so a
 recovered read that consumed that budget cannot authorize a forward mutation.
 This is bounded read recovery, not proof that the underlying TLS route is fixed.
 
+The package-recovery GCP attempt subsequently passed all twelve native actions
+and actual fixed-version checks, then submitted one probe and killed only its
+worker. The independent watcher canceled the owned execution and stopped all
+roles, but its verifier timed out: Cloud Run returned a cancelled-before-start
+execution with no completionTime. Its current generation instead had one canceled
+task and a Completed/CONDITION_FAILED/CANCELLED condition. The frozen attempt
+remains failed verification; later local interpretation does not qualify it.
+
+Cancellation is now terminal only with a single explicit Completed cancellation
+condition, matching positive generation/observedGeneration, no reconciliation or
+running/succeeded/failed tasks, and all desired tasks canceled. Missing, partial,
+stale, contradictory or malformed evidence remains active. Ownership UID/token/
+image checks and operation receipts remain required, and a canceled execution
+still cannot pass the successful-probe gate. References:
+[execution fields](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs.executions),
+[terminal condition states and cancellation reason](https://docs.cloud.google.com/run/docs/reference/rest/v2/Condition).
+
 The adapter uses exact VM/boot disk IDs, private network/metadata/service-account
 bindings, absolute provider stop deadlines, a pinned image and exact Cloud Run
 job UID/template. It prepares all roles before activation. Image-only job PATCH
