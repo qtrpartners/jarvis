@@ -6,10 +6,12 @@ with no mandatory duration or dated observation calendar. Earlier pilot scheduli
 references below are historical; cleanup, retention and technical targets remain.
 
 Status: active — see phase-level implementation and live acceptance records.
-Scope updated: 2027-01-01 — production terminal startup, usability/efficiency
-(P12 / UX-001–012) and integrated research scheduling (AF-001–006) join the required
-research, dashboard, team-platform, IDE and cross-platform scope. See phase status
-for implementation and remaining acceptance.
+Scope updated: 2027-01-01 — reusable SaaS connectors, direct vendor market-data
+ingestion and Snowflake/BigQuery/Redshift/Databricks ingestion (P13 / CONN-001–008)
+join the required terminal, usability/scheduling (P12 / UX-001–012, AF-001–006),
+research, dashboard, team-platform, IDE and cross-platform scope. P13 replaces
+the database-only target boundary; current runtime support remains database-only
+until new paths qualify. See phase status for implementation and acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -25,6 +27,8 @@ infrastructure:
 - managed Airflow metadata storage and remote task logs;
 - isolated, elastic compute classes for small and large workloads;
 - secure notebook, scheduler, feed, and batch execution;
+- reusable SaaS connections, direct market-data vendor acquisition, and governed
+  database/warehouse ingestion with resumable sync and reproducible publications;
 - an integrated team workflow connecting projects, questions, evidence, people,
   agent harnesses, notebooks, IDEs, Git/GitHub and published research;
 - automated image delivery and repeatable deployment; and
@@ -49,16 +53,19 @@ functionality using its current security and architecture constraints.
 3. **Use separate GCP projects for `dev`, `stage`, and `prod`.** This replaces the
    reference's hard-coded scratch/strategy/production project lists with auditable
    environment boundaries.
-4. **All market data enters through a database connection.** Raw and derived
-   market data consumed by jobs, DAGs, feeds, notebooks, backfills, and research
-   tools must come through an approved cloud or local database connection. Direct
-   vendor API, SDK, websocket, or file-download ingestion is outside Jarvis's
-   market-data boundary. Upstream systems own vendor acquisition and database
-   population. Object storage retains artifacts, logs, backups, and reproducible
-   snapshots; it is not an alternative market-data input path. A database may use
-   object-backed tables internally. Database engines, schemas, connection settings,
-   and any derived-data write-back contract remain implementation decisions.
-   Market-data databases are separate from the Airflow metadata database.
+4. **All market data uses approved connectors and governed dataset contracts.**
+   Scope amendment 2027-01-01: P13 adds direct vendor API/SDK, bulk-download and
+   streaming acquisition alongside local/cloud databases and Snowflake, BigQuery,
+   Redshift and Databricks SQL ingestion. Jarvis may acquire and publish data
+   without an upstream system populating a database first. Approved raw landing,
+   quarantine and immutable dataset publications may use object storage or an
+   explicit database/warehouse write contract. Jobs, DAGs, feeds, notebooks and
+   backfills retain source entitlements, schema/quality, point-in-time, lineage,
+   retention and access controls. Source changes are explicit; database failure
+   never triggers a silent vendor fallback. Current P5 code and acceptance remain
+   database-only until each new path passes P13 gates. Market-data stores remain
+   separate from the Airflow metadata database. See the
+   [connector and ingestion plan](docs/connectors-ingestion-project-plan.md).
 5. **Promote one image digest.** Build once, test in `dev` and `stage`, then promote
    the same digest to `prod`. Human-friendly tags are pointers, not deployment
    identities.
@@ -82,7 +89,7 @@ functionality using its current security and architecture constraints.
 All 27 research capabilities in section 12, Marimo alongside Jupyter, and local
 desktop plus browser IDE integration are required deliverables. The former Tier 2
 and conditional Tier 3 descriptions now express delivery order, not optional scope.
-P8–P12 below define owners, dependencies and technical verification. Earlier single-user
+P8–P13 below define owners, dependencies and technical verification. Earlier single-user
 release receipts retain their original scope; they do not close these new gates.
 The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
 reconciles the unmerged desktop/browser drafts with current production decisions.
@@ -114,6 +121,16 @@ data-readiness dependencies, an Airflow console/hub section and reviewed schedul
 promotion. These cross-cutting requirements reuse P8–P11; they do not renumber
 the 27 research capabilities or prescribe a team research process. Implementation
 and performance acceptance are not claimed by adding these plans.
+
+The [connector and ingestion plan](docs/connectors-ingestion-project-plan.md)
+adds required P13 / CONN-001–008: a shared versioned SaaS connector runtime,
+scoped authentication/renewal, resumable full/incremental/backfill ingestion,
+GitHub and Slack reference adapters, direct vendor market-data historical/bulk/
+streaming acquisition, and Snowflake, BigQuery, Redshift and Databricks SQL query
+and materialized ingestion. It supersedes the older database-only target scope
+and the exclusion of a general SaaS framework. Existing P5 readers, runtime
+restrictions and accepted evidence retain their stated implementation scope;
+adding this plan does not enable vendor or warehouse access.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
@@ -314,10 +331,12 @@ Jarvis is production-ready on GCP only when all of the following are true:
 - **Observable:** scheduler health, job failures and duration, data freshness, feed
   lag and gaps, storage growth, database saturation, quota use, and cost have
   dashboards and actionable alerts.
-- **Correct:** cloud/local database adapters have contract tests, schema checks,
-  deterministic partitions, lineage metadata, and safe reruns; all raw and derived market-data
-  inputs use database connections, with no direct vendor fallback. A successful
-  task proves that its expected data exists and is plausible.
+- **Correct:** database, SaaS, vendor and warehouse adapters have source-specific
+  contract tests, schema checks, deterministic publications, lineage and safe
+  reruns. Market-data acquisition and reads use approved source/dataset contracts
+  with no silent fallback. A successful task proves that its expected data exists
+  and is plausible. P5 evidence qualifies existing database paths; new paths
+  independently pass P13 before enablement.
 - **Operable:** routine deploy, rollback, backfill, secret rotation, restore, and
   incident procedures are executable runbooks rather than tribal knowledge.
 - **Capacity-tested:** representative small and large jobs complete inside their
@@ -333,6 +352,10 @@ Jarvis is production-ready on GCP only when all of the following are true:
   and technical verification, with current permissions/recovery and measured
   startup/data-path/CI baselines. Efficiency changes preserve correctness; no
   prescribed team process or unmeasured speedup is required.
+- **Connected and ingestible:** P13's shared connector runtime, reference SaaS and
+  market-data adapters, and each named warehouse pass their independent real-source
+  auth, sync, publication, current-grant, cost and recovery checks. Query access
+  alone does not establish materialized ingestion or another adapter's support.
 
 Research/workspace completion extends the baseline scope from 2026-12-22, with
 the P11 flexible capabilities required as of 2026-12-29. Earlier single-user and
@@ -773,9 +796,10 @@ Goal: replace examples with validated business workloads.
   in configuration. Switching an equivalent source requires configuration changes
   rather than changes to consuming code. Source selection is independent of the
   compute provider: local compute may query a cloud database and cloud compute may
-  query any approved, reachable database. Preserve the database-only boundary for
-  all raw and derived market-data inputs; plugins cannot introduce direct vendor
-  access or vendor fallback.
+  query any approved, reachable database. This completed P5.1 implementation is
+  database-only and has no vendor fallback. Required P13 expands the target
+  architecture with separately qualified SaaS/vendor/warehouse connectors and
+  ingestion; it does not retroactively extend P5.1's implementation or evidence.
 
   Implementation: `jobs/common/data_access/` provides the version-one protocol,
   explicit registry, portable requests, Arrow batches, mapped schemas, safe
@@ -1364,7 +1388,7 @@ accepted workspace/run contracts, identity isolation and data restrictions; sour
 survives replacement according to the declared recovery policy; expiry removes
 resources and identity; production restrictions hold on every exposed API; and
 provider/client limitations are explicit. Notebook browser access alone does not
-satisfy the browser IDE gate. Full project completion requires P8–P12 as well
+satisfy the browser IDE gate. Full project completion requires P8–P13 as well
 as the outstanding P0–P7 gates.
 
 ### Phase 10 — Required macOS, Windows and Linux support
@@ -1517,6 +1541,61 @@ gates unchanged. No mandatory team journey, participant count, method gate or
 pilot duration is added. Quick fixes and foundations can proceed alongside P8–P11;
 neither a complete frontend nor full expanded provider parity is a serial prerequisite.
 
+### Phase 13 — Required reusable connectors and data ingestion
+
+Status: required, planned; added 2027-01-01 at the project owner's request.
+The [connector and ingestion delivery plan](docs/connectors-ingestion-project-plan.md)
+defines contracts, reference adapters, dependencies and technical acceptance.
+Platform/data engineering coordinates; identity/security, source/data owners,
+developer experience and operations own their respective gates. Name assignees
+before implementation. Reuse P5/P8 dataset/publication/state/lineage controls,
+P9 environment/run APIs, P11 scoped integrations and P12 setup/scheduling UX.
+Current implementation and historical acceptance remain database-only; this
+phase expands required scope without claiming delivered connections.
+
+- **P13.1 / CONN-001 — Shared connector contract.** Deliver a versioned protocol,
+  reviewed registry, explicit capabilities, environment/project-bound connection
+  profiles, dataset mappings and sync specifications. Keep upstream SDK/dialect
+  details in adapters; preserve existing database readers and consumer code.
+- **P13.2 / CONN-002 — Authentication and authority.** Reuse runtime secret stores;
+  add scoped API-key/bearer, OAuth2 consent/refresh/revoke and qualified warehouse
+  authentication. Separate user/workload, source-read/destination-write and external
+  mutation grants; test expiry, concurrent refresh, isolation and redaction.
+- **P13.3 / CONN-003 — Resumable ingestion engine.** Provide bounded pagination,
+  shared rate limits, safe retries, full/incremental sync, backfill, durable
+  checkpoints/leases, deterministic deduplication, correction/deletion handling,
+  quarantine and immutable publication before checkpoint advancement.
+- **P13.4 / CONN-004 — Reference SaaS adapters.** Qualify GitHub metadata and Slack
+  authorized-content ingestion through the shared runtime; publish an adapter
+  authoring/conformance guide. Reuse TEAM broker/library/notification authority;
+  an ingestion connection does not grant external write or message authority.
+- **P13.5 / CONN-005 — Direct market-data vendor ingestion.** Implement licensed
+  historical API/SDK/bulk acquisition and streaming feeds without requiring an
+  upstream database. Qualify named vendor(s), entitlement checks, source/time/
+  revision semantics, corrections, backfill and stream-gap recovery. Publish
+  governed datasets and preserve point-in-time research correctness.
+- **P13.6 / CONN-006 — Snowflake and other warehouse ingestion.** Deliver Snowflake
+  first, followed by BigQuery, Redshift and Databricks SQL. Each supports approved
+  discovery/query and materialized full/incremental ingestion or explicit snapshot
+  reconciliation, bounded extraction, type mappings, cancellation, provenance,
+  query/compute/egress limits and safe staging/cleanup where applicable.
+- **P13.7 / CONN-007 — Common user and scheduling workflows.** Provide authorized
+  connection discovery/test/preview and ingest plan/run/status/cancel/backfill/
+  reconcile through CLI/API/Python/notebooks and scheduled batch. Reuse durable
+  run IDs, production workload approval and dataset-ready events. Hub integration
+  consumes the same APIs and is not required to start backend delivery.
+- **P13.8 / CONN-008 — Qualification and operations.** Retain real-source adapter
+  evidence, affected compute-provider/client compatibility, auth/state recovery,
+  quota/freshness/lag/cost monitoring and upgrade/rollback runbooks. Source outage
+  never causes silent substitution or a successful incomplete publication.
+
+Exit: every reference adapter in the detailed plan independently passes auth,
+access-denial, ingestion/publication, cost and recovery checks; existing database
+conformance still passes. All declared source/provider/client cells have evidence
+or remain explicitly unsupported during staged delivery. New paths stay disabled
+until qualified. P13 is required for full completion and may proceed alongside
+P8–P12. No pilot duration or production deployment is authorized by this plan edit.
+
 ## 7. Verification matrix
 
 | Layer | Pull request | Staging | Production/drill |
@@ -1543,6 +1622,9 @@ neither a complete frontend nor full expanded provider parity is a serial prereq
 | Agent and self-service authority | capability/revision/repository scopes, approved membership requests and disclosure limits | actual harness/notebook/run/PR connection; expired/revoked/cross-user/environment/model-disclosure denials | directory/broker outage, session revoke, recovery reconciliation and supported adapter matrix |
 | Knowledge, discussion and delivery | version-bound annotations/citations, content permissions, event/idempotency/retention | authorized search/agent retrieval, document faults and delivery-after-revoke denial | bounded ingestion/queues, restore/index rebuild, replay without duplicate or unauthorized notification |
 | Usability, scheduling and efficiency | CLI/output/config contracts, onboarding/tool consistency, DAG/schedule schemas and CI dependency classifier | installed startup/client/dev-Airflow/run/dashboard flows, current-grant/native-UI denial and measured startup/input/cache baselines | scoped restore/reconnect, reviewed schedule/image promotion, rollback and complete affected/release qualification without false passing skips |
+| Reusable SaaS connectors | registry/capability/auth schemas, pagination/rate/retry/state contracts and database compatibility | real GitHub/Slack reads and sync, token refresh/revoke, scoped discovery/sample, duplicate/deletion/cursor and crash/replay tests | current-grant enforcement, credential/state restore, quota/cost alerts and SDK upgrade/rollback |
+| Vendor market-data ingestion | entitlement, canonical schema, source-time/revision, publication and point-in-time contracts | real named-vendor historical/bulk/stream acquisition, corrections, backfill, gap detection/reconciliation and incomplete-result denial | licensed source/provider acceptance, lag/gap/quality alerts, outage/recovery and reproducible dataset replay |
+| Warehouse ingestion | portable reads plus materialization/type/snapshot/cursor/limit contracts | independently exercise Snowflake, BigQuery, Redshift and Databricks SQL auth, full/incremental-or-reconciled extraction, cancellation and staging cleanup | per-source/provider evidence, source-change consistency, bounded compute/egress, credential/state recovery and replay |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1601,6 +1683,7 @@ reproducible build
   -> macOS/Windows/Linux lifecycle and architecture acceptance (P10)
   -> flexible project / knowledge / agent / optional review capabilities (P11)
   -> usable terminal/client/scheduler workflows + measured efficiency (P12)
+  -> reusable SaaS + direct vendor + warehouse ingestion acceptance (P13)
   -> independent expanded AWS/Azure qualification + full project completion
 ```
 
@@ -1615,6 +1698,10 @@ Its integrations depend on their qualified runtime/editor/client controls;
 phase numbers do not require all frontend and provider work to run serially.
 P12 setup/CLI fixes and scheduling/performance/CI foundations can start alongside
 these phases, integrating against qualified contracts without waiting for the hub UI.
+P13 connector/auth/state foundations can start alongside P8–P12. Qualify one SaaS
+source, direct vendor ingestion and Snowflake before extending the shared framework
+to the other required sources; adapter and affected compute-provider gates remain
+independent. Reuse dataset, identity, provenance and run controls once.
 
 Create the first work items in this order:
 
@@ -1643,7 +1730,8 @@ Create the first work items in this order:
     result contracts, capability discovery, dataset mappings, and connection/
     authentication profiles; deliver local and cloud database adapters passing
     the same conformance suite with unchanged consumer code. All raw and derived
-    market data remains database-backed; vendor acquisition stays upstream.
+    market data in this original implementation remains database-backed. P13 adds
+    separately qualified direct vendor acquisition and SaaS/warehouse ingestion.
 17. `JPR-017` — bake and validate `amazon-efs-utils` in the AWS notebook machine
     image; test multi-host sharing, cross-environment denial/allow, missing-mount
     failure, and EFS backup recovery. **Implementation complete locally:** pinned
@@ -1691,6 +1779,11 @@ Create the first work items in this order:
     diagnostic/CLI/documentation and continuity improvements under P12, including
     AF-001–006's optional Airflow development and console/hub integration. Measure
     startup, input/cache and CI behavior; preserve existing authority/release checks.
+30. `CONN-001`–`CONN-008` — deliver the shared SaaS connector/authentication/runtime
+    layer, GitHub/Slack reference adapters, direct market-data vendor historical/
+    bulk/stream ingestion, and Snowflake/BigQuery/Redshift/Databricks SQL query and
+    materialized ingestion under P13. Qualify each source, publication/recovery,
+    entitlement/cost limits and common CLI/notebook/scheduling workflows.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1705,6 +1798,10 @@ storage, secret, and recovery foundations.
 | Promotion bot can self-deploy | Bot opens PR only; rulesets, CODEOWNERS, protected environment, and human approval prevent merge or deployment bypass |
 | Shared workflow leaks private implementation through logs | Restrict allowed callers, prohibit outside-collaborator callers unless reviewed, minimize outputs, and test log redaction |
 | Database data/availability contract remains undefined | Approve schemas, access, query limits, consistency, freshness, correction and recovery semantics; test no vendor fallback |
+| Generic connectors hide source semantics or expand authority | Explicit capabilities, source-specific contracts, current-grant checks and separate read/ingest/write scopes; qualify every adapter independently |
+| Vendor ingestion violates entitlement or point-in-time correctness | Licensed source profiles, bounded approved transport, source publication/revision fields, correction history and governed dataset publication |
+| Warehouse extraction is incomplete, inconsistent or unexpectedly expensive | Snapshot/watermark contract or explicit reconciliation, bounded partitions/queries/compute/egress, idempotent publication, cancellation and staging cleanup |
+| SaaS refresh or checkpoint recovery leaks access or skips data | Protected scoped token state, refresh coordination/revocation, durable fenced checkpoints and publication-before-advance crash/replay tests |
 | Database consumer loses or duplicates data on process/host failure | Durable checkpoints, idempotent processing, commit boundaries, ordering, and reconciliation |
 | Airflow metadata credential leaks through `.env` | Runtime secret fetch with attached identity; scan hosts and deployment artifacts |
 | SSH deployment partially updates roles | Digest manifest, health-gated role convergence, status command, and rollback |
@@ -1729,6 +1826,8 @@ The production release should leave behind:
 - Terraform bootstrap, live environments, reviewed plans, and drift reports;
 - a signed image digest, SBOM, provenance, vulnerability report, and promotion record;
 - data contracts, adapter contract tests, lineage and data-quality evidence;
+- connector/capability schemas, authorized connection inventory, and per-source
+  SaaS/vendor/warehouse ingestion, entitlement, cost and recovery evidence (P13);
 - a research-project template, notebook policy, run-manifest schema, dataset catalog,
   and at least one independently reproduced published result;
 - qualified Jupyter/Marimo workflows, MLflow and OpenLineage restoration/reconciliation,
@@ -1962,8 +2061,10 @@ qualification ADRs and the P10 support/dependency/arm64 feasibility spike. P10 r
 features and counts only incremental OS portability and qualification work.
 These historical figures exclude P11. The selected agent-authoring/GitHub broker
 requirements are now required under TEAM-003 and estimated below; the rest of the
-older Mos/SaaS proposals, domain-model redesign and unlisted infrastructure
-platforms remain outside scope. The separate 30-day operating review adds elapsed
+older Mos proposal, domain-model redesign and unlisted infrastructure platforms
+remain outside scope. The 2027-01-01 P13 amendment separately adopts reusable SaaS,
+direct market-data vendor and warehouse ingestion; those new requirements are
+excluded from these historical figures. The separate 30-day operating review adds elapsed
 time; the two five-day editor/dashboard pilots were withdrawn on December 28.
 Technical qualification and explicit owner acceptance remain required. Engineering
 attention for setup, review and fixes is included rather than billing waiting hours.
@@ -1997,3 +2098,9 @@ P12 / UX-001–012 (including AF-001–006) has no approved incremental estimate
 Re-estimate after interface/authentication, optional local Airflow and performance/
 CI dependency spikes. Count existing IDE/XPL/TEAM/DASH/REX foundations once; do not
 add unpriced work to stale historical totals and present a current completion forecast.
+
+P13 / CONN-001–008 has no approved incremental estimate yet. Re-estimate after
+connector/authentication, licensed vendor transport and warehouse snapshot/cost
+spikes, with identified source accounts and qualification fixtures. Count shared
+P5/P8/P9/P11/P12 foundations once and price each reference adapter's real-source
+qualification separately; historical totals are not a current completion forecast.

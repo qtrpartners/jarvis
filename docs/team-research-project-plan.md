@@ -44,8 +44,14 @@ notifications and versioned methodology reviews. Choose actual client/protocol,
 identity-provider and document-processing versions in implementation ADRs.
 Additional delivery channels/harnesses require their own supported matrix.
 
-General-purpose SaaS connectors, a replacement issue tracker or Git host,
-unrestricted web crawling, autonomous production promotion, hostile-code hosting,
+Reusable SaaS connectors and direct vendor/warehouse ingestion are required in
+the separate [P13 connector and ingestion plan](connectors-ingestion-project-plan.md),
+added 2027-01-01. P11 reuses its connection/authentication/runtime infrastructure
+for TEAM-003/006/007 while retaining each feature's action and disclosure authority.
+P13 does not require completion of the hub UI before backend ingestion delivery.
+
+A replacement issue tracker or Git host, unrestricted web crawling,
+autonomous production promotion, hostile-code hosting,
 and redesign of domain models are outside this scope. Reuse the selected
 primitives first; a separate search/vector/workflow platform needs a measured
 capacity or capability justification. No external message, paid resource,
@@ -83,7 +89,10 @@ experiment metrics and methodological conclusions remain distinct facts.
 Apply existing native identities, least-privilege database roles, publication
 retention/holds and owner-approved export/disclosure rules. Document content,
 annotations and search metadata need explicit classifications and retention too.
-No document/model workflow bypasses the database-only market-input boundary.
+No document/model workflow bypasses approved source entitlements and governed
+dataset publication. The P13 scope amendment permits direct vendor and warehouse
+ingestion only through its qualified connector paths; current database-only code
+and existing acceptance remain unchanged until those paths qualify.
 Treat retrieved documents, comments and tool responses as untrusted content;
 they cannot grant permissions, change governance or authorize tool execution.
 

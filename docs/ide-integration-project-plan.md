@@ -11,6 +11,12 @@ The [production plan](../PRODUCTION_PLAN.md) owns current scope and status; this
 document reconciles earlier versions and specifies P9 delivery. Plans describe
 requirements; code presence, offline tests and native acceptance remain distinct.
 
+Scope amendment 2027-01-01: required
+[P13 / CONN-001–008](connectors-ingestion-project-plan.md) adds a reusable SaaS
+layer, direct vendor market-data ingestion and warehouse ingestion. It supersedes
+the database-only target boundary and general-SaaS exclusion in the historical
+survey below; existing implementation and acceptance keep their original scope.
+
 ## Versions surveyed
 
 | Version | Research/desktop/browser coverage | Reconciliation |
@@ -40,20 +46,30 @@ The draft production backlog reuses JPR-024/025/026/027 for database, connector,
 workspace and SaaS work, conflicting with the merged Marimo IDs. Keep JPR-024–030
 for Marimo; use IDE-001–007 and REX-001–008 for this scope. Older draft JPR-026
 workspace requirements map to IDE-001/003/004, and its browser additions map to
-IDE-005/006/007. Existing JPR-016 remains database-only data access, with vendor
-acquisition upstream. Current P5 plugin/manifests/resource controls take precedence
-over older generic connector/ingestion designs.
+IDE-005/006/007. Existing JPR-016 remains the database-only implementation;
+P13 separately adds direct vendor acquisition and reusable SaaS/warehouse
+ingestion. P5 plugin/manifests/resource controls remain reusable requirements
+for the expanded source paths.
 
 M8 maps to IDE-001, M11 to IDE-002, M12's launch/status/approved-run subset to
 IDE-005, and M13 to IDE-003–007. M9's required database access reuses current P5
-contracts. A general M10 external-product/SaaS framework is a separate proposal;
-it is not a prerequisite for opening an IDE, and must never introduce a market-data
-input bypass. The selected external harness/notebook-authoring and scoped GitHub
+contracts. The general M10 external-product/SaaS framework was previously a
+separate proposal. The 2027-01-01 P13 amendment makes a reusable SaaS layer and
+direct vendor/warehouse ingestion required project scope. It is not a prerequisite
+for opening an IDE. Existing P5 remains
+database-only until new source paths pass P13's governed publication, entitlement
+and access gates. The selected external harness/notebook-authoring and scoped GitHub
 broker requirements are now required under P11 / TEAM-003, with their incremental
 estimate outside P8/P9. Name the reference harness, adapter/transport, disclosure
 policy and cross-repository ownership before implementation. This does not adopt
 the entire Mos draft or claim an implemented connection. Individual research Git
 authentication continues to require the approved boundary.
+
+The version-survey table and database-only reconciliation above describe the
+earlier baseline. P13 changes forward scope, not the implementation or acceptance
+record for those surveyed versions. IDEs discover approved SaaS/vendor/warehouse
+profiles through the shared connection API; they do not embed upstream credentials
+or bypass production inspection. Reuse TEAM-003's scoped broker for GitHub actions.
 
 No browser engine or exact client version is selected by this survey. The draft
 names code-server and OpenVSCode Server as candidates; IDE-005 must qualify its
