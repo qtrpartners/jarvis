@@ -77,6 +77,14 @@ passing runs still execute all 135 cases. Other hosts retain their complete suit
 and 15-minute limit. Native DACL verification and every client/installer assertion
 remain enabled. Results of the separated native jobs are recorded on the PR.
 
+The complete 35-case Windows notebook group also exceeded its serial 30-minute
+budget. It now runs in four complementary groups (routing, failures, opening and
+context), with a catch-all context selector for future cases. Actual collection
+must prove disjoint coverage of all 35 cases; the existing 100-case host job and
+the installed-wheel check remain separate. Every native DACL check is retained,
+and every job keeps its 30-minute bound. This is test scheduling, not a reduction
+of the supported behavior or security assertions.
+
 A subsequent fixture audit found that the notebook unit tests replaced the
 process-wide `time.sleep`. A regression assertion reproduced this clock leak.
 The fixture now supplies a notebook-only clock with the real monotonic clock and

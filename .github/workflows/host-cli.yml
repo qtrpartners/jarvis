@@ -73,7 +73,19 @@ jobs:
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py
   windows-notebooks:
-    name: Windows notebook authority and readiness
+    name: Windows notebook authority (${{ matrix.slice }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slice: routing
+            selector: 'redirect'
+          - slice: failures
+            selector: '(denial or oversized or transient or bounded or policy_change) and not redirect'
+          - slice: opening
+            selector: '(headless_open or first_client_start or browser_open_receives or no_browser_returns or browser_failure or real_http) and not (redirect or denial or oversized or transient or bounded or policy_change)'
+          - slice: context
+            selector: 'not (redirect or denial or oversized or transient or bounded or policy_change or headless_open or first_client_start or browser_open_receives or no_browser_returns or browser_failure or real_http)'
     runs-on: windows-2025
     timeout-minutes: 30
     env:
@@ -88,6 +100,6 @@ jobs:
           version: 0.13.4
           python-version: '3.12'
       - run: uv sync --frozen --extra dev
-      # Keep every real DACL check, while isolating the new cases from the
-      # established host/installer suite. A failure publishes its log promptly.
-      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host/test_notebook_open.py tests/test_host/test_notebook_transport.py
+      # Keep every real DACL check. The selectors partition the entire module,
+      # including a catch-all for new cases, without serializing all native ACL work.
+      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host/test_notebook_open.py tests/test_host/test_notebook_transport.py -k "${{ matrix.selector }}"
