@@ -166,6 +166,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Terminal-first environment startup plan](docs/terminal-start-project-plan.md) (planned; one-command start/resume and client opening)
 - [Usability and efficiency survey/delivery plan](docs/usability-efficiency-project-plan.md) (P12 / UX-001–012; required, planned)
+- [Measured research performance plan](docs/performance-efficiency-project-plan.md) (PERF-001–009; planned, benchmarking required)
 - [Airflow research and console/hub integration plan](docs/airflow-research-integration-project-plan.md) (AF-001–006; required, planned)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)
 - [Terraform provider guide](terraform/README.md)

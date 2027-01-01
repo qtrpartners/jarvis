@@ -120,6 +120,14 @@ API. Privileged operator interfaces retain separate explicit authority.
 
 ## Delivery order, decisions and operating limits
 
+[PERF-001–009](performance-efficiency-project-plan.md) extends AF with a qualified
+non-blocking remote wait/trigger lifecycle, bounded sweeps and stage-level timing
+and regression evidence. Reuse current dispatch/admission/output verification;
+do not merely flip a provider flag or relax remote concurrency limits. Preserve
+native attempts, timeout/cancel/retry, current authority and durable results when
+the scheduler or trigger/monitor restarts. Adapter support remains planned until
+qualified against the locked provider/runtime.
+
 Start AF-001 with a synthetic local fixture and AF-002/003's minimal script/shared
 research adapter. Add AF-004 readiness integration and AF-005's console panel/native
 UI using the same context/contracts, then qualify AF-006 promotion and recovery.

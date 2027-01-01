@@ -90,6 +90,13 @@ trusting execution overrides to change the machine.
 
 ## Admission and lifecycle
 
+The [performance plan](performance-efficiency-project-plan.md), PERF-005/007/008/009,
+adds measured sweep bounds, placement/sizing/thread advice, opt-in warm execution
+and native benchmark evidence over these profiles. Preserve existing approved
+targets, quotas, immutable charges and hardware support limits. Account for idle
+warm capacity and aggregate sweep exposure; neither feature grants extra quota
+or makes an unsupported accelerator/provider combination qualified.
+
 Existing CPU limits and retained daily charges remain in force. Opt in to managed
 admission with `managed: true` in `RP_RESOURCE_CONFIG`. Existing initialized
 ledgers need no new tables or runtime grants. The additional managed policy hash
