@@ -165,6 +165,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001–008; required, planned)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Terminal-first environment startup plan](docs/terminal-start-project-plan.md) (planned; one-command start/resume and client opening)
+- [Optional Tailscale access backend plan](docs/tailscale-access-project-plan.md) (TS-001–006; planned, qualification pending)
 - [Usability and efficiency survey/delivery plan](docs/usability-efficiency-project-plan.md) (P12 / UX-001–012; required, planned)
 - [Airflow research and console/hub integration plan](docs/airflow-research-integration-project-plan.md) (AF-001–006; required, planned)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)

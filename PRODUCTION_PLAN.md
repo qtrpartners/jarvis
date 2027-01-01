@@ -115,6 +115,14 @@ promotion. These cross-cutting requirements reuse P8–P11; they do not renumber
 the 27 research capabilities or prescribe a team research process. Implementation
 and performance acceptance are not claimed by adding these plans.
 
+The [optional Tailscale access plan](docs/tailscale-access-project-plan.md) adds
+TS-001–006 within the IDE/P10/P11/P12 access and usability contracts. Support
+private tailnet/Serve connections for terminals, console and workspaces, with
+integrated `jarvis` diagnostics and native reconnect/revocation qualification.
+Tailscale is optional to enable; network reachability never replaces environment,
+application or data permissions. Funnel/public exposure is outside this private
+research contract. The backend is planned, not implemented or qualified.
+
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
 define native CLI, Linux-container runtime, CPU architecture, setup, filesystem,
@@ -1509,6 +1517,13 @@ shared P8–P11 implementation once.
   and scoped reconnect/recovery/source-sync without overwriting source conflicts
   or promising survival of unsaved process memory.
 
+The optional [Tailscale backend](docs/tailscale-access-project-plan.md), TS-001–006,
+extends UX-001/002/003/006/009/012 and IDE-004/005: explicit backend/context selection,
+private routes, separate network/application identity, connection diagnostics,
+reconnect/active-session revocation and native lifecycle/recovery. Keep qualified
+non-Tailscale paths independently usable and production restrictions unchanged.
+Do not enable Funnel or use a public fallback for private research services.
+
 Exit: declared capabilities and native boundaries pass their technical checks,
 confirmed CLI/documentation issues are corrected, and efficiency work retains
 baselines and explicit measured decisions. Missing evidence stays unknown. P12
@@ -1691,6 +1706,8 @@ Create the first work items in this order:
     diagnostic/CLI/documentation and continuity improvements under P12, including
     AF-001–006's optional Airflow development and console/hub integration. Measure
     startup, input/cache and CI behavior; preserve existing authority/release checks.
+    TS-001–006 qualifies the optional Tailscale private access backend, diagnostics
+    and reconnect/revocation over the same existing environment/application contracts.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1749,6 +1766,8 @@ The production release should leave behind:
 - packaged `jarvis` installers and tested onboarding/tool-version sources, safe
   diagnostics and run/publication histories, scoped development Airflow and
   console/hub integration, schedule promotion/recovery and measured efficiency decisions;
+- a qualified optional-access matrix, private Tailscale/Serve configuration and
+  scoped diagnostics, reconnect/revoke and recovery evidence for TS-001–006;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and

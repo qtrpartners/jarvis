@@ -153,6 +153,14 @@ uv run ctl ide open --ide browser --mode inspect
 
 ## Isolation, identity and operations
 
+TS-001–006's [optional Tailscale backend](tailscale-access-project-plan.md)
+qualifies terminal, console and workspace connections alongside existing access
+paths. Trusted project/environment endpoints, individual application identity,
+native grants and production restrictions remain enforced after tailnet access.
+Use private tailnet/Serve routes; no Funnel or public fallback. Qualify client/
+gateway support, HTTP/WebSocket/terminal reconnect, stale/copied routes and
+active-session revocation rather than assuming network membership supplies access.
+
 Provision per-user disposable workspace backends separately from console read/run
 identities. Reuse REX-006's tenancy primitives, but qualify each editor's process
 and extension behavior. Give each user short-lived scoped identity and isolated

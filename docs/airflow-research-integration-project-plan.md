@@ -101,6 +101,13 @@ access. Keep provider/state administration and arbitrary secret/connection editi
 outside the researcher's surface. An unavailable or unconfigured scheduler must
 show explicit status rather than a misleading successful link.
 
+Where selected and qualified, TS-001–006's
+[optional Tailscale backend](tailscale-access-project-plan.md) supplies private
+tailnet/Serve access to this console/native-UI route. Keep native DAG permissions
+and Jarvis environment/action policy separate from network reachability; no
+Funnel/public route or transport identity may bypass those controls. Include
+active HTTP/WebSocket reconnect/revocation in the supported adapter's qualification.
+
 Where console controls use Airflow APIs, use the supported pinned API contract
 and scoped identity/capabilities; recheck authority for each action. Shared
 controller credentials must not turn the console into an unrestricted proxy.

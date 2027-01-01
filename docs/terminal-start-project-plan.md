@@ -66,6 +66,14 @@ use; never implicitly select production or reuse a last-used production target.
 Local startup is a first-class option and requires no cloud account when using
 approved local fixtures. Remote-only use must not require local Docker.
 
+The [Tailscale access plan](tailscale-access-project-plan.md) adds an optional
+supported remote-access backend through TS-001–006. Resolve it from explicit
+trusted context alongside qualified SSH/IAP alternatives and show the chosen
+backend/environment. Integrate transport/login/DNS/TLS/endpoint versus application
+denials into `jarvis` diagnostics; qualify reconnect and active-session revoke.
+Use private tailnet/Serve access, never Funnel/public fallback. The local Bash
+launcher does not implement this backend or new configuration flags.
+
 An explicit environment argument wins over the per-project development default.
 Resolve project context from an explicit `--project`, a reviewed repository
 manifest, or the user's configured project. If it remains ambiguous, show a short
