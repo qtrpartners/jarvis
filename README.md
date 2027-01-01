@@ -56,6 +56,19 @@ flow, storage conventions, and the provider comparison.
 
 ## Quick start
 
+For a local research terminal, with Docker running in Linux-container mode:
+
+```bash
+./jarvis
+```
+
+The launcher builds the image on first use and reuses it afterward. Files under
+`/data/notebooks` persist in the `jarvis-work` Docker volume. Type `exit` to end
+the session; use `./jarvis --rebuild` after changing runtime code or dependencies.
+This local convenience works in macOS/Linux shells and WSL with Docker integration.
+The installed production command and managed local/remote startup remain required
+deliverables in the [terminal startup plan](docs/terminal-start-project-plan.md).
+
 Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Docker with
 Compose v2, and Git.
 

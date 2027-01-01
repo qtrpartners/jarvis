@@ -70,6 +70,12 @@ workspace and attaching a shell. One-time setup and sign-in establish defaults;
 `--open` can select Jupyter, Marimo or an IDE. Deliver through IDE-001/003/004 and
 XPL-002/003/006 without requiring the console or project hub. These interfaces
 remain planned. Existing environment, identity and production restrictions apply.
+The production version must expose an installed `jarvis` command that defaults
+to this startup flow and reuses the same backend as `ctl start`. Release delivery
+includes first-run setup, managed runtime identity and qualified client opening;
+the local repository launcher is an interim convenience, not IDE completion.
+Use `jarvis dev`, `jarvis stage` or `jarvis prod` for explicit target selection;
+production retains its inspection-only boundary and defaults remain development.
 
 Use one visible context for environment and group, mapping development/testing/
 production to the existing dev/stage/prod roots. Persist selection atomically in

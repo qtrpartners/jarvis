@@ -5,6 +5,17 @@ interface, not installed functionality. The [production plan](../PRODUCTION_PLAN
 owns delivery under IDE-001/003/004 and XPL-002/003/006. Preserve those work IDs;
 this adds a simple entry point over their workspace/runtime contracts.
 
+## Available local shortcut
+
+The interim repository launcher `./jarvis` starts a local development terminal,
+building `jarvis:local` on first use and reusing it afterward. Saved files under
+`/data/notebooks` persist in the `jarvis-work` Docker volume; process memory does
+not survive exit. Use `./jarvis --rebuild` for an explicit image refresh or
+`./jarvis -- COMMAND` for a noninteractive command. It works in macOS/Linux
+shells and WSL with Docker integration; native PowerShell is not implemented by
+this Bash launcher. See [local setup](getting-started.md) for an optional
+user-local `jarvis` link. The managed interfaces below remain planned.
+
 ## User experience
 
 After one-time setup, one command starts or resumes an authorized environment
@@ -112,6 +123,68 @@ exit codes correctly; Ctrl+C, connection failures and interrupted creation have
 bounded, idempotent cleanup without deleting retained work.
 
 ## Integration and delivery priority
+
+### Required production-release command — added 2027-01-01
+
+Ship an installed `jarvis` executable as the primary user-facing terminal entry
+point in the production version of the software. With no arguments, it invokes
+the managed development startup flow described above. Keep `ctl start` as the
+explicit controller interface over the same implementation. The published command
+must work from any directory without a Jarvis checkout, shell alias, symlink to
+a development worktree, hand-written configuration or manual Docker commands.
+
+Environment selection is a first-class, explicit interface:
+
+```text
+jarvis                    # configured development workspace
+jarvis dev                # development
+jarvis stage              # staging/testing
+jarvis prod               # authorized production inspection view
+jarvis stage --open marimo # open an allowed staging client in that context
+```
+
+Accept `development`, `staging`/`testing` and `production` as aliases for the
+existing `dev`, `stage` and `prod` roots. Remember the selected project and allowed
+development defaults, but a bare `jarvis` must never inherit production from the
+last command. An explicit selector applies to that invocation/connection, not
+to other open shells. Display the environment prominently in the terminal/client.
+Resolve its exact provider/account, approved image, source, data grants and
+workspace policy before creating or attaching resources. Selecting an environment
+must never be implemented by changing only `RP_ENV` inside an existing session.
+Unknown, unconfigured or unauthorized targets fail with actionable guidance;
+do not silently fall back to development or a different account. Production
+requests open only the authorized inspection surface and approved-run controls.
+
+Provide a versioned supported installer, first-run setup/authentication, upgrade,
+rollback and removal through XPL-002. Local mode uses a qualified Linux container
+runtime; remote-only mode needs no local Docker daemon. Ordinary release startup
+resolves and verifies the compatible approved runtime image by immutable digest;
+it does not build from a user's checkout or silently upgrade an existing runtime.
+Developer rebuilds remain an explicit development-only operation. The installed
+CLI and runtime expose their versions and compatibility, with actionable recovery
+when a release, image, network connection or prerequisite is unavailable.
+
+Support the same project/environment identity in terminal, Jupyter, Marimo and
+qualified IDE clients. Preserve per-user workspace ownership, saved work, scoped
+data access and bounded lifecycle/cost policy. "Production version" describes the
+released product: its default workspace is still development. A production target
+retains inspection-only access and cannot open an arbitrary production shell.
+
+IDE-001/003/004 and XPL-002/003/006 own this deliverable; XPL-007/008 and IDE-007
+verify the released artifacts and supported platform/integration matrix. Release
+verification must use a clean user account and installed package outside the
+source tree: one command starts the configured workspace, subsequent starts reuse
+compatible retained work, and client opens, sign-in renewal, stop, interruption,
+upgrade and rollback preserve the declared identities and saved files. Cover
+supported macOS, Linux, PowerShell and WSL paths using the existing P10 matrix.
+No team workflow or research-method acceptance scenario is added.
+
+This is a required production-release deliverable, not a post-release convenience.
+The repository's `./jarvis` local Docker launcher is an interim implementation:
+it builds/reuses `jarvis:local`, opens a fresh local session and persists files in
+the `jarvis-work` volume. It does not implement managed session resume, release
+packaging, authentication, remote workspaces or the production boundary. Its
+presence or a successful local shell must not close the release deliverable.
 
 Expose this as the primary terminal entry point in IDE-001/004. Preserve current
 `ctl shell`, `ctl status`, `ctl doctor` and run interfaces during migration;

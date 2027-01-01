@@ -316,8 +316,9 @@ Jarvis is production-ready on GCP only when all of the following are true:
   access, recovery and operating gates; items 20–27 are delivered with P11's
   technical authority, integrity and recovery verification. P11 does not require
   teams to follow a research sequence or obtain methodology acceptance.
-- **Workspace-complete:** required local desktop and browser IDE paths pass P9,
-  including individual isolation and enforced production inspection boundaries.
+- **Workspace-complete:** the installed production-release `jarvis` command and
+  required local desktop/browser IDE paths pass P9/P10, including source-independent
+  setup, individual isolation and enforced production inspection boundaries.
 
 Research/workspace completion extends the baseline scope from 2026-12-22, with
 the P11 flexible capabilities required as of 2026-12-29. Earlier single-user and
@@ -1303,6 +1304,18 @@ defines defaults, local/remote selection, authentication, reuse, stop, diagnosti
 and automation. Implement through IDE-001/003/004 and XPL-002/003/006 without
 waiting for the console or project hub. This interface is required and planned;
 production remains inspection-only and existing command semantics are preserved.
+
+Production-release requirement 2027-01-01: ship an installed `jarvis` command
+that defaults to this development startup flow, with `ctl start` as the explicit
+controller interface. Support explicit `jarvis dev`, `jarvis stage` and
+`jarvis prod` selection; production opens its authorized inspection surface,
+and a bare command never inherits production from a prior session.
+A versioned installer, first-run setup/authentication,
+approved digest-pinned runtime, update/rollback and native-platform support must
+work outside the source tree without manual Docker commands. IDE-001/003/004 and
+XPL-002/003/006 deliver it; IDE-007 and XPL-007/008 verify released artifacts.
+The repository local launcher is interim and cannot close this release requirement.
+See [production terminal delivery](docs/terminal-start-project-plan.md#required-production-release-command--added-2027-01-01).
 
 - **P9.1 / IDE-001 — Environment and workspace contract.** Add atomic `ctl env`
   selection for development/testing/production and a versioned workspace manifest
