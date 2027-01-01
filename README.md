@@ -56,6 +56,11 @@ flow, storage conventions, and the provider comparison.
 
 ## Quick start
 
+The installed terminal interface is now available as `jarvis` and `ctl start`.
+Use the [installed startup guide](docs/terminal-start.md) for the reviewed
+wheel/constraints installation, target setup, private login, reconnect/stop and
+production inspection. Platform/release qualification limits remain explicit.
+
 For a local research terminal, with Docker running in Linux-container mode:
 
 ```bash
@@ -66,8 +71,8 @@ The launcher builds the image on first use and reuses it afterward. Files under
 `/data/notebooks` persist in the `jarvis-work` Docker volume. Type `exit` to end
 the session; use `./jarvis --rebuild` after changing runtime code or dependencies.
 This local convenience works in macOS/Linux shells and WSL with Docker integration.
-The installed production command and managed local/remote startup remain required
-deliverables in the [terminal startup plan](docs/terminal-start-project-plan.md).
+Full release qualification and additional startup/client capabilities remain
+required in the [terminal startup plan](docs/terminal-start-project-plan.md).
 
 Follow [Getting started](docs/getting-started.md) to run the synthetic
 first-result example, inspect its expected metrics and retain the result.

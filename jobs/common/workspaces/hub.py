@@ -269,6 +269,21 @@ class WorkspaceHandler(APIHandler):
                 "profile": p.profile.profile,
                 "sessions": sessions,
                 "checkpoint": latest,
+                "context": {
+                    "schema_version": 1,
+                    "hub": p.hub,
+                    "project": p.project,
+                    "environment": p.environment,
+                    "provider": p.profile.cloud,
+                    "profile": p.profile.profile,
+                    "image": p.image,
+                    "policy_fingerprint": policy_hash(p),
+                },
+                "server": {
+                    "ready": self.users[actor].spawner.ready,
+                    "pending": bool(self.users[actor].spawner.pending),
+                    "url": self.users[actor].url,
+                },
             }
         )
 

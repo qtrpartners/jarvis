@@ -73,6 +73,15 @@ jobs:
             --tmpfs /data/notebooks:rw,uid=50000,gid=50000,mode=0700 \
             profile:ci python /app/examples/notebook-runtime/first_result.py \
             --output /data/notebooks/first-result > .runtime/profile-evidence/first-result.json
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        with: {version: '0.13.4', python-version: '3.12'}
+      - name: Qualify the owned local terminal startup lifecycle
+        if: matrix.cloud == 'gcp' && matrix.profile == 'core'
+        run: |
+          uv sync --frozen --extra dev
+          image_id=$(docker image inspect --format '{{.Id}}' profile:ci)
+          uv run --frozen python scripts/check_local_startup.py --image "$image_id" --identity .runtime/profile-evidence/runtime-profile.json
       - name: Smoke all workload roles
         env:
           CLOUD: ${{ matrix.cloud }}

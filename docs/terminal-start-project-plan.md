@@ -5,6 +5,16 @@ interface, not installed functionality. The [production plan](../PRODUCTION_PLAN
 owns delivery under IDE-001/003/004 and XPL-002/003/006. Preserve those work IDs;
 this adds a simple entry point over their workspace/runtime contracts.
 
+Implementation update (2027-01-01): the first bounded installed slice adds
+`jarvis`, `ctl start/setup/login/stop`, private target/context configuration,
+local retained development containers, existing Hub lifecycle/terminal access,
+human/JSON diagnostics and read-only production inspection. See
+[the implemented interface](terminal-start.md) and
+[verification record](packaged-start-verification.md). The remaining target
+requirements below, including broader identity discovery, editor opening,
+release distribution and complete native/provider qualification, remain required;
+this slice does not close all IDE/XPL or P12 delivery.
+
 ## Available local shortcut
 
 The interim repository launcher `./jarvis` starts a local development terminal,

@@ -1475,9 +1475,17 @@ shared P8–P11 implementation once.
 
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
+  The first bounded installed startup slice implements those entry points,
+  retained local development and current Hub lifecycle access; see
+  [the interface](docs/terminal-start.md) and
+  [verification record](docs/packaged-start-verification.md). Full release/matrix
+  qualification and additional client adapters remain required.
 - **P12.2 / UX-002 — Guided setup and context.** Discover authorized projects,
   environments and data profiles; guide login/renewal and an offline synthetic
   example without requiring infrastructure administration or manual tokens.
+  Target-bundle setup, project selection and private validated Hub-token login
+  are implemented in the startup slice. Automated identity/profile discovery,
+  token-free renewal and OS keychain integration remain open.
 - **P12.3 / UX-003 — Clients and development scheduling.** Open qualified Jupyter,
   Marimo and IDE clients without manual tunnels. Deliver AF-001–006's optional
   development Airflow profile, project scheduling/preflight, input readiness,
@@ -1490,12 +1498,16 @@ shared P8–P11 implementation once.
   current versions, conflicts and stable URLs over existing publication controls.
 - **P12.6 / UX-006 — User diagnostics.** Identify setup, identity, permission,
   quota, endpoint, image and storage failures with safe codes and repair guidance.
+  `ctl start --doctor` provides read-only local/remote checks and safe human/JSON
+  errors for the first startup slice. Wider backend quota/storage diagnosis and
+  the full supported-boundary qualification remain required.
 - **P12.7 / UX-007 — Reliable CLI.** Correct legacy child exit propagation and
   validate generated-configuration projection; standardize help, human/structured
   output and optional completion without silently breaking machine interfaces.
   The independent legacy controller fix and opt-in completion are implemented;
-  see the [verification record](docs/ux007-ux008-verification.md). Packaged facade
-  output and supported-boundary qualification remain open.
+  see the [verification record](docs/ux007-ux008-verification.md). The installed
+  startup facade adds human/JSON output under UX-001; supported-boundary
+  qualification remains open.
 - **P12.8 / UX-008 — Tested onboarding/tool versions.** Separate user/contributor/
   operator paths, exercise a complete first-result example and use one reviewed
   source for documented installer/build/workflow versions.

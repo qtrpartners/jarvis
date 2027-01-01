@@ -1,5 +1,9 @@
 # Getting started: your first synthetic result
 
+For the installed `jarvis`/`ctl start` interface, use
+[Installed terminal startup](terminal-start.md). The checkout-dependent Docker
+shortcut and complete synthetic preview below remain available to contributors.
+
 This is the implemented local development path for macOS/Linux shells and WSL
 with Docker integration. Install Git and Docker in Linux-container mode, start
 Docker, and clone the authorized repository:

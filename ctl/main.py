@@ -25,6 +25,7 @@ from ctl.commands import (
 from ctl.dashboard import app as dashboard_app
 from ctl.notebook_deploy import deployment_status
 from ctl.research.cli import app as research_app
+from ctl.startup import cli as startup
 from ctl.workspace import app as workspace_app
 
 # Register the protocol for explicit completion scripts while keeping the legacy
@@ -52,6 +53,10 @@ app.add_typer(configuration.app, name="config")
 app.command("logs")(logs.logs)
 app.command("shell")(shell.shell)
 app.command("completion")(completion.completion)
+app.command("start")(startup.start)
+app.command("setup")(startup.setup)
+app.command("login")(startup.login)
+app.command("stop")(startup.stop)
 app.command("run")(run.run)
 app.add_typer(research_app, name="research")
 app.add_typer(workspace_app, name="workspace")

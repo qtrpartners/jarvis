@@ -161,6 +161,13 @@ build, Linux-only CI result or browser login alone does not close P10.
 
 ### Native controller implementation — 2026-12-24
 
+Startup update (2027-01-01): the host wheel now installs `jarvis` and
+`ctl start/setup/login/stop` using checkout-independent private settings.
+See [the implemented interface](terminal-start.md) and
+[verification record](packaged-start-verification.md). Host CI now exercises the
+actual constrained wheel installer outside the checkout. New implementation and
+CI coverage do not establish missing native/platform observations or close P10.
+
 The default Python distribution now installs the host controller without Airflow,
 Marimo, JupyterLab or Linux provider operators. `runtime` installs the Linux
 workload stack; `gcp`, `aws` and `azure` include that stack for existing images.

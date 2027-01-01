@@ -1,8 +1,10 @@
 # Controller CLI behavior
 
 The implemented `ctl` command serves contributors/operators. The checkout's
-`./jarvis` command is the local development launcher; packaged startup and its
-human/`--json` facade remain [planned](terminal-start-project-plan.md).
+`./jarvis` command is the checkout-dependent local development launcher.
+The installed `jarvis`/`ctl start` interface now provides a separate human/JSON
+startup facade; see [Installed terminal startup](terminal-start.md) for the
+implemented slice and remaining qualification.
 
 `ctl shell local --tag <tag>`, `ctl shell notebook`, and
 `ctl logs notebook --no-follow` preserve the Docker/SSH exit code. Normal exit is

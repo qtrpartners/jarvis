@@ -758,6 +758,16 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
                         return value if value.get("ready") else None
 
                     servers[actor] = wait_for(server_ready)["full_url"]
+                    # The installed startup facade must validate this current
+                    # authority/context before any start or terminal request.
+                    startup = api.get(config.public_url + "/hub/api/workspaces").json()
+                    assert startup["username"] == user.username
+                    assert startup["context"]["schema_version"] == 1
+                    assert startup["context"]["project"] == config.project
+                    assert startup["context"]["environment"] == config.environment
+                    assert startup["context"]["hub"] == config.hub
+                    assert startup["server"]["ready"] is True
+                    assert startup["server"]["url"] == servers[actor]
                 page.goto(servers[actor] + "lab", wait_until="domcontentloaded")
                 page.wait_for_selector(".jp-LabShell", timeout=60000)
                 evidence["users"][actor] = {

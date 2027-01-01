@@ -39,6 +39,14 @@ test or a benchmark across providers. Potential speedups remain unmeasured.
 
 ### UX-001 — Finish the installed entry point
 
+Implementation update (2027-01-01): the first installed startup slice provides
+`jarvis`/`ctl start`, explicit safe context selection, owned local development
+and existing Hub start/reconnect/stop, production metadata inspection, and
+human/JSON output. See [Installed terminal startup](terminal-start.md) and
+[its verification record](packaged-start-verification.md). Remaining client,
+release-distribution and complete native/provider qualification requirements
+below are not closed by the first slice.
+
 The local `./jarvis` launcher is useful today, but a user-local symlink still
 depends on a source checkout. It is fixed to development, a local Docker context,
 the core/GCP runtime and a persistent Docker volume. It does not implement the
@@ -54,6 +62,13 @@ Evidence: [local launcher](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d2
 [production terminal requirements](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/docs/terminal-start-project-plan.md#required-production-release-command--added-2027-01-01).
 
 ### UX-002 — Replace manual configuration with guided discovery
+
+Implementation update (2027-01-01): startup includes target-bundle setup,
+private per-user/project defaults, repository project hints, explicit target
+selection and validated private Hub-token login. It requires no operator `.env`
+or infrastructure-admin access. Automated identity discovery/renewal and OS
+keychain integration remain separate required work; the first slice uses the
+existing supported Hub API-token authentication contract.
 
 Managed workspace requests currently require an `RP_WORKSPACE_URL` and a private
 `RP_WORKSPACE_TOKEN_FILE`. Declarative operator configuration requires applied
@@ -122,6 +137,11 @@ Evidence: [current owner workflow](https://github.com/qtrpartners/jarvis/blob/75
 
 ### UX-006 — Diagnose the user's failing layer
 
+Implementation update (2027-01-01): `ctl start --doctor` checks the selected local
+or remote startup layer, with typed safe codes/repair hints and human/JSON output.
+Administrative doctor interfaces remain unchanged. Additional native/backend
+quota/storage failure qualification remains required.
+
 The top-level doctor loads operator configuration and checks cloud hosts, release
 evidence, logs and database compatibility. Workspace doctor retrieves workspace
 status. Neither is a single local/remote startup diagnosis covering the user's
@@ -145,7 +165,8 @@ configuration and projects its allowlisted runtime settings into a private
 temporary file. Opt-in completion and failure/output contracts are documented in
 [Controller CLI behavior](controller-cli.md). See the
 [verification record](ux007-ux008-verification.md) for checks and qualification
-limits. The packaged facade's human/JSON contract remains in the startup slice.
+limits. The installed startup facade now supplies a human/JSON contract under
+the bounded UX-001 slice.
 
 Original survey finding: in an isolated invocation of the real legacy shell
 handler, a mocked
