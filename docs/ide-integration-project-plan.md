@@ -76,6 +76,11 @@ includes first-run setup, managed runtime identity and qualified client opening;
 the local repository launcher is an interim convenience, not IDE completion.
 Use `jarvis dev`, `jarvis stage` or `jarvis prod` for explicit target selection;
 production retains its inspection-only boundary and defaults remain development.
+P12's [usability plan](usability-efficiency-project-plan.md) integrates this work
+with setup/login, diagnostics, run/publication UX and continuity. Its
+[Airflow integration](airflow-research-integration-project-plan.md) adds optional
+development scheduling and an authorized console/hub Airflow section; use the
+same environment/project context and preserve native DAG/run authority.
 
 Use one visible context for environment and group, mapping development/testing/
 production to the existing dev/stage/prod roots. Persist selection atomically in

@@ -23,6 +23,10 @@ The production release must install a `jarvis` executable usable from any
 directory, with versioned installation/update/rollback and no source checkout
 or hand-written Docker command. Qualify the actual released package in the
 XPL-007/008 matrix; the interim repository launcher does not satisfy that gate.
+P12's [usability/efficiency plan](usability-efficiency-project-plan.md) reuses
+this support matrix for setup, diagnostics, client opening, optional local Airflow
+and work continuity. Its new interfaces need their own native checks; missing
+Docker/GUI/WSL observations remain unknown, not passing compatibility evidence.
 
 Users must be able to install, configure, build, run, inspect, stop, upgrade and
 recover Jarvis through the same documented CLI lifecycle on all three operating

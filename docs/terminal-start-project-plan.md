@@ -124,6 +124,13 @@ bounded, idempotent cleanup without deleting retained work.
 
 ## Integration and delivery priority
 
+P12 / UX-001–012's [usability plan](usability-efficiency-project-plan.md) maps
+this terminal interface to the broader setup, diagnostics, run and continuity
+work. [AF-001–006](airflow-research-integration-project-plan.md) adds an optional
+development Airflow profile, scheduling and console/hub integration over the same
+context. Default terminal startup does not start Airflow; notebook and IDE use
+remain independent of scheduling.
+
 ### Required production-release command — added 2027-01-01
 
 Ship an installed `jarvis` executable as the primary user-facing terminal entry
