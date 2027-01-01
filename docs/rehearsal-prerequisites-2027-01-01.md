@@ -1,6 +1,9 @@
 # Helper prerequisites and final cleanup verification
 
-Status: corrected preparation; no new paid phase approved or started.
+Status: approved and executed; failed during acknowledged-account readback before
+any VM or copied-host preparation. See the [actual failure and visibility
+correction](rehearsal-account-readiness-2027-01-01.md). The consumed approval
+grants no new start. The preparation below is retained as reviewed scope.
 
 The preceding [actual rehearsal](evidence/research/corrected-copy-rehearsal-failure-2027-01-01/ACTUAL-RESULT.md)
 passed both compact VM creates but failed before copied-host preparation because
