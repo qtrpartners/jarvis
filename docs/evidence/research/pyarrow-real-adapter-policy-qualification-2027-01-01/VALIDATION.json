@@ -1,0 +1,18 @@
+{
+  "actual_policy_readonly_replay": {
+    "actual_private_policy_receipts_replayed": 4,
+    "all_exact_permission_contents_verified": true,
+    "members_and_conditions_not_relaxed": true,
+    "mutation_or_retry": false,
+    "scope": "read-only replay of prior actual grants; not fresh IAM or runtime qualification"
+  },
+  "frozen_operator_helper": true,
+  "lease_tests_passed": 83,
+  "live_runtime_qualification": "NOT RUN",
+  "new_owner_grant": false,
+  "new_persisting_GCP_mutations": 0,
+  "operator_helper_fixture": "exact setup success with reordered members; permission-drift stops before job creation",
+  "ruff": "pass",
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
+  "source_tests_passed": 169
+}

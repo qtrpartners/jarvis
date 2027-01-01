@@ -1,0 +1,52 @@
+{
+  "GCP_mutations": 0,
+  "N1_hourly_quote_USD": "0.04749975",
+  "all_names_absent": true,
+  "batch_idle": true,
+  "checks_passing": 50,
+  "checks_total": 50,
+  "direct_price_reads": 4,
+  "full_4_CPU_110GiB_4_VM_headroom": true,
+  "new_task_key_unregistered": true,
+  "observed_at": "2027-01-01T01:02:16.060313+00:00",
+  "original_observed_at": "2027-01-01T01:02:13.715950+00:00",
+  "originals_unchanged_stopped": true,
+  "primary_identity_matches": true,
+  "private_preflight_sha256": "52a81aa49675fef233f9ae1cf65cd4dae8e6778c4e09e03b09f6fba65e2871db",
+  "prototype_schema": {
+    "accepted_HTTP": 200,
+    "comparison_excludes_only": [
+      "query.jobId",
+      "data.template.template.serviceAccount",
+      "data.labels.jarvis-forward"
+    ],
+    "fixture_omits_optional_service_account": true,
+    "future_identity_qualified": false,
+    "job_absent": true,
+    "mode": "retained-prototype-schema",
+    "no_adapter_executed": true,
+    "normalized_request_sha256": "d8b681edeed9e483681d4ffacc25c8e3533bae3068cfb001393e515cd1202821",
+    "observed_at": "2027-01-01T00:17:36.908461+00:00",
+    "private_absence_receipt_sha256": "35721aea78fb2915a2f5d8d7a56f57a96c68f52fde3a0719a66899a1c5ef512d",
+    "private_request_receipt_sha256": "8a7ba991ad247a032abb6e90a0f5dd96d01976bc59367ae9350f073279aa00f1",
+    "private_response_receipt_sha256": "9af9557113d03670776e761455b915a959a00317826d5370e7268c26a050149f",
+    "returned_operation_ephemeral": true,
+    "runtime_or_IAM_qualified": false,
+    "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764"
+  },
+  "refresh_before_acquisition": true,
+  "registry_preflight": {
+    "digest": "sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+    "immutable_reference_sha256": "004f4a1cf976da7dea11099ad6c49e2847f7de6f533aff2b203871d8ebbdc8c2",
+    "managed_agent_role_confirmed": true,
+    "managed_agent_sha256": "989ce3744d80e6cd8e7b5fb7b993393eb9ae8e9b15fdb4f659738bc7a4d97f14",
+    "managed_reader_preexisting": false,
+    "manifest_exists": true,
+    "new_repository_grants_applied": false,
+    "observed_at": "2027-01-01T01:02:11.665041+00:00",
+    "operator_exact_repository_permissions": true,
+    "publication_or_promotion_performed": false,
+    "runtime_or_pull_identity_qualified": false
+  },
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764"
+}

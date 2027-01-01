@@ -1,0 +1,68 @@
+{
+  "VM_starts": 7,
+  "all_50_exact_head_CI_passing_required": true,
+  "clean_boot_GiB": {
+    "control": 30,
+    "feed": 30,
+    "notebook": 30,
+    "watch": 20
+  },
+  "cleanup_before": "2027-01-01T03:30:00Z",
+  "corrected_policy_comparison": "normalize binding/member order; preserve exact permission, condition and audit content",
+  "create_window_seconds": 1200,
+  "cumulative_ceiling_increase": false,
+  "custom_permissions": {
+    "DiskRead": [
+      "compute.disks.get"
+    ],
+    "OpsRead": [
+      "compute.zoneOperations.get",
+      "compute.zoneOperations.list",
+      "run.operations.get"
+    ],
+    "RunCancel": [
+      "run.jobs.get",
+      "run.jobs.run",
+      "run.executions.cancel",
+      "run.executions.get",
+      "run.executions.list"
+    ],
+    "VmStop": [
+      "compute.instances.get",
+      "compute.instances.stop"
+    ]
+  },
+  "custom_roles": 4,
+  "exact_validateOnly_after_new_probe_required": true,
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "job_submissions": 1,
+  "managed_agent_created_impersonated_disabled_or_deleted": false,
+  "managed_reader_preexisting_at_preparation": false,
+  "mutation_retry": false,
+  "native_authentications": 3,
+  "new_keyless_service_accounts": 3,
+  "not_before": "2027-01-01T01:00:00Z",
+  "one_hour_key_registrations": 1,
+  "operator_setup_helper_frozen": true,
+  "original_actions": false,
+  "other_IAM_expiry": "2027-01-01T03:30:00Z",
+  "own_worker_SIGKILL": 1,
+  "owner_acceptance": false,
+  "phase_cap_USD": "1.50",
+  "phase_seconds": 5400,
+  "private_bucket": 1,
+  "private_job": 1,
+  "private_n1_standard_1_VMs": 4,
+  "private_plan_sha256": "d235849f1203602488a514acd02faace30648f3226bc859e554107ac10e49c5f",
+  "proposed_cumulative_ceiling_USD": "14.50",
+  "publication_promotion_deployment": false,
+  "registry_and_actual_job_readiness_before_VM_starts_required": true,
+  "repository_exception": "two exact staged research-repository unconditional reader members: new keyless host and existing production Cloud Run service agent; no IAM auto-expiry; remove only positively task-added memberships",
+  "repository_project": "qtr-jarvis-stage",
+  "role_STOP_seconds_after_begin": 3600,
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
+  "source_merge": false,
+  "start_before": "2027-01-01T02:00:00Z",
+  "status": "PREPARED_UNAPPROVED_UNSTARTED",
+  "watcher_DELETE_seconds_after_begin": 5400
+}
