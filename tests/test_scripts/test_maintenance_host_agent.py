@@ -142,3 +142,11 @@ def test_unexpected_autostart_keeps_every_app_mask(host):
         (root / "etc/systemd/system" / n).is_symlink() for n in set(agent.MASKS) - agent.DAEMONS
     )
     assert not any(x[:2] == ["docker", "create"] for x in calls)
+
+
+def test_isolated_capsule_accepts_staged_digest_without_production_promotion(host):
+    root, request, _, command = host
+    request["image"] = (
+        "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:" + "b" * 64
+    )
+    assert agent.Agent(request, root=root, runner=command).execute()["result"] == "pass"

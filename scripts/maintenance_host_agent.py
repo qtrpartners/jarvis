@@ -81,7 +81,8 @@ class Agent:
         if not re.fullmatch(r"jarvis-forward-[a-z0-9-]{1,38}", self.prefix):
             raise ValueError("Isolated qualification prefix required")
         if not re.fullmatch(
-            r"us-central1-docker\.pkg\.dev/qtr-jarvis-prod/research/base:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}",
+            r"us-central1-docker\.pkg\.dev/qtr-jarvis-(?:prod|stage)/research/base"
+            r"(?::[A-Za-z0-9_.-]+)?@sha256:[0-9a-f]{64}",
             request["image"],
         ):
             raise ValueError("Exact immutable maintenance image required")

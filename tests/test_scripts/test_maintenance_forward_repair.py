@@ -92,3 +92,25 @@ def test_forbidden_or_mutable_image_rejected_before_preflight_or_journal(tmp_pat
 def test_production_gate_rejects_until_real_cloud_adapter_is_qualified():
     with pytest.raises(RuntimeError, match="qualified forward-only cloud adapter"):
         repair.require_qualified_cloud_adapter()
+
+
+@pytest.mark.parametrize("tag", ["", ":maintenance"])
+def test_staged_digest_allowed_only_for_isolated_qualification_job(tag):
+    image = (
+        "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base" + tag + "@sha256:" + "a" * 64
+    )
+    qualification = "projects/qtr-jarvis-prod/locations/us-central1/jobs/jarvis-forward-fixture"
+    repair.Subject(image, ("sha256:" + "b" * 64,), qualification).validate()
+    with pytest.raises(ValueError):
+        repair.Subject(image, ("sha256:" + "b" * 64,)).validate()
+
+
+def test_qualification_registry_allowlist_stays_exact():
+    qualification = "projects/qtr-jarvis-prod/locations/us-central1/jobs/jarvis-forward-fixture"
+    for image in [
+        "us-central1-docker.pkg.dev/other-project/research/base@sha256:" + "a" * 64,
+        "us-central1-docker.pkg.dev/qtr-jarvis-stage/other/base@sha256:" + "a" * 64,
+        "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base:mutable",
+    ]:
+        with pytest.raises(ValueError):
+            repair.Subject(image, ("sha256:" + "b" * 64,), qualification).validate()

@@ -334,3 +334,26 @@ def test_resource_drift_blocks_start_and_foreign_deletion_is_not_exposed(bundle,
     with pytest.raises((ValueError, TypeError)):
         repair.run(a, a.subject, tmp_path / "attempt.jsonl")
     assert all(x[1] == "GET" for x in api.calls)
+
+
+def test_real_adapter_contract_accepts_staged_manifest_before_promotion(bundle, tmp_path):
+    original, _, _, clock, approval = bundle
+    scope = copy.deepcopy(original.scope)
+    scope["image"] = (
+        "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@"
+        + original.subject.image.rsplit("@", 1)[1]
+    )
+    scope["job"]["template"]["template"]["containers"][0]["image"] = scope["image"]
+    state_root = tmp_path / "stage-state"
+    state_root.mkdir(mode=0o700)
+    state = FileState(state_root)
+    api = API(scope)
+    hosts = Hosts(scope)
+    approval = {**approval, "scope_sha256": digest(scope)}
+    a = CloudAdapter(scope, approval, api, state, hosts, clock=clock.time, sleep=clock.sleep)
+    pulse(a, "999", "heartbeat")
+    result = repair.run(a, a.subject, tmp_path / "stage-attempt.jsonl")
+    assert not result["production_accepted"]
+    assert api.job["template"]["template"]["containers"][0]["image"] == scope["image"]
+    assert all(image == scope["image"] for _, _, image in hosts.calls)
+    assert Supervisor(a, "999").contain("staged-qualification")["containment_verified"]

@@ -82,3 +82,17 @@ the frozen lease. No existing production environment/configuration values were
 read to validate that schema. API references: [RunJob](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs/run),
 [CancelExecution](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs.executions/cancel),
 [Operations.List](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.operations/list).
+
+The live setup revealed a registry prerequisite: the verified maintenance digest
+exists in the staging research repository, while its unpromoted production digest
+and tag are absent. Isolated qualification jobs and fresh-host capsules therefore
+also accept that staging repository with an immutable digest, with or without a
+tag. Production-job subjects retain their exact tagged production-reference rule,
+and both production gates stay closed. This permits qualifying the staged bits
+before a separately approved production promotion, without publishing or copying
+an image as a qualification workaround. Any cross-project repository readers,
+including Cloud Run's existing service agent when needed, require a newly reviewed
+resource/IAM lease and cleanup ownership; this source change adds no grants.
+Source/registry existence checks and a real successful job-readiness operation are
+prerequisites before starting qualification VMs. Production-registry availability
+and deployment readback remain separate release evidence after promotion.

@@ -40,11 +40,18 @@ class Subject:
             self.job_name,
         ):
             raise ValueError("Exact production or isolated qualification job required")
-        if not re.fullmatch(
-            r"us-central1-docker\.pkg\.dev/qtr-jarvis-prod/research/base:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}",
-            self.image,
-        ):
-            raise ValueError("Exact immutable production image required")
+        isolated = self.job_name.rsplit("/", 1)[1].startswith("jarvis-forward-")
+        # Qualification precedes production promotion. Use the same immutable
+        # staged manifest without granting staging references to a production job.
+        image_pattern = (
+            r"us-central1-docker\.pkg\.dev/qtr-jarvis-(?:prod|stage)/research/base"
+            r"(?::[A-Za-z0-9_.-]+)?@sha256:[0-9a-f]{64}"
+            if isolated
+            else r"us-central1-docker\.pkg\.dev/qtr-jarvis-prod/research/base:"
+            r"[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}"
+        )
+        if not re.fullmatch(image_pattern, self.image):
+            raise ValueError("Exact immutable image in the job's reviewed registry scope required")
         digest = self.image.rsplit("@", 1)[1]
         if (
             not self.forbidden_digests
