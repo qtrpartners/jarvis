@@ -38,3 +38,12 @@ The [new exact-head review](NEW-PRIVATE-HEAD-REVIEW.md) presents private PR8 at
 `ecdf991032cc8fc1b88455fa9b8ed6f997b15bf3` for the separate named owner
 review/merge decision. The new publisher dispatch and original GCP phase are
 still unused; no image copy or original-host change occurred.
+
+The owner then approved the exact private head and merge; actual review6584094208
+was recorded transparently in GitHub before merging. The actual resolver/live
+blob predicates pass. The owner separately approved protected publisher
+run53155920976; its [verified actual publication](ACTUAL-PUBLICATION.md) passes,
+including fixed pre-credential provenance, registry copy/digest/signature and
+credential cleanup. Original deployment is skipped. Both new registry
+dispatches are consumed. The one original GCP phase remains unused pending fresh
+admission under the already-approved carried lease; originals stay contained.
