@@ -1,0 +1,58 @@
+{
+  "artifact_sha256": "36b24bef1d83c832a2e451c0310d5e3a11b7ad3c590691a78d3f8ed9a8281a49",
+  "assertions_or_deadlines_relaxed": false,
+  "diagnostic_rerun": {
+    "at": "2027-01-01T00:35:57Z",
+    "candidate_or_assertions_changed": false,
+    "dispatches_accepted": 1,
+    "earlier_dispatch_refused_while_workflow_in_progress": true,
+    "five_second_denial_deadline_unchanged": true,
+    "job": 164312831924,
+    "kind": "single failed-job CI diagnostic retry",
+    "no_GCP_resource_authority": true,
+    "original_failed_job": 164304759193,
+    "run_attempt": 2,
+    "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
+    "workflow_run": 53060703668
+  },
+  "enclosing_deadline_seconds": 5,
+  "first_attempt": "FAILURE",
+  "initial_native_tests": {
+    "failed": 1,
+    "passed": 7
+  },
+  "job": 164304759193,
+  "load_cell_separately_passed": true,
+  "log_sha256": "4ae2e4a034945817f9b395ba16433979c15e1eb6dcde5111742f705b2b6defc7",
+  "observed": [
+    {
+      "seconds": 0.032254,
+      "stage": "native-authority",
+      "status": 403,
+      "viewer": 0
+    },
+    {
+      "seconds": 0.052433,
+      "stage": "retired-route",
+      "status": 403,
+      "viewer": 0
+    },
+    {
+      "seconds": 0.026182,
+      "stage": "native-authority",
+      "status": 403,
+      "viewer": 1
+    },
+    {
+      "error": "CancelledError",
+      "seconds": 4.891248,
+      "stage": "retired-route",
+      "viewer": 1
+    }
+  ],
+  "recovered_CI_would_not_establish_historical_timeout_cause": true,
+  "root_cause": "UNRESOLVED",
+  "run": 53060703668,
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
+  "test": "test_native_managed_dashboard_viewers[False-postgresql]"
+}

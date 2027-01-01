@@ -1,0 +1,17 @@
+{
+  "actual_CreateJob_LRO_and_image_import_ready_required_before_VM_starts": true,
+  "exact_validateOnly_after_new_probe_required": true,
+  "lease_bootstrap_schema_registry_price_tests_passed": 65,
+  "live_qualification": "NOT RUN",
+  "new_proposal_persisting_GCP_mutations": 0,
+  "owner_grant": false,
+  "prototype_default_identity_implicit_validation_only": true,
+  "prototype_future_identity_runtime_or_IAM_qualified": false,
+  "prototype_job_absent": true,
+  "prototype_optional_task_serviceAccount_omitted": true,
+  "retained_prototype_HTTP": 200,
+  "ruff": "pass",
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
+  "source_tests_passed": 169,
+  "source_tests_scope": "local provider fixtures and simulated timing; not GCP qualification"
+}
