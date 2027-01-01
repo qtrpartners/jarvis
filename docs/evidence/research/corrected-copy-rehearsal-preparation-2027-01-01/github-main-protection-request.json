@@ -1,0 +1,219 @@
+{
+  "required_status_checks": {
+    "strict": true,
+    "checks": [
+      {
+        "context": "AWS foundation Terraform contracts",
+        "app_id": 15368
+      },
+      {
+        "context": "AWS runtime contract (SDK fixtures)",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux Chrome frozen-image Marimo run-mode prototype",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux Chrome managed dashboard native slice",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux Firefox frozen-image Marimo run-mode prototype",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux Firefox managed dashboard native slice",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux frozen-image Marimo run-mode prototype",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux managed dashboard native slice",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux real-time collaboration and recovery",
+        "app_id": 15368
+      },
+      {
+        "context": "Linux two-user notebook isolation and recovery",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 16 collaboration authority",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 16 governance",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 16 joined research journey",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 16 reports cache retention",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 16 workspace authority",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 17 collaboration authority",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 17 governance",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 17 joined research journey",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 17 reports cache retention",
+        "app_id": 15368
+      },
+      {
+        "context": "PostgreSQL 17 workspace authority",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / authorize caller",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / host-image-template",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / image-test (aws)",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / image-test (azure)",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / image-test (gcp)",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / lint-and-test",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / security",
+        "app_id": 15368
+      },
+      {
+        "context": "centralized validation / terraform",
+        "app_id": 15368
+      },
+      {
+        "context": "client",
+        "app_id": 15368
+      },
+      {
+        "context": "compose",
+        "app_id": 15368
+      },
+      {
+        "context": "contracts",
+        "app_id": 15368
+      },
+      {
+        "context": "database plugin conformance",
+        "app_id": 15368
+      },
+      {
+        "context": "host CLI (macos-15-intel)",
+        "app_id": 15368
+      },
+      {
+        "context": "host CLI (macos-26)",
+        "app_id": 15368
+      },
+      {
+        "context": "host CLI (ubuntu-24.04)",
+        "app_id": 15368
+      },
+      {
+        "context": "host CLI (ubuntu-24.04-arm)",
+        "app_id": 15368
+      },
+      {
+        "context": "host CLI (windows-2025)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (aws, core)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (aws, ml)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (aws, quant)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (azure, core)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (azure, ml)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (azure, quant)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (gcp, core)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (gcp, gpu)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (gcp, ml)",
+        "app_id": 15368
+      },
+      {
+        "context": "images (gcp, quant)",
+        "app_id": 15368
+      },
+      {
+        "context": "infrastructure",
+        "app_id": 15368
+      },
+      {
+        "context": "lineage",
+        "app_id": 15368
+      },
+      {
+        "context": "tracking",
+        "app_id": 15368
+      }
+    ]
+  },
+  "enforce_admins": true,
+  "required_pull_request_reviews": {
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": false,
+    "required_approving_review_count": 0,
+    "require_last_push_approval": false
+  },
+  "restrictions": null,
+  "required_conversation_resolution": true,
+  "allow_force_pushes": false,
+  "allow_deletions": false,
+  "required_linear_history": false
+}
