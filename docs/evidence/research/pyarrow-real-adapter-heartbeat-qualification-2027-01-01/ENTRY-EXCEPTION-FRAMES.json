@@ -1,0 +1,222 @@
+{
+  "both_fail_at_ssl_handshake": true,
+  "confirmed_failure_stage": "TLS handshake, before HTTP response",
+  "errno": 60,
+  "exception": "URLError wrapping TimeoutError during SSL do_handshake",
+  "full_private_stderr_retained": true,
+  "original_read_only_observer": [
+    {
+      "file": "request.py",
+      "line": 1344,
+      "method": "do_open"
+    },
+    {
+      "file": "client.py",
+      "line": 1386,
+      "method": "request"
+    },
+    {
+      "file": "client.py",
+      "line": 1432,
+      "method": "_send_request"
+    },
+    {
+      "file": "client.py",
+      "line": 1381,
+      "method": "endheaders"
+    },
+    {
+      "file": "client.py",
+      "line": 1141,
+      "method": "_send_output"
+    },
+    {
+      "file": "client.py",
+      "line": 1085,
+      "method": "send"
+    },
+    {
+      "file": "client.py",
+      "line": 1527,
+      "method": "connect"
+    },
+    {
+      "file": "ssl.py",
+      "line": 457,
+      "method": "wrap_socket"
+    },
+    {
+      "file": "ssl.py",
+      "line": 1053,
+      "method": "_create"
+    },
+    {
+      "file": "ssl.py",
+      "line": 1331,
+      "method": "do_handshake"
+    },
+    {
+      "file": "observe_run.py",
+      "line": 57,
+      "method": "<module>"
+    },
+    {
+      "file": "observe_run.py",
+      "line": 26,
+      "method": "main"
+    },
+    {
+      "file": "maintenance_cloud_io.py",
+      "line": 248,
+      "method": "get"
+    },
+    {
+      "file": "maintenance_cloud_io.py",
+      "line": 155,
+      "method": "request"
+    },
+    {
+      "file": "request.py",
+      "line": 515,
+      "method": "open"
+    },
+    {
+      "file": "request.py",
+      "line": 532,
+      "method": "_open"
+    },
+    {
+      "file": "request.py",
+      "line": 492,
+      "method": "_call_chain"
+    },
+    {
+      "file": "request.py",
+      "line": 1392,
+      "method": "https_open"
+    },
+    {
+      "file": "request.py",
+      "line": 1347,
+      "method": "do_open"
+    }
+  ],
+  "underlying_network_cause_isolated": false,
+  "worker": [
+    {
+      "file": "request.py",
+      "line": 1344,
+      "method": "do_open"
+    },
+    {
+      "file": "client.py",
+      "line": 1386,
+      "method": "request"
+    },
+    {
+      "file": "client.py",
+      "line": 1432,
+      "method": "_send_request"
+    },
+    {
+      "file": "client.py",
+      "line": 1381,
+      "method": "endheaders"
+    },
+    {
+      "file": "client.py",
+      "line": 1141,
+      "method": "_send_output"
+    },
+    {
+      "file": "client.py",
+      "line": 1085,
+      "method": "send"
+    },
+    {
+      "file": "client.py",
+      "line": 1527,
+      "method": "connect"
+    },
+    {
+      "file": "ssl.py",
+      "line": 457,
+      "method": "wrap_socket"
+    },
+    {
+      "file": "ssl.py",
+      "line": 1053,
+      "method": "_create"
+    },
+    {
+      "file": "ssl.py",
+      "line": 1331,
+      "method": "do_handshake"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 198,
+      "method": "_run_module_as_main"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 88,
+      "method": "_run_code"
+    },
+    {
+      "file": "maintenance_cloud_runner.py",
+      "line": 55,
+      "method": "<module>"
+    },
+    {
+      "file": "maintenance_cloud_runner.py",
+      "line": 49,
+      "method": "main"
+    },
+    {
+      "file": "maintenance_supervisor.py",
+      "line": 70,
+      "method": "__enter__"
+    },
+    {
+      "file": "maintenance_supervisor.py",
+      "line": 32,
+      "method": "pulse"
+    },
+    {
+      "file": "maintenance_cloud_io.py",
+      "line": 248,
+      "method": "get"
+    },
+    {
+      "file": "maintenance_cloud_io.py",
+      "line": 155,
+      "method": "request"
+    },
+    {
+      "file": "request.py",
+      "line": 515,
+      "method": "open"
+    },
+    {
+      "file": "request.py",
+      "line": 532,
+      "method": "_open"
+    },
+    {
+      "file": "request.py",
+      "line": 492,
+      "method": "_call_chain"
+    },
+    {
+      "file": "request.py",
+      "line": 1392,
+      "method": "https_open"
+    },
+    {
+      "file": "request.py",
+      "line": 1347,
+      "method": "do_open"
+    }
+  ]
+}

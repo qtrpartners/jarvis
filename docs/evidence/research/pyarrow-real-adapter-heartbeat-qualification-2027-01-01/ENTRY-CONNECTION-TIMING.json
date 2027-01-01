@@ -1,0 +1,152 @@
+{
+  "later_root_and_matching_child_read_only_comparison_passed": true,
+  "network_cause_isolated": false,
+  "no_source_mutation_before_timeout": true,
+  "records": [
+    {
+      "at": 1798771621.807564,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.13715887069702148,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 1,
+      "status": 404
+    },
+    {
+      "at": 1798771622.303612,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.23009800910949707,
+      "host": "storage.googleapis.com",
+      "method": "POST",
+      "request_number": 2,
+      "status": 200
+    },
+    {
+      "at": 1798771622.8945742,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.18501663208007812,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 3,
+      "status": 200
+    },
+    {
+      "at": 1798771623.4370189,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.11043024063110352,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 4,
+      "status": 404
+    },
+    {
+      "at": 1798771623.898098,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.1551210880279541,
+      "host": "storage.googleapis.com",
+      "method": "POST",
+      "request_number": 5,
+      "status": 200
+    },
+    {
+      "at": 1798771624.412138,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.11221504211425781,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 6,
+      "status": 200
+    },
+    {
+      "at": 1798771624.863095,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.11099505424499512,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 7,
+      "status": 404
+    },
+    {
+      "at": 1798771630.3337831,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.10114574432373047,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 8,
+      "status": 404
+    },
+    {
+      "at": 1798771635.798516,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.12362384796142578,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 9,
+      "status": 200
+    },
+    {
+      "at": 1798771636.286528,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.10116195678710938,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 10,
+      "status": 404
+    },
+    {
+      "at": 1798771636.751453,
+      "capture": "arming-provider",
+      "elapsed_seconds": 0.12592506408691406,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 11,
+      "status": 200
+    },
+    {
+      "at": 1798771650.772743,
+      "capture": "worker/provider",
+      "elapsed_seconds": 18.852845907211304,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 1,
+      "status": "URLError"
+    },
+    {
+      "at": 1798771666.375108,
+      "capture": "operator-observation-provider",
+      "elapsed_seconds": 18.17766308784485,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 1,
+      "status": "URLError"
+    },
+    {
+      "at": 1798771736.998585,
+      "capture": "entry-failure-containment-provider",
+      "elapsed_seconds": 0.20141196250915527,
+      "host": "storage.googleapis.com",
+      "method": "POST",
+      "request_number": 1,
+      "status": 200
+    },
+    {
+      "at": 1798771888.699584,
+      "capture": "connection-health-operator-root-provider",
+      "elapsed_seconds": 0.17226791381835938,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 1,
+      "status": 200
+    },
+    {
+      "at": 1798771889.281312,
+      "capture": "connection-health-source-child-provider",
+      "elapsed_seconds": 0.10798788070678711,
+      "host": "storage.googleapis.com",
+      "method": "GET",
+      "request_number": 1,
+      "status": 200
+    }
+  ],
+  "source_or_timeout_policy_changed": false
+}

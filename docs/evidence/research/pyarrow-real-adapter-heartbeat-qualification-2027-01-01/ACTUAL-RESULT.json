@@ -1,0 +1,214 @@
+{
+  "actual_actions": {
+    "OSLogin_task_key_registrations": 1,
+    "fresh_private_VMs_and_clean_boots": 4,
+    "initial_VM_starts": 4,
+    "initial_role_stops": 3,
+    "intended_worker_SIGKILL": false,
+    "job_PATCH_or_submission_or_execution": false,
+    "native_actions": 0,
+    "native_authentications": 0,
+    "role_bootstraps_exact_image_and_source_ten_masks_zero_containers": 3,
+    "runtime_version_probes": 0,
+    "scoped_grants_verified": 12,
+    "source_VM_starts_or_stops": 0
+  },
+  "all_provider_operations": {
+    "CloudRun_all_DONE_error_free": true,
+    "CloudRun_count": 2,
+    "CloudRun_receipts": [
+      {
+        "done": true,
+        "error": false,
+        "receipt_sha256": "8ddc8a210f3a7e80609bbc15130598c2acfe22ad338b41c7297f7f7fcfa5bf44"
+      },
+      {
+        "done": true,
+        "error": false,
+        "receipt_sha256": "657cf94b11ec5514a15955139ab2ecc2cb67eab8fc89d6c63c3083ec3a410d20"
+      }
+    ],
+    "Compute": {
+      "all_DONE_error_free": true,
+      "at": "2027-01-01T02:55:21.261260+00:00",
+      "count": 11,
+      "exact_owned_target_IDs": true,
+      "source_adapter_start_or_stop_mutations": 0,
+      "types": {
+        "delete": 4,
+        "initial_stop": 3,
+        "insert": 4
+      }
+    },
+    "at": "2027-01-01T02:56:53.959978+00:00",
+    "total_known_operations": 13
+  },
+  "approved_cumulative_ceiling_USD": "17.50",
+  "approved_phase_cap_USD": "1.50",
+  "approved_review_commit": "e5e917c6f02a58534489e7913e4da80e771911d5",
+  "closed_scope_source_constructor_passed_before_key": true,
+  "failure_cause": {
+    "TLS_validation_weakened": false,
+    "confirmed_stage": "TLS handshake",
+    "historic_failed_peer_address_captured": false,
+    "source_or_timeout_policy_changed": false,
+    "underlying_network_cause_isolated": false
+  },
+  "final_bill": false,
+  "finding": "OPEN",
+  "full_runtime_qualification": "INCOMPLETE: source preparation, native entry and worker-loss/cancellation not reached",
+  "independent_cleanup": {
+    "batch_idle": true,
+    "custom_roles_deleted_in_provider_retention": 4,
+    "elapsed_seconds": 220.0870731669711,
+    "managed_reader_baseline_and_existing_service_agent_role_preserved": true,
+    "observed_at": "2027-01-01T03:00:01.936317+00:00",
+    "originals_unchanged_stopped": true,
+    "passed": true,
+    "production_accepted": false,
+    "stable_samples": 10,
+    "task_resources_accounts_grants_local_and_OSLogin_access_absent": true,
+    "total_samples": 10,
+    "wall_clock_accelerated": false
+  },
+  "independent_supervisor_armed_before_worker": {
+    "at": "2027-01-01T02:47:16.878522+00:00",
+    "fresh_heartbeat_verified": true,
+    "own_bound_identity_ready": true,
+    "scope_sha256": "d0828963450732887e57f75c2063f719ce12ac5dd56d42e370877f9051eb27b0"
+  },
+  "later_strict_TLS_diagnostic": {
+    "HTTP_requests": 0,
+    "addresses": 8,
+    "at": "2027-01-01T02:57:46.269247+00:00",
+    "credentials_used": false,
+    "historical_cause_established": false,
+    "passed": 8
+  },
+  "local_access_cleanup": {
+    "at": "2027-01-01T02:50:43.919570+00:00",
+    "empty_control_directories_removed": 3,
+    "known_host_files_created": 0,
+    "native_authentications": 0,
+    "no_owned_master_or_IAP_process": true,
+    "other_OSLogin_keys_preserved": true,
+    "private_public_key_files_removed": true,
+    "registered_task_key_removed_once": true
+  },
+  "manual_containment": {
+    "abort_published_for_watcher": true,
+    "at": "2027-01-01T02:48:57.200832+00:00",
+    "no_source_forward_action_or_authentication": true,
+    "same_UID_job_zero_executions": true,
+    "three_roles_still_stopped": true
+  },
+  "manual_mutation_subset": {
+    "all_HTTP_accepted": true,
+    "at": "2027-01-01T02:56:53.999582+00:00",
+    "count": 82,
+    "receipt_manifest_sha256": "4e64d89f23a739b105d4a9b245aa65edcf51447574696c5aa9819c858f67afaa",
+    "scope": "Manual provisioning, initialization and cleanup subset only; excludes source/supervisor/arming/abort state writes and OSLogin SDK key actions, separately captured",
+    "status_counts": {
+      "200": 52,
+      "204": 30
+    },
+    "unknown_replies": 0
+  },
+  "merge_original_production_changes_or_deployment_or_owner_acceptance": false,
+  "new_qualification_lease_prepared": false,
+  "original_deadline": "2027-01-02T01:19:15Z",
+  "phase": {
+    "at": "2027-01-01T02:35:34.377804+00:00",
+    "no_retry": true,
+    "phase_consumed": true,
+    "plan_sha256": "a5801ebaeb5bf160a05ac9c95cb4790f2e1fa98a15ad8ff8c461816adb0348a8"
+  },
+  "phase_consumed": true,
+  "private_raw_receipt_sha256": {
+    "independent-cleanup-result.json": "6d203dfa795ccba2a431f2bd2a0a0ae65f3509e5444597c7c1dfa22f5196f618",
+    "manual-helper-receipt.json": "d1a6ed40f667e362f235a9caa994e1f478366f49a65edef5ec6d7126b9784b66",
+    "owner-approval-receipt.json": "fb35e1481d3f030481d2ca3ddde698bc912034ca5b87b9cd0201b4c848f16bcf",
+    "run-observation-private.log": "6f50e2a8d767bccd40e1fab6c70834e826d9d7a8fb6e14281a930662db5dad86",
+    "worker/provider/request-1.json": "19571c45be72a6c75c43ab2ac6ddd17dcd5ac6bdd8c140cc8c61512fb9d44ad3",
+    "worker/provider/response-1.json": "f0c456cd9e50631a07dc206ba11126d84ef6b3724e18d29184c7bc13f652d54a",
+    "worker/runner.err": "84f668f2fe1594351a64cb864307b2b428c90bb0c4db914159bf0b9ff360b691"
+  },
+  "read_only_connection_comparison": [
+    {
+      "at": "2027-01-01T02:51:28.364348+00:00",
+      "elapsed_seconds": 0.5194398749736138,
+      "exact_retained_approval_matches": true,
+      "label": "operator-root",
+      "passed": true,
+      "read_only": true,
+      "resolved_address_families": [
+        2,
+        30
+      ],
+      "working_directory_is_source": false
+    },
+    {
+      "at": "2027-01-01T02:51:28.935400+00:00",
+      "elapsed_seconds": 0.46694995899451897,
+      "exact_retained_approval_matches": true,
+      "label": "source-child",
+      "passed": true,
+      "read_only": true,
+      "resolved_address_families": [
+        2,
+        30
+      ],
+      "working_directory_is_source": true
+    }
+  ],
+  "read_only_observer_initial_failure": {
+    "HTTP_response_received": false,
+    "elapsed_seconds": 18.17766308784485,
+    "stage": "ssl.do_handshake"
+  },
+  "recorded_at": "2027-01-01T03:00:35.283495+00:00",
+  "replacement_or_automatic_retry_approved": false,
+  "reservation_reclaimed": false,
+  "result": "FAILED before initial worker preparation: TLS-handshake timeout",
+  "retained_worst_cases_USD": "16.9101809850",
+  "source_CI_passing_at_admission": 50,
+  "source_head": "4d93d42290990f9f2b0ec977647ee54af76caaa2",
+  "source_initial_failure": {
+    "API_host": "storage.googleapis.com",
+    "HTTP_response_received": false,
+    "elapsed_seconds": 18.852845907211304,
+    "exception": "URLError wrapping TimeoutError Errno60",
+    "method": "GET",
+    "stage": "ssl.do_handshake",
+    "state_read": "initial worker pulse"
+  },
+  "source_tree": "d8c86d24c53a37b3134a202ade06c7196d272474",
+  "source_worker_exit": 1,
+  "source_worker_restarted": false,
+  "state_cleanup": {
+    "at": "2027-01-01T02:55:06.069014+00:00",
+    "bucket_empty": true,
+    "objects_deleted_once": 29,
+    "observed_generation_and_namespace_bound": true
+  },
+  "supervisor_export": {
+    "all_part_digests_verified": true,
+    "at": "2027-01-01T02:52:26.425385+00:00",
+    "complete": true,
+    "parts": 3,
+    "records": 590,
+    "scope_matches": true
+  },
+  "supervisor_result": {
+    "containment_verified": true,
+    "errors": [],
+    "observation": {
+      "elapsed_seconds": 200.06474328041077,
+      "samples": 10,
+      "scope_sha256": "d0828963450732887e57f75c2063f719ce12ac5dd56d42e370877f9051eb27b0"
+    },
+    "production_accepted": false,
+    "reason": "repair-completed-or-aborted",
+    "scope_sha256": "d0828963450732887e57f75c2063f719ce12ac5dd56d42e370877f9051eb27b0"
+  }
+}
