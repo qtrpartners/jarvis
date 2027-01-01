@@ -165,6 +165,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001–008; required, planned)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Terminal-first environment startup plan](docs/terminal-start-project-plan.md) (planned; one-command start/resume and client opening)
+- [Optional Tailscale access backend plan](docs/tailscale-access-project-plan.md) (TS-001–006; planned, qualification pending)
 - [Usability and efficiency survey/delivery plan](docs/usability-efficiency-project-plan.md) (P12 / UX-001–012; required, planned)
 - [Further efficiency, speed and security survey](docs/efficiency-security-survey-2027-01-01.md) (prioritized findings, offline probes and existing-plan crosswalk)
 - [Further efficiency and security delivery plan](docs/efficiency-security-project-plan.md) (P12 / ES-01–07 and P14 / SS-01–07; required, planned)

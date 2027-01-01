@@ -28,6 +28,12 @@ this support matrix for setup, diagnostics, client opening, optional local Airfl
 and work continuity. Its new interfaces need their own native checks; missing
 Docker/GUI/WSL observations remain unknown, not passing compatibility evidence.
 
+The [optional Tailscale access plan](tailscale-access-project-plan.md) reuses
+this matrix for its supported client/daemon variants, private gateway paths,
+diagnostics, reconnect/revoke and lifecycle recovery. Qualify each advertised
+native macOS/Linux/Windows/WSL cell and application boundary; installation or
+DNS success alone does not establish support. Non-Tailscale paths remain usable.
+
 Users must be able to install, configure, build, run, inspect, stop, upgrade and
 recover Jarvis through the same documented CLI lifecycle on all three operating
 systems, without editing source code or inventing shell translations. Provide

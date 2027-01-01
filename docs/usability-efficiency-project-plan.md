@@ -312,6 +312,15 @@ Evidence: [existing script DAG](https://github.com/qtrpartners/jarvis/blob/75c9b
 
 ## Delivery ownership, dependencies and technical verification
 
+The [Tailscale access plan](tailscale-access-project-plan.md), TS-001–006, is an
+optional supported backend within UX-001/002/003/006/009/012, IDE-004/005 and the
+existing XPL/TEAM identity/lifecycle controls. It adds explicit transport selection,
+private tailnet/Serve routing, scoped connection diagnostics and measured native
+reconnect/revocation/recovery. Network membership does not supply project/data/app
+rights; Funnel is excluded from private research access. No user must adopt
+Tailscale to use another qualified access path. Support remains planned until
+its declared native boundaries pass; these subitems do not renumber UX-001–012.
+
 All UX work items are required and planned. Existing JPR/REX/DASH/IDE/XPL/TEAM
 implementation remains credited once; UX work integrates or improves those
 features rather than starting alternate identity, workspace or publication systems.
