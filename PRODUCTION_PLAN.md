@@ -20,6 +20,19 @@ is prepared and unapproved: one protected publish-only sequence, then one bounde
 copy phase. No new cloud start or original-host change has occurred. Production
 repair, the critical-finding closure and full DASH-006 acceptance remain open.
 
+Publication checkpoint — January 1, 2027: the owner approved the two-phase
+lease, and the private desired-state head plus protected production gate were
+approved. Publish-only run53147022761 failed before image copying because the
+workflow omitted `verified/` from the fresh provenance receipt path. Credential
+cleanup passed; read-only original containment passed; the GCP phase is unused.
+[PR179](https://github.com/qtrpartners/jarvis/pull/179) repairs the exact handoff
+and moves it before credentials. Its Ubuntu real-Cosign gate passes54 tests;
+the first full source CI attempt has49 passes and one Firefox ten-viewer login
+failure; only that job is retrying on unchanged source. The [replacement publication amendment](docs/evidence/research/pyarrow-publication-retry-2027-01-01/REVIEW.md)
+is prepared, not approved: one new protected cycle, USD1 extra/USD27 cumulative,
+and only the unused original GCP phase after success. No original deployment or
+critical-finding closure is authorized.
+
 ## 1. Objective
 
 Take Jarvis from a sound multi-cloud scaffold to a production research and batch

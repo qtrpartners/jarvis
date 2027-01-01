@@ -1,0 +1,38 @@
+{
+  "CI_failure": {
+    "attempt": 1,
+    "case": "test_native_managed_dashboard_viewers[True-postgresql]",
+    "job": 164581386450,
+    "observed": "Bob login document loaded; no login POST; Hub alive; cleanup passed",
+    "rerun_scope": "only failed Firefox job; attempt2",
+    "rerun_started": true,
+    "root_cause_established": false,
+    "run": 53148269658,
+    "two_viewer_case_passed": true
+  },
+  "GCP_phase_started": false,
+  "amendment_assets_verified": 3,
+  "amendment_plan_sha256": "d602be5661fd72bfa7870b07ac573a8e2a39152a339b1e5d2e3c389c4e4d9bba",
+  "amendment_preparation_tests_passed": 37,
+  "at": "2027-01-01T14:17:24.904864+00:00",
+  "critical_deadline": "2027-01-02T01:19:15Z",
+  "critical_finding": "OPEN",
+  "exact_head_CI": {
+    "failed_job_retry": "started on unchanged source",
+    "first_attempt_failure": 1,
+    "first_attempt_success": 49
+  },
+  "new_publication_authorized": false,
+  "original_parent_assets_verified": 44,
+  "production_approval": false,
+  "real_Cosign_Ubuntu_gate_passed": 54,
+  "real_Cosign_Ubuntu_gate_skipped": 0,
+  "real_Cosign_gate_job": 164581386846,
+  "real_Cosign_gate_run": 53148269813,
+  "source_PR": 179,
+  "source_head": "dedb76d15c72055e890dbaae0527689daf6a4a8c",
+  "source_local_passed": 106,
+  "source_local_skipped_cosign_unavailable": 6,
+  "source_merge_authorized": false,
+  "source_tree": "51ffd1c70b1cc8b88f24bacf7638bb5188f1bad3"
+}
