@@ -9,8 +9,10 @@ import pytest
 
 
 @pytest.mark.parametrize("dependency_available", [True, False])
+@pytest.mark.parametrize("classic_store", [True, False])
+@pytest.mark.parametrize("config_matches", [True, False])
 def test_observed_docker_dependency_controls_helper_readiness(
-    tmp_path, monkeypatch, dependency_available
+    tmp_path, monkeypatch, dependency_available, classic_store, config_matches
 ):
     """Replay the actual nftables omission before any ready/auth publication."""
     calls, published, auth, installed = [], [], [], set()
@@ -43,6 +45,11 @@ def test_observed_docker_dependency_controls_helper_readiness(
                 installed.discard("nftables")
         if args[:2] == ["dpkg", "-i"] and "nftables" not in installed:
             raise subprocess.CalledProcessError(1, args)
+        if args[:2] == ["dpkg", "-i"]:
+            assert json.loads((tmp_path / "system/etc/docker/daemon.json").read_text()) == {
+                "features": {"containerd-snapshotter": False},
+                "storage-driver": "overlay2",
+            }
         if args[:2] == ["docker", "save"]:
             Path(args[args.index("--output") + 1]).write_bytes(b"retained fixture archive")
 
@@ -59,21 +66,45 @@ def test_observed_docker_dependency_controls_helper_readiness(
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.setattr(
-        module.subprocess, "check_output", lambda *args, **kwargs: json.dumps([{"Id": image}])
+        module.subprocess,
+        "check_output",
+        lambda args, **kwargs: (
+            json.dumps(
+                {
+                    "Driver": "overlay2" if classic_store else "overlayfs",
+                    "DriverStatus": [["Backing Filesystem", "extfs"]]
+                    if classic_store
+                    else [["driver-type", "io.containerd.snapshotter.v1"]],
+                }
+            )
+            if "info" in args
+            else json.dumps([{"Id": image if config_matches else "sha256:" + "b" * 64}])
+        ),
     )
     from scripts import maintenance_copy_boot
 
     monkeypatch.setattr(maintenance_copy_boot, "observe_auth", lambda *args: auth.append(args))
-    if dependency_available:
-        module.main(path, root_base=tmp_path / "helper")
+    if dependency_available and classic_store and config_matches:
+        module.main(path, root_base=tmp_path / "helper", system_root=tmp_path / "system")
         assert len(published) == 1 and published[0][0] == "ready"
         assert published[0][1]["daemons_masked"] is True
         assert auth == [(prefix, "helper")]
         assert calls.index(next(v for v in calls if v[:2] == ["apt-get", "install"])) < calls.index(
             next(v for v in calls if v[:2] == ["dpkg", "-i"])
         )
-    else:
+    elif not dependency_available:
         with pytest.raises(subprocess.CalledProcessError):
-            module.main(path, root_base=tmp_path / "helper")
+            module.main(path, root_base=tmp_path / "helper", system_root=tmp_path / "system")
         assert not published and not auth
         assert not any(v[:2] == ["docker", "pull"] for v in calls)
+    elif not classic_store:
+        with pytest.raises(ValueError, match="classic overlay2"):
+            module.main(path, root_base=tmp_path / "helper", system_root=tmp_path / "system")
+        assert not published and not auth
+        assert not any(v[:2] == ["docker", "pull"] for v in calls)
+    else:
+        with pytest.raises(ValueError, match="PostgreSQL config digest differs"):
+            module.main(path, root_base=tmp_path / "helper", system_root=tmp_path / "system")
+        assert not published and not auth
+        assert any(v[:2] == ["docker", "pull"] for v in calls)
+        assert not any(v[:2] == ["docker", "save"] for v in calls)

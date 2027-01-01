@@ -30,6 +30,29 @@ COMMANDS = {
 FIXTURE_ROOT = "/run/jarvis-copy-rehearsal"
 
 
+def daemon_image_store_policy() -> dict:
+    """Keep strict config-ID contracts independent of Docker29's fresh-install default."""
+    return {"features": {"containerd-snapshotter": False}, "storage-driver": "overlay2"}
+
+
+def require_config_id_store(info: dict) -> None:
+    status = info.get("DriverStatus") if isinstance(info, dict) else None
+    if (
+        not isinstance(info, dict)
+        or info.get("Driver") != "overlay2"
+        or not isinstance(status, list)
+        or not 1 <= len(status) <= 32
+        or any(
+            not isinstance(row, list)
+            or len(row) != 2
+            or any(not isinstance(v, str) for v in row)
+            or row[0] == "driver-type"
+            for row in status
+        )
+    ):
+        raise ValueError("Verified classic overlay2 config-ID image store required")
+
+
 def prefix_valid(prefix: str) -> None:
     if not re.fullmatch(r"jarvis-forward-[0-9a-f]{8}", prefix):
         raise ValueError("Exact new rehearsal prefix required")

@@ -12,7 +12,7 @@ from pathlib import Path
 import qualified_bootstrap as base
 
 
-def main(config_path, *, root_base=Path("/opt/jarvis-forward")):
+def main(config_path, *, root_base=Path("/opt/jarvis-forward"), system_root=Path("/")):
     os.umask(0o077)
     c = json.loads(Path(config_path).read_text())
     prefix = c["prefix"]
@@ -26,6 +26,23 @@ def main(config_path, *, root_base=Path("/opt/jarvis-forward")):
         own = list(own.values())
     if not isinstance(own, list) or len(own) != 1 or own[0].get("index") != 0:
         raise ValueError("Copied disks cannot precede prefetch/inhibition")
+    sys.path.insert(0, str(root))
+    from scripts.maintenance_copy_application import (
+        daemon_image_store_policy,
+        require_config_id_store,
+    )
+
+    # Install before dpkg: its post-install hook may start the clean helper daemon.
+    # Never overwrite an existing policy or change a copied/original daemon root.
+    for relative in ("etc", "etc/docker"):
+        directory = system_root / relative
+        if directory.is_symlink():
+            raise ValueError("Real clean-helper daemon configuration directory required")
+        directory.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with (system_root / "etc/docker/daemon.json").open("x") as stream:
+        json.dump(daemon_image_store_policy(), stream, sort_keys=True)
+        stream.flush()
+        os.fsync(stream.fileno())
     packages = root / "packages"
     packages.mkdir(mode=0o700)
     for p in c["docker_packages"]:
@@ -54,6 +71,13 @@ def main(config_path, *, root_base=Path("/opt/jarvis-forward")):
         timeout=180,
     )
     base.command(["systemctl", "start", "docker.service"], timeout=30)
+    require_config_id_store(
+        json.loads(
+            subprocess.check_output(
+                ["docker", "info", "--format", "{{json .}}"], text=True, timeout=30
+            )
+        )
+    )
     image = c["postgres_reference"]
     if image != (
         "docker.io/library/postgres@sha256:"

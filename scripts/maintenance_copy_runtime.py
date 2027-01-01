@@ -294,6 +294,7 @@ class CopyGuest:
         self.private_write(
             "daemon.json",
             {
+                **application.daemon_image_store_policy(),
                 "iptables": True,
                 "ip6tables": False,
                 "bridge": "none",
@@ -347,9 +348,9 @@ class CopyGuest:
                 ]
             )
         self.wait(lambda: (self.root / self.socket.lstrip("/")).exists(), 30)
-        if self.docker(
-            "info", "--format", "{{.DockerRootDir}}"
-        ) != self.data + "/docker" or self.docker("ps", "-aq"):
+        info = json.loads(self.docker("info", "--format", "{{json .}}"))
+        application.require_config_id_store(info)
+        if info.get("DockerRootDir") != self.data + "/docker" or self.docker("ps", "-aq"):
             raise ValueError("New private Docker data root must begin empty")
 
     def pull_application(self):

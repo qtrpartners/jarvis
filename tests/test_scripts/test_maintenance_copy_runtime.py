@@ -184,12 +184,21 @@ def test_private_daemon_never_reuses_old_docker_root_and_refuses_second_start(tm
     def run(args, **kwargs):
         calls.append(args)
         if "info" in args:
-            return value.data + "/docker"
+            return json.dumps(
+                {
+                    "DockerRootDir": value.data + "/docker",
+                    "Driver": "overlay2",
+                    "DriverStatus": [["Backing Filesystem", "extfs"]],
+                }
+            )
         return ""
 
     value.run = run
     value.wait = lambda read, maximum: True
     value.start_daemons()
+    daemon = json.loads((value.state / "daemon.json").read_text())
+    assert daemon["features"] == {"containerd-snapshotter": False}
+    assert daemon["storage-driver"] == "overlay2"
     assert old.read_text() == "never start this"
     flat = json.dumps(calls)
     assert '"--data-root", "/var/lib/jarvis-copy-runtime/docker"' in flat
