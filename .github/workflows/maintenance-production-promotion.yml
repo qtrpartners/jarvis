@@ -132,6 +132,7 @@ jobs:
           set -euo pipefail
           python -m scripts.maintenance_subject guard --workflow maintenance-production-promotion --environment production
           python -m scripts.maintenance_promotion verify --manifest promotion-evidence/release.json --evidence-dir "$RUNNER_TEMP/maintenance-reverification"
+          cp "$RUNNER_TEMP/maintenance-reverification/verified/subject/reverified/bundle-verification.json" promotion-evidence/source-provenance.json
           harness="$RUNNER_TEMP/maintenance-harness"
           mkdir -p "$harness"
           cp -R scripts "$harness/scripts"
@@ -183,7 +184,6 @@ jobs:
           set -euo pipefail
           gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
           cosign verify --certificate-identity https://github.com/qtrpartners/jarvis/.github/workflows/maintenance-publication.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com --output json "$SOURCE@$DIGEST" > promotion-evidence/source-signature.json
-          cp "$RUNNER_TEMP/maintenance-reverification/subject/reverified/bundle-verification.json" promotion-evidence/source-provenance.json
       - name: Copy the exact image bytes and verify the destination digest
         env:
           SOURCE: ${{ steps.release.outputs.source }}
