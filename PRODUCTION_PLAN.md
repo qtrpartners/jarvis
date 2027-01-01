@@ -1493,9 +1493,15 @@ shared P8–P11 implementation once.
 - **P12.7 / UX-007 — Reliable CLI.** Correct legacy child exit propagation and
   validate generated-configuration projection; standardize help, human/structured
   output and optional completion without silently breaking machine interfaces.
+  The independent legacy controller fix and opt-in completion are implemented;
+  see the [verification record](docs/ux007-ux008-verification.md). Packaged facade
+  output and supported-boundary qualification remain open.
 - **P12.8 / UX-008 — Tested onboarding/tool versions.** Separate user/contributor/
   operator paths, exercise a complete first-result example and use one reviewed
   source for documented installer/build/workflow versions.
+  Distinct paths, a runnable synthetic preview and generated toolchain references
+  are implemented in the same slice. Native/container matrix observations remain
+  required; see the [verification record](docs/ux007-ux008-verification.md).
 - **P12.9 / UX-009 — First use/reconnect.** Pull verified compatible immutable
   release images, cache them and resume compatible work; measure first/warm start
   and cleanup, with explicit refresh and rollback.

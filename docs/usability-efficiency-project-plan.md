@@ -139,7 +139,16 @@ Evidence: [operator doctor](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d
 
 ### UX-007 — Fix failure signaling and smooth CLI behavior
 
-Confirmed in an isolated invocation of the real legacy shell handler: a mocked
+Implementation update (2027-01-01): the independent controller slice now
+propagates child/signal/interrupt failures, checks selected local generated
+configuration and projects its allowlisted runtime settings into a private
+temporary file. Opt-in completion and failure/output contracts are documented in
+[Controller CLI behavior](controller-cli.md). See the
+[verification record](ux007-ux008-verification.md) for checks and qualification
+limits. The packaged facade's human/JSON contract remains in the startup slice.
+
+Original survey finding: in an isolated invocation of the real legacy shell
+handler, a mocked
 child exit status of 42 produced a CLI exit status of 0. `ctl shell` calls `sh`
 with `check=False` and discards the return value; the logs handler follows the
 same pattern by inspection. The new local launcher preserves child status.
@@ -161,11 +170,21 @@ Evidence: [legacy local shell](https://github.com/qtrpartners/jarvis/blob/75c9b5
 
 ### UX-008 — Separate user onboarding from contributor/operator setup
 
-The README and getting-started guide still include a full GCP development extra,
+Implementation update (2027-01-01): the README routes users, contributors and
+operators to distinct paths. [Getting started](getting-started.md) runs a complete
+synthetic preview with saved output and overwrite protection. The reviewed
+[toolchain source](../config/toolchain.toml) generates the version table, Docker
+references and applicable workflow pins; native CI checks consistency and
+executes the example source, and the CPU image matrix runs it without network
+access. See the [verification record](ux007-ux008-verification.md) for observed
+results; adding CI coverage does not itself qualify every runner.
+
+Original survey finding: the README and getting-started guide included a full GCP
+development extra,
 lint/type checks and the full test suite near the onboarding path. The contributor
-guide and build-environment document specify uv 0.12.5, while the current Dockerfile
-and research-profile workflow use uv 0.13.4. This version inconsistency is confirmed;
-it does not by itself establish a dependency-resolution failure.
+guide and build-environment document specified uv 0.12.5, while the Dockerfile
+and research-profile workflow used uv 0.13.4. This version inconsistency was confirmed;
+it did not by itself establish a dependency-resolution failure.
 
 Offer three clearly separate paths: use Jarvis, contribute to Jarvis, operate
 Jarvis. Keep one tested end-user path from installation to a successful synthetic

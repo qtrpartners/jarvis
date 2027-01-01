@@ -66,6 +66,13 @@ jobs:
       - name: Exercise CPU numerical contracts
         if: matrix.profile != 'gpu'
         run: docker run --rm --network none profile:ci python -m jobs.common.profiles exercise
+      - name: Run the documented synthetic first result without network access
+        if: matrix.profile != 'gpu'
+        run: |
+          docker run --rm --network none \
+            --tmpfs /data/notebooks:rw,uid=50000,gid=50000,mode=0700 \
+            profile:ci python /app/examples/notebook-runtime/first_result.py \
+            --output /data/notebooks/first-result > .runtime/profile-evidence/first-result.json
       - name: Smoke all workload roles
         env:
           CLOUD: ${{ matrix.cloud }}

@@ -147,14 +147,24 @@ def sh(
     typer.secho("$ " + " ".join(shlex.quote(c) for c in command), fg=typer.colors.BRIGHT_BLACK)
     try:
         result = subprocess.run(command, cwd=cwd or REPO_ROOT, timeout=timeout)
+    except KeyboardInterrupt:
+        raise typer.Exit(130) from None
+    except OSError:
+        typer.secho(
+            "cannot start command; check that the executable is installed and accessible",
+            fg=typer.colors.RED,
+            err=True,
+        )
+        raise typer.Exit(127) from None
     except subprocess.TimeoutExpired:
         if not check:
             return 124
         raise typer.Exit(124) from None
-    if check and result.returncode != 0:
-        typer.secho(f"command failed with exit {result.returncode}", fg=typer.colors.RED)
-        raise typer.Exit(result.returncode)
-    return result.returncode
+    status = result.returncode if result.returncode >= 0 else 128 - result.returncode
+    if check and status != 0:
+        typer.secho(f"command failed with exit {status}", fg=typer.colors.RED)
+        raise typer.Exit(status)
+    return status
 
 
 def capture(command: list[str], *, cwd: Path | None = None) -> str:
@@ -169,14 +179,17 @@ def load_local_env() -> dict[str, str]:
     if not ENV_FILE.exists():
         typer.secho(f"missing {ENV_FILE}; copy .env.example first", fg=typer.colors.RED)
         raise typer.Exit(1)
-    values: dict[str, str] = {}
-    for line in ENV_FILE.read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
+    from ctl.configuration import ConfigurationError, parse_env_file
+
+    try:
+        return parse_env_file(ENV_FILE)
+    except (ConfigurationError, OSError, UnicodeError):
+        typer.secho(
+            "cannot read local .env; check file access, KEY=value syntax and duplicate keys",
+            fg=typer.colors.RED,
+            err=True,
+        )
+        raise typer.Exit(1) from None
 
 
 def load_env() -> dict[str, str]:
@@ -199,8 +212,12 @@ def load_env() -> dict[str, str]:
         path = REPO_ROOT / path
     try:
         generated = parse_env_file(path)
-    except ConfigurationError as exc:
-        typer.secho(str(exc), fg=typer.colors.RED)
+    except (ConfigurationError, OSError, UnicodeError):
+        typer.secho(
+            "cannot read generated configuration; check RP_CONFIG_FILE and run ctl config render",
+            fg=typer.colors.RED,
+            err=True,
+        )
         raise typer.Exit(1) from None
 
     duplicates = sorted(generated.keys() & local.keys())

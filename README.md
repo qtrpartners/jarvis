@@ -69,34 +69,25 @@ This local convenience works in macOS/Linux shells and WSL with Docker integrati
 The installed production command and managed local/remote startup remain required
 deliverables in the [terminal startup plan](docs/terminal-start-project-plan.md).
 
-Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Docker with
-Compose v2, and Git.
+Follow [Getting started](docs/getting-started.md) to run the synthetic
+first-result example, inspect its expected metrics and retain the result.
+The local launcher needs Git and Docker; host Python and uv belong to the
+contributor setup.
 
-```bash
-git clone https://github.com/qtrpartners/jarvis.git
-cd jarvis
-uv sync --frozen --extra dev --extra gcp
-uv run ruff check .
-uv run mypy jobs ctl
-uv run pytest -q
-```
+Choose the path for your task:
 
-To run without cloud infrastructure, copy `.env.example` to `.env`, set
-`RP_LOCAL_ROOT=.local-data`, and build an image:
+- **Use Jarvis:** [Getting started](docs/getting-started.md), then
+  [notebook workflows](docs/notebook-workflows.md).
+- **Contribute to Jarvis:** [Contributing](CONTRIBUTING.md), the
+  [generated toolchain baseline](docs/build-environment.md), and the optional
+  [local database example](docs/local-database-example.md).
+- **Operate Jarvis:** [Operations](docs/operations.md),
+  [declarative configuration](docs/declarative-configuration.md), and the
+  [release policy](docs/release-policy.md).
 
-```bash
-docker build -f docker/Dockerfile --build-arg CLOUD=gcp \
-  -t research-platform:dev .
-docker run --rm --env-file .env research-platform:dev \
-  job pull_ohlcv --date 2026-08-11
-```
-
-Market-data jobs require `RP_DATA_ACCESS_CONFIG` with approved logical dataset
-mappings, versioned contracts and database publication manifests. The generic plugin API supports SQLite and PostgreSQL; equivalent
-sources switch through configuration without changing consumer queries. Raw and
-derived market-data inputs come through database connections; vendor acquisition
-belongs upstream. See [data access](docs/data-access.md) for configuration,
-credentials, examples and adapter qualification limits.
+Market-data jobs require approved logical dataset mappings, versioned contracts
+and publication manifests. See [data access](docs/data-access.md) before using
+real sources. The synthetic example needs no vendor or cloud credentials.
 
 ## Repository map
 
