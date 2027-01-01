@@ -151,6 +151,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001–008; required, planned)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
+- [Terminal-first environment startup plan](docs/terminal-start-project-plan.md) (planned; one-command start/resume and client opening)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)
 - [Terraform provider guide](terraform/README.md)
 - [Contributing](CONTRIBUTING.md)

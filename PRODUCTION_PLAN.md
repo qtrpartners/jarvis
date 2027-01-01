@@ -1295,6 +1295,15 @@ security owns access acceptance and operations owns lifecycle/recovery. Adopt th
 useful M8/M11/M12/M13 requirements from the surveyed drafts through the current
 contracts in [the IDE delivery plan](docs/ide-integration-project-plan.md).
 
+Terminal-first amendment 2027-01-01: make one-time setup followed by installed
+`ctl start` the primary development entry point. Start or resume an owned
+workspace, attach its terminal, and optionally open Jupyter, Marimo or an IDE
+through the same context. The [terminal startup plan](docs/terminal-start-project-plan.md)
+defines defaults, local/remote selection, authentication, reuse, stop, diagnostics
+and automation. Implement through IDE-001/003/004 and XPL-002/003/006 without
+waiting for the console or project hub. This interface is required and planned;
+production remains inspection-only and existing command semantics are preserved.
+
 - **P9.1 / IDE-001 — Environment and workspace contract.** Add atomic `ctl env`
   selection for development/testing/production and a versioned workspace manifest
   binding user, environment, source, digest, configuration, approved databases,

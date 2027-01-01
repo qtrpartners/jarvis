@@ -63,6 +63,14 @@ implementation of inspection where a general editor cannot enforce the profile.
 
 ## Environment and workspace contract
 
+Terminal-first amendment 2027-01-01: the
+[terminal startup plan](terminal-start-project-plan.md) makes installed
+`ctl start` the primary entry point for starting/resuming an owned development
+workspace and attaching a shell. One-time setup and sign-in establish defaults;
+`--open` can select Jupyter, Marimo or an IDE. Deliver through IDE-001/003/004 and
+XPL-002/003/006 without requiring the console or project hub. These interfaces
+remain planned. Existing environment, identity and production restrictions apply.
+
 Use one visible context for environment and group, mapping development/testing/
 production to the existing dev/stage/prod roots. Persist selection atomically in
 ignored local state with restrictive permissions. Verify generated configuration,
@@ -106,7 +114,18 @@ named workspace implementer and security/operations reviewers before execution.
 | IDE-006 / IDE-002/004/005 | Security/workspace: deployed-source/image-pinned inspection profile or dedicated read-only viewer | Attempt writes, arbitrary terminal, package/extension install, task/debug execution, undeclared tunnels, Git push and unapproved data/export actions through backend APIs and extension paths. Reject each while approved inspection and registered runs succeed. Creating a patch means a separate development branch, never changing the production filesystem. |
 | IDE-007 / IDE-003/004/005/006, REX-008 | Operations/research: integrated client, recovery and provider qualification | Exercise desktop/browser edit-test-debug in dev/stage, declared supported browsers, save/reopen, HTTP/WebSocket interruption, previews, expiry, disabled-user/revocation, image/extension upgrade and rollback. Replace a workspace and recover saved source and run references. Qualify GCP, AWS and Azure independently and record support/maturity. |
 
-Planned CLI examples:
+Planned terminal-first examples:
+
+```text
+ctl setup
+ctl login
+ctl start
+ctl start dev
+ctl start --open marimo
+ctl stop
+```
+
+Planned explicit environment/editor controls remain available:
 
 ```bash
 uv run ctl env use development

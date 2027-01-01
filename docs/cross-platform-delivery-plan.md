@@ -12,6 +12,14 @@ architecture evidence; operations accepts remote access, recovery and cleanup.
 
 ## Support contract
 
+The [terminal-first startup plan](terminal-start-project-plan.md), added
+2027-01-01, requires one-time setup and an installed `ctl start` entry point
+for local/remote development workspaces, with automatic checks, safe reuse,
+shell attachment and optional notebook/IDE opening. XPL-002/003/006 qualify its
+packaging and native-shell behavior using the P9 workspace APIs. Terminal use
+does not require a console, hub, browser or study record. The interface is planned;
+the existing native controller implementation below does not establish it.
+
 Users must be able to install, configure, build, run, inspect, stop, upgrade and
 recover Jarvis through the same documented CLI lifecycle on all three operating
 systems, without editing source code or inventing shell translations. Provide
