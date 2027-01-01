@@ -1,0 +1,13 @@
+{
+  "at": "2027-01-01T17:12:29.428351+00:00",
+  "exact_known_count": 6,
+  "known_DONE_error_free": true,
+  "pending": [],
+  "errors": [],
+  "positive_request_lookup_count": 1,
+  "unknown_request_count": 2,
+  "timestamp_filter_used": false,
+  "mutations": 0,
+  "original_observer_retroactively_qualified": false,
+  "source_receipt_sha256": "046b41626873d5e41ad48cda1b4514fae4d6e3364af57c19404225f688c4e335"
+}

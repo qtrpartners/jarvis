@@ -1,0 +1,157 @@
+{
+  "generated_at": "2027-01-01T17:13:43.021299+00:00",
+  "plan_sha256": "3f0f03bcb19850823fc2cd065f9d90331f273171c22d9dc46ae6e16d5d96219d",
+  "phase": {
+    "plan_sha256": "3f0f03bcb19850823fc2cd065f9d90331f273171c22d9dc46ae6e16d5d96219d",
+    "started_at": "2027-01-01T16:48:43.075323+00:00",
+    "provider_delete_at": "2027-01-01T17:03:43.075323+00:00",
+    "last_forward_before": "2027-01-01T16:56:43.075323+00:00",
+    "full_cleanup_before": "2027-01-01T17:18:43.075323+00:00",
+    "phase_consumed": true
+  },
+  "qualification_result": "FAILED at required large metadata write",
+  "transport_comparison": [
+    {
+      "action": "create-small",
+      "request_id": "5994d564-6cb9-4d70-ade2-4583c9c75999",
+      "body_bytes": 1331,
+      "curl_exit": 0,
+      "HTTP_status": 200,
+      "upload_bytes": 1331,
+      "TCP_connect_seconds": 0.014545,
+      "first_byte_seconds": 0.649398,
+      "HTTP_total_seconds": 0.649428,
+      "provider_operation": {
+        "name": "operation-1798822303319-66404f467472b-7db22b88-f792c823",
+        "status": "DONE",
+        "insertTime": "2027-01-01T08:51:43.812-08:00",
+        "startTime": "2027-01-01T08:51:43.842-08:00",
+        "endTime": "2027-01-01T08:51:54.851-08:00",
+        "error": null
+      },
+      "provider_server_seconds": 11.009
+    },
+    {
+      "action": "set-large-metadata",
+      "request_id": "a8e076a1-5750-4ec3-b53b-dfafb6060a31",
+      "body_bytes": 156448,
+      "curl_exit": 28,
+      "HTTP_status": 0,
+      "upload_bytes": 156448,
+      "TCP_connect_seconds": 0.02039,
+      "first_byte_seconds": 0.0,
+      "HTTP_total_seconds": 45.004449
+    },
+    {
+      "action": "delete-vm-jarvis-forward-905f76f6-small",
+      "request_id": "29b94443-fff3-4afd-98e8-4443d7ae6eed",
+      "body_bytes": 0,
+      "curl_exit": 0,
+      "HTTP_status": 200,
+      "upload_bytes": 0,
+      "TCP_connect_seconds": 0.015339,
+      "first_byte_seconds": 0.455916,
+      "HTTP_total_seconds": 0.455953,
+      "provider_operation": {
+        "name": "operation-1798822462533-66404fde4b0c6-09ae205e-fabbca44",
+        "status": "DONE",
+        "insertTime": "2027-01-01T08:54:22.810-08:00",
+        "startTime": "2027-01-01T08:54:22.823-08:00",
+        "endTime": "2027-01-01T08:56:41.819-08:00",
+        "error": null
+      },
+      "provider_server_seconds": 138.996
+    }
+  ],
+  "large_VM_insert_attempted": false,
+  "new_VM_insert_attempts": 1,
+  "metadata_update_attempts": 1,
+  "new_IAM_grants": 0,
+  "new_SSH_or_keys": 0,
+  "all_known_diagnostic_resources_cleaned_at": "2027-01-01T16:59:10.287971+00:00",
+  "provider_audit": {
+    "request_id": "a8e076a1-5750-4ec3-b53b-dfafb6060a31",
+    "method": "v1.compute.instances.setMetadata",
+    "status_code": 4,
+    "confirmed_reached_Compute_API": true,
+    "message_summary": "Approximately60-second internal RPC deadline expired in RpcNetChannel",
+    "API_operation_observed": false,
+    "new_metadata_observed": false
+  },
+  "underlying_RPC_failure_cause_unresolved": true,
+  "prior_helper_acceptance_unresolved": true,
+  "full_cleanup_certainty_claimed": false,
+  "independent_observations": {
+    "resource_absence_samples": 10,
+    "read_gaps": 0,
+    "at_least_seconds_between_counted_completions": 60,
+    "counted_samples": [
+      {
+        "at": "2027-01-01T16:59:11.469702+00:00",
+        "sample": "sample-24.json",
+        "sha256": "9a67a9e968a70b5d076dfb855f80d9ca2244edb23287dae9e87d28b768bc3ea9"
+      },
+      {
+        "at": "2027-01-01T17:00:30.783278+00:00",
+        "sample": "sample-27.json",
+        "sha256": "506ec9739cff8f78963fbcd3cdbc8af0dc5e53117fc91d2caf821534eedea6fb"
+      },
+      {
+        "at": "2027-01-01T17:01:49.825848+00:00",
+        "sample": "sample-30.json",
+        "sha256": "9b221c3608eed5a8455b2e0a30a36ad4ce3b08db35ab53b52672e358b3329400"
+      },
+      {
+        "at": "2027-01-01T17:03:08.853046+00:00",
+        "sample": "sample-33.json",
+        "sha256": "4b95c2d85b02dcd405f154124d2b4301cb9892a609342070a3d0abfc11c97fad"
+      },
+      {
+        "at": "2027-01-01T17:04:32.194956+00:00",
+        "sample": "sample-36.json",
+        "sha256": "95699908d93b504e6741bf255a0c913071df813cdb6d2425d487555ae8691f7b"
+      },
+      {
+        "at": "2027-01-01T17:05:50.381722+00:00",
+        "sample": "sample-39.json",
+        "sha256": "4f1e2dea0ff2c9b4de9236dbbc72006a4577412c4bced16d59e5931817701677"
+      },
+      {
+        "at": "2027-01-01T17:07:09.147759+00:00",
+        "sample": "sample-42.json",
+        "sha256": "36179943f36bc55a4b1b11f02975e74ef7222f5621c4d240b18c6057738291b2"
+      },
+      {
+        "at": "2027-01-01T17:08:27.709911+00:00",
+        "sample": "sample-45.json",
+        "sha256": "99062f75b6ff67262e970f97bf5d361ee06530c76a8e2fad221c2d7734dffcec"
+      },
+      {
+        "at": "2027-01-01T17:09:45.860958+00:00",
+        "sample": "sample-48.json",
+        "sha256": "8926f3408b4bd9189931db83deef6109766a4b3ce0df82c72413c4807c092037"
+      },
+      {
+        "at": "2027-01-01T17:11:03.307241+00:00",
+        "sample": "sample-51.json",
+        "sha256": "531a62717035dd3f9cb0420fbf1bddd9bd47e187d17cbca74d9efa2b593ad1ce"
+      }
+    ],
+    "originals_disks_batch_and_preexisting_IAM_preserved": true,
+    "original_observer_operation_predicate_qualified": false,
+    "limitation": "Equivalent timestamp cutoffs produced different operation lists; do not treat filtered zero as complete operation inventory",
+    "corrected_exact_reader_verified_at": "2027-01-01T17:12:29.428351+00:00",
+    "exact_known_operations_DONE_error_free": 6,
+    "request_id_positive_control_count": 1,
+    "two_unacknowledged_request_lookups_remain_empty": true
+  },
+  "phase_cap_USD": "0.25",
+  "global_cap_USD": "27.00",
+  "retained_worst_reservations_USD": "26.7938798050",
+  "new_start_authorized": false,
+  "automatic_retry": false,
+  "production_deployment_or_full_rehearsal_authorized": false,
+  "overall_qualification_result": "FAILED; large metadata write and observer operation predicate not qualified",
+  "cleanup_completed_before_deadline": true,
+  "monitor_stopped": true
+}

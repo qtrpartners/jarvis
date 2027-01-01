@@ -31,8 +31,18 @@ binds these limits. Fresh bounded transport-diagnostic preparation grants no
 start. Original-copy repair/activation qualification, separate production
 approval, critical-finding closure and full DASH-006 acceptance remain open.
 PR173/174 source-only reviews recommend integration subject to separate owner
-approval; neither is merged by this work. USD27 cumulative ceiling and all prior
-worst-case reservations remain; no automatic retry or original-host change.
+approval; neither is merged by this work. The owner subsequently approved one
+[USD0.25 transport diagnostic](docs/evidence/research/pyarrow-transport-diagnostic-2027-01-01/REVIEW.md)
+within the unchanged USD27 cap. Its small private VM insert passed; the required
+large metadata update reached Compute Engine but failed with an internal RPC
+deadline. Forward work stopped and the large VM was never attempted. All known
+new objects are cleaned and ten spaced resource-absence observations complete;
+the timestamp-based operation predicate is unqualified, with all six known
+operations separately reconciled by the corrected exact reader. The phase is consumed. Underlying RPC cause/earlier helper acceptance remain open.
+An [offline compact-bootstrap candidate](docs/evidence/research/pyarrow-compact-bootstrap-candidate-2027-01-01/REVIEW.md)
+preserves exact embedded files and passes six local checks; it is unqualified in
+GCP and grants no new start. Worst reservations26.7938798050 remain below27;
+no automatic retry, original-host change or finding closure is authorized.
 
 ## 1. Objective
 

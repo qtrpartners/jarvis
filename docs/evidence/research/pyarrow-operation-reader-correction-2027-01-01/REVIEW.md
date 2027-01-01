@@ -1,0 +1,9 @@
+# Read-only operation inventory correction
+
+Final review of the [approved diagnostic](../pyarrow-transport-diagnostic-2027-01-01/ACTUAL-RESULT.md) found that its timestamp-filtered operation list returned zero despite six actual acknowledged operations. A read-only comparison of equivalent cutoff instants produced zero zonal results with`+00:00` and two with`-08:00`; both were directly readable by ID. The filtered zero cannot certify a complete inventory. The original observer's operation predicate remains unqualified; its valid resource-absence samples are retained separately.
+
+The [corrected reader](operation_inventory.py) reconciles each acknowledged operation using its exact recorded scope/name/numeric ID/client requestId. Unacknowledged requests use complete paginated requestId lookups without any timestamp filter. Pending/error states remain explicit; read gaps, identity drift or incomplete pagination fail instead of becoming empty success. An empty request lookup retains unknown acceptance.
+
+Six local tests/Ruff pass, covering the offset-bearing positive-control receipt, exact identity refusal, pending/error retention, empty-lookup uncertainty and pagination read failure. A real read at17:12:29.428351 UTC verified all six acknowledged operations DONE/error-free and a requestId positive control returning one operation. The earlier helper and failed metadata request still have no matching operation. The [sanitized validation](LIVE-READ-VALIDATION.json) binds that receipt.
+
+No resource mutation, lease extension or retry occurred. The frozen observer assets remain unchanged for audit. This is a corrected reader candidate with live read-only validation; future qualification must integrate it into a freshly reviewed guard/observer and reserve its full windows. It does not retroactively qualify the earlier observer or the failed large write. Production approval/full repair/client acceptance remain separate.

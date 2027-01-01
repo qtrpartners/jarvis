@@ -1,0 +1,41 @@
+{
+  "preparation_only": true,
+  "old_scripts_must_not_be_reused_for_new_phase": true,
+  "roles": {
+    "control": {
+      "raw_bytes": 1537,
+      "raw_sha256": "74bcae57a055bda6745569c24fe300b4d7eee6cedcce7f8015052e7623ecedda",
+      "gzip_bytes": 910,
+      "base64_bytes": 1216,
+      "roundtrip_exact": true
+    },
+    "feed": {
+      "raw_bytes": 1537,
+      "raw_sha256": "74bcae57a055bda6745569c24fe300b4d7eee6cedcce7f8015052e7623ecedda",
+      "gzip_bytes": 910,
+      "base64_bytes": 1216,
+      "roundtrip_exact": true
+    },
+    "helper": {
+      "raw_bytes": 156010,
+      "raw_sha256": "3160b2f3c4efea4c87b336e6b49c93b268a7cbb5a0a294099e8ba3b2bd97e58a",
+      "gzip_bytes": 101733,
+      "base64_bytes": 135644,
+      "roundtrip_exact": true
+    },
+    "notebook": {
+      "raw_bytes": 1537,
+      "raw_sha256": "74bcae57a055bda6745569c24fe300b4d7eee6cedcce7f8015052e7623ecedda",
+      "gzip_bytes": 910,
+      "base64_bytes": 1216,
+      "roundtrip_exact": true
+    },
+    "watch": {
+      "raw_bytes": 148773,
+      "raw_sha256": "0a2dfcd465c336bc895855933a40fcb2e9a54258eb03f91a060fe8086a4f2458",
+      "gzip_bytes": 98476,
+      "base64_bytes": 131304,
+      "roundtrip_exact": true
+    }
+  }
+}
