@@ -402,7 +402,7 @@
     }
   ],
   "failing": 0,
-  "observed_at": "2027-01-01T00:37:21.937992+00:00",
+  "observed_at": "2027-01-01T00:44:12.216184+00:00",
   "passing": 49,
   "pending": 1,
   "resource_admission_requires_all_50_passing": true,

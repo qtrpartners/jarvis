@@ -157,7 +157,12 @@ The admission also binds the retained HTTP200/no-job prototype receipt,
     deleted/inactive status rather than claiming immediate physical disappearance.
     [IAM deletion behavior](https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.roles/delete).
 18. Remove local private/public key, known-host files and empty owned socket dirs;
-    retain only private evidence and public SHA/aggregates. Independently collect
+    retain only private evidence and public SHA/aggregates. Launch the frozen
+    `observe_cleanup.py` as a separate read-only process. It freshly checks the
+    correct primary OSLogin profile/key material, owned master process arguments,
+    local file/socket absence, all new resources/accounts/roles, task grant removal,
+    and preservation of the managed reader baseline and existing service-agent role.
+    It records aggregate results, never raw process arguments. Independently collect
     task-resource/access absence and unchanged original containment over≥180seconds
     and≥10 observations, after required server deletes become terminal. Finish
     within90minutes of phase begin and by03:30Z Jan1; no lease extension is implicit.

@@ -1,7 +1,15 @@
 {
   "actual_CreateJob_LRO_and_image_import_ready_required_before_VM_starts": true,
+  "cleanup_observer_readonly_parser_check": {
+    "GCP_mutations": 0,
+    "cleanup_or_runtime_run": false,
+    "live_correct_primary_OSLogin_profile_key_absent_parser": "pass",
+    "managed_reader_baseline_and_existing_role_parser": "pass",
+    "prepared_local_key_positive_refuses_cleanup_proof": true,
+    "read_only_preparation": true
+  },
   "exact_validateOnly_after_new_probe_required": true,
-  "lease_bootstrap_schema_registry_price_tests_passed": 65,
+  "lease_bootstrap_schema_registry_price_tests_passed": 73,
   "live_qualification": "NOT RUN",
   "new_proposal_persisting_GCP_mutations": 0,
   "owner_grant": false,

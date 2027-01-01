@@ -20,8 +20,8 @@ publication, copy or promotion is authorized or performed by this plan.
 PR174 at `775c7c3fbbf190446de65ea92933a6d0c82e1764` now permits the exact stage/prod research registry
 digest syntax only for isolated jarvis-forward qualification subjects. Production
 research-job still requires the original tagged production reference; production
-entry gates remain closed.169 focused source tests and Ruff pass;65 separate
-lease/bootstrap/schema/registry/price tests and Ruff pass, with30 frozen assets.
+entry gates remain closed.169 focused source tests and Ruff pass;73 separate
+lease/bootstrap/schema/registry/price/cleanup tests and Ruff pass, with32 frozen assets.
 [Validation](VALIDATION.json), [bundle](BUNDLE-INDEX.json).
 Current exact-head CI: **49/50 passing, 0 failing, 1 pending/running**. [Snapshot](CI-RESULT.json).
 The initial native-route timeout and per-request403 observations are retained in
@@ -110,7 +110,9 @@ prove success and never allow mutation replay. Cleanup revokes the two positivel
 task-added repository members first,then other grants,deletes only new resources/
 accounts/roles and local access,and independently observes original containment
 and task absence for another real180seconds/ten samples. DELETE once; bounded
-GET reconciliation for readback lag. Deleted custom roles remain inactive in
+GET reconciliation for readback lag. The frozen separate read-only cleanup observer
+also verifies fresh primary-profile OSLogin key absence,owned master argument
+absence,and managed-reader baseline/service-agent role preservation. Deleted custom roles remain inactive in
 provider retention rather than physically erased.
 
 Staged-image control-path proof does not qualify the later production-registry

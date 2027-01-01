@@ -72,6 +72,8 @@ for name in [
     "trusted-stage-subject.json",
     "registry_preflight.py",
     "test_registry_preflight.py",
+    "observe_cleanup.py",
+    "test_observe_cleanup.py",
     "registry-baseline-private.json",
     "direct_prices.py",
     "test_direct_prices.py",
