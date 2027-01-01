@@ -300,6 +300,7 @@ def test_remote_reuse_needs_no_docker_and_keeps_tokens_out_of_json(settings_home
     result, value = invoke("start", "--json")
     assert result.exit_code == 0 and value["result"]["reused"]
     assert all(method == "GET" for method, _, _ in calls)
+    assert all(address.endswith("/hub/api/workspaces?startup=1") for _, address, _ in calls)
     assert "private-token-canary" not in result.output
     assert all(
         call[2]["follow_redirects"] is False and call[2]["trust_env"] is False for call in calls

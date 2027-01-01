@@ -50,7 +50,7 @@ class Remote:
             ) from None
 
     def status(self):
-        value = self.request("GET", "workspaces")
+        value = self.request("GET", "workspaces?startup=1")
         try:
             context = value["context"]
             expected = {

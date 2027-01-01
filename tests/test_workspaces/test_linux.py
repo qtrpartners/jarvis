@@ -760,7 +760,9 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
                     servers[actor] = wait_for(server_ready)["full_url"]
                     # The installed startup facade must validate this current
                     # authority/context before any start or terminal request.
-                    startup = api.get(config.public_url + "/hub/api/workspaces").json()
+                    legacy_status = api.get(config.public_url + "/hub/api/workspaces").json()
+                    assert "context" not in legacy_status and "server" not in legacy_status
+                    startup = api.get(config.public_url + "/hub/api/workspaces?startup=1").json()
                     assert startup["username"] == user.username
                     assert startup["context"]["schema_version"] == 1
                     assert startup["context"]["project"] == config.project

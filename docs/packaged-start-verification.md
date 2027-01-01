@@ -58,8 +58,9 @@ without weakening private-path validation, serializing local admission across
 projects, stopping only inspected owned IDs, preserving existing credentials on
 failed login, rejecting missing saved owner identity, capping leases after a clock
 rollback, and excluding authentication headers from WebSocket debug logging.
-The legacy workspace client's proxy behavior remains unchanged; explicit startup
-targets do not inherit ambient proxy context.
+The legacy workspace client's proxy behavior and status JSON remain unchanged;
+the startup context/readiness fields are opt-in through `?startup=1`, and explicit
+startup targets do not inherit ambient proxy context.
 
 Local fault fixtures cover reuse/stop, image absence, owned versus foreign/stale
 containers, concurrent starts, retained files, interrupted creation, exact target

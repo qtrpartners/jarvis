@@ -43,6 +43,7 @@ def test_private_bearer_is_sent_only_to_selected_origin_and_never_followed(monke
         workspace.request("GET", "workspaces")
     assert len(seen) == 1 and seen[0][1] == "https://hub.example.com/hub/api/workspaces"
     assert seen[0][2]["follow_redirects"] is False
+    assert seen[0][2]["trust_env"] is True  # Existing environment-configured client behavior.
     assert seen[0][2]["headers"] == {"Authorization": "token synthetic-user-token"}
     linked = tmp_path / "linked"
     try:

@@ -262,30 +262,35 @@ class WorkspaceHandler(APIHandler):
                 if x["username"] == actor
             ]
             latest = registry.latest(actor)
-        self.finish(
-            {
-                "username": actor,
-                "uid": user.uid,
-                "profile": p.profile.profile,
-                "sessions": sessions,
-                "checkpoint": latest,
-                "context": {
-                    "schema_version": 1,
-                    "hub": p.hub,
-                    "project": p.project,
-                    "environment": p.environment,
-                    "provider": p.profile.cloud,
-                    "profile": p.profile.profile,
-                    "image": p.image,
-                    "policy_fingerprint": policy_hash(p),
-                },
-                "server": {
-                    "ready": self.users[actor].spawner.ready,
-                    "pending": bool(self.users[actor].spawner.pending),
-                    "url": self.users[actor].url,
-                },
-            }
-        )
+        result = {
+            "username": actor,
+            "uid": user.uid,
+            "profile": p.profile.profile,
+            "sessions": sessions,
+            "checkpoint": latest,
+        }
+        if self.get_argument("startup", "0") == "1":
+            # Keep the legacy workspace status JSON contract unchanged.
+            result.update(
+                {
+                    "context": {
+                        "schema_version": 1,
+                        "hub": p.hub,
+                        "project": p.project,
+                        "environment": p.environment,
+                        "provider": p.profile.cloud,
+                        "profile": p.profile.profile,
+                        "image": p.image,
+                        "policy_fingerprint": policy_hash(p),
+                    },
+                    "server": {
+                        "ready": self.users[actor].spawner.ready,
+                        "pending": bool(self.users[actor].spawner.pending),
+                        "url": self.users[actor].url,
+                    },
+                }
+            )
+        self.finish(result)
 
     @needs_scope("servers", post_filter=True)
     async def post(self):
