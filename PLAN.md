@@ -33,10 +33,23 @@
 > approved synthetic environment. P7.3 AWS operations, releases and recovery are
 > next; AWS remains experimental. Phase 6 live acceptance remains open. See the
 > [provider capability matrix](docs/provider-capabilities.md) and current production plan.
-> Market-data boundary update (2026-12-20): all raw and derived market data must
-> come through an approved cloud or local database connection. The current
-> production plan supersedes this original document's direct-vendor/feed and
-> object-storage input assumptions; vendor acquisition belongs upstream.
+> Connector and ingestion scope update (2027-01-01): required P13 / CONN-001–008
+> adds a reusable SaaS connection/runtime layer, direct market-data vendor API/SDK,
+> bulk and streaming ingestion, and Snowflake, BigQuery, Redshift and Databricks SQL
+> query and materialized ingestion. See the
+> [connector and ingestion plan](docs/connectors-ingestion-project-plan.md).
+> This supersedes the 2026-12-20 database-only target boundary: Jarvis may acquire
+> and publish vendor data without an upstream database. Existing runtime support
+> and acceptance remain database-only until new paths pass their own source,
+> entitlement, quality, access and recovery gates. Approved raw landing and
+> governed dataset publication replace arbitrary direct-input assumptions.
+> Efficiency/security scope update (2027-01-01): all findings in the
+> [source survey](docs/efficiency-security-survey-2027-01-01.md) are required,
+> planned deliverables under P12 / ES-01–07 and P14 / SS-01–07. The
+> [delivery plan](docs/efficiency-security-project-plan.md) defines owners,
+> dependencies, measurements, negative/recovery tests and rollout gates. It
+> extends current performance work and P13 source controls without claiming
+> implemented fixes, production speedups or live security acceptance.
 > Completion scope update (2026-12-22): all research roadmap additions, including
 > Marimo, multi-user tenancy and collaboration, are mandatory under P8. Local
 > desktop and browser IDE integration is mandatory under P9. See the
@@ -70,6 +83,8 @@ selects the provider; the runtime contains no provider branch outside two files.
 | G7 | Complete research workflow | Required tracking, lineage, reproducible profiles, reporting, cache, retention and isolated collaboration preserve research results beyond a notebook session |
 | G8 | Desktop and browser IDE access | Local and remote clients share environment-bound runtime, source, identity, data, execution and workspace lifecycle contracts |
 | G9 | Seamless macOS, Windows and Linux workflows | Consistent native CLI and editor setup control the same Linux runtime, with tested paths, mounts, CPU targets, persistence and recovery on every supported host |
+| G10 | Reusable SaaS connections and direct vendor/warehouse ingestion | Shared scoped authentication, resumable sync and governed publication across notebooks, jobs and schedules, with qualified service-specific adapters under P13 |
+| G11 | Measured performance and consistent security | Required ES/SS work bounds data/Hub/CI costs and strengthens scan, identity, TLS, runtime, request and network controls with exact correctness and native recovery evidence |
 
 ### Non-goals (explicitly deferred)
 

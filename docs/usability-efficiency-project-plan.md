@@ -7,6 +7,16 @@ The findings below become delivery requirements through the ownership and techni
 verification table. Interface examples remain proposals unless explicitly identified
 as implemented. No finding is fixed or qualified merely by adding it to this plan.
 
+Scope amendment 2027-01-01: the required
+[efficiency/security delivery plan](efficiency-security-project-plan.md) adds
+P12 / ES-01–07 and P14 / SS-01–07 from the further source survey. ES-01/02/06
+extend UX-010 with concrete query-ordering, bounded-validation/streaming and
+governed preparation-reuse work; ES-03/04/05 add total read budgets, bounded Hub
+authority work and scoped SDK lifecycle; ES-07 concretizes UX-011's CI work.
+P14 supplies scan, metadata TLS, production identity, role/request/firewall and
+external-transport hardening. Use its per-item ownership and acceptance rows,
+count shared work once, and keep all new capabilities planned until qualified.
+
 The largest opportunity is to reduce the infrastructure details a researcher
 must remember: environment configuration, tokens, image digests, receipt paths,
 tunnels, operation IDs and recovery steps. Most recommendations can reuse the
@@ -301,6 +311,24 @@ Evidence: [existing script DAG](https://github.com/qtrpartners/jarvis/blob/75c9b
 [current Airflow service definition](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/compose/control.yml).
 
 ## Delivery ownership, dependencies and technical verification
+
+The [Tailscale access plan](tailscale-access-project-plan.md), TS-001–006, is an
+optional supported backend within UX-001/002/003/006/009/012, IDE-004/005 and the
+existing XPL/TEAM identity/lifecycle controls. It adds explicit transport selection,
+private tailnet/Serve routing, scoped connection diagnostics and measured native
+reconnect/revocation/recovery. Network membership does not supply project/data/app
+rights; Funnel is excluded from private research access. No user must adopt
+Tailscale to use another qualified access path. Support remains planned until
+its declared native boundaries pass; these subitems do not renumber UX-001–012.
+
+[PERF-001–009](performance-efficiency-project-plan.md) adds the nine concrete
+performance deliverables to UX-009/010/011 and the existing Airflow/research
+contracts: non-blocking waits, end-to-end streaming, query/index tuning, reusable
+intermediates, parameter sweeps, request coalescing, placement/sizing, bounded
+warm execution and stage-level regression budgets. Existing primitives remain
+credited once. Establish PERF-009 baselines before claiming gains; numerical
+correctness, current permissions, exact source/input/runtime identities and
+accounting/recovery cannot be weakened for speed. Work remains planned, not measured.
 
 All UX work items are required and planned. Existing JPR/REX/DASH/IDE/XPL/TEAM
 implementation remains credited once; UX work integrates or improves those

@@ -60,7 +60,12 @@ requires source/image/configuration identity and an acceptance evidence referenc
    the current provider maturity rules.
 2. Start the Marimo runtime qualification and tracking/catalog/lineage work using
    existing P5.8 fixtures and manifests. Reuse dataset contracts and resource
-   admission; add no direct vendor or market-file input path.
+   admission. P8 alone adds no direct vendor or market-file input path. The required
+   [P13 connector and ingestion plan](connectors-ingestion-project-plan.md) separately
+   qualifies direct vendor API/SDK/bulk/stream and warehouse inputs with the same
+   entitlement, dataset, point-in-time, lineage and resource controls. Its shared
+   SaaS layer and named warehouse adapters are additional completion gates;
+   existing P8 evidence does not qualify them.
 3. Qualify image/resource profiles and extend governance/report/cache/retention
    controls. Qualify an accelerator backend explicitly because existing CPU batch
    support does not establish GPU compatibility.

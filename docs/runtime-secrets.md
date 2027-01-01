@@ -1,5 +1,12 @@
 # Runtime secrets
 
+Planning amendment 2027-01-01: the required
+[P13 connector and ingestion plan](connectors-ingestion-project-plan.md) adds scoped
+SaaS/API/OAuth and warehouse credential management, refresh, rotation and revoke.
+Those paths are planned; this guide still documents existing runtime behavior.
+The retained legacy vendor-header format is not an implemented P13 connection
+profile and does not enable direct market-data ingestion.
+
 For incident triage, ownership, stop conditions and recovery acceptance, use the
 [operational runbooks](operational-runbooks.md).
 

@@ -101,6 +101,13 @@ access. Keep provider/state administration and arbitrary secret/connection editi
 outside the researcher's surface. An unavailable or unconfigured scheduler must
 show explicit status rather than a misleading successful link.
 
+Where selected and qualified, TS-001–006's
+[optional Tailscale backend](tailscale-access-project-plan.md) supplies private
+tailnet/Serve access to this console/native-UI route. Keep native DAG permissions
+and Jarvis environment/action policy separate from network reachability; no
+Funnel/public route or transport identity may bypass those controls. Include
+active HTTP/WebSocket reconnect/revocation in the supported adapter's qualification.
+
 Where console controls use Airflow APIs, use the supported pinned API contract
 and scoped identity/capabilities; recheck authority for each action. Shared
 controller credentials must not turn the console into an unrestricted proxy.
@@ -119,6 +126,14 @@ read-only native profile and route approved actions through the qualified contro
 API. Privileged operator interfaces retain separate explicit authority.
 
 ## Delivery order, decisions and operating limits
+
+[PERF-001–009](performance-efficiency-project-plan.md) extends AF with a qualified
+non-blocking remote wait/trigger lifecycle, bounded sweeps and stage-level timing
+and regression evidence. Reuse current dispatch/admission/output verification;
+do not merely flip a provider flag or relax remote concurrency limits. Preserve
+native attempts, timeout/cancel/retry, current authority and durable results when
+the scheduler or trigger/monitor restarts. Adapter support remains planned until
+qualified against the locked provider/runtime.
 
 Start AF-001 with a synthetic local fixture and AF-002/003's minimal script/shared
 research adapter. Add AF-004 readiness integration and AF-005's console panel/native

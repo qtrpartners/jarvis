@@ -66,6 +66,14 @@ use; never implicitly select production or reuse a last-used production target.
 Local startup is a first-class option and requires no cloud account when using
 approved local fixtures. Remote-only use must not require local Docker.
 
+The [Tailscale access plan](tailscale-access-project-plan.md) adds an optional
+supported remote-access backend through TS-001–006. Resolve it from explicit
+trusted context alongside qualified SSH/IAP alternatives and show the chosen
+backend/environment. Integrate transport/login/DNS/TLS/endpoint versus application
+denials into `jarvis` diagnostics; qualify reconnect and active-session revoke.
+Use private tailnet/Serve access, never Funnel/public fallback. The local Bash
+launcher does not implement this backend or new configuration flags.
+
 An explicit environment argument wins over the per-project development default.
 Resolve project context from an explicit `--project`, a reviewed repository
 manifest, or the user's configured project. If it remains ambiguous, show a short
@@ -123,6 +131,12 @@ exit codes correctly; Ctrl+C, connection failures and interrupted creation have
 bounded, idempotent cleanup without deleting retained work.
 
 ## Integration and delivery priority
+
+[PERF-001–009](performance-efficiency-project-plan.md) adds measured research
+execution improvements alongside UX-009's startup/reconnect work. In particular,
+opt-in bounded warm workers are distinct from image caching, saved files or a
+user's live interpreter. Preserve current grants, per-job isolation and resource/
+idle budgets; claim speedups only against declared cold/warm native baselines.
 
 P12 / UX-001–012's [usability plan](usability-efficiency-project-plan.md) maps
 this terminal interface to the broader setup, diagnostics, run and continuity
