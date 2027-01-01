@@ -67,3 +67,8 @@ are retained in `notebook-opening.json`; no tokens, page bodies or raw logs.
 Native results are recorded on the dependent draft PR after CI completes. This
 record does not claim provider acceptance, full browser/platform qualification,
 production rollout, AF-001 delivery or closure of the broader UX-003/IDE/XPL work.
+
+The initial native Windows job exceeded its former 15-minute budget during the
+expanded host suite, before the installer check. Its budget is now 30 minutes
+(other hosts remain at 15), with verbose case names and per-test durations.
+Native DACL verification and all client/installer assertions remain enabled.

@@ -18,7 +18,9 @@ jobs:
     # The temporary repository variable scopes the paid request to one source head.
     # Other PRs, source heads and rerun attempts retain the standard matrix labels.
     runs-on: ${{ matrix.os == 'macos-26' && github.event_name == 'pull_request' && github.event.pull_request.number == 160 && github.event.action == 'synchronize' && github.event.pull_request.head.sha == vars.DASH006_MACOS26_XLARGE_HEAD && github.run_attempt == 1 && 'macos-26-xlarge' || matrix.os }}
-    timeout-minutes: 15
+    # Windows verifies native DACLs through PowerShell for every private-file
+    # operation; the expanded client suite exceeded its former 15-minute budget.
+    timeout-minutes: ${{ matrix.os == 'windows-2025' && 30 || 15 }}
     env:
       JARVIS_HOST_ONLY: '1'
       PYTHONUTF8: '1'
@@ -63,6 +65,6 @@ jobs:
         env:
           JARVIS_TEST_REQUIRE_COSIGN: '1'
         run: uv run --frozen pytest -q tests/test_scripts/test_maintenance_bundle.py tests/test_scripts/test_maintenance_subject.py tests/test_scripts/test_maintenance_publisher_provenance.py
-      - run: uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py
+      - run: uv run --frozen pytest -v --durations=15 tests/test_host tests/test_workspaces/test_cli.py
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py
