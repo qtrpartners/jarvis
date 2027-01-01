@@ -192,7 +192,7 @@ def load() -> Settings:
         raise StartupError(
             "invalid_settings",
             "Jarvis settings are invalid or not private.",
-            "Run ctl setup with a reviewed target bundle.",
+            "Restore a valid private settings.json backup or correct its permissions before setup.",
         ) from None
 
 

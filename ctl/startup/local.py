@@ -155,7 +155,9 @@ class Local:
             raise StartupError(
                 "image_missing",
                 "The configured immutable image is unavailable.",
-                "Run ctl start --no-attach to pull it; check registry access if that fails.",
+                "Run ctl start --no-attach to pull the registry digest; check registry access."
+                if "@" in self.target.image
+                else "Restore the approved image ID or import its reviewed registry-digest target.",
             )
         assert self.target.identity is not None
         digest_matches = (
