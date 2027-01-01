@@ -30,9 +30,12 @@ and moves it before credentials. All50 exact-head checks/12 workflows now pass;
 its Ubuntu real-Cosign gate passes54 tests. One Firefox ten-viewer login failure
 is retained; only that job needed a retry on unchanged source, and its cause
 remains unresolved. The [replacement publication amendment](docs/evidence/research/pyarrow-publication-retry-2027-01-01/REVIEW.md)
-is prepared, not approved: one new protected cycle, USD1 extra/USD27 cumulative,
-and only the unused original GCP phase after success. No original deployment or
-critical-finding closure is authorized.
+is now owner-approved: one new protected cycle, USD1 extra/USD27 cumulative,
+and only the unused original GCP phase after success. PR179 merged as3e26d6b
+with exact approved parents/tree; all12 merged-main push workflows have started.
+The [actual progress record](docs/evidence/research/pyarrow-publication-retry-2027-01-01/PROGRESS.md)
+tracks their publication gate. No original deployment or critical-finding
+closure is authorized.
 
 ## 1. Objective
 
