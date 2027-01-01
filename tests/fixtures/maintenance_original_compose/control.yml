@@ -1,0 +1,132 @@
+# =============================================================================
+# Control node: Airflow scheduler, API server, and DAG processor.
+#
+#   docker compose --env-file ../.env -f control.yml up -d
+#
+# Provider-neutral. Non-secret configuration arrives from runtime.env; secrets
+# are resolved by Airflow through the provider backend and attached identity.
+# Size for Airflow's processes and keep compute in the batch service.
+# =============================================================================
+x-airflow-common: &airflow-common
+  image: ${IMAGE}:${IMAGE_TAG}${IMAGE_DIGEST_SUFFIX:-}
+  restart: unless-stopped
+  environment: &airflow-env
+    # --- database ------------------------------------------------------------
+    AIRFLOW_DB_HOST: ${AIRFLOW_DB_HOST}
+    AIRFLOW_DB_PORT: ${AIRFLOW_DB_PORT:-5432}
+    AIRFLOW_DB_USER: ${AIRFLOW_DB_USER}
+    AIRFLOW_DB_NAME: ${AIRFLOW_DB_NAME}
+    # Logical config names, not secret values. The configured Airflow secrets
+    # backend resolves these through the VM's attached identity.
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN_SECRET: ${AIRFLOW_SQL_ALCHEMY_CONN_CONFIG_KEY:-sql_alchemy_conn}
+
+    # --- core ----------------------------------------------------------------
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api-server:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET_SECRET: ${AIRFLOW_API_JWT_CONFIG_KEY:-}
+    AIRFLOW__CORE__FERNET_KEY_SECRET: ${AIRFLOW_FERNET_CONFIG_KEY:-fernet_key}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+    # Dispatch tasks are IO-bound polls, so parallelism here is cheap. The real
+    # concurrency limit lives in the batch service, not on this box.
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+    AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: ${RP_TIMEZONE:-UTC}
+
+    # --- remote logging ------------------------------------------------------
+    # gs:// | s3:// | wasb:// -- same three keys on every provider.
+    AIRFLOW__LOGGING__REMOTE_LOGGING: "True"
+    AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER: ${AIRFLOW_REMOTE_LOGS}
+    AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID: ${AIRFLOW_LOG_CONN_ID:-}
+    AIRFLOW__LOGGING__LOGGING_LEVEL: INFO
+
+    # --- secrets -------------------------------------------------------------
+    AIRFLOW__SECRETS__BACKEND: ${AIRFLOW_SECRETS_BACKEND:-}
+    AIRFLOW__SECRETS__BACKEND_KWARGS: ${AIRFLOW_SECRETS_KWARGS:-}
+    # Explicit ADC connection: Airflow 3 no longer seeds a default Google connection.
+    AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: google-cloud-platform://
+    AIRFLOW_API_PASSWORDS_SECRET_ID: ${AIRFLOW_API_PASSWORDS_SECRET_ID:-}
+
+    # --- scheduler -----------------------------------------------------------
+    AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "30"
+    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "300"
+    AIRFLOW__SCHEDULER__CATCHUP_BY_DEFAULT: "False"
+
+    # --- application ---------------------------------------------------------
+    RP_ENV: ${RP_ENV}
+    RP_CONFIG_FINGERPRINT: ${RP_CONFIG_FINGERPRINT:-}
+    RP_STORAGE_URI: ${RP_STORAGE_URI}
+    RP_SCRATCH_URI: ${RP_SCRATCH_URI}
+    RP_CLOUD: ${RP_CLOUD:-}
+    RP_BATCH_JOB_NAME: ${RP_BATCH_JOB_NAME:-research-job}
+    RP_BATCH_JOB_QUEUE: ${RP_BATCH_JOB_QUEUE:-}
+    RP_ALERT_EMAILS: ${RP_ALERT_EMAILS:-}
+    RP_TIMEZONE: ${RP_TIMEZONE:-UTC}
+    RP_IMAGE: ${IMAGE}
+    RP_IMAGE_TAG: ${IMAGE_TAG}
+    RP_IMAGE_DIGEST: ${IMAGE_DIGEST:-}
+    # --- provider handles (only the relevant ones are populated) -------------
+    RP_PROJECT_ID: ${RP_PROJECT_ID:-}
+    RP_REGION: ${RP_REGION:-}
+    RP_RESOURCE_GROUP: ${RP_RESOURCE_GROUP:-}
+    RP_SUBSCRIPTION_ID: ${RP_SUBSCRIPTION_ID:-}
+    RP_AZURE_ACI_SUBNET_ID: ${RP_AZURE_ACI_SUBNET_ID:-}
+    RP_AZURE_JOB_IDENTITY_ID: ${RP_AZURE_JOB_IDENTITY_ID:-}
+    RP_AZURE_KEY_VAULT_URI: ${RP_AZURE_KEY_VAULT_URI:-}
+    RP_AZURE_MANAGED_IDENTITY_CLIENT_ID: ${RP_AZURE_MANAGED_IDENTITY_CLIENT_ID:-}
+    RP_VENDOR_CREDENTIAL_SECRET_ID: ${RP_VENDOR_CREDENTIAL_SECRET_ID:-}
+    PYTHONPATH: /opt/airflow:/app
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  # One-off release step. The profile prevents normal `compose up` from ever
+  # making a second migration owner alongside ctl's explicit workflow.
+  migration:
+    <<: *airflow-common
+    command: ["migration"]
+    restart: "no"
+    profiles: ["migration"]
+
+  scheduler:
+    <<: *airflow-common
+    command: ["scheduler"]
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname $$(hostname)"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 120s
+
+  api-server:
+    <<: *airflow-common
+    command: ["python", "/opt/airflow-api-bootstrap.py"]
+    volumes:
+      - ./airflow_api_bootstrap.py:/opt/airflow-api-bootstrap.py:ro
+    tmpfs:
+      - /run/jarvis-airflow:uid=50000,gid=50000,mode=0700
+    # Loopback only. Reach the UI with: ssh -N -L 8080:localhost:8080 you@control
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v2/monitor/health || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  dag-processor:
+    <<: *airflow-common
+    command: ["airflow", "dag-processor"]
+    depends_on:
+      - scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type DagProcessorJob --hostname $$(hostname)"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 120s

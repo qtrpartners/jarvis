@@ -75,4 +75,11 @@ jobs:
           tests/test_scripts/test_maintenance_native_hosts.py
           tests/test_scripts/test_maintenance_host_keys.py
           tests/test_scripts/test_maintenance_forward_repair.py
+          tests/test_scripts/test_maintenance_copy_contract.py
+          tests/test_scripts/test_maintenance_copy_application.py
+          tests/test_scripts/test_maintenance_copy_boot.py
+          tests/test_scripts/test_maintenance_copy_network.py
+          tests/test_scripts/test_maintenance_copy_offline.py
+          tests/test_scripts/test_maintenance_copy_runtime.py
+          tests/test_scripts/test_maintenance_original_copy_runner.py
       - run: uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py

@@ -18,7 +18,7 @@ from scripts.maintenance_native_connector import Connector
 
 
 class NativeHosts:
-    def __init__(self, scope, api=None):
+    def __init__(self, scope, api=None, *, capsule_name="maintenance_host_agent.py"):
         if scope.get("kind") != "qualification" or any(
             scope["vms"][role]["name"] != scope["prefix"] + "-" + role
             for role in ("control", "feed", "notebook")
@@ -28,7 +28,9 @@ class NativeHosts:
         self.entries = dict(scope["native_masters"])
         self.counts = {}
         self.connector = Connector(scope, api) if api is not None else None
-        self.source = Path(__file__).with_name("maintenance_host_agent.py").read_text()
+        if capsule_name not in {"maintenance_host_agent.py", "maintenance_original_host_agent.py"}:
+            raise ValueError("Only committed qualification capsules are selectable")
+        self.source = Path(__file__).with_name(capsule_name).read_text()
         if hashlib.sha256(self.source.encode()).hexdigest() != scope["host_agent_sha256"]:
             raise ValueError("Reviewed host agent source differs")
 
