@@ -76,3 +76,12 @@ jobs have a 30-minute limit, quiet output, per-test durations and fail-fast erro
 passing runs still execute all 135 cases. Other hosts retain their complete suite
 and 15-minute limit. Native DACL verification and every client/installer assertion
 remain enabled. Results of the separated native jobs are recorded on the PR.
+
+A subsequent fixture audit found that the notebook unit tests replaced the
+process-wide `time.sleep`. A regression assertion reproduced this clock leak.
+The fixture now supplies a notebook-only clock with the real monotonic clock and
+a local retry-delay stub; native subprocesses and security checks retain normal
+timing. The notebook cases exercise 335 private-file helper calls versus 399 in
+the existing host cases in a local diagnostic, so check volume alone did not
+explain the Windows delay. No production code or native DACL check was changed
+by the isolation correction.

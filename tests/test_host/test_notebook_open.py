@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import time
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from typer.testing import CliRunner
@@ -22,6 +25,7 @@ from tests.test_host.test_startup import (
 )
 
 JUPYTER = b'<html><script id="jupyter-config-data">{}</script></html>'
+PROCESS_SLEEP = time.sleep
 MARIMO = (
     b'<html><marimo-version data-version="qualified"></marimo-version><div id="root"></div></html>'
 )
@@ -105,7 +109,9 @@ def hub(settings_home, monkeypatch):
 
     monkeypatch.setattr(workspace.httpx, "request", request)
     monkeypatch.setattr(notebook, "open_browser", lambda url: True)
-    monkeypatch.setattr(notebook.time, "sleep", lambda delay: None)
+    monkeypatch.setattr(
+        notebook, "time", SimpleNamespace(monotonic=time.monotonic, sleep=lambda delay: None)
+    )
     return service
 
 
@@ -254,6 +260,7 @@ def test_wrong_or_oversized_app_is_not_readiness(hub, body):
 
 
 def test_transient_client_readiness_does_not_resubmit_workspace(hub):
+    assert time.sleep is PROCESS_SLEEP, "retry fixture changed the native process clock"
     hub.page_status = [503, 502, 200]
     result, value = invoke("start", "--open", "marimo", "--json")
     assert result.exit_code == 0 and value["result"]["reused"]
