@@ -65,6 +65,6 @@ jobs:
         env:
           JARVIS_TEST_REQUIRE_COSIGN: '1'
         run: uv run --frozen pytest -q tests/test_scripts/test_maintenance_bundle.py tests/test_scripts/test_maintenance_subject.py tests/test_scripts/test_maintenance_publisher_provenance.py
-      - run: uv run --frozen pytest -v --durations=15 tests/test_host tests/test_workspaces/test_cli.py
+      - run: uv run --frozen pytest -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py
