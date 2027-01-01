@@ -1,0 +1,510 @@
+{
+  "checks": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:31Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543191/job/164391320611",
+      "name": "infrastructure",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "Azure private Jobs"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:21:27Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543196/job/164391320209",
+      "name": "compose",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "Marimo operations"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:48Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543218/job/164391320691",
+      "name": "lineage",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "catalog and lineage"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:05Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391321800",
+      "name": "AWS runtime contract (SDK fixtures)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:30Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160/job/164391321060",
+      "name": "host CLI (ubuntu-24.04)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "native host CLI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543189/job/164391320594",
+      "name": "PostgreSQL 16 collaboration authority",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research collaboration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:36Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543163/job/164391320019",
+      "name": "PostgreSQL 16 governance",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research governance"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:22:43Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320473",
+      "name": "PostgreSQL 16 joined research journey",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:53Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320632",
+      "name": "contracts",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:21:45Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543170/job/164391320385",
+      "name": "PostgreSQL 16 reports cache retention",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research publication"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:10Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543147/job/164391320403",
+      "name": "PostgreSQL 16 workspace authority",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research tenancy"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:41Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543259/job/164391320277",
+      "name": "tracking",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "tracking service"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:25Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160/job/164391320822",
+      "name": "host CLI (ubuntu-24.04-arm)",
+      "startedAt": "2027-01-01T04:19:13Z",
+      "status": "COMPLETED",
+      "workflowName": "native host CLI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543189/job/164391320401",
+      "name": "PostgreSQL 17 collaboration authority",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research collaboration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:38Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543163/job/164391320301",
+      "name": "PostgreSQL 17 governance",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research governance"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:22:32Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320267",
+      "name": "PostgreSQL 17 joined research journey",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:21:33Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543170/job/164391320599",
+      "name": "PostgreSQL 17 reports cache retention",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research publication"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:18Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543147/job/164391320823",
+      "name": "PostgreSQL 17 workspace authority",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research tenancy"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:32Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160/job/164391321011",
+      "name": "host CLI (macos-26)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "native host CLI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:59Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160/job/164391321089",
+      "name": "host CLI (macos-15-intel)",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "native host CLI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:42Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160/job/164391321091",
+      "name": "host CLI (windows-2025)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "native host CLI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:49Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543191/job/164391320372",
+      "name": "client",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "Azure private Jobs"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:20:18Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391322035",
+      "name": "AWS foundation Terraform contracts",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:23:06Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543189/job/164391320746",
+      "name": "Linux real-time collaboration and recovery",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research collaboration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:23:12Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320502",
+      "name": "Linux frozen-image Marimo run-mode prototype",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:25:13Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391321004",
+      "name": "images (gcp, core)",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:24:27Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543147/job/164391320785",
+      "name": "Linux two-user notebook isolation and recovery",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "research tenancy"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:23:25Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320581",
+      "name": "Linux Chrome frozen-image Marimo run-mode prototype",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:25:25Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320885",
+      "name": "images (gcp, quant)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:22:03Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320767",
+      "name": "Linux Firefox frozen-image Marimo run-mode prototype",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:24:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320957",
+      "name": "images (gcp, ml)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:23:04Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391321073",
+      "name": "images (aws, core)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:24:06Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391321049",
+      "name": "images (aws, quant)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:22:24Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320867",
+      "name": "images (aws, ml)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:24:58Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391321067",
+      "name": "images (azure, core)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:23:13Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320869",
+      "name": "images (azure, quant)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:25:08Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391321054",
+      "name": "images (azure, ml)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:25:02Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154/job/164391320979",
+      "name": "images (gcp, gpu)",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research profiles"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:35Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391322044",
+      "name": "centralized validation / authorize caller",
+      "startedAt": "2027-01-01T04:19:30Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:36:12Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320580",
+      "name": "Linux managed dashboard native slice",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:35:55Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320584",
+      "name": "Linux Chrome managed dashboard native slice",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:39:33Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271/job/164391320616",
+      "name": "Linux Firefox managed dashboard native slice",
+      "startedAt": "2027-01-01T04:19:10Z",
+      "status": "COMPLETED",
+      "workflowName": "research integration"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:22:08Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391466683",
+      "name": "centralized validation / lint-and-test",
+      "startedAt": "2027-01-01T04:19:37Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:21:17Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391466664",
+      "name": "centralized validation / terraform",
+      "startedAt": "2027-01-01T04:19:49Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:45Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391466649",
+      "name": "centralized validation / host-image-template",
+      "startedAt": "2027-01-01T04:19:37Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:19:52Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391466674",
+      "name": "centralized validation / security",
+      "startedAt": "2027-01-01T04:19:37Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:29:25Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164392313495",
+      "name": "centralized validation / image-test (gcp)",
+      "startedAt": "2027-01-01T04:22:11Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:27:50Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164392313499",
+      "name": "centralized validation / image-test (aws)",
+      "startedAt": "2027-01-01T04:22:10Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:28:16Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164392313505",
+      "name": "centralized validation / image-test (azure)",
+      "startedAt": "2027-01-01T04:22:11Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2027-01-01T04:21:26Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668/job/164391321982",
+      "name": "database plugin conformance",
+      "startedAt": "2027-01-01T04:19:11Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    }
+  ],
+  "expected": 50,
+  "failing": 0,
+  "passing": 50,
+  "pending_or_unregistered": 0,
+  "registered": 50,
+  "source_head": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5"
+}

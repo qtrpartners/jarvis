@@ -1,0 +1,29 @@
+{
+  "candidate_head": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+  "corrected_reader_active": false,
+  "corrected_terminal_CANCELLED": true,
+  "frozen_watch_source": "5cff5d82a5fd035af8729c470478221896e61c15",
+  "local_reader_sha256": "884631b8dd7ed069137483f740ae4270a26e8e8e770c40f12ae641fda8fb5f7b",
+  "old_source_active": true,
+  "original_execution_receipt_sha256": "9c17df0f888b4dff125881c1db52e8a6cce7087ac10d6431ef5155f848275695",
+  "recorded_case": {
+    "cancelledCount": 1,
+    "conditions": [
+      {
+        "lastTransitionTime": "2027-01-01T04:08:58.212520Z",
+        "state": "CONDITION_RECONCILING",
+        "type": "Started"
+      },
+      {
+        "executionReason": "CANCELLED",
+        "lastTransitionTime": "2027-01-01T04:09:47.963640Z",
+        "state": "CONDITION_FAILED",
+        "type": "Completed"
+      }
+    ],
+    "generation": "2",
+    "observedGeneration": "2",
+    "taskCount": 1
+  },
+  "retroactive_qualification": false
+}

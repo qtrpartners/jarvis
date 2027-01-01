@@ -1,0 +1,20 @@
+{
+  "cancelledCount": 1,
+  "completed_state": "CONDITION_FAILED",
+  "completionTime_present": false,
+  "configured_task_timeout_seconds": 120,
+  "elapsed_since_creation_seconds": 50.429916,
+  "execution_createTime": "2027-01-01T04:08:57.533724Z",
+  "execution_reason": "CANCELLED",
+  "frozen_verifier_containment_result": false,
+  "generation": "2",
+  "known_cancel_operation_DONE_error_free": true,
+  "observedGeneration": "2",
+  "startTime_present": false,
+  "taskCount": 1,
+  "terminal_cancellation_transition": "2027-01-01T04:09:47.963640Z",
+  "watcher_cancel_HTTP_status": 200,
+  "watcher_cancel_POST_requests": 1,
+  "watcher_reply_at": 1798776587.907885,
+  "watcher_request_at": 1798776587.631687
+}

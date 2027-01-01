@@ -1,0 +1,110 @@
+[
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543160,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "native host CLI",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543160"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543218,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "catalog and lineage",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543218"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543196,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "Marimo operations",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543196"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543259,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "tracking service",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543259"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543191,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "Azure private Jobs",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543191"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543163,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research governance",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543163"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543170,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research publication",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543170"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543154,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research profiles",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543154"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543189,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research collaboration",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543189"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543147,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research tenancy",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543147"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543668,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "ci",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543668"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 53087543271,
+    "headSha": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+    "name": "research integration",
+    "status": "completed",
+    "url": "https://github.com/qtrpartners/jarvis/actions/runs/53087543271"
+  }
+]

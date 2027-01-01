@@ -1,0 +1,20 @@
+{
+  "Ruff": "pass",
+  "candidate_GCP_qualified": false,
+  "focused_source_tests": 150,
+  "frozen_assets": 41,
+  "lease_tests": 119,
+  "new_GCP_run": false,
+  "new_cancel_state_regressions": 27,
+  "new_read_recovery_tests": 17,
+  "new_resource_or_IAM_grant": false,
+  "observed_timeout_case_old_code_test": "fails; same test passes with recovery",
+  "package_GET_live_attempts_in_prior_phase": 1,
+  "package_recovery_GCP_qualified": false,
+  "package_recovery_tests": 15,
+  "recorded_cancellation_new_active": false,
+  "recorded_cancellation_old_active": true,
+  "recovery_policy_qualified_locally_only": true,
+  "source_head": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5",
+  "underlying_TLS_network_cause_resolved": false
+}
