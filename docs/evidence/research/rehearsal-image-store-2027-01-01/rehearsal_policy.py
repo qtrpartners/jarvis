@@ -48,6 +48,8 @@ def epoch(value):
 
 
 def validate(p):
+    if p.get("admission_main") != "75d5b176a2d684e3e2eb0b746417c1e1dc9b9225":
+        raise ValueError("Reviewed admission main required")
     if not re.fullmatch(r"jarvis-forward-[0-9a-f]{8}", p["prefix"]):
         raise ValueError("Exact new prefix required")
     if p["source_head"] != "58ff76d4ac3a60c1a922cde4cb8a95e05c51c5ab" or p["image"] != (

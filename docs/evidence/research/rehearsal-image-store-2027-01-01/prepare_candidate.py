@@ -103,6 +103,7 @@ def main():
         start_before="2027-01-01T23:00:00Z",
         cleanup_before="2027-01-02T01:00:00Z",
         publisher_main="3e26d6b8e77abf7ffded6d59c04c6fe9a3177580",
+        admission_main="75d5b176a2d684e3e2eb0b746417c1e1dc9b9225",
         phase_cap_USD="5.00",
         cumulative_cap_USD="47.00",
         previous_cumulative_cap_USD="42.00",

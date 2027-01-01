@@ -56,7 +56,7 @@ Validation:528 maintained recovery tests pass, six skip;64 actual packet tests
 and10 workflow-policy tests pass. Ruff and diff checks pass. Updated runtime
 source is `58ff76d4ac3a60c1a922cde4cb8a95e05c51c5ab`, with21 exact modules.
 The [fresh review packet](evidence/research/rehearsal-image-store-2027-01-01/README.md)
-has plan SHA256 `903ddba6af97bdea2b15e2826280f97c144267014ccc0892cdfbff22e129facf`,42 local assets and six maintained tooling
+has plan SHA256 `8783f29486eca850a1ada694ab6452693eee423183531e5b503fded70b5e024c`,42 local assets and six maintained tooling
 inputs, including the native result/cleanup certificate inputs. All50 existing
 candidate checks plus the new Docker29 check must pass. Main protection still
 enforces the existing50 checks; adding the new check to main after review/merge
@@ -85,3 +85,12 @@ client/owner acceptance remain separate decisions. The critical finding remains
 OPEN with deadline `2027-01-02T01:19:15Z`, without extension. No source merge,
 original-host change, production database/secret access, registry copy, release
 dispatch or production deployment is authorized by this proposal.
+
+The first new native CI job failed before creating a container because the
+outer runner client rejected image inspect --platform. The corrected test uses
+a concrete immutable amd64 daemon manifest and compatible inspect/export calls,
+while keeping explicit architecture and strict identity checks. The corrected
+version passed locally; the first CI failure is retained, not replayed unchanged.
+Admission main is now75d5b176a2d684e3e2eb0b746417c1e1dc9b9225 following the
+documentation-only PR188 merge. Publisher provenance remains from3e26d6b…;
+no publication history or production artifact is changed.

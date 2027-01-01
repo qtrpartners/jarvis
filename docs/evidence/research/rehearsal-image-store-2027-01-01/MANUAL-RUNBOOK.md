@@ -11,7 +11,7 @@ owner's release or paid-phase approval.
 
 1. Require the exact final packet hash, all local asset/runtime/tool hashes, all
    51 successful source checks at the corrected candidate head, unchanged current
-   main 3e26d6b8e77abf7ffded6d59c04c6fe9a3177580, and active main protection with
+   main 75d5b176a2d684e3e2eb0b746417c1e1dc9b9225, and active main protection with
    the 50 required Actions checks. No merge or protection bypass is delegated.
 2. Require named approval of this exact plan: ONE new GCP phase, USD 5 maximum
    incremental reservation and USD 47 cumulative ceiling. Retain all earlier
@@ -178,3 +178,5 @@ a bounded margin change, not proof that provider transport failures are fixed.
 All earlier known operations and four prior task namespaces are re-read. The
 current phase has no approval or start; named owner must approve this exact
 new packet and USD47 ceiling. All prior USD41.7938798050 remains retained.
+
+Admission main75d5b176a2d684e3e2eb0b746417c1e1dc9b9225 includes the documentation-only PR188 merge. Publication provenance remains from3e26d6b8e77abf7ffded6d59c04c6fe9a3177580; no publisher history is rewritten. Require fresh protected-main readback before starting.

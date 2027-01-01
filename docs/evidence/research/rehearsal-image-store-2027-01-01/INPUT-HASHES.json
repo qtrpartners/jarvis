@@ -1,9 +1,9 @@
 {
-  "plan_sha256": "903ddba6af97bdea2b15e2826280f97c144267014ccc0892cdfbff22e129facf",
+  "plan_sha256": "8783f29486eca850a1ada694ab6452693eee423183531e5b503fded70b5e024c",
   "asset_sha256": {
     "COMPACT-VALIDATION.json": "650a055887a15422cb4cb946a463359d156227ccab905abd113e7959e5cd15ba",
     "CURRENT-PRICE.json": "fe6dae8bc52c2020721b4f0c132c1c452d3c993549dca8252bfa2da14d323f77",
-    "MANUAL-RUNBOOK.md": "59d9dac15a9fce64c414e113b4cc7c7f1cda2e684bfda96822c71b1b6619bcee",
+    "MANUAL-RUNBOOK.md": "a8744f51f6740991715d2f9d2490b0b72dee79b2c8b903a181b4047a9b160485",
     "NATIVE-IMAGE-STORE-CLEANUP.json": "924d3f286e99064e0f250e0a9f6285762ebdc5327f937d8634db5ffca591a9e7",
     "NATIVE-IMAGE-STORE-QUALIFIED.json": "363cb1978ccb7e5c8e6c994865d788da761896a4dbb8019b7fdccf79a14691a8",
     "NATIVE-IMAGE-STORE-RESULT.json": "bcb561301cd59e65e62c70de02b4b341b6b137ecd9b9a4a662c4486730b98636",
@@ -16,7 +16,7 @@
     "export_runtime_traces.py": "2b638564bcb5e886ca5619130de45af686291048e432984843f702aa4b975561",
     "fixed-image-oci-summary.json": "64c252024e13b8808cb9e8751c1c822a63e247413ec0c980540cefbbb2c8798d",
     "freeze_packet.py": "140ef2f844539e0cd7ed776be1cf354e7884bc9cafa619d2ec2e6db0c745fb88",
-    "github-main-protection-readback.json": "199111b57deffc1f0d3c48a71879ffca833488f0be01a593b3d501afe6a3e756",
+    "github-main-protection-readback.json": "dbbe331c22047b1d10348f790c7238b5f3742e8d1986ba7eb83d555a5c892099",
     "github-main-protection-request.json": "5247ba2ebdfb4c0bb2d919a9f5dd0b8605995cc2b6db90f292503faf1c7aa20e",
     "key/client.pub": "0ca85fee65da3e737b7f6ad9e30578b0e362ce7f35d8ed5af4a9901088ccb4be",
     "manual_step.py": "de651ebaed82b653ef88b43e73580f3f27cb93a8170556a29e2bdf9d22973dc8",
@@ -27,11 +27,11 @@
     "original_guard.py": "4a3464296e41e28c4d02a21f62a1a02c810b6aea99be2b98919eaa1389133723",
     "postgres16-fixture-pin.json": "c17b2d823bd5fcfaa1c63115a18cfe367138ecb5439ea89c14e1ea621d5bf2b3",
     "preflight_readonly.py": "06f2e3c5c6893ef2b7018c26f47b00d951363b2df14947b794b9f7ac339d04d7",
-    "prepare_candidate.py": "08d169cf3b1efd98527ce136f11d858f9341fa80626bc33c592742138c28e841",
+    "prepare_candidate.py": "df9282f9490f7244af36acaaae065d686d379792636ce57a13dc2ca24be37f90",
     "prepare_helper.py": "9e36be82ee64621acf1980b390b70fb8cbcfedf02a94abf8c0750dc6f20bac5c",
     "qualified_bootstrap.py": "0c1e536b12a671c6803a35e826bc7937b1b1471593942ed840218b6395471cf1",
     "readonly_originals.py": "d5886202b9a5bfbb8c8161254638232669de3e7d0e0deb8cbce507d74b3e65b4",
-    "rehearsal_policy.py": "3f91eea343f9c7ed63fac43b01ae7f595df8b60ba3b1ffbfe534207e404ca862",
+    "rehearsal_policy.py": "4253e4ee1f05922e4239253ffac7e9af39ac7bd0b03648d453c9fb24702c18dc",
     "retained-compose-bindings.json": "9925e652bffd323e9662bdff3f7e935ce574e5cb15eadd155edc5bacc308b936",
     "rpc_timeouts.py": "5e60c878b38d81ee3dc58720a418e7baae35ce58c5a6346dda3e777f8b30b62f",
     "source-bundle.zip": "c494137bbcd814065ce0e2679720c6f2ce9a7722a8fbeafa7ee19ec032ade3ba",
@@ -73,6 +73,6 @@
     "scripts/maintenance_helper_bootstrap.py": "9e36be82ee64621acf1980b390b70fb8cbcfedf02a94abf8c0750dc6f20bac5c",
     "scripts/maintenance_operation_inventory.py": "00bc66d575dc05f5da172f8c05e0870180d8d101f49aa06e657116ce6521a843",
     "scripts/maintenance_packet_assets.py": "f83039fa175115df5d69fd9eb5ed3960d98eafc59b9dacdfd1dd52101da0951e",
-    "scripts/qualify_maintenance_image_store.py": "15ac2f53a2f0f3ade410521333b733e992d90259607b9a85e39e43f44d72fa2e"
+    "scripts/qualify_maintenance_image_store.py": "a5c798c6861b647a59de18b61c71dca0e8c385efb60fafc368b437065d7192d3"
   }
 }

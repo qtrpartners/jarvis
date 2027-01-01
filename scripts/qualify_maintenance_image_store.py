@@ -26,7 +26,7 @@ from scripts.maintenance_copy_application import (
 
 DAEMON = (
     "docker.io/library/docker@sha256:"
-    "2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c"
+    "d4d8c35cb1c8c6a6ca8e6d964ae88b30e6b47046eb433f2a86397702e056850c"
 )
 FIXTURE = (
     "docker.io/library/postgres@sha256:"
@@ -53,8 +53,8 @@ def qualify(root: Path):
             stream.write("\n")
 
     # No implicit image pull is permitted, including during create.
-    daemon = json.loads(run(["docker", "image", "inspect", "--platform", "linux/amd64", DAEMON]))[0]
-    fixture = json.loads(run(["docker", "image", "inspect", "--platform", "linux/amd64", FIXTURE]))[
+    daemon = json.loads(run(["docker", "image", "inspect", DAEMON]))[0]
+    fixture = json.loads(run(["docker", "image", "inspect", FIXTURE]))[
         0
     ]
     if daemon.get("Architecture") != "amd64" or fixture.get("Architecture") != "amd64":
@@ -145,7 +145,7 @@ def qualify(root: Path):
             (root / "load.err").open("x") as load_err,
         ):
             producer = subprocess.Popen(
-                ["docker", "image", "save", "--platform", "linux/amd64", FIXTURE],
+                ["docker", "image", "save", FIXTURE],
                 stdout=subprocess.PIPE,
                 stderr=save_err,
                 start_new_session=True,
