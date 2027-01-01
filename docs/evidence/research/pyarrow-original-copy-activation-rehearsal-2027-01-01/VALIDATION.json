@@ -1,0 +1,16 @@
+{
+  "copy_tests_included": 134,
+  "exact_head_checks_passed": 50,
+  "false_approval_rejected": true,
+  "first_attempt_workflows_successful": 12,
+  "frozen_assets_verified": 44,
+  "live_copy_qualification": "NOT_RUN",
+  "new_cloud_or_registry_actions": 0,
+  "preparation_tests_passed": 45,
+  "production_deployment": "NOT_AUTHORIZED",
+  "ruff_check_and_format": "pass",
+  "schema_version": 1,
+  "source_head": "715ea4a78c2cfab0b4c5fe1713c609dd07f0896e",
+  "source_tests_passed": 305,
+  "source_tree": "2a920952a3c3ace0f518ac2bd12d0a7ff87425f0"
+}

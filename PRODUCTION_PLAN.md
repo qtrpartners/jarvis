@@ -12,6 +12,14 @@ status for implemented components and remaining acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
+Engineering checkpoint — January 1, 2027: source-only reviews of PR173/174
+recommend integration subject to named owner approval; no merge is performed.
+Original-copy activation candidate PR177 has all50 checks/12 first-attempt
+workflows passing. Its [fresh registry/copy rehearsal lease](docs/evidence/research/pyarrow-original-copy-activation-rehearsal-2027-01-01/REVIEW.md)
+is prepared and unapproved: one protected publish-only sequence, then one bounded
+copy phase. No new cloud start or original-host change has occurred. Production
+repair, the critical-finding closure and full DASH-006 acceptance remain open.
+
 ## 1. Objective
 
 Take Jarvis from a sound multi-cloud scaffold to a production research and batch
