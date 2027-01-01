@@ -1,0 +1,12 @@
+{
+  "cumulative_cap_USD": "20.50",
+  "decision": "Approved one frozen package-recovery phase and USD20.50 cumulative ceiling",
+  "deployment": false,
+  "one_phase": true,
+  "original_changes": false,
+  "owner": "joshuamyers22",
+  "phase_cap_USD": "1.50",
+  "plan_sha256": "dddc0e568234ef611113990561e2608414137f5c2b136b30b68f42890b524625",
+  "recorded_at": "2027-01-01T03:51:13.015276+00:00",
+  "review": "https://github.com/qtrpartners/jarvis/blob/d5b182bbf101222e908a6f6b0fd9edbd4bb81e7e/docs/evidence/research/pyarrow-real-adapter-package-recovery-qualification-2027-01-01/REVIEW.md"
+}
