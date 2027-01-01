@@ -5,6 +5,14 @@ Authority: P13 / CONN-001–008 in the [production plan](../PRODUCTION_PLAN.md).
 This amendment expands project scope; it does not claim implemented adapters,
 change runtime permissions or qualify an external service for production use.
 
+Scope amendment 2027-01-01: required
+[ES-01–07 / SS-01–07](efficiency-security-project-plan.md) supplies shared deadline,
+validation, transport/credential and resource controls. SS-07's destination,
+redirect, proxy/TLS, response/decompression, OAuth, private-warehouse and budget
+checks are technical dependencies of each CONN-004/005/006 source enablement and
+CONN-008 closeout. Shared connector foundations can proceed before those adapters
+or their UI are complete; the new gates do not imply delivered support.
+
 ## Outcome and scope amendment
 
 Make a connection reusable across notebooks, IDEs, plain Python jobs, scheduled

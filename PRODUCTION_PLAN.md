@@ -6,12 +6,15 @@ with no mandatory duration or dated observation calendar. Earlier pilot scheduli
 references below are historical; cleanup, retention and technical targets remain.
 
 Status: active — see phase-level implementation and live acceptance records.
-Scope updated: 2027-01-01 — reusable SaaS connectors, direct vendor market-data
-ingestion and Snowflake/BigQuery/Redshift/Databricks ingestion (P13 / CONN-001–008)
-join the required terminal, usability/scheduling (P12 / UX-001–012, AF-001–006),
-research, dashboard, team-platform, IDE and cross-platform scope. P13 replaces
-the database-only target boundary; current runtime support remains database-only
-until new paths qualify. See phase status for implementation and acceptance.
+Scope updated: 2027-01-01 — required scope now includes further efficiency/speed
+improvements (P12 / ES-01–07), security strengthening (P14 / SS-01–07), reusable
+SaaS connectors, direct vendor market-data ingestion and Snowflake/BigQuery/
+Redshift/Databricks ingestion (P13 / CONN-001–008). Existing terminal, usability/
+scheduling (P12 / UX-001–012, AF-001–006), research, dashboard, team-platform, IDE
+and cross-platform requirements remain. All ES/SS work is required and planned.
+P13 replaces the database-only target boundary; current runtime support remains
+database-only until new paths qualify. See phase status for implementation and
+acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -89,7 +92,7 @@ functionality using its current security and architecture constraints.
 All 27 research capabilities in section 12, Marimo alongside Jupyter, and local
 desktop plus browser IDE integration are required deliverables. The former Tier 2
 and conditional Tier 3 descriptions now express delivery order, not optional scope.
-P8–P13 below define owners, dependencies and technical verification. Earlier single-user
+P8–P14 below define owners, dependencies and technical verification. Earlier single-user
 release receipts retain their original scope; they do not close these new gates.
 The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
 reconciles the unmerged desktop/browser drafts with current production decisions.
@@ -131,6 +134,18 @@ and materialized ingestion. It supersedes the older database-only target scope
 and the exclusion of a general SaaS framework. Existing P5 readers, runtime
 restrictions and accepted evidence retain their stated implementation scope;
 adding this plan does not enable vendor or warehouse access.
+
+The [efficiency and security delivery plan](docs/efficiency-security-project-plan.md)
+adopts all 14 findings from the
+[2027-01-01 source survey](docs/efficiency-security-survey-2027-01-01.md) as required,
+planned work. P12 / ES-01–07 covers database ordering, bounded validation/streaming,
+end-to-end deadlines, Hub blocking/queue reduction, scoped SDK reuse, governed
+input/preparation reuse and CI efficiency. P14 / SS-01–07 covers complete scan
+inventory/freshness, Hub metadata TLS, deterministic production credentials,
+consistent role hardening, request budgets, atomic firewall reconciliation and
+P13 outbound transport/credential controls. Existing UX/PERF proposals and P13
+foundations are credited once. The survey remains baseline evidence, not proof
+of implemented fixes, production performance or live exploitability.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
@@ -352,10 +367,17 @@ Jarvis is production-ready on GCP only when all of the following are true:
   and technical verification, with current permissions/recovery and measured
   startup/data-path/CI baselines. Efficiency changes preserve correctness; no
   prescribed team process or unmeasured speedup is required.
+  Required ES-01–07 additionally qualify ordering/validation/deadline/Hub/SDK/cache/
+  CI improvements with exact semantics, explicit resource budgets and rollback.
 - **Connected and ingestible:** P13's shared connector runtime, reference SaaS and
   market-data adapters, and each named warehouse pass their independent real-source
   auth, sync, publication, current-grant, cost and recovery checks. Query access
   alone does not establish materialized ingestion or another adapter's support.
+- **Consistently hardened:** P14 / SS-01–07 passes scan completeness/freshness,
+  metadata transport, production identity, container/request/resource and atomic
+  network lifecycle checks. New external sources independently pass outbound
+  transport/credential/entitlement gates before enablement; unknown security or
+  provider evidence cannot become an accepted clean/supported result.
 
 Research/workspace completion extends the baseline scope from 2026-12-22, with
 the P11 flexible capabilities required as of 2026-12-29. Earlier single-user and
@@ -1388,7 +1410,7 @@ accepted workspace/run contracts, identity isolation and data restrictions; sour
 survives replacement according to the declared recovery policy; expiry removes
 resources and identity; production restrictions hold on every exposed API; and
 provider/client limitations are explicit. Notebook browser access alone does not
-satisfy the browser IDE gate. Full project completion requires P8–P13 as well
+satisfy the browser IDE gate. Full project completion requires P8–P14 as well
 as the outstanding P0–P7 gates.
 
 ### Phase 10 — Required macOS, Windows and Linux support
@@ -1497,6 +1519,13 @@ engineering and operations own the relevant rows. Name implementers and technica
 reviewers before work. Reuse existing APIs and qualify changed surfaces; count
 shared P8–P11 implementation once.
 
+Scope amendment 2027-01-01: required ES-01–07 in the
+[efficiency/security delivery plan](docs/efficiency-security-project-plan.md)
+extend UX-009/010/011 and existing runtime/identity contracts with the concrete
+survey findings below. Their evidence remains local/code-level until each item
+passes implementation and affected native qualification. These items do not
+independently adopt the entire separate PERF proposal.
+
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
 - **P12.2 / UX-002 — Guided setup and context.** Discover authorized projects,
@@ -1532,8 +1561,30 @@ shared P8–P11 implementation once.
 - **P12.12 / UX-012 — Work continuity.** Expose saved/checkpointed/committed state
   and scoped reconnect/recovery/source-sync without overwriting source conflicts
   or promising survival of unsaved process memory.
+- **ES-01 — Database ordering and plan tuning.** Remove avoidable sorts only with
+  verified non-null/order/collation semantics or compatible reviewed indexes.
+  Retain independent SQLite/PostgreSQL plan and correctness/regression evidence.
+- **ES-02 — Bounded validation and streaming.** Precompile invariant checks,
+  qualify vectorized/exact bounded uniqueness handling and eligible streaming
+  consumers. Measure byte/peak-memory bounds and preserve checksum, completeness,
+  point-in-time and numerical guarantees across batch boundaries.
+- **ES-03 — End-to-end read budgets.** Start the total deadline before authority/
+  credential/connect work; bound retries/query/fetch/cancel and cleanup. Separate
+  total/query-stage timings and reject successful completion after the total budget.
+- **ES-04 — Responsive Hub authority.** Move remaining blocking registry work
+  off the event loop through bounded operations; preserve connection/ORM thread
+  ownership, current grants, post-await checks and mutation/recovery ordering.
+- **ES-05 — Scoped SDK transport reuse.** Measure and reuse appropriate cloud
+  transports with explicit retry/deadline/close policies. Keep secret/version/
+  rotation checks fresh; no unreviewed global credential-value cache.
+- **ES-06 — Governed preparation reuse.** Expose input/cache preparation cost and
+  reuse exact-version validated inputs only with fresh permissions/policy/source/
+  runtime identity and equivalent immutable proofs. Retain rereads where needed.
+- **ES-07 — Efficient trusted CI.** Deliver UX-011's affected-work classifier,
+  scoped persistent caches and proven test deduplication. Preserve required check
+  reporting, PR/publication trust separation and full release/scheduled coverage.
 
-Exit: declared capabilities and native boundaries pass their technical checks,
+Exit: declared UX and ES capabilities and native boundaries pass their technical checks,
 confirmed CLI/documentation issues are corrected, and efficiency work retains
 baselines and explicit measured decisions. Missing evidence stays unknown. P12
 is required for full completion, with existing provider/runtime/access/recovery
@@ -1596,6 +1647,56 @@ or remain explicitly unsupported during staged delivery. New paths stay disabled
 until qualified. P13 is required for full completion and may proceed alongside
 P8–P12. No pilot duration or production deployment is authorized by this plan edit.
 
+### Phase 14 — Required security strengthening
+
+Status: required, planned; added 2027-01-01 at the project owner's request.
+The [efficiency/security delivery plan](docs/efficiency-security-project-plan.md)
+owns per-item dependencies, technical gates and sequencing. Security/release,
+identity, runtime/workspace/network and operations own their respective rows;
+assign named implementers and reviewers before each slice. Preserve existing
+production approvals, source entitlements, permissions and recovery controls.
+Priority labels indicate engineering order, not a demonstrated vulnerability rating.
+
+- **P14.1 / SS-01 — Complete scan inventory and freshness.** Retain all-severity
+  fixed/unfixed findings separately from the blocking merge gate; rescan deployed
+  digests/SBOMs against current advisories on a declared cadence. Bind coverage/
+  freshness to exact runtime/service/lock identity, enforce existing remediation
+  and exception expiry, and reject failed/stale/unknown scans as clean evidence.
+- **P14.2 / SS-02 — Authenticated Hub metadata transport.** Validate verified
+  hostname/CA TLS for remote production PostgreSQL, or an explicitly qualified
+  authenticated proxy/socket contract. Reject downgrade/override settings and
+  test wrong-host/CA, rotation and redacted connection failures.
+- **P14.3 / SS-03 — Deterministic production identities.** Select approved managed/
+  workload credentials explicitly; a missing identity cannot fall back to unrelated
+  environment/developer credentials. Qualify supported federation separately and
+  keep local developer chains explicit.
+- **P14.4 / SS-04 — Consistent runtime hardening.** Qualify a per-role minimum for
+  legacy Jupyter/feed and other supported services: non-root, capability/privilege
+  restrictions, read-only root, bounded writable mounts and CPU/memory/swap/PID/
+  supported seccomp/AppArmor policy. Preserve persistence, logs, checkpoint and
+  recovery behavior; document legacy and managed multi-user boundaries accurately.
+- **P14.5 / SS-05 — Request and authority budgets.** Enforce byte/type limits before
+  decode, compatible proxy/server body/header/time limits and bounded per-principal/
+  project/service work queues. Test overload and slow/malformed requests without
+  starving revoke/stop or weakening current-grant checks.
+- **P14.6 / SS-06 — Atomic firewall lifecycle.** Reconcile controller-owned egress
+  rules with uninterrupted deny coverage. Inject command/restart/cleanup failures
+  against running fixtures on each supported Docker/firewall backend; preserve
+  ownership, allowed connections, IPv6 policy and metadata/cross-user denials.
+- **P14.7 / SS-07 — External connector transport and credentials.** Gate P13 source
+  enablement on destination/tenant/account, resolved-address/redirect/proxy/TLS,
+  cross-origin credential and response/decompression bounds. Qualify OAuth grants/
+  refresh/revoke, explicit private warehouse profiles, reader/scan/compute/egress
+  budgets, immutable input identity and export staging cleanup.
+
+Exit: every SS item and affected declared provider/source/client cell has current
+native allow/deny, failure/recovery and release evidence, with documented supported
+limits and rollback. Unknown cells remain unsupported during staged delivery;
+all required gates must close for full project completion. ES work stays in P12;
+shared controls are implemented once and P13 adopts SS-07 before source enablement.
+P14 can proceed alongside P8–P13. No new pilot duration is introduced and the plan
+does not itself fix a finding or authorize production changes.
+
 ## 7. Verification matrix
 
 | Layer | Pull request | Staging | Production/drill |
@@ -1625,6 +1726,8 @@ P8–P12. No pilot duration or production deployment is authorized by this plan 
 | Reusable SaaS connectors | registry/capability/auth schemas, pagination/rate/retry/state contracts and database compatibility | real GitHub/Slack reads and sync, token refresh/revoke, scoped discovery/sample, duplicate/deletion/cursor and crash/replay tests | current-grant enforcement, credential/state restore, quota/cost alerts and SDK upgrade/rollback |
 | Vendor market-data ingestion | entitlement, canonical schema, source-time/revision, publication and point-in-time contracts | real named-vendor historical/bulk/stream acquisition, corrections, backfill, gap detection/reconciliation and incomplete-result denial | licensed source/provider acceptance, lag/gap/quality alerts, outage/recovery and reproducible dataset replay |
 | Warehouse ingestion | portable reads plus materialization/type/snapshot/cursor/limit contracts | independently exercise Snowflake, BigQuery, Redshift and Databricks SQL auth, full/incremental-or-reconciled extraction, cancellation and staging cleanup | per-source/provider evidence, source-change consistency, bounded compute/egress, credential/state recovery and replay |
+| Further efficiency and speed | ordering/nullability/collation, exact validation/checksums, deadline/thread ownership, SDK/cache/CI trust contracts | independent query plans, streaming/variable-width memory, delayed auth/connect, Hub saturation, rotation and changed/revoked input checks | native stage/latency/memory/bytes/RPC/runner-cost evidence, supported limits, full affected release checks and rollback |
+| Security strengthening | complete scan/coverage/freshness schemas, metadata TLS/identity/role/request/firewall/egress contracts | stale/missing/secret/unfixed scan cases, wrong-CA/identity, oversized/slow/overload requests and interrupted-rule/connector denials | deployed-digest rescan, exception expiry, native provider/source lifecycle/recovery and current deployment-boundary evidence |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1684,6 +1787,7 @@ reproducible build
   -> flexible project / knowledge / agent / optional review capabilities (P11)
   -> usable terminal/client/scheduler workflows + measured efficiency (P12)
   -> reusable SaaS + direct vendor + warehouse ingestion acceptance (P13)
+  -> security strengthening + affected-path performance qualification (P14 / P12 ES)
   -> independent expanded AWS/Azure qualification + full project completion
 ```
 
@@ -1702,6 +1806,10 @@ P13 connector/auth/state foundations can start alongside P8–P12. Qualify one S
 source, direct vendor ingestion and Snowflake before extending the shared framework
 to the other required sources; adapter and affected compute-provider gates remain
 independent. Reuse dataset, identity, provenance and run controls once.
+ES/SS work may start alongside these phases. ES-03/04 and SS-01/02/04/05 are early
+independent slices; SS-07 gates each new P13 source enablement. Phase numbering
+does not require waiting for complete frontends or all warehouse adapters before
+shared deadline/identity/validation/transport work.
 
 Create the first work items in this order:
 
@@ -1784,6 +1892,14 @@ Create the first work items in this order:
     bulk/stream ingestion, and Snowflake/BigQuery/Redshift/Databricks SQL query and
     materialized ingestion under P13. Qualify each source, publication/recovery,
     entitlement/cost limits and common CLI/notebook/scheduling workflows.
+31. `ES-01`–`ES-07` — deliver required P12 query-ordering, bounded-validation/
+    streaming, total read deadlines, Hub concurrency, scoped SDK reuse, governed
+    preparation reuse and trusted CI efficiency, with per-item budgets and
+    correctness/current-authority/recovery evidence.
+32. `SS-01`–`SS-07` — deliver required P14 scan inventory/freshness, Hub metadata
+    transport, deterministic production identities, role hardening, request/work
+    budgets, atomic firewall reconciliation and P13 external transport/credential
+    gates; retain independent native denial/recovery/release evidence.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1802,6 +1918,10 @@ storage, secret, and recovery foundations.
 | Vendor ingestion violates entitlement or point-in-time correctness | Licensed source profiles, bounded approved transport, source publication/revision fields, correction history and governed dataset publication |
 | Warehouse extraction is incomplete, inconsistent or unexpectedly expensive | Snapshot/watermark contract or explicit reconciliation, bounded partitions/queries/compute/egress, idempotent publication, cancellation and staging cleanup |
 | SaaS refresh or checkpoint recovery leaks access or skips data | Protected scoped token state, refresh coordination/revocation, durable fenced checkpoints and publication-before-advance crash/replay tests |
+| Performance work silently weakens validation or current authority | Exact ordering/checksum/uniqueness and numerical regression checks, immutable-version proofs, fresh grants and explicit rollback (ES-01/02/06) |
+| Authentication/connect or Hub queue work exceeds apparent deadlines | Total lifecycle budgets, bounded SDK retries/worker queues, thread ownership and slow-authority/overload tests (ES-03/04/05, SS-05) |
+| Filtered or stale scans are mistaken for a complete clean runtime | Separate complete inventory from merge policy; deployed-digest advisory rescans, coverage/freshness and exception-expiry checks (SS-01) |
+| Identity/metadata/runtime/network controls differ across roles | Validated TLS and deterministic identities, qualified per-role hardening and atomic deny-preserving firewall lifecycle (SS-02/03/04/06) |
 | Database consumer loses or duplicates data on process/host failure | Durable checkpoints, idempotent processing, commit boundaries, ordering, and reconciliation |
 | Airflow metadata credential leaks through `.env` | Runtime secret fetch with attached identity; scan hosts and deployment artifacts |
 | SSH deployment partially updates roles | Digest manifest, health-gated role convergence, status command, and rollback |
@@ -1828,6 +1948,10 @@ The production release should leave behind:
 - data contracts, adapter contract tests, lineage and data-quality evidence;
 - connector/capability schemas, authorized connection inventory, and per-source
   SaaS/vendor/warehouse ingestion, entitlement, cost and recovery evidence (P13);
+- ES-01–07 plan/latency/memory/bytes/RPC/CI measurements, exact-semantics/current-
+  authority evidence, supported limits and measured optimization/rollback decisions;
+- SS-01–07 full scan inventory/freshness, metadata TLS/production identity, role/
+  request/queue/firewall/egress deny/recovery evidence and accurate deployment models;
 - a research-project template, notebook policy, run-manifest schema, dataset catalog,
   and at least one independently reproduced published result;
 - qualified Jupyter/Marimo workflows, MLflow and OpenLineage restoration/reconciliation,
@@ -2104,3 +2228,9 @@ connector/authentication, licensed vendor transport and warehouse snapshot/cost
 spikes, with identified source accounts and qualification fixtures. Count shared
 P5/P8/P9/P11/P12 foundations once and price each reference adapter's real-source
 qualification separately; historical totals are not a current completion forecast.
+
+P12 / ES-01–07 and P14 / SS-01–07 have no approved incremental estimate yet.
+Re-estimate after ordering/validator/deadline, Hub/threading, identity/transport and
+scan/CI design slices. Count overlapping UX/PERF/P5/P8/P9/P13 foundations once;
+price affected provider/source/native qualification separately. Survey probe
+durations are not implementation estimates or production speedup commitments.

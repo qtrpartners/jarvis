@@ -7,6 +7,16 @@ The findings below become delivery requirements through the ownership and techni
 verification table. Interface examples remain proposals unless explicitly identified
 as implemented. No finding is fixed or qualified merely by adding it to this plan.
 
+Scope amendment 2027-01-01: the required
+[efficiency/security delivery plan](efficiency-security-project-plan.md) adds
+P12 / ES-01–07 and P14 / SS-01–07 from the further source survey. ES-01/02/06
+extend UX-010 with concrete query-ordering, bounded-validation/streaming and
+governed preparation-reuse work; ES-03/04/05 add total read budgets, bounded Hub
+authority work and scoped SDK lifecycle; ES-07 concretizes UX-011's CI work.
+P14 supplies scan, metadata TLS, production identity, role/request/firewall and
+external-transport hardening. Use its per-item ownership and acceptance rows,
+count shared work once, and keep all new capabilities planned until qualified.
+
 The largest opportunity is to reduce the infrastructure details a researcher
 must remember: environment configuration, tokens, image digests, receipt paths,
 tunnels, operation IDs and recovery steps. Most recommendations can reuse the

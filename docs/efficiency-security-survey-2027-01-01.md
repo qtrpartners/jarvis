@@ -5,6 +5,13 @@ Reviewed 2027-01-01 against freshly fetched `origin/main`
 implementation proposal, not an amendment to mandatory scope or a production
 security attestation. Findings describe that revision, not deployed state.
 
+Delivery amendment 2027-01-01: the project owner has adopted all 14 findings as
+required, planned work in the [companion delivery plan](efficiency-security-project-plan.md)
+under P12 / ES-01–07 and P14 / SS-01–07. That document defines current scope,
+owners, dependencies and technical acceptance; the survey below retains its
+original baseline and measurement limits. The delivery branch also integrates
+the earlier P13 connector/ingestion amendment without changing surveyed-main history.
+
 The best next investments are to remove avoidable database sorting, bound the
 entire data-read lifecycle, reduce validation memory, finish moving blocking
 authority operations off the Hub event loop, and tighten security coverage and
