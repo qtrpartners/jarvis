@@ -68,28 +68,26 @@ Native results are recorded on the dependent draft PR after CI completes. This
 record does not claim provider acceptance, full browser/platform qualification,
 production rollout, AF-001 delivery or closure of the broader UX-003/IDE/XPL work.
 
-The serial Windows host suite exceeded both its former 15-minute budget and a
-30-minute diagnostic budget, before installation; GitHub published timeout
-annotations but no usable job log. CI now separates the 100 existing Windows host
-tests plus the installed-wheel check from the 35 new notebook tests. Both Windows
-jobs have a 30-minute limit, quiet output, per-test durations and fail-fast errors;
-passing runs still execute all 135 cases. Other hosts retain their complete suite
-and 15-minute limit. Native DACL verification and every client/installer assertion
-remain enabled. Results of the separated native jobs are recorded on the PR.
+The final host matrix runs all 135 cases together on every native host, followed
+by the installed-wheel check. Windows has a 30-minute limit; other hosts retain
+15 minutes. Quiet output, fail-fast errors and test durations preserve useful
+failure logs. Native DACL verification and every client assertion remain enabled.
 
-The complete 35-case Windows notebook group also exceeded its serial 30-minute
-budget. It now runs in four complementary groups (routing, failures, opening and
-context), with a catch-all context selector for future cases. Actual collection
-must prove disjoint coverage of all 35 cases; the existing 100-case host job and
-the installed-wheel check remain separate. Every native DACL check is retained,
-and every job keeps its 30-minute bound. This is test scheduling, not a reduction
-of the supported behavior or security assertions.
+Initial Windows runs exceeded serial 15- and 30-minute budgets without publishing
+a usable job log. Temporary, coverage-checked partitions localized the stall to
+failure cases. The 1,048,577-byte response parameter generated a
+1,048,662-character test ID; pytest exported 1,048,670 characters through
+`PYTEST_CURRENT_TEST` to native subprocesses. Native child creation reproduced an
+environment-size failure (`errno 7`) locally. Explicit short parameter IDs reduce
+the longest collected ID to 156 characters, and the same native child then starts
+successfully. The original oversized response body and every assertion remain
+unchanged; a test-ID bound prevents recurrence. The diagnostic partitions are
+removed from the final workflow.
 
-A subsequent fixture audit found that the notebook unit tests replaced the
-process-wide `time.sleep`. A regression assertion reproduced this clock leak.
-The fixture now supplies a notebook-only clock with the real monotonic clock and
-a local retry-delay stub; native subprocesses and security checks retain normal
-timing. The notebook cases exercise 335 private-file helper calls versus 399 in
-the existing host cases in a local diagnostic, so check volume alone did not
-explain the Windows delay. No production code or native DACL check was changed
-by the isolation correction.
+The audit also found a fixture replacing process-wide `time.sleep`. A regression
+assertion reproduced this isolation defect. The fixture now supplies a notebook
+clock with real monotonic time and a local retry-delay stub, preserving normal
+subprocess/security timing. The corrected full host-only suite passed all 135
+cases in 6.15 seconds locally. No production code, dependency or native DACL check
+was changed by these fixture corrections. Final native results are recorded on
+the PR rather than treating diagnostic timeouts as qualification.

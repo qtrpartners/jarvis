@@ -251,8 +251,11 @@ def test_client_authority_denial_never_opens_browser(hub, monkeypatch, status):
         b"private-app-canary",
         b"x" * (notebook.MAX_BYTES + 1),
     ],
+    ids=["login-page", "wrong-client", "oversized-page"],
 )
-def test_wrong_or_oversized_app_is_not_readiness(hub, body):
+def test_wrong_or_oversized_app_is_not_readiness(hub, body, request):
+    # Pytest exports this ID to every child process; payloads must not become IDs.
+    assert len(request.node.nodeid) < 8192
     hub.page_body = body
     result, value = invoke("start", "--open", "jupyter", "--json")
     assert result.exit_code == 1 and value["error"]["code"] == "invalid_client_response"

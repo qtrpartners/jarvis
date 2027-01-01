@@ -18,8 +18,7 @@ jobs:
     # The temporary repository variable scopes the paid request to one source head.
     # Other PRs, source heads and rerun attempts retain the standard matrix labels.
     runs-on: ${{ matrix.os == 'macos-26' && github.event_name == 'pull_request' && github.event.pull_request.number == 160 && github.event.action == 'synchronize' && github.event.pull_request.head.sha == vars.DASH006_MACOS26_XLARGE_HEAD && github.run_attempt == 1 && 'macos-26-xlarge' || matrix.os }}
-    # Windows verifies native DACLs through PowerShell for every private-file
-    # operation; the expanded client suite exceeded its former 15-minute budget.
+    # Allow native DACL setup and the complete client/installer suite on Windows.
     timeout-minutes: ${{ matrix.os == 'windows-2025' && 30 || 15 }}
     env:
       JARVIS_HOST_ONLY: '1'
@@ -65,41 +64,6 @@ jobs:
         env:
           JARVIS_TEST_REQUIRE_COSIGN: '1'
         run: uv run --frozen pytest -q tests/test_scripts/test_maintenance_bundle.py tests/test_scripts/test_maintenance_subject.py tests/test_scripts/test_maintenance_publisher_provenance.py
-      - if: matrix.os != 'windows-2025'
-        run: uv run --frozen pytest -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
-      - name: Verify existing Windows host contracts
-        if: matrix.os == 'windows-2025'
-        run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py --ignore=tests/test_host/test_notebook_open.py --ignore=tests/test_host/test_notebook_transport.py
+      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py
-  windows-notebooks:
-    name: Windows notebook authority (${{ matrix.slice }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - slice: routing
-            selector: 'redirect'
-          - slice: failures
-            selector: '(denial or oversized or transient or bounded or policy_change) and not redirect'
-          - slice: opening
-            selector: '(headless_open or first_client_start or browser_open_receives or no_browser_returns or browser_failure or real_http) and not (redirect or denial or oversized or transient or bounded or policy_change)'
-          - slice: context
-            selector: 'not (redirect or denial or oversized or transient or bounded or policy_change or headless_open or first_client_start or browser_open_receives or no_browser_returns or browser_failure or real_http)'
-    runs-on: windows-2025
-    timeout-minutes: 30
-    env:
-      JARVIS_HOST_ONLY: '1'
-      PYTHONUTF8: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
-        with:
-          version: 0.13.4
-          python-version: '3.12'
-      - run: uv sync --frozen --extra dev
-      # Keep every real DACL check. The selectors partition the entire module,
-      # including a catch-all for new cases, without serializing all native ACL work.
-      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host/test_notebook_open.py tests/test_host/test_notebook_transport.py -k "${{ matrix.selector }}"
