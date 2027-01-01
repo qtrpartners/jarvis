@@ -1,0 +1,22 @@
+{
+  "at": "2027-01-01T20:15:10.666536+00:00",
+  "stage": "closed_failed_rehearsal_known_scope_cleanup_verified",
+  "plan_sha256": "b3bee8ed2fa0241d9ca91659d243d7840fb324b33e2121a5a4ce93cf09f4d688",
+  "phase_consumed": true,
+  "known_resources_cleaned": true,
+  "supplemental_cleanup_observations": 10,
+  "exact_Compute_operations_DONE_error_free": 4,
+  "frozen_wrapper_qualified": false,
+  "rehearsal_qualified": false,
+  "new_start_authorized": false,
+  "prior_unknown_acceptance_requests": 2,
+  "full_estate_cleanup_certainty_claimed": false,
+  "global_cap_USD": "32.00",
+  "retained_worst_reservations_USD": "31.7938798050",
+  "copies_created": false,
+  "task_key_registered": false,
+  "native_authentications": 0,
+  "originals_stopped_protected_unchanged": true,
+  "production_deployment_authorized": false,
+  "monitor_stopped": true
+}

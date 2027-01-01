@@ -1,0 +1,14 @@
+{
+  "at": "2027-01-01T20:14:21.812758+00:00",
+  "complete_samples": 10,
+  "exact_Compute_operations": 4,
+  "new_scope_residue_absent": true,
+  "prior_acceptance_unresolved": true,
+  "frozen_wrapper_qualified": false,
+  "rehearsal_qualified": false,
+  "spacing_seconds_at_least": 60,
+  "mutations": 0,
+  "supplemental_scope_cleanup_verified": true,
+  "full_estate_cleanup_certainty_claimed": false,
+  "qualification_result": "FAILED helper bootstrap; frozen wrapper not qualified"
+}

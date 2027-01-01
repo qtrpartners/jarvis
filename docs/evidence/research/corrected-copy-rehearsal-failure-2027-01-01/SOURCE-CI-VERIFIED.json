@@ -1,0 +1,11 @@
+{
+  "at": "2027-01-01T19:42:27.807071+00:00",
+  "head": "0f3a217c15f8fd9a6272d3a5c5b97269a04596c1",
+  "required_checks_passed": 50,
+  "CI_replay_run": 53176747048,
+  "CI_replay_attempt": 2,
+  "first_collaboration_failure_retained": true,
+  "root_cause_unresolved": true,
+  "main_unchanged_protected": true,
+  "GCP_phase_started": false
+}

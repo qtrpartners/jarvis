@@ -1,8 +1,12 @@
 # Corrected disposable original-host rehearsal
 
-Status: prepared; live execution and qualification pending. The earlier failed
-rehearsal and diagnostic remain failed. This change does not merge the draft
-repair stack, modify original production hosts or approve a deployment.
+Status: executed and failed before copied-host preparation. Both compact VM
+creates passed, but the helper omitted Docker's nftables prerequisite. The
+frozen final wrapper also conflicted with required key removal. See the
+[actual failure and supplemental cleanup evidence](evidence/research/corrected-copy-rehearsal-failure-2027-01-01/ACTUAL-RESULT.md)
+and [separate prerequisite/audit correction](rehearsal-prerequisites-2027-01-01.md).
+The review below preserves the original phase's intended scope; that phase is
+consumed and grants no new start. No original production hosts were changed.
 
 The [review packet](evidence/research/corrected-copy-rehearsal-preparation-2027-01-01/README.md)
 freezes plan SHA256

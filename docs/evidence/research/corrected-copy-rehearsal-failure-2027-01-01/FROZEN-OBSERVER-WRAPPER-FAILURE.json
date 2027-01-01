@@ -1,0 +1,8 @@
+{
+  "at": "2027-01-01T20:02:59.203981+00:00",
+  "returncode": 1,
+  "cause": "Final asset verifier requires deleted key/client.pub; mandatory key cleanup removes it",
+  "frozen_wrapper_qualified": false,
+  "frozen_observe_function_unchanged": true,
+  "rehearsal_result": "FAILED"
+}
