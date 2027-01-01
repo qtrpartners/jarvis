@@ -1,0 +1,13 @@
+{
+  "image": "us-central1-docker.pkg.dev/qtr-jarvis-stage/research/base@sha256:f460a557a2867c6666e445e29dad14f2289bfdcda5d91ad282fe42109c2a9c8d",
+  "application_source": "b36741c9100ec5fb2f7cc23d29caa75add1e18da",
+  "application_tree": "55a9961ae1444d92b07d6fc8c0d3227e64458ae8",
+  "versions": {"airflow": "3.3.2", "pyarrow": "26.0.1", "arrow_cpp": "26.0.1"},
+  "trusted_verification_run": 52819616152,
+  "staging_integration_run": 52905697927,
+  "physical_recovery_run": 52973016601,
+  "retained_consumer_verified_at": "2026-12-31T13:52:42.440408+00:00",
+  "retained_signature_verification": "passed in protected staging consumer; not newly performed by this proposal",
+  "evidence": "docs/evidence/research/pyarrow-maintenance-recovery-only-execution-2026-12-31/README.md",
+  "no_production_promotion_or_publication": true
+}

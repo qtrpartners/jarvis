@@ -1,0 +1,22 @@
+{
+  "create_repeated": false,
+  "network_vs_provider_admission_delay_root_cause": "not isolated; timestamp intervals are not server operation duration",
+  "phase_stays_stopped": true,
+  "provider_create_operations_DONE_error_free": true,
+  "timings": {
+    "control": {
+      "client_HTTP": 200,
+      "client_reply_elapsed_seconds": 41.5396484999801,
+      "request_record_to_provider_done_timestamp_seconds": 52.054597,
+      "request_record_to_provider_insert_timestamp_seconds": 41.520597,
+      "server_operation_seconds": 10.534
+    },
+    "feed": {
+      "client_HTTP_reply_captured": false,
+      "client_timeout_elapsed_seconds": 45.052803792001214,
+      "request_record_to_provider_done_timestamp_seconds": 61.24884,
+      "request_record_to_provider_insert_timestamp_seconds": 51.25584,
+      "server_operation_seconds": 9.993
+    }
+  }
+}
