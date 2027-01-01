@@ -4,7 +4,7 @@
   "additional_Actions_artifact_limit_MiB": 256,
   "additional_GCP_phases": 0,
   "all_earlier_reservations_retained_USD": "20.5438798050",
-  "amendment_plan_sha256": "d602be5661fd72bfa7870b07ac573a8e2a39152a339b1e5d2e3c389c4e4d9bba",
+  "amendment_plan_sha256": "84b5bc84b77903c665da35af6a19289cecc6968c926bdd29621f9a83657d2ab4",
   "authority": "PREPARED ONLY; no new amendment approval recorded",
   "automatic_retries": 0,
   "cleanup_before": "2027-01-01T19:00:00Z",
@@ -17,9 +17,9 @@
   "failed_publisher_run": 53147022761,
   "failure_before_image_copy": true,
   "frozen_amendment_assets": {
-    "AMENDED-RUNBOOK.md": "e0d8648ae193bf20b4ab49bc777c00ac1b9b9537c25cd38acac2eb43fe214f18",
-    "amendment_policy.py": "a6be74c2831e62470a9feaa44d271a2fb6398a120bb93ce16870e6c4851553d3",
-    "test_amendment_policy.py": "804e33a3176f674d206b8cc0268044a2120ca7df9deadf7b91f6e04b8302244c"
+    "AMENDED-RUNBOOK.md": "fe50e0d3f63d40c442b8ba6fda8bf6f17a10c5fc37c5574b6cf5e7400a33ab8f",
+    "amendment_policy.py": "5bb866f0aae6089b3ff750f8969936c8c7b7720ec25a7f47ca428e061d2fd295",
+    "test_amendment_policy.py": "9e55090ec34466280d8a5e178e0a9ec8c40d78c6739669aa367168d49b499812"
   },
   "frozen_parent_assets": {
     "MANUAL-RUNBOOK.md": "8465c378e2f73239385d3841d2f9a136b4b1fd1fdc7e437d987a5f7d10674985",
@@ -71,7 +71,7 @@
   "integration_run_id": 52905697927,
   "kind": "maintenance-publication-retry-and-unused-copy-phase",
   "new_global_ceiling_USD": "27.00",
-  "new_proposal_before": "2027-01-01T15:00:00Z",
+  "new_proposal_before": "2027-01-01T15:15:00Z",
   "new_publish_before": "2027-01-01T15:30:00Z",
   "original_GCP_phase_unused": true,
   "original_host_changes_authorized": false,

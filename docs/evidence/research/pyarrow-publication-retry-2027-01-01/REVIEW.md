@@ -24,7 +24,7 @@ all canonical merged-main push CI before any new dispatch.
 Approve **one additional proposal dispatch and one additional publish-only
 dispatch**, each attempt 1 with no automatic retry, with a **USD 1.00 additional
 reservation**, raising the cumulative ceiling **USD 26 → 27**. The proposal
-cutoff changes from 14:30 to **15:00 UTC January 1**. The publisher dispatch
+cutoff changes from 14:30 to **15:15 UTC January 1**. The publisher dispatch
 cutoff stays **15:30 UTC**. Preserve shortened notice and explicit solo-operation
 delegation for this exact artifact repair under the existing release policy.
 
@@ -107,7 +107,7 @@ preparation tests and source CI are not live repaired publication or copied-host
 activation evidence. The private packet is at
 `/Users/josh/jarvis-maintenance-publication-retry-20270101`.
 The canonical amendment plan SHA-256 is
-`d602be5661fd72bfa7870b07ac573a8e2a39152a339b1e5d2e3c389c4e4d9bba`.
+`84b5bc84b77903c665da35af6a19289cecc6968c926bdd29621f9a83657d2ab4`.
 
 All original VMs stay stopped/protected/unchanged. No original host write/boot,
 production database/secret access, generic deployment or vulnerable rollback is

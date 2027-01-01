@@ -4,27 +4,69 @@
     "case": "test_native_managed_dashboard_viewers[True-postgresql]",
     "job": 164581386450,
     "observed": "Bob login document loaded; no login POST; Hub alive; cleanup passed",
-    "rerun_scope": "only failed Firefox job; attempt2",
+    "rerun_scope": "only failed Firefox job; successful attempt2",
     "rerun_started": true,
     "root_cause_established": false,
     "run": 53148269658,
     "two_viewer_case_passed": true
   },
+  "CI_readback_sha256": {
+    "pr179-ci-final-private.json": "7714a2dac6280df4d29d502db8277d013ef4ef8ea12ca2fb4a3d860c8fa2e8e5",
+    "pr179-workflows-final-private.json": "107d70aae020a4950cfabc0534514fbf49d9c641e990693c146c610e3f25a513"
+  },
+  "CI_retry": {
+    "artifact_id": 18406533787,
+    "artifact_sha256": "c5c1c48613f6d1ee6ecc06ed6f6b940333121a697da03f094e6902390c190c6e",
+    "attempt": 2,
+    "browser_provider_acceptance": false,
+    "cleanup_zero": true,
+    "first_attempt_cause_established": false,
+    "first_attempt_failure_preserved": true,
+    "job": 164588517272,
+    "run": 53148269658,
+    "source_unchanged": true,
+    "tests_passed": 8,
+    "two_and_ten_viewer_cases_passed": true
+  },
   "GCP_phase_started": false,
+  "actual_failed_artifact_handoff_replay": {
+    "GCP_resources_started": false,
+    "actual_verified_artifact_receipt_handoff": "PASS",
+    "boundary": "offline consumer replay of already-retained failed-run evidence; not repaired live publication",
+    "command_from_exact_source": "dedb76d15c72055e890dbaae0527689daf6a4a8c",
+    "copied_bytes_equal": true,
+    "credentials_exchanged": false,
+    "failed_artifact_id": 18403888649,
+    "failed_publisher_run": 53147022761,
+    "receipt_sha256": "45d6386e4a5088412e0549c741c3a19353b7a3f63f36a119140c06491b1981f5",
+    "registry_copy_performed": false
+  },
   "amendment_assets_verified": 3,
-  "amendment_plan_sha256": "d602be5661fd72bfa7870b07ac573a8e2a39152a339b1e5d2e3c389c4e4d9bba",
+  "amendment_plan_sha256": "84b5bc84b77903c665da35af6a19289cecc6968c926bdd29621f9a83657d2ab4",
   "amendment_preparation_tests_passed": 37,
-  "at": "2027-01-01T14:17:24.904864+00:00",
+  "at": "2027-01-01T14:33:25.300579+00:00",
   "critical_deadline": "2027-01-02T01:19:15Z",
   "critical_finding": "OPEN",
   "exact_head_CI": {
-    "failed_job_retry": "started on unchanged source",
+    "failure": 0,
     "first_attempt_failure": 1,
-    "first_attempt_success": 49
+    "first_attempt_success": 49,
+    "in_progress": 0,
+    "success": 50,
+    "workflow_attempts": {
+      "1": 11,
+      "2": 1
+    },
+    "workflows_success": 12
   },
   "new_publication_authorized": false,
   "original_parent_assets_verified": 44,
   "production_approval": false,
+  "proposal_cutoff_revision": {
+    "earlier_unapproved_draft": "2027-01-01T15:00:00Z",
+    "final_requested": "2027-01-01T15:15:00Z",
+    "publisher_and_GCP_windows_unchanged": true
+  },
   "real_Cosign_Ubuntu_gate_passed": 54,
   "real_Cosign_Ubuntu_gate_skipped": 0,
   "real_Cosign_gate_job": 164581386846,
@@ -34,5 +76,7 @@
   "source_local_passed": 106,
   "source_local_skipped_cosign_unavailable": 6,
   "source_merge_authorized": false,
-  "source_tree": "51ffd1c70b1cc8b88f24bacf7638bb5188f1bad3"
+  "source_tree": "51ffd1c70b1cc8b88f24bacf7638bb5188f1bad3",
+  "tested_merge_commit": "c68a3a9976d5678f3b6d7cc665fd7e0224375ce4",
+  "tested_merge_tree_matches_reviewed_head": true
 }

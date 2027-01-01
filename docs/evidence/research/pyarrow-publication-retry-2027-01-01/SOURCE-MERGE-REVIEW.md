@@ -24,24 +24,42 @@ case verifies the handoff precedes credentials and leaves registry verification
 mandatory. These tests exercise file handoff; their upstream fixtures are not
 live publication evidence.
 
+An additional offline replay uses the fresh receipt from the actual failed
+publisher artifact with the corrected workflow's exact command. It copies the
+bytes unchanged, receipt SHA-256
+`45d6386e4a5088412e0549c741c3a19353b7a3f63f36a119140c06491b1981f5`.
+No credential exchange, registry mutation or GCP start occurs in this replay.
+The tested synthetic PR merge `c68a3a9976d5678f3b6d7cc665fd7e0224375ce4`
+has exactly the reviewed base/head parents and tree `51ffd1c70b1cc8b88f24bacf7638bb5188f1bad3`.
+
 Local selected tests: **106 passed, 6 skipped** because local Cosign is absent.
 The actual Ubuntu host CI
 [trust gate](https://github.com/qtrpartners/jarvis/actions/runs/53148269813/job/164581386846)
 passes **54 tests, no skips**, including real Cosign acceptance/rejection controls
 and the new handoff regression. Ruff, formatting and diff checks pass.
 
-Full exact-head CI is pending. The first research-integration attempt has a
+All **50 exact-head checks pass** across **12 successful workflows**. Eleven
+workflows pass on attempt 1; research integration passes on attempt 2 after
+rerunning only the failed Firefox job on unchanged source. Its eight tests
+pass in 709.90 seconds. The first research-integration attempt has a
 Firefox ten-viewer login failure. Its two-viewer journey passes; the failed
 ten-viewer artifact records Alice opening a dashboard and Bob's login document
 loading without any subsequent login POST. The Hub remains running and fixture
 cleanup passes. The observation does not establish why the browser failed to
 submit. Preserve that failed attempt and any later standard CI rerun explicitly;
 do not call the entire suite a first-attempt pass, infer a server regression,
-or treat a later rerun as browser/provider acceptance.
+or treat the rerun as browser/provider acceptance. The verified retry artifact
+18406533787 has SHA-256
+`c5c1c48613f6d1ee6ecc06ed6f6b940333121a697da03f094e6902390c190c6e`.
+Both its two-viewer and ten-viewer cases pass, Bob's login POST is observed, and
+all task containers/networks/home images are removed with no cleanup errors.
+The failed first artifact 18405811439 remains retained separately, SHA-256
+`1066098feb05bb10c3b97051607b7e0c275baf9337dde747c8408097e58a83fb`.
 
-Source-only integration is held until all 50 required exact-head checks and all
-12 workflows pass. The named owner must approve this exact head after seeing
-the final check/attempt record. Merge only as a normal two-parent merge with
+Source-only integration is recommended for this focused publisher repair;
+all required exact-head checks now pass, the worktree is clean, and the PR is
+mergeable. The named owner must approve this exact head after seeing the final
+check/attempt record. Merge only as a normal two-parent merge with
 base and head above, preserving the reviewed tree. No squash/rebase, admin
 override, conflict resolution or other source merge is delegated.
 
