@@ -23,6 +23,21 @@ immutable intents, no mutation/authentication retry and production gates remain.
 The recorded slot-boundary timing has a deterministic regression test; these
 source tests do not qualify a new GCP attempt or extend a resource lease.
 
+The subsequent attempt failed before worker preparation: the first worker and
+observer storage GETs timed out in TLS handshake, without an HTTP response.
+Later strict TLS and matching child-process reads passed; the historical network
+cause remains unresolved. Bodyless provider GETs now tolerate one transport
+timeout with the same request and bearer, inside one 30-second acceptance budget.
+The second socket timeout receives only the remaining budget. A slow socket can
+return later, but its result is rejected; this is not an OS-level hard timer.
+Writes, HTTP errors, redirects, certificate failures and other network errors are
+never retried. Native authentication and immutable state writes remain single-use.
+Both transport attempts are privately captured, including bounded exception type,
+cause type, errno and TLS-handshake classification without arbitrary error text.
+Heartbeat freshness and its five-second acceptance budget are unchanged, so a
+recovered read that consumed that budget cannot authorize a forward mutation.
+This is bounded read recovery, not proof that the underlying TLS route is fixed.
+
 The adapter uses exact VM/boot disk IDs, private network/metadata/service-account
 bindings, absolute provider stop deadlines, a pinned image and exact Cloud Run
 job UID/template. It prepares all roles before activation. Image-only job PATCH

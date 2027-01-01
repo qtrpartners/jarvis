@@ -15,9 +15,10 @@ import subprocess
 import tempfile
 import threading
 import time
+import traceback
 from pathlib import Path
 from typing import Protocol
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -70,7 +71,7 @@ class PrivateTrace:
             stream.flush()
             os.fsync(stream.fileno())
 
-    def begin(self, host, path, method, query, body):
+    def begin(self, host, path, method, query, body, *, attempt=1, retry_of=None):
         with self.lock:
             self.counter += 1
             number = self.counter
@@ -83,11 +84,13 @@ class PrivateTrace:
                 "method": method,
                 "query": query,
                 "body_sha256": None if body is None else hashlib.sha256(body).hexdigest(),
+                "attempt": attempt,
+                "read_retry_of": retry_of,
             },
         )
         return number
 
-    def finish(self, number, status, body, token):
+    def finish(self, number, status, body, token, *, failure=None):
         clean = body.replace(token.encode(), b"<redacted-bearer>")
         self.write(
             f"response-{number}.json",
@@ -97,18 +100,33 @@ class PrivateTrace:
                 "body_sha256": hashlib.sha256(body).hexdigest(),
                 "body": clean[: 256 * 1024].decode(errors="replace"),
                 "truncated": len(clean) > 256 * 1024,
+                "failure": failure,
             },
         )
 
 
+def transport_failure(error):
+    """Bounded diagnostics without error text, URLs, credentials or response data."""
+    cause = error.reason if isinstance(error, URLError) else error
+    frames = traceback.extract_tb(cause.__traceback__) if isinstance(cause, BaseException) else []
+    error_number = getattr(cause, "errno", None)
+    return {
+        "exception_type": type(error).__name__,
+        "cause_type": type(cause).__name__,
+        "errno": error_number if isinstance(error_number, int) else None,
+        "phase": "TLS_handshake" if any(f.name == "do_handshake" for f in frames) else "transport",
+    }
+
+
 class GoogleJSON:
-    """Existing gcloud identity; no login, registration, shell, SDK SSH or retry."""
+    """Existing identity; one bounded timeout retry for bodyless GETs only."""
 
     def __init__(self, gcloud: str = "gcloud", *, metadata: bool = False, evidence=None):
         self.gcloud = gcloud
         self.metadata = metadata
         self.opener = build_opener(NoRedirect())
         self.trace = PrivateTrace(evidence) if evidence is not None else None
+        self.clock = time.monotonic
 
     def access_token(self):
         if self.metadata:
@@ -150,29 +168,59 @@ class GoogleJSON:
             method=method,
             headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
         )
-        number = self.trace.begin(host, path, method, query, raw) if self.trace else None
-        try:
-            with self.opener.open(req, timeout=30) as response:
-                status = getattr(response, "status", 200)
-                value = response.read(MAX_BYTES + 1)
-        except HTTPError as error:
+        reading = method == "GET" and raw is None
+        deadline = self.clock() + 30
+        first = None
+        for attempt in range(1, 3 if reading else 2):
+            remaining = deadline - self.clock() if reading else 30
+            if remaining <= 0:
+                raise TimeoutError("Provider read request budget exhausted")
+            number = (
+                self.trace.begin(host, path, method, query, raw, attempt=attempt, retry_of=first)
+                if self.trace
+                else None
+            )
+            first = number if first is None else first
+            try:
+                with self.opener.open(req, timeout=remaining) as response:
+                    status = getattr(response, "status", 200)
+                    value = response.read(MAX_BYTES + 1)
+            except HTTPError as error:
+                if self.trace:
+                    self.trace.finish(number, error.code, error.read(MAX_BYTES + 1), token)
+                if optional and method == "GET" and error.code == 404:
+                    if reading and self.clock() > deadline:
+                        raise TimeoutError(
+                            "Provider read returned beyond its request budget"
+                        ) from None
+                    return None
+                raise ProviderError(error.code) from None
+            except Exception as error:
+                if self.trace:
+                    self.trace.finish(
+                        number,
+                        type(error).__name__,
+                        getattr(error, "partial", b""),
+                        token,
+                        failure=transport_failure(error),
+                    )
+                cause = error.reason if isinstance(error, URLError) else error
+                if (
+                    reading
+                    and attempt == 1
+                    and isinstance(cause, TimeoutError)
+                    and self.clock() < deadline
+                ):
+                    continue
+                raise
             if self.trace:
-                self.trace.finish(number, error.code, error.read(MAX_BYTES + 1), token)
-            if optional and method == "GET" and error.code == 404:
-                return None
-            # Error bodies can contain private job configuration; do not export them.
-            raise ProviderError(error.code) from None
-        except Exception as error:
-            if self.trace:
-                self.trace.finish(
-                    number, type(error).__name__, getattr(error, "partial", b""), token
-                )
-            raise
-        if self.trace:
-            self.trace.finish(number, status, value, token)
-        if len(value) > MAX_BYTES:
-            raise ValueError("Provider response exceeds bound")
-        return json.loads(value) if value else {}
+                self.trace.finish(number, status, value, token)
+            if reading and self.clock() > deadline:
+                raise TimeoutError("Provider read returned beyond its request budget")
+            if len(value) > MAX_BYTES:
+                raise ValueError("Provider response exceeds bound")
+            return json.loads(value) if value else {}
+        raise AssertionError("Provider request attempt bound exhausted")
 
 
 class State(Protocol):
