@@ -13,7 +13,7 @@
     "config-watch.json": "df8c42ef2ccf4100636f416eb92e5e96baf2dad2a79eb2bfb591b4e8a377fb1f",
     "direct_prices.py": "4b410b77e71a58baf250d005964cb43a034e13ad13945eabe9def0c6a90160b1",
     "docker-packages.json": "f2a830f0cf32a1b05be3905531ba3aef46447b2b597939a29940d0e1b029e23e",
-    "execute_setup.py": "6bfa1893c5e9eb0ff30c5491f5bd79d8d29019ef2254992442581abe8ace1756",
+    "execute_setup.py": "b9e28a950258d7f69963de7a7f08145677a806f8039379fc062c0ab2624bee5f",
     "key/client.pub": "57f453d018d9e4e7566bd7cf03872de76b5f541d6a750e8980a6de343d32c67a",
     "lease_policy.py": "c170439a4e0f071d4fe271119afdd09a8788f117b12cc5970ceebf8af254a3c8",
     "manual_rpc.py": "868900a7a6a0b7730534828d5f998fd6584185bf63562e23be9cd52e25b3af1f",
@@ -33,7 +33,7 @@
     "startup-notebook.sh": "0d2f7f16a55a4a8a4dc21acbe0ba4f98d1724329a89314237e050e20a0f64dd8",
     "startup-watch.sh": "6b7760d59a3190e41c1cf9a2c535fa99f83fd3ab0b433898a24a3686da5a1f1e",
     "test_direct_prices.py": "45237617c8e5fd164da384747730b383df355e8f1904e1307e4dbed61d77b222",
-    "test_execute_setup.py": "121d7334bebc16260ed2a8607b957e4f10f94fa72714ea548d207112b81b5b24",
+    "test_execute_setup.py": "21a614c10432f0c17a42b4d475ebc1caf639ec1a9079d12432fba31497ca0127",
     "test_lease_policy.py": "e4b2950b1233c6b8b10a5a066b7b580141068a482ae88fcdbbd713d6975e02ad",
     "test_observe_cleanup.py": "b7e37204f159cccf049086e364ec49e1b3b43a95c06ecc229eff3e5ef4f78734",
     "test_policy_readback.py": "af484d35c78ff16648f82cc1bf16550911599e2dc40acaedc956c1023942eb15",
@@ -42,8 +42,8 @@
     "trusted-stage-subject.json": "f0ce3cb20251ace0c104aa97ae97b8a0e7dcd088794e95d8c37e520ece84ca18"
   },
   "private_key_uploaded": false,
-  "private_plan_bytes_sha256": "2eed79a88a7c5f401bc3a3b6b278f2c00a2a70020cf48549dd02c788f3f55077",
-  "private_plan_sha256": "d235849f1203602488a514acd02faace30648f3226bc859e554107ac10e49c5f",
+  "private_plan_bytes_sha256": "25c7a6e1572a47019fc7a549663c64bfa690ecef1cd7e278a6d988e348b88aba",
+  "private_plan_sha256": "e909656937034ad4557f69a4e8dddea9917609cce0fc890324f816339a8005a5",
   "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764",
   "source_members": {
     "scripts/__init__.py": "b9066324f46f4a8926e4c43109b1d2d478564b7c4f0292815d6cf587b7382291",

@@ -53,7 +53,7 @@
   "private_bucket": 1,
   "private_job": 1,
   "private_n1_standard_1_VMs": 4,
-  "private_plan_sha256": "d235849f1203602488a514acd02faace30648f3226bc859e554107ac10e49c5f",
+  "private_plan_sha256": "e909656937034ad4557f69a4e8dddea9917609cce0fc890324f816339a8005a5",
   "proposed_cumulative_ceiling_USD": "14.50",
   "publication_promotion_deployment": false,
   "registry_and_actual_job_readiness_before_VM_starts_required": true,

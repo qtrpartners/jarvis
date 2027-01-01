@@ -7,7 +7,7 @@
     "scope": "read-only replay of prior actual grants; not fresh IAM or runtime qualification"
   },
   "frozen_operator_helper": true,
-  "lease_tests_passed": 83,
+  "lease_tests_passed": 85,
   "live_runtime_qualification": "NOT RUN",
   "new_owner_grant": false,
   "new_persisting_GCP_mutations": 0,

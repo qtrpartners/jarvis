@@ -85,7 +85,9 @@ def main():
     job = m.read("run.googleapis.com", "v2/" + ids["job"], label="read-ready-job")
     m.ledger_add("job", job)
     m.save("ready-job-private.json", job, exclusive=True)
-    assert job.get("reconciling") is False
+    # Cloud Run omits default-false JSON fields; positive readiness and matching
+    # observed generation below remain mandatory.
+    assert job.get("reconciling", False) is False
     assert job.get("terminalCondition", {}).get("state") == "CONDITION_SUCCEEDED"
     assert job.get("observedGeneration") == job.get("generation")
     task = job["template"]["template"]

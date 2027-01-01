@@ -10,7 +10,10 @@ setup = import_module("execute_setup")
 
 
 @pytest.mark.parametrize("permission_drift", [False, True])
-def test_exact_setup_reordered_readback_and_drift_stop(monkeypatch, permission_drift):
+@pytest.mark.parametrize("omit_default_false", [False, True])
+def test_exact_setup_reordered_readback_and_drift_stop(
+    monkeypatch, permission_drift, omit_default_false
+):
     p = setup.m.P
     ids = setup.policy.identities(p)
     policies = {
@@ -44,6 +47,8 @@ def test_exact_setup_reordered_readback_and_drift_stop(monkeypatch, permission_d
         generation="1",
         observedGeneration="1",
     )
+    if omit_default_false:
+        job.pop("reconciling")
 
     def create(step, current):
         creates.append(step)

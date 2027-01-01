@@ -14,12 +14,14 @@ unconditional version representation. It still checks every role/member/conditio
 audit content and condition-bearing version3; permission additions/removals fail.
 All four actual private request/readback pairs pass read-only replay. Pure tests
 exercise changed members,roles,conditions,audit config,missing etag and wrong
-conditional version. The exact setup helper now has an end-to-end local fixture:
+conditional version. A read-only existing-job check confirms successful Cloud Run responses omit default-false
+reconciling. The helper accepts that omission only with positive readiness and
+matching observed generation. The exact setup helper has an end-to-end local fixture:
 reordered responses complete account/role/bucket/IAM/schema/one-job setup; injected
 permission drift stops before job creation. No GCP call occurs in those tests.
 
 The **operator helper, comparator, tests and cleanup helper are frozen before
-approval**, closing the previous32-asset bundle's operator-helper gap.83 local
+approval**, closing the previous32-asset bundle's operator-helper gap.85 local
 lease tests and Ruff pass with37 assets. The actual runtime candidate remains
 unchanged at775c7c3f/169 focused source tests/50CI. These are not GCP runtime proof.
 
@@ -42,7 +44,7 @@ publication, copy or promotion is authorized or performed by this plan.
 PR174 at `775c7c3fbbf190446de65ea92933a6d0c82e1764` now permits the exact stage/prod research registry
 digest syntax only for isolated jarvis-forward qualification subjects. Production
 research-job still requires the original tagged production reference; production
-entry gates remain closed.169 focused source tests and Ruff pass;83 separate
+entry gates remain closed.169 focused source tests and Ruff pass;85 separate
 lease/bootstrap/schema/registry/price/cleanup tests and Ruff pass, with37 frozen assets.
 [Validation](VALIDATION.json), [bundle](BUNDLE-INDEX.json).
 Current exact-head CI: **50/50 passing** after one unchanged-head native retry.
