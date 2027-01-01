@@ -82,4 +82,5 @@ jobs:
           tests/test_scripts/test_maintenance_copy_offline.py
           tests/test_scripts/test_maintenance_copy_runtime.py
           tests/test_scripts/test_maintenance_original_copy_runner.py
+          tests/test_scripts/test_maintenance_guest_readiness.py
       - run: uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py
