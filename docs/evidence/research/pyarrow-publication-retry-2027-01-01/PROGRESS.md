@@ -18,9 +18,23 @@ No admin override, squash/rebase, other source integration or runtime image
 change occurred. All12 actual merged-main push workflows have started;
 publication requires their canonical first-attempt success/all50 jobs.
 
+At14:37Z a fresh GET-only admission confirmed all three originals
+stopped/protected/unchanged, the fourth source disk unchanged, the same batch
+idle and all23 task names absent. No key, resource or access mutation occurred.
+At the14:47Z CI readback,47 checks pass and only the three native browser
+dashboard journeys remain active, with no failures.
+
 No replacement registry dispatch or GCP phase has started. The earlier publisher
 failure remains failed; both first-attempt Firefox CI failure and successful
 retry evidence remain retained. Source CI is not patched-image provider
 qualification. The proposal cutoff is15:15Z/publisher15:30Z; original GCP
 start-before17:00Z and cleanup-before19:00Z remain. No automatic retry or window
 extension is granted.
+
+Merged-main CI subsequently completed all50 canonical jobs and12 first-attempt
+workflows successfully. The actual publisher CI validator passed. One new
+proposal dispatch ran as53155125431 and passed on the exact approved main.
+The [new exact-head review](NEW-PRIVATE-HEAD-REVIEW.md) presents private PR8 at
+`ecdf991032cc8fc1b88455fa9b8ed6f997b15bf3` for the separate named owner
+review/merge decision. The new publisher dispatch and original GCP phase are
+still unused; no image copy or original-host change occurred.
