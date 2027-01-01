@@ -1,0 +1,15 @@
+# Original-copy phase failed before helper acknowledgement
+
+The owner-approved protected [publisher53155920976](https://github.com/qtrpartners/jarvis/actions/runs/53155920976) passed as recorded in [ACTUAL-PUBLICATION.md](ACTUAL-PUBLICATION.md). No original deployment was included.
+
+The sole carried GCP phase began January1 at15:30:31.998961 UTC. The first helper VM insert initial HTTP call timed out after120.115601 seconds with a157,547-byte request. Forward work stopped immediately. The watch VM was never attempted; no cloned disks/copied-role VMs, key registration, native authentication, probe execution or application activation ran. The phase is consumed. No automatic retry or new start is authorized.
+
+The exact requestId operation query, complete recent zonal operation inventory, helper VM/disk reads and insert audit queries found no matching acceptance. An authenticated IAM audit positive control returned11 records. Absence of an operation or audit entry does not establish definitive nonacceptance. The helper's provider-DELETE bound is17:30:31.998961 UTC; its account and grants have been removed. Unknown helper acceptance remains unresolved and must be reserved/reconciled in any future plan.
+
+All known residue is cleaned: three keyless accounts, empty state bucket and never-executed Cloud Run job removed; five custom roles deleted/inactive in provider retention; all five exact IAM additions removed. The exact local task keypair is removed and remote task key remains absent. No native access process or listener was created. Existing unrelated IAM bindings were preserved. Acknowledged deletes were reconciled through eventual consistency rather than replayed; local verification stops are retained as diagnostics.
+
+An independent local **read-only** observer completed ten consecutive complete observations with at least60seconds between completions, from16:01:37.087094 to16:11:59.146074 UTC. Every observation found no active task residue, the three originals stopped/protected/unchanged, all four source disks preserved and the same idle batch. A fresh16:32:15.721862 readback also passed. These are cleanup observations; they do not qualify a GCE supervisor, the unexecuted copy/application journey or full cleanup certainty for the unacknowledged helper.
+
+Read-only transport diagnostics subsequently sent small41-byte and larger158,417-byte `testIamPermissions` POSTs through both urllib and existing curl HTTP/1.1. All returned the expected nonexistent-target404 promptly, roughly0.18–0.25seconds. These calls create no resources and are not VM inserts. They do not reproduce the failed insert or prove a general size limit, a curl fix, billing status or a root cause. A billing read returned429 and is inconclusive.
+
+HTTP control-call latency is retained separately from provider operation start/end. For the failed insert there is no acknowledged server operation from which to measure server creation/cleanup timing. Publication and source CI remain passing; original-copy qualification remains **FAILED**, the critical finding remains **OPEN**, and no original production boot/write or full DASH-006 acceptance is granted.

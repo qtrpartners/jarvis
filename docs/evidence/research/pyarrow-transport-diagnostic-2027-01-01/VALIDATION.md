@@ -1,0 +1,7 @@
+# Preparation validation
+
+-29 focused local tests pass: exact private/no-op request comparison,157,547-byte wire size, parent identity/geometry bindings, protected IDs and ownership cleanup, scope/cap/deadline refusal, exact metadata refusal, stdin-only credentials/strict HTTPS/no retries, duplicate evidence-path refusal, HTTP/process timeout failure latching, stale/altered admissions, absent owner approval and ten-sample/read-gap observation handling.
+- Ruff check and format pass for all seven Python files. All eight local operator assets are hash-frozen; four borrowed read-only guard assets are separately bound.
+- Real GET-only diagnostic guard completed at2027-01-01T16:35:53.526418 UTC: all seven proposed resource names absent, old active residue absent, original/data/batch containment preserved. This guard is stale for any later start; a new read is required after owner approval and before each forward request.
+- No diagnostic owner approval, phase intent or resource mutation exists. Local tests use the retained private parent baseline; they do not qualify the proposed real VM insert/payload comparison. Real provider outcome remains pending approval/execution.
+- The failed prior phase and unresolved helper acceptance remain in the [actual failure record](../pyarrow-publication-retry-2027-01-01/ACTUAL-COPY-FAILURE.md). Neither read-only size probes nor clean observations are presented as a root-cause diagnosis or full cleanup certainty.

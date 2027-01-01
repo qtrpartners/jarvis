@@ -12,30 +12,27 @@ status for implemented components and remaining acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
-Engineering checkpoint — January 1, 2027: source-only reviews of PR173/174
-recommend integration subject to named owner approval; no merge is performed.
-Original-copy activation candidate PR177 has all50 checks/12 first-attempt
-workflows passing. The owner approved its [registry/copy rehearsal lease](docs/evidence/research/pyarrow-original-copy-activation-rehearsal-2027-01-01/REVIEW.md).
-The registry sequence failed as recorded below; the copy phase remains unused.
-No new GCP start or original-host change has occurred. Production repair, the
-critical-finding closure and full DASH-006 acceptance remain open.
+Engineering checkpoint — January1,2027: PR179 is source-integrated as3e26d6b;
+all50 merged-main canonical checks/12 first-attempt workflows pass. The protected
+[publish-only run53155920976](https://github.com/qtrpartners/jarvis/actions/runs/53155920976)
+passed exact fixed-image digest/signature/provenance and credential cleanup after
+separate actual named-owner private-head and protected-run approvals. No original
+deployment was included. The [actual publication record](docs/evidence/research/pyarrow-publication-retry-2027-01-01/ACTUAL-PUBLICATION.md)
+retains the earlier publisher failure and replacement evidence.
 
-Publication checkpoint — January 1, 2027: the owner approved the two-phase
-lease, and the private desired-state head plus protected production gate were
-approved. Publish-only run53147022761 failed before image copying because the
-workflow omitted `verified/` from the fresh provenance receipt path. Credential
-cleanup passed; read-only original containment passed; the GCP phase is unused.
-[PR179](https://github.com/qtrpartners/jarvis/pull/179) repairs the exact handoff
-and moves it before credentials. All50 exact-head checks/12 workflows now pass;
-its Ubuntu real-Cosign gate passes54 tests. One Firefox ten-viewer login failure
-is retained; only that job needed a retry on unchanged source, and its cause
-remains unresolved. The [replacement publication amendment](docs/evidence/research/pyarrow-publication-retry-2027-01-01/REVIEW.md)
-is now owner-approved: one new protected cycle, USD1 extra/USD27 cumulative,
-and only the unused original GCP phase after success. PR179 merged as3e26d6b
-with exact approved parents/tree; all12 merged-main push workflows have started.
-The [actual progress record](docs/evidence/research/pyarrow-publication-retry-2027-01-01/PROGRESS.md)
-tracks their publication gate. No original deployment or critical-finding
-closure is authorized.
+The owner-approved carried original-copy phase is now consumed and **FAILED**:
+its first helper VM insert timed out without an acknowledged operation/target.
+No watch/copies/native connection/application activation ran. All known resources,
+five IAM additions and exact keypair are cleaned; ten complete spaced observations
+and a fresh readback show no active residue and preserved original containment.
+Helper request acceptance remains unresolved; definitive nonacceptance/full
+cleanup certainty is not claimed. The [failure/cleanup record](docs/evidence/research/pyarrow-publication-retry-2027-01-01/ACTUAL-COPY-FAILURE.md)
+binds these limits. Fresh bounded transport-diagnostic preparation grants no
+start. Original-copy repair/activation qualification, separate production
+approval, critical-finding closure and full DASH-006 acceptance remain open.
+PR173/174 source-only reviews recommend integration subject to separate owner
+approval; neither is merged by this work. USD27 cumulative ceiling and all prior
+worst-case reservations remain; no automatic retry or original-host change.
 
 ## 1. Objective
 

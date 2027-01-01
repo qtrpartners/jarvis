@@ -1,3 +1,9 @@
+# Current: publication passed; carried copy phase failed
+
+The [actual publication](ACTUAL-PUBLICATION.md) passes. The [original-copy phase](ACTUAL-COPY-FAILURE.md) is consumed and failed at the first helper insert's unacknowledged120-second timeout. Known resources/IAM/key material are cleaned, and ten spaced observations plus a fresh readback find no active residue. Unknown helper acceptance remains unresolved. No copy/application rehearsal, production deployment or finding closure occurred. No new start is approved; bounded transport-diagnostic preparation is separate.
+
+Earlier entries below preserve the decisions and chronology; their unused-phase statements are historical.
+
 # Owner-approved amendment: source integrated, publication gated
 
 On January 1 the named owner explicitly approved the
