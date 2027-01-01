@@ -1,0 +1,12 @@
+{
+  "cumulative_cap_USD": "19.00",
+  "decision": "Approved frozen one-phase rerun and USD19 cumulative ceiling",
+  "deployment": false,
+  "one_phase": true,
+  "original_changes": false,
+  "owner": "joshuamyers22",
+  "phase_cap_USD": "1.50",
+  "plan_sha256": "0fad71484308ce64a3dfae0c2ac1b3edc8d2afe2fc01803fe258e3f691123e47",
+  "recorded_at": "2027-01-01T03:14:33.833594+00:00",
+  "review": "https://github.com/qtrpartners/jarvis/blob/4ee8bddb2e69892fc5fdd0ceaca28e2d601f2c60/docs/evidence/research/pyarrow-real-adapter-read-recovery-qualification-2027-01-01/REVIEW.md"
+}
