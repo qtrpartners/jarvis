@@ -1,0 +1,27 @@
+{
+  "Driver": "overlay2",
+  "DriverStatus": [
+    [
+      "Backing Filesystem",
+      "extfs"
+    ],
+    [
+      "Supports d_type",
+      "true"
+    ],
+    [
+      "Using metacopy",
+      "false"
+    ],
+    [
+      "Native Overlay Diff",
+      "true"
+    ],
+    [
+      "userxattr",
+      "false"
+    ]
+  ],
+  "DockerRootDir": "/var/lib/docker",
+  "ServerVersion": "29.10.2"
+}

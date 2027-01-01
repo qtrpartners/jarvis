@@ -1,0 +1,15 @@
+{
+  "docker_version": "29.10.2",
+  "outer_fixture_Id": "sha256:73e58c1416f6a41db12def341b6ae0b2da6f279e7a8474c866ea7f81c5634986",
+  "strict_expected_config_Id": "sha256:ed7ec702e8139f8857382358c4cdd18602c4f57bfc30e03d7f53ddc1ca3fe4e5",
+  "classic_fixture_Id": "sha256:ed7ec702e8139f8857382358c4cdd18602c4f57bfc30e03d7f53ddc1ca3fe4e5",
+  "rootfs_layers_match": true,
+  "archive_bytes": 476142080,
+  "archive_sha256": "b3a43ae7e421f57ec6713de8e55079196fce597f3096b6268f8a7d49d16e817c",
+  "cloud_calls": 0,
+  "application_containers_started": 0,
+  "original_resources_changed": false,
+  "host_mounts": 0,
+  "network": "none",
+  "whole_cloud_rehearsal_qualified": false
+}

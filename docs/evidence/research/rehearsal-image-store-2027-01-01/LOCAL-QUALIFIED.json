@@ -1,0 +1,6 @@
+{
+  "native_image_store_qualified": true,
+  "cloud_rehearsal_qualified": false,
+  "native_result_sha256": "bcb561301cd59e65e62c70de02b4b341b6b137ecd9b9a4a662c4486730b98636",
+  "cleanup_sha256": "924d3f286e99064e0f250e0a9f6285762ebdc5327f937d8634db5ffca591a9e7"
+}

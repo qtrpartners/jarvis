@@ -1,0 +1,10 @@
+{
+  "plan_sha256": "903ddba6af97bdea2b15e2826280f97c144267014ccc0892cdfbff22e129facf",
+  "assets": 42,
+  "runtime_modules": 21,
+  "tooling_files": 6,
+  "approved": false,
+  "started": false,
+  "phase_cap_USD": "5.00",
+  "cumulative_cap_USD": "47.00"
+}

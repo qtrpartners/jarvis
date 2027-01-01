@@ -193,7 +193,7 @@ def qualify(root: Path):
         archive_sha = run(["docker", "exec", cid, "sha256sum", "/run/postgres.tar"]).split()[0]
         result = {
             "docker_version": version,
-            "outer_containerd_fixture_Id": fixture["Id"],
+            "outer_fixture_Id": fixture["Id"],
             "strict_expected_config_Id": PG_IMAGE,
             "classic_fixture_Id": measured["Id"],
             "rootfs_layers_match": True,

@@ -1,0 +1,5 @@
+{
+  "owned_container_absent": true,
+  "anonymous_volumes_removed_with_owned_container": true,
+  "other_containers_untouched": true
+}

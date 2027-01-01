@@ -1,7 +1,11 @@
 # Acknowledged account visibility and disposable recovery
 
-Status: correction prepared; no new phase approved or started. The approved
-prerequisite-correction phase failed before any VM or copied-host preparation.
+Status: the owner approved and executed the replacement USD42 phase. Its
+account-visibility gate passed an actual transient404, but the helper then
+failed Docker29 config-ID verification before any copied-host preparation.
+All scoped resources/access were removed or made inactive and ten cleanup
+samples passed. See the [actual result and image-store correction](rehearsal-image-store-2027-01-01.md).
+The consumed approval grants no new start. The earlier review below is retained.
 
 The owner approved plan
 `3f4ac31ee4101f7299620698e01a535414f5e2431337f8af8770db5f246f01f0`
