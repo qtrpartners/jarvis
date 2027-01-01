@@ -1,0 +1,29 @@
+{
+  "VMs_started_at_receipt": 0,
+  "all_worst_cases_retained_USD": "20.5438798050",
+  "cumulative_cap_USD": "21.00",
+  "finding": "OPEN",
+  "fresh_admission": {
+    "GCP_mutations": 0,
+    "all_names_absent": true,
+    "batch_idle": true,
+    "checks_passing": 50,
+    "checks_total": 50,
+    "hourly_quote_USD": "0.04749975",
+    "observed_at": "2027-01-01T04:46:27.447128+00:00",
+    "original_observed_at": "2027-01-01T04:46:24.963185+00:00",
+    "originals_unchanged_stopped": true
+  },
+  "native_authentications_at_receipt": 0,
+  "no_automatic_replacement": true,
+  "one_start_approved_and_consumed": true,
+  "original_deadline": "2027-01-02T01:19:15Z",
+  "original_production_changes_or_merge": false,
+  "phase_begin": "2027-01-01T04:46:27.453873+00:00",
+  "phase_cap_USD": "1.50",
+  "plan_sha256": "2376f4d3180527e32103c53017b7d7ef73d79a7266f078d3617b1b90cfcb637c",
+  "reservation_reclaimed": false,
+  "resource_setup": "in progress",
+  "review": "https://github.com/qtrpartners/jarvis/blob/0526558f88680da63c0db0b7e4414bcdf6465175/docs/evidence/research/pyarrow-real-adapter-cancel-state-qualification-2027-01-01/REVIEW.md",
+  "source_head": "b8f264ec0cc80ebcc4b18b50e6ffdc9024e83aa5"
+}
