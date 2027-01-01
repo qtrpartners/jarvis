@@ -1,0 +1,26 @@
+{
+  "actual_policy_readonly_replay": {
+    "actual_private_policy_receipts_replayed": 4,
+    "all_exact_permission_contents_verified": true,
+    "members_and_conditions_not_relaxed": true,
+    "mutation_or_retry": false,
+    "scope": "read-only replay of prior actual grants; not fresh IAM or runtime qualification"
+  },
+  "frozen_operator_helper": true,
+  "full_VM_reply_window_reserved_before_dispatch": true,
+  "full_runtime_qualification": "NOT RUN at corrected head",
+  "heartbeat_regressions_passed": 15,
+  "initial_VM_insert_HTTP_reply_seconds": 120,
+  "lease_tests_passed": 101,
+  "live_runtime_qualification": "NOT RUN",
+  "new_owner_grant": false,
+  "new_persisting_GCP_mutations": 0,
+  "old_source_selected_regressions_failed": 5,
+  "operator_helper_fixture": "exact setup success with reordered members; permission-drift stops before job creation",
+  "other_HTTP_reply_seconds": 45,
+  "ruff": "pass",
+  "source_head": "4d93d42290990f9f2b0ec977647ee54af76caaa2",
+  "source_tests_passed": 106,
+  "source_tests_scope": "focused adapter/supervisor/IO/native/host/forward/heartbeat tests",
+  "transport_success_and_timeout_no_replay_fixture": "pass"
+}

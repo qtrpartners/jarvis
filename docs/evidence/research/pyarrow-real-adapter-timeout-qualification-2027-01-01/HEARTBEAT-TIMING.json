@@ -1,0 +1,118 @@
+{
+  "supervisor_publications": [
+    {
+      "HTTP": 200,
+      "number": 418,
+      "reply_at": 1798768200.1279657,
+      "request_at": 1798768199.9657845,
+      "slot": 359753639
+    },
+    {
+      "HTTP": 200,
+      "number": 433,
+      "reply_at": 1798768206.4322433,
+      "request_at": 1798768206.253054,
+      "slot": 359753641
+    },
+    {
+      "HTTP": 200,
+      "number": 448,
+      "reply_at": 1798768212.8333125,
+      "request_at": 1798768212.65956,
+      "slot": 359753642
+    },
+    {
+      "HTTP": 200,
+      "number": 463,
+      "reply_at": 1798768219.1309283,
+      "request_at": 1798768218.948653,
+      "slot": 359753643
+    },
+    {
+      "HTTP": 200,
+      "number": 478,
+      "reply_at": 1798768225.4274166,
+      "request_at": 1798768225.2510285,
+      "slot": 359753645
+    },
+    {
+      "HTTP": 200,
+      "number": 493,
+      "reply_at": 1798768231.7249312,
+      "request_at": 1798768231.5651658,
+      "slot": 359753646
+    }
+  ],
+  "worker_reads": [
+    {
+      "HTTP": 200,
+      "heartbeat_record_at": 1798768215,
+      "key": "heartbeat-359753643.json",
+      "method": "GET",
+      "number": 166,
+      "record_age_at_reply_seconds": 6.243087,
+      "reply_at_epoch": 1798768221.243087,
+      "started_at_epoch": 1798768221.130796
+    },
+    {
+      "HTTP": 404,
+      "key": "abort.json",
+      "method": "GET",
+      "number": 171,
+      "reply_at_epoch": 1798768222.9384792,
+      "started_at_epoch": 1798768222.827004
+    },
+    {
+      "HTTP": 404,
+      "key": "heartbeat-359753644.json",
+      "method": "GET",
+      "number": 172,
+      "reply_at_epoch": 1798768223.391239,
+      "started_at_epoch": 1798768223.287513
+    },
+    {
+      "HTTP": 200,
+      "heartbeat_record_at": 1798768215,
+      "key": "heartbeat-359753643.json",
+      "method": "GET",
+      "number": 173,
+      "record_age_at_reply_seconds": 8.854972,
+      "reply_at_epoch": 1798768223.854972,
+      "started_at_epoch": 1798768223.743857
+    },
+    {
+      "HTTP": 200,
+      "key": "host-prepare-feed.json",
+      "method": "POST",
+      "number": 174,
+      "reply_at_epoch": 1798768224.344938,
+      "started_at_epoch": 1798768224.201997
+    },
+    {
+      "HTTP": 404,
+      "key": "abort.json",
+      "method": "GET",
+      "number": 175,
+      "reply_at_epoch": 1798768224.784737,
+      "started_at_epoch": 1798768224.685559
+    },
+    {
+      "HTTP": 404,
+      "key": "heartbeat-359753644.json",
+      "method": "GET",
+      "number": 176,
+      "reply_at_epoch": 1798768225.224206,
+      "started_at_epoch": 1798768225.1215649
+    },
+    {
+      "HTTP": 200,
+      "heartbeat_record_at": 1798768215,
+      "key": "heartbeat-359753643.json",
+      "method": "GET",
+      "number": 177,
+      "record_age_at_reply_seconds": 10.671154,
+      "reply_at_epoch": 1798768225.671154,
+      "started_at_epoch": 1798768225.561737
+    }
+  ]
+}

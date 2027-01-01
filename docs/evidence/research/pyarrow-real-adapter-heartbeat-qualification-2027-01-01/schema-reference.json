@@ -1,0 +1,23 @@
+{
+  "accepted_HTTP": 200,
+  "applicability_basis": "Same normalized CreateJob template; heartbeat-only runtime changes do not alter the retained accepted request. Original prototype source/time/receipt hashes retained.",
+  "applies_to_source_head": "4d93d42290990f9f2b0ec977647ee54af76caaa2",
+  "comparison_excludes_only": [
+    "query.jobId",
+    "data.template.template.serviceAccount",
+    "data.labels.jarvis-forward"
+  ],
+  "fixture_omits_optional_service_account": true,
+  "future_identity_qualified": false,
+  "job_absent": true,
+  "mode": "retained-prototype-schema",
+  "no_adapter_executed": true,
+  "normalized_request_sha256": "d8b681edeed9e483681d4ffacc25c8e3533bae3068cfb001393e515cd1202821",
+  "observed_at": "2027-01-01T00:17:36.908461+00:00",
+  "private_absence_receipt_sha256": "35721aea78fb2915a2f5d8d7a56f57a96c68f52fde3a0719a66899a1c5ef512d",
+  "private_request_receipt_sha256": "8a7ba991ad247a032abb6e90a0f5dd96d01976bc59367ae9350f073279aa00f1",
+  "private_response_receipt_sha256": "9af9557113d03670776e761455b915a959a00317826d5370e7268c26a050149f",
+  "returned_operation_ephemeral": true,
+  "runtime_or_IAM_qualified": false,
+  "source_head": "775c7c3fbbf190446de65ea92933a6d0c82e1764"
+}
