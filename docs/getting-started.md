@@ -2,6 +2,28 @@
 
 This guide runs Jarvis locally without provisioning cloud infrastructure.
 
+For a terminal session, run `./jarvis` from the checkout with Docker running in
+Linux-container mode. It builds the development image if missing, then opens a
+shell with persistent files under `/data/notebooks`. Subsequent starts reuse the
+image. Type `exit` to end the session; use `./jarvis --rebuild` to refresh the image.
+No `.env` or host Python installation is needed for this launcher. It does not
+configure cloud data access or start the notebook/web/scheduler services.
+
+To make it available as `jarvis` from any directory on macOS/Linux/WSL, optionally
+install a user-local link from the checkout (existing files are not overwritten):
+
+```bash
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/jarvis" "$HOME/.local/bin/jarvis"
+```
+
+Ensure `$HOME/.local/bin` is on your shell's PATH. Keep the checkout at its current
+location while using this link. This is a local development convenience; the
+[production release](terminal-start-project-plan.md#required-production-release-command--added-2027-01-01)
+must provide a packaged command independent of the source checkout.
+
+The steps below configure the full contributor environment and database examples.
+
 ## 1. Install and verify
 
 Install Python 3.12, uv, Git, and Docker with Compose v2, then run:

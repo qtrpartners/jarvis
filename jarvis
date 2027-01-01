@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Local development launcher; the full managed-workspace CLI is planned separately.
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: jarvis [--rebuild] [-- COMMAND [ARG...]]
+
+Open the local Jarvis research terminal. Build the image on first use; reuse it
+afterward. Files in /data/notebooks persist in the jarvis-work Docker volume.
+Exit the shell to stop the session.
+
+  jarvis                      Open a terminal
+  jarvis --rebuild            Rebuild from this checkout, then open a terminal
+  jarvis -- python --version  Run a command without opening a shell
+
+Requires Docker running in Linux-container mode. Works in macOS/Linux terminals
+and WSL with Docker integration. Remote workspaces and ctl start remain planned.
+EOF
+}
+
+rebuild=false
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -h|--help) usage; exit 0 ;;
+        --rebuild) rebuild=true; shift ;;
+        --) shift; break ;;
+        *) printf 'Unknown option: %s. Use jarvis --help.\n' "$1" >&2; exit 2 ;;
+    esac
+done
+
+if [ "$#" -eq 0 ]; then
+    if [ ! -t 0 ] || [ ! -t 1 ]; then
+        printf 'Open an interactive terminal, or use jarvis -- COMMAND.\n' >&2
+        exit 2
+    fi
+    set -- bash
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+    printf 'Docker is missing. Install Docker Desktop (macOS/Windows) or Docker Engine (Linux).\n' >&2
+    exit 1
+fi
+if ! runtime_os=$(docker info --format '{{.OSType}}' 2>/dev/null); then
+    printf 'Cannot connect to Docker. Start Docker Desktop or check your Docker connection, then retry.\n' >&2
+    exit 1
+fi
+if [ "$runtime_os" != linux ]; then
+    printf 'Jarvis requires Linux containers. Switch Docker to Linux-container mode.\n' >&2
+    exit 1
+fi
+
+# Follow the installed symlink without depending on GNU readlink -f on macOS.
+source_path=${BASH_SOURCE[0]}
+link_count=0
+while [ -L "$source_path" ]; do
+    link_count=$((link_count + 1))
+    if [ "$link_count" -gt 40 ]; then
+        printf 'Cannot resolve the Jarvis launcher: too many symlinks.\n' >&2
+        exit 1
+    fi
+    source_dir=$(cd -P -- "$(dirname -- "$source_path")" && pwd)
+    source_path=$(readlink "$source_path")
+    case "$source_path" in
+        /*) ;;
+        *) source_path=$source_dir/$source_path ;;
+    esac
+done
+repo_root=$(cd -P -- "$(dirname -- "$source_path")" && pwd)
+image=jarvis:local
+
+if [ "$rebuild" = true ] || ! docker image inspect "$image" >/dev/null 2>&1; then
+    printf 'Building Jarvis for local development. The first build may take several minutes.\n' >&2
+    if docker build --file "$repo_root/docker/Dockerfile" \
+        --build-arg CLOUD=gcp --build-arg PROFILE=core --tag "$image" "$repo_root"; then
+        :
+    else
+        status=$?
+        printf 'Build failed. Saved work is unchanged; retry jarvis --rebuild after fixing the error.\n' >&2
+        exit "$status"
+    fi
+fi
+
+# Pin this invocation even if another terminal rebuilds the mutable local tag.
+image_id=$(docker image inspect --format '{{.Id}}' "$image")
+printf 'Jarvis local development | files: /data/notebooks | refresh image: jarvis --rebuild\n' >&2
+if [ -t 0 ] && [ -t 1 ]; then
+    set -- -it "$image_id" "$@"
+else
+    set -- "$image_id" "$@"
+fi
+exec docker run --rm \
+    --env RP_ENV=dev --env RP_LOCAL_ROOT=/data/notebooks/.artifacts \
+    --mount type=volume,source=jarvis-work,target=/data/notebooks \
+    --workdir /data/notebooks "$@"

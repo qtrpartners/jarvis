@@ -6,9 +6,10 @@ with no mandatory duration or dated observation calendar. Earlier pilot scheduli
 references below are historical; cleanup, retention and technical targets remain.
 
 Status: active — see phase-level implementation and live acceptance records.
-Scope updated: 2026-12-29 — integrated team research (P11 / TEAM-001–008) joins
-the mandatory research, dashboard, desktop/browser IDE and macOS/Windows/Linux
-completion scope. See phase status for implementation and remaining acceptance.
+Scope updated: 2027-01-01 — production terminal startup, usability/efficiency
+(P12 / UX-001–012) and integrated research scheduling (AF-001–006) join the required
+research, dashboard, team-platform, IDE and cross-platform scope. See phase status
+for implementation and remaining acceptance.
 Prepared: 2026-09-16
 Reference reviewed: [`sixtycapital/infrastructure`](https://github.com/sixtycapital/infrastructure/tree/b6da17b68b9a2be41dbfa616506b70e30ce62c6e), tag `3.4.1`
 
@@ -76,12 +77,12 @@ functionality using its current security and architecture constraints.
 - copying the reference repository's package list wholesale; and
 - high availability for an individual notebook session.
 
-### Mandatory completion scope (updated 2026-12-29)
+### Mandatory completion scope (updated 2027-01-01)
 
 All 27 research capabilities in section 12, Marimo alongside Jupyter, and local
 desktop plus browser IDE integration are required deliverables. The former Tier 2
 and conditional Tier 3 descriptions now express delivery order, not optional scope.
-P8–P11 below define owners, dependencies and acceptance. Earlier single-user
+P8–P12 below define owners, dependencies and technical verification. Earlier single-user
 release receipts retain their original scope; they do not close these new gates.
 The [version survey and IDE delivery plan](docs/ide-integration-project-plan.md)
 reconciles the unmerged desktop/browser drafts with current production decisions.
@@ -104,6 +105,15 @@ membership/access, a document/citation library, research subscriptions/notificat
 and optional methodology/review tools. These are required, planned platform
 capabilities; their use is configurable. P11 imposes no prescribed team workflow
 or team acceptance gate. Existing runtime or portal primitives do not implement them.
+
+The [usability/efficiency plan](docs/usability-efficiency-project-plan.md) promotes
+all 12 survey findings into P12 / UX-001–012. Its
+[Airflow research integration plan](docs/airflow-research-integration-project-plan.md)
+adds AF-001–006: optional development startup, project scheduling, preflight tests,
+data-readiness dependencies, an Airflow console/hub section and reviewed schedule
+promotion. These cross-cutting requirements reuse P8–P11; they do not renumber
+the 27 research capabilities or prescribe a team research process. Implementation
+and performance acceptance are not claimed by adding these plans.
 
 Seamless macOS, Windows and Linux client/development operation is also mandatory.
 P10 and the [cross-platform delivery plan](docs/cross-platform-delivery-plan.md)
@@ -316,8 +326,13 @@ Jarvis is production-ready on GCP only when all of the following are true:
   access, recovery and operating gates; items 20–27 are delivered with P11's
   technical authority, integrity and recovery verification. P11 does not require
   teams to follow a research sequence or obtain methodology acceptance.
-- **Workspace-complete:** required local desktop and browser IDE paths pass P9,
-  including individual isolation and enforced production inspection boundaries.
+- **Workspace-complete:** the installed production-release `jarvis` command and
+  required local desktop/browser IDE paths pass P9/P10, including source-independent
+  setup, individual isolation and enforced production inspection boundaries.
+- **Usable and measured:** P12 delivers the declared usability/scheduling features
+  and technical verification, with current permissions/recovery and measured
+  startup/data-path/CI baselines. Efficiency changes preserve correctness; no
+  prescribed team process or unmeasured speedup is required.
 
 Research/workspace completion extends the baseline scope from 2026-12-22, with
 the P11 flexible capabilities required as of 2026-12-29. Earlier single-user and
@@ -1295,6 +1310,27 @@ security owns access acceptance and operations owns lifecycle/recovery. Adopt th
 useful M8/M11/M12/M13 requirements from the surveyed drafts through the current
 contracts in [the IDE delivery plan](docs/ide-integration-project-plan.md).
 
+Terminal-first amendment 2027-01-01: make one-time setup followed by installed
+`ctl start` the primary development entry point. Start or resume an owned
+workspace, attach its terminal, and optionally open Jupyter, Marimo or an IDE
+through the same context. The [terminal startup plan](docs/terminal-start-project-plan.md)
+defines defaults, local/remote selection, authentication, reuse, stop, diagnostics
+and automation. Implement through IDE-001/003/004 and XPL-002/003/006 without
+waiting for the console or project hub. This interface is required and planned;
+production remains inspection-only and existing command semantics are preserved.
+
+Production-release requirement 2027-01-01: ship an installed `jarvis` command
+that defaults to this development startup flow, with `ctl start` as the explicit
+controller interface. Support explicit `jarvis dev`, `jarvis stage` and
+`jarvis prod` selection; production opens its authorized inspection surface,
+and a bare command never inherits production from a prior session.
+A versioned installer, first-run setup/authentication,
+approved digest-pinned runtime, update/rollback and native-platform support must
+work outside the source tree without manual Docker commands. IDE-001/003/004 and
+XPL-002/003/006 deliver it; IDE-007 and XPL-007/008 verify released artifacts.
+The repository local launcher is interim and cannot close this release requirement.
+See [production terminal delivery](docs/terminal-start-project-plan.md#required-production-release-command--added-2027-01-01).
+
 - **P9.1 / IDE-001 — Environment and workspace contract.** Add atomic `ctl env`
   selection for development/testing/production and a versioned workspace manifest
   binding user, environment, source, digest, configuration, approved databases,
@@ -1328,7 +1364,7 @@ accepted workspace/run contracts, identity isolation and data restrictions; sour
 survives replacement according to the declared recovery policy; expiry removes
 resources and identity; production restrictions hold on every exposed API; and
 provider/client limitations are explicit. Notebook browser access alone does not
-satisfy the browser IDE gate. Full project completion requires P8–P11 as well
+satisfy the browser IDE gate. Full project completion requires P8–P12 as well
 as the outstanding P0–P7 gates.
 
 ### Phase 10 — Required macOS, Windows and Linux support
@@ -1427,6 +1463,60 @@ version integrity, revocation and recovery, including use without studies or
 reviews. There is no prescribed team acceptance scenario. The full platform
 requires delivery of P11 in addition to P0–P10. No new pilot duration is added.
 
+### Phase 12 — Required usability, scheduling integration and measured efficiency
+
+Status: required, planned; added 2027-01-01. The source-referenced
+[survey/delivery plan](docs/usability-efficiency-project-plan.md) defines owners,
+dependencies and technical checks for UX-001–012. Platform/product coordinates;
+developer experience, workspace/runtime, research/data, identity/security, release
+engineering and operations own the relevant rows. Name implementers and technical
+reviewers before work. Reuse existing APIs and qualify changed surfaces; count
+shared P8–P11 implementation once.
+
+- **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
+  dev/stage/prod selection and the terminal plan's defaults/production boundaries.
+- **P12.2 / UX-002 — Guided setup and context.** Discover authorized projects,
+  environments and data profiles; guide login/renewal and an offline synthetic
+  example without requiring infrastructure administration or manual tokens.
+- **P12.3 / UX-003 — Clients and development scheduling.** Open qualified Jupyter,
+  Marimo and IDE clients without manual tunnels. Deliver AF-001–006's optional
+  development Airflow profile, project scheduling/preflight, input readiness,
+  console/hub Airflow view with native-UI access and reviewed promotion. Default
+  terminal startup does not start Airflow; notebooks remain independently usable.
+- **P12.4 / UX-004 — Unified runs.** List/watch/status/log/cancel/result/reproduce
+  by authorized project and stable/short ID, connecting research/native jobs and
+  Airflow tasks to durable references without manual receipt paths.
+- **P12.5 / UX-005 — Guided dashboard publishing.** Manage persisted operation IDs,
+  current versions, conflicts and stable URLs over existing publication controls.
+- **P12.6 / UX-006 — User diagnostics.** Identify setup, identity, permission,
+  quota, endpoint, image and storage failures with safe codes and repair guidance.
+- **P12.7 / UX-007 — Reliable CLI.** Correct legacy child exit propagation and
+  validate generated-configuration projection; standardize help, human/structured
+  output and optional completion without silently breaking machine interfaces.
+- **P12.8 / UX-008 — Tested onboarding/tool versions.** Separate user/contributor/
+  operator paths, exercise a complete first-result example and use one reviewed
+  source for documented installer/build/workflow versions.
+- **P12.9 / UX-009 — First use/reconnect.** Pull verified compatible immutable
+  release images, cache them and resume compatible work; measure first/warm start
+  and cleanup, with explicit refresh and rollback.
+- **P12.10 / UX-010 — Input/cache efficiency.** Measure read/validation/compute
+  cost and cache reasons; implement justified bounded improvements preserving
+  current grants, exact input/source/runtime identity and mandatory validation.
+- **P12.11 / UX-011 — Trusted efficient CI.** Measure queue/build/test/cache cost;
+  implement conservative dependency-aware check selection and compatible shared
+  caches, retaining affected checks and full release/scheduled qualification.
+- **P12.12 / UX-012 — Work continuity.** Expose saved/checkpointed/committed state
+  and scoped reconnect/recovery/source-sync without overwriting source conflicts
+  or promising survival of unsaved process memory.
+
+Exit: declared capabilities and native boundaries pass their technical checks,
+confirmed CLI/documentation issues are corrected, and efficiency work retains
+baselines and explicit measured decisions. Missing evidence stays unknown. P12
+is required for full completion, with existing provider/runtime/access/recovery
+gates unchanged. No mandatory team journey, participant count, method gate or
+pilot duration is added. Quick fixes and foundations can proceed alongside P8–P11;
+neither a complete frontend nor full expanded provider parity is a serial prerequisite.
+
 ## 7. Verification matrix
 
 | Layer | Pull request | Staging | Production/drill |
@@ -1452,6 +1542,7 @@ requires delivery of P11 in addition to P0–P10. No new pilot duration is added
 | Project/research capabilities | project/reference/API schemas, configurable fields/states, current-authority search and version history | independent capability/API checks; optional study/review usage; individual and shared access boundaries | ownership transfer, index/registry recovery and current-grant replay |
 | Agent and self-service authority | capability/revision/repository scopes, approved membership requests and disclosure limits | actual harness/notebook/run/PR connection; expired/revoked/cross-user/environment/model-disclosure denials | directory/broker outage, session revoke, recovery reconciliation and supported adapter matrix |
 | Knowledge, discussion and delivery | version-bound annotations/citations, content permissions, event/idempotency/retention | authorized search/agent retrieval, document faults and delivery-after-revoke denial | bounded ingestion/queues, restore/index rebuild, replay without duplicate or unauthorized notification |
+| Usability, scheduling and efficiency | CLI/output/config contracts, onboarding/tool consistency, DAG/schedule schemas and CI dependency classifier | installed startup/client/dev-Airflow/run/dashboard flows, current-grant/native-UI denial and measured startup/input/cache baselines | scoped restore/reconnect, reviewed schedule/image promotion, rollback and complete affected/release qualification without false passing skips |
 
 ## 8. Initial service objectives and recovery targets
 
@@ -1509,6 +1600,7 @@ reproducible build
   -> desktop/browser workspace acceptance (P9)
   -> macOS/Windows/Linux lifecycle and architecture acceptance (P10)
   -> flexible project / knowledge / agent / optional review capabilities (P11)
+  -> usable terminal/client/scheduler workflows + measured efficiency (P12)
   -> independent expanded AWS/Azure qualification + full project completion
 ```
 
@@ -1521,6 +1613,8 @@ acceptance reuses their delivered features rather than duplicating implementatio
 P11 project/reference and research-record foundations can start alongside P8–P10.
 Its integrations depend on their qualified runtime/editor/client controls;
 phase numbers do not require all frontend and provider work to run serially.
+P12 setup/CLI fixes and scheduling/performance/CI foundations can start alongside
+these phases, integrating against qualified contracts without waiting for the hub UI.
 
 Create the first work items in this order:
 
@@ -1593,6 +1687,10 @@ Create the first work items in this order:
     agent/GitHub adapters, artifact discussions, controlled self-service access,
     document library, notifications and optional method-review tools under P11.
     Verify technical integrations without prescribing a team research process.
+29. `UX-001`–`UX-012` — deliver required onboarding/client/scheduling, run/dashboard/
+    diagnostic/CLI/documentation and continuity improvements under P12, including
+    AF-001–006's optional Airflow development and console/hub integration. Measure
+    startup, input/cache and CI behavior; preserve existing authority/release checks.
 
 `JPR-016` can be investigated in parallel, but implementation should not outrun the
 storage, secret, and recovery foundations.
@@ -1648,6 +1746,9 @@ The production release should leave behind:
   membership/access/ownership-transfer and revocation/recovery evidence;
 - authorized document citations, version-bound discussion/method reviews and opt-in
   notification replay/retention evidence for the delivered capabilities;
+- packaged `jarvis` installers and tested onboarding/tool-version sources, safe
+  diagnostics and run/publication histories, scoped development Airflow and
+  console/hub integration, schedule promotion/recovery and measured efficiency decisions;
 - dashboards, alert routes, service objectives, and cost budgets;
 - deploy, rollback, restore, backfill, feed-gap, and incident runbooks;
 - results from IAM, load, failure, rollback, and restore exercises; and
@@ -1891,3 +1992,8 @@ in-app plus a selected channel adapter. Re-estimate after the project/API,
 identity and agent ADRs. Do not add this allowance to the stale historical table
 and present the sum as a current completion forecast. No pilot duration or paid
 execution is authorized by adding these requirements.
+
+P12 / UX-001–012 (including AF-001–006) has no approved incremental estimate yet.
+Re-estimate after interface/authentication, optional local Airflow and performance/
+CI dependency spikes. Count existing IDE/XPL/TEAM/DASH/REX foundations once; do not
+add unpriced work to stale historical totals and present a current completion forecast.

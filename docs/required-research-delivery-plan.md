@@ -147,6 +147,13 @@ Users may omit studies, protocols, reviews and subscriptions while using
 notebooks, IDEs, runs and dashboards. See the
 [flexible capability plan](team-research-project-plan.md).
 
+P12 / UX-001–012 adds the required cross-cutting
+[usability/efficiency workstream](usability-efficiency-project-plan.md), including
+[AF-001–006](airflow-research-integration-project-plan.md) for optional development
+scheduling and the Airflow console/hub section. Reuse existing P8–P11 contracts
+and native evidence once; qualify changed interfaces and supported boundaries.
+These do not renumber items 1–27 or impose a required team research sequence.
+
 The dashboard addition is estimated at 120–200 incremental engineering hours.
 Already completed P5.8 implementation, shared foundations, base provider parity
 and expanded provider qualification are not charged twice. The production table
