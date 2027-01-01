@@ -168,6 +168,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Usability and efficiency survey/delivery plan](docs/usability-efficiency-project-plan.md) (P12 / UX-001–012; required, planned)
 - [Further efficiency, speed and security survey](docs/efficiency-security-survey-2027-01-01.md) (prioritized findings, offline probes and existing-plan crosswalk)
 - [Airflow research and console/hub integration plan](docs/airflow-research-integration-project-plan.md) (AF-001–006; required, planned)
+- [Reusable SaaS connectors, direct market-data APIs and warehouse ingestion plan](docs/connectors-ingestion-project-plan.md) (P13 / CONN-001–008; required, planned; Snowflake, BigQuery, Redshift and Databricks SQL)
 - [Required macOS, Windows and Linux delivery plan](docs/cross-platform-delivery-plan.md) (planned; qualification pending)
 - [Terraform provider guide](terraform/README.md)
 - [Contributing](CONTRIBUTING.md)

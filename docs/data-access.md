@@ -1,5 +1,13 @@
 # Cloud and local data-access plugins
 
+Planning amendment 2027-01-01: required
+[P13 / CONN-001–008](connectors-ingestion-project-plan.md) expands the target
+architecture with reusable SaaS connectors, direct market-data vendor ingestion
+and Snowflake/BigQuery/Redshift/Databricks SQL query and materialized ingestion.
+The database-only rules below describe the current P5 implementation; new source
+paths remain planned and unavailable until independently qualified. P13 supersedes
+the earlier database-only scope exclusion, not existing runtime enforcement.
+
 `jobs.common.data_access` supplies a version-one, read-only database interface for
 market data and other datasets. Consumer code uses a logical dataset name and a
 portable `Query`. Configuration selects the database source and maps physical
