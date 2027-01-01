@@ -6,6 +6,23 @@ promotion/runner gate still raises before production credentials, and the new
 adapter independently rejects production scope. Original-host offline repair and
 application activation remain separately reviewed transactions.
 
+The January1 GCP attempt reached three actual native entries and one role
+preparation, then falsely rejected the supervisor heartbeat at the next
+preparation. During that lookup a new five-second slot was published, but the
+reader retained its original slot pair; pulse timestamps were also rounded down.
+Both worker and independent supervisor contained the preparation failure. The
+intended post-submission worker-loss/cancellation exercise was not reached.
+
+The correction records actual pulse times, retains the first immutable pulse
+within a slot, and refreshes slot selection after each read. It searches the
+three keys needed to cover the unchanged ten-second freshness bound. It considers
+at most six distinct keys and accepts a heartbeat only within a five-second
+lookup budget. A slow return cannot authorize forward work; the adapter also
+rechecks the full mutation request reserve afterward. Exact scope/identity, future/expired-record denial,
+immutable intents, no mutation/authentication retry and production gates remain.
+The recorded slot-boundary timing has a deterministic regression test; these
+source tests do not qualify a new GCP attempt or extend a resource lease.
+
 The adapter uses exact VM/boot disk IDs, private network/metadata/service-account
 bindings, absolute provider stop deadlines, a pinned image and exact Cloud Run
 job UID/template. It prepares all roles before activation. Image-only job PATCH

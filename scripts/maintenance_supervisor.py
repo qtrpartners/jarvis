@@ -20,18 +20,32 @@ from scripts.maintenance_cloud_io import FileState, GCSState, GoogleJSON, canoni
 
 
 def pulse(adapter, identity, kind):
-    slot = int(adapter.clock() // 5)
+    at = adapter.clock()
+    slot = int(at // 5)
     name = f"{kind}-{slot}.json"
     value = {
         "scope_sha256": adapter.scope_sha,
-        "at": slot * 5,
+        # The slot names an immutable object; it is not the publication time.
+        "at": at,
         ("supervisor_id" if kind == "heartbeat" else "controller_id"): identity,
     }
     existing = adapter.state.get(name)
     if existing is None:
         adapter.state.create(name, value)
-    elif existing != value:
-        raise ValueError("Heartbeat slot belongs to another execution")
+    else:
+        field = "supervisor_id" if kind == "heartbeat" else "controller_id"
+        previous = existing.get("at")
+        if not (
+            set(existing) == set(value)
+            and existing.get("scope_sha256") == adapter.scope_sha
+            and existing.get(field) == identity
+            and isinstance(previous, (int, float))
+            and not isinstance(previous, bool)
+            and slot * 5 <= previous < (slot + 1) * 5
+            and previous <= adapter.clock()
+        ):
+            raise ValueError("Heartbeat slot belongs to another execution or time")
+        # A second pulse in this slot retains the first publication timestamp.
 
 
 class WorkerPulse:

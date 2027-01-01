@@ -228,13 +228,32 @@ class CloudAdapter:
         return value.get("executions", [])
 
     def require_live_supervisor(self):
-        for slot in [int(self.clock() // 5), int(self.clock() // 5) - 1]:
+        started = self.clock()
+        checked = set()
+        # A read can cross a slot boundary. Refresh the newest candidate after
+        # each reply, and cover the full ten-second age across three slot keys.
+        # This is a bounded read lookup, never a mutation or authentication retry.
+        for _ in range(6):
+            now = self.clock()
+            if not 0 <= now - started <= 5:
+                break
+            newest = int(now // 5)
+            slot = next((s for s in range(newest, newest - 3, -1) if s not in checked), None)
+            if slot is None:
+                break
+            checked.add(slot)
             value = self.state.get(f"heartbeat-{slot}.json")
+            observed = self.clock()
+            at = value.get("at") if value else None
             if (
                 value
                 and value.get("scope_sha256") == self.scope_sha
                 and value.get("supervisor_id") == self.scope["supervisor_id"]
-                and 0 <= self.clock() - value["at"] <= 10
+                and isinstance(at, (int, float))
+                and not isinstance(at, bool)
+                and slot * 5 <= at < (slot + 1) * 5
+                and 0 <= observed - at <= 10
+                and 0 <= observed - started <= 5
             ):
                 return
         raise RuntimeError("Independent supervisor heartbeat missing/stale")
@@ -245,6 +264,8 @@ class CloudAdapter:
         if self.state.get("abort.json"):
             raise RuntimeError("Containment tombstone forbids further repair mutations")
         self.require_live_supervisor()
+        if not self.begin <= self.clock() < self.end - 30:
+            raise RuntimeError("Repair lease lacks full request reserve after heartbeat reads")
 
     def create_intent(self, name, details, *, cleanup=False):
         if cleanup:
