@@ -1491,6 +1491,12 @@ shared P8–P11 implementation once.
   development Airflow profile, project scheduling/preflight, input readiness,
   console/hub Airflow view with native-UI access and reviewed promotion. Default
   terminal startup does not start Airflow; notebooks remain independently usable.
+  The first managed Hub notebook slice implements installed
+  `jarvis --open jupyter|marimo`, workspace reuse, current authority/readiness
+  checks and credential-free browser/headless handoff. Production editors are
+  denied before mutation. See [usage](docs/terminal-start.md#open-a-managed-notebook)
+  and [verification](docs/notebook-opening-verification.md). Local notebook/IDE
+  adapters, broader qualification and AF-001 remain separate open work.
 - **P12.4 / UX-004 — Unified runs.** List/watch/status/log/cancel/result/reproduce
   by authorized project and stable/short ID, connecting research/native jobs and
   Airflow tasks to durable references without manual receipt paths.

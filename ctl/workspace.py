@@ -23,6 +23,14 @@ class WorkspaceRequestError(WorkspaceError):
         super().__init__(message)
 
 
+def private_trace(event: str, info: dict) -> None:
+    """Keep HTTP header/cookie values out of transport debug event formatting."""
+    # httpcore uses start-event kwargs to perform the request; never change them.
+    # Completion/failure dictionaries are diagnostic-only and may contain cookies.
+    if event.endswith((".complete", ".failed")):
+        info.clear()
+
+
 def credentials(origin: str | None = None, filename: str | None = None) -> tuple[str, str]:
     """Read one explicit origin-bound private credential without changing process context."""
     url = (origin if origin is not None else os.environ.get("RP_WORKSPACE_URL", "")).rstrip("/")

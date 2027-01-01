@@ -24,7 +24,7 @@ test or a benchmark across providers. Potential speedups remain unmeasured.
 |---|---|---|---|
 | UX-001 | High | Install once; start a development environment with `jarvis`; select dev/stage/prod explicitly | Required by the terminal startup plan, IDE-001/003/004 and XPL-002/003/006. Current local launcher is only an interim development shortcut. |
 | UX-002 | High | Guided setup/login and discoverable project/environment/data profiles | Context and self-service foundations are planned under IDE-001 and TEAM-005; a consistent end-user onboarding flow still needs delivery. |
-| UX-003 | High | Open Jupyter, Marimo or an IDE without manual tunnels or token handling | Planned terminal client opening and IDE-003/005/XPL-006. Existing notebook operating instructions still expose the plumbing. |
+| UX-003 | High | Open Jupyter, Marimo or an IDE without manual tunnels or token handling | First managed Hub JupyterLab/Marimo slice implemented; local notebook/IDE adapters and AF-001 remain separate. See the notebook-opening verification record. |
 | UX-004 | High | Find, watch, cancel, reopen and reproduce runs by short ID or project | Run primitives exist; P9's shared run contract and TEAM-001's hub/search are planned. Receipt-path bookkeeping remains exposed. |
 | UX-005 | High | Guided dashboard preparation/publication with automatic operation bookkeeping | DASH publication controls exist. A simpler author-facing workflow can wrap them without replacing existing release/access rules. |
 | UX-006 | High | User-focused diagnostics and actionable failure recovery | XPL-002 plans diagnostics. Current doctor commands serve different layers and do not provide one coherent startup diagnosis. |
@@ -96,6 +96,16 @@ Deliver the planned client-open option with automatic endpoint discovery,
 connection readiness, managed tunnels where needed and supported sign-in. Provide
 `--no-browser`/URL output for headless users. Preserve current access checks and
 avoid credentials in URLs. Show reconnect/expiry state and the selected environment.
+
+First bounded slice: installed `jarvis --open jupyter|marimo` and the shared
+`ctl start` interface reuse the selected managed Hub workspace, check owned-client
+readiness and open a credential-free Hub sign-in route. `--no-browser`/`--json`
+support headless use. Production editors and unsupported local targets fail
+before creation; dry-run/diagnostics do not trigger lazy apps. See
+[usage](terminal-start.md#open-a-managed-notebook) and
+[verification](notebook-opening-verification.md). Local notebook gateways,
+additional IDE adapters and AF-001's optional development Airflow remain open
+and independently deliverable. This does not close the complete UX-003 matrix.
 
 Evidence: [notebook access instructions](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/docs/notebook-workflows.md#L49),
 [managed workspace open](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/ctl/workspace.py#L83).

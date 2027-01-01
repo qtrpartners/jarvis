@@ -4,6 +4,7 @@ The installed `jarvis` command and `ctl start` share the same startup implementa
 They work outside a source checkout. This first slice supports a private local
 development sandbox and the existing individually authenticated Hub workspaces.
 Production provides an authorized metadata inspection summary and no terminal.
+Managed JupyterLab and Marimo opening is available through the same context.
 
 ## Install, upgrade, roll back and remove
 
@@ -121,6 +122,46 @@ Normal file retention remains distinct from remote checkpoint/recovery. Expired
 local containers are replaced under the same workspace directory; an incompatible
 local target requires `ctl stop` before a fresh start, retaining all saved files.
 
+## Open a managed notebook
+
+```text
+jarvis --remote --open jupyter
+jarvis stage --remote --project alpha --open marimo
+ctl start --remote --open marimo --no-browser
+jarvis --remote --open jupyter --json
+```
+
+Both clients use the selected authorized Hub workspace. Startup reuses a compatible
+running server or starts it through the existing admission controls, then checks
+the actual client route and current identity/policy before opening the browser.
+Jupyter means JupyterLab; Marimo uses the workspace's protected server-proxy route.
+There are no manual SSH tunnels, port selection or notebook tokens to copy.
+
+The browser receives a credential-free Hub URL and uses the Hub's ordinary
+sign-in flow. If it has no session, sign in with your approved browser identity;
+the CLI token is never transferred to the browser. `--no-browser` prints the URL,
+and `--json` also suppresses browser launch. Open that URL in a browser able to
+reach the configured Hub. Browser-launch failure returns a nonzero diagnostic
+and retains the prepared URL and workspace.
+
+If both local and remote targets exist, specify `--remote`. This slice supports
+managed Hub targets; local Docker notebook opening and IDE adapters remain
+separate work. An unsupported target fails before creation and never switches
+to another target automatically. Production notebook editors are disabled;
+`jarvis prod` continues to provide authorized metadata inspection.
+
+Client readiness has a bounded wait. A failure reports a stable code and repair
+hint; retrying the same command reconciles the owned workspace. Disconnecting or
+closing the browser leaves workspace lifetime/storage under the existing Hub
+policy. `ctl stop --remote` explicitly stops your resolved workspace while
+retaining saved files. Files must be saved before expiry or replacement; live
+browser/kernel memory is not recovery evidence.
+
+`--open ... --doctor` and `--open ... --dry-run` inspect authorization and report
+the planned URL, with `client_readiness_checked: false`. They do not open a
+browser or probe the app, because a Marimo probe can start its lazy service.
+Notebook opening does not start Airflow; AF-001 remains a separate slice.
+
 ## Log in and stop
 
 ```text
@@ -169,7 +210,8 @@ authority with reads; local plans can run offline and explicitly report that the
 runtime has not been checked. Interruption retains saved files and reports retry/
 reconciliation guidance; it does not delete ambiguous resources.
 
-See the [verification record](packaged-start-verification.md) for observed native
-evidence and remaining release qualification. Additional notebook/IDE opening,
+See the [startup verification record](packaged-start-verification.md) and
+[notebook-opening verification](notebook-opening-verification.md) for evidence
+and remaining release qualification. Additional local notebook/IDE adapters,
 automated identity discovery and the full platform/provider matrix remain tracked
 in the [terminal startup plan](terminal-start-project-plan.md).

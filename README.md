@@ -60,6 +60,10 @@ The installed terminal interface is now available as `jarvis` and `ctl start`.
 Use the [installed startup guide](docs/terminal-start.md) for the reviewed
 wheel/constraints installation, target setup, private login, reconnect/stop and
 production inspection. Platform/release qualification limits remain explicit.
+For a configured managed Hub target, `jarvis --remote --open jupyter` or
+`jarvis --remote --open marimo` opens the selected workspace after readiness
+checks. Add `--no-browser` or `--json` for a credential-free headless URL.
+Production editors are disabled; optional local Airflow is a separate slice.
 
 For a local research terminal, with Docker running in Linux-container mode:
 

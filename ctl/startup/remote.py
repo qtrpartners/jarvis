@@ -51,6 +51,10 @@ class Remote:
 
     def status(self):
         value = self.request("GET", "workspaces?startup=1")
+        return self.checked_status(value)
+
+    def checked_status(self, value: dict):
+        """Validate a current response, including callers holding one credential snapshot."""
         try:
             context = value["context"]
             expected = {

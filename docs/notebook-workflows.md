@@ -48,6 +48,14 @@ guard, not a sandbox; tests execute only reviewed maintained applications.
 
 ## Access and service lifecycle
 
+For an individually authorized managed Hub workspace, use installed
+`jarvis --remote --open jupyter` or `jarvis --remote --open marimo`.
+The command reuses the selected workspace, checks readiness and opens a protected
+Hub sign-in route without manual tunnels or notebook token copying. Add
+`--no-browser` for URL output. See [managed notebook opening](terminal-start.md#open-a-managed-notebook).
+Production editors are disabled through this interface.
+
+The following instructions apply to separately operated Compose notebook services.
 Enable Marimo through the reviewed deployment configuration described in
 [Marimo operations](marimo-operations.md). Both services use the same image and
 durable workspace. Open a loopback tunnel through the approved SSH route:

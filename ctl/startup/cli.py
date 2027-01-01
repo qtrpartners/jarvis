@@ -12,6 +12,7 @@ from typing import Annotated
 
 import typer
 
+from ctl.startup import notebook
 from ctl.startup.context import (
     StartupError,
     Target,
@@ -90,7 +91,7 @@ def emit(value: dict, *, structured: bool):
             )
         result = value["result"]
         typer.echo(str(result.get("state", "complete")))
-        for key in ("actor", "workspace", "saved_files", "next_step"):
+        for key in ("actor", "workspace", "client", "url", "saved_files", "next_step"):
             if result.get(key):
                 typer.echo(key.replace("_", " ") + ": " + str(result[key]))
     else:
@@ -166,6 +167,20 @@ def start(
     version: Annotated[
         bool, typer.Option("--version", help="Print installed CLI version.")
     ] = False,
+    open_client: Annotated[
+        notebook.Client | None,
+        typer.Option(
+            "--open",
+            help="Open a qualified JupyterLab or Marimo client in a managed Hub workspace.",
+        ),
+    ] = None,
+    no_browser: Annotated[
+        bool,
+        typer.Option(
+            "--no-browser",
+            help="With --open, print the protected client URL without opening a browser.",
+        ),
+    ] = False,
 ) -> None:
     """Start or reconnect an owned workspace; production provides inspection only."""
     if version:
@@ -179,10 +194,37 @@ def start(
         return
 
     def action():
+        if no_browser and open_client is None:
+            raise StartupError(
+                "client_required",
+                "--no-browser requires a notebook client.",
+                "Use --open jupyter or --open marimo with --no-browser.",
+                status=2,
+            )
         settings, target = selected(
             environment, project, local, remote, profile, no_input=no_input or json_output
         )
-        attach = not (no_attach or json_output or dry_run or doctor or target.environment == "prod")
+        if open_client is not None:
+            if target.environment == "prod":
+                raise StartupError(
+                    "production_read_only",
+                    "Production notebook editors are disabled.",
+                    "Use jarvis prod for authorized inspection.",
+                )
+            if target.kind != "remote":
+                raise StartupError(
+                    "client_target_unsupported",
+                    "Notebook opening requires a configured managed Hub target.",
+                    "Use --remote for a managed target, or omit --open for a local terminal.",
+                )
+        attach = not (
+            no_attach
+            or json_output
+            or dry_run
+            or doctor
+            or open_client
+            or target.environment == "prod"
+        )
         if attach and not (sys.stdin.isatty() and sys.stdout.isatty()):
             raise StartupError(
                 "tty_required",
@@ -227,6 +269,38 @@ def start(
                 result = backend.summary(backend.status()) | {"state": "healthy"}
         else:
             result = backend.ensure()
+        if open_client is not None:
+            assert isinstance(backend, Remote)
+            if dry_run or doctor:
+                current = backend.status()
+                result.update(
+                    client=open_client,
+                    url=notebook.handoff(backend, current, open_client),
+                    client_readiness_checked=False,
+                    browser_opened=False,
+                )
+                if doctor:
+                    result["next_step"] = (
+                        "Client startup was not probed; use --open without --doctor to check it."
+                    )
+            else:
+                result = notebook.Notebook(backend, open_client, result).prepare()
+                if not (no_browser or json_output):
+                    typer.echo(
+                        f"Opening {open_client} for {result['actor']} through Hub sign-in…",
+                        err=True,
+                    )
+                    if not notebook.open_browser(result["url"]):
+                        emit(
+                            {"ok": True, "context": context(target), "result": result},
+                            structured=False,
+                        )
+                        raise StartupError(
+                            "browser_unavailable",
+                            "The client is ready, but no browser could be opened.",
+                            "Open the printed URL, or retry with --no-browser.",
+                        )
+                    result.update(state="client_opened", browser_opened=True)
         value = {"context": context(target), "result": result}
         if attach:
             # Print context before child streams; JSON paths never attach.
@@ -237,7 +311,11 @@ def start(
             result["state"] = "disconnected"
         return value
 
-    execute("diagnose" if doctor else "plan" if dry_run else "start", json_output, action)
+    execute(
+        "diagnose" if doctor else "plan" if dry_run else "open" if open_client else "start",
+        json_output,
+        action,
+    )
 
 
 def setup(

@@ -11,9 +11,17 @@ local retained development containers, existing Hub lifecycle/terminal access,
 human/JSON diagnostics and read-only production inspection. See
 [the implemented interface](terminal-start.md) and
 [verification record](packaged-start-verification.md). The remaining target
-requirements below, including broader identity discovery, editor opening,
+requirements below, including broader identity discovery, additional editor adapters,
 release distribution and complete native/provider qualification, remain required;
 this slice does not close all IDE/XPL or P12 delivery.
+
+UX-003 update: `jarvis --open jupyter|marimo` and `ctl start --open ...` now
+prepare the selected managed Hub workspace, check client readiness and open its
+protected browser route. `--no-browser`/`--json` return credential-free URLs.
+Production editors and local Docker client opening are denied before creation.
+See [usage](terminal-start.md#open-a-managed-notebook) and
+[bounded verification](notebook-opening-verification.md). IDE adapters, local
+notebook gateways and optional development Airflow remain separate slices.
 
 ## Available local shortcut
 
@@ -24,7 +32,8 @@ not survive exit. Use `./jarvis --rebuild` for an explicit image refresh or
 `./jarvis -- COMMAND` for a noninteractive command. It works in macOS/Linux
 shells and WSL with Docker integration; native PowerShell is not implemented by
 this Bash launcher. See [local setup](getting-started.md) for an optional
-user-local `jarvis` link. The managed interfaces below remain planned.
+user-local `jarvis` link. The implemented managed subset is documented above;
+the broader interface below remains the delivery target.
 
 ## User experience
 
