@@ -1,0 +1,128 @@
+{
+  "actual_actions": {
+    "OSLogin_key_registered": false,
+    "actual_grants_added_and_removed": 6,
+    "initial_bootstrap_checks_all_passed": false,
+    "intended_worker_loss_or_owned_cancel_reached": false,
+    "job_executions": 0,
+    "native_authentications": 0,
+    "role_VMs_and_clean_boots_created": 3,
+    "source_VM_or_job_mutations": 0,
+    "source_worker_started": false,
+    "watcher_VM_created": false,
+    "watcher_VM_disk_grants_added": 0
+  },
+  "all_provider_operations": {
+    "CloudRun": 2,
+    "Compute": 9,
+    "Compute_types": {
+      "delete": 3,
+      "failure_stop": 3,
+      "insert": 3
+    },
+    "all_DONE_error_free": true,
+    "at": "2027-01-01T03:42:22.249302+00:00",
+    "exact_owned_target_IDs": true,
+    "source_VM_or_job_mutations": 0,
+    "total_known_operations": 11
+  },
+  "all_worst_cases_retained_USD": "18.1214139250",
+  "approved_cumulative_cap_USD": "19.00",
+  "approved_review_commit": "4ee8bdd",
+  "automatic_or_replacement_start_authorized": false,
+  "cloud_cleanup": {
+    "at": "2027-01-01T03:39:49.507427+00:00",
+    "empty_state_bucket_deleted": true,
+    "independent_proof_pending": true,
+    "key_registration_or_native_auth_or_source_worker_never_started": true,
+    "same_UID_idle_job_deleted": true,
+    "six_actual_grants_removed": true,
+    "three_accounts_deleted_four_roles_inactive": true,
+    "three_new_VMs_boots_deleted_fourth_never_created": true
+  },
+  "confirmed_failure": {
+    "bootstrap_sha256": "44a0bda13c28f97bb85ac20bb6e387561e2c0984ab5d5650f88f99df93990183",
+    "command": "unauthenticated pinned package GET",
+    "connection_timeout_milliseconds": 10000,
+    "controller_detected_at": "2027-01-01T03:34:07.347989+00:00",
+    "curl_exit": 28,
+    "failure_published_as": "CalledProcessError",
+    "observed_at": "2027-01-01T03:31:51Z",
+    "package": {
+      "name": "containerd.io",
+      "sha256": "c33a2fcf3d6bab55bf49567d0455dd463b8a0058eea71f45590261c03e0f1a14",
+      "size": 23314592,
+      "url": "https://download.docker.com/linux/debian/dists/bookworm/pool/stable/amd64/containerd.io_2.4.3-1~debian.12~bookworm_amd64.deb",
+      "version": "2.4.3-1~debian.12~bookworm"
+    },
+    "role": "control",
+    "underlying_network_cause_isolated": false
+  },
+  "containment": {
+    "all_stop_operations_DONE_error_free": true,
+    "at": "2027-01-01T03:37:47.082123+00:00",
+    "original_changes": false,
+    "same_UID_job_idle_zero_executions": true,
+    "source_key_auth_worker_not_started": true,
+    "three_new_roles_stopped": true,
+    "watcher_VM_not_created": true
+  },
+  "final_bill": false,
+  "finding": "OPEN",
+  "future_bootstrap_candidate": {
+    "applied_to_this_phase": false,
+    "candidate_sha256": "0c1e536b12a671c6803a35e826bc7937b1b1471593942ed840218b6395471cf1",
+    "checksum_TLS_and_total_download_budget_preserved": true,
+    "curl_exit28_only_retry_once": true,
+    "local_tests": 15
+  },
+  "independent_cleanup": {
+    "batch_idle": true,
+    "custom_roles_deleted_in_provider_retention": 4,
+    "elapsed_seconds": 219.48235624999506,
+    "managed_reader_baseline_and_existing_service_agent_role_preserved": true,
+    "observed_at": "2027-01-01T03:44:19.446186+00:00",
+    "originals_unchanged_stopped": true,
+    "passed": true,
+    "production_accepted": false,
+    "stable_samples": 10,
+    "task_resources_accounts_grants_local_and_OSLogin_access_absent": true,
+    "total_samples": 10,
+    "wall_clock_accelerated": false
+  },
+  "local_access_cleanup": {
+    "OSLogin_keys_not_modified": true,
+    "at": "2027-01-01T03:38:43.561391+00:00",
+    "empty_control_directories_removed": 3,
+    "key_absence_in_primary_profile_verified": true,
+    "known_host_files_created": 0,
+    "native_authentications": 0,
+    "no_owned_master_or_IAP_process": true,
+    "private_public_key_files_removed": true,
+    "task_key_never_registered": true
+  },
+  "merge_production_change_or_owner_acceptance": false,
+  "original_deadline": "2027-01-02T01:19:15Z",
+  "phase": {
+    "at": "2027-01-01T03:29:06.890777+00:00",
+    "no_retry": true,
+    "phase_consumed": true,
+    "plan_sha256": "0fad71484308ce64a3dfae0c2ac1b3edc8d2afe2fc01803fe258e3f691123e47"
+  },
+  "phase_cap_USD": "1.50",
+  "phase_consumed": true,
+  "private_receipt_sha256": {
+    "all-task-compute-operations-terminal-private.json": "e71d698800707498cd323101e1691226dc808b9a7d25e3a006a6f82c51c50954",
+    "bootstrap-failure-containment-result.json": "9a201fe332b4bd49665ed7e1f4cc865c01f5813783c3fc2166d0a388b7f7613e",
+    "bootstrap-serial-control-private.json": "7aeb4f961eb1ee06e2432c0e9fdb35cc4bdda3f320977d15b2cc4db7540550b5",
+    "bootstrap-serial-feed-private.json": "2a885aaa0e95b8d120ed596e1bc744d82d463ff0021d82cd7c6e1d20adbbb3aa",
+    "bootstrap-serial-notebook-private.json": "a9dd7d48755efa3b2428eac6bdacc4417b196b965daa672dc95910be2b327daa",
+    "independent-cleanup-result.json": "86e12a7c4a2680f53cce641f299855f8d4153b9d9d5995ca2112cd822991717c",
+    "local-package-recovery-tests.txt": "26fbeab7ccff6016c0eb186fed2d6c5c8bb7ebf0eba5f3ea48ddc8a7ecbe5314",
+    "phase-failure.json": "c386874f24a695b0e97b7e4356401b2843ecfbcbf7288df6449090b48fbad44b"
+  },
+  "reservation_reclaimed": false,
+  "result": "FAILED at control bootstrap: pinned package curl connection timeout exit28",
+  "source_CI_at_admission": 50,
+  "source_head": "5cff5d82a5fd035af8729c470478221896e61c15"
+}

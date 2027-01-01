@@ -1,0 +1,28 @@
+{
+  "source": "https://download.docker.com/linux/debian/dists/bookworm/stable/binary-amd64/Packages.gz",
+  "architecture": "amd64",
+  "codename": "bookworm",
+  "packages": [
+    {
+      "name": "containerd.io",
+      "version": "2.4.3-1~debian.12~bookworm",
+      "sha256": "c33a2fcf3d6bab55bf49567d0455dd463b8a0058eea71f45590261c03e0f1a14",
+      "size": 23314592,
+      "url": "https://download.docker.com/linux/debian/dists/bookworm/pool/stable/amd64/containerd.io_2.4.3-1~debian.12~bookworm_amd64.deb"
+    },
+    {
+      "name": "docker-ce",
+      "version": "5:29.10.2-1~debian.12~bookworm",
+      "sha256": "925975d8da0200d614bef652c25d72a4734077be4e24a28acceccc9c8c8776d8",
+      "size": 24991276,
+      "url": "https://download.docker.com/linux/debian/dists/bookworm/pool/stable/amd64/docker-ce_29.10.2-1~debian.12~bookworm_amd64.deb"
+    },
+    {
+      "name": "docker-ce-cli",
+      "version": "5:29.10.2-1~debian.12~bookworm",
+      "sha256": "a6e5b68281f6410909cb248cfd11d934a4824f2aa69763b32c580c7a6c12f16a",
+      "size": 8622720,
+      "url": "https://download.docker.com/linux/debian/dists/bookworm/pool/stable/amd64/docker-ce-cli_29.10.2-1~debian.12~bookworm_amd64.deb"
+    }
+  ]
+}
