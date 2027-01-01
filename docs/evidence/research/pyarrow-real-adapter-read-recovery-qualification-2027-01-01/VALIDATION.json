@@ -1,0 +1,13 @@
+{
+  "Ruff": "pass",
+  "focused_source_tests": 123,
+  "frozen_assets": 40,
+  "lease_tests": 101,
+  "new_GCP_run": false,
+  "new_read_recovery_tests": 17,
+  "new_resource_or_IAM_grant": false,
+  "observed_timeout_case_old_code_test": "fails; same test passes with recovery",
+  "recovery_policy_qualified_locally_only": true,
+  "source_head": "5cff5d82a5fd035af8729c470478221896e61c15",
+  "underlying_TLS_network_cause_resolved": false
+}
