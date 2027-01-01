@@ -1,0 +1,11 @@
+{
+  "all_desired_tasks_cancelled": true,
+  "completionTime_present": true,
+  "corrected_frozen_verifier_containment": true,
+  "matching_generation": true,
+  "new_terminal_cancellation_branch_exercised": false,
+  "old_timestamp_only_predicate_would_call_active": false,
+  "reason": "CANCELLED",
+  "startTime_present": true,
+  "terminal_condition": "CONDITION_FAILED"
+}
