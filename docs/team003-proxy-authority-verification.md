@@ -13,7 +13,7 @@ Fatal asset authorization or socket recheck failures could therefore strand a
 healthy viewer. Existing runtime-query retry handling did not cover this proxy.
 
 The proxy now gives read-only authority GETs one original five-second total
-budget, with at most three fresh native attempts for HTTP503 and bounded short
+budget, with at most six fresh native attempts for HTTP503 and bounded short
 backoff. It never retries a permission denial, malformed/mismatching binding,
 transport failure or arbitrary status. Every new request/event rechecks current
 native permissions; no positive authorization is cached across requests. The
@@ -29,3 +29,13 @@ capacity then allow, capacity then deny, repeated capacity, and exhaustion of th
 original total deadline without renewal. The broader boundary/runtime/timing
 subset passed **41 tests**, and Ruff/mypy passed. Fresh hosted browser checks on
 this source head must establish whether the delivery failure is resolved.
+
+The next hosted Firefox run reached readiness for all ten viewers, then failed
+on a final query receipt with `finish_authority:ResearchError` and native HTTP503
+capacity rejection. Reassessment increases only bounded capacity attempts from
+three to six, both for read-only proxy checks and existing idempotent query audit
+events. Audit retries retain the same event/query identity and native SQL rights
+checks. Original total deadlines, worker/queue sizes and all acceptance thresholds
+remain fixed. New burst tests require four rejected attempts to drain before
+success; unchanged deadline/denial cases still close. This is not a retry of widget
+activity, source edits, execution, run submission or repository mutations.

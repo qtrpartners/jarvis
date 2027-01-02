@@ -49,7 +49,7 @@ def permission(event=None, query=None, *, client=None, deadline_at=None):
     )
     expires = deadline_at if deadline_at is not None else time.monotonic() + 2
     with transport as active_client:
-        for attempt in range(3):
+        for attempt in range(6):
             remaining = expires - time.monotonic()
             if remaining <= 0:
                 raise ResearchError("dashboard permission deadline exceeded")
@@ -65,7 +65,7 @@ def permission(event=None, query=None, *, client=None, deadline_at=None):
             # Admission can reject a burst before authority runs. Retry only
             # that unavailable status, with the same idempotent event identity
             # and original total deadline. Every attempt checks fresh SQL rights.
-            if reply.status_code == 503 and attempt < 2:
+            if reply.status_code == 503 and attempt < 5:
                 remaining = expires - time.monotonic()
                 if remaining <= 0:
                     raise ResearchError("dashboard permission deadline exceeded")

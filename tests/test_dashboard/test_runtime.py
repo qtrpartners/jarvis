@@ -105,8 +105,33 @@ def test_capacity_retry_is_bounded_and_always_rechecks_current_authority(monkeyp
         else:
             with pytest.raises(ResearchError):
                 runtime.permission("query_started", "c" * 32, client=client)
-    assert len(calls) == (3 if outcome == 503 else 2)
+    assert len(calls) == (6 if outcome == 503 else 2)
     assert all(c == {"event": "query_started", "query": "c" * 32} for c in calls)
+
+
+def test_capacity_burst_can_drain_before_confirming_the_same_event(monkeypatch):
+    from jobs.common.dashboard import runtime
+
+    binding = {"app": "demo", "viewer": "alice", "release": "a" * 32, "version": 1}
+    monkeypatch.setattr(
+        runtime,
+        "settings",
+        lambda: ({"binding": binding, "account": "app_alice"}, {"session_id": "b" * 32}, None),
+    )
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://owned-hub.test/hub/api")
+    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "synthetic-only")
+    seen = []
+
+    def response(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(
+            503 if len(seen) <= 4 else 200, json=binding | {"account": "app_alice"}
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(response)) as client:
+        runtime.permission("query_finished", "c" * 32, client=client)
+    assert len(seen) == 5
+    assert all(body == {"event": "query_finished", "query": "c" * 32} for body in seen)
 
 
 def test_capacity_retry_never_renews_the_original_permission_deadline(monkeypatch):

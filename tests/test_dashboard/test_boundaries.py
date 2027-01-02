@@ -10,8 +10,8 @@ from jobs.common.dashboard.parameters import schema, validate
 from jobs.common.dashboard.server import route_allowed, trusted_origin
 
 
-@pytest.mark.parametrize("outcome", [200, 403, 503])
-def test_proxy_authority_retries_only_capacity_with_fresh_native_checks(monkeypatch, outcome):
+@pytest.mark.parametrize("outcome,busy", [(200, 1), (403, 1), (503, 1), (200, 4)])
+def test_proxy_authority_retries_only_capacity_with_fresh_native_checks(monkeypatch, outcome, busy):
     import json
 
     from tornado.httpclient import HTTPClientError
@@ -27,7 +27,7 @@ def test_proxy_authority_retries_only_capacity_with_fresh_native_checks(monkeypa
     class Client:
         async def fetch(self, request):
             calls.append(request)
-            code = 503 if len(calls) == 1 else outcome
+            code = 503 if len(calls) <= busy else outcome
             if code != 200:
                 raise HTTPClientError(code)
             return SimpleNamespace(body=json.dumps(binding | {"account": "app_alice"}).encode())
@@ -41,7 +41,7 @@ def test_proxy_authority_retries_only_capacity_with_fresh_native_checks(monkeypa
         with pytest.raises(web.HTTPError) as error:
             asyncio.run(server.authorize("synthetic", person="alice"))
         assert error.value.status_code == 403
-    assert len(calls) == (3 if outcome == 503 else 2)
+    assert len(calls) == (6 if outcome == 503 else busy + 1)
     assert all(r.method == "GET" and r.follow_redirects is False for r in calls)
     assert all(0 < r.request_timeout <= 5 for r in calls)
 

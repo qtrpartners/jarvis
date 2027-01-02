@@ -116,7 +116,7 @@ async def authorize(token, *, person=None):
     # rejection is not a negative grant: retry only that read-only 503, always
     # through fresh native checks, and never renew this original deadline.
     expires = time.monotonic() + 5
-    for attempt in range(3):
+    for attempt in range(6):
         remaining = expires - time.monotonic()
         if remaining <= 0:
             break
@@ -134,7 +134,7 @@ async def authorize(token, *, person=None):
                 raise ValueError
             return result
         except HTTPClientError as error:
-            if error.code != 503 or attempt == 2:
+            if error.code != 503 or attempt == 5:
                 break
             await asyncio.sleep(min(0.1 * (attempt + 1), max(0, expires - time.monotonic())))
         except Exception:
