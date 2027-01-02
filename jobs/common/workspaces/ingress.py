@@ -52,7 +52,7 @@ def body_limit(uri: str, role: str) -> int:
         )
     ):
         return 8192
-    if role == "collaboration" and "/api/collaboration/session/" in path:
+    if "/api/collaboration/session/" in path:
         return 512
     return ROLE_BYTES[role]
 
@@ -90,9 +90,18 @@ def requires_json(method, uri):
     )
 
 
-def json_type(headers):
+def session_request(method, uri):
+    return method == "PUT" and "/api/collaboration/session/" in unquote(urlsplit(uri).path)
+
+
+def json_type(headers, *, native_session=False):
     mime = headers.get("Content-Type", "").lower().replace(" ", "")
-    return mime in {"application/json", "application/json;charset=utf-8"}
+    # The frozen JupyterLab RTC client constructs a browser Request with a JSON
+    # string body; Fetch assigns this exact UTF-8 text type before Lab can add
+    # application/json. Accept that native protocol only on its 512-byte PUT.
+    return mime in {"application/json", "application/json;charset=utf-8"} or (
+        native_session and mime == "text/plain;charset=utf-8"
+    )
 
 
 class Message(httputil.HTTPMessageDelegate):
@@ -107,14 +116,17 @@ class Message(httputil.HTTPMessageDelegate):
     def headers_received(self, start_line, headers):
         try:
             check_headers(headers, start_line.path)
-            if requires_json(start_line.method, start_line.path) and not json_type(headers):
+            native = session_request(start_line.method, start_line.path)
+            if requires_json(start_line.method, start_line.path) and not json_type(
+                headers, native_session=native
+            ):
                 raise ValueError("JSON content type required")
             limit = body_limit(start_line.path, self.server.role)
             raw = headers.get("Content-Length", "0")
             if not raw.isdecimal() or len(raw) > 12:
                 raise ValueError("invalid body length")
             size = limit if headers.get("Transfer-Encoding") else int(raw)
-            if size and self.server.role == "hub" and not json_type(headers):
+            if size and self.server.role == "hub" and not json_type(headers, native_session=native):
                 mime = headers.get("Content-Type", "").lower().replace(" ", "")
                 if mime not in {
                     "application/x-www-form-urlencoded",
@@ -194,14 +206,14 @@ def install(role: str):
     HTTPServer.configure(BoundedHTTPServer, role=role)
 
 
-def json_body(handler, limit: int):
+def json_body(handler, limit: int, *, native_session=False):
     request = handler.request
     if len(request.body) > limit:
         raise web.HTTPError(413, "Request body limit exceeded")
     headers = request.headers
     if headers.get("Content-Encoding", "identity").strip().lower() != "identity":
         raise web.HTTPError(415, "Request compression unsupported")
-    if not json_type(headers):
+    if not json_type(headers, native_session=native_session):
         raise web.HTTPError(415, "JSON content type required")
     try:
         with work_limits.decoding(len(request.body)):

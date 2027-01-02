@@ -33,6 +33,11 @@ chunk. Header count is rejected explicitly rather than silently truncated.
 Management JSON helpers check raw bytes, media type and encoding before UTF-8 or
 JSON decoding. Malformed/non-object/deep JSON fails with a bounded client error;
 the helper does not invoke the upstream debug logger that can print bad bodies.
+The frozen JupyterLab RTC client sends its session JSON as Fetch's explicit
+`text/plain;charset=UTF-8` type. Only that native session PUT additionally accepts
+this exact media type, with a 512-byte receipt cap, strict UTF-8/JSON and the
+existing exact notebook-session shape, path and current permission checks.
+Missing types, other text charsets and non-JSON management types remain denied.
 Requests cannot select their principal, project, service or protected worker lane
 through forwarding headers or additional JSON fields. Schema, scope, native
 individual/grant, release and generation checks remain required.
@@ -172,8 +177,8 @@ restore state retain their existing reconciliation/incident procedures.
 binds all 67 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-306 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-5.7 ms and real PostgreSQL heartbeat p95 was 7.9 ms. These are single synthetic
+307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+5.7 ms and real PostgreSQL heartbeat p95 was 7.3 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
@@ -182,7 +187,8 @@ against an independently unrestricted backend, real PostgreSQL native authority,
 real threads and the maintained PAM callback contract with a controlled service
 double. The maintained Hub client creates, reads and deletes a route against the
 strict proxy API; undeclared payload types remain denied. It covers exact byte
-boundaries, Unicode/chunked overflow, malformed and
+boundaries, the frozen RTC Fetch media type and method/path isolation,
+Unicode/chunked overflow, malformed and
 non-object JSON, wrong media/compression, oversized/duplicate headers, URI bounds,
 stalled and slow-drip receipts, TLS handshake stalls, buffer exhaustion/recovery,
 scoped admission/rate/cardinality bounds, fair bursts, cancellation/quarantine,

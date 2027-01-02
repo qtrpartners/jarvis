@@ -17,6 +17,7 @@ from tests.test_host.test_request_ingress import (
     fault_suite,
     owned_tls,
     request,
+    session_suite,
     slow_suite,
     stalled_tls,
     status,
@@ -107,6 +108,7 @@ def test_actual_maintained_proxy_bounds_before_an_unrestricted_backend(tmp_path,
                     address = "127.0.0.1", port
                     if fault == "invalid":
                         await fault_suite(address, events)
+                        await session_suite(address, events)
                     elif fault == "slow":
                         await slow_suite(address, events)
                     elif fault == "client":

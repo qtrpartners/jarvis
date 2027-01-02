@@ -225,7 +225,7 @@ class GuardedSession(DocSessionHandler):
     async def put(self, path):
         if path != settings()["filename"] or len(self.request.body) > 512:
             raise web.HTTPError(403)
-        body = json_body(self, 512)
+        body = json_body(self, 512, native_session=True)
         if body != {"format": "json", "type": "notebook"}:
             raise web.HTTPError(400)
         return await super().put(path)

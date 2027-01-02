@@ -96,7 +96,8 @@ async def endpoint_server(*, bounded=True, timeout=0.15, role="hub", tls=None):
         async def post(self):
             events["entered"] += 1
             if bounded:
-                body = json_body(self, 8192)
+                native = ingress.session_request(self.request.method, self.request.uri)
+                body = json_body(self, 512 if native else 8192, native_session=native)
                 events["decoded"] += 1
             else:
                 body = self.get_json_body()
@@ -106,6 +107,8 @@ async def endpoint_server(*, bounded=True, timeout=0.15, role="hub", tls=None):
                 raise web.HTTPError(403)
             events["mutated"] += 1
             self.finish({"accepted": body})
+
+        put = post
 
     app = web.Application([(r"/.*", Endpoint)])
     server = (
@@ -277,8 +280,35 @@ def test_real_direct_backend_faults_and_permission_recovery():
     async def run():
         async with endpoint_server() as (address, events, _):
             await fault_suite(address, events)
+            await session_suite(address, events)
 
     asyncio.run(run())
+
+
+async def session_suite(address, events):
+    """Frozen Fetch RTC type is supported only on its bounded native PUT."""
+    body = b'{"format":"json","type":"notebook"}'
+    raw = request(body, path=b"/user/document/api/collaboration/session/source.ipynb")
+    raw = raw.replace(b"POST ", b"PUT ", 1).replace(
+        b"application/json", b"text/plain;charset=UTF-8"
+    )
+    assert status(await exchange(address, raw)) == 200
+    before = events.copy()
+    for mime in (b"text/plain", b"text/plain;charset=utf-16", b"application/octet-stream"):
+        denied = raw.replace(b"text/plain;charset=UTF-8", mime)
+        assert status(await exchange(address, denied)) in {400, 415}
+    assert status(await exchange(address, raw.replace(b"PUT ", b"POST ", 1))) in {400, 415}
+    oversized = raw.replace(b"Content-Length: " + str(len(body)).encode(), b"Content-Length: 513")
+    assert status(await exchange(address, oversized)) in {400, 413}
+    # The browser type does not grant access to any management JSON endpoint.
+    management = request().replace(b"application/json", b"text/plain;charset=UTF-8")
+    assert status(await exchange(address, management)) in {400, 415}
+    assert events == before
+    events["allowed"] = False
+    assert status(await exchange(address, raw)) == 403
+    assert events["mutated"] == before["mutated"]
+    events["allowed"] = True
+    assert status(await exchange(address, raw)) == 200
 
 
 async def slow_suite(address, events):
