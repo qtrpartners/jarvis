@@ -189,7 +189,7 @@ class Service:
                 source_digest = hashlib.sha256(data).hexdigest()
                 content = data.decode("utf-8")
                 view: Literal["text", "notebook_source"] = "text"
-                if path.endswith(".ipynb"):
+                if path.lower().endswith(".ipynb"):
                     value = json.loads(content)
                     if (
                         not isinstance(value, dict)

@@ -19,7 +19,7 @@ CREATE TABLE agent_grant (
  binding JSONB NOT NULL,request_sha256 TEXT NOT NULL,expires_at TIMESTAMPTZ NOT NULL,
  calls INTEGER NOT NULL DEFAULT 0,revoked BOOLEAN NOT NULL DEFAULT FALSE,
  created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
- CHECK(token_sha256~'^[0-9a-f]{64}$' AND octet_length(binding::text)<=8000),
+ CHECK(token_sha256~'^[0-9a-f]{64}$' AND octet_length(binding::text)<=64000),
  FOREIGN KEY(hub,project,policy_id) REFERENCES agent_policy(hub,project,id)
 );
 CREATE TABLE agent_event (

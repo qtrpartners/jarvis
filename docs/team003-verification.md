@@ -137,3 +137,30 @@ The next coding slice is revision-checked notebook/file editing with exact retai
 human approval and reconciliation of uncertain effects. Kernel execution, bounded
 durable-run submission and the scoped repository/draft-PR broker follow, each with
 native permissions, retention, operation identity and concrete backend qualification.
+
+
+## Current-parent integration follow-up (2027-01-02)
+
+The inspection branch now includes TEAM-001/002 parent `f54b0b0`, which bounds
+fresh dashboard authority retries on HTTP 503 and gives query-audit events stable
+identities. Its native runtime/operations/timing subset passed 31 checks. Inspection
+capabilities remain the original three; later editing code is in a separate branch.
+Current-head hosted checks must rerun. A prior Chromium prototype timed out before
+its slider appeared; other prototype browsers passed, and no timeout was changed.
+No review or operating acceptance is inferred from these component results.
+
+The review also measured 10,427 serialized bytes in the cached runtime profile
+inventory (376 entries), already larger than the original 8 KB grant binding
+limit. A freshly provisioned synthetic full-inventory test reproduced issuance
+failure without changing an immutable user binding. The native binding ceiling is
+now 64 KB; the same bounded test passes. Private credential files and HTTP replies
+keep their independent existing limits. Existing installations receive the same
+constraint upgrade with the separately delivered editing migration; no real
+research or model endpoint was accessed by this metadata-size check.
+
+A case-variant notebook filename could previously take the generic text path,
+bypassing source-only output/metadata removal. A synthetic `study.IPYNB` regression
+reproduced that boundary failure. Notebook recognition now follows the same
+case-insensitive extension contract as approved source paths; both that negative
+case and the full-profile regression pass. This review correction changes no
+capability or disclosure policy and accesses no real research/model data.
