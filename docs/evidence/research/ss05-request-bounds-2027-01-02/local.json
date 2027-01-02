@@ -20,7 +20,7 @@
     "pyproject.toml": "52405bdc437641ac607431583629f7caa77c0ac369814c3ef5fe1a6455a0b460",
     "schemas/workspace-hub.v1.json": "bec704de71a478313af7e013b3ab8ed1f7f9aad4db0152de453ac9056aa66312",
     "tests/conftest.py": "195dd81d14396809f5555fe22b5a813eccd3c095198501a629670ef365bcf3b1",
-    "tests/test_dashboard/load_browser.py": "9168af5ec7d7e1f828a840a8807c475419daac1600b17656925b862dd903a770",
+    "tests/test_dashboard/load_browser.py": "db2a3a3feb7a387f5a551a2ca4ca694e52b7446f7b2a7688d98c34c582725974",
     "tests/test_dashboard/navigation_hub.py": "45d835bf40988f785016bc8756e8e7e719cd9d7059ad1ee23a8721702992c418",
     "tests/test_host/test_authority_limits.py": "632267509f14fdaeab2b645cb2cfb5df8b64ad20a5b996d518a2c028ec2a8154",
     "tests/test_host/test_request_ingress.py": "51f2295321e85157e1a91a14dc00d9daa169aafc10563f906d1ba9cf59360b06",

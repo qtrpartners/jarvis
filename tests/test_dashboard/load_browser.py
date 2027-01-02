@@ -36,6 +36,9 @@ def readiness_network(page):
         note(f"response:{kind(value.url)}:{value.status}")
         if value.status == 403:
             request = value.request
+            delay = request.timing.get("responseStart", -1)
+            wait = "over_1_5s" if delay >= 1500 else "under_1_5s" if delay >= 0 else "unknown"
+            note("denial_wait:" + wait)
             mode = request.headers.get("sec-fetch-mode", "unspecified")
             mode = mode if mode in {"cors", "no-cors", "navigate", "websocket"} else "other"
             site = request.headers.get("sec-fetch-site", "unspecified")
