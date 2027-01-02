@@ -17,6 +17,7 @@ change in one file.
 from __future__ import annotations
 
 import base64
+import time
 from collections.abc import Mapping
 from enum import StrEnum
 
@@ -113,7 +114,18 @@ def require_sdk(cloud: Cloud) -> None:
         ) from exc
 
 
-def _gcp_secret(reference: str, env: Mapping[str, str]) -> str:
+def _gcp_secret(
+    reference: str,
+    env: Mapping[str, str],
+    timeout: float | None = None,
+    *,
+    expires_at: float | None = None,
+) -> str:
+    expires = (
+        expires_at
+        if expires_at is not None
+        else (time.monotonic() + timeout if timeout is not None else None)
+    )
     from google.cloud import secretmanager
 
     if reference.startswith("projects/"):
@@ -123,42 +135,141 @@ def _gcp_secret(reference: str, env: Mapping[str, str]) -> str:
         if not project:
             raise RuntimeError("RP_PROJECT_ID is required to resolve a GCP secret")
         name = f"projects/{project}/secrets/{reference}/versions/latest"
-    response = secretmanager.SecretManagerServiceClient().access_secret_version(
-        request={"name": name}
+    client = secretmanager.SecretManagerServiceClient()
+    try:
+        if expires is None:
+            response = client.access_secret_version(request={"name": name})
+        else:
+            response = client.access_secret_version(
+                request={"name": name}, timeout=_remaining(expires), retry=None
+            )
+        return response.payload.data.decode("utf-8")
+    finally:
+        if expires is not None:
+            client.transport.close()
+
+
+def _aws_secret(
+    reference: str,
+    env: Mapping[str, str],
+    timeout: float | None = None,
+    *,
+    expires_at: float | None = None,
+) -> str:
+    expires = (
+        expires_at
+        if expires_at is not None
+        else (time.monotonic() + timeout if timeout is not None else None)
     )
-    return response.payload.data.decode("utf-8")
-
-
-def _aws_secret(reference: str, env: Mapping[str, str]) -> str:
     import boto3
 
-    client = boto3.client("secretsmanager", region_name=env.get("RP_REGION") or None)
-    response = client.get_secret_value(SecretId=reference)
-    if "SecretString" in response:
-        return response["SecretString"]
-    value = response["SecretBinary"]
-    if isinstance(value, str):
-        return base64.b64decode(value).decode("utf-8")
-    return bytes(value).decode("utf-8")
+    options = {}
+    if expires is not None:
+        from botocore.config import Config
+
+        remaining = _remaining(expires)
+        options["config"] = Config(
+            connect_timeout=remaining, read_timeout=remaining, retries={"total_max_attempts": 1}
+        )
+    client = boto3.client("secretsmanager", region_name=env.get("RP_REGION") or None, **options)
+    try:
+        response = client.get_secret_value(SecretId=reference)
+        if "SecretString" in response:
+            return response["SecretString"]
+        value = response["SecretBinary"]
+        if isinstance(value, str):
+            return base64.b64decode(value).decode("utf-8")
+        return bytes(value).decode("utf-8")
+    finally:
+        if expires is not None:
+            client.close()
 
 
-def _azure_secret(reference: str, env: Mapping[str, str]) -> str:
+def _azure_secret(
+    reference: str,
+    env: Mapping[str, str],
+    timeout: float | None = None,
+    *,
+    expires_at: float | None = None,
+) -> str:
+    expires = (
+        expires_at
+        if expires_at is not None
+        else (time.monotonic() + timeout if timeout is not None else None)
+    )
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
     vault_url = env.get("RP_AZURE_KEY_VAULT_URI")
     if not vault_url:
         raise RuntimeError("RP_AZURE_KEY_VAULT_URI is required to resolve an Azure secret")
-    credential = DefaultAzureCredential(
-        managed_identity_client_id=env.get("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID") or None
+    remaining = _remaining(expires) if expires is not None else None
+    options = (
+        {}
+        if remaining is None
+        else {
+            "connection_timeout": remaining,
+            "read_timeout": remaining,
+            "process_timeout": remaining,
+            "retry_total": 0,
+        }
     )
-    value = SecretClient(vault_url=vault_url, credential=credential).get_secret(reference).value
-    if value is None:
-        raise RuntimeError("Azure secret has no value")
-    return value
+    credential = DefaultAzureCredential(
+        managed_identity_client_id=env.get("RP_AZURE_MANAGED_IDENTITY_CLIENT_ID") or None,
+        **options,
+    )
+    client = None
+    try:
+        transport = (
+            {}
+            if expires is None
+            else {
+                "connection_timeout": _remaining(expires),
+                "read_timeout": _remaining(expires),
+                "retry_total": 0,
+            }
+        )
+        client = SecretClient(vault_url=vault_url, credential=credential, **transport)
+        value = client.get_secret(reference).value
+        if value is None:
+            raise RuntimeError("Azure secret has no value")
+        return value
+    finally:
+        if expires is not None:
+            try:
+                if client is not None:
+                    client.close()
+            finally:
+                credential.close()
 
 
-def fetch_secret(cloud: str, reference: str, env: Mapping[str, str]) -> str:
+def _remaining(expires: float) -> float:
+    remaining = expires - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("secret read deadline expired")
+    return remaining
+
+
+def azure_database_token(client_id: str, *, deadline_at: float) -> str:
+    """A bounded worker keeps the existing explicit Azure database identity."""
+    from azure.identity import ManagedIdentityCredential
+
+    remaining = _remaining(deadline_at)
+    with ManagedIdentityCredential(
+        client_id=client_id, connection_timeout=remaining, read_timeout=remaining, retry_total=0
+    ) as credential:
+        _remaining(deadline_at)
+        return credential.get_token("https://ossrdbms-aad.database.windows.net/.default").token
+
+
+def fetch_secret(
+    cloud: str,
+    reference: str,
+    env: Mapping[str, str],
+    *,
+    timeout: float | None = None,
+    deadline_at: float | None = None,
+) -> str:
     """Fetch one secret through attached identity without logging it."""
     fetchers = {
         Cloud.GCP: _gcp_secret,
@@ -170,4 +281,6 @@ def fetch_secret(cloud: str, reference: str, env: Mapping[str, str]) -> str:
         fetcher = fetchers[provider]
     except (KeyError, ValueError):
         raise RuntimeError(f"unsupported secret provider: {cloud or '<unset>'}") from None
-    return fetcher(reference, env)
+    if deadline_at is not None:
+        return fetcher(reference, env, expires_at=deadline_at)
+    return fetcher(reference, env) if timeout is None else fetcher(reference, env, timeout=timeout)

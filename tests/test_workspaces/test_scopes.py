@@ -66,3 +66,35 @@ def test_missing_or_revoked_api_identity_is_denied_without_browser_redirect(
     with pytest.raises(HTTPError) as error:
         getattr(getattr(hub, handler_name), method)(handler, *args)
     assert error.value.status_code == 403
+
+
+def test_oidc_subject_mapping_runs_in_a_worker_without_normalizing_the_subject(monkeypatch):
+    import asyncio
+    import threading
+
+    pytest.importorskip("oauthenticator")
+    from jobs.common.workspaces import hub
+
+    main, calls = threading.get_ident(), []
+
+    def subject(raw):
+        assert threading.get_ident() != main
+        calls.append(raw)
+        return "alice"
+
+    monkeypatch.setattr(hub, "BROKER", SimpleNamespace(subject=subject))
+    authenticator = hub.IndividualOAuth()
+    raw = "SUBJECT/CaseSensitive"
+    assert authenticator.user_info_to_username({"sub": raw}) == raw
+    assert not calls
+    result = asyncio.run(
+        authenticator.update_auth_model(
+            {
+                "name": "temporary",
+                "admin": None,
+                "auth_state": {authenticator.user_auth_state_key: {"sub": raw}},
+            }
+        )
+    )
+    assert result["name"] == "alice" and result["admin"] is None
+    assert calls == [raw]

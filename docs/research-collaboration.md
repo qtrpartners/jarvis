@@ -93,6 +93,14 @@ cannot claim another connection's client ID. The room has an 8 MB message and
 
 ## Save and recover
 
+Hub authority and recovery registry phases execute in bounded workers. No native
+registry connection spans an awaited Hub shutdown or startup. Restore completion
+rechecks the live owner, generation, restoring barrier and absence of sessions
+under the native document lock. Cancellation or a stale completion leaves the
+generation unready for inspected recovery. See [ES-04 qualification and
+limits](es04-bounded-registry-qualification.md); a lost mutation response does not
+prove rollback.
+
 Snapshots pause incoming updates at an explicit queue barrier, capture the
 authoritative maintained CRDT model, flush changed source, and verify canonical
 source agreement. Unchanged source is not rewritten, preserving idle detection.
