@@ -7,8 +7,8 @@ and opens exact metadata versions and immutable report HTML/PDF. It uses the
 existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-cross-Hub aggregation, general run history, installed setup context and production
-qualification remain planned.
+general run history and production qualification remain planned. The installed
+CLI also supports approved setup context and bounded cross-Hub discovery.
 
 ## Researcher use
 
@@ -45,17 +45,31 @@ Search/open uses the individual's existing native publication read rights. Nativ
 `read_published`/operator capabilities retain their approved disclosure semantics;
 project membership does not replace them or grant raw dataset access.
 
-The portable installed CLI exposes the same read-only contract. Configure its
-existing explicit `RP_WORKSPACE_URL` origin and private
-`RP_WORKSPACE_TOKEN_FILE` credential file using the
-[workspace client instructions](research-tenancy.md). The token needs the
+The portable installed CLI exposes the same read-only contract. Import your
+operator's approved targets with `jarvis setup` and sign in using the existing
+`jarvis login` workflow. Project commands reuse the selected remote target and its
+project/environment/Hub/origin-bound private saved login. They check the current
+native Hub context (including profile/image) before reading project metadata.
+They never start, attach or restore a workspace. Use `--env stage` or
+`--env prod` before the subcommand to choose an environment; default is development.
+Use `--project NAME` before `list` to override the installed/repository default.
+
+Existing explicit `RP_WORKSPACE_URL` and private `RP_WORKSPACE_TOKEN_FILE`
+settings remain supported using the [workspace client instructions](research-tenancy.md).
+An explicit legacy origin remains the default when present; `--installed`,
+`--env` or `--project` selects installed context instead. Failure never falls
+back to another origin, environment or credential. Local runtime targets have no
+Hub; project discovery selects an approved remote target even if a local target
+is the default for startup. No approved remote target produces an explicit error.
+The token needs the
 existing `read:users!user=YOUR_USERNAME` scope. Notebook server tokens and scopes
-for another user do not qualify. These commands currently use the explicit
-workspace environment settings; installed `jarvis setup` context integration is
-still planned.
+for another user do not qualify. Browser links use the selected fixed origin
+and guarded project route; the browser independently signs in and rechecks access.
 
 ```bash
 ctl projects list
+ctl projects --installed --env stage list
+ctl projects --project example_research --env stage list
 ctl projects show example_research
 ctl projects search example_research prices --limit 20
 ctl projects inspect example_research dataset prices EXACT_VERSION_FROM_SEARCH
@@ -71,6 +85,8 @@ ctl projects inspect example_research document SNAPSHOT_ID EXACT_REFERENCE_VERSI
 ctl projects open-document example_research SNAPSHOT_ID EXACT_REFERENCE_VERSION --no-browser
 ctl projects search example_research COMMIT --kind repository
 ctl projects inspect example_research repository PUBLICATION_ID EXACT_BUNDLE_VERSION
+ctl projects search-hubs example_research prices --kind dataset --limit 20
+ctl projects --env stage search-hubs example_research demo --kind dashboard
 ctl projects search example_research COMPLETED_RUN_ID
 ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
 ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
@@ -106,6 +122,21 @@ guarded project URL. The browser independently rechecks native workspace/project
 access and redirects to `/hub/user/YOUR_USERNAME/lab`. API handoff responses return
 that fixed relative native entrypoint, with no bearer capability or arbitrary
 origin. Query parameters cannot select a peer, context, client path or redirect.
+
+`search-hubs` is an installed-client operation over the selected project's approved
+remote targets. Without an environment filter it queries all of that project's
+installed remote environments; it does not query local runtimes or arbitrary URLs.
+Each target checks its own saved credential and current native context before its
+project search. At most four targets run concurrently, with bounded native transport
+timeouts and 1–100 objects per Hub. Installed target uniqueness permits one remote
+Hub per project/environment. Separate projects retain separate target selection.
+The version-one JSON response has `complete` and ordered `results`; each result
+includes project/environment/Hub/origin, the authorized actor where available,
+`state` (`available`, `denied`, `unavailable`), a typed native `page`, exact guarded
+`links` and a safe `error` code. Failed targets supply no page/object metadata.
+Any incomplete result exits nonzero while still returning available Hub results;
+callers must not interpret partial discovery as complete. There is no aggregate
+permission cache. Opening a result rechecks its own Hub's native permissions.
 
 Search uses a literal case-insensitive substring, at most 200 characters and
 1–100 results. A truncated response asks the user to refine the search; no total
@@ -279,6 +310,7 @@ The [foundation verification record](team001-project-hub-verification.md) and
 and [workspace verification record](team001-workspace-verification.md)
 and [dashboard verification record](team001-dashboard-verification.md)
 and [document/source verification record](team001-document-source-verification.md)
+and [installed-context verification record](team001-context-verification.md)
 state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.

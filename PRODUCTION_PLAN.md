@@ -1487,8 +1487,9 @@ The opt-in [project hub](docs/project-hub.md) adds native dataset/personal check
 discovery, own workspace state/checkpoint/notebook handoff and completed runs
 through reviewed publications with exact authorized HTML/PDF opening, plus exact
 active dashboard releases and guarded native viewer opening, shared-notebook
-snapshots/inert source opening and retained source commit references. Next are setup integration and
-general runs/cross-Hub discovery. The selected deployed qualification target is
+snapshots/inert source opening and retained source commit references. Installed
+setup targets/saved logins now support project commands and bounded cross-Hub
+discovery. General completed-run history is next. The selected deployed qualification target is
 the user's existing development/staging Hub; URL/test access are pending. Wider
 adapters and production qualification remain.
 Originally added 2026-12-29. The platform/product maintainer

@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import json
-import os
 import webbrowser
+from contextvars import ContextVar
 from urllib.parse import quote, urlencode
 
 import typer
 from pydantic import TypeAdapter
 
-from ctl.workspace import request
+from ctl.project_context import Selection, search_hubs
+from ctl.startup.context import StartupError
 from jobs.common.data_access.models import Name
 from jobs.common.projects.dashboards import viewer_path
 from jobs.common.projects.models import (
@@ -28,6 +29,47 @@ from jobs.common.projects.models import (
 from jobs.common.projects.workspaces import notebook_path
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
+CONTEXT: ContextVar[Selection | None] = ContextVar("jarvis_project_context", default=None)
+
+
+@app.callback()
+def configure(
+    ctx: typer.Context,
+    installed: bool = False,
+    environment: str | None = typer.Option(None, "--environment", "--env"),
+    project: str | None = typer.Option(None, "--project"),
+):
+    """Use an installed remote target, or the existing explicit legacy origin."""
+    token = CONTEXT.set(Selection(installed=installed, environment=environment, project=project))
+    ctx.call_on_close(lambda: CONTEXT.reset(token))
+
+
+def selection():
+    return CONTEXT.get() or Selection()
+
+
+def context_error(error):
+    typer.echo(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "error": {"code": error.code, "message": error.message, "repair": error.repair},
+            }
+        ),
+        err=True,
+    )
+    raise typer.Exit(error.status)
+
+
+def request(method, endpoint):
+    try:
+        return selection().request(method, endpoint)
+    except StartupError as error:
+        context_error(error)
+
+
+def origin():
+    return selection().origin()
 
 
 def path(project: str) -> str:
@@ -66,7 +108,7 @@ def open_project(project: str, no_browser: bool = False):
     # Authorize with the same guarded origin/token transport before displaying
     # an internal credential-free URL. Opening a page never starts a workspace.
     request("GET", path(project))
-    url = os.environ["RP_WORKSPACE_URL"].rstrip("/") + "/hub/" + path(project)
+    url = origin() + "/hub/" + path(project)
     if not no_browser:
         webbrowser.open(url)
     typer.echo(json.dumps({"url": url}, sort_keys=True))
@@ -94,7 +136,7 @@ def open_workspace(project: str, username: str, version: str, no_browser: bool =
     # The browser rechecks the project/workspace binding independently before
     # handing off to the maintained notebook entrypoint.
     url = (
-        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        origin()
         + "/hub/"
         + path(project)
         + "/workspaces/"
@@ -131,12 +173,7 @@ def open_dashboard(project: str, release: str, version: str, no_browser: bool = 
         or result.url != viewer_path(result.dashboard)
     ):
         raise ProjectError("Dashboard handoff unavailable")
-    url = (
-        os.environ["RP_WORKSPACE_URL"].rstrip("/")
-        + "/hub/"
-        + endpoint
-        + urlencode({"version": version})
-    )
+    url = origin() + "/hub/" + endpoint + urlencode({"version": version})
     if not no_browser:
         webbrowser.open(url)
     typer.echo(json.dumps({"url": url}, sort_keys=True))
@@ -155,7 +192,7 @@ def open_report(
     endpoint = path(project) + "/objects/report/" + quote(identifier, safe="")
     request("GET", endpoint + "?" + urlencode({"version": version}))
     url = (
-        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        origin()
         + "/hub/"
         + path(project)
         + "/reports/"
@@ -188,7 +225,7 @@ def open_document(project: str, snapshot: str, version: str, no_browser: bool = 
     ):
         raise ProjectError("Document snapshot unavailable")
     url = (
-        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        origin()
         + "/hub/"
         + path(project)
         + "/documents/"
@@ -199,3 +236,22 @@ def open_document(project: str, snapshot: str, version: str, no_browser: bool = 
     if not no_browser:
         webbrowser.open(url)
     typer.echo(json.dumps({"url": url}, sort_keys=True))
+
+
+@app.command("search-hubs")
+def discover_hubs(project: str, query: str, limit: int = 50, kind: Kind | None = None):
+    path(project)
+    selected = selection()
+    try:
+        if selected.project and selected.project != project:
+            raise StartupError(
+                "context_mismatch",
+                "The command project differs from the selected context.",
+                "Use the same project in the command and --project selection.",
+            )
+        result = search_hubs(project, Search(q=query, limit=limit, kind=kind), selected.environment)
+    except StartupError as error:
+        context_error(error)
+    typer.echo(json.dumps(result, sort_keys=True))
+    if not result["complete"]:
+        raise typer.Exit(1)
