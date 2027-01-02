@@ -98,12 +98,12 @@ count. This change does not introduce a distributed quota service.
 | Lane | Threads / additional queue | Purpose |
 |---|---:|---|
 | Authority | 4 / 16 | Ordinary reads and management facts |
-| Revalidation | 4 / 16 | Live permissions, backend audit/activity and identity refresh |
+| Revalidation | 4 / 32 | Live permissions, backend audit/activity and identity refresh |
 | Control | 2 / 0 | Revoke, stop, cancellation, unpublish and cleanup |
 | Lifecycle | 4 / 0 | Preparation, publication, checkpoint, initialization and restore |
 | Maintenance | 1 / 0 | Reconciliation, native liveness and Hub grant projection |
 
-Nominal capacity is 15 native threads and 47 admitted operations, with the scoped
+Nominal capacity is 15 native threads and 63 admitted operations, with the scoped
 limits below further restricting admission. Revalidation and maintenance cannot
 be occupied by ordinary lifecycle/read work. Bulk initialize/share/publish work
 does not use control capacity. A validated cleanup action routes its prerequisite
@@ -114,14 +114,18 @@ Authority/revalidation defaults permit two native operations per principal and
 six additional waiting operations. Principal waiting happens asynchronously,
 without occupying another principal's native threads. All waiting operations
 also consume finite global, project and service admission. The project default
-is 16 admitted operations per lane and service default is 12 (revalidation has a
-minimum 16). Lifecycle/control/maintenance allow one admitted operation per
+is 16 admitted operations per ordinary lane and service default is 12.
+Revalidation's project/service floors equal its finite physical reserve (36 at
+the default four threads), supporting ten overlapping widget/identity/stream
+checks and a new browser's six asset reads. Lifecycle/control/maintenance allow one admitted operation per
 principal. Per-principal concurrency/rate bounds span that caller's tokens and
 services; a new token does not reset them.
 
 Per-lane token buckets default to 20 native operations/second per principal,
-200/project and 100/service, with a two-second burst. Revalidation doubles these
-rates. Identity state is capped at 1,024 buckets per lane. Only fully replenished,
+200/project and 100/service, with a two-second burst. Revalidation uses four times
+these rates: 80/second per principal with a 160-operation burst for the frozen
+frontend's more than 130 assets, still with two native threads per principal and
+finite shared admission. Identity state is capped at 1,024 buckets per lane. Only fully replenished,
 inactive buckets may be evicted; cardinality exhaustion rejects new keys rather
 than resetting a depleted or active principal's rate window. Dashboard cleanup
 polls retain the original deadline and fresh checks at a bounded 250 ms cadence.
@@ -174,11 +178,11 @@ restore state retain their existing reconciliation/incident procedures.
 ## Qualification and acceptance
 
 [Controlled local evidence](evidence/research/ss05-request-bounds-2027-01-02/local.json)
-binds all 67 final fault cases to exact source/test/schema/lock hashes on Python
+binds all 69 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-304 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-5.7 ms and real PostgreSQL heartbeat p95 was 5.7 ms. These are single synthetic
+312 ms with event-loop heartbeat p95 6.3 ms; slow-sender maximum heartbeat was
+7.3 ms and real PostgreSQL heartbeat p95 was 8.0 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 

@@ -98,6 +98,72 @@ def test_bounded_principal_burst_waits_without_occupying_other_principals_thread
     asyncio.run(run())
 
 
+def test_ten_viewer_revalidation_reserve_is_finite_and_keeps_control_capacity():
+    async def run():
+        release = threading.Event()
+
+        def native():
+            assert release.wait(2)
+            return "current"
+
+        async def request(principal):
+            with execution.scope(principal, "dashboard", lane="revalidate"):
+                return await execution.run(native)
+
+        # Three overlapping checks per live viewer plus six new asset reads.
+        principals = [f"viewer-{index}" for index in range(10) for _ in range(3)]
+        tasks = [asyncio.create_task(request(name)) for name in principals + ["new"] * 6]
+        try:
+            await until(
+                lambda: (
+                    "revalidate" in execution.POOLS
+                    and execution.POOLS["revalidate"].snapshot()["admitted"] == 36
+                    and execution.POOLS["revalidate"].snapshot()["running"] == 4
+                )
+            )
+            pool = execution.POOLS["revalidate"]
+            assert pool.snapshot()["queued"] == 32
+            with execution.scope("overflow", "dashboard", lane="revalidate"):
+                with pytest.raises(HTTPError) as error:
+                    await execution.run(lambda: "late")
+                assert error.value.status_code == 503
+            with execution.scope("owner", "dashboard"):
+                assert await execution.run(lambda: "stopped", lane="control") == "stopped"
+                assert await execution.run(lambda: "cleaned", lane="maintenance") == "cleaned"
+            assert pool.snapshot()["admitted"] == 36
+            release.set()
+            assert await asyncio.gather(*tasks) == ["current"] * 36
+            assert not pool.quotas.active and not pool.principal_slots
+        finally:
+            release.set()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    asyncio.run(run())
+
+
+def test_native_asset_revalidation_burst_is_bounded_and_preserves_peers():
+    async def run():
+        with execution.scope("viewer", "dashboard", lane="revalidate"):
+            assert await execution.run(lambda: "ready") == "ready"
+            pool = execution.POOLS["revalidate"]
+            assert not pool.quotas.active
+            pool.quotas.buckets.clear()
+            pool.quotas.clock = lambda: 0
+            # Freeze refill time: native bundles exceed 130 assets, and every
+            # request still performs fresh identity/native permission checks.
+            for _ in range(160):
+                assert await execution.run(lambda: "fresh") == "fresh"
+            with pytest.raises(HTTPError) as error:
+                await execution.run(lambda: "overflow")
+            assert error.value.status_code == 429
+            assert await execution.run(lambda: "stopped", lane="control") == "stopped"
+        with execution.scope("peer", "dashboard", lane="revalidate"):
+            assert await execution.run(lambda: "peer") == "peer"
+        assert pool.snapshot()["admitted"] == 0 and not pool.quotas.active
+
+    asyncio.run(run())
+
+
 def test_project_and_service_bounds_do_not_merge_unrelated_realms():
     quota = Quotas(2, 3, 2, 20)
     alice = Identity("project_a", "hub", "alice", "dashboard")

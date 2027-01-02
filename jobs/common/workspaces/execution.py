@@ -203,7 +203,7 @@ LIMITS = {
     "revalidate": (4, 5.0),
     "maintenance": (1, 120.0),
 }
-QUEUES = {"authority": 16, "control": 0, "lifecycle": 0, "revalidate": 16, "maintenance": 0}
+QUEUES = {"authority": 16, "control": 0, "lifecycle": 0, "revalidate": 32, "maintenance": 0}
 QUOTAS = (2, 16, 12, 20.0)
 PRINCIPAL_QUEUE = 6
 LOGIN: work_limits.LoginAdmission | None = None
@@ -257,7 +257,12 @@ async def run(function, *args, lane=None, timeout=None, **kwargs):
             if lane in {"control", "lifecycle", "maintenance"}:
                 principal = 1
             if lane == "revalidate":
-                service, rate = max(service, 16), rate * 2
+                # Ten live viewers can overlap identity refresh, widget/audit
+                # and stream checks with a new browser's asset burst. Keep this
+                # reserve independent of ordinary project/service admission;
+                # its physical queue and per-principal running cap stay finite.
+                capacity = LIMITS[lane][0] + QUEUES[lane]
+                project, service, rate = max(project, capacity), max(service, capacity), rate * 4
             waiting = PRINCIPAL_QUEUE if lane in {"authority", "revalidate"} else 0
             POOLS[lane] = Workers(
                 *LIMITS[lane],
