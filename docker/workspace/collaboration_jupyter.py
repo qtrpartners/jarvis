@@ -2,6 +2,10 @@
 
 import os
 
+from jobs.common.workspaces.ingress import install
+
+install("collaboration")
+
 c = get_config()  # type: ignore[name-defined]  # noqa: F821
 generation = "/home/workspace/generations/" + str(int(os.environ["RP_COLLABORATION_EPOCH"]))
 c.ServerApp.ip = "0.0.0.0"
@@ -17,6 +21,7 @@ c.ServerApp.contents_manager_class = "jobs.common.collaboration.server.SingleNot
 c.ServerApp.terminals_enabled = False
 c.ServerApp.disable_check_xsrf = False
 c.ServerApp.max_body_size = 4_100_000
+c.ServerApp.websocket_max_message_size = 4_100_000
 c.ServerApp.tornado_settings = {
     "page_config_data": {"disableRTC": False, "serverSideExecution": False}
 }

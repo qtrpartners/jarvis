@@ -13,6 +13,7 @@ from tornado import web
 from jobs.common.collaboration import operations
 from jobs.common.collaboration.broker import CollaborationBroker
 from jobs.common.workspaces.execution import run
+from jobs.common.workspaces.ingress import json_body, request_scope
 from jobs.common.workspaces.models import WorkspaceError
 
 COLLABORATION: CollaborationBroker | None = None
@@ -74,7 +75,7 @@ class AuthorizationHandler(APIHandler):
                     epoch,
                     expected=binding,
                     record=True,
-                    lane="control",
+                    lane="revalidate",
                 )
                 if (
                     not isinstance(self.current_user, User)
@@ -90,17 +91,19 @@ class AuthorizationHandler(APIHandler):
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403) from None
         except web.HTTPError as error:
-            if error.status_code == 503:
+            if error.status_code in {429, 503}:
                 raise
             raise web.HTTPError(403) from None
 
     @needs_scope("access:servers", post_filter=True)
+    @request_scope("collaboration", lane="revalidate")
     async def get(self, identifier):
         self.finish(await self.authorize(identifier))
 
     @needs_scope("access:servers", post_filter=True)
+    @request_scope("collaboration", lane="revalidate")
     async def post(self, identifier):
-        if len(self.request.body) > 128 or self.get_json_body() != {"event": "connect"}:
+        if len(self.request.body) > 128 or json_body(self, 128) != {"event": "connect"}:
             raise web.HTTPError(400)
         self.finish(await self.authorize(identifier, record=True))
 
@@ -128,6 +131,7 @@ class CollaborationHandler(APIHandler):
         return user
 
     @needs_scope("read:users", post_filter=True)
+    @request_scope("collaboration")
     async def get(self, identifier):
         actor = self.actor()
         try:
@@ -152,11 +156,12 @@ class CollaborationHandler(APIHandler):
             raise web.HTTPError(403, "Collaboration unavailable") from None
 
     @needs_scope("servers", post_filter=True)
+    @request_scope("collaboration")
     async def post(self, identifier):
         actor = self.actor()
         if len(self.request.body) > 4_100_000:
             raise web.HTTPError(400)
-        body = self.get_json_body()
+        body = json_body(self, 4100000)
         if not isinstance(body, dict):
             raise web.HTTPError(400)
         action = body.get("action")
@@ -177,7 +182,14 @@ class CollaborationHandler(APIHandler):
                 action == "initialize" and set(body) == {"action", "notebook"}
             ):
                 result = await run(
-                    operations.mutate, service, actor, identifier, body, lane="control"
+                    operations.mutate,
+                    service,
+                    actor,
+                    identifier,
+                    body,
+                    lane="control"
+                    if action == "grant" and body.get("mode") == "revoke"
+                    else "lifecycle",
                 )
                 if action == "grant":
                     await synchronize(self.db, self.users)

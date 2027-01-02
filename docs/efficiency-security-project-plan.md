@@ -112,7 +112,8 @@ production enablement remain independently qualified work.
 
 ## Required security deliverables
 
-All rows are **required, planned** under P14. Their acceptance must retain native
+All rows are **required** under P14. SS-05 has the source/local qualification slice
+described below; the other rows remain planned. Their acceptance must retain native
 source/provider/client evidence for affected supported cells. Code-level survey
 facts and local fault injection do not establish live exploitability or exposure.
 
@@ -125,6 +126,23 @@ facts and local fault injection do not establish live exploitability or exposure
 | P14.5 / SS-05 / P1; ES-04, current ingress/management handlers | Workspace/security: pre-decode byte/type checks, compatible proxy/server limits and bounded per-principal/project/service authority work | Exercise malformed/oversized/slow-body requests through the real supported proxy and authorized direct backend, including header/body/time/decompression ceilings where applicable. Test queue saturation/overload without starving revoke/stop, active-session permission revalidation or cleanup; unbounded executor queues are prohibited |
 | P14.6 / SS-06 / P2; existing Docker/firewall lifecycle | Runtime/network: atomic controller-owned egress-chain replacement with deny coverage through interruption/recovery | Test failure at every command, restart/reconcile/cleanup races and an attached running fixture container on each supported Docker/firewall backend. Ownership, IPv6 policy, allowed connectivity and metadata/cross-user denials remain intact; retain rollback and prove no partially installed policy is accepted |
 | P14.7 / SS-07 / P1 before source enablement; CONN-001/002/003 and relevant adapters | Integrations/security: outbound endpoint/account policy and credential isolation for SaaS/vendor/warehouse transports | Validate resolved destinations and redirect hops, strip cross-origin credentials, constrain proxies/TLS and response/decompression bytes, and test metadata/private-address denials with explicit scoped private-warehouse profiles. Qualify OAuth state/PKCE/refresh/revoke and separate mutation grants, source-reader roles, warehouse scan/compute/egress budgets, snapshot identity and staged-export cleanup. No raw token/signed URL enters logs, provenance or agent content |
+
+## SS-05 implementation and qualification — 2027-01-02
+
+Owned Hub/proxy/single-user listeners now enforce bounded HTTP/TLS receipt,
+headers, raw/aggregate body bytes and request encodings before management decoding.
+Native authority admission has bounded principal/project/service concurrency,
+burst waiting, rates and identity state, with separate revalidation, control and
+maintenance lanes. Login/PAM admission remains finite when a caller disappears.
+No permission cache or broader grant is introduced.
+
+[Qualification, limits and rollback](ss05-request-bounds-qualification.md) records
+actual socket/proxy/HTTPS, native PostgreSQL queued-revocation and maintained
+authentication tests. The native Linux Hub fixture qualifies authenticated proxy
+and direct-backend receipts and recovery; existing browser/authority gates remain
+required. This completes the existing source/local slice subject to protected CI;
+external ingress appliances, distributed quota topology and production/provider
+enablement retain their independent acceptance gates.
 
 ## Measurements, sequencing and completion
 

@@ -37,6 +37,7 @@ from tornado import web
 from tornado.httpclient import AsyncHTTPClient, HTTPRequest
 
 from jobs.common.collaboration.models import notebook
+from jobs.common.workspaces.ingress import json_body
 
 
 def settings():
@@ -224,7 +225,7 @@ class GuardedSession(DocSessionHandler):
     async def put(self, path):
         if path != settings()["filename"] or len(self.request.body) > 512:
             raise web.HTTPError(403)
-        body = json.loads(self.request.body)
+        body = json_body(self, 512)
         if body != {"format": "json", "type": "notebook"}:
             raise web.HTTPError(400)
         return await super().put(path)

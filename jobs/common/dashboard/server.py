@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import logging
+import math
 import os
 import secrets
 import time
@@ -20,6 +21,7 @@ from tornado.httpclient import AsyncHTTPClient, HTTPRequest
 from tornado.ioloop import PeriodicCallback
 
 from jobs.common.dashboard.descriptor import SOURCE, settings
+from jobs.common.workspaces.ingress import json_body
 
 TOKEN = Path("/tmp/jarvis-dashboard-token")
 
@@ -196,7 +198,7 @@ class GuardedProxy(SuperviseAndProxyHandler):
         await authorize_request(self)
         if self.request.method == "POST":
             try:
-                body = json.loads(self.request.body)
+                body = json_body(self, release.limits.widget_bytes)
                 identifiers, values = body["objectIds"], body["values"]
                 if (
                     set(body) != {"objectIds", "values"}
@@ -205,6 +207,7 @@ class GuardedProxy(SuperviseAndProxyHandler):
                     or not 1 <= len(identifiers) == len(values) <= release.limits.max_parameters
                     or any(not isinstance(x, str) or len(x) > 128 for x in identifiers)
                     or any(type(x) not in {str, bool, int, float} for x in values)
+                    or any(isinstance(x, float) and not math.isfinite(x) for x in values)
                 ):
                     raise ValueError
             except (ValueError, KeyError, TypeError):

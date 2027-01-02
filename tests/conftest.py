@@ -6,6 +6,27 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def isolated_registry_workers(monkeypatch):
+    """Each synthetic Hub owns fresh worker, identity and rate-limit state."""
+    from jobs.common.workspaces import execution, work_limits
+
+    monkeypatch.setattr(execution, "POOLS", {})
+    monkeypatch.setattr(execution, "LIMITS", dict(execution.LIMITS))
+    monkeypatch.setattr(execution, "QUEUES", dict(execution.QUEUES))
+    monkeypatch.setattr(execution, "QUOTAS", execution.QUOTAS)
+    monkeypatch.setattr(execution, "PRINCIPAL_QUEUE", execution.PRINCIPAL_QUEUE)
+    monkeypatch.setattr(execution, "LOGIN", None)
+    monkeypatch.setattr(execution, "CLOSING", False)
+    monkeypatch.setattr(work_limits, "PROJECT", work_limits.PROJECT)
+    monkeypatch.setattr(work_limits, "HUB", work_limits.HUB)
+    monkeypatch.setattr(work_limits, "INPUT", {})
+    token = work_limits.ACTIVE.set(None)
+    yield
+    execution.close()
+    work_limits.ACTIVE.reset(token)
+
+
+@pytest.fixture(autouse=True)
 def local_storage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Point every test at a local directory instead of GCS.
 

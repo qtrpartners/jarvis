@@ -246,7 +246,9 @@ def test_stop_does_not_retire_a_replacement_admitted_during_the_hub_await(worksp
     handler = SimpleNamespace(
         actor=lambda: "alice",
         users={"alice": own},
-        request=SimpleNamespace(body=b'{"action":"stop"}'),
+        request=SimpleNamespace(
+            body=b'{"action":"stop"}', headers={"Content-Type": "application/json"}
+        ),
         get_json_body=lambda: {"action": "stop"},
         finish=outputs.append,
     )
