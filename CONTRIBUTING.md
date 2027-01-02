@@ -13,11 +13,11 @@ cd jarvis
 uv sync --frozen --extra dev --extra gcp
 ```
 
-Python 3.12 and uv 0.12.5 are required. The verified image toolchain is Docker
-Engine 29.x with Buildx 0.36.x and Compose v2. Terraform 1.13.3 validates the
-infrastructure modules. See the
-[supported build environment](docs/build-environment.md) before updating any
-pinned build input.
+Install the Python and uv versions in the generated
+[supported build environment](docs/build-environment.md) before syncing.
+That page also records the Docker and infrastructure toolchain baseline.
+Update [config/toolchain.toml](config/toolchain.toml) and run
+`python scripts/toolchain.py` to change maintained version references together.
 
 ## Quality checks
 
@@ -25,6 +25,7 @@ pinned build input.
 uv run ruff check .
 uv run mypy jobs ctl
 uv run pytest -q
+python scripts/toolchain.py --check
 terraform fmt -check -recursive terraform
 ```
 

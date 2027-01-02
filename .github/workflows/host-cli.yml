@@ -18,7 +18,8 @@ jobs:
     # The temporary repository variable scopes the paid request to one source head.
     # Other PRs, source heads and rerun attempts retain the standard matrix labels.
     runs-on: ${{ matrix.os == 'macos-26' && github.event_name == 'pull_request' && github.event.pull_request.number == 160 && github.event.action == 'synchronize' && github.event.pull_request.head.sha == vars.DASH006_MACOS26_XLARGE_HEAD && github.run_attempt == 1 && 'macos-26-xlarge' || matrix.os }}
-    timeout-minutes: 15
+    # Allow native DACL setup and the complete client/installer suite on Windows.
+    timeout-minutes: ${{ matrix.os == 'windows-2025' && 30 || 15 }}
     env:
       JARVIS_HOST_ONLY: '1'
       PYTHONUTF8: '1'
@@ -50,9 +51,11 @@ jobs:
           "$ACTIONLINT_DIRECTORY/actionlint" -shellcheck= -pyflakes= .github/workflows/maintenance-*.yml
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         with:
-          version: 0.12.5
+          version: 0.13.4
           python-version: '3.12'
       - run: uv sync --frozen --extra dev
+      - name: Check generated toolchain references
+        run: uv run --frozen python scripts/toolchain.py --check
       - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
         if: matrix.os == 'ubuntu-24.04'
         with: {cosign-release: v3.0.6}
@@ -83,4 +86,6 @@ jobs:
           tests/test_scripts/test_maintenance_copy_runtime.py
           tests/test_scripts/test_maintenance_original_copy_runner.py
           tests/test_scripts/test_maintenance_guest_readiness.py
-      - run: uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py
+      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
+      - name: Verify installed startup outside the checkout
+        run: uv run --frozen python scripts/check_installed_startup.py

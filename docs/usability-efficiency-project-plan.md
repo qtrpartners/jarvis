@@ -34,7 +34,7 @@ test or a benchmark across providers. Potential speedups remain unmeasured.
 |---|---|---|---|
 | UX-001 | High | Install once; start a development environment with `jarvis`; select dev/stage/prod explicitly | Required by the terminal startup plan, IDE-001/003/004 and XPL-002/003/006. Current local launcher is only an interim development shortcut. |
 | UX-002 | High | Guided setup/login and discoverable project/environment/data profiles | Context and self-service foundations are planned under IDE-001 and TEAM-005; a consistent end-user onboarding flow still needs delivery. |
-| UX-003 | High | Open Jupyter, Marimo or an IDE without manual tunnels or token handling | Planned terminal client opening and IDE-003/005/XPL-006. Existing notebook operating instructions still expose the plumbing. |
+| UX-003 | High | Open Jupyter, Marimo or an IDE without manual tunnels or token handling | First managed Hub JupyterLab/Marimo slice implemented; local notebook/IDE adapters and AF-001 remain separate. See the notebook-opening verification record. |
 | UX-004 | High | Find, watch, cancel, reopen and reproduce runs by short ID or project | Run primitives exist; P9's shared run contract and TEAM-001's hub/search are planned. Receipt-path bookkeeping remains exposed. |
 | UX-005 | High | Guided dashboard preparation/publication with automatic operation bookkeeping | DASH publication controls exist. A simpler author-facing workflow can wrap them without replacing existing release/access rules. |
 | UX-006 | High | User-focused diagnostics and actionable failure recovery | XPL-002 plans diagnostics. Current doctor commands serve different layers and do not provide one coherent startup diagnosis. |
@@ -48,6 +48,14 @@ test or a benchmark across providers. Potential speedups remain unmeasured.
 ## Findings and concrete changes
 
 ### UX-001 — Finish the installed entry point
+
+Implementation update (2027-01-01): the first installed startup slice provides
+`jarvis`/`ctl start`, explicit safe context selection, owned local development
+and existing Hub start/reconnect/stop, production metadata inspection, and
+human/JSON output. See [Installed terminal startup](terminal-start.md) and
+[its verification record](packaged-start-verification.md). Remaining client,
+release-distribution and complete native/provider qualification requirements
+below are not closed by the first slice.
 
 The local `./jarvis` launcher is useful today, but a user-local symlink still
 depends on a source checkout. It is fixed to development, a local Docker context,
@@ -64,6 +72,13 @@ Evidence: [local launcher](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d2
 [production terminal requirements](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/docs/terminal-start-project-plan.md#required-production-release-command--added-2027-01-01).
 
 ### UX-002 — Replace manual configuration with guided discovery
+
+Implementation update (2027-01-01): startup includes target-bundle setup,
+private per-user/project defaults, repository project hints, explicit target
+selection and validated private Hub-token login. It requires no operator `.env`
+or infrastructure-admin access. Automated identity discovery/renewal and OS
+keychain integration remain separate required work; the first slice uses the
+existing supported Hub API-token authentication contract.
 
 Managed workspace requests currently require an `RP_WORKSPACE_URL` and a private
 `RP_WORKSPACE_TOKEN_FILE`. Declarative operator configuration requires applied
@@ -91,6 +106,16 @@ Deliver the planned client-open option with automatic endpoint discovery,
 connection readiness, managed tunnels where needed and supported sign-in. Provide
 `--no-browser`/URL output for headless users. Preserve current access checks and
 avoid credentials in URLs. Show reconnect/expiry state and the selected environment.
+
+First bounded slice: installed `jarvis --open jupyter|marimo` and the shared
+`ctl start` interface reuse the selected managed Hub workspace, check owned-client
+readiness and open a credential-free Hub sign-in route. `--no-browser`/`--json`
+support headless use. Production editors and unsupported local targets fail
+before creation; dry-run/diagnostics do not trigger lazy apps. See
+[usage](terminal-start.md#open-a-managed-notebook) and
+[verification](notebook-opening-verification.md). Local notebook gateways,
+additional IDE adapters and AF-001's optional development Airflow remain open
+and independently deliverable. This does not close the complete UX-003 matrix.
 
 Evidence: [notebook access instructions](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/docs/notebook-workflows.md#L49),
 [managed workspace open](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d28db9deec2b74ead94156dc102ec607/ctl/workspace.py#L83).
@@ -132,6 +157,11 @@ Evidence: [current owner workflow](https://github.com/qtrpartners/jarvis/blob/75
 
 ### UX-006 — Diagnose the user's failing layer
 
+Implementation update (2027-01-01): `ctl start --doctor` checks the selected local
+or remote startup layer, with typed safe codes/repair hints and human/JSON output.
+Administrative doctor interfaces remain unchanged. Additional native/backend
+quota/storage failure qualification remains required.
+
 The top-level doctor loads operator configuration and checks cloud hosts, release
 evidence, logs and database compatibility. Workspace doctor retrieves workspace
 status. Neither is a single local/remote startup diagnosis covering the user's
@@ -149,7 +179,17 @@ Evidence: [operator doctor](https://github.com/qtrpartners/jarvis/blob/75c9b5c8d
 
 ### UX-007 — Fix failure signaling and smooth CLI behavior
 
-Confirmed in an isolated invocation of the real legacy shell handler: a mocked
+Implementation update (2027-01-01): the independent controller slice now
+propagates child/signal/interrupt failures, checks selected local generated
+configuration and projects its allowlisted runtime settings into a private
+temporary file. Opt-in completion and failure/output contracts are documented in
+[Controller CLI behavior](controller-cli.md). See the
+[verification record](ux007-ux008-verification.md) for checks and qualification
+limits. The installed startup facade now supplies a human/JSON contract under
+the bounded UX-001 slice.
+
+Original survey finding: in an isolated invocation of the real legacy shell
+handler, a mocked
 child exit status of 42 produced a CLI exit status of 0. `ctl shell` calls `sh`
 with `check=False` and discards the return value; the logs handler follows the
 same pattern by inspection. The new local launcher preserves child status.
@@ -171,11 +211,21 @@ Evidence: [legacy local shell](https://github.com/qtrpartners/jarvis/blob/75c9b5
 
 ### UX-008 — Separate user onboarding from contributor/operator setup
 
-The README and getting-started guide still include a full GCP development extra,
+Implementation update (2027-01-01): the README routes users, contributors and
+operators to distinct paths. [Getting started](getting-started.md) runs a complete
+synthetic preview with saved output and overwrite protection. The reviewed
+[toolchain source](../config/toolchain.toml) generates the version table, Docker
+references and applicable workflow pins; native CI checks consistency and
+executes the example source, and the CPU image matrix runs it without network
+access. See the [verification record](ux007-ux008-verification.md) for observed
+results; adding CI coverage does not itself qualify every runner.
+
+Original survey finding: the README and getting-started guide included a full GCP
+development extra,
 lint/type checks and the full test suite near the onboarding path. The contributor
-guide and build-environment document specify uv 0.12.5, while the current Dockerfile
-and research-profile workflow use uv 0.13.4. This version inconsistency is confirmed;
-it does not by itself establish a dependency-resolution failure.
+guide and build-environment document specified uv 0.12.5, while the Dockerfile
+and research-profile workflow used uv 0.13.4. This version inconsistency was confirmed;
+it did not by itself establish a dependency-resolution failure.
 
 Offer three clearly separate paths: use Jarvis, contribute to Jarvis, operate
 Jarvis. Keep one tested end-user path from installation to a successful synthetic

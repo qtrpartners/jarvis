@@ -177,7 +177,7 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         if: inputs.phase == 'deploy'
         with:
-          version: "0.12.5"
+          version: "0.13.4"
           enable-cache: true
       - name: Install the locked deployment dependencies and read-only backend
         id: dependencies

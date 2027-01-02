@@ -56,6 +56,15 @@ flow, storage conventions, and the provider comparison.
 
 ## Quick start
 
+The installed terminal interface is now available as `jarvis` and `ctl start`.
+Use the [installed startup guide](docs/terminal-start.md) for the reviewed
+wheel/constraints installation, target setup, private login, reconnect/stop and
+production inspection. Platform/release qualification limits remain explicit.
+For a configured managed Hub target, `jarvis --remote --open jupyter` or
+`jarvis --remote --open marimo` opens the selected workspace after readiness
+checks. Add `--no-browser` or `--json` for a credential-free headless URL.
+Production editors are disabled; optional local Airflow is a separate slice.
+
 For a local research terminal, with Docker running in Linux-container mode:
 
 ```bash
@@ -66,37 +75,28 @@ The launcher builds the image on first use and reuses it afterward. Files under
 `/data/notebooks` persist in the `jarvis-work` Docker volume. Type `exit` to end
 the session; use `./jarvis --rebuild` after changing runtime code or dependencies.
 This local convenience works in macOS/Linux shells and WSL with Docker integration.
-The installed production command and managed local/remote startup remain required
-deliverables in the [terminal startup plan](docs/terminal-start-project-plan.md).
+Full release qualification and additional startup/client capabilities remain
+required in the [terminal startup plan](docs/terminal-start-project-plan.md).
 
-Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Docker with
-Compose v2, and Git.
+Follow [Getting started](docs/getting-started.md) to run the synthetic
+first-result example, inspect its expected metrics and retain the result.
+The local launcher needs Git and Docker; host Python and uv belong to the
+contributor setup.
 
-```bash
-git clone https://github.com/qtrpartners/jarvis.git
-cd jarvis
-uv sync --frozen --extra dev --extra gcp
-uv run ruff check .
-uv run mypy jobs ctl
-uv run pytest -q
-```
+Choose the path for your task:
 
-To run without cloud infrastructure, copy `.env.example` to `.env`, set
-`RP_LOCAL_ROOT=.local-data`, and build an image:
+- **Use Jarvis:** [Getting started](docs/getting-started.md), then
+  [notebook workflows](docs/notebook-workflows.md).
+- **Contribute to Jarvis:** [Contributing](CONTRIBUTING.md), the
+  [generated toolchain baseline](docs/build-environment.md), and the optional
+  [local database example](docs/local-database-example.md).
+- **Operate Jarvis:** [Operations](docs/operations.md),
+  [declarative configuration](docs/declarative-configuration.md), and the
+  [release policy](docs/release-policy.md).
 
-```bash
-docker build -f docker/Dockerfile --build-arg CLOUD=gcp \
-  -t research-platform:dev .
-docker run --rm --env-file .env research-platform:dev \
-  job pull_ohlcv --date 2026-08-11
-```
-
-Market-data jobs require `RP_DATA_ACCESS_CONFIG` with approved logical dataset
-mappings, versioned contracts and database publication manifests. The generic plugin API supports SQLite and PostgreSQL; equivalent
-sources switch through configuration without changing consumer queries. Raw and
-derived market-data inputs come through database connections; vendor acquisition
-belongs upstream. See [data access](docs/data-access.md) for configuration,
-credentials, examples and adapter qualification limits.
+Market-data jobs require approved logical dataset mappings, versioned contracts
+and publication manifests. See [data access](docs/data-access.md) before using
+real sources. The synthetic example needs no vendor or cloud credentials.
 
 ## Repository map
 

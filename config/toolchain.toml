@@ -1,0 +1,18 @@
+# Reviewed baseline. Regenerate references with: python scripts/toolchain.py
+# Image changes still require the release-policy build/scan/smoke evidence.
+schema_version = 1
+
+[tools]
+python = "3.12"
+uv = "0.13.4"
+terraform = "1.13.3"
+packer = "1.16.x"
+packer_googlecompute = "1.2.7"
+docker = "29.x"
+buildx = "0.36.x"
+compose = "v2"
+
+[images]
+runtime = "python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea"
+uv = "ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b"
+postgres = "postgres:16@sha256:f1c3376c26f2609ab9f29f71f824103fe2fcd8ee0346485cb6122a4f93df6f94"

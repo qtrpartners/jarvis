@@ -6143,6 +6143,7 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
     { name = "tzdata" },
+    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
@@ -6342,6 +6343,7 @@ requires-dist = [
     { name = "tenacity", specifier = ">=8.3" },
     { name = "typer", specifier = ">=0.12" },
     { name = "tzdata", specifier = "==2026.4" },
+    { name = "websockets", specifier = ">=16,<17" },
     { name = "websockets", marker = "extra == 'runtime'", specifier = ">=12.0,<17" },
 ]
 provides-extras = ["quant", "ml", "gpu", "qualification", "workspace", "runtime", "client-gcp", "client-aws", "client-azure", "gcp", "aws", "azure", "dev"]

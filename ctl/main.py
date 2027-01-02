@@ -7,13 +7,30 @@ release, and day-two workload operations.
 from __future__ import annotations
 
 import typer
+from typer.completion import completion_init
 
 from ctl.collaboration import app as collaboration_app
-from ctl.commands import azure, build, configuration, deploy, logs, migrate, release, run, shell
+from ctl.commands import (
+    azure,
+    build,
+    completion,
+    configuration,
+    deploy,
+    logs,
+    migrate,
+    release,
+    run,
+    shell,
+)
 from ctl.dashboard import app as dashboard_app
 from ctl.notebook_deploy import deployment_status
 from ctl.research.cli import app as research_app
+from ctl.startup import cli as startup
 from ctl.workspace import app as workspace_app
+
+# Register the protocol for explicit completion scripts while keeping the legacy
+# --install-completion/--show-completion flags disabled.
+completion_init()
 
 app = typer.Typer(
     name="ctl",
@@ -35,6 +52,11 @@ app.command("rollback")(release.rollback)
 app.add_typer(configuration.app, name="config")
 app.command("logs")(logs.logs)
 app.command("shell")(shell.shell)
+app.command("completion")(completion.completion)
+app.command("start")(startup.start)
+app.command("setup")(startup.setup)
+app.command("login")(startup.login)
+app.command("stop")(startup.stop)
 app.command("run")(run.run)
 app.add_typer(research_app, name="research")
 app.add_typer(workspace_app, name="workspace")
