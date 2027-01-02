@@ -4,6 +4,7 @@ import asyncio
 import threading
 from types import SimpleNamespace
 
+import psycopg
 import pytest
 from tornado.httputil import HTTPHeaders
 from tornado.web import HTTPError
@@ -14,6 +15,21 @@ from tests.test_host.test_registry_execution import until
 from tests.test_workspaces.test_execution import hub_runtime, service
 
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
+
+
+def test_completed_sql_error_keeps_native_rollback_and_recovery_bounded(workspace):
+    native = service(workspace)
+
+    def recovered():
+        with native.registry() as registry:
+            with pytest.raises(psycopg.errors.DivisionByZero):
+                registry.db.execute("SELECT 1 / 0")
+            assert not registry.db.closed
+            registry.db.rollback()
+            assert registry.db.execute("SELECT 1").fetchone() == (1,)
+        return True
+
+    assert asyncio.run(execution.run(recovered))
 
 
 def test_queued_native_request_rechecks_revocation_while_control_and_revalidation_progress(

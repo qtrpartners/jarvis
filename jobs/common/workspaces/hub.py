@@ -591,7 +591,7 @@ class WorkspaceHub(JupyterHub):
             await super().cleanup()
         finally:
             execution.close()
-            if broker().config.project_hub:
+            if BROKER is not None and getattr(BROKER.config, "project_hub", None):
                 from jobs.common.projects import hub as projects
 
                 projects.close()

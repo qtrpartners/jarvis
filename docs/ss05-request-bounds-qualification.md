@@ -173,6 +173,10 @@ been submitted to an executor may be safely discarded without opening a
 connection; already submitted work retains admission until it really exits/skips.
 Late results cannot publish request success. Fresh native grants are checked when
 queued work executes, and existing post-await revision/generation checks remain.
+Completed PostgreSQL server errors in a known native protocol state remain
+available for bounded rollback and SQLSTATE mapping, including stale-revision
+conflicts. Expired, cancelled, incomplete and transport-failed operations retain
+the native cancel-and-close path and reserved cleanup budget.
 
 Maintained login admission is capped at four pending operations with per-claimed-
 login/project/service budgets. Its future is shielded so a cancelled/timed-out
@@ -197,11 +201,11 @@ restore state retain their existing reconciliation/incident procedures.
 ## Qualification and acceptance
 
 [Controlled local evidence](evidence/research/ss05-request-bounds-2027-01-02/local.json)
-binds all 77 final fault cases to exact source/test/schema/lock hashes on Python
+binds all 78 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-301 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-5.7 ms and real PostgreSQL heartbeat p95 was 7.3 ms. These are single synthetic
+307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+8.1 ms and real PostgreSQL heartbeat p95 was 7.9 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
@@ -229,7 +233,8 @@ Reproduce the local gate with a task-owned loopback PostgreSQL service:
 ```bash
 JARVIS_TEST_POSTGRES_PORT=<owned-port> AWS_EC2_METADATA_DISABLED=true \
   .venv/bin/pytest -q tests/test_host/test_registry_execution.py \
-  tests/test_host/test_authority_limits.py tests/test_host/test_request_ingress.py \
+  tests/test_host/test_authority_limits.py tests/test_host/test_project_limits.py \
+  tests/test_host/test_request_ingress.py \
   tests/test_workspaces/test_ingress_proxy.py tests/test_workspaces/test_request_limits.py \
   tests/test_workspaces/test_authentication_limits.py tests/test_workspaces/test_execution.py \
   tests/test_collaboration/test_execution.py tests/test_dashboard/test_execution.py \

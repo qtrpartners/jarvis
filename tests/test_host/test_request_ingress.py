@@ -447,7 +447,9 @@ def test_aggregate_body_reservations_bound_chunked_and_known_length_and_recover(
                         )
                     )
                     await writer.drain()
-                await asyncio.sleep(0.02)
+                async with asyncio.timeout(0.25):
+                    while server.buffered != 16_400_000:
+                        await asyncio.sleep(0.005)
                 assert server.buffered == 16_400_000
                 assert status(await exchange(address, request())) == 200
                 rejected = request(b"", path=b"/hub/api/collaboration/study").replace(

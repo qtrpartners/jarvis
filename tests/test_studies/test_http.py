@@ -43,6 +43,8 @@ def test_actual_hub_api_scope_idempotency_exact_history_and_private_errors(
                 headers = {"X-Test-Actor": actor, "X-Test-Token": "1"} if actor else {}
                 if scopes:
                     headers["X-Test-Scopes"] = scopes
+                if data is not None or raw is not None:
+                    headers["Content-Type"] = "application/json"
                 return await client.fetch(
                     origin + path,
                     method="POST" if data is not None or raw is not None else "GET",
