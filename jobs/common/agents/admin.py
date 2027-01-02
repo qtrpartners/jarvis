@@ -10,7 +10,7 @@ from pathlib import Path
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from jobs.common.agents.models import Policy
+from jobs.common.agents.models import Policy, policy_value
 from jobs.common.data_access.contracts import canonical_json
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.data_access.models import Source
@@ -18,7 +18,7 @@ from jobs.common.projects.admin import require_owner
 from jobs.common.projects.models import ProjectConflict, ProjectError
 from jobs.common.studies.privacy import configure as private_database
 
-TABLES = ("agent_control", "agent_policy", "agent_grant", "agent_event")
+TABLES = ("agent_control", "agent_policy", "agent_grant", "agent_event", "agent_action")
 FUNCTIONS = (
     "agent_binding",
     "agent_options",
@@ -27,12 +27,35 @@ FUNCTIONS = (
     "agent_enter",
     "agent_source",
     "agent_revoke",
+    "agent_action_prepare",
+    "agent_action_human",
+    "agent_action_approve",
+    "agent_action_begin",
+    "agent_action_finish",
+    "agent_action_inspect",
+    "agent_workspace_quiescent",
+    "agent_edit_fence",
+    "agent_recovery_fence",
+    "agent_action_resolve",
+    "agent_action_reject",
 )
 
 
 def install(db):
     require_owner(db)
     db.execute(Path(__file__).with_name("schema.sql").read_text())
+    editing(db)
+
+
+def editing(db):
+    require_owner(db)
+    db.execute(Path(__file__).with_name("actions.sql").read_text())
+    for (login,) in db.execute("SELECT login FROM workspace_controller").fetchall():
+        db.execute(
+            sql.SQL("GRANT EXECUTE ON FUNCTION agent_workspace_quiescent(text,text) TO {}").format(
+                sql.Identifier(login)
+            )
+        )
 
 
 def controller(db, login):
@@ -68,8 +91,10 @@ def initialize(db, hub, project):
 
 def policy(db, value):
     require_owner(db)
-    value = Policy.model_validate(value)
-    raw = canonical_json(value.model_dump(mode="json"))
+    value = Policy.model_validate(
+        value.model_dump(mode="json") if isinstance(value, Policy) else value
+    )
+    raw = canonical_json(policy_value(value))
     if len(raw) > 64000:
         raise ProjectError("agent policy exceeds its byte bound")
     existing = db.execute(
@@ -100,9 +125,18 @@ def policy(db, value):
             (value.hub, value.human, pin.id, pin.version, value.project, value.environment),
         ).fetchone() != (pin.version,):
             raise ProjectError("approved synthetic checkpoint unavailable")
+    if (
+        value.retention_policy
+        and not db.execute(
+            "SELECT 1 FROM publication_policy WHERE id=%s AND environment=%s AND project=%s "
+            "AND lifecycle='active'",
+            (value.retention_policy, value.environment, value.project),
+        ).fetchone()
+    ):
+        raise ProjectError("active proposal retention policy required")
     db.execute(
         "INSERT INTO agent_policy(hub,project,id,body,sha256) VALUES(%s,%s,%s,%s,%s)",
-        (value.hub, value.project, value.id, Jsonb(value.model_dump(mode="json")), digest),
+        (value.hub, value.project, value.id, Jsonb(policy_value(value)), digest),
     )
     return digest
 
@@ -132,6 +166,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("install")
+    commands.add_parser("editing")
     commands.add_parser("controller").add_argument("login")
     initialize_parser = commands.add_parser("initialize")
     initialize_parser.add_argument("--hub", required=True)
@@ -154,6 +189,8 @@ def main(argv=None):
         result = {"state": "complete"}
         if args.action == "install":
             install(db)
+        elif args.action == "editing":
+            editing(db)
         elif args.action == "controller":
             controller(db, args.login)
         elif args.action == "initialize":

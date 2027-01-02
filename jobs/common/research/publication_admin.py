@@ -185,6 +185,11 @@ def _columns(connection, table):
 
 
 def snapshot(connection, environment: str, project: str) -> dict:
+    if connection.execute(
+        "SELECT EXISTS(SELECT 1 FROM publication_record WHERE kind='agent' "
+        "AND environment=%s AND project=%s)", (environment, project),
+    ).fetchone()[0]:
+        raise ResearchError("agent actions require full environment backup with agent authority")
     tables = {}
     extra = _study_backup_tables(connection, environment, project)
     if (

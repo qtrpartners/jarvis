@@ -6,6 +6,7 @@ import json
 import os
 import platform
 import subprocess
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -136,7 +137,7 @@ class Homes:
         return path, True
 
     @contextmanager
-    def locked(self, user: WorkspaceUser):
+    def locked(self, user: WorkspaceUser, *, timeout: float | None = None):
         import fcntl
 
         directory = self.root / "locks"
@@ -145,7 +146,27 @@ class Homes:
             directory / f"{user.uid}.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
         )
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            if timeout is None:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+            else:
+                if not 0 < timeout <= 30:
+                    raise ValueError("invalid source-lock timeout")
+                from jobs.common.data_access.deadline import current
+
+                expires = time.monotonic() + timeout
+                while True:
+                    budget = current()
+                    if budget:
+                        budget.check()
+                    try:
+                        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        if time.monotonic() >= expires:
+                            raise WorkspaceError(
+                                "source lock busy; reconciliation remains pending"
+                            ) from None
+                        time.sleep(0.01)
             yield
         finally:
             os.close(descriptor)

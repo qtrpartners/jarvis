@@ -242,3 +242,112 @@ def config(connection: Path):
         + json.dumps(arguments)
         + "\nenv_vars = []"
     )
+
+
+@app.command("prepare-edit")
+def prepare_edit(connection: Path, path: str, content: Path, destination: Path):
+    """Save a private exact edit intent before any API submission; reuse it on retries."""
+    from ctl.agent_client import read_private
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentFileEdit
+
+    client = Client(connection)
+    if "source.write" not in client.connection.grant.policy.capabilities:
+        raise ValueError("this grant has no source editing capability")
+    original = client.source(source_path(path))
+    raw = read_private(content, limit=100000).decode("utf-8")
+    request = AgentActionPrepare(
+        id=uuid.uuid4().hex,
+        binding_version=client.connection.grant.binding.version,
+        data=AgentFileEdit(path=path, expected_sha256=original["source_sha256"], content=raw),
+    )
+    saved = write_private(destination, request)
+    emit({"state": "prepared", "id": request.id, "path": str(saved)})
+
+
+@app.command("propose-edit")
+def propose_edit(connection: Path, intent: Path):
+    from jobs.common.agents.action_models import AgentActionPrepare
+
+    emit(Client(connection).propose(load(intent, AgentActionPrepare)))
+
+
+@app.command("perform-edit")
+def perform_edit(connection: Path, identifier: str):
+    """Apply an already human-approved operation; never generate a retry ID."""
+    emit(Client(connection).perform(identifier))
+
+
+@app.command("edit-receipt")
+def edit_receipt(connection: Path, identifier: str):
+    emit(Client(connection).receipt(identifier))
+
+
+def action_path(project, identifier, action=None):
+    from ctl.projects import path
+    from jobs.common.agents.action_models import AgentActionID
+
+    identifier = AgentActionID(id=identifier).id
+    return path(project) + "/agents/actions/" + identifier + ("/" + action if action else "")
+
+
+@app.command("review-edit")
+def review_edit(project: str, identifier: str):
+    """Human-only exact retained proposal and stable receipt, including after source change."""
+    emit(human_request(selected(project), "GET", action_path(project, identifier)))
+
+
+@app.command("approve-edit")
+def approve_edit(project: str, identifier: str, request_sha256: Annotated[str, typer.Option()]):
+    from jobs.common.agents.action_models import AgentActionApproval
+
+    request = AgentActionApproval(request_sha256=request_sha256)
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "approve"),
+            request.model_dump(mode="json"),
+        )
+    )
+
+
+@app.command("reject-edit")
+def reject_edit(project: str, identifier: str, request_sha256: Annotated[str, typer.Option()]):
+    from jobs.common.agents.action_models import AgentActionApproval
+
+    request = AgentActionApproval(request_sha256=request_sha256)
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "reject"),
+            request.model_dump(mode="json"),
+        )
+    )
+
+
+@app.command("observe-edit")
+def observe_edit(project: str, identifier: str):
+    """Human-only observation of an unresolved file; does not replay the edit."""
+    emit(human_request(selected(project), "GET", action_path(project, identifier, "observe")))
+
+
+@app.command("reconcile-edit")
+def reconcile_edit(
+    project: str,
+    identifier: str,
+    request_sha256: Annotated[str, typer.Option()],
+    observed_sha256: Annotated[str, typer.Option()],
+):
+    """Retain actual observed source and resolve an unknown outcome without replay."""
+    from jobs.common.agents.action_models import AgentActionReconcile
+
+    request = AgentActionReconcile(request_sha256=request_sha256, observed_sha256=observed_sha256)
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "reconcile"),
+            request.model_dump(mode="json"),
+        )
+    )

@@ -13,6 +13,7 @@ import httpx
 from pydantic import field_validator, model_validator
 
 from ctl.workspace import private_trace
+from jobs.common.agents.action_models import AgentActionPrepare, AgentActionReceipt
 from jobs.common.agents.models import Binding, Connection, Context, Mint, Policy, Source, credential
 from jobs.common.data_access.models import Model
 from jobs.common.private_files import assert_private
@@ -66,7 +67,7 @@ def private_directory(path, stack):
     return directory
 
 
-def load(path, model=Connection):
+def read_private(path, limit=128000):
     path = Path(path).expanduser().absolute()
     if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
         raise ValueError("use a private regular agent credential file")
@@ -89,9 +90,14 @@ def load(path, model=Connection):
         else:
             stream = stack.enter_context(path.open("rb"))
             assert_private(path)
-        raw = stream.read(128001)
-    if len(raw) > 128000:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
         raise ValueError("agent credential file exceeds its bound")
+    return raw
+
+
+def load(path, model=Connection):
+    raw = read_private(path)
     try:
         return model.model_validate_json(raw)
     except (ValueError, TypeError):
@@ -107,13 +113,14 @@ class Client:
         connection = load(self.path)
         if connection != self.connection:
             raise ValueError("agent credential changed; reconnect explicitly")
-        if action not in {"context", "source", "evidence"}:
+        if action not in {"context", "source", "evidence", "propose", "perform", "receipt"}:
             raise ValueError("unsupported agent operation")
         url = connection.origin + "/hub/api/agent/v1/" + action
+        limit = 35 if action == "perform" else 10
         started = time.monotonic()
         try:
             with (
-                httpx.Client(timeout=10, trust_env=False, follow_redirects=False) as client,
+                httpx.Client(timeout=limit, trust_env=False, follow_redirects=False) as client,
                 client.stream(
                     "GET" if action == "context" else "POST",
                     url,
@@ -130,12 +137,12 @@ class Client:
                 if response.headers.get("Content-Encoding", "identity") != "identity":
                     raise ValueError("unsupported agent response encoding")
                 raw = bytearray()
-                for chunk in response.iter_bytes(chunk_size=64000):
+                for chunk in response.iter_raw():
                     raw.extend(chunk)
-                    if len(raw) > 512000 or time.monotonic() - started > 15:
+                    if len(raw) > 512000 or time.monotonic() - started > limit + 5:
                         raise ValueError("agent response exceeds its bound")
             result = json.loads(raw)
-            value: Context | Source | ObjectPage
+            value: Context | Source | ObjectPage | AgentActionReceipt
             if action == "context":
                 value = Context.model_validate(result)
                 if (
@@ -151,6 +158,10 @@ class Client:
                     or value.path != params["path"]
                     or hashlib.sha256(value.content.encode()).hexdigest() != value.view_sha256
                 ):
+                    raise ValueError
+            elif action in {"propose", "perform", "receipt"}:
+                value = AgentActionReceipt.model_validate(result)
+                if value.id != params["id"] or value.grant != connection.grant.id:
                     raise ValueError
             else:
                 value = ObjectPage.model_validate(result)
@@ -181,3 +192,19 @@ class Client:
 
     def evidence(self, reference):
         return self.request("evidence", reference.model_dump(mode="json"))
+
+    def propose(self, request):
+        request = AgentActionPrepare.model_validate(request)
+        if request.binding_version != self.connection.grant.binding.version:
+            raise ValueError("source proposal belongs to another connection")
+        return self.request("propose", request.model_dump(mode="json"))
+
+    def perform(self, identifier):
+        from jobs.common.agents.action_models import AgentActionID
+
+        return self.request("perform", AgentActionID(id=identifier).model_dump(mode="json"))
+
+    def receipt(self, identifier):
+        from jobs.common.agents.action_models import AgentActionID
+
+        return self.request("receipt", AgentActionID(id=identifier).model_dump(mode="json"))

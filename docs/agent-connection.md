@@ -3,8 +3,9 @@
 This opt-in first slice connects one human-approved synthetic workspace revision to
 an agent through a local stdio MCP adapter. It reads exact retained source and native
 run/report/evidence metadata with current permissions checked before returning it.
-It does not complete TEAM-003: notebook editing, execution, durable-run submission
-and the Git/GitHub proposal broker remain subsequent milestones.
+The [editing slice](agent-editing.md) adds separately approved revision-checked
+source changes and recovery through adapter contract 1.1.0. Kernel execution,
+durable-run submission and the Git/GitHub broker remain subsequent milestones.
 
 The selected reference is Codex CLI **0.180.0**, adapter **1.0.0**, running locally
 against an approved development/staging managed Hub. The Jarvis project owner
@@ -67,7 +68,7 @@ python -m jobs.common.agents.admin initialize --hub HUB --project PROJECT
 ```
 
 Enable `project_hub: true` and `agent_bridge: true` in the matching Hub configuration.
-Both default off. Install and grant the functions before enabling the routes. The
+Both default off. Editing authority needs its separately documented owner migration/policy. Install and grant the functions before enabling the routes. The
 four new tables force row-level security; the runtime controller gets scoped
 functions and no table reads/writes. Individual research users get neither. Missing,
 misconfigured or excessively privileged authority fails closed.

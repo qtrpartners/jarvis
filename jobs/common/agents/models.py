@@ -7,7 +7,7 @@ from pathlib import PurePosixPath
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AwareDatetime, Field, field_validator, model_validator
+from pydantic import AwareDatetime, Field, field_validator, model_serializer, model_validator
 
 from jobs.common.data_access.models import Model, Name
 from jobs.common.profiles import ProfileIdentity
@@ -21,6 +21,7 @@ Capability = Literal[
     "inspect.context",
     "inspect.source",
     "inspect.evidence",
+    "source.write",
 ]
 MAX_BYTES = 128000
 
@@ -73,7 +74,7 @@ class AgentPolicy(Model):
     human: Name
     client: Literal["codex"] = "codex"
     client_version: Literal["0.180.0"] = "0.180.0"
-    adapter_version: Literal["1.0.0"] = "1.0.0"
+    adapter_version: Literal["1.0.0", "1.1.0"] = "1.0.0"
     classification: Literal["synthetic"] = "synthetic"
     model_access: Literal["disabled"] = "disabled"
     checkpoints: tuple[AgentCheckpoint, ...] = Field(min_length=1, max_length=16)
@@ -82,12 +83,22 @@ class AgentPolicy(Model):
     capabilities: tuple[Capability, ...] = Field(
         default=("inspect.context", "inspect.source", "inspect.evidence"),
         min_length=1,
-        max_length=3,
+        max_length=4,
     )
+    retention_policy: Name | None = None
+    max_retained_bytes: int = Field(default=16000000, ge=128000, le=100000000)
     max_seconds: int = Field(default=900, ge=30, le=900)
     max_calls: int = Field(default=64, ge=1, le=256)
     max_source_bytes: int = Field(default=64000, ge=1, le=MAX_BYTES)
     approved_by: Name
+
+    @model_serializer(mode="wrap")
+    def compatible_inspection(self, handler):
+        body = handler(self)
+        if self.adapter_version == "1.0.0":
+            body.pop("retention_policy", None)
+            body.pop("max_retained_bytes", None)
+        return body
 
     @field_validator("paths")
     @classmethod
@@ -101,6 +112,14 @@ class AgentPolicy(Model):
                 raise ValueError("duplicate agent policy values")
         if len({(e.kind, e.id, e.version) for e in self.evidence}) != len(self.evidence):
             raise ValueError("duplicate agent evidence")
+        if "source.write" in self.capabilities and (
+            self.retention_policy is None or self.adapter_version != "1.1.0"
+        ):
+            raise ValueError("editing requires retained proposals and adapter 1.1.0")
+        if self.adapter_version == "1.0.0" and (
+            self.retention_policy is not None or self.max_retained_bytes != 16000000
+        ):
+            raise ValueError("inspection adapter 1.0.0 has no retained action policy")
         return self
 
 
@@ -200,6 +219,15 @@ def credential(value):
     ):
         raise ValueError("invalid agent credential")
     return value
+
+
+def policy_value(value):
+    """Keep existing immutable inspection policy hashes unchanged on upgrade."""
+    body = value.model_dump(mode="json")
+    if value.adapter_version == "1.0.0":
+        body.pop("retention_policy", None)
+        body.pop("max_retained_bytes", None)
+    return body
 
 
 # Short local aliases retain globally distinct published schema names.
