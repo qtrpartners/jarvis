@@ -86,6 +86,14 @@ jobs:
           tests/test_scripts/test_maintenance_copy_runtime.py
           tests/test_scripts/test_maintenance_original_copy_runner.py
           tests/test_scripts/test_maintenance_guest_readiness.py
-      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py
+      - run: uv run --frozen pytest -x -q --durations=15 tests/test_host tests/test_workspaces/test_cli.py -o junit_family=legacy --junitxml=.runtime/es03-read-deadlines/host-tests.xml
+      - name: Retain native read helper containment evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: es03-host-deadlines-${{ matrix.os }}
+          path: .runtime/es03-read-deadlines/*.xml
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify installed startup outside the checkout
         run: uv run --frozen python scripts/check_installed_startup.py

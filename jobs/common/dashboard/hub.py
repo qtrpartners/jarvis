@@ -7,7 +7,6 @@ import re
 from urllib.parse import urlsplit
 
 import psycopg
-from jupyterhub import orm, roles
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.handlers.base import BaseHandler, PrefixRedirectHandler
 from jupyterhub.scopes import has_scope, needs_scope
@@ -16,6 +15,7 @@ from tornado import web
 
 from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.resources import ResourceError
+from jobs.common.workspaces.execution import run
 from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
@@ -42,8 +42,8 @@ class UnavailableViewerHandler(PrefixRedirectHandler):
         self.set_header("Cache-Control", "no-store")
         try:
             async with asyncio.timeout(1):
-                unavailable = await asyncio.to_thread(is_viewer_account, self.path_args[0])
-        except (TimeoutError, WorkspaceError, psycopg.Error):
+                unavailable = await run(is_viewer_account, self.path_args[0], timeout=1)
+        except (TimeoutError, WorkspaceError, psycopg.Error, web.HTTPError):
             unavailable = True
         if unavailable:
             self.set_status(503)
@@ -71,94 +71,84 @@ def synchronization_records():
 
 
 def apply_synchronization(db, users, records):
-    """Project fresh native grants without repeated ORM expiration on the Hub loop."""
-    from sqlalchemy.orm import selectinload
+    from jobs.common.workspaces.projection import apply
 
-    names = {name for account, viewer_name, _ in records for name in (account, viewer_name)}
-    group_names = {"dash-" + account for account, _, _ in records}
-    try:
-        people = {
-            person.name: person
-            for person in db.query(orm.User)
-            .filter(orm.User.name.in_(names))
-            .options(selectinload(orm.User.groups), selectinload(orm.User.roles))
-            .populate_existing()
-        }
-        groups = {
-            group.name: group
-            for group in db.query(orm.Group)
-            .filter(orm.Group.name.in_(group_names))
-            .options(selectinload(orm.Group.roles), selectinload(orm.Group.users))
-            .populate_existing()
-        }
-        access_roles = {
-            role.name: role
-            for role in db.query(orm.Role)
-            .filter(orm.Role.name.in_({name + "-access" for name in group_names}))
-            .populate_existing()
-        }
-        for account, viewer_name, live in records:
-            bot = people.get(account)
-            if bot is None:
-                bot = orm.User(name=account)
-                db.add(bot)
-                db.flush()
-                roles.assign_default_roles(db, bot)
-                people[account] = bot
-            if bot.admin or bot.groups or any(role.name != "user" for role in bot.roles):
-                raise WorkspaceError("dashboard account privilege drift")
-            users[bot]
-            group_name = "dash-" + account
-            group = groups.get(group_name)
-            if group is None:
-                group = orm.Group(name=group_name)
-                db.add(group)
-                db.flush()
-            role_name = group_name + "-access"
-            expected = [f"access:servers!server={account}/"]
-            role = access_roles.get(role_name)
-            if role is None or role.scopes != expected or role.description is not None:
-                role = roles.create_role(db, {"name": role_name, "scopes": expected}, commit=False)
-                db.flush()
-            roles.grant_role(db, group, role, commit=False)
-            if any(other.id != role.id for other in group.roles):
-                raise WorkspaceError("dashboard group privilege drift")
-            human = people.get(viewer_name)
-            desired = [human] if human is not None and live else []
-            if {person.id for person in group.users} != {person.id for person in desired}:
-                group.users = desired
-        # Commit one projection of the current native records. Every HTTP and
-        # socket permission check still reads native authority independently.
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
+    apply(
+        db,
+        users,
+        [
+            (account, "dash-" + account, [viewer] if live else [])
+            for account, viewer, live in records
+        ],
+    )
 
 
 async def synchronize(db, users):
-    records = await asyncio.to_thread(synchronization_records)
+    records = await run(synchronization_records)
     apply_synchronization(db, users, records)
 
 
 def actor(handler):
     user = handler.current_user
     scope = "read:users" if handler.request.method == "GET" else "servers"
-    if (
-        not isinstance(user, User)
-        or not has_scope(f"{scope}!user={user.name}", handler.parsed_scopes, db=handler.db)
-        or not dashboards().individual_allowed(user.name)
+    if not isinstance(user, User) or not has_scope(
+        f"{scope}!user={user.name}", handler.parsed_scopes, db=handler.db
     ):
         raise web.HTTPError(403)
     return user.name
 
 
-def viewer(handler, identifier):
+def viewer_native(person, identifier):
+    service = dashboards()
+    with service.registry() as registry:
+        if not service.individual_allowed(person, registry=registry):
+            raise web.HTTPError(403)
+        return registry.viewer_account(person, identifier)
+
+
+async def viewer(handler, identifier):
     person = actor(handler)
     try:
-        with dashboards().registry() as registry:
-            return registry.viewer_account(person, identifier)
+        account = await run(viewer_native, person, identifier)
+        if actor(handler) != person:
+            raise web.HTTPError(403)
+        return account
     except (WorkspaceError, psycopg.Error):
         raise web.HTTPError(403, "Dashboard unavailable") from None
+
+
+def account_details(account):
+    with dashboards().registry() as registry:
+        record = registry.account(account)
+        return record, registry.release(record["release"])
+
+
+def cold_capacity(identifier):
+    with dashboards().registry() as registry:
+        return registry.cold_capacity(identifier)
+
+
+def starting_account(person, account):
+    service = dashboards()
+    with service.registry() as registry:
+        record = registry.account(account)
+        if record["viewer"] != person or not service.individual_allowed(person, registry=registry):
+            raise web.HTTPError(403)
+
+
+def management(person, function, *args):
+    if not dashboards().individual_allowed(person):
+        raise web.HTTPError(403)
+    return function(person, *args)
+
+
+def cancel_candidate(person, service, identifier, request):
+    if not dashboards().individual_allowed(person):
+        raise web.HTTPError(403)
+    return service.call(
+        "SELECT dashboard_candidate_cancel(%s,%s,%s,%s)",
+        (service.config.hub, person, identifier, request),
+    )
 
 
 async def current_viewer_ready(bot, identifier, account, *, stable=False):
@@ -170,7 +160,7 @@ async def current_viewer_ready(bot, identifier, account, *, stable=False):
     if not sid:
         return False
     try:
-        binding = await asyncio.to_thread(authorize_native, identifier, sid)
+        binding = await run(authorize_native, identifier, sid)
     except WorkspaceError:
         binding = None
     except psycopg.Error:
@@ -225,19 +215,17 @@ class StartingAccount(BaseHandler):
         # Only an authenticated human, checked against fresh native grants, may
         # start their bound app account. It never becomes a PAM/OIDC identity.
         person = actor(self)
-        with dashboards().registry() as registry:
-            record = registry.account(user.name)
-            if record["viewer"] != person:
-                raise web.HTTPError(403)
+        await run(starting_account, person, user.name)
+        if actor(self) != person or getattr(self, "_starting_account", None) != user.name:
+            raise web.HTTPError(403)
         return user
 
     async def start_viewer(self, identifier):
-        account = viewer(self, identifier)
+        account = await viewer(self, identifier)
         await synchronize(self.db, self.users)
         bot = self.users[account]
-        with dashboards().registry() as registry:
-            record = registry.account(account)
-            limit = registry.release(record["release"]).limits.cold_seconds
+        record, release = await run(account_details, account)
+        limit = release.limits.cold_seconds
         deadline = asyncio.get_running_loop().time() + limit
         self._starting_account = account
         try:
@@ -245,11 +233,11 @@ class StartingAccount(BaseHandler):
             # background cleanup, using one deadline for cleanup and startup.
             async with asyncio.timeout_at(deadline):
                 while True:
-                    if viewer(self, identifier) != account:
+                    if await viewer(self, identifier) != account:
                         raise web.HTTPError(403)
                     if bot.spawner.pending == "stop":
                         await asyncio.sleep(0.05)
-                        if viewer(self, identifier) != account:
+                        if await viewer(self, identifier) != account:
                             raise web.HTTPError(403)
                         continue
                     if bot.spawner.pending:
@@ -262,10 +250,8 @@ class StartingAccount(BaseHandler):
                         raise web.HTTPError(409, "Dashboard is starting or stopping")
                     spawner = bot.spawner
                     sid = spawner.workspace_session
-                    native_pending = await asyncio.to_thread(
-                        native_cleanup_pending, identifier, account
-                    )
-                    if viewer(self, identifier) != account:
+                    native_pending = await run(native_cleanup_pending, identifier, account)
+                    if await viewer(self, identifier) != account:
                         raise web.HTTPError(403)
                     current = bot.spawner
                     if current is not spawner or current.workspace_session != sid:
@@ -286,11 +272,12 @@ class StartingAccount(BaseHandler):
                     if native_pending:
                         await asyncio.sleep(0.05)
                         continue
-                    with dashboards().registry() as registry:
-                        if not registry.cold_capacity(identifier):
-                            raise web.HTTPError(
-                                429, "Dashboard cold-start capacity is busy; retry later"
-                            )
+                    if not await run(cold_capacity, identifier):
+                        raise web.HTTPError(
+                            429, "Dashboard cold-start capacity is busy; retry later"
+                        )
+                    if await viewer(self, identifier) != account:
+                        raise web.HTTPError(403)
                     # The maintained call can return at slow_spawn_timeout
                     # while its supervised startup/proxy future is pending.
                     try:
@@ -299,7 +286,7 @@ class StartingAccount(BaseHandler):
                         if future is not None:
                             await asyncio.shield(future)
                     except WorkspaceConcurrencyError as error:
-                        viewer(self, identifier)
+                        await viewer(self, identifier)
                         if not error.same_account:
                             raise web.HTTPError(
                                 429, "Dashboard viewer capacity is busy; retry later"
@@ -312,15 +299,20 @@ class StartingAccount(BaseHandler):
                     if not await current_viewer_ready(bot, identifier, account, stable=True):
                         raise web.HTTPError(503, "Dashboard readiness unavailable")
                     break
+                # A final fresh binding checks the current release/session after
+                # the last await, within the original cold-start deadline.
+                if await viewer(self, identifier) != account:
+                    raise web.HTTPError(403)
+                if not await current_viewer_ready(bot, identifier, account, stable=True):
+                    raise web.HTTPError(503, "Dashboard readiness unavailable")
         except TimeoutError:
             raise web.HTTPError(503, "Dashboard readiness exceeded its bound") from None
         except (WorkspaceError, ResourceError):
             # Native claim races and resource-policy denials remain bounded.
             # Recheck current authorization and capacity before reporting busy.
-            viewer(self, identifier)
+            await viewer(self, identifier)
             try:
-                with dashboards().registry() as registry:
-                    capacity = registry.cold_capacity(identifier)
+                capacity = await run(cold_capacity, identifier)
             except (WorkspaceError, psycopg.Error):
                 raise web.HTTPError(503, "Dashboard startup unavailable") from None
             if not capacity:
@@ -330,18 +322,16 @@ class StartingAccount(BaseHandler):
             raise web.HTTPError(503, "Dashboard startup unavailable") from None
         finally:
             self._starting_account = None
-        # Recheck after an asynchronous cold start. Revocation during startup
-        # never yields an authorized route from an earlier decision.
-        if viewer(self, identifier) != account:
-            raise web.HTTPError(403)
         return bot.url + "dashboard/"
 
 
 class DashboardPage(StartingAccount):
     @web.authenticated
     async def get(self, identifier):
-        account = viewer(self, identifier)
+        account = await viewer(self, identifier)
         await synchronize(self.db, self.users)
+        if await viewer(self, identifier) != account:
+            raise web.HTTPError(403)
         bot = self.users[account]
         destination = urlsplit(bot.url)
         origin = destination.scheme + "://" + destination.netloc
@@ -351,6 +341,8 @@ class DashboardPage(StartingAccount):
             "default-src 'none'; form-action 'self' " + origin + "; frame-ancestors 'none'",
         )
         if await current_viewer_ready(bot, identifier, account):
+            if await viewer(self, identifier) != account:
+                raise web.HTTPError(403)
             self.redirect(bot.url + "dashboard/")
             return
         self.set_header("Content-Type", "text/html; charset=utf-8")
@@ -372,20 +364,22 @@ class DashboardPage(StartingAccount):
 class DashboardHandler(StartingAccount, APIHandler):
     @needs_scope("read:users", post_filter=True)
     async def get(self, identifier):
-        account = viewer(self, identifier)
-        with dashboards().registry() as registry:
-            record = registry.account(account)
-            release = registry.release(record["release"])
+        account = await viewer(self, identifier)
+        record, release = await run(account_details, account)
         bot = self.users.get(account)
         self.set_header("Cache-Control", "no-store")
+        ready = await current_viewer_ready(bot, identifier, account)
+        if await viewer(self, identifier) != account:
+            raise web.HTTPError(403)
+        current, _ = await run(account_details, account)
+        if (current["release"], current["version"]) != (record["release"], record["version"]):
+            raise web.HTTPError(409, "Dashboard changed; retry with current state")
         self.finish(
             {
                 "app": identifier,
                 "release": record["release"],
                 "version": record["version"],
-                "state": (
-                    "running" if await current_viewer_ready(bot, identifier, account) else "stopped"
-                ),
+                "state": ("running" if ready else "stopped"),
                 "state_notice": release.state_notice,
                 "data_disclosure": release.data_disclosure,
                 "url": "/hub/dashboards/" + identifier,
@@ -400,12 +394,18 @@ class DashboardHandler(StartingAccount, APIHandler):
         if body["action"] == "start":
             self.finish({"state": "running", "url": await self.start_viewer(identifier)})
             return
-        account = viewer(self, identifier)
+        account = await viewer(self, identifier)
         bot = self.users.get(account)
         if bot and bot.spawner.pending:
             raise web.HTTPError(409)
         if bot and bot.spawner.ready:
-            await self.stop_single_user(bot)
+            future = await self.stop_single_user(bot)
+            if future is not None:
+                await asyncio.shield(future)
+        if await viewer(self, identifier) != account:
+            raise web.HTTPError(403)
+        if bot and (bot.spawner.ready or bot.spawner.pending):
+            raise web.HTTPError(409, "Dashboard changed during stop")
         self.finish({"state": "stopped"})
 
 
@@ -418,7 +418,7 @@ class ReleaseHandler(APIHandler):
 
         person = actor(self)
         try:
-            result = await asyncio.to_thread(Lifecycle(dashboards()).status, person, identifier)
+            result = await run(management, person, Lifecycle(dashboards()).status, identifier)
         except (WorkspaceError, psycopg.Error, ValueError):
             raise web.HTTPError(403, "Dashboard management unavailable") from None
         self.set_header("Cache-Control", "no-store")
@@ -460,31 +460,38 @@ class ReleaseHandler(APIHandler):
             ):
                 raise ValueError
             if action == "cancel":
-                await asyncio.to_thread(
-                    service.call,
-                    "SELECT dashboard_candidate_cancel(%s,%s,%s,%s)",
-                    (service.config.hub, person, identifier, body["request"]),
+                await run(
+                    cancel_candidate,
+                    person,
+                    service,
+                    identifier,
+                    body["request"],
+                    lane="control",
                 )
                 self.finish({"state": "cancellation_requested", "request": body["request"]})
             elif action == "unpublish":
                 self.finish(
-                    await asyncio.to_thread(
-                        service.unpublish,
+                    await run(
+                        management,
                         person,
+                        service.unpublish,
                         identifier,
                         body["expected_version"],
                         body["request"],
+                        lane="lifecycle",
                     )
                 )
             else:
                 self.finish(
-                    await asyncio.to_thread(
-                        service.publish,
+                    await run(
+                        management,
                         person,
+                        service.publish,
                         identifier,
                         body["review"],
                         body["expected_version"],
                         body["request"],
+                        lane="lifecycle",
                     )
                 )
         except (ValueError, TypeError, KeyError):
@@ -541,11 +548,17 @@ class AuthorizationHandler(APIHandler):
         sid = self.get_query_argument("session", "")
         if not isinstance(person, User) or not re.fullmatch(r"[0-9a-f]{32}", sid):
             raise web.HTTPError(403)
+        caller = person.name
         try:
-            binding = await asyncio.to_thread(authorize_native, identifier, sid)
+            binding = await run(authorize_native, identifier, sid)
             account = binding["account"]
-            if person.name not in {binding["viewer"], account} or not has_scope(
-                f"access:servers!server={account}/", self.parsed_scopes, db=self.db
+            if (
+                not isinstance(self.current_user, User)
+                or self.current_user.name != caller
+                or caller not in {binding["viewer"], account}
+                or not has_scope(
+                    f"access:servers!server={account}/", self.parsed_scopes, db=self.db
+                )
             ):
                 raise web.HTTPError(403)
             return binding
@@ -572,6 +585,7 @@ class AuthorizationHandler(APIHandler):
             )
         ):
             raise web.HTTPError(403)
+        caller = person.name
         body = self.get_json_body()
         if body != {"event": "widget"} and not (
             isinstance(body, dict)
@@ -582,8 +596,14 @@ class AuthorizationHandler(APIHandler):
         ):
             raise web.HTTPError(400)
         try:
-            binding = await asyncio.to_thread(backend_event, identifier, sid, person.name, body)
+            binding = await run(backend_event, identifier, sid, person.name, body)
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403, "Dashboard permission unavailable") from None
+        if (
+            not isinstance(self.current_user, User)
+            or self.current_user.name != caller
+            or not has_scope(f"access:servers!server={caller}/", self.parsed_scopes, db=self.db)
+        ):
+            raise web.HTTPError(403)
         self.set_header("Cache-Control", "no-store")
         self.finish(binding)

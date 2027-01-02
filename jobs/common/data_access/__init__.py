@@ -14,6 +14,7 @@ from jobs.common.data_access.models import (
     QueryCancelled,
     QueryError,
     QueryTimeout,
+    ReadCleanupError,
     ResultError,
 )
 
@@ -31,5 +32,6 @@ __all__ = [
     "QueryCancelled",
     "QueryError",
     "QueryTimeout",
+    "ReadCleanupError",
     "ResultError",
 ]

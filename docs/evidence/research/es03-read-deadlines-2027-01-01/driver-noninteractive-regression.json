@@ -1,0 +1,98 @@
+{
+  "candidate_file_sha256": {
+    "jobs/common/data_access/deadline.py": "e2aa109c801a23b241e16d6f5c77bd96b2b2198f6a0422cef2ea79d5d7f13f5b",
+    "jobs/common/data_access/opaque.py": "9d97264b2bb1c823e906473bbabd3916ff806231059a5e974a21014d031856c9",
+    "jobs/common/data_access/postgres_deadline.py": "1cf962b12f9a6fc08763c3d326e908ef0c9fa01def601a4351e00bef79b78c7d",
+    "jobs/common/read_worker.py": "8ab8bd1ef8d2f104abe14a1cc7893c7c334219354674992b181b192598758efd",
+    "tests/fixtures/read_deadline_worker.py": "2e7b191ad9848353fd906b3ee8ea9f9a2f6c8b53978600bc113124cb3b334e9d",
+    "tests/test_data_access/test_deadlines.py": "1d388cb0a42cc31ae94e0da7b4e7df8b19d88cb23b7bfbaddc89216fa25335e2",
+    "tests/test_host/test_read_deadlines.py": "d77e7929b59db157ec131b70ce2d71e28faf0a2354429c67a5c414a1a1833aea",
+    "uv.lock": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6"
+  },
+  "command": ".venv/bin/python -m pytest -q tests/test_data_access/test_deadlines.py::test_encrypted_client_key_cannot_prompt_on_open_stdin tests/test_host/test_read_deadlines.py -o junit_family=legacy --junitxml=<local-artifact>",
+  "kind": "native_noninteractive_driver_and_private_worker_regression",
+  "preceding_candidate": "dbfda8255460551e892b19b1da05dcbefdcb3714",
+  "results": [
+    {
+      "status": "passed",
+      "test": "tests.test_data_access.test_deadlines::test_encrypted_client_key_cannot_prompt_on_open_stdin",
+      "test_elapsed_seconds": 0.361
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[dns]",
+      "test_elapsed_seconds": 0.453
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[credentials]",
+      "test_elapsed_seconds": 0.456
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[partial]",
+      "test_elapsed_seconds": 0.461
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[descendant]",
+      "test_elapsed_seconds": 0.463
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_cancellation_before_private_credential_reply_reaps_the_worker",
+      "test_elapsed_seconds": 0.171
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_partial_frame_does_not_turn_readability_into_an_unbounded_receive",
+      "test_elapsed_seconds": 0.04
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_nested_read_budget_never_renews_the_outer_deadline",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_cleanup_has_only_the_original_reserved_time",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_private_helpers_use_the_same_deadline_and_recover_all_capacity",
+      "test_elapsed_seconds": 0.294
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_finalization_helper_can_use_only_the_original_cleanup_reserve",
+      "test_elapsed_seconds": 0.027
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_rejected_group_signal_requires_reap_and_verified_group_absence[False]",
+      "test_elapsed_seconds": 0.032
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_rejected_group_signal_requires_reap_and_verified_group_absence[True]",
+      "test_elapsed_seconds": 0.031
+    },
+    {
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_unverified_worker_reap_is_not_reported_as_a_clean_timeout",
+      "test_elapsed_seconds": 0.003
+    }
+  ],
+  "runtime": {
+    "platform": "macOS-15.1-arm64-arm-64bit",
+    "python": "3.12.14"
+  },
+  "schema_version": 1,
+  "scope": [
+    "native libpq TLS setup with an encrypted synthetic client key and stdin deliberately kept open",
+    "no client-key interactive prompt; bounded child exit and exact owned-process cleanup",
+    "real POSIX helper lifecycle and both verified/unresolved process-group signal outcomes",
+    "final native host and database CI remain the committed-head integration gate"
+  ]
+}
