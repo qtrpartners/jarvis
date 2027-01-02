@@ -52,3 +52,29 @@ the existing result waits and two-second warm gate remain intact; focus is now
 inside the measured input operation. The privacy/routing/boundary/runtime/timing
 subset passed **59 tests**. Current hosted browser qualification still decides
 whether this candidate closes the gate.
+
+The next Chrome diagnostic identified an actual widget HTTP403, with the proxy's
+safe `widget_activity` stage reporting native HTTP503. Healthy workers and the
+unchanged result were therefore consistent with rejected activity admission,
+rather than evidence of a lost key action. Reassessment distinguishes native
+capacity rejection **before admission** from a timed-out or unresolved admitted
+operation. Only the former may carry a private-endpoint rejection marker. The
+proxy may retry that rejected activity admission within its original five-second
+budget, at most six times; it never retries generic HTTP503, timeout, denial or
+transport failure, and forwards the widget input only once after success.
+Native rights checks run again on every admitted attempt. Worker/queue sizes,
+all source/action uncertainty rules and browser acceptance limits stay fixed.
+
+Verification budget: first reproduce the boundary distinction and rejection-only
+retry; then check real bounded-worker saturation/cancellation and proxy/native
+denials; then use fresh hosted qualification. Reassess after those three passes
+if the evidence does not close the gate. No admission marker may be emitted for
+an operation that was queued, started or left uncertain.
+
+The rejection-only activity boundary, real loopback HTTP marker handling,
+permission revocation, generic-error/transport non-retry, original-deadline,
+actual bounded-worker saturation/cancellation, routing/privacy/runtime and timing
+subset passed **95 tests**. Ruff/format and mypy over **203 source files** passed.
+The marker is emitted as an explicit HTTP503 response; raising an HTTP error
+after setting it would let Tornado clear the header. A native `Busy` exception
+after the worker entered is explicitly tested as uncertain, without the marker.

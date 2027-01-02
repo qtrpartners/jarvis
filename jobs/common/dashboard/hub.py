@@ -17,7 +17,7 @@ from tornado import web
 from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.dashboard.pins import ReleasePin
 from jobs.common.resources import ResourceError
-from jobs.common.workspaces.execution import run
+from jobs.common.workspaces.execution import NotAdmitted, run
 from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
@@ -661,6 +661,14 @@ class AuthorizationHandler(APIHandler):
             raise web.HTTPError(400)
         try:
             binding = await run(backend_event, identifier, sid, person.name, body)
+        except NotAdmitted:
+            # Only failed admission proves backend_event never ran. Generic
+            # 503/deadline/cancellation responses must never carry this marker.
+            self.set_status(503)
+            self.set_header("X-Jarvis-Registry-Admission", "rejected")
+            self.set_header("Cache-Control", "no-store")
+            self.finish({"status": 503, "message": "Registry operation not admitted"})
+            return
         except (psycopg.Error, WorkspaceError, ValueError):
             raise web.HTTPError(403, "Dashboard permission unavailable") from None
         if (

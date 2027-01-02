@@ -264,6 +264,7 @@ def test_saturated_authority_lane_does_not_queue_or_block_control_work(monkeypat
             with pytest.raises(HTTPError) as error:
                 await execution.run(lambda: "must not enqueue")
             assert error.value.status_code == 503
+            assert isinstance(error.value, execution.NotAdmitted)
             assert await execution.run(lambda: "revoked", lane="control") == "revoked"
             assert authority.snapshot()["admitted"] == 1
             assert authority.snapshot()["rejected"] == 1
@@ -272,6 +273,29 @@ def test_saturated_authority_lane_does_not_queue_or_block_control_work(monkeypat
             await task
             authority.close()
             control.close()
+
+    asyncio.run(run())
+
+
+def test_busy_exception_from_admitted_native_work_never_proves_rejected_admission(monkeypatch):
+    async def run():
+        pool = execution.Workers(1, 1, "native-busy-test")
+        monkeypatch.setattr(execution, "POOLS", {"authority": pool})
+        effects = []
+
+        def native():
+            effects.append("operation entered")
+            raise execution.Busy("native operation cannot establish its outcome")
+
+        try:
+            with pytest.raises(HTTPError) as error:
+                await execution.run(native)
+            assert error.value.status_code == 503
+            assert not isinstance(error.value, execution.NotAdmitted)
+            assert effects == ["operation entered"]
+            assert pool.snapshot()["admitted"] == 0
+        finally:
+            pool.close()
 
     asyncio.run(run())
 
@@ -330,6 +354,7 @@ def test_shutdown_grace_is_bounded_and_unresponsive_work_is_still_cancelled(monk
             with pytest.raises(HTTPError) as error:
                 await task
             assert error.value.status_code == 503
+            assert not isinstance(error.value, execution.NotAdmitted)
             await until(lambda: pool.snapshot()["admitted"] == 0)
         finally:
             pool.close()

@@ -151,6 +151,44 @@ async def permit(handler):
     return await authorize(token, person=handler.current_user.username)
 
 
+async def record_activity(body, claims):
+    # A rejected admission is the only response proving this native operation
+    # never ran. A timeout or generic 503 is uncertain and must not be retried.
+    expires = time.monotonic() + 5
+    for attempt in range(6):
+        remaining = expires - time.monotonic()
+        if remaining <= 0:
+            break
+        request = HTTPRequest(
+            os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+            + f"/dashboards/{body['binding']['app']}/authorize?session={claims['session_id']}",
+            method="POST",
+            body=b'{"event":"widget"}',
+            headers={
+                "Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"],
+                "Content-Type": "application/json",
+            },
+            request_timeout=remaining,
+            connect_timeout=min(1, remaining),
+            follow_redirects=False,
+        )
+        try:
+            result = json.loads((await AsyncHTTPClient().fetch(request)).body)
+            if result != body["binding"] | {"account": body["account"]}:
+                raise ValueError("Dashboard activity binding unavailable")
+            return
+        except HTTPClientError as error:
+            if (
+                error.code != 503
+                or error.response is None
+                or error.response.headers.get("X-Jarvis-Registry-Admission") != "rejected"
+                or attempt == 5
+            ):
+                raise
+            await asyncio.sleep(min(0.1 * (attempt + 1), max(0, expires - time.monotonic())))
+    raise HTTPClientError(599, "Dashboard activity admission deadline exceeded")
+
+
 async def authorize_request(handler):
     # Identity and proxy preparation belong to the same HTTP request. Each
     # new handler verifies native authority once. Socket events/rechecks call
@@ -243,22 +281,9 @@ class GuardedProxy(SuperviseAndProxyHandler):
             body, claims, _ = settings()
             # Only the trusted root controller touches the read-only marker;
             # the app UID cannot manufacture watchdog activity directly.
-            request = HTTPRequest(
-                os.environ["JUPYTERHUB_API_URL"].rstrip("/")
-                + f"/dashboards/{body['binding']['app']}/authorize?session={claims['session_id']}",
-                method="POST",
-                body=b'{"event":"widget"}',
-                headers={
-                    "Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"],
-                    "Content-Type": "application/json",
-                },
-                request_timeout=5,
-                connect_timeout=1,
-                follow_redirects=False,
-            )
             activity_started = time.monotonic()
             try:
-                await AsyncHTTPClient().fetch(request)
+                await record_activity(body, claims)
             except Exception as error:
                 rejected(self, "widget_activity", error)
                 raise web.HTTPError(403, "Dashboard permission unavailable") from None
