@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import uuid
 from urllib.parse import quote, urlsplit
 
 import psycopg
@@ -594,12 +595,12 @@ def backend_event(identifier, sid, caller, body):
         digest = registry.db.execute(
             "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
         ).fetchone()[0]
-        registry.event(
-            binding["viewer"],
-            identifier,
-            "dashboard_" + body["event"] + ":" + body["query"],
-            sid,
-            digest,
+        operation = "dashboard_" + body["event"] + ":" + body["query"]
+        event_id = uuid.uuid5(uuid.NAMESPACE_OID, f"{service.config.hub}/{sid}/{operation}").hex
+        registry.db.execute(
+            "INSERT INTO workspace_event VALUES(%s,%s,%s,%s,%s,%s,%s,clock_timestamp()) "
+            "ON CONFLICT(id) DO NOTHING",
+            (event_id, service.config.hub, binding["viewer"], identifier, operation, sid, digest),
         )
         registry.db.commit()
         return binding
