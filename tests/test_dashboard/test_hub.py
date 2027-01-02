@@ -145,6 +145,7 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
 
             async def spawn_single_user(self, _):
                 bot.spawner._spawn_future = asyncio.get_running_loop().create_future()
+                bot.spawner.workspace_session = "a" * 32
                 spawn_entered.set()
                 # Match maintained slow_spawn_timeout: return before readiness.
 
@@ -160,7 +161,9 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
                 await task
             assert error.value.status_code == 403
         else:
-            assert await task == bot.url + "dashboard/"
+            assert (
+                await task == bot.url + "dashboard/sessions/" + bot.spawner.workspace_session + "/"
+            )
         assert checks[0] is False and checks[-1] is True
         assert handler._starting_account is None
 

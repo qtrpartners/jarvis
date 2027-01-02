@@ -56,6 +56,9 @@ def reopening(monkeypatch):
         db = None
         users = {"app": bot}
 
+        def get_query_argument(self, name, default=None):
+            return default
+
         async def stop_single_user(self, stopped):
             assert stopped is bot
             calls.append("stop")
@@ -103,7 +106,7 @@ def test_authorized_post_awaits_old_cleanup_then_starts_current_release(reopenin
     handler.request = SimpleNamespace(body=b"")
     handler.start_viewer = lambda identifier: hub.StartingAccount.start_viewer(handler, identifier)
     asyncio.run(hub.DashboardPage.post.__wrapped__(handler, "demo"))
-    assert handler.destination == "https://viewer.example/user/app/dashboard/"
+    assert handler.destination == "https://viewer.example/user/app/dashboard/sessions/new/"
     assert calls == ["stop", "stopped", "capacity", "spawn", "redirect"]
     assert handler._starting_account is None
 
@@ -111,8 +114,51 @@ def test_authorized_post_awaits_old_cleanup_then_starts_current_release(reopenin
 def test_current_session_is_reused_without_stop_or_spawn(reopening):
     handler, bot, calls, _ = reopening
     bot.spawner.workspace_session = "new"
-    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith(
+        "/dashboard/sessions/new/"
+    )
     assert calls == []
+
+
+@pytest.mark.parametrize("method", ["get", "post"])
+def test_exact_pin_is_retained_and_rechecked_before_redirect(reopening, monkeypatch, method):
+    handler, bot, calls, _ = reopening
+    bot.spawner.workspace_session = "new"
+    values = {"release": "a" * 32, "generation": "2", "sha256": "b" * 64}
+    handler.get_query_argument = lambda key, default=None: values.get(key, default)
+    checked = []
+
+    async def check(request, identifier):
+        assert request.expected_release.release == values["release"] and identifier == "demo"
+        checked.append(True)
+        # Replacement after native readiness must never change the returned URL.
+        if len(checked) == (2 if method == "get" else 4):
+            bot.spawner.workspace_session = "replacement"
+
+    monkeypatch.setattr(hub, "check_release_pin", check)
+    handler.request = SimpleNamespace(body=b"")
+    handler.start_viewer = lambda identifier: hub.StartingAccount.start_viewer(handler, identifier)
+    asyncio.run(getattr(hub.DashboardPage, method).__wrapped__(handler, "demo"))
+    assert handler.destination.endswith("/dashboard/sessions/new/")
+    assert len(checked) == (2 if method == "get" else 4)
+    assert calls == ["redirect"]
+
+
+def test_release_change_during_startup_denies_pinned_redirect(reopening, monkeypatch):
+    handler, _, calls, _ = reopening
+    checked = []
+
+    async def check(*_):
+        checked.append(True)
+        if len(checked) == 4:
+            raise web.HTTPError(404)
+
+    monkeypatch.setattr(hub, "check_release_pin", check)
+    with pytest.raises(web.HTTPError) as denied:
+        asyncio.run(hub.StartingAccount.start_viewer(handler, "demo"))
+    assert denied.value.status_code == 404
+    assert calls == ["stop", "stopped", "capacity", "spawn"]
+    assert not hasattr(handler, "destination")
 
 
 def test_status_reports_stale_viewer_stopped(reopening):
@@ -275,7 +321,7 @@ def test_post_waits_for_background_stop_before_starting_current_viewer(reopening
         assert not opened.done() and calls == ["proxy_stop"]
         release.set()
         await cleanup
-        assert (await opened).endswith("/dashboard/")
+        assert (await opened).endswith("/dashboard/sessions/new/")
         assert calls == ["proxy_stop", "background_stop", "capacity", "spawn"]
 
     asyncio.run(run())
@@ -538,7 +584,7 @@ def test_post_waits_for_native_claim_after_hub_already_reports_stopped(reopening
         await asyncio.sleep(0.02)
         assert not opened.done() and calls == []
         rows.clear()
-        assert (await opened).endswith("/dashboard/")
+        assert (await opened).endswith("/dashboard/sessions/new/")
         assert calls == ["capacity", "spawn"]
 
     asyncio.run(run())
@@ -647,7 +693,9 @@ def test_same_account_admission_race_retries_inside_original_request(reopening):
         await original(user)
 
     handler.spawn_single_user = spawn
-    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith(
+        "/dashboard/sessions/new/"
+    )
     assert calls == ["capacity", "native_busy", "capacity", "spawn"]
 
 
@@ -858,7 +906,9 @@ def test_owned_stale_native_claim_is_released_by_supervised_local_stop(reopening
         return asyncio.create_task(cleanup())
 
     handler.stop_single_user = stop
-    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+    assert asyncio.run(hub.StartingAccount.start_viewer(handler, "demo")).endswith(
+        "/dashboard/sessions/new/"
+    )
     assert calls == ["stop", "stopped", "capacity", "spawn"]
 
 
@@ -884,7 +934,9 @@ def test_stop_starting_during_native_read_is_awaited_without_second_stop(reopeni
             return False
 
         monkeypatch.setattr(hub, "native_cleanup_pending", native)
-        assert (await hub.StartingAccount.start_viewer(handler, "demo")).endswith("/dashboard/")
+        assert (await hub.StartingAccount.start_viewer(handler, "demo")).endswith(
+            "/dashboard/sessions/new/"
+        )
         assert calls == ["capacity", "spawn"]
 
     asyncio.run(run())

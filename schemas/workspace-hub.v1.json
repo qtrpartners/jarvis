@@ -366,6 +366,16 @@
       "title": "Dashboards",
       "type": "boolean"
     },
+    "project_hub": {
+      "default": false,
+      "title": "Project Hub",
+      "type": "boolean"
+    },
+    "research_records": {
+      "default": false,
+      "title": "Research Records",
+      "type": "boolean"
+    },
     "registry_workers": {
       "default": 4,
       "maximum": 16,

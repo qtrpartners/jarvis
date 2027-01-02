@@ -17,6 +17,7 @@ from pathlib import Path
 import httpx
 
 from jobs.common.dashboard.descriptor import SOURCE
+from jobs.common.dashboard.pins import session_prefix
 from jobs.common.data_access.contracts import canonical_json
 from jobs.common.profiles import ProfileIdentity, verify
 from jobs.common.research.models import ResearchError
@@ -51,7 +52,7 @@ def check():
     global STAGE
     from jobs.common.dashboard.runtime import Context, permission
 
-    body, _ = permission()
+    body, claims = permission()
     context = Context()
     token = secrets.token_urlsafe(32)
     token_file = Path("/tmp/jarvis-dashboard-token")
@@ -74,7 +75,7 @@ def check():
         STAGE = "authentication"
         deadline = time.monotonic() + context.release.limits.cold_seconds
         with httpx.Client(trust_env=False, timeout=1, follow_redirects=False) as client:
-            url = "http://127.0.0.1:2718/candidate/dashboard/"
+            url = "http://127.0.0.1:2718/candidate" + session_prefix(claims["session_id"]) + "/"
             while time.monotonic() < deadline:
                 if process.poll() is not None:
                     raise ResearchError("dashboard candidate exited")

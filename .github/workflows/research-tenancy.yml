@@ -38,7 +38,7 @@ jobs:
       - env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
           AWS_EC2_METADATA_DISABLED: 'true'
-        run: uv run --frozen pytest -q --tb=short tests/test_workspaces --ignore=tests/test_workspaces/test_linux.py --junitxml=.runtime/workspace-evidence/authority.xml
+        run: uv run --frozen pytest -q --tb=short tests/test_workspaces tests/test_projects --ignore=tests/test_workspaces/test_linux.py --junitxml=.runtime/workspace-evidence/authority.xml
       - name: Retain native authority counts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -32,7 +32,35 @@ ORDER = {
     "publication_hold": "record_id,ticket",
     "publication_recovery": "record_id,backup_sha256",
     "publication_event": "id",
+    "study_control": "hub,project",
+    "study_template": "hub,project,id",
+    "study_template_revision": "hub,project,id,revision",
+    "study_policy": "hub,project,id",
+    "study_record": "hub,project,id",
+    "study_grant": "hub,project,record,username",
+    "study_revision": "hub,project,record,revision",
+    "study_operation": "hub,project,record,id",
 }
+STUDY_TABLES = tuple(name for name in ORDER if name.startswith("study_"))
+
+
+def _study_backup_tables(connection, environment, project):
+    row = connection.execute(
+        "SELECT count(*),coalesce(bool_and(relrowsecurity AND relforcerowsecurity "
+        "AND pg_has_role(session_user,relowner,'USAGE')),FALSE) FROM pg_class "
+        "WHERE relnamespace='public'::regnamespace AND relname=ANY(%s)",
+        (list(STUDY_TABLES),),
+    ).fetchone()
+    if row[0] == 0:
+        return ()
+    if row != (len(STUDY_TABLES), True):
+        raise ResearchError("study backup authority incomplete or unsafe")
+    present = connection.execute(
+        "SELECT EXISTS(SELECT 1 FROM study_control s JOIN workspace_controller c ON c.hub=s.hub "
+        "WHERE c.environment=%s AND s.project=%s AND c.project=s.project)",
+        (environment, project),
+    ).fetchone()[0]
+    return STUDY_TABLES if present else ()
 
 
 @contextmanager
@@ -66,6 +94,21 @@ def owner(source: Source, env: dict[str, str]):
 
 def install(connection) -> None:
     connection.execute(Path(__file__).with_name("publication-schema.sql").read_text())
+
+
+def install_completed_runs(connection) -> None:
+    with connection.transaction():
+        connection.execute(Path(__file__).with_name("publication-run-schema.sql").read_text())
+
+
+def grant_completed_runs(connection, login: str, *, enabled: bool = True) -> None:
+    connection.execute(
+        sql.SQL(
+            ("GRANT EXECUTE ON FUNCTION public.publication_run_put(TEXT,BYTEA) TO {}")
+            if enabled
+            else ("REVOKE EXECUTE ON FUNCTION public.publication_run_put(TEXT,BYTEA) FROM {}")
+        ).format(sql.Identifier(login))
+    )
 
 
 def grant_runtime(connection, login: str) -> None:
@@ -143,9 +186,24 @@ def _columns(connection, table):
 
 def snapshot(connection, environment: str, project: str) -> dict:
     tables = {}
-    for table in TABLES:
+    extra = _study_backup_tables(connection, environment, project)
+    if (
+        not extra
+        and connection.execute(
+            "SELECT EXISTS(SELECT 1 FROM publication_record WHERE kind='study' "
+            "AND environment=%s AND project=%s)",
+            (environment, project),
+        ).fetchone()[0]
+    ):
+        raise ResearchError("study payloads require their authority metadata backup")
+    for table in (*TABLES, *extra):
         columns, types = _columns(connection, table)
-        if table in {"publication_policy", "publication_record", "publication_event"}:
+        if table.startswith("study_"):
+            where = (
+                "EXISTS(SELECT 1 FROM public.workspace_controller c WHERE c.hub=t.hub "
+                "AND c.environment=%s AND c.project=t.project) AND t.project=%s"
+            )
+        elif table in {"publication_policy", "publication_record", "publication_event"}:
             where = "t.environment=%s AND t.project=%s"
         elif table in {"publication_capability", "publication_dataset"}:
             where = (
@@ -183,7 +241,12 @@ def snapshot(connection, environment: str, project: str) -> dict:
                 ]
             )
         tables[table] = {"columns": columns, "types": types, "rows": encoded}
-    return {"schema_version": 1, "environment": environment, "project": project, "tables": tables}
+    return {
+        "schema_version": 2 if extra else 1,
+        "environment": environment,
+        "project": project,
+        "tables": tables,
+    }
 
 
 def backup(
@@ -208,7 +271,7 @@ def backup(
     return {
         "sha256": hashlib.sha256(raw).hexdigest(),
         "bytes": len(raw),
-        "rows": {name: len(data["tables"][name]["rows"]) for name in TABLES},
+        "rows": {name: len(table["rows"]) for name, table in data["tables"].items()},
     }
 
 
@@ -223,22 +286,34 @@ def _read_backup(
     if len(raw) > 64_000_000 or hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ResearchError("backup differs from trusted checksum")
     value = json.loads(raw)
-    if value.get("schema_version") != 1 or (value.get("environment"), value.get("project")) != (
+    if value.get("schema_version") not in {1, 2} or (
+        value.get("environment"),
+        value.get("project"),
+    ) != (
         environment,
         project,
     ):
         raise ResearchError("backup environment/project differs from restore context")
-    if set(value.get("tables", {})) != set(TABLES):
+    expected = (*TABLES, *STUDY_TABLES) if value["schema_version"] == 2 else TABLES
+    if set(value.get("tables", {})) != set(expected):
         raise ResearchError("incomplete publication backup")
     for row in value["tables"]["publication_record"]["rows"]:
         names = value["tables"]["publication_record"]["columns"]
         record = dict(zip(names, row, strict=True))
+        if record["kind"] == "study" and value["schema_version"] != 2:
+            raise ResearchError("study revisions require their complete authority metadata backup")
         if (record["environment"], record["project"]) != (environment, project):
             raise ResearchError("foreign publication in backup")
         if record["payload"] is not None:
             payload = base64.b64decode(record["payload"], validate=True)
             if hashlib.sha256(payload).hexdigest() != record["sha256"]:
                 raise ResearchError("backup publication payload integrity mismatch")
+    for table in STUDY_TABLES if value["schema_version"] == 2 else ():
+        data = value["tables"][table]
+        for row in data["rows"]:
+            record = dict(zip(data["columns"], row, strict=True))
+            if record["project"] != project:
+                raise ResearchError("foreign study authority in backup")
     return value, raw
 
 
@@ -254,14 +329,18 @@ def restore(
         raise ResearchError("restore environment differs from owner context")
     value, raw = _read_backup(path, expected_sha256, environment, project)
     with owner(source, env) as connection:
+        if value["schema_version"] == 2:
+            from jobs.common.studies.privacy import configure as private_database
+
+            private_database(connection)
         if any(
             connection.execute(
                 sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier("public", table))
             ).fetchone()[0]
-            for table in TABLES
+            for table in value["tables"]
         ):
             raise ResearchError("publication restore target must be empty")
-        for table in TABLES:
+        for table in (*TABLES, *(STUDY_TABLES if value["schema_version"] == 2 else ())):
             data = value["tables"][table]
             if _columns(connection, table) != (data["columns"], data["types"]):
                 raise ResearchError("publication restore schema mismatch")
@@ -366,6 +445,11 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     setup = sub.add_parser("install")
     setup.add_argument("--login", action="append", default=[])
+    runs = sub.add_parser("install-runs")
+    runs.add_argument("--login", action="append", default=[])
+    writer = sub.add_parser("run-writer")
+    writer.add_argument("login")
+    writer.add_argument("--revoke", action="store_true")
     policy = sub.add_parser("policy")
     policy.add_argument("path", type=Path)
     capability = sub.add_parser("capability")
@@ -398,6 +482,14 @@ def main(argv: list[str] | None = None) -> int:
             state.connection.commit()
         finally:
             state.close()
+    elif args.command == "install-runs":
+        with owner(source, env) as connection:
+            install_completed_runs(connection)
+            for login in args.login:
+                grant_completed_runs(connection, login)
+    elif args.command == "run-writer":
+        with owner(source, env) as connection:
+            grant_completed_runs(connection, args.login, enabled=not args.revoke)
     elif args.command in {"policy", "capability", "dataset"}:
         with owner(source, env) as connection:
             if args.command == "policy":

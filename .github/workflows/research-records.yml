@@ -1,0 +1,53 @@
+name: versioned research records
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: research-records-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-records:
+    name: PostgreSQL ${{ matrix.version }} records authority and recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '16'
+            image: 'postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa'
+          - version: '17'
+            image: 'postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73'
+    services:
+      postgres:
+        image: ${{ matrix.image }}
+        env: {POSTGRES_DB: jarvis_test, POSTGRES_PASSWORD: jarvis-test-only}
+        ports: ['5432/tcp']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with: {version: '0.13.4', python-version: '3.12'}
+      - run: uv sync --frozen --extra dev --extra gcp --extra workspace --extra qualification --no-install-package ray
+      - run: .venv/bin/playwright install --with-deps chromium
+      - run: uv build --wheel --out-dir .runtime/study-wheel
+      - name: Qualify native authority, HTTP, CLI, browser conflicts and complete record restore
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+          JARVIS_TEST_STUDY_BROWSER: '1'
+          JARVIS_TEST_STUDY_WHEEL_DIRECTORY: .runtime/study-wheel
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: .venv/bin/pytest -q --tb=short tests/test_studies --junitxml=.runtime/study-evidence/native-tests.xml
+      - name: Retain synthetic qualification counts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: team002-pg${{ matrix.version }}-${{ github.sha }}
+          path: .runtime/study-evidence/native-tests.xml
+          retention-days: 30
+          if-no-files-found: error
