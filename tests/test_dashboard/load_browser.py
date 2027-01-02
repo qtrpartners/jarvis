@@ -20,6 +20,11 @@ def dashboard_path(path):
     return re.search(r"/dashboard/(?:sessions/[0-9a-f]{32}/)?$", path) is not None
 
 
+def widget_request(path):
+    suffix = "/api/kernel/set_ui_element_value"
+    return path.endswith(suffix) and dashboard_path(path[:-len(suffix)] + "/")
+
+
 def dashboard_or_consent(url):
     path = urlsplit(str(url)).path
     return dashboard_path(path) or path == "/hub/api/oauth2/authorize"
@@ -234,9 +239,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
                 proxy_timings.append(server_timing(await reply.header_value("server-timing")))
 
         def finished(request):
-            if request.method == "POST" and urlsplit(request.url).path.endswith(
-                "/dashboard/api/kernel/set_ui_element_value"
-            ):
+            if request.method == "POST" and widget_request(urlsplit(request.url).path):
                 widget_network.append(round(request.timing["responseEnd"] / 1000, 4))
                 responses.append(asyncio.create_task(response_timings(request)))
 
