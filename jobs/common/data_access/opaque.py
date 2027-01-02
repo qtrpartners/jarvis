@@ -196,8 +196,14 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
     reaped = True
     try:
         script = Path(__file__).resolve().parents[1] / "read_worker.py"
+        executable = sys.executable
         options: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
         if os.name == "nt":
+            if sys.prefix != sys.base_prefix:
+                # Match CPython's Windows multiprocessing spawn: a venv's
+                # redirector changes the PID and breaks duplicated sockets.
+                executable = cast(Any, sys)._base_executable
+                options["env"] = dict(os.environ, __PYVENV_LAUNCHER__=sys.executable)
             options.update(
                 stdin=subprocess.PIPE, creationflags=cast(Any, subprocess).CREATE_NO_WINDOW
             )
@@ -207,7 +213,7 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
                 stdin=subprocess.DEVNULL, pass_fds=(child.fileno(),), start_new_session=True
             )
             argument = str(child.fileno())
-        process = subprocess.Popen([sys.executable, "-I", str(script), argument], **options)
+        process = subprocess.Popen([executable, "-I", str(script), argument], **options)
         reaped = False
         if os.name == "nt":
             job = WindowsJob(process)

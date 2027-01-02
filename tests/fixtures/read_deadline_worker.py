@@ -13,10 +13,21 @@ from jobs.common import cloud, read_worker
 
 mode = os.environ["JARVIS_TEST_READ_FAULT"]
 marker = Path(os.environ["JARVIS_TEST_READ_MARKER"])
-marker.write_text(json.dumps({"pid": os.getpid()}))
 
 
 def stall(*args, **kwargs):
+    observed = {"pid": os.getpid()}
+    if mode == "descendant":
+        child = subprocess.Popen(
+            [sys.executable, "-c", "import time;time.sleep(20)"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        observed["child"] = child.pid
+    # A marker proves the actual fault stage was entered after IPC bootstrap,
+    # and descendants were created only after parent containment was installed.
+    marker.write_text(json.dumps(observed))
     time.sleep(10)
     marker.write_text("late-value")
     return '{"password":"synthetic-never-release"}'
@@ -33,13 +44,6 @@ if mode == "partial":
     channel.sendall(struct.pack("!I", 1024) + b'{"sta')
     stall()
 elif mode == "descendant":
-    child = subprocess.Popen(
-        [sys.executable, "-c", "import time;time.sleep(20)"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    marker.write_text(json.dumps({"pid": os.getpid(), "child": child.pid}))
     cloud.fetch_secret = stall
     read_worker.main()
 else:

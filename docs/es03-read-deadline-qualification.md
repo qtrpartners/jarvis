@@ -65,12 +65,18 @@ sanitized stage/cleanup metadata; do not automatically recycle an unresolved slo
 Darwin can reject a signal to an exited process-group leader. Such a refusal is
 accepted only after bounded reaping and a separate group-absence readback; a live
 or unreadable group remains an unresolved cleanup error. Windows virtualenvs may
-launch the real interpreter beneath a redirector PID. Native host tests verify
+launch the real interpreter beneath a redirector PID, which breaks socket sharing
+targeted to the launcher. The helper follows [CPython's Windows spawn approach](https://github.com/python/cpython/blob/3.12/Lib/multiprocessing/popen_spawn_win32.py):
+launch the base executable with `__PYVENV_LAUNCHER__` preserving the current
+virtualenv, so socket sharing and Job attachment target the real interpreter.
+Native host tests verify
 the actual worker and its descendant belong to the assigned Job Object before
 termination, then verify both are terminal, rather than assuming launcher PID
 equals worker PID. [Post-correction native helper evidence](evidence/research/es03-read-deadlines-2027-01-01/host-signal-regression.json)
 records 13 passed POSIX tests and the exact changed helper/test hashes; native
 Windows/macOS candidate CI supplies the affected host acceptance.
+Fault markers are written only after reaching the actual stalled action through
+the IPC bootstrap; SDK-like descendants start after containment is installed.
 
 There is no new result-size or memory guarantee: existing row/batch/materialized
 API bounds apply, and ES-02 still owns streaming byte/RSS improvements. Helper

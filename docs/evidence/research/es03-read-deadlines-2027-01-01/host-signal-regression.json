@@ -1,9 +1,9 @@
 {
   "candidate_file_sha256": {
     "jobs/common/data_access/deadline.py": "e2aa109c801a23b241e16d6f5c77bd96b2b2198f6a0422cef2ea79d5d7f13f5b",
-    "jobs/common/data_access/opaque.py": "74bd39c75b5173634e62b7a8d5bae2da598873e1787e8c361468fc8f14e933b8",
+    "jobs/common/data_access/opaque.py": "9d97264b2bb1c823e906473bbabd3916ff806231059a5e974a21014d031856c9",
     "jobs/common/read_worker.py": "8ab8bd1ef8d2f104abe14a1cc7893c7c334219354674992b181b192598758efd",
-    "tests/fixtures/read_deadline_worker.py": "1fc7d47609f034a03336193c200e9fc96d629fc2bf3a80a4b238901d817ddcf4",
+    "tests/fixtures/read_deadline_worker.py": "2e7b191ad9848353fd906b3ee8ea9f9a2f6c8b53978600bc113124cb3b334e9d",
     "tests/test_host/test_read_deadlines.py": "d77e7929b59db157ec131b70ce2d71e28faf0a2354429c67a5c414a1a1833aea",
     "uv.lock": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6"
   },
@@ -14,32 +14,32 @@
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[dns]",
-      "test_elapsed_seconds": 0.466
+      "test_elapsed_seconds": 0.469
     },
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[credentials]",
-      "test_elapsed_seconds": 0.454
-    },
-    {
-      "status": "passed",
-      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[partial]",
       "test_elapsed_seconds": 0.455
     },
     {
       "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[partial]",
+      "test_elapsed_seconds": 0.456
+    },
+    {
+      "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[descendant]",
-      "test_elapsed_seconds": 0.453
+      "test_elapsed_seconds": 0.464
     },
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_cancellation_before_private_credential_reply_reaps_the_worker",
-      "test_elapsed_seconds": 0.16
+      "test_elapsed_seconds": 0.169
     },
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_partial_frame_does_not_turn_readability_into_an_unbounded_receive",
-      "test_elapsed_seconds": 0.039
+      "test_elapsed_seconds": 0.042
     },
     {
       "status": "passed",
@@ -54,7 +54,7 @@
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_private_helpers_use_the_same_deadline_and_recover_all_capacity",
-      "test_elapsed_seconds": 0.28
+      "test_elapsed_seconds": 0.286
     },
     {
       "status": "passed",
@@ -74,7 +74,7 @@
     {
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_unverified_worker_reap_is_not_reported_as_a_clean_timeout",
-      "test_elapsed_seconds": 0.005
+      "test_elapsed_seconds": 0.003
     }
   ],
   "runtime": {
@@ -86,6 +86,7 @@
     "real POSIX helpers, partial frames, descendants, timeout/cancellation and bounded reap",
     "rejected group signal injected into real helper termination; absence verified only after actual bounded reap",
     "unknown group readback fails closed and retains capacity",
-    "Windows launcher/worker membership assertions require native Windows candidate CI"
+    "Windows launcher/worker membership assertions require native Windows candidate CI",
+    "fault marker written only upon entering the actual stalled action after IPC bootstrap"
   ]
 }
