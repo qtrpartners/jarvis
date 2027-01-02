@@ -8,7 +8,7 @@ from jobs.common.data_access.models import Model, Name
 from jobs.common.projects.models import Digest
 
 ID = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
-ActionKind = Literal["source.write"]
+ActionKind = Literal["source.write", "kernel.execute"]
 
 
 class AgentFileEdit(Model):
@@ -25,10 +25,29 @@ class AgentFileEdit(Model):
         return source_path(value)
 
 
+class AgentKernelScope(Model):
+    id: str = Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    dedicated_workspace: Literal[True]
+    stop_on_unconfirmed_cancel: Literal[True]
+
+
+class AgentKernelExecution(Model):
+    kind: Literal["kernel.execute"] = "kernel.execute"
+    path: str = Field(min_length=1, max_length=240)
+    source_sha256: Digest
+    cell: int | None = Field(default=None, ge=0, le=999)
+    kernel: str = Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    code: str = Field(min_length=1, max_length=64000)
+    seconds: int = Field(default=10, ge=1, le=15)
+
+
+ActionData = Annotated[AgentFileEdit | AgentKernelExecution, Field(discriminator="kind")]
+
+
 class AgentActionPrepare(Model):
     id: ID
     binding_version: Digest
-    data: AgentFileEdit
+    data: ActionData
 
 
 class AgentActionEnvelope(Model):
@@ -39,7 +58,7 @@ class AgentActionEnvelope(Model):
     project: Name
     human: Name
     binding_version: Digest
-    data: AgentFileEdit
+    data: ActionData
 
 
 class AgentActionReceipt(Model):
@@ -75,3 +94,7 @@ class AgentActionObservation(Model):
 
 class AgentActionReconcile(AgentActionApproval):
     observed_sha256: Digest
+
+
+class AgentKernelReconcile(AgentActionApproval):
+    confirm_stopped_session: Literal[True]

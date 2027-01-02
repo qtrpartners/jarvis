@@ -18,13 +18,15 @@ from tests.test_projects.test_registry import member
 
 
 @pytest.fixture
-def agents(project, tmp_path):
+def agents(project, tmp_path, request):
     f = project
     member(f)
     root = tmp_path / "synthetic-source"
     root.mkdir()
     (root / "study.py").write_text(
-        "# Untrusted synthetic source; no tool authority.\nanswer = 42\n"
+        getattr(request, "param", {}).get(
+            "code", "# Untrusted synthetic source; no tool authority.\nanswer = 42\n"
+        )
     )
     notebook = {
         "nbformat": 4,

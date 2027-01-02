@@ -31,6 +31,8 @@ def test_packaged_adapter_reads_exact_source_and_loses_access_after_revoke(
         assert "jobs/common/agents/schema.sql" in archive.namelist()
         assert "ctl/agent_mcp.py" in archive.namelist()
         assert "jobs/common/agents/actions.sql" in archive.namelist()
+        assert "jobs/common/agents/kernel.sql" in archive.namelist()
+        assert "jobs/common/agents/kernel_worker.py" in archive.namelist()
         archive.extractall(extracted)
     empty = tmp_path / "empty"
     empty.mkdir()

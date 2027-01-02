@@ -12,6 +12,7 @@ from jobs.common.agents.action_models import (
     AgentActionID,
     AgentActionPrepare,
     AgentActionReconcile,
+    AgentKernelReconcile,
 )
 from jobs.common.agents.actions import Actions
 from jobs.common.agents.models import AgentSourceRequest, Mint, credential
@@ -118,6 +119,11 @@ class HumanActions(ProjectAPI):
             value = await operation(
                 actions.reconcile, person, project, identifier, request, lane="lifecycle"
             )
+        elif action == "resolve-kernel":
+            request = json_body(self, AgentKernelReconcile)
+            value = await operation(
+                actions.resolve_kernel, person, project, identifier, request, lane="control"
+            )
         elif action in {"approve", "reject"}:
             request = json_body(self, AgentActionApproval)
             value = await operation(
@@ -218,7 +224,7 @@ def routes():
             + project
             + "/agents/actions/"
             + identifier
-            + r"/(?P<action>approve|reject|observe|reconcile)",
+            + r"/(?P<action>approve|reject|observe|reconcile|resolve-kernel)",
             HumanActions,
         ),
         (r"/api/agent/v1/(?P<action>context|source|evidence|propose|perform|receipt)", AgentAPI),
