@@ -266,4 +266,4 @@ def test_github_app_audit_uses_separate_protected_credentials() -> None:
         assert f"secrets.{app['private_key_secret']}" in source
         assert f"--principal {principal}" in source
 
-    assert "actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510" in source
+    assert "actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e" in source
