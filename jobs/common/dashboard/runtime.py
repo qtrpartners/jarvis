@@ -172,7 +172,7 @@ def _query_worker(client):
     def expired(*_):
         raise TimeoutError
 
-    from jobs.common.dashboard.timings import TimingLog
+    from jobs.common.dashboard.timings import FAILURE_KINDS, TimingLog
 
     timings = TimingLog() if os.environ.get("RP_DASHBOARD_PROFILE") == "1" else None
     signal.signal(signal.SIGALRM, expired)
@@ -181,12 +181,14 @@ def _query_worker(client):
             return 1
         message = json.loads(raw)
         started, cpu, started_unix = time.monotonic(), time.process_time(), time.time()
+        phase = "validation"
         try:
             validate(message["parameters"], release.parameter_schema)
             remaining = message["deadline"] - time.monotonic()
             if not 0 < remaining <= release.limits.query_seconds:
                 raise TimeoutError
             signal.setitimer(signal.ITIMER_REAL, remaining)
+            phase = "start_authority"
             permission("query_started", message["id"], client=client)
             authorized = time.monotonic()
             request = release.manifest.request.model_copy(
@@ -196,6 +198,7 @@ def _query_worker(client):
                     "cache_mode": "bypass",
                 }
             )
+            phase = "evaluation"
             with (
                 connections(),
                 Path(os.devnull).open("w") as sink,
@@ -204,6 +207,7 @@ def _query_worker(client):
             ):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
             evaluated = time.monotonic()
+            phase = "finish_authority"
             permission("query_finished", message["id"], client=client)
             finished = time.monotonic()
             if timings is not None:
@@ -220,7 +224,15 @@ def _query_worker(client):
                     },
                 )
             result = {"id": message["id"], "metrics": metrics}
-        except Exception:
+        except Exception as error:
+            if timings is not None:
+                kind = type(error).__name__
+                timings.failure(
+                    message.get("id"),
+                    phase,
+                    kind if kind in FAILURE_KINDS else "Unavailable",
+                    time.monotonic() - started,
+                )
             result = {"id": message.get("id"), "unavailable": True}
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
