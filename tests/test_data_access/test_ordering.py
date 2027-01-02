@@ -94,7 +94,9 @@ def ordering(request, tmp_path):
     )
     env = {"RP_ENV": "dev", "JARVIS_TEST_DB_AUTH": '{"password":"jarvis-test-only"}'}
     native = DataClient(config, env=env)
-    legacy_adapter = type("LegacyAdapter", (type(adapter),), {"capabilities": CAPABILITIES})
+    legacy_adapter = type(
+        "LegacyAdapter", (type(adapter),), {"capabilities": CAPABILITIES | {"end_to_end_deadline"}}
+    )
     legacy = DataClient(config, env=env, plugins={source["plugin"]: legacy_adapter})
     try:
         yield native, legacy, execute, database, rows
@@ -208,7 +210,9 @@ def test_partition_checksum_and_snapshot_are_unchanged(contracted):
     client, _, _, _, publication, _ = contracted
     source = client.config.sources["market"]
     adapter = client._adapter(source)
-    legacy_adapter = type("LegacyAdapter", (type(adapter),), {"capabilities": CAPABILITIES})
+    legacy_adapter = type(
+        "LegacyAdapter", (type(adapter),), {"capabilities": CAPABILITIES | {"end_to_end_deadline"}}
+    )
     legacy = DataClient(client.config, env=client._env, plugins={source.plugin: legacy_adapter})
     actual, metadata = client.read_partition("prices", DAY, columns=("entity", "price"))
     expected, baseline = legacy.read_partition("prices", DAY, columns=("entity", "price"))

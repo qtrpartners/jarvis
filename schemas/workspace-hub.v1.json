@@ -375,6 +375,55 @@
       "default": false,
       "title": "Research Records",
       "type": "boolean"
+    },
+    "registry_workers": {
+      "default": 4,
+      "maximum": 16,
+      "minimum": 1,
+      "title": "Registry Workers",
+      "type": "integer"
+    },
+    "registry_queue_limit": {
+      "default": 16,
+      "maximum": 64,
+      "minimum": 0,
+      "title": "Registry Queue Limit",
+      "type": "integer"
+    },
+    "registry_control_workers": {
+      "default": 2,
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Registry Control Workers",
+      "type": "integer"
+    },
+    "registry_lifecycle_workers": {
+      "default": 4,
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Registry Lifecycle Workers",
+      "type": "integer"
+    },
+    "registry_timeout_seconds": {
+      "default": 5,
+      "maximum": 30,
+      "minimum": 0.1,
+      "title": "Registry Timeout Seconds",
+      "type": "number"
+    },
+    "registry_mutation_timeout_seconds": {
+      "default": 30,
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Registry Mutation Timeout Seconds",
+      "type": "number"
+    },
+    "registry_lifecycle_timeout_seconds": {
+      "default": 120,
+      "maximum": 3600,
+      "minimum": 5,
+      "title": "Registry Lifecycle Timeout Seconds",
+      "type": "number"
     }
   },
   "required": [
