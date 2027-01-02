@@ -12,7 +12,9 @@ from pydantic import TypeAdapter
 
 from ctl.workspace import request
 from jobs.common.data_access.models import Name
+from jobs.common.projects.dashboards import viewer_path
 from jobs.common.projects.models import (
+    DashboardHandoff,
     Digest,
     Kind,
     ObjectID,
@@ -43,9 +45,9 @@ def show(project: str):
 
 
 @app.command("search")
-def search(project: str, query: str, limit: int = 50):
-    selected = Search(q=query, limit=limit)
-    endpoint = path(project) + "?" + urlencode(selected.model_dump())
+def search(project: str, query: str, limit: int = 50, kind: Kind | None = None):
+    selected = Search(q=query, limit=limit, kind=kind)
+    endpoint = path(project) + "?" + urlencode(selected.model_dump(exclude_none=True))
     typer.echo(json.dumps(request("GET", endpoint), sort_keys=True))
 
 
@@ -109,6 +111,34 @@ def schema():
     from jobs.common.projects.schema import contract
 
     typer.echo(json.dumps(contract(), sort_keys=True))
+
+
+@app.command("open-dashboard")
+def open_dashboard(project: str, release: str, version: str, no_browser: bool = False):
+    TypeAdapter(ObjectID).validate_python(release)
+    TypeAdapter(Digest).validate_python(version)
+    endpoint = path(project) + "/dashboards/" + quote(release, safe="") + "/open?"
+    result = DashboardHandoff.model_validate(
+        request("GET", endpoint + urlencode({"version": version}))
+    )
+    if (
+        result.project.id != project
+        or result.object.kind != "dashboard"
+        or result.object.id != release
+        or result.object.version != version
+        or result.dashboard.release != release
+        or result.url != viewer_path(result.dashboard)
+    ):
+        raise ProjectError("Dashboard handoff unavailable")
+    url = (
+        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        + "/hub/"
+        + endpoint
+        + urlencode({"version": version})
+    )
+    if not no_browser:
+        webbrowser.open(url)
+    typer.echo(json.dumps({"url": url}, sort_keys=True))
 
 
 @app.command("open-report")

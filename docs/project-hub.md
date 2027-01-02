@@ -1,12 +1,12 @@
-# Project discovery, workspaces and reviewed reports: TEAM-001
+# Project discovery, workspaces, dashboards and reviewed reports: TEAM-001
 
 This opt-in Hub feature lists the current user's registered project, searches
-authorized dataset, personal workspace/checkpoint and reviewed run/report references,
+authorized dataset, personal workspace/checkpoint, dashboard and reviewed run/report references,
 and opens exact metadata versions and immutable report HTML/PDF. It uses the
 existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-cross-Hub aggregation, general run history and dashboard/document/repository
+cross-Hub aggregation, general run history and document/repository
 adapters and production qualification remain planned.
 
 ## Researcher use
@@ -20,6 +20,10 @@ Search `workspace` to find your managed workspace. Its detail page shows the
 recorded running/stopped or transitional state, last session/deadline, and the
 latest checkpoint's availability. **Open notebook** performs a fresh guarded
 handoff to the existing owned notebook entrypoint.
+Select the dashboard kind to find currently authorized active releases. Details
+show the exact release ID/digest, deployment generation, recorded viewer state
+and approved data disclosure. **Open exact dashboard** rechecks current access
+and opens the existing viewer; its explicit POST retains native startup controls.
 Use the existing governed data client or workspace recovery workflow to read
 datasets or recover source. A project grant supplies no dataset, peer checkpoint
 or publication access.
@@ -48,6 +52,9 @@ ctl projects open example_research --no-browser
 ctl projects search example_research workspace
 ctl projects inspect example_research workspace YOUR_USERNAME APPROVED_BINDING_VERSION
 ctl projects open-workspace example_research YOUR_USERNAME APPROVED_BINDING_VERSION --no-browser
+ctl projects search example_research demo --kind dashboard
+ctl projects inspect example_research dashboard RELEASE_ID EXACT_REFERENCE_VERSION
+ctl projects open-dashboard example_research RELEASE_ID EXACT_REFERENCE_VERSION --no-browser
 ctl projects search example_research COMPLETED_RUN_ID
 ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
 ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
@@ -67,10 +74,11 @@ published [OpenAPI 3.1 contract](../config/projects/api.v1.json):
 | Exact authorized reference | `GET /hub/api/projects/{project}/objects/{kind}/{identifier}?version=DIGEST` |
 | Exact verified report bytes | `GET /hub/api/projects/{project}/reports/{identifier}/{format}?version=DIGEST`, format `html` or `pdf` |
 | Guarded owned notebook handoff | `GET /hub/api/projects/{project}/workspaces/{username}/open?version=DIGEST` |
+| Guarded exact dashboard handoff | `GET /hub/api/projects/{project}/dashboards/{release}/open?version=DIGEST` |
 
-The contract revision is 1.2.0; kinds are `dataset`, `checkpoint`, `workspace`,
-`run` and `report`. Object responses include current authorized `related`
-references and optional `workspace` metadata. Use a
+The contract revision is 1.3.0; kinds are `dataset`, `checkpoint`, `workspace`,
+`run`, `report` and `dashboard`. Object responses include current authorized `related`
+references and optional `workspace` or `dashboard` metadata. Use a
 matching Jarvis client/schema for these additions. Browser report URLs use the
 same path under `/hub/projects` and authenticate through the existing Hub session.
 `open-report` authorizes the exact reference before printing/opening its
@@ -91,6 +99,24 @@ Report search matches title or completed run ID. Exact checkpoint/run/report loo
 filters by identifier and requested version before its result window. Invalid requests
 return 400, scope denial 403, absent/denied/changed references 404, worker
 overload 429 and unavailable authority 503. No stale permission fallback is used.
+The optional `kind` filter reads only the selected authority family; dashboard
+discovery does not depend on an unrelated publication credential. The all-kind
+view returns 503 if an enabled authority is unavailable. Dashboard discovery is
+bounded to 101 matching authorized active releases and searches app ID/disclosure.
+
+Dashboard versions bind the release ID, retained payload digest and deployment
+generation. Re-activating even the same release invalidates older references.
+Inspection verifies the exact native release payload and source closure. Discovery,
+handoff, native viewer GET/POST and startup recheck current native user/group,
+reviewer and approved underlying data/disclosure authority. Membership in the
+project supplies no viewer or data grant. Disabled dashboard support exposes no
+dashboard references; an enabled missing authority fails closed.
+The handoff pins release/digest/generation on the native viewer URL. Its runtime
+redirect uses a session-specific prefix for HTML/assets/API/WebSocket requests;
+a replaced session cannot serve the old viewer's paths. Session IDs are context,
+not bearer capabilities, and are omitted from project discovery. Existing per-request
+and socket authorization remains required. Viewer state is recorded native state,
+not a readiness probe; project reads start no backend. Delivered copies cannot be recalled.
 
 Workspace references cover the current user's single private managed workspace
 in this Hub/project. Project membership, operator status and shared-source grants
@@ -192,6 +218,10 @@ credential resolution.
 Workspace inspection and handoff also remain independent of publication credential
 resolution. The workspace adapter needs only existing native controller reads and
 checkpoint-reference functions; it adds no schema or controller grants.
+The dashboard extension also adds no migration/grant. It requires enabled native
+dashboard authority and **matched Hub and dashboard runtime artifacts** containing
+the session-prefix routing changes. Roll them out together under the existing
+dashboard qualification procedure; do not mix an updated Hub with an older runtime.
 
 After provisioning, set `"project_hub": true` in the existing approved `HubConfig`
 and restart the Hub through its normal rollout procedure. The flag defaults to
@@ -204,6 +234,7 @@ origin; this feature follows its existing `/hub` route contract.
 The [foundation verification record](team001-project-hub-verification.md) and
 [run/report verification record](team001-run-report-verification.md)
 and [workspace verification record](team001-workspace-verification.md)
+and [dashboard verification record](team001-dashboard-verification.md)
 state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.

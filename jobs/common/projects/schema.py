@@ -5,12 +5,18 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from jobs.common.projects.models import ObjectPage, Page, Projects, WorkspaceHandoff
+from jobs.common.projects.models import (
+    DashboardHandoff,
+    ObjectPage,
+    Page,
+    Projects,
+    WorkspaceHandoff,
+)
 
 
 def contract() -> dict[str, Any]:
     components = {}
-    for model in (Projects, Page, ObjectPage, WorkspaceHandoff):
+    for model in (Projects, Page, ObjectPage, WorkspaceHandoff, DashboardHandoff):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         components.update(schema.pop("$defs", {}))
         components[model.__name__] = schema
@@ -30,6 +36,15 @@ def contract() -> dict[str, Any]:
     search = [
         parameter("q", "query", {"type": "string", "maxLength": 200}, False),
         parameter("limit", "query", {"type": "integer", "minimum": 1, "maximum": 100}, False),
+        parameter(
+            "kind",
+            "query",
+            {
+                "type": "string",
+                "enum": ["dataset", "checkpoint", "workspace", "run", "report", "dashboard"],
+            },
+            False,
+        ),
     ]
     paths: dict[str, Any] = {}
     for path, name, parameters in [
@@ -45,7 +60,14 @@ def contract() -> dict[str, Any]:
                     "path",
                     {
                         "type": "string",
-                        "enum": ["dataset", "checkpoint", "run", "report", "workspace"],
+                        "enum": [
+                            "dataset",
+                            "checkpoint",
+                            "run",
+                            "report",
+                            "workspace",
+                            "dashboard",
+                        ],
                     },
                 ),
                 parameter("identifier", "path", {"type": "string", "maxLength": 128}),
@@ -119,9 +141,27 @@ def contract() -> dict[str, Any]:
             },
         }
     }
+    paths["/hub/api/projects/{project}/dashboards/{release}/open"] = {
+        "get": {
+            "parameters": [
+                project,
+                parameter("release", "path", {"type": "string", "pattern": "^[0-9a-f]{32}$"}),
+                parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
+            ],
+            "security": [{"hubToken": []}, {"hubCookie": []}, {"hubHostCookie": []}],
+            "responses": {
+                **{
+                    code: value
+                    for code, value in paths["/hub/api/projects"]["get"]["responses"].items()
+                    if code != "200"
+                },
+                "200": response("DashboardHandoff"),
+            },
+        }
+    }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.2.0"},
+        "info": {"title": "Jarvis project discovery", "version": "1.3.0"},
         "paths": paths,
         "components": {
             "schemas": components,

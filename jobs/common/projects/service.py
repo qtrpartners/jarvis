@@ -10,7 +10,9 @@ from pydantic import TypeAdapter
 
 from jobs.common.data_access.models import Name
 from jobs.common.projects.admin import TABLES
+from jobs.common.projects.dashboards import Dashboards, viewer_path
 from jobs.common.projects.models import (
+    DashboardHandoff,
     Digest,
     Kind,
     ObjectID,
@@ -170,16 +172,29 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
-                references = self._workspace_objects(registry, actor, identifier, user, selected)
-                with Publications(self.config, user, self.env) as publications:
-                    published = publications.candidates(selected.q)
+                references = []
+                if selected.kind is None or selected.kind in {"dataset", "checkpoint", "workspace"}:
+                    references = self._workspace_objects(
+                        registry, actor, identifier, user, selected
+                    )
+                    if selected.kind:
+                        references = [r for r in references if r.kind == selected.kind]
+                published = []
+                if selected.kind is None or selected.kind in {"run", "report"}:
+                    with Publications(self.config, user, self.env) as publications:
+                        published = publications.candidates(selected.q)
                 seen = set()
                 for record in published:
                     for reference in (record.run, record.report):
+                        if selected.kind and reference.kind != selected.kind:
+                            continue
                         key = (reference.kind, reference.id, reference.version)
                         if key not in seen:
                             references.append(reference)
                             seen.add(key)
+                if self.config.dashboards and selected.kind in {None, "dashboard"}:
+                    with Dashboards(self.config, self.env, actor) as dashboards:
+                        references.extend(d.reference for d in dashboards.candidates(selected.q))
                 self._project(registry, actor, identifier)
                 return Page(
                     project=project,
@@ -200,6 +215,20 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
+                if kind == "dashboard":
+                    if not self.config.dashboards:
+                        raise ProjectUnavailable("Dashboard unavailable")
+                    with Dashboards(self.config, self.env, actor) as dashboards:
+                        records = dashboards.candidates(identifier=object_id)
+                        if not records or records[0].reference.version != version:
+                            raise ProjectUnavailable("Dashboard exact release unavailable")
+                        selected = records[0]
+                        dashboards.verify(selected.snapshot)
+                        self._project(registry, actor, identifier)
+                        dashboards.check(selected.snapshot)
+                    return ObjectPage(
+                        project=project, object=selected.reference, dashboard=selected.snapshot
+                    )
                 if kind == "workspace":
                     if object_id != actor:
                         raise ProjectUnavailable("project reference unavailable")
@@ -265,6 +294,17 @@ class Service:
             object=value.object,
             workspace=value.workspace,
             url=notebook_path(actor),
+        )
+
+    def dashboard_open(self, actor: str, identifier: str, release: str, version: str):
+        value = self.object(actor, identifier, "dashboard", release, version)
+        if value.dashboard is None:
+            raise ProjectUnavailable("Dashboard unavailable")
+        return DashboardHandoff(
+            project=value.project,
+            object=value.object,
+            dashboard=value.dashboard,
+            url=viewer_path(value.dashboard),
         )
 
     def report(

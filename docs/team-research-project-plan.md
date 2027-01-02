@@ -9,6 +9,9 @@ references and verified HTML/PDF opening with native publication rights.
 The [workspace extension](team001-workspace-verification.md) adds the current
 user's private workspace, recorded session state, latest checkpoint availability
 and guarded handoff to the existing notebook entrypoint.
+The [dashboard extension](team001-dashboard-verification.md) adds exact active
+release/deployment references, approved disclosure and guarded native viewer
+opening with fresh native audience/data checks and session-specific runtime paths.
 TEAM-001 remains in progress; wider adapters and production
 qualification are still required. The original plan was added 2026-12-29.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
@@ -115,7 +118,7 @@ they are not observed durations or committed dates.
 
 | ID / technical prerequisites | Accountable owner and deliverable | Hours |
 |---|---|---:|
-| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff and reviewed run/report references with exact HTML/PDF opening. Remaining: dashboard/document/repository adapters, setup integration, general run history/cross-Hub discovery and rollout/restore qualification. | 100–160 |
+| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff, exact dashboard releases/native viewer and reviewed run/report references with exact HTML/PDF opening. Remaining: existing shared notebook/retained source commit references, setup integration, general run history/cross-Hub discovery and rollout/restore qualification on the user's existing development/staging Hub (URL/access pending). | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
 | TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |

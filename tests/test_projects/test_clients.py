@@ -226,3 +226,73 @@ def test_cli_rejects_mismatched_workspace_targets_without_opening(monkeypatch, f
     monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
     result = CliRunner().invoke(projects.app, ["open-workspace", "test_project", "alice", "a" * 64])
     assert result.exit_code != 0 and not calls and "https://" not in result.stdout
+
+
+def dashboard_handoff():
+    from jobs.common.projects.dashboards import viewer_path
+    from jobs.common.projects.models import DashboardHandoff, DashboardSnapshot
+
+    snapshot = DashboardSnapshot(
+        app="demo",
+        release="a" * 32,
+        release_sha256="c" * 64,
+        generation=1,
+        viewer_state="stopped",
+        data_disclosure="Approved synthetic data",
+        state_notice="Session state resets on reconnect or deployment.",
+    )
+    return DashboardHandoff(
+        project=example(),
+        object=Reference(
+            kind="dashboard", id="a" * 32, version="b" * 64, title="demo", state="active"
+        ),
+        dashboard=snapshot,
+        url=viewer_path(snapshot),
+    ).model_dump(mode="json")
+
+
+def test_cli_dashboard_handoff_and_independent_kind_filter(monkeypatch):
+    calls = []
+    monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
+    monkeypatch.setattr(
+        projects, "request", lambda *args: calls.append(args) or dashboard_handoff()
+    )
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
+    runner = CliRunner()
+    result = runner.invoke(projects.app, ["open-dashboard", "test_project", "a" * 32, "b" * 64])
+    assert result.exit_code == 0, result.exception
+    endpoint = "projects/test_project/dashboards/" + "a" * 32 + "/open?version=" + "b" * 64
+    assert calls == [("GET", endpoint), "https://hub.example.com/hub/" + endpoint]
+    result = runner.invoke(projects.app, ["search", "test_project", "demo", "--kind", "dashboard"])
+    assert result.exit_code == 0
+    assert calls[-1] == ("GET", "projects/test_project?q=demo&limit=50&kind=dashboard")
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("url", "https://other.example/"),
+        ("url", "/hub/dashboards/demo"),
+        ("object.id", "c" * 32),
+        ("object.kind", "dataset"),
+        ("object.version", "c" * 64),
+        ("dashboard.release", "c" * 32),
+        ("dashboard.generation", 2),
+        ("dashboard.release_sha256", "d" * 64),
+        ("project.id", "other"),
+    ],
+)
+def test_cli_rejects_dashboard_handoff_substitution(monkeypatch, field, value):
+    response = dashboard_handoff()
+    target = response
+    parts = field.split(".")
+    for part in parts[:-1]:
+        target = target[part]
+    target[parts[-1]] = value
+    calls = []
+    monkeypatch.setattr(projects, "request", lambda *_: response)
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
+    result = CliRunner().invoke(
+        projects.app, ["open-dashboard", "test_project", "a" * 32, "b" * 64]
+    )
+    assert result.exit_code != 0 and not calls and "https://" not in result.stdout

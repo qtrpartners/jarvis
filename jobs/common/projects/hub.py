@@ -83,6 +83,7 @@ def search(handler):
         return Search(
             q=handler.get_query_argument("q", ""),
             limit=int(handler.get_query_argument("limit", "50")),
+            kind=handler.get_query_argument("kind", None) or None,
         )
     except (ValidationError, ValueError):
         raise web.HTTPError(400, "Invalid project search") from None
@@ -120,7 +121,18 @@ def workspace_location(project, reference):
     )
 
 
-def page_html(value, nonce, query=""):
+def dashboard_location(project, reference):
+    return (
+        "/hub/projects/"
+        + quote(project.id, safe="")
+        + "/dashboards/"
+        + quote(reference.id, safe="")
+        + "/open?"
+        + urlencode({"version": reference.version})
+    )
+
+
+def page_html(value, nonce, query="", kind=None):
     escape = html.escape
     body = '<header><a href="/hub/projects">Jarvis projects</a></header>'
     if hasattr(value, "items"):
@@ -163,10 +175,28 @@ def page_html(value, nonce, query=""):
             body += (
                 '<form method="get" action="'
                 + escape(location(project), quote=True)
-                + '"><label for="q">Find datasets, checkpoints, workspaces, runs or reports</label>'
+                + '"><label for="q">Find datasets, workspaces, checkpoints, runs, reports'
+                + " or dashboards</label>"
                 + '<div><input id="q" name="q" maxlength="200" value="'
                 + escape(query, quote=True)
-                + '"><button type="submit">Search</button></div></form>'
+                + '"><label for="kind">Type</label><select id="kind" name="kind">'
+                + "".join(
+                    '<option value="'
+                    + name
+                    + ('" selected>' if kind == name else '">')
+                    + (name or "All")
+                    + "</option>"
+                    for name in (
+                        "",
+                        "dataset",
+                        "checkpoint",
+                        "workspace",
+                        "run",
+                        "report",
+                        "dashboard",
+                    )
+                )
+                + '</select><button type="submit">Search</button></div></form>'
             )
             for reference in value.objects:
                 body += (
@@ -214,6 +244,29 @@ def page_html(value, nonce, query=""):
                         + format.upper()
                         + " report</a></p>"
                     )
+            if value.dashboard is not None:
+                dashboard = value.dashboard
+                body += (
+                    "<section><h2>Dashboard " + escape(dashboard.app) + "</h2>"
+                    "<p>Release: "
+                    + escape(dashboard.release)
+                    + " · Deployment: "
+                    + str(dashboard.generation)
+                    + " · Status: "
+                    + escape(dashboard.status)
+                    + " · Recorded viewer state: "
+                    + escape(dashboard.viewer_state)
+                    + "</p>"
+                    + "<p>"
+                    + escape(dashboard.data_disclosure)
+                    + "</p>"
+                    + "<p>"
+                    + escape(dashboard.state_notice)
+                    + "</p>"
+                    + '<p><a href="'
+                    + escape(dashboard_location(project, reference), quote=True)
+                    + '">Open exact dashboard</a></p></section>'
+                )
             if value.workspace is not None:
                 snapshot = value.workspace
                 body += (
@@ -353,7 +406,7 @@ class ProjectPage(BaseHandler):
             "default-src 'none'; style-src 'nonce-" + nonce + "'; form-action 'self'; "
             "frame-ancestors 'none'; base-uri 'none'",
         )
-        self.finish(page_html(value, nonce, selection.q))
+        self.finish(page_html(value, nonce, selection.q, selection.kind))
 
 
 async def send_report(handler, identifier, report_id, format):
@@ -413,11 +466,37 @@ class WorkspaceOpenPage(ProjectPage):
         self.redirect(value.url, status=302)
 
 
+async def dashboard_handoff(handler, identifier, release):
+    return await read(
+        service().dashboard_open,
+        actor(handler),
+        identifier,
+        release,
+        handler.get_query_argument("version"),
+    )
+
+
+class DashboardOpenAPI(ProjectAPI):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier, release):
+        self.finish(json_value(await dashboard_handoff(self, identifier, release)))
+
+
+class DashboardOpenPage(ProjectPage):
+    @web.authenticated
+    async def get(self, identifier, release):
+        value = await dashboard_handoff(self, identifier, release)
+        self.redirect(value.url, status=302)
+
+
 def routes():
     project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
-    reference = r"/(dataset|checkpoint|run|report|workspace)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    reference = (
+        r"/(dataset|checkpoint|run|report|workspace|dashboard)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    )
     report = r"/reports/([0-9a-f]{32})/(html|pdf)"
     workspace = r"/workspaces/([a-z][a-z0-9_]{0,62})/open"
+    dashboard = r"/dashboards/([0-9a-f]{32})/open"
     return [
         (r"/api/projects", ProjectAPI),
         (r"/api/projects/" + project, ProjectAPI),
@@ -429,4 +508,6 @@ def routes():
         (r"/projects/" + project + report, ReportPage),
         (r"/api/projects/" + project + workspace, WorkspaceOpenAPI),
         (r"/projects/" + project + workspace, WorkspaceOpenPage),
+        (r"/api/projects/" + project + dashboard, DashboardOpenAPI),
+        (r"/projects/" + project + dashboard, DashboardOpenPage),
     ]

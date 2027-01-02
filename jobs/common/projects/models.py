@@ -10,7 +10,7 @@ from jobs.common.data_access.models import Model, Name
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=1, le=9007199254740991)]
-Kind = Literal["dataset", "checkpoint", "run", "report", "workspace"]
+Kind = Literal["dataset", "checkpoint", "run", "report", "workspace", "dashboard"]
 ReportFormat = Literal["html", "pdf"]
 ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
 Username = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")]
@@ -70,6 +70,7 @@ class Reference(Model):
         "stopping",
         "stopped",
         "unavailable",
+        "active",
     ]
 
 
@@ -94,6 +95,17 @@ class WorkspaceSnapshot(Model):
     can_open: bool
 
 
+class DashboardSnapshot(Model):
+    app: str = Field(pattern=r"^[a-z][a-z0-9_]{0,31}$")
+    release: str = Field(pattern=r"^[0-9a-f]{32}$")
+    release_sha256: Digest
+    generation: Version
+    status: Literal["active"] = "active"
+    viewer_state: WorkspaceState
+    data_disclosure: str = Field(min_length=1, max_length=2000)
+    state_notice: Literal["Session state resets on reconnect or deployment."]
+
+
 class Projects(Model):
     schema_version: Literal[1] = 1
     items: tuple[Project, ...] = Field(max_length=100)
@@ -112,6 +124,7 @@ class ObjectPage(Model):
     object: Reference
     related: tuple[Reference, ...] = Field(default=(), max_length=100)
     workspace: WorkspaceSnapshot | None = None
+    dashboard: DashboardSnapshot | None = None
 
 
 class WorkspaceHandoff(Model):
@@ -122,9 +135,18 @@ class WorkspaceHandoff(Model):
     url: str = Field(pattern=r"^/hub/user/[a-z][a-z0-9_]{0,62}/lab$")
 
 
+class DashboardHandoff(Model):
+    schema_version: Literal[1] = 1
+    project: Project
+    object: Reference
+    dashboard: DashboardSnapshot
+    url: str = Field(max_length=512)
+
+
 class Search(Model):
     q: str = Field(default="", max_length=200)
     limit: int = Field(default=50, ge=1, le=100)
+    kind: Kind | None = None
 
     @field_validator("q")
     @classmethod
