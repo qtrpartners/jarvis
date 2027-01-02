@@ -1,0 +1,11 @@
+{
+  "at": "2027-01-01T20:18:06.425568+00:00",
+  "cloud_mutations": 0,
+  "new_namespace_absent_endpoints": 23,
+  "originals_unchanged_contained": true,
+  "prior_exact_operations": 10,
+  "prior_namespace_observed_clean": true,
+  "prior_unknown_acceptance_requests": 2,
+  "published_image_present": true,
+  "start_authorized": false
+}

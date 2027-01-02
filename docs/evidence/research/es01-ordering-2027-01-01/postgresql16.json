@@ -1,0 +1,890 @@
+{
+  "schema_version": 1,
+  "engine": "postgresql",
+  "database_version": "16.12 (Debian 16.12-1.pgdg13+1)",
+  "source": "6fecefd8803dd801038390a513032e26e2d5f212",
+  "lock_sha256": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6",
+  "compiler_sha256": "7a9ec6c54d49584d2ecfc219f1a26613936644099f03fabed645c3f0e884815d",
+  "adapters_sha256": "a38deab330990dff89dac6658ebf41b3fd599a09fde8984e5f473c58a11a86df",
+  "benchmark_sha256": "f663d5b365150f282cef89154baa5855102ea0da9f12da73ad7f8805598703a5",
+  "python": "3.12.14",
+  "platform": "macOS-15.1-arm64-arm-64bit",
+  "fixture_rows": 50000,
+  "warm_repeats": 15,
+  "load_ms_without_index": 536.6272920000483,
+  "scope": "synthetic compiler/database stage; excludes auth/Arrow/validation; first read is not cold-cache proof",
+  "cases": [
+    {
+      "keys": [
+        "id"
+      ],
+      "descending": false,
+      "index_build_ms": 7.924207999167265,
+      "index_bytes": 1138688,
+      "index_bytes_basis": "pg_relation_size",
+      "returned_rows": 1001,
+      "returned_json_bytes": 11535,
+      "rows_equal": true,
+      "result_sha256": "e7f69cabfe8e85a067e5336dbf2b49f32b335ced9fa22c96db7a5c72c8f78f99",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"id\" IS NULL) ASC,\"id\" ASC LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 3509.81,
+                    "Total Cost": 3512.31,
+                    "Plan Rows": 1001,
+                    "Plan Width": 17,
+                    "Actual Startup Time": 7.136,
+                    "Actual Total Time": 7.238,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 268,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Sort",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Startup Cost": 3509.81,
+                        "Total Cost": 3634.81,
+                        "Plan Rows": 50000,
+                        "Plan Width": 17,
+                        "Actual Startup Time": 7.135,
+                        "Actual Total Time": 7.175,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Sort Key": [
+                          "((id IS NULL))",
+                          "id"
+                        ],
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 117,
+                        "Sort Space Type": "Memory",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 268,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "es01_perf",
+                            "Alias": "es01_perf",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 768.0,
+                            "Plan Rows": 50000,
+                            "Plan Width": 17,
+                            "Actual Startup Time": 0.004,
+                            "Actual Total Time": 3.334,
+                            "Actual Rows": 50000,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 0,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 268,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.025,
+                  "Triggers": [],
+                  "Execution Time": 7.291
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 5.06070800111047,
+          "warm_p50_ms": 5.073791999166133,
+          "warm_p95_ms": 5.405500000051688
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"id\" ASC NULLS LAST LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 0.29,
+                    "Total Cost": 31.86,
+                    "Plan Rows": 1001,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 0.011,
+                    "Actual Total Time": 0.153,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 10,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "es01_perf_index",
+                        "Relation Name": "es01_perf",
+                        "Alias": "es01_perf",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 1577.29,
+                        "Plan Rows": 50000,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.01,
+                        "Actual Total Time": 0.073,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 10,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.03,
+                  "Triggers": [],
+                  "Execution Time": 0.184
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 0.8978750011010561,
+          "warm_p50_ms": 0.8357080005225725,
+          "warm_p95_ms": 1.5488750032091048
+        }
+      }
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "descending": true,
+      "index_build_ms": 8.905791000870522,
+      "index_bytes": 1138688,
+      "index_bytes_basis": "pg_relation_size",
+      "returned_rows": 1001,
+      "returned_json_bytes": 15840,
+      "rows_equal": true,
+      "result_sha256": "984a795a45a314fd93e6829e5ddb6032c975bf4aab97b0a0c7de210e02bb18d8",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"id\" IS NULL) ASC,\"id\" DESC LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 3509.81,
+                    "Total Cost": 3512.31,
+                    "Plan Rows": 1001,
+                    "Plan Width": 17,
+                    "Actual Startup Time": 18.401,
+                    "Actual Total Time": 18.517,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 268,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Sort",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Startup Cost": 3509.81,
+                        "Total Cost": 3634.81,
+                        "Plan Rows": 50000,
+                        "Plan Width": 17,
+                        "Actual Startup Time": 18.4,
+                        "Actual Total Time": 18.443,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Sort Key": [
+                          "((id IS NULL))",
+                          "id DESC"
+                        ],
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 186,
+                        "Sort Space Type": "Memory",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 268,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "es01_perf",
+                            "Alias": "es01_perf",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 768.0,
+                            "Plan Rows": 50000,
+                            "Plan Width": 17,
+                            "Actual Startup Time": 0.005,
+                            "Actual Total Time": 3.448,
+                            "Actual Rows": 50000,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 0,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 268,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.04,
+                  "Triggers": [],
+                  "Execution Time": 18.589
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 16.81329200073378,
+          "warm_p50_ms": 16.311792001943104,
+          "warm_p95_ms": 16.936375002842396
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"id\" DESC NULLS LAST LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 0.29,
+                    "Total Cost": 31.86,
+                    "Plan Rows": 1001,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 0.019,
+                    "Actual Total Time": 0.153,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 10,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "es01_perf_index",
+                        "Relation Name": "es01_perf",
+                        "Alias": "es01_perf",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 1577.29,
+                        "Plan Rows": 50000,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.019,
+                        "Actual Total Time": 0.083,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 10,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.049,
+                  "Triggers": [],
+                  "Execution Time": 0.194
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 1.092499998776475,
+          "warm_p50_ms": 0.8642089997010771,
+          "warm_p95_ms": 1.1025419989891816
+        }
+      }
+    },
+    {
+      "keys": [
+        "score",
+        "id"
+      ],
+      "descending": false,
+      "index_build_ms": 11.705291999533074,
+      "index_bytes": 1589248,
+      "index_bytes_basis": "pg_relation_size",
+      "returned_rows": 1001,
+      "returned_json_bytes": 11660,
+      "rows_equal": true,
+      "result_sha256": "29a66cc97c39bb5a1ae3c8ab9abdba164ed4350da27945bd13c90e5bc2e98471",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"score\" IS NULL) ASC,\"score\" ASC,(\"id\" IS NULL) ASC,\"id\" ASC LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 3509.81,
+                    "Total Cost": 3512.31,
+                    "Plan Rows": 1001,
+                    "Plan Width": 18,
+                    "Actual Startup Time": 7.961,
+                    "Actual Total Time": 8.069,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 268,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Sort",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Startup Cost": 3509.81,
+                        "Total Cost": 3634.81,
+                        "Plan Rows": 50000,
+                        "Plan Width": 18,
+                        "Actual Startup Time": 7.96,
+                        "Actual Total Time": 8.002,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Sort Key": [
+                          "((score IS NULL))",
+                          "score",
+                          "((id IS NULL))",
+                          "id"
+                        ],
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 121,
+                        "Sort Space Type": "Memory",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 268,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "es01_perf",
+                            "Alias": "es01_perf",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 768.0,
+                            "Plan Rows": 50000,
+                            "Plan Width": 18,
+                            "Actual Startup Time": 0.004,
+                            "Actual Total Time": 3.426,
+                            "Actual Rows": 50000,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 0,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 268,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.033,
+                  "Triggers": [],
+                  "Execution Time": 8.132
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 5.518709000170929,
+          "warm_p50_ms": 5.637416001263773,
+          "warm_p95_ms": 6.318791998637607
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"score\" ASC NULLS LAST,\"id\" ASC NULLS LAST LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 0.29,
+                    "Total Cost": 43.28,
+                    "Plan Rows": 1001,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 0.005,
+                    "Actual Total Time": 0.162,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 11,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "es01_perf_index",
+                        "Relation Name": "es01_perf",
+                        "Alias": "es01_perf",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 2147.73,
+                        "Plan Rows": 50000,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.005,
+                        "Actual Total Time": 0.096,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Heap Fetches": 1001,
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 11,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.016,
+                  "Triggers": [],
+                  "Execution Time": 0.194
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 1.1643750003713649,
+          "warm_p50_ms": 0.8631669988972135,
+          "warm_p95_ms": 2.162041997507913
+        }
+      }
+    },
+    {
+      "keys": [
+        "score",
+        "id"
+      ],
+      "descending": true,
+      "index_build_ms": 12.057374999130843,
+      "index_bytes": 1589248,
+      "index_bytes_basis": "pg_relation_size",
+      "returned_rows": 1001,
+      "returned_json_bytes": 16017,
+      "rows_equal": true,
+      "result_sha256": "2de9c7811e6c2a6c1fefc9fb7560875e0e1f06fb7008b605fe3decc83e58a8f1",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"score\" IS NULL) ASC,\"score\" DESC,(\"id\" IS NULL) ASC,\"id\" DESC LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 3509.81,
+                    "Total Cost": 3512.31,
+                    "Plan Rows": 1001,
+                    "Plan Width": 18,
+                    "Actual Startup Time": 21.25,
+                    "Actual Total Time": 21.358,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 268,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Sort",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Startup Cost": 3509.81,
+                        "Total Cost": 3634.81,
+                        "Plan Rows": 50000,
+                        "Plan Width": 18,
+                        "Actual Startup Time": 21.249,
+                        "Actual Total Time": 21.291,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Sort Key": [
+                          "((score IS NULL))",
+                          "score DESC",
+                          "((id IS NULL))",
+                          "id DESC"
+                        ],
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 184,
+                        "Sort Space Type": "Memory",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 268,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Seq Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Relation Name": "es01_perf",
+                            "Alias": "es01_perf",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 768.0,
+                            "Plan Rows": 50000,
+                            "Plan Width": 18,
+                            "Actual Startup Time": 0.007,
+                            "Actual Total Time": 4.004,
+                            "Actual Rows": 50000,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 0,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 268,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.075,
+                  "Triggers": [],
+                  "Execution Time": 21.432
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 17.674582999461563,
+          "warm_p50_ms": 17.058041998097906,
+          "warm_p95_ms": 19.197583002096508
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"score\" DESC NULLS LAST,\"id\" DESC NULLS LAST LIMIT %s",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              [
+                {
+                  "Plan": {
+                    "Node Type": "Limit",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 0.29,
+                    "Total Cost": 43.28,
+                    "Plan Rows": 1001,
+                    "Plan Width": 16,
+                    "Actual Startup Time": 0.004,
+                    "Actual Total Time": 0.163,
+                    "Actual Rows": 1001,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 12,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Only Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "es01_perf_index",
+                        "Relation Name": "es01_perf",
+                        "Alias": "es01_perf",
+                        "Startup Cost": 0.29,
+                        "Total Cost": 2147.73,
+                        "Plan Rows": 50000,
+                        "Plan Width": 16,
+                        "Actual Startup Time": 0.004,
+                        "Actual Total Time": 0.095,
+                        "Actual Rows": 1001,
+                        "Actual Loops": 1,
+                        "Heap Fetches": 1001,
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 12,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  },
+                  "Planning": {
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  "Planning Time": 0.015,
+                  "Triggers": [],
+                  "Execution Time": 0.206
+                }
+              ]
+            ]
+          ],
+          "first_observation_ms": 1.0411660005047452,
+          "warm_p50_ms": 0.9259999969799537,
+          "warm_p95_ms": 3.2021250008256175
+        }
+      }
+    }
+  ]
+}

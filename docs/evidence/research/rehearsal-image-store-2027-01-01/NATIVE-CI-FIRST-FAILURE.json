@@ -1,0 +1,11 @@
+{
+  "head": "d45657174a9a51af87183a925ae0d25b72d262e2",
+  "run_id": 53207761235,
+  "job_id": 164769327742,
+  "attempt": 1,
+  "failure": "Outer runner Docker client rejected image inspect --platform before any test container creation",
+  "log_sha256": "f678a4cf353b0378af02b1fd60b1839aa5b6180c77baff8274814bb49b8d889f",
+  "source_correction": "Concrete amd64 daemon manifest; no platform flags on inspect/export; explicit platform and image identity verification retained",
+  "replay_without_source_changes": false,
+  "cloud_phase_started": false
+}

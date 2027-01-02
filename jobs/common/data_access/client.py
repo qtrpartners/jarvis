@@ -134,12 +134,17 @@ def compile_query(
     sql = f"SELECT {projection} FROM {table}"
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
-    # Explicit NULLS LAST semantics work in both engines. The declared key must
-    # uniquely order a result; duplicate keys are rejected while streaming.
+    # Preserve NULLS LAST even when the physical schema disagrees with the
+    # mapping. Native syntax lets matching indexes satisfy the order without
+    # assuming non-nullability or suppressing validation. Older/custom adapters
+    # keep the original portable expression unless they advertise support.
+    # The declared key must uniquely order a result; duplicates still fail.
     direction = "DESC" if query.descending else "ASC"
-    sql += " ORDER BY " + ",".join(
-        f"({expression(c)} IS NULL) ASC,{expression(c)} {direction}" for c in order
-    )
+    if "native_nulls_last" in adapter.capabilities:
+        terms = (f"{expression(c)} {direction} NULLS LAST" for c in order)
+    else:
+        terms = (f"({expression(c)} IS NULL) ASC,{expression(c)} {direction}" for c in order)
+    sql += " ORDER BY " + ",".join(terms)
     sql += f" LIMIT {adapter.placeholder}"
     parameters.append(query.max_rows + 1)
     return sql, parameters, selected, fetched

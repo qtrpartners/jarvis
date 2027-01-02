@@ -64,6 +64,11 @@ correctness. Existing implementation/evidence counts once.
 | PERF-008 / PERF-009, UX-009, workspace/admission and native isolation | Runtime/workspace + operations: opt-in bounded warm execution capacity for latency-sensitive work | Compare cold and warm latency including idle capacity cost, memory and saturation. Bind leases to exact approved image/profile and current identity/policy; clear/recreate private process state, credentials, files and connections between leases. Test revoke, expiry, failed cleanup and overload. No shared live user kernel or unlimited standing capacity. |
 | PERF-009 / UX-009/010/011, existing timing/observability and XPL/provider matrix | Performance/release owner + research/data: stage-level baselines, explicit budgets and regression gates | Measure setup/reconnect, auth/transport, queue/provisioning, DB/validation, compute, publication and render stages plus peak memory, bytes read, duplicate/cache state and native allocation. Record fixture/hardware/source/runtime identities and cold/warm distributions. Set budgets before qualification; keep affected PR tests focused and heavier native benchmarks scheduled/release-gated. Missing timings/cells stay unknown. |
 
+ES-01 now supplies the bounded ordering/index slice of PERF-003/009:
+[real-engine fixtures, measurements and limits](es01-ordering-qualification.md).
+The broader date/symbol/snapshot tuning, production index decisions and
+end-to-end performance matrix remain open; shared evidence is counted once.
+
 ## Scheduler and bounded parallel research
 
 GCP and AWS dispatch currently use synchronous waiting. PERF-001 must qualify

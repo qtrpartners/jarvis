@@ -8,9 +8,11 @@ references below are historical; cleanup, retention and technical targets remain
 Status: active — see phase-level implementation and live acceptance records.
 Scope updated: 2027-01-01 — required scope now includes further efficiency/speed
 improvements (P12 / ES-01–07), security strengthening (P14 / SS-01–07), reusable
-SaaS connectors, direct vendor market-data ingestion and Snowflake/BigQuery/
-Redshift/Databricks ingestion (P13 / CONN-001–008). Existing terminal, usability/
-scheduling (P12 / UX-001–012, AF-001–006), research, dashboard, team-platform, IDE
+SaaS connectors, direct vendor market-data ingestion, local/shared-file ingestion
+and Snowflake/BigQuery/Redshift/Databricks ingestion (P13 / CONN-001–012). File
+inputs include CSV/TSV, Parquet, JSON/JSONL and Excel worksheet/table data.
+Existing terminal, usability/scheduling (P12 / UX-001–012, AF-001–006), research,
+dashboard, team-platform, IDE
 and cross-platform requirements remain. All ES/SS work is required and planned.
 P13 replaces the database-only target boundary; current runtime support remains
 database-only until new paths qualify. See phase status for implementation and
@@ -59,7 +61,8 @@ functionality using its current security and architecture constraints.
 4. **All market data uses approved connectors and governed dataset contracts.**
    Scope amendment 2027-01-01: P13 adds direct vendor API/SDK, bulk-download and
    streaming acquisition alongside local/cloud databases and Snowflake, BigQuery,
-   Redshift and Databricks SQL ingestion. Jarvis may acquire and publish data
+   Redshift and Databricks SQL ingestion, plus approved local/shared files under
+   CONN-009–012. Jarvis may acquire and publish data
    without an upstream system populating a database first. Approved raw landing,
    quarantine and immutable dataset publications may use object storage or an
    explicit database/warehouse write contract. Jobs, DAGs, feeds, notebooks and
@@ -126,7 +129,7 @@ the 27 research capabilities or prescribe a team research process. Implementatio
 and performance acceptance are not claimed by adding these plans.
 
 The [connector and ingestion plan](docs/connectors-ingestion-project-plan.md)
-adds required P13 / CONN-001–008: a shared versioned SaaS connector runtime,
+adds required P13 / CONN-001–012: a shared versioned SaaS connector runtime,
 scoped authentication/renewal, resumable full/incremental/backfill ingestion,
 GitHub and Slack reference adapters, direct vendor market-data historical/bulk/
 streaming acquisition, and Snowflake, BigQuery, Redshift and Databricks SQL query
@@ -134,6 +137,14 @@ and materialized ingestion. It supersedes the older database-only target scope
 and the exclusion of a general SaaS framework. Existing P5 readers, runtime
 restrictions and accepted evidence retain their stated implementation scope;
 adding this plan does not enable vendor or warehouse access.
+
+The [local/shared-file ingestion plan](docs/file-ingestion-project-plan.md)
+adds P13.9–P13.12 / CONN-009–012: client uploads and registered local/SMB/NFS
+roots, stable versioned capture, explicit CSV/TSV/Parquet/JSON/JSONL/Excel mappings,
+bounded preview/import/sharing and recurring folder reconciliation. Retain original
+workbooks and distinguish formula text/cached values from fresh calculation.
+Selected workbook data can feed governed native dashboards after qualification;
+full Excel dashboard rendering/editing and VBA execution remain separate proposals.
 
 The [efficiency and security delivery plan](docs/efficiency-security-project-plan.md)
 adopts all 14 findings from the
@@ -385,9 +396,9 @@ Jarvis is production-ready on GCP only when all of the following are true:
   prescribed team process or unmeasured speedup is required.
   Required ES-01–07 additionally qualify ordering/validation/deadline/Hub/SDK/cache/
   CI improvements with exact semantics, explicit resource budgets and rollback.
-- **Connected and ingestible:** P13's shared connector runtime, reference SaaS and
-  market-data adapters, and each named warehouse pass their independent real-source
-  auth, sync, publication, current-grant, cost and recovery checks. Query access
+- **Connected and ingestible:** P13's shared connector runtime, reference SaaS,
+  market-data and local/shared-file/format adapters, and each named warehouse pass
+  independent real-source auth, sync, publication, current-grant, cost and recovery checks. Query access
   alone does not establish materialized ingestion or another adapter's support.
 - **Consistently hardened:** P14 / SS-01–07 passes scan completeness/freshness,
   metadata transport, production identity, container/request/resource and atomic
@@ -1543,16 +1554,37 @@ passes implementation and affected native qualification. These ES slices extend
 the required PERF-001–009 plan integrated alongside them; shared work is counted
 once and opt-in warm capacity remains bounded and measurement-dependent.
 
+ES-01 source/local qualification is complete through explicit native NULLS LAST
+and matching-index tests on SQLite and PostgreSQL 16/17; see the
+[qualification and rollback](docs/es01-ordering-qualification.md). It retains
+null/duplicate/checksum/permission contracts and older/custom-adapter fallback.
+The evidence covers synthetic query-stage behavior, not production deployment
+or completion of broader PERF-003/009, ES-02–07 or P12.
+
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
+  The first bounded installed startup slice implements those entry points,
+  retained local development and current Hub lifecycle access; see
+  [the interface](docs/terminal-start.md) and
+  [verification record](docs/packaged-start-verification.md). Full release/matrix
+  qualification and additional client adapters remain required.
 - **P12.2 / UX-002 — Guided setup and context.** Discover authorized projects,
   environments and data profiles; guide login/renewal and an offline synthetic
   example without requiring infrastructure administration or manual tokens.
+  Target-bundle setup, project selection and private validated Hub-token login
+  are implemented in the startup slice. Automated identity/profile discovery,
+  token-free renewal and OS keychain integration remain open.
 - **P12.3 / UX-003 — Clients and development scheduling.** Open qualified Jupyter,
   Marimo and IDE clients without manual tunnels. Deliver AF-001–006's optional
   development Airflow profile, project scheduling/preflight, input readiness,
   console/hub Airflow view with native-UI access and reviewed promotion. Default
   terminal startup does not start Airflow; notebooks remain independently usable.
+  The first managed Hub notebook slice implements installed
+  `jarvis --open jupyter|marimo`, workspace reuse, current authority/readiness
+  checks and credential-free browser/headless handoff. Production editors are
+  denied before mutation. See [usage](docs/terminal-start.md#open-a-managed-notebook)
+  and [verification](docs/notebook-opening-verification.md). Local notebook/IDE
+  adapters, broader qualification and AF-001 remain separate open work.
 - **P12.4 / UX-004 — Unified runs.** List/watch/status/log/cancel/result/reproduce
   by authorized project and stable/short ID, connecting research/native jobs and
   Airflow tasks to durable references without manual receipt paths.
@@ -1560,12 +1592,22 @@ once and opt-in warm capacity remains bounded and measurement-dependent.
   current versions, conflicts and stable URLs over existing publication controls.
 - **P12.6 / UX-006 — User diagnostics.** Identify setup, identity, permission,
   quota, endpoint, image and storage failures with safe codes and repair guidance.
+  `ctl start --doctor` provides read-only local/remote checks and safe human/JSON
+  errors for the first startup slice. Wider backend quota/storage diagnosis and
+  the full supported-boundary qualification remain required.
 - **P12.7 / UX-007 — Reliable CLI.** Correct legacy child exit propagation and
   validate generated-configuration projection; standardize help, human/structured
   output and optional completion without silently breaking machine interfaces.
+  The independent legacy controller fix and opt-in completion are implemented;
+  see the [verification record](docs/ux007-ux008-verification.md). The installed
+  startup facade adds human/JSON output under UX-001; supported-boundary
+  qualification remains open.
 - **P12.8 / UX-008 — Tested onboarding/tool versions.** Separate user/contributor/
   operator paths, exercise a complete first-result example and use one reviewed
   source for documented installer/build/workflow versions.
+  Distinct paths, a runnable synthetic preview and generated toolchain references
+  are implemented in the same slice. Native/container matrix observations remain
+  required; see the [verification record](docs/ux007-ux008-verification.md).
 - **P12.9 / UX-009 — First use/reconnect.** Pull verified compatible immutable
   release images, cache them and resume compatible work; measure first/warm start
   and cleanup, with explicit refresh and rollback.
@@ -1667,6 +1709,27 @@ phase expands required scope without claiming delivered connections.
   evidence, affected compute-provider/client compatibility, auth/state recovery,
   quota/freshness/lag/cost monitoring and upgrade/rollback runbooks. Source outage
   never causes silent substitution or a successful incomplete publication.
+- **P13.9 / CONN-009 — Local and shared-file intake.** Add client uploads and
+  approved local/SMB/NFS roots with separate source ACLs/Jarvis grants, stable
+  capture, scoped credentials and native client/container path handling.
+- **P13.10 / CONN-010 — File parsing and publication.** Qualify CSV/TSV, Parquet,
+  JSON/JSONL and Excel `.xlsx`/`.xlsm` data extraction with explicit schemas,
+  worksheet/table/range and formula-cache policies. Preserve original bytes,
+  provenance, bounded parsing, point-in-time validation and immutable publication.
+- **P13.11 / CONN-011 — File workflows and reconciliation.** Reuse common CLI/API/
+  notebook/scheduled-run interfaces for select/upload/preview/map/import/status/
+  cancel and folder scans. Separate original download, preview and dataset grants;
+  handle file replacement/deletion, deduplication and dataset-ready publication.
+- **P13.12 / CONN-012 — File qualification and recovery.** Independently qualify
+  required formats, local/shared access, native clients and affected compute
+  providers. Test untrusted parser isolation, source changes, missing/revoked
+  shares, capture/publication/checkpoint failure, replay/restore and rollback.
+
+The [file delivery plan](docs/file-ingestion-project-plan.md) defines owners and
+acceptance for these four added items. Existing CONN-001–008 keep their scope;
+file work reuses their shared contracts and P12/P14 budgets/controls. Uploading
+a macro-bearing workbook does not execute VBA, recalculate formulas, refresh
+external links or reproduce its Excel-specific interactive dashboard.
 
 Exit: every reference adapter in the detailed plan independently passes auth,
 access-denial, ingestion/publication, cost and recovery checks; existing database
@@ -1754,6 +1817,7 @@ does not itself fix a finding or authorize production changes.
 | Reusable SaaS connectors | registry/capability/auth schemas, pagination/rate/retry/state contracts and database compatibility | real GitHub/Slack reads and sync, token refresh/revoke, scoped discovery/sample, duplicate/deletion/cursor and crash/replay tests | current-grant enforcement, credential/state restore, quota/cost alerts and SDK upgrade/rollback |
 | Vendor market-data ingestion | entitlement, canonical schema, source-time/revision, publication and point-in-time contracts | real named-vendor historical/bulk/stream acquisition, corrections, backfill, gap detection/reconciliation and incomplete-result denial | licensed source/provider acceptance, lag/gap/quality alerts, outage/recovery and reproducible dataset replay |
 | Warehouse ingestion | portable reads plus materialization/type/snapshot/cursor/limit contracts | independently exercise Snowflake, BigQuery, Redshift and Databricks SQL auth, full/incremental-or-reconciled extraction, cancellation and staging cleanup | per-source/provider evidence, source-change consistency, bounded compute/egress, credential/state recovery and replay |
+| Local/shared files | upload/root/format/schema, immutable capture, workbook/cache and parser-resource contracts | actual local/client upload and SMB/NFS paths, all required formats, explicit mappings, concurrent changes, ACL/revoke/traversal/partial/malformed-file denial and recurring reconciliation | native client/provider compatibility, original/dataset/state restore, idempotent replay, share outage, byte/deadline quotas and parser upgrade/rollback |
 | Further efficiency and speed | ordering/nullability/collation, exact validation/checksums, deadline/thread ownership, SDK/cache/CI trust contracts | independent query plans, streaming/variable-width memory, delayed auth/connect, Hub saturation, rotation and changed/revoked input checks | native stage/latency/memory/bytes/RPC/runner-cost evidence, supported limits, full affected release checks and rollback |
 | Security strengthening | complete scan/coverage/freshness schemas, metadata TLS/identity/role/request/firewall/egress contracts | stale/missing/secret/unfixed scan cases, wrong-CA/identity, oversized/slow/overload requests and interrupted-rule/connector denials | deployed-digest rescan, exception expiry, native provider/source lifecycle/recovery and current deployment-boundary evidence |
 | Research performance | representative fixtures and phase identities, numerical equivalence, bounded streaming/sweep/coalescing contracts | baseline vs deferred-wait/query/incremental/sizing/warm measurements; current-grant and duplicate/cancellation fault cases | native supported load/latency/memory/bytes/cost observations, stage budgets, rollback and full affected release qualification |
@@ -1918,11 +1982,14 @@ Create the first work items in this order:
     startup, input/cache and CI behavior; preserve existing authority/release checks.
     TS-001–006 qualifies the optional Tailscale private access backend, diagnostics
     and reconnect/revocation over the same existing environment/application contracts.
-30. `CONN-001`–`CONN-008` — deliver the shared SaaS connector/authentication/runtime
+30. `CONN-001`–`CONN-012` — deliver the shared SaaS connector/authentication/runtime
     layer, GitHub/Slack reference adapters, direct market-data vendor historical/
     bulk/stream ingestion, and Snowflake/BigQuery/Redshift/Databricks SQL query and
     materialized ingestion under P13. Qualify each source, publication/recovery,
     entitlement/cost limits and common CLI/notebook/scheduling workflows.
+    CONN-009–012 adds local/shared uploads and filesystem roots, CSV/TSV/Parquet/
+    JSON/JSONL/Excel parsing, bounded preview/mapping, original/dataset grants,
+    scheduled reconciliation and independent native/format/recovery qualification.
 31. `ES-01`–`ES-07` — deliver required P12 query-ordering, bounded-validation/
     streaming, total read deadlines, Hub concurrency, scoped SDK reuse, governed
     preparation reuse and trusted CI efficiency, with per-item budgets and
@@ -1948,6 +2015,7 @@ storage, secret, and recovery foundations.
 | Generic connectors hide source semantics or expand authority | Explicit capabilities, source-specific contracts, current-grant checks and separate read/ingest/write scopes; qualify every adapter independently |
 | Vendor ingestion violates entitlement or point-in-time correctness | Licensed source profiles, bounded approved transport, source publication/revision fields, correction history and governed dataset publication |
 | Warehouse extraction is incomplete, inconsistent or unexpectedly expensive | Snapshot/watermark contract or explicit reconciliation, bounded partitions/queries/compute/egress, idempotent publication, cancellation and staging cleanup |
+| File import captures partial data, untrusted active content or stale spreadsheet results | Stable original capture, rooted source access, bounded isolated parsers, explicit schema/formula-cache policy, immutable provenance and publication-before-checkpoint (CONN-009–012) |
 | SaaS refresh or checkpoint recovery leaks access or skips data | Protected scoped token state, refresh coordination/revocation, durable fenced checkpoints and publication-before-advance crash/replay tests |
 | Performance work silently weakens validation or current authority | Exact ordering/checksum/uniqueness and numerical regression checks, immutable-version proofs, fresh grants and explicit rollback (ES-01/02/06) |
 | Authentication/connect or Hub queue work exceeds apparent deadlines | Total lifecycle budgets, bounded SDK retries/worker queues, thread ownership and slow-authority/overload tests (ES-03/04/05, SS-05) |
@@ -1979,6 +2047,8 @@ The production release should leave behind:
 - data contracts, adapter contract tests, lineage and data-quality evidence;
 - connector/capability schemas, authorized connection inventory, and per-source
   SaaS/vendor/warehouse ingestion, entitlement, cost and recovery evidence (P13);
+- local/shared-file and format compatibility, workbook/original capture and mapping
+  evidence, parser isolation, dataset permissions and sync/recovery records (CONN-009–012);
 - ES-01–07 plan/latency/memory/bytes/RPC/CI measurements, exact-semantics/current-
   authority evidence, supported limits and measured optimization/rollback decisions;
 - SS-01–07 full scan inventory/freshness, metadata TLS/production identity, role/
@@ -2260,11 +2330,14 @@ Re-estimate after interface/authentication, optional local Airflow and performan
 CI dependency spikes. Count existing IDE/XPL/TEAM/DASH/REX foundations once; do not
 add unpriced work to stale historical totals and present a current completion forecast.
 
-P13 / CONN-001–008 has no approved incremental estimate yet. Re-estimate after
+P13 / CONN-001–012 has no approved incremental estimate yet. Re-estimate after
 connector/authentication, licensed vendor transport and warehouse snapshot/cost
 spikes, with identified source accounts and qualification fixtures. Count shared
 P5/P8/P9/P11/P12 foundations once and price each reference adapter's real-source
 qualification separately; historical totals are not a current completion forecast.
+Include parser/source-agent/mount, large-file/workbook and native shared-drive
+qualification for CONN-009–012. Full spreadsheet editing/rendering and VBA runtime
+integration are outside this ingestion allowance and require separate scope.
 
 P12 / ES-01–07 and P14 / SS-01–07 have no approved incremental estimate yet.
 Re-estimate after ordering/validator/deadline, Hub/threading, identity/transport and

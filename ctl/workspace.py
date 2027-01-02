@@ -17,34 +17,69 @@ from jobs.common.workspaces.models import WorkspaceError
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
 
-def request(method: str, path: str, body: dict | None = None, *, timeout: float = 45):
-    if not 0 < timeout <= 150:
-        raise WorkspaceError("workspace request timeout exceeds its bound")
-    url = os.environ.get("RP_WORKSPACE_URL", "").rstrip("/")
+class WorkspaceRequestError(WorkspaceError):
+    def __init__(self, code: str, message: str):
+        self.code = code
+        super().__init__(message)
+
+
+def private_trace(event: str, info: dict) -> None:
+    """Keep HTTP header/cookie values out of transport debug event formatting."""
+    # httpcore uses start-event kwargs to perform the request; never change them.
+    # Completion/failure dictionaries are diagnostic-only and may contain cookies.
+    if event.endswith((".complete", ".failed")):
+        info.clear()
+
+
+def credentials(origin: str | None = None, filename: str | None = None) -> tuple[str, str]:
+    """Read one explicit origin-bound private credential without changing process context."""
+    url = (origin if origin is not None else os.environ.get("RP_WORKSPACE_URL", "")).rstrip("/")
     parsed = urlparse(url)
-    if parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:
+    if (
+        not parsed.hostname
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+        or parsed.path
+    ):
         raise WorkspaceError("workspace URL must be a credential-free Hub origin")
     if parsed.scheme != "https" and not (
         parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
     ):
         raise WorkspaceError("workspace URL requires HTTPS, or an explicit local loopback fixture")
-    filename = os.environ.get("RP_WORKSPACE_TOKEN_FILE", "")
+    filename = filename if filename is not None else os.environ.get("RP_WORKSPACE_TOKEN_FILE", "")
     if not filename:
-        raise WorkspaceError("private RP_WORKSPACE_TOKEN_FILE is required")
+        raise WorkspaceRequestError("login_required", "private RP_WORKSPACE_TOKEN_FILE is required")
     token_path = Path(filename)
     if (
         any(p.is_symlink() for p in (token_path, *token_path.parents))
         or not token_path.is_file()
         or token_path.stat().st_size > 8192
     ):
-        raise WorkspaceError("unsafe token file")
+        raise WorkspaceRequestError("login_required", "unsafe token file")
     try:
         assert_private(token_path)
     except ValueError:
         raise WorkspaceError("unsafe private token permissions") from None
     token = token_path.read_text().strip()
-    if not token or "\n" in token:
+    if not token or "\n" in token or "\r" in token:
         raise WorkspaceError("invalid private user token")
+    return url, token
+
+
+def request(
+    method: str,
+    path: str,
+    body: dict | None = None,
+    *,
+    timeout: float = 45,
+    origin: str | None = None,
+    token_file: str | None = None,
+):
+    if not 0 < timeout <= 150:
+        raise WorkspaceError("workspace request timeout exceeds its bound")
+    url, token = credentials(origin, token_file)
     try:
         response = httpx.request(
             method,
@@ -53,12 +88,23 @@ def request(method: str, path: str, body: dict | None = None, *, timeout: float 
             json=body,
             timeout=timeout,
             follow_redirects=False,
+            # New explicit startup targets do not inherit ambient proxy context;
+            # preserve the legacy environment-configured client's proxy behavior.
+            trust_env=origin is None,
         )
         if response.status_code not in {200, 201, 202, 204}:
-            raise WorkspaceError("workspace request denied or unresolved")
+            code = {
+                401: "login_expired",
+                403: "permission_denied",
+                409: "workspace_busy",
+                429: "capacity_unavailable",
+            }.get(response.status_code, "request_denied")
+            raise WorkspaceRequestError(code, "workspace request denied or unresolved")
         return response.json() if response.content else {"state": "accepted"}
-    except httpx.HTTPError:
-        raise WorkspaceError("workspace endpoint unavailable") from None
+    except (httpx.HTTPError, ValueError):
+        raise WorkspaceRequestError(
+            "endpoint_unavailable", "workspace endpoint unavailable"
+        ) from None
 
 
 @app.command("status")

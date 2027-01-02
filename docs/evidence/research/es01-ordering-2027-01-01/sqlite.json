@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "engine": "sqlite",
+  "database_version": "3.53.1",
+  "source": "6fecefd8803dd801038390a513032e26e2d5f212",
+  "lock_sha256": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6",
+  "compiler_sha256": "7a9ec6c54d49584d2ecfc219f1a26613936644099f03fabed645c3f0e884815d",
+  "adapters_sha256": "a38deab330990dff89dac6658ebf41b3fd599a09fde8984e5f473c58a11a86df",
+  "benchmark_sha256": "f663d5b365150f282cef89154baa5855102ea0da9f12da73ad7f8805598703a5",
+  "python": "3.12.14",
+  "platform": "macOS-15.1-arm64-arm-64bit",
+  "fixture_rows": 50000,
+  "warm_repeats": 15,
+  "load_ms_without_index": 24.603082998510217,
+  "scope": "synthetic compiler/database stage; excludes auth/Arrow/validation; first read is not cold-cache proof",
+  "cases": [
+    {
+      "keys": [
+        "id"
+      ],
+      "descending": false,
+      "index_build_ms": 6.753375000698725,
+      "index_bytes": 540672,
+      "index_bytes_basis": "page_count_growth_without_free_pages",
+      "returned_rows": 1001,
+      "returned_json_bytes": 11535,
+      "rows_equal": true,
+      "result_sha256": "e7f69cabfe8e85a067e5336dbf2b49f32b335ced9fa22c96db7a5c72c8f78f99",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"id\" IS NULL) ASC,\"id\" ASC LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf"
+            ],
+            [
+              21,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "first_observation_ms": 2.647917001013411,
+          "warm_p50_ms": 2.3975410003913566,
+          "warm_p95_ms": 2.737833001447143,
+          "vm_steps_rounded_down_100": 506000
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"id\" ASC NULLS LAST LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              5,
+              0,
+              181,
+              "SCAN es01_perf USING INDEX es01_perf_index"
+            ]
+          ],
+          "first_observation_ms": 0.4821250004169997,
+          "warm_p50_ms": 0.301334002870135,
+          "warm_p95_ms": 0.3856670009554364,
+          "vm_steps_rounded_down_100": 8000
+        }
+      }
+    },
+    {
+      "keys": [
+        "id"
+      ],
+      "descending": true,
+      "index_build_ms": 6.175374997837935,
+      "index_bytes": 540672,
+      "index_bytes_basis": "page_count_growth_without_free_pages",
+      "returned_rows": 1001,
+      "returned_json_bytes": 15840,
+      "rows_equal": true,
+      "result_sha256": "984a795a45a314fd93e6829e5ddb6032c975bf4aab97b0a0c7de210e02bb18d8",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"id\" IS NULL) ASC,\"id\" DESC LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf"
+            ],
+            [
+              21,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "first_observation_ms": 18.808791999617824,
+          "warm_p50_ms": 18.979707998369122,
+          "warm_p95_ms": 19.762249998166226,
+          "vm_steps_rounded_down_100": 751000
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"id\" DESC NULLS LAST LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              5,
+              0,
+              181,
+              "SCAN es01_perf USING INDEX es01_perf_index"
+            ]
+          ],
+          "first_observation_ms": 0.37199999860604294,
+          "warm_p50_ms": 0.39125000330386683,
+          "warm_p95_ms": 0.4347909998614341,
+          "vm_steps_rounded_down_100": 7000
+        }
+      }
+    },
+    {
+      "keys": [
+        "score",
+        "id"
+      ],
+      "descending": false,
+      "index_build_ms": 8.469249998597661,
+      "index_bytes": 684032,
+      "index_bytes_basis": "page_count_growth_without_free_pages",
+      "returned_rows": 1001,
+      "returned_json_bytes": 11660,
+      "rows_equal": true,
+      "result_sha256": "29a66cc97c39bb5a1ae3c8ab9abdba164ed4350da27945bd13c90e5bc2e98471",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"score\" IS NULL) ASC,\"score\" ASC,(\"id\" IS NULL) ASC,\"id\" ASC LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf"
+            ],
+            [
+              26,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "first_observation_ms": 3.6397500007296912,
+          "warm_p50_ms": 3.5620409980765544,
+          "warm_p95_ms": 3.732791999937035,
+          "vm_steps_rounded_down_100": 851300
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"score\" ASC NULLS LAST,\"id\" ASC NULLS LAST LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf USING COVERING INDEX es01_perf_index"
+            ],
+            [
+              33,
+              0,
+              0,
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          ],
+          "first_observation_ms": 0.38154100184328854,
+          "warm_p50_ms": 0.3881250013364479,
+          "warm_p95_ms": 0.4270839999662712,
+          "vm_steps_rounded_down_100": 20200
+        }
+      }
+    },
+    {
+      "keys": [
+        "score",
+        "id"
+      ],
+      "descending": true,
+      "index_build_ms": 12.743541999952868,
+      "index_bytes": 684032,
+      "index_bytes_basis": "page_count_growth_without_free_pages",
+      "returned_rows": 1001,
+      "returned_json_bytes": 16017,
+      "rows_equal": true,
+      "result_sha256": "2de9c7811e6c2a6c1fefc9fb7560875e0e1f06fb7008b605fe3decc83e58a8f1",
+      "variants": {
+        "conservative": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY (\"score\" IS NULL) ASC,\"score\" DESC,(\"id\" IS NULL) ASC,\"id\" DESC LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf"
+            ],
+            [
+              26,
+              0,
+              0,
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          ],
+          "first_observation_ms": 19.387083000765415,
+          "warm_p50_ms": 19.497000001138076,
+          "warm_p95_ms": 21.000124997954117,
+          "vm_steps_rounded_down_100": 989500
+        },
+        "native": {
+          "sql": "SELECT \"id\" AS \"id\",\"score\" AS \"score\" FROM \"es01_perf\" ORDER BY \"score\" DESC NULLS LAST,\"id\" DESC NULLS LAST LIMIT ?",
+          "parameters": [
+            1001
+          ],
+          "plan": [
+            [
+              4,
+              0,
+              172,
+              "SCAN es01_perf USING COVERING INDEX es01_perf_index"
+            ]
+          ],
+          "first_observation_ms": 0.27637499806587584,
+          "warm_p50_ms": 0.2865000024030451,
+          "warm_p95_ms": 0.3133329992124345,
+          "vm_steps_rounded_down_100": 6000
+        }
+      }
+    }
+  ]
+}

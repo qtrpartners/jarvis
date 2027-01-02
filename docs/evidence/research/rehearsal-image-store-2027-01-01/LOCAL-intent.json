@@ -1,0 +1,10 @@
+{
+  "name": "jarvis-local-image-store-6fc55997",
+  "daemon": "docker.io/library/docker@sha256:d4d8c35cb1c8c6a6ca8e6d964ae88b30e6b47046eb433f2a86397702e056850c",
+  "fixture": "docker.io/library/postgres@sha256:73e58c1416f6a41db12def341b6ae0b2da6f279e7a8474c866ea7f81c5634986",
+  "network": "none",
+  "host_mounts": 0,
+  "published_ports": 0,
+  "cloud_calls": 0,
+  "policy_sha256": "b1d5f4a75ff166a3d6508d5bc7655f4afd9974b61d8a22e9027ec94ac3156032"
+}

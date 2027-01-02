@@ -1,0 +1,41 @@
+{
+  "helper": {
+    "after_bytes": 106165,
+    "before_bytes": 157430,
+    "embedded_files": [
+      {
+        "compressed_base64_bytes": 5644,
+        "raw_bytes": 13852,
+        "sha256": "0c1e536b12a671c6803a35e826bc7937b1b1471593942ed840218b6395471cf1"
+      },
+      {
+        "compressed_base64_bytes": 96084,
+        "raw_bytes": 98110,
+        "sha256": "fdfce99011a66f6cb131f368e6d0c04d9da68a2c907e3329caf108456e1a7cd0"
+      },
+      {
+        "compressed_base64_bytes": 2444,
+        "raw_bytes": 5078,
+        "sha256": "9e36be82ee64621acf1980b390b70fb8cbcfedf02a94abf8c0750dc6f20bac5c"
+      }
+    ],
+    "exact_bytes_and_commands_preserved": true
+  },
+  "watch": {
+    "after_bytes": 102671,
+    "before_bytes": 148821,
+    "embedded_files": [
+      {
+        "compressed_base64_bytes": 5644,
+        "raw_bytes": 13852,
+        "sha256": "0c1e536b12a671c6803a35e826bc7937b1b1471593942ed840218b6395471cf1"
+      },
+      {
+        "compressed_base64_bytes": 95436,
+        "raw_bytes": 96997,
+        "sha256": "fd213978c6e46773118059fd58034d06062b18d498c94ccd1eb0bbbaa0da51b4"
+      }
+    ],
+    "exact_bytes_and_commands_preserved": true
+  }
+}

@@ -48,7 +48,7 @@ jobs:
           PYCODE
       - name: Mint a read-only token for reviewed desired state
         id: app
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ vars.JARVIS_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.JARVIS_RELEASE_BOT_PRIVATE_KEY }}
@@ -177,7 +177,7 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         if: inputs.phase == 'deploy'
         with:
-          version: "0.12.5"
+          version: "0.13.4"
           enable-cache: true
       - name: Install the locked deployment dependencies and read-only backend
         id: dependencies

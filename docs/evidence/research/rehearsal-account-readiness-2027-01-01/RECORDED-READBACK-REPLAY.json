@@ -1,0 +1,18 @@
+{
+  "mode": "offline replay of retained acknowledged create, actual404 and later identity-matched readback",
+  "cloud_mutations": 0,
+  "network_calls": 0,
+  "calls": 2,
+  "simulated_elapsed_seconds": 5,
+  "states": [
+    "pending_absent",
+    "matched"
+  ],
+  "positive_identity_matched": true,
+  "inputs_sha256": {
+    "/Users/josh/jarvis-rehearsal-prerequisites-20270101/create-sa-watch-response-private.json": "03bdec19f7fb6ac1cbd9817535149dff2a816ad39d04af43dc36eb65165f98b2",
+    "/Users/josh/jarvis-rehearsal-prerequisites-20270101/readonly-failure-204838669431-private.json": "d6d3f528a75ae75860dd3f2ee138cc6f1e684d6453aeab03425b883304ab32ac",
+    "/Users/josh/jarvis-rehearsal-prerequisites-20270101/cleanup-watch-account-positive-readback-private.json": "03bdec19f7fb6ac1cbd9817535149dff2a816ad39d04af43dc36eb65165f98b2"
+  },
+  "does_not_claim_new_cloud_qualification": true
+}

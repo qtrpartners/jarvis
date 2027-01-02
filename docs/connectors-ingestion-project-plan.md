@@ -1,9 +1,15 @@
-# Reusable SaaS connectors, market-data APIs and warehouse ingestion
+# Reusable SaaS connectors, market-data APIs, warehouses and file ingestion
 
 Status: required, planned; added 2027-01-01 at the project owner's request.
-Authority: P13 / CONN-001–008 in the [production plan](../PRODUCTION_PLAN.md).
+Authority: P13 / CONN-001–012 in the [production plan](../PRODUCTION_PLAN.md).
 This amendment expands project scope; it does not claim implemented adapters,
 change runtime permissions or qualify an external service for production use.
+
+Local/shared-file amendment 2027-01-01: required CONN-009–012 adds client uploads,
+approved local/SMB/NFS roots and CSV/TSV/Parquet/JSON/JSONL/Excel data ingestion.
+The [file delivery plan](file-ingestion-project-plan.md) defines stable capture,
+schema/workbook policies, grants, recurring sync and independent qualification.
+Existing CONN-001–008 keep their identifiers and shared implementation credit.
 
 Scope amendment 2027-01-01: required
 [ES-01–07 / SS-01–07](efficiency-security-project-plan.md) supplies shared deadline,
@@ -27,6 +33,8 @@ Required source families are:
 - SaaS REST APIs, with shared API-key/bearer and OAuth2 connection handling;
 - market-data vendor REST/SDK APIs, bulk-download APIs and streaming feeds;
 - Snowflake, BigQuery, Amazon Redshift and Databricks SQL warehouses/lakehouses;
+- client-uploaded files, approved local filesystem roots and registered shared
+  folders, including SMB/NFS mounts, with explicitly qualified format parsers;
 - existing PostgreSQL and SQLite database access, retained with its current
   conformance and compatibility guarantees.
 
@@ -45,6 +53,11 @@ A database outage must still fail explicitly; choosing another source is an
 audited configuration/run decision, never an automatic vendor fallback. The
 original database-only statements in operating guides describe existing behavior,
 not an exclusion from this expanded delivery plan.
+
+Local/shared market-data files enter through the same governed acquisition and
+publication boundary. Raw notebook reads or an unregistered shared-drive mount
+do not become alternate source authority. Required file formats and Excel/VBA
+handling are specified in [CONN-009–012](file-ingestion-project-plan.md).
 
 P11 owns the project hub, agent/GitHub broker and notifications; P13 supplies
 reusable connection/authentication and ingestion infrastructure to those features.
@@ -159,6 +172,8 @@ per-source limitations. A mock-only adapter does not qualify a matrix row.
 | Amazon Redshift | Discover approved schemas/tables, governed query access and materialized full/incremental ingestion | Cluster/workgroup/database grants, selected SQL/auth transport, snapshot/cursor limits, type mapping, cancellation and authorized bulk-export staging |
 | Databricks SQL | Discover approved catalogs/schemas/tables, governed query access and materialized full/incremental ingestion | Catalog/schema/warehouse grants, selected SQL/auth transport, complex-type policy, snapshot/cursor limits, cancellation and resumable extraction |
 | PostgreSQL / SQLite | Preserve existing readers and register compatible profiles in shared connection discovery; extend materialization through explicit destination contracts | Existing real-database conformance, query provenance, read-only source grants and no regression in checkpoint/recovery behavior |
+| Local/client uploads | Bounded upload or registered local-root capture with CSV/TSV/Parquet/JSON/JSONL/Excel parsing and governed dataset publication | Exact original bytes/hash, native client/remote path boundaries, explicit schema, partial/concurrent-write detection, parser budgets and current grants |
+| Shared filesystem folders | Registered SMB/NFS roots and bounded recurring inventory/import/reconciliation through an approved runtime or source agent | Actual share ACL/revoke and native mount behavior, root/link confinement, source version consistency, rename/replace/delete policy, interruption/replay and no implicit cloud visibility |
 
 Warehouse ingestion must move data into a governed Jarvis dataset, not merely
 return a connection string or run an ad hoc query. Support explicit column/filter
@@ -186,8 +201,12 @@ implementers/reviewers before implementation. All rows are **required, planned**
 | P13.4 / CONN-004; CONN-003; TEAM-003/006/007 for their integrations | Platform/integrations: GitHub and Slack reference SaaS adapters and authoring guide | Actual bounded discovery/read/full/incremental ingestion with authorized test resources; shared framework handles transport/auth/state; current grants and separate mutation scopes verified |
 | P13.5 / CONN-005; CONN-003, P5 contracts and point-in-time helpers | Market data + source owner: direct vendor historical/bulk/stream ingestion and licensed dataset publication | Named vendor(s), genuine source metadata, corrections/backfill, entitlement denial, stream gap/reconnect/reconciliation and repeatable point-in-time research inputs |
 | P13.6 / CONN-006; CONN-003, existing data-access readers | Data/warehouse: Snowflake first, then BigQuery, Redshift and Databricks SQL adapters for query and materialized ingestion | Each named service independently passes real-endpoint schema/type/filter/snapshot/cancel/limit/materialization/incremental-or-reconciliation/recovery checks; one warehouse does not qualify another |
-| P13.7 / CONN-007; available CONN-004/005/006 adapters, P9/P12 APIs | Developer experience + scheduling: connection discovery/test/preview, ingest plan/run/status/cancel/backfill/reconcile, Python/notebook and optional hub views | Same authorized connection/spec works in notebook, CLI and scheduled batch; previews bounded, dry-run costs visible, durable IDs reusable, current-grant/readiness and production restrictions enforced |
+| P13.7 / CONN-007; available CONN-004/005/006 adapters and CONN-009/010 file adapters, P9/P12 APIs | Developer experience + scheduling: connection discovery/test/preview, ingest plan/run/status/cancel/backfill/reconcile, Python/notebook and optional hub views | Same authorized connection/spec works in notebook, CLI and scheduled batch; previews bounded, dry-run costs visible, durable IDs reusable, current-grant/readiness and production restrictions enforced; integrate each adapter as it qualifies |
 | P13.8 / CONN-008; CONN-001–007, existing provider/release controls | Operations/release: compatibility matrix, source health/freshness/lag/quota/cost monitoring, credential and state recovery, runbooks and staged rollout | Retain per-adapter real-endpoint and affected compute-provider evidence, corruption/outage/rotation/restore/replay drills, upgrade/rollback and client compatibility; unqualified cells stay explicitly unsupported |
+| P13.9 / CONN-009; CONN-001/002/003, ES-03/04, SS-04/05/07 | Platform/integrations: client upload and scoped local/shared-root connections with stable capture | Qualify actual upload/local/SMB/NFS paths, ACL/revoke, native path/mount/link confinement, partial/concurrent writes, credential isolation and resource/deadline bounds; see the [file plan](file-ingestion-project-plan.md) |
+| P13.10 / CONN-010; CONN-009, existing dataset contracts, ES-02 | Data/runtime: required format parsers, explicit schema/workbook mapping, immutable originals and dataset publication | Qualify CSV/TSV/Parquet/JSON/JSONL and `.xlsx`/`.xlsm` independently, including formula-cache semantics, disabled active content, bounded parsing, provenance and completeness |
+| P13.11 / CONN-011; CONN-009/010, CONN-007, UX-004 and AF readiness | Developer experience/scheduling: common file selection/upload/preview/map/import and recurring folder scans | Verify user-facing progress/conflicts, separate original/preview/dataset grants, add/change/rename/delete reconciliation, deduplication, replay and publication-before-readiness |
+| P13.12 / CONN-012; CONN-009–011, existing CONN-008 operations | Operations/release: file/share/parser/native/provider qualification and recovery | Real required-format/access-path matrix, parser isolation, source outage/revoke, original/state/dataset restore, crash/replay, cleanup and upgrade/rollback; unknown cells remain unsupported |
 
 Proposed interfaces include `ctl connections list/add/test/disable` and
 `ctl ingest plan/run/status/cancel/backfill/reconcile`, plus equivalent Python/API
@@ -199,7 +218,9 @@ Production inspection stays read-only; new ingestion runs use registered,
 reviewed workload definitions and explicit source/destination grants.
 
 Start CONN-001/002 with existing database fixtures, then demonstrate CONN-003 with
-one SaaS source, one vendor and Snowflake. Extend to the other reference rows,
+one SaaS source, one vendor and Snowflake. File-source foundations may proceed
+alongside those adapters, proving one uploaded/local CSV before shared-folder and
+Excel compatibility. Extend to the other reference rows,
 qualifying each independently. P13 foundations can proceed alongside P8–P12;
 the phase number does not require waiting for completed frontends. Reuse P5/P8
 contracts, lineage, retention and point-in-time controls, P11 authority and P12
@@ -213,7 +234,8 @@ networking, identity and cost policies permit it. Cross-cloud egress is budgeted
 Do not infer parity from generic HTTP/SQL code or existing PostgreSQL tests.
 
 No incremental effort estimate is approved yet. Re-estimate after connector,
-authentication, vendor entitlement/transport and warehouse snapshot/cost spikes;
-identify source accounts and test fixtures before scheduling live qualification.
+authentication, vendor entitlement/transport and warehouse snapshot/cost spikes,
+including file parser/source-agent/mount and large-file/workbook compatibility.
+Identify source accounts and test fixtures before scheduling live qualification.
 This plan authorizes scope and documentation changes, not purchase of service
 accounts, external messages or production deployment. It adds no pilot duration.

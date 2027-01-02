@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import shlex
 import subprocess
 import sys
@@ -19,7 +18,7 @@ from scripts import gcp_promotion_deploy as deploy  # noqa: E402
 from scripts import maintenance_promotion as promotion  # noqa: E402
 from scripts import maintenance_publication as policy  # noqa: E402
 from scripts import maintenance_staging as staging  # noqa: E402
-from scripts import maintenance_subject as subject  # noqa: E402
+from scripts.maintenance_forward_repair import require_qualified_cloud_adapter  # noqa: E402
 
 VERSION_PROBE = """import importlib.metadata,json,pyarrow
 value={name:importlib.metadata.version(name) for name in ['apache-airflow','pyarrow']}
@@ -113,54 +112,7 @@ def main() -> None:
     elif args.action == "finalize":
         staging.finalize(args.mode, args.evidence_dir)
     else:
-        staging.check_source(Path.cwd())
-        staging.check_runtime()
-        subject.guard("maintenance-production-promotion", "production")
-        m = json.loads(args.manifest.read_text())
-        promotion.validate_manifest(m)
-        policy.require(
-            m["execution_lease"] == os.environ.get("MAINTENANCE_LEASE_REVIEW"),
-            "Production lease differs from the exact reviewed manifest",
-        )
-        legacy_batch_images(m, before=True)
-        deploy.deploy(
-            args.manifest,
-            args.evidence_dir,
-            manifest_validator=promotion.validate_manifest,
-            ssh_entrypoint=Path(__file__).resolve(),
-            batch_validator=legacy_batch_images,
-        )
-        reference = f"{promotion.normal.TARGET_IMAGE}:{promotion.TAG}@{promotion.recovery.DIGEST}"
-        readback = {}
-        for role in deploy.ROLES:
-            value = json.loads(deploy.ssh(role, runtime_command(reference)))
-            policy.require(
-                value.get("image_reference") == reference
-                and isinstance(value.get("runtime_versions"), list)
-                and bool(value["runtime_versions"])
-                and all(
-                    v == {**staging.RUNTIME, "arrow_cpp": "26.0.1"}
-                    for v in value["runtime_versions"]
-                ),
-                "Deployed runtime versions differ from the reviewed maintenance baseline",
-            )
-            readback[role] = value
-        result = {
-            "schema_version": 1,
-            "kind": "pyarrow-maintenance-deployment",
-            "result": "pass",
-            "workflow_commit": os.environ["GITHUB_SHA"],
-            "run": os.environ["GITHUB_RUN_ID"],
-            "source_commit": policy.SOURCE,
-            "configuration_commit": policy.SOURCE,
-            "verification_run": subject.VERIFICATION_RUN,
-            "manifest_sha256": policy.sha(args.manifest),
-            "deployment_sha256": policy.sha(args.evidence_dir / "deployment.json"),
-            "runtime_readback": readback,
-        }
-        (args.evidence_dir / "maintenance-deployment.json").write_text(
-            json.dumps(result, indent=2) + "\n"
-        )
+        require_qualified_cloud_adapter()
 
 
 if __name__ == "__main__":

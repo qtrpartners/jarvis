@@ -3,6 +3,13 @@
 For incident triage, ownership, stop conditions and recovery acceptance, use the
 [operational runbooks](operational-runbooks.md).
 
+To open your selected managed Hub workspace, use
+`jarvis --remote --open jupyter|marimo`; see the
+[managed notebook guide](terminal-start.md#open-a-managed-notebook) for the two
+client choices, browser sign-in and headless URL output. This reuses the Hub's
+existing private storage and lifetime policy. The Compose storage modes below
+remain separately operated.
+
 Making the Jarvis repository public does **not** synchronize notebooks.
 Repository visibility and notebook persistence are separate concerns.
 

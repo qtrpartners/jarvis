@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shlex
+from typing import Literal
 
 import typer
 
@@ -12,12 +13,14 @@ from ctl.compose_selection import marimo_enabled
 
 
 def logs(
-    role: str = typer.Argument(..., help="control | feed | notebook"),
+    role: Literal["control", "feed", "notebook"] = typer.Argument(...),
     service: str | None = typer.Option(None, help="Restrict to one compose service."),
     lines: int = typer.Option(200, "--lines", "-n", min=1, max=10000, help="Lines of history."),
     follow: bool = typer.Option(True, help="Keep streaming."),
 ) -> None:
     """Stream container logs over SSH."""
+    if service is not None and (not service or service.startswith("-")):
+        raise typer.BadParameter("service must be a Compose service name")
     env = load_env()
     host = ssh_target(env, role)
     remote_dir = f"/opt/research/{role}"
@@ -38,4 +41,4 @@ def logs(
     if service:
         command += " " + shlex.quote(service)
 
-    sh(["ssh", "-t", host, command], check=False)
+    raise typer.Exit(sh(["ssh", "-t", host, command], check=False))

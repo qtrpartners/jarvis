@@ -44,8 +44,9 @@ enablement choices, not implemented services. Count shared work once.
 
 ## Required efficiency deliverables
 
-All rows are **required, planned**. P12 remains the owning phase; preserve the
-survey's ES identifiers so work items, measurements and completion map directly.
+All rows are required. ES-01 has a completed source/local database qualification
+slice described below; ES-02–07 remain planned. P12 remains the owning phase;
+preserve the survey's ES identifiers so completion maps directly.
 
 | ID / priority / dependencies | Accountable owner and deliverable | Technical acceptance |
 |---|---|---|
@@ -56,6 +57,23 @@ survey's ES identifiers so work items, measurements and completion map directly.
 | ES-05 / P2; ES-03, existing cloud secret resolution | Identity/runtime: reusable scoped SDK transports, explicit credential RPC deadlines/retries and deterministic lifecycle | Count client creations, RPCs, handshakes and retries per operation; qualify process/thread scope, rotation, revoke, fork/close and endpoint isolation. Preserve fresh secret/version checks under the existing per-scan contract; a new secret-value cache requires a separately accepted invalidation design |
 | ES-06 / P2; existing result-cache/publication authority, ES-02 | Research/runtime: instrument input preparation/cache cost and provide a governed exact-version validated-input/preparation reuse path where proofs permit it | Recheck grants, source/runtime/input identity, deletion/holds and policy on every use; test changed/revoked inputs, cross-user isolation, concurrent requests, supersession and producer/waiter cancellation. Metadata-only validation requires a trusted immutable proof preserving current checks; otherwise continue rereading and record the measured limit |
 | ES-07 / P2; UX-011, existing release trust boundary | Release/developer experience: conservative affected-work classification, provider/profile/architecture/lock/trust-scoped build caching and justified test deduplication | Compare feedback time/runner minutes/cache correctness, including package cache mounts versus exported layers. Required check names report explicit decisions; unsafe/unknown changes select full checks. Keep PR caches separate from trusted publication, preserve provenance/digest checks and full release/scheduled compatibility qualification; duplicate tests are removed only when environment/coverage is equivalent |
+
+## ES-01 implementation and qualification — 2027-01-01
+
+ES-01 is implemented with native `NULLS LAST` ordering for PostgreSQL and SQLite
+3.30+, retaining the portable expression for older SQLite and custom adapters
+without the capability. This chooses the matching-index qualification path; it
+does not omit null ordering based on logical configuration. Physically nullable
+columns, computed views and changed rows remain validated on every scan.
+
+[Qualification and rollback](es01-ordering-qualification.md) links actual SQLite
+and PostgreSQL 16/17 semantic/plan checks, bounded synthetic p50/p95/read/sort
+observations, index build/storage costs and the retained partial-sort limit.
+CI repeats real-database regressions and retains fresh benchmark artifacts.
+This completes ES-01's source and synthetic real-engine scope, subject to the
+PR's protected checks. It contributes query-specific PERF-003/009 evidence;
+production index changes, workload tuning and broader PERF acceptance remain
+separate owned work. No runtime reader receives DDL or broader grants.
 
 ## Required security deliverables
 

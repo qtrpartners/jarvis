@@ -1,9 +1,13 @@
 # Cloud and local data-access plugins
 
 Planning amendment 2027-01-01: required
-[P13 / CONN-001–008](connectors-ingestion-project-plan.md) expands the target
+[P13 / CONN-001–012](connectors-ingestion-project-plan.md) expands the target
 architecture with reusable SaaS connectors, direct market-data vendor ingestion
 and Snowflake/BigQuery/Redshift/Databricks SQL query and materialized ingestion.
+CONN-009–012 adds [local/shared-file ingestion](file-ingestion-project-plan.md),
+including CSV/TSV, Parquet, JSON/JSONL and Excel data through approved capture,
+schema mapping and governed publication. These are planned source paths; direct
+notebook filesystem reads do not become a supported bypass of current controls.
 The database-only rules below describe the current P5 implementation; new source
 paths remain planned and unavailable until independently qualified. P13 supersedes
 the earlier database-only scope exclusion, not existing runtime enforcement.
@@ -72,6 +76,24 @@ text with an explicit timestamp offset; normalized comparisons occur in the
 adapter, including filtering and ordering. PostgreSQL timestamp columns must be
 `timestamptz`, dates must be `date`, and other physical types must match their
 canonical declarations. Strings use binary/C collation on the respective engines.
+
+## Ordering and physical indexes
+
+Queries preserve NULLS LAST in both directions and append the mapped stable key.
+PostgreSQL and SQLite 3.30+ use native `ASC/DESC NULLS LAST`; older SQLite and
+custom adapters without `native_nulls_last` keep the portable boolean expression.
+This does not trust logical non-null declarations to omit null ordering. Existing
+null/schema validation and duplicate-key rejection still run across batches.
+
+Source owners can qualify indexes matching the actual compiled ordering,
+collation and normalization expressions. PostgreSQL descending order generally
+needs the corresponding `DESC NULLS LAST` index; an ordinary ascending index's
+reverse scan has different null positioning. SQLite ascending nullable composite
+keys can still need a tie sort. Date/time normalization and binary/C string
+collations must match any expression index. Existing expression indexes for the
+old boolean order may need a different owner-reviewed plan; native syntax alone
+is not a promise of improvement on every workload. Readers create no indexes.
+See [measured scope, index costs and rollback](es01-ordering-qualification.md).
 
 ## Credentials and transport
 
