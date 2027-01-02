@@ -259,7 +259,8 @@ class GuardedProxy(SuperviseAndProxyHandler):
             activity_started = time.monotonic()
             try:
                 await AsyncHTTPClient().fetch(request)
-            except Exception:
+            except Exception as error:
+                rejected(self, "widget_activity", error)
                 raise web.HTTPError(403, "Dashboard permission unavailable") from None
             self.request._dashboard_proxy_timing = (
                 f"dashboard_viewer_auth;dur={self._dashboard_authority_seconds * 1000:.3f}, "
@@ -314,6 +315,7 @@ class GuardedProxy(SuperviseAndProxyHandler):
         # the separately bounded HTTP route. Do not forward browser commands.
         await permit(self)
         if message not in {"ping", "pong"}:
+            rejected(self, "socket_input", web.HTTPError(403))
             self.close(code=1008, reason="Unsupported dashboard message")
             return
         super().on_message(message)

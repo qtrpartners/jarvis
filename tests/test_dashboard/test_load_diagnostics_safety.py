@@ -1,10 +1,15 @@
 """Failure diagnostics must not retain fixture widget values or bearer URLs."""
 
 import asyncio
+from types import SimpleNamespace
 
 import pytest
 
-from tests.test_dashboard.load_browser import activity_diagnostic, dashboard_or_consent
+from tests.test_dashboard.load_browser import (
+    activity_diagnostic,
+    dashboard_or_consent,
+    observe_transport,
+)
 
 
 @pytest.mark.parametrize(
@@ -80,3 +85,37 @@ def test_activity_diagnostic_does_not_record_exception_text():
     result = asyncio.run(activity_diagnostic(Broken(), 9, "private result"))
     assert result["diagnostic_error"] == "RuntimeError"
     assert "private" not in str(result)
+
+
+def test_transport_diagnostics_keep_only_bounded_counts_without_queries_or_payloads():
+    class Observed(Page):
+        def __init__(self):
+            self.callbacks = {}
+
+        def on(self, event, callback):
+            self.callbacks[event] = callback
+
+    page = Observed()
+    observe_transport(page)
+    path = "https://private.example/user/account/dashboard/sessions/" + "a" * 32
+    widget = path + "/api/kernel/set_ui_element_value?token=private-canary"
+    page.callbacks["response"](SimpleNamespace(url=widget, status=403))
+    page.callbacks["requestfailed"](SimpleNamespace(url=widget))
+    page.callbacks["response"](SimpleNamespace(url=path + "/api/private", status=503))
+    callbacks = {}
+    page.callbacks["websocket"](
+        SimpleNamespace(
+            url=path + "/ws?token=private-canary",
+            on=lambda event, callback: callbacks.update({event: callback}),
+        )
+    )
+    callbacks["close"]()
+    result = asyncio.run(activity_diagnostic(page, 9, "private result"))
+    assert result["widget_http_status_counts"] == {"403": 1}
+    assert (
+        result["widget_request_failures"]
+        == result["sockets_opened"]
+        == result["sockets_closed"]
+        == 1
+    )
+    assert "private" not in str(result) and "token" not in str(result)

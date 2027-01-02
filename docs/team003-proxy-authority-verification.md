@@ -39,3 +39,16 @@ checks. Original total deadlines, worker/queue sizes and all acceptance threshol
 remain fixed. New burst tests require four rejected attempts to drain before
 success; unchanged deadline/denial cases still close. This is not a retry of widget
 activity, source edits, execution, run submission or repository mutations.
+
+With the six-attempt correction, the fresh Firefox load gate passed. Chrome
+reached all-viewer readiness but one preload input changed the slider without a
+new visible result; all ten sessions remained running and worker failure counts
+were empty. Reassessment adds bounded per-page widget-response/socket counts to
+failure diagnostics and explicit safe proxy activity/socket-input stages. Counts
+retain no URL, query, widget value, message or response body. Cohort input now
+uses one element-bound native key action instead of separate focus and page-global
+keyboard RPCs while other viewers open. It remains one input with no replay, and
+the existing result waits and two-second warm gate remain intact; focus is now
+inside the measured input operation. The privacy/routing/boundary/runtime/timing
+subset passed **59 tests**. Current hosted browser qualification still decides
+whether this candidate closes the gate.
