@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 
 import httpx
 
@@ -20,10 +20,15 @@ class CollaborationBroker(Broker):
     def registry(self):
         return CollaborationRegistry(self.config, self.env)
 
-    def individual_allowed(self, username):
+    def individual_allowed(self, username, *, registry=None):
         try:
-            with RegistryForOwner(self.config, self.env) as registry:
-                user, _ = registry.user(username)
+            context = (
+                RegistryForOwner(self.config, self.env)
+                if registry is None
+                else nullcontext(registry)
+            )
+            with context as current:
+                user, _ = RegistryForOwner.user(current, username)
                 return user.issuer == self.config.auth_issuer
         except Exception:
             return False

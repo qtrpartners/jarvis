@@ -1,0 +1,325 @@
+{
+  "candidate_file_sha256": {
+    "jobs/common/collaboration/broker.py": "2021da31b2cd6e78d09cc9b692cc1554b4d4b887374eafa43f42969aa69c47de",
+    "jobs/common/collaboration/hub.py": "d06cf4902e062b6e0d9514edb51ed4d662717d15b2e18266a5b1f7c0de5804fb",
+    "jobs/common/collaboration/operations.py": "f41227fa43d1bacd10b522814d7e0286f064aa50d4b8db96f886a2a548b8b2ca",
+    "jobs/common/dashboard/hub.py": "fa3ddcc4836b80100ed9c76ae4aede685fc1be40198d775b885c3fd540af2ced",
+    "jobs/common/workspaces/__init__.py": "e2df2ae137ed6f18b8bf08e56396fb1fb39e24a803c1346f9e7b404a3304c77a",
+    "jobs/common/workspaces/admin.py": "69120a736e882e3ce6c16ad8c6125f40a6e6f93a7e953b3ba5fe90d519cf708f",
+    "jobs/common/workspaces/archive.py": "4e717fc14e5a902d90f9ee80e9c5c0d9225f368c7418692ee358ba8953a9964b",
+    "jobs/common/workspaces/broker.py": "2e8fc89e2ca07cc4ea7216fb3a86f711edd96999ece81afd75de1b2a4b230e8e",
+    "jobs/common/workspaces/execution.py": "0e2966e2e90b3ee00b2f7c3653afc7886766729171a5c362e1629415cb538746",
+    "jobs/common/workspaces/hub.py": "034ff5386c26451d125d029ba849100978fd9d9d706c64009bf4f28293b4facc",
+    "jobs/common/workspaces/models.py": "6867d8a99c1391aafa0c9f86c36f089ee0658a6583b3e8a98c6885d22ca242df",
+    "jobs/common/workspaces/network.py": "d86109e4f18654eddd54add28fa49799eb9e508dd6e65b6213c16aa8b631847a",
+    "jobs/common/workspaces/operations.py": "5a8a6ed6817dd7c994c4e2c7e6fa03a968916e4e3b7e699ff2d52c70f2f57812",
+    "jobs/common/workspaces/projection.py": "4bbde0bcf125034481363c99f6dfb5d8fe90cc7c72e9a53f6013312035c26079",
+    "jobs/common/workspaces/storage.py": "523551da5885e2132a5c5fc50951290c3dccdd2b2c5c7b383e7657d0e2f943a0",
+    "jobs/common/workspaces/store.py": "b5fde2e1db9ce5163b7d6d1bfad58e253fdc620370f5e9593779d66ac8d0d644",
+    "jobs/common/workspaces/worker.py": "f33a3adcbcc1ca9247506177740fcc77159ee00aba59eb65010b45e44f8a7915",
+    "schemas/workspace-hub.v1.json": "599ea77bcf606afce7923dc40ac102db95b382daac59fa98fb0258a28755ac8a",
+    "tests/test_collaboration/conftest.py": "df3040d5aef5a75c15242f7d6586ba54f7b0be14b3333cba65e8adf0aaff6380",
+    "tests/test_collaboration/test_execution.py": "ff586eda01dfc36223528471deb2d462ea36e80bd8e2931c062d4b224bed57a5",
+    "tests/test_collaboration/test_hub_execution.py": "034d8bbda1053d4cd206d8fff42dd49287ebdcbb815f3b021f3759acea1a4782",
+    "tests/test_dashboard/test_execution.py": "30bfceb0e6f36d4adc37b637d8540be53c5dbdc69ceeb17f9e60a142c3535ed5",
+    "tests/test_dashboard/test_sync_projection.py": "55ccc2757b26d6ac0cb9226d612389a7ec46a863ec90bc75b96f4414c05e5d6d",
+    "tests/test_host/test_registry_execution.py": "f9fbfe2f63502e21e4bd5845a6958c535193d43ae168252f3698b05daf0f2af3",
+    "tests/test_workspaces/conftest.py": "7f7fc7862e92162036660b4b9d0eb0db5c23d8c42526af0a447d48ff4905ca2a",
+    "tests/test_workspaces/test_execution.py": "4c332097212713dbe7289985cb62987396fec030c2e14e6c52a46e8fd4174d1c",
+    "tests/test_workspaces/test_scopes.py": "b72f59a9cded62a2eff7fab6c12768385ef5fcde1c2d3e2aa67a114e9c61f07b",
+    "uv.lock": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6"
+  },
+  "command": "JARVIS_TEST_POSTGRES_PORT=<task-owned-port> AWS_EC2_METADATA_DISABLED=true .venv/bin/pytest -q tests/test_host/test_registry_execution.py tests/test_workspaces/test_execution.py tests/test_collaboration/test_execution.py tests/test_collaboration/test_hub_execution.py tests/test_dashboard/test_execution.py tests/test_dashboard/test_sync_projection.py tests/test_workspaces/test_scopes.py --tb=short -o junit_family=legacy --junitxml=<local-artifact>",
+  "fixture": {
+    "image": "postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa",
+    "scope": "disposable loopback PostgreSQL; synthetic users, grants and notebook bytes",
+    "server_version": "16.16"
+  },
+  "integration_parent": "5c4dcf4e161ee45faf9f51323885d8e89ed7df13",
+  "kind": "local_native_registry_execution_qualification",
+  "limits": [
+    "single controlled local run; not production tail-latency or throughput qualification",
+    "native PostgreSQL authority and real Hub ORM are exercised; filesystem restore fault boundaries use controlled doubles",
+    "OS matrix, real privileged Linux filesystem/viewer flows and final committed-head acceptance remain protected CI requirements",
+    "per-principal fairness, ingress/body/decompression limits and production recovery remain separate work"
+  ],
+  "results": [
+    {
+      "observations": {
+        "event_loop_p95_seconds": 0.006337166002049343,
+        "native_pair_elapsed_seconds": 0.3108461250012624
+      },
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_slow_native_operations_overlap_while_the_event_loop_keeps_progressing",
+      "test_elapsed_seconds": 0.313
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_abandoned_request_holds_capacity_until_actual_worker_exit_and_discards_late_value[cancel]",
+      "test_elapsed_seconds": 0.014
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_abandoned_request_holds_capacity_until_actual_worker_exit_and_discards_late_value[timeout]",
+      "test_elapsed_seconds": 0.09
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_expired_queued_operation_never_starts_a_late_mutation[cancel]",
+      "test_elapsed_seconds": 0.019
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_expired_queued_operation_never_starts_a_late_mutation[timeout]",
+      "test_elapsed_seconds": 0.066
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_browser_authorization_burst_has_a_finite_queue_and_fixed_threads",
+      "test_elapsed_seconds": 0.008
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_cancellation_interrupts_native_deadline_without_a_background_timer",
+      "test_elapsed_seconds": 0.007
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_unverified_native_cleanup_quarantines_capacity",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_worker_copies_trace_context_but_never_borrows_the_hub_threads_connection_pool",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_saturated_authority_lane_does_not_queue_or_block_control_work",
+      "test_elapsed_seconds": 0.007
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_orderly_shutdown_drains_healthy_reconciliation_before_signalling",
+      "test_elapsed_seconds": 0.112
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_registry_execution::test_shutdown_grace_is_bounded_and_unresponsive_work_is_still_cancelled",
+      "test_elapsed_seconds": 0.04
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_disabled_controller_denies_workspace_handler_and_recovers[postgresql]",
+      "test_elapsed_seconds": 0.802
+    },
+    {
+      "observations": {
+        "connections_for_two_requests": 2.0,
+        "native_event_loop_p95_seconds": 0.00642624339707254
+      },
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_native_handler_reads_overlap_and_own_every_connection_off_loop[postgresql]",
+      "test_elapsed_seconds": 0.933
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_locked_authority_times_out_cleans_up_and_a_fresh_operation_recovers[postgresql]",
+      "test_elapsed_seconds": 0.819
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_successful_intermediate_close_does_not_consume_the_finalization_reserve[postgresql]",
+      "test_elapsed_seconds": 1.611
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_registry_guard_rejects_cross_thread_use_before_touching_or_closing_connection[postgresql]",
+      "test_elapsed_seconds": 0.6
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_control_lane_can_revoke_during_slow_authority_and_new_reads_deny[postgresql]",
+      "test_elapsed_seconds": 1.017
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_execution::test_stop_does_not_retire_a_replacement_admitted_during_the_hub_await[postgresql]",
+      "test_elapsed_seconds": 0.589
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_collaboration.test_execution::test_revoked_owner_cannot_complete_after_an_await_and_recovery_rechecks_native_state[postgresql]",
+      "test_elapsed_seconds": 0.617
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_collaboration.test_execution::test_stale_completion_cannot_overwrite_a_newer_native_restore_generation[postgresql]",
+      "test_elapsed_seconds": 0.786
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_collaboration.test_execution::test_cancelled_restore_keeps_capacity_and_native_generation_unready_until_recovery[postgresql]",
+      "test_elapsed_seconds": 0.77
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_collaboration.test_execution::test_shutdown_grace_preserves_real_reconciliation_fail_closed_behavior[False-postgresql]",
+      "test_elapsed_seconds": 0.619
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_collaboration.test_execution::test_shutdown_grace_preserves_real_reconciliation_fail_closed_behavior[True-postgresql]",
+      "test_elapsed_seconds": 0.765
+    },
+    {
+      "observations": {
+        "warm_projection_selects_for_20_rooms": 14.0,
+        "warm_projection_selects_for_40_rooms": 14.0
+      },
+      "status": "passed",
+      "test": "tests.test_collaboration.test_hub_execution::test_native_records_are_off_loop_but_hub_orm_projection_owns_its_thread_and_batches",
+      "test_elapsed_seconds": 0.23
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_execution::test_status_rechecks_release_revision_after_readiness_await[False]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_execution::test_status_rechecks_release_revision_after_readiness_await[True]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_execution::test_viewer_rechecks_hub_scopes_on_the_loop_after_native_authority_returns",
+      "test_elapsed_seconds": 0.007
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_execution::test_candidate_cancel_retains_individual_identity_check_after_actor_becomes_hub_only",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_repeated_projection_retains_scoped_roles_and_applies_only_current_membership",
+      "test_elapsed_seconds": 0.082
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[admin]",
+      "test_elapsed_seconds": 0.065
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[group]",
+      "test_elapsed_seconds": 0.067
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[role]",
+      "test_elapsed_seconds": 0.063
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[group_role]",
+      "test_elapsed_seconds": 0.145
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_restricts_widened_access_role_and_handles_missing_human",
+      "test_elapsed_seconds": 0.071
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_workspace_mutation_requires_management_of_the_authenticated_users_server[scopes0-True]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_workspace_mutation_requires_management_of_the_authenticated_users_server[scopes1-False]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_workspace_mutation_requires_management_of_the_authenticated_users_server[scopes2-False]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_missing_or_revoked_api_identity_is_denied_without_browser_redirect[WorkspaceHandler-get-args0]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_missing_or_revoked_api_identity_is_denied_without_browser_redirect[WorkspaceHandler-post-args1]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_missing_or_revoked_api_identity_is_denied_without_browser_redirect[ShareHandler-get-args2]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_missing_or_revoked_api_identity_is_denied_without_browser_redirect[ShareHandler-post-args3]",
+      "test_elapsed_seconds": 0.001
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_workspaces.test_scopes::test_oidc_subject_mapping_runs_in_a_worker_without_normalizing_the_subject",
+      "test_elapsed_seconds": 0.001
+    }
+  ],
+  "runtime": {
+    "jupyterhub": "6.3.0",
+    "libpq": 180006,
+    "oauthenticator": "17.6.0",
+    "platform": "macOS-15.1-arm64-arm-64bit",
+    "psycopg": "3.3.5",
+    "python": "3.12.14",
+    "tornado": "6.6.1"
+  },
+  "schema_version": 1
+}

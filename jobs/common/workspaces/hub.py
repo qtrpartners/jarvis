@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import re
 from contextlib import contextmanager
@@ -21,7 +20,9 @@ from oauthenticator.generic import GenericOAuthenticator
 from tornado import web
 from tornado.ioloop import PeriodicCallback
 
+from jobs.common.workspaces import execution, operations
 from jobs.common.workspaces.broker import Broker
+from jobs.common.workspaces.execution import run
 from jobs.common.workspaces.models import HubConfig, WorkspaceError
 from jobs.common.workspaces.store import policy_hash
 
@@ -36,10 +37,10 @@ def broker() -> Broker:
 
 class IndividualPAM(PAMAuthenticator):
     async def check_allowed(self, username, authentication=None):
-        return await asyncio.to_thread(broker().allowed, username)
+        return await run(broker().allowed, username)
 
     async def refresh_user(self, user, handler=None):
-        return await asyncio.to_thread(broker().allowed, user.name)
+        return await run(broker().allowed, user.name)
 
 
 class IndividualOAuth(GenericOAuthenticator):
@@ -47,13 +48,20 @@ class IndividualOAuth(GenericOAuthenticator):
         subject = user_info.get("sub")
         if not isinstance(subject, str) or not subject:
             raise web.HTTPError(403)
-        return broker().subject(subject)
+        return subject
+
+    async def update_auth_model(self, auth_model):
+        info = auth_model["auth_state"][self.user_auth_state_key]
+        username = await run(broker().subject, info["sub"])
+        auth_model["name"] = self.normalize_username(username)
+        auth_model["admin"] = None
+        return auth_model
 
     async def check_allowed(self, username, authentication=None):
-        return await asyncio.to_thread(broker().allowed, username)
+        return await run(broker().allowed, username)
 
     async def refresh_user(self, user, handler=None):
-        return await asyncio.to_thread(broker().allowed, user.name)
+        return await run(broker().allowed, user.name)
 
 
 class WorkspaceSpawner(DockerSpawner):
@@ -109,24 +117,11 @@ class WorkspaceSpawner(DockerSpawner):
     async def start(self):
         if self.user_options or self.name:
             raise web.HTTPError(400, "Workspace options and named servers are not permitted")
-        if broker().config.collaboration:
-            from jobs.common.collaboration.hub import collaboration
-
-            with collaboration().registry() as registry:
-                self.collaboration_account = registry.db.execute(
-                    "SELECT EXISTS(SELECT 1 FROM collaboration_document "
-                    "WHERE account=%s AND hub=%s)",
-                    (self.user.name, broker().config.hub),
-                ).fetchone()[0]
-        if broker().config.dashboards:
-            from jobs.common.dashboard.hub import dashboards
-
-            with dashboards().registry() as registry:
-                self.dashboard_account = self.user.name in registry.users()
-        if self.dashboard_account and self.collaboration_account:
-            raise WorkspaceError("ambiguous service account")
+        self.collaboration_account, self.dashboard_account = await run(
+            operations.account_kinds, broker(), self.user.name
+        )
         service = self.backend()
-        value = await asyncio.to_thread(service.prepare, self.user.name)
+        value = await run(service.prepare, self.user.name, lane="lifecycle")
         self.prepared = value
         self.workspace_session = value["session"]["id"]
         self.name_template = "jarvis-ws-" + value["session"]["id"]
@@ -190,26 +185,29 @@ class WorkspaceSpawner(DockerSpawner):
         self.remove = False
         try:
             result = await super().start()
-            await asyncio.to_thread(service.running, value, self.object_id)
+            await run(service.running, value, self.object_id, lane="lifecycle")
+            await run(operations.require_allowed, service, self.user.name)
             return result
-        except Exception:
+        except BaseException:
             session = value["session"] | {
                 "attempt_id": value["attempt"],
                 "container_id": self.object_id or None,
             }
-            await asyncio.to_thread(service.finish, session, "failed", checkpoint=False)
+            await run(service.finish, session, "failed", checkpoint=False, lane="control")
             raise
 
     async def stop(self, now=False):
         service = self.backend()
-        with service.registry() as registry:
-            sessions = registry.sessions()
-            clock = registry.db.execute("SELECT clock_timestamp()").fetchone()[0]
-            registry.db.commit()
-        session = next((x for x in sessions if x["id"] == self.workspace_session), None)
+        sid = self.workspace_session
+        sessions, clock = await run(operations.session_facts, service, lane="control")
+        if self.workspace_session != sid:
+            raise WorkspaceError("workspace generation changed during stop")
+        session = next((x for x in sessions if x["id"] == sid), None)
         if session:
             reason = (
-                "stopped" if await asyncio.to_thread(service.allowed, self.user.name) else "revoked"
+                "stopped"
+                if await run(service.allowed, self.user.name, lane="control")
+                else "revoked"
             )
             if reason == "stopped":
                 container = await self.get_object()
@@ -221,10 +219,21 @@ class WorkspaceSpawner(DockerSpawner):
                     status = container["State"]["ExitCode"]
                     reason = {0: "stopped", 124: "ttl", 125: "idle"}.get(status, "failed")
             end = asyncio.get_running_loop().time() + 40
-            while await asyncio.to_thread(service.finish, session, reason) is False:
+            while (
+                await run(
+                    service.finish,
+                    session,
+                    reason,
+                    lane="control",
+                    timeout=max(0.001, end - asyncio.get_running_loop().time()),
+                )
+                is False
+            ):
                 if asyncio.get_running_loop().time() >= end:
                     raise WorkspaceError("workspace cleanup remains in progress")
                 await asyncio.sleep(0.1)
+        if self.workspace_session != sid:
+            raise WorkspaceError("workspace generation changed during stop")
         try:
             await super().stop(now=now)
         except Exception:
@@ -232,7 +241,7 @@ class WorkspaceSpawner(DockerSpawner):
                 from docker.errors import NotFound
 
                 try:
-                    service.client.containers.get(self.object_id)
+                    await run(service.client.containers.get, self.object_id, lane="control")
                 except NotFound:
                     self.clear_state()
                     return
@@ -241,27 +250,24 @@ class WorkspaceSpawner(DockerSpawner):
 
 class WorkspaceHandler(APIHandler):
     def actor(self):
+        """Hub identity/scope only; each native operation rechecks live authority."""
         user = self.current_user
         if not isinstance(user, User):
             raise web.HTTPError(403)
         scope = "read:users" if self.request.method == "GET" else "servers"
         if not has_scope(f"{scope}!user={user.name}", self.parsed_scopes, db=self.db):
             raise web.HTTPError(403)
-        if not broker().allowed(user.name):
-            raise web.HTTPError(403)
         return user.name
 
     @needs_scope("read:users", post_filter=True)
     async def get(self):
         actor = self.actor()
-        with broker().registry() as registry:
-            user, p = registry.user(actor)
-            sessions = [
-                {k: str(v) for k, v in x.items() if k not in {"container_id", "attempt_id"}}
-                for x in registry.sessions()
-                if x["username"] == actor
-            ]
-            latest = registry.latest(actor)
+        try:
+            user, p, sessions, latest = await run(operations.workspace_details, broker(), actor)
+        except (WorkspaceError, psycopg.Error):
+            raise web.HTTPError(403) from None
+        if self.actor() != actor:
+            raise web.HTTPError(403)
         result = {
             "username": actor,
             "uid": user.uid,
@@ -299,82 +305,67 @@ class WorkspaceHandler(APIHandler):
         if not isinstance(body, dict) or len(self.request.body) > 8192:
             raise web.HTTPError(400)
         action = body.get("action")
+        service = broker()
         try:
-            with broker().registry() as registry:
-                if action == "revoke":
-                    if set(body) != {"action", "target"} or not registry.operator(actor):
-                        raise web.HTTPError(403)
-                    registry.revoke(actor, body["target"])
-                    target = self.users.get(body["target"])
-                    if target is not None:
-                        import uuid
+            if action == "revoke":
+                if set(body) != {"action", "target"} or not isinstance(body["target"], str):
+                    raise web.HTTPError(403)
+                await run(operations.revoke, service, actor, body["target"], lane="control")
+                # Hub objects and token mutations stay on the Hub ORM thread.
+                if self.actor() != actor:
+                    raise web.HTTPError(403)
+                target = self.users.get(body["target"])
+                if target is not None:
+                    import uuid
 
-                        target.orm_user.cookie_id = uuid.uuid4().hex
-                        for token in list(target.orm_user.api_tokens):
-                            self.db.delete(token)
-                        for code in list(target.orm_user.oauth_codes):
-                            self.db.delete(code)
-                        self.db.commit()
-                    await asyncio.to_thread(broker().reconcile)
-                    if target is not None and "" in target.spawners and not target.spawner.pending:
-                        await self.stop_single_user(target)
-                    self.finish({"state": "revoked"})
-                    return
-                if set(body) != {"action"}:
-                    raise web.HTTPError(400)
-                sessions = [x for x in registry.sessions() if x["username"] == actor]
-                if action == "stop":
-                    own = self.users[actor]
-                    if "" in own.spawners and own.spawner.pending:
-                        raise web.HTTPError(409)
-                    if "" in own.spawners:
-                        await self.stop_single_user(own)
-                    sessions = [x for x in registry.sessions() if x["username"] == actor]
-                    for session in sessions:
-                        await asyncio.to_thread(broker().finish, session, "stopped")
-                    self.finish({"state": "stopped"})
-                    return
-                if action == "checkpoint":
-                    if len(sessions) != 1:
-                        raise web.HTTPError(409)
-                    identifier = await asyncio.to_thread(
-                        broker().checkpoint, actor, sessions[0]["id"]
-                    )
-                    self.finish({"checkpoint_id": identifier})
-                    return
-                if action == "recover":
-                    if sessions:
-                        raise web.HTTPError(409)
-                    user, p = registry.user(actor)
-                    latest = registry.latest(actor)
-                    if not latest:
-                        raise web.HTTPError(404)
-                    raw = registry.payload(actor, latest["id"])
-                    registry.db.execute(
-                        "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
-                        (
-                            "workspace/"
-                            + broker().config.environment
-                            + "/"
-                            + broker().config.project,
-                        ),
-                    )
-                    user, p = registry.user(actor, commit=False)
-                    if registry.db.execute(
-                        "SELECT 1 FROM workspace_session WHERE username=%s "
-                        "AND status IN ('starting','running','stopping')",
-                        (actor,),
-                    ).fetchone():
-                        raise web.HTTPError(409)
-                    home, _ = await asyncio.to_thread(broker().homes.ensure, user, p.home_bytes)
-                    from jobs.common.workspaces.archive import restore
-
-                    result = await asyncio.to_thread(restore, raw, actor, home, user.uid)
-                    registry.event(actor, actor, "restore", digest=latest["sha256"])
-                    registry.db.commit()
-                    self.finish({"checkpoint_id": latest["id"], "files": result})
-                    return
+                    target.orm_user.cookie_id = uuid.uuid4().hex
+                    for token in list(target.orm_user.api_tokens):
+                        self.db.delete(token)
+                    for code in list(target.orm_user.oauth_codes):
+                        self.db.delete(code)
+                    self.db.commit()
+                await run(service.reconcile, lane="control")
+                if target is not None and "" in target.spawners and not target.spawner.pending:
+                    await self.stop_single_user(target)
+                self.finish({"state": "revoked"})
+                return
+            if set(body) != {"action"}:
                 raise web.HTTPError(400)
+            if action == "stop":
+                initial, _ = await run(operations.session_facts, service, actor, lane="control")
+                identifiers = {row["id"] for row in initial if row["username"] == actor}
+                own = self.users[actor]
+                if "" in own.spawners and own.spawner.pending:
+                    raise web.HTTPError(409)
+                if "" in own.spawners:
+                    sid = getattr(own.spawner, "workspace_session", None)
+                    if sid is not None and sid not in identifiers:
+                        raise web.HTTPError(409, "Workspace changed during stop")
+                    future = await self.stop_single_user(own)
+                    if future is not None:
+                        await asyncio.shield(future)
+                sessions, _ = await run(operations.session_facts, service, actor, lane="control")
+                for session in sessions:
+                    if session["username"] == actor:
+                        if session["id"] not in identifiers:
+                            raise web.HTTPError(409, "Workspace changed during stop")
+                        if await run(service.finish, session, "stopped", lane="control") is False:
+                            raise web.HTTPError(409, "Workspace cleanup remains in progress")
+                if self.actor() != actor:
+                    raise web.HTTPError(403)
+                self.finish({"state": "stopped"})
+                return
+            if action == "checkpoint":
+                identifier = await run(operations.checkpoint, service, actor, lane="lifecycle")
+                await run(operations.require_allowed, service, actor)
+                self.finish({"checkpoint_id": identifier})
+                return
+            if action == "recover":
+                result = await run(operations.recover, service, actor, lane="lifecycle")
+                await run(operations.require_allowed, service, actor)
+                self.finish(result)
+                return
+            raise web.HTTPError(400)
         except (WorkspaceError, psycopg.Error):
             raise web.HTTPError(409, "Workspace operation denied or unresolved") from None
 
@@ -383,14 +374,11 @@ class ShareHandler(APIHandler):
     @needs_scope("read:users", post_filter=True)
     async def get(self, identifier):
         actor = WorkspaceHandler.actor(self)
-        with share_errors(403), broker().registry() as registry:
-            row = registry.db.execute(
-                "SELECT workspace_share_get(%s,%s,%s)", (broker().config.hub, actor, identifier)
-            ).fetchone()
-            registry.db.commit()
+        with share_errors(403):
+            body = await run(operations.share_get, broker(), actor, identifier)
         # Explicitly granted immutable source bytes; no foreign home or credentials.
         self.set_header("Content-Type", "application/json")
-        self.finish(bytes(row[0]))
+        self.finish(body)
 
     @needs_scope("servers", post_filter=True)
     async def post(self, identifier):
@@ -405,36 +393,11 @@ class ShareHandler(APIHandler):
             or not isinstance(body.get("checkpoint"), str)
         ):
             raise web.HTTPError(400)
-        from jobs.common.data_access.contracts import canonical_json
-        from jobs.common.workspaces.archive import valid_name
-
-        with share_errors(409), broker().registry() as registry:
-            data = json.loads(registry.payload(actor, body["checkpoint"]))
-            names = body["files"]
-            if (
-                not isinstance(names, list)
-                or not names
-                or len(names) > 100
-                or any(not isinstance(name, str) for name in names)
-                or len(set(names)) != len(names)
-            ):
-                raise web.HTTPError(400)
-            for name in names:
-                valid_name(name)
-            data["files"] = {name: data["files"][name] for name in names}
-            row = registry.db.execute(
-                "SELECT workspace_share_put(%s,%s,%s,%s,%s,%s)",
-                (
-                    broker().config.hub,
-                    actor,
-                    identifier,
-                    body["expected_version"],
-                    body["checkpoint"],
-                    canonical_json(data),
-                ),
-            ).fetchone()
-            registry.db.commit()
-        self.finish({"version": row[0]})
+        with share_errors(409):
+            version = await run(
+                operations.share_put, broker(), actor, identifier, body, lane="control"
+            )
+        self.finish({"version": version})
 
 
 @contextmanager
@@ -448,6 +411,7 @@ def share_errors(status):
 def configure(c, config: HubConfig, env=None):
     global BROKER
     values = dict(os.environ if env is None else env)
+    execution.configure(config)
     BROKER = Broker(config, values)
     c.JupyterHub.bind_url = f"http://127.0.0.1:{config.port}"
     address = BROKER.networks.hub_address()
@@ -550,6 +514,16 @@ async def stop_reconciled_user(proxy, user, spawner):
 
 
 class WorkspaceHub(JupyterHub):
+    async def cleanup(self):
+        try:
+            callback = self._periodic_callbacks.get("workspace")
+            if callback is not None:
+                callback.stop()
+            await execution.drain()
+            await super().cleanup()
+        finally:
+            execution.close()
+
     def init_handlers(self):
         super().init_handlers()
         if broker().config.dashboards:
@@ -576,24 +550,22 @@ class WorkspaceHub(JupyterHub):
 
         async def reconcile():
             try:
-                await asyncio.to_thread(broker().reconcile)
-                with broker().registry() as registry:
-                    live = {s["id"] for s in registry.sessions()}
+                services = [broker()]
+                await run(broker().reconcile, lane="control")
                 if broker().config.collaboration:
                     from jobs.common.collaboration.hub import collaboration, synchronize
 
-                    await asyncio.to_thread(collaboration().reconcile)
-                    synchronize(self.db, self.users)
-                    with collaboration().registry() as registry:
-                        live.update(s["id"] for s in registry.sessions())
+                    services.append(collaboration())
+                    await run(collaboration().reconcile, lane="lifecycle")
+                    await synchronize(self.db, self.users)
                 if broker().config.dashboards:
                     from jobs.common.dashboard.hub import dashboards
                     from jobs.common.dashboard.hub import synchronize as sync_apps
 
-                    await asyncio.to_thread(dashboards().reconcile)
+                    services.append(dashboards())
+                    await run(dashboards().reconcile, lane="lifecycle")
                     await sync_apps(self.db, self.users)
-                    with dashboards().registry() as registry:
-                        live.update(s["id"] for s in registry.sessions())
+                live = await run(operations.live_sessions, services)
                 # Keep each spawner/session generation paired with this native
                 # snapshot. Cleanup of another user yields; a newly admitted
                 # viewer must be evaluated against the next fresh snapshot.
@@ -611,7 +583,7 @@ class WorkspaceHub(JupyterHub):
                         and sid not in live
                     ):
                         await stop_reconciled_user(self.proxy, user, spawner)
-            except WorkspaceError:
+            except (WorkspaceError, psycopg.Error, web.HTTPError):
                 self.log.error("workspace reconciliation failed closed")
 
         callback = PeriodicCallback(reconcile, broker().config.reconcile_seconds * 1000)
