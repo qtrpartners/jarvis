@@ -10,6 +10,68 @@ from jobs.common.dashboard.parameters import schema, validate
 from jobs.common.dashboard.server import route_allowed, trusted_origin
 
 
+@pytest.mark.parametrize("outcome", [200, 403, 503])
+def test_proxy_authority_retries_only_capacity_with_fresh_native_checks(monkeypatch, outcome):
+    import json
+
+    from tornado.httpclient import HTTPClientError
+
+    from jobs.common.dashboard import server
+
+    binding = {"app": "demo", "viewer": "alice", "release": "a" * 32, "version": 1}
+    body = {"binding": binding, "account": "app_alice"}
+    monkeypatch.setattr(server, "settings", lambda: (body, {"session_id": "b" * 32}, None))
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://owned-hub.test/hub/api")
+    calls = []
+
+    class Client:
+        async def fetch(self, request):
+            calls.append(request)
+            code = 503 if len(calls) == 1 else outcome
+            if code != 200:
+                raise HTTPClientError(code)
+            return SimpleNamespace(body=json.dumps(binding | {"account": "app_alice"}).encode())
+
+    monkeypatch.setattr(server, "AsyncHTTPClient", Client)
+    if outcome == 200:
+        assert asyncio.run(server.authorize("synthetic", person="alice")) == binding | {
+            "account": "app_alice"
+        }
+    else:
+        with pytest.raises(web.HTTPError) as error:
+            asyncio.run(server.authorize("synthetic", person="alice"))
+        assert error.value.status_code == 403
+    assert len(calls) == (3 if outcome == 503 else 2)
+    assert all(r.method == "GET" and r.follow_redirects is False for r in calls)
+    assert all(0 < r.request_timeout <= 5 for r in calls)
+
+
+def test_proxy_capacity_retry_never_renews_its_original_authority_deadline(monkeypatch):
+    from tornado.httpclient import HTTPClientError
+
+    from jobs.common.dashboard import server
+
+    monkeypatch.setattr(
+        server,
+        "settings",
+        lambda: ({"binding": {"app": "demo", "viewer": "alice"}}, {"session_id": "b" * 32}, None),
+    )
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://owned-hub.test/hub/api")
+    clock, calls = [0.0], []
+    monkeypatch.setattr(server, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+
+    class Client:
+        async def fetch(self, request):
+            calls.append(request.request_timeout)
+            clock[0] += 3
+            raise HTTPClientError(503)
+
+    monkeypatch.setattr(server, "AsyncHTTPClient", Client)
+    with pytest.raises(web.HTTPError):
+        asyncio.run(server.authorize("synthetic", person="alice"))
+    assert calls == [5, 2]
+
+
 def test_native_request_check_is_shared_only_within_one_http_handler(monkeypatch):
     from jobs.common.dashboard import server
 

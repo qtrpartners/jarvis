@@ -1,7 +1,8 @@
 # Integrated team research delivery plan
 
 Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending
-source review and deployed qualification (2027-01-02); TEAM-003–008 planned.
+source review and deployed qualification (2027-01-02); TEAM-003 in progress;
+TEAM-004–008 planned.
 The [first project-hub slice](project-hub.md) adds an opt-in persisted project
 registry, authenticated read-only Hub/API, native dataset/personal checkpoint
 search and CLI. The [run/report extension](team001-run-report-verification.md)
@@ -31,6 +32,11 @@ evidence links and publication-compatible retention/complete study recovery.
 See the [local verification record](team002-verification.md). Review/merge and
 matching staging/client/full-environment recovery checks remain operating gates;
 TEAM-001 qualification is not a prerequisite for local TEAM-002 development.
+The [agent inspection slice](agent-connection.md) implements an opt-in synthetic-only
+Codex 0.180.0 / stdio adapter 1.0.0 connection with exact retained source/evidence,
+expiring grants and current native permission/disclosure checks. Its [verification
+record](team003-verification.md) bounds local results; editing, execution, durable
+runs and the Git/GitHub broker remain subsequent TEAM-003 milestones.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -128,7 +134,8 @@ they cannot grant permissions, change governance or authorize tool execution.
 ## Planned capabilities and dependencies
 
 TEAM-001 is **in progress**. TEAM-002 is **implemented locally**, with source
-review, CI and deployed acceptance pending. TEAM-003–008 remain **planned**.
+review, CI and deployed acceptance pending. TEAM-003 is **in progress**;
+TEAM-004–008 remain **planned**.
 The [verification record](team001-project-hub-verification.md) bounds the first
 slice and its evidence. Estimates are incremental person-hours for
 implementation, technical verification and documentation;
@@ -138,7 +145,7 @@ they are not observed durations or committed dates.
 |---|---|---:|
 | TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff, exact dashboard releases/native viewer, shared-notebook snapshots/inert source opening, retained source commits, reviewed runs/reports with exact HTML/PDF, explicitly registered completed-run manifests, installed setup context and bounded cross-Hub discovery. Remaining: source review and deployed login/proxy/supported-client/full backup-restore qualification on the user's existing development/staging Hub (URL/access pending). | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Implemented locally: [optional versioned research records](research-records.md), configurable fields/templates/statuses, exact evidence, current permissions, conflict/idempotency protection and complete study restore. Source review/deployed acceptance pending; estimate is original scope, not remaining hours. | 60–100 |
-| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
+| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | In progress — agent/workspace + security: [synthetic inspection connection](agent-connection.md) implemented locally; subsequent slices deliver notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
 | TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | 80–140 |
 | TEAM-006 / TEAM-001; REX-004/005 data/disclosure/retention controls | Research knowledge + data/security: authorized document/paper/note library, versioned extraction, search and citations, usable independently of studies or reviews | 80–140 |

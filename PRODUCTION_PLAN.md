@@ -1483,7 +1483,8 @@ one successful Linux build cannot close this mandatory full-completion gate.
 ### Phase 11 — Required integrated team research platform
 
 Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending source
-review and deployed qualification (2027-01-02); TEAM-003–008 planned.
+review and deployed qualification (2027-01-02); TEAM-003 in progress;
+TEAM-004–008 planned.
 The opt-in [project hub](docs/project-hub.md) adds native dataset/personal checkpoint
 discovery, own workspace state/checkpoint/notebook handoff and completed runs
 through reviewed publications with exact authorized HTML/PDF opening, plus exact
@@ -1501,6 +1502,11 @@ project/record/source checks, explicit sharing, conflict/idempotency protection,
 approved retention and complete study backup/restore. See its
 [verification record](docs/team002-verification.md); source review and matching
 staging/client/full-environment qualification remain required.
+TEAM-003 now supplies the [synthetic agent inspection slice](docs/agent-connection.md):
+selected local Codex CLI 0.180.0 / stdio adapter 1.0.0, exact retained workspace
+source/evidence, expiring grants and current native permission/disclosure checks.
+Notebook editing, execution, durable-run submission and the Git/GitHub broker
+remain subsequent milestones; live model access and deployed acceptance are pending.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept

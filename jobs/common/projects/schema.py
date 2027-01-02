@@ -5,6 +5,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from jobs.common.agents.models import (
+    AgentContext,
+    AgentGrant,
+    AgentMint,
+    AgentOptions,
+    AgentSource,
+    AgentSourceRequest,
+)
 from jobs.common.projects.models import (
     DashboardHandoff,
     ObjectPage,
@@ -28,7 +36,7 @@ from jobs.common.studies.models import (
 
 
 def contract() -> dict[str, Any]:
-    components = {}
+    components: dict[str, Any] = {}
     for model in (
         Projects,
         Page,
@@ -46,14 +54,29 @@ def contract() -> dict[str, Any]:
         TemplateChange,
         TemplatePage,
         TemplateReceipt,
+        AgentContext,
+        AgentGrant,
+        AgentMint,
+        AgentOptions,
+        AgentSource,
+        AgentSourceRequest,
     ):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
-        components.update(schema.pop("$defs", {}))
+        for name, definition in schema.pop("$defs", {}).items():
+            if name in components and components[name] != definition:
+                raise ValueError("conflicting published schema: " + name)
+            components[name] = definition
+        if model.__name__ in components and components[model.__name__] != schema:
+            raise ValueError("conflicting published schema: " + model.__name__)
         components[model.__name__] = schema
 
     def response(name):
         return {
-            "description": "Current authorized metadata; no data-read or execution capability",
+            "description": (
+                "Exact approved synthetic source view"
+                if name == "AgentSource"
+                else "Current authorized metadata; no data-read or execution capability"
+            ),
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/" + name}}},
         }
 
@@ -320,13 +343,112 @@ def contract() -> dict[str, Any]:
                 "413": {"description": "Bounded product-content payload exceeded"},
             },
         }
+    agent_root = "/hub/api/projects/{project}/agents"
+    human_security: list[dict[str, list[str]]] = [
+        {"hubToken": []},
+        {"hubCookie": []},
+        {"hubHostCookie": []},
+    ]
+    agent_errors = {
+        str(code): {"description": description}
+        for code, description in (
+            (400, "Invalid bounded request"),
+            (401, "Delegated bearer required"),
+            (403, "Current human scope/XSRF denied"),
+            (404, "Current exact agent context unavailable"),
+            (409, "Binding or issuance operation changed"),
+            (413, "Bounded payload/reply exceeded"),
+            (429, "Approved grant/call bound exhausted"),
+            (503, "Native authority unavailable"),
+        )
+    }
+    grant_id = parameter("identifier", "path", {"type": "string", "pattern": "^[0-9a-f]{32}$"})
+    paths[agent_root + "/options"] = {
+        "get": {
+            "parameters": [project],
+            "security": human_security,
+            "responses": {"200": response("AgentOptions"), **agent_errors},
+        }
+    }
+    paths[agent_root + "/grants/{identifier}"] = {
+        "post": {
+            "parameters": [project, grant_id],
+            "security": human_security,
+            "description": "Current individual servers scope/XSRF; "
+            "register a client-generated token hash.",
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/AgentMint",
+                        }
+                    }
+                },
+            },
+            "responses": {"201": response("AgentGrant"), **agent_errors},
+        }
+    }
+    paths[agent_root + "/grants/{identifier}/revoke"] = {
+        "post": {
+            "parameters": [project, grant_id],
+            "security": human_security,
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "maxProperties": 0,
+                        }
+                    }
+                },
+            },
+            "responses": {
+                "200": {"description": "Own grant revoked; no token renewal."},
+                **agent_errors,
+            },
+        }
+    }
+    for suffix, method, model_name, body_name in (
+        ("context", "get", "AgentContext", None),
+        ("source", "post", "AgentSource", "AgentSourceRequest"),
+        ("evidence", "post", "ObjectPage", "Evidence"),
+    ):
+        endpoint: dict[str, Any] = {
+            "security": [{"agentBearer": []}],
+            "description": "Stateless delegated read with current native authority. "
+            "No Hub cookie fallback. "
+            "Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+            "responses": {"200": response(model_name), **agent_errors},
+        }
+        if body_name:
+            endpoint["requestBody"] = {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/" + body_name},
+                    }
+                },
+            }
+        paths["/hub/api/agent/v1/" + suffix] = {method: endpoint}
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery and research records", "version": "1.6.0"},
+        "info": {
+            "title": "Jarvis projects, research records and agent capabilities",
+            "version": "1.7.0",
+        },
         "paths": paths,
         "components": {
             "schemas": components,
             "securitySchemes": {
+                "agentBearer": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "description": "Private expiring jarvis-agent-v1 credential. "
+                    "No Hub user-token authority.",
+                },
                 "hubToken": {
                     "type": "apiKey",
                     "in": "header",
