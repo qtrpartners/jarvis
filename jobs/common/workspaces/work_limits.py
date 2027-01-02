@@ -40,9 +40,21 @@ class Limited(Exception):
 
 
 class Quotas:
-    def __init__(self, principal: int, project: int, service: int, rate: float, *, clock=None):
+    def __init__(
+        self,
+        principal: int,
+        project: int,
+        service: int,
+        rate: float,
+        *,
+        clock=None,
+        burst_seconds=2,
+    ):
+        if not 0 < burst_seconds <= 8:
+            raise ValueError("invalid authority burst bound")
         self.limits = principal, project, service
         self.rates = rate, rate * 10, rate * 5
+        self.burst_seconds = burst_seconds
         self.active: Counter = Counter()
         self.buckets: dict[tuple, tuple[float, float, float]] = {}
         self.maximum = 1024
@@ -63,7 +75,10 @@ class Quotas:
         if len(self.buckets) + missing > self.maximum:
             # Never evict a live or depleted bucket to reset an attacker's rate.
             for key, (tokens, stamp, rate) in list(self.buckets.items()):
-                if not self.active[key] and tokens + (now - stamp) * rate >= rate * 2:
+                if (
+                    not self.active[key]
+                    and tokens + (now - stamp) * rate >= rate * self.burst_seconds
+                ):
                     del self.buckets[key]
             if len(self.buckets) + missing > self.maximum:
                 raise Limited("authority identity budget exhausted")
@@ -71,8 +86,8 @@ class Quotas:
         for key, count, rate in zip(keys, self.limits, self.rates, strict=True):
             if self.active[key] >= count:
                 raise Limited("authority concurrency limit exceeded")
-            tokens, stamp, _ = self.buckets.get(key, (rate * 2, now, rate))
-            tokens = min(rate * 2, tokens + (now - stamp) * rate)
+            tokens, stamp, _ = self.buckets.get(key, (rate * self.burst_seconds, now, rate))
+            tokens = min(rate * self.burst_seconds, tokens + (now - stamp) * rate)
             if tokens < 1:
                 raise Limited("authority request rate exceeded")
             updates.append((key, tokens - 1, rate))

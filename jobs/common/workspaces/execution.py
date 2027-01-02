@@ -264,11 +264,19 @@ async def run(function, *args, lane=None, timeout=None, **kwargs):
                 capacity = LIMITS[lane][0] + QUEUES[lane]
                 project, service, rate = max(project, capacity), max(service, capacity), rate * 4
             waiting = PRINCIPAL_QUEUE if lane in {"authority", "revalidate"} else 0
+            if lane == "revalidate":
+                waiting = max(waiting, 16)
             POOLS[lane] = Workers(
                 *LIMITS[lane],
                 lane,
                 queue=QUEUES[lane],
-                quotas=work_limits.Quotas(principal + waiting, project, service, rate),
+                quotas=work_limits.Quotas(
+                    principal + waiting,
+                    project,
+                    service,
+                    rate,
+                    burst_seconds=8 if lane == "revalidate" else 2,
+                ),
                 principal_workers=principal,
             )
         pool = POOLS[lane]

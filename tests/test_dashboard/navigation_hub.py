@@ -64,7 +64,23 @@ def main():
             counts[key] += 1
             if counts[key] <= 2:
                 state = " ".join(f"{k}={v}" for k, v in pool.snapshot().items())
-                print(f"WARNING authority_admission lane={lane} kind={key[1]} {state}", flush=True)
+                cause = {
+                    "authority concurrency limit exceeded": "concurrency",
+                    "authority request rate exceeded": "rate",
+                    "authority identity budget exhausted": "identity",
+                }.get(str(error), "capacity_or_deadline")
+                identity = kwargs.get("identity")
+                with pool.lock:
+                    scoped = (
+                        [pool.quotas.active.get(k, 0) for k in pool.quotas.keys(identity)]
+                        if pool.quotas and identity
+                        else []
+                    )
+                print(
+                    f"WARNING authority_admission lane={lane} kind={key[1]} cause={cause} "
+                    f"scoped_counts={scoped} {state}",
+                    flush=True,
+                )
             raise
 
     execution.Workers.run = authority

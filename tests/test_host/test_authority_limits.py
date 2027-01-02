@@ -148,18 +148,58 @@ def test_native_asset_revalidation_burst_is_bounded_and_preserves_peers():
             pool = execution.POOLS["revalidate"]
             assert not pool.quotas.active
             pool.quotas.buckets.clear()
-            pool.quotas.clock = lambda: 0
+            now = [0]
+            pool.quotas.clock = lambda: now[0]
             # Freeze refill time: native bundles exceed 130 assets, and every
             # request still performs fresh identity/native permission checks.
-            for _ in range(160):
+            for _ in range(640):
                 assert await execution.run(lambda: "fresh") == "fresh"
             with pytest.raises(HTTPError) as error:
                 await execution.run(lambda: "overflow")
+            assert error.value.status_code == 429
+            now[0] = 1
+            for _ in range(80):
+                assert await execution.run(lambda: "refilled") == "refilled"
+            with pytest.raises(HTTPError) as error:
+                await execution.run(lambda: "refill overflow")
             assert error.value.status_code == 429
             assert await execution.run(lambda: "stopped", lane="control") == "stopped"
         with execution.scope("peer", "dashboard", lane="revalidate"):
             assert await execution.run(lambda: "peer") == "peer"
         assert pool.snapshot()["admitted"] == 0 and not pool.quotas.active
+
+    asyncio.run(run())
+
+
+def test_revalidation_browser_waiters_are_finite_and_leave_peer_threads():
+    async def run():
+        release = threading.Event()
+
+        async def request():
+            with execution.scope("browser", "dashboard", lane="revalidate"):
+                return await execution.run(lambda: release.wait(2))
+
+        tasks = [asyncio.create_task(request()) for _ in range(18)]
+        try:
+            await until(
+                lambda: (
+                    "revalidate" in execution.POOLS
+                    and execution.POOLS["revalidate"].snapshot()["admitted"] == 18
+                    and execution.POOLS["revalidate"].snapshot()["running"] == 2
+                )
+            )
+            with execution.scope("browser", "dashboard", lane="revalidate"):
+                with pytest.raises(HTTPError) as error:
+                    await execution.run(lambda: "overflow")
+                assert error.value.status_code == 429
+            with execution.scope("peer", "dashboard", lane="revalidate"):
+                assert await asyncio.wait_for(execution.run(lambda: "peer"), 0.3) == "peer"
+            assert execution.POOLS["revalidate"].snapshot()["running"] == 2
+            release.set()
+            assert all(await asyncio.gather(*tasks))
+        finally:
+            release.set()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     asyncio.run(run())
 
@@ -181,14 +221,15 @@ def test_project_and_service_bounds_do_not_merge_unrelated_realms():
     assert not quota.active
 
 
-def test_rate_window_and_cardinality_do_not_reset_depleted_or_active_keys():
+@pytest.mark.parametrize("burst", [2, 8])
+def test_rate_window_and_cardinality_do_not_reset_depleted_or_active_keys(burst):
     now = [0.0]
-    quota = Quotas(2, 20, 20, 1, clock=lambda: now[0])
+    quota = Quotas(2, 20, 20, 1, clock=lambda: now[0], burst_seconds=burst)
     quota.maximum = 4
     alice = Identity("project", "hub", "alice", "dashboard")
     bob = Identity("project", "hub", "bob", "dashboard")
     charlie = Identity("project", "hub", "charlie", "dashboard")
-    for _ in range(2):
+    for _ in range(burst):
         quota.release(quota.admit(alice))
     with pytest.raises(Limited, match="rate"):
         quota.admit(alice)
@@ -196,7 +237,11 @@ def test_rate_window_and_cardinality_do_not_reset_depleted_or_active_keys():
     with pytest.raises(Limited, match="identity budget"):
         quota.admit(charlie)
     assert len(quota.buckets) == 4
-    now[0] = 3
+    if burst == 8:
+        now[0] = 3
+        with pytest.raises(Limited, match="identity budget"):
+            quota.admit(charlie)
+    now[0] = burst + 1
     c = quota.admit(charlie)
     assert quota.active[b[0]] == 1 and len(quota.buckets) <= quota.maximum
     quota.release(b)

@@ -110,8 +110,10 @@ does not use control capacity. A validated cleanup action routes its prerequisit
 native reads to control as well; it cannot be blocked behind ordinary reads.
 Internal reconciliation uses its own lane.
 
-Authority/revalidation defaults permit two native operations per principal and
-six additional waiting operations. Principal waiting happens asynchronously,
+Authority/revalidation defaults permit two native operations per principal.
+Authority allows six additional waiters; revalidation reserves sixteen for the
+browser's overlapping identity/permission/asset requests, capped at eighteen
+admitted operations per principal. Principal waiting happens asynchronously,
 without occupying another principal's native threads. All waiting operations
 also consume finite global, project and service admission. The project default
 is 16 admitted operations per ordinary lane and service default is 12.
@@ -123,9 +125,11 @@ services; a new token does not reset them.
 
 Per-lane token buckets default to 20 native operations/second per principal,
 200/project and 100/service, with a two-second burst. Revalidation uses four times
-these rates: 80/second per principal with a 160-operation burst for the frozen
-frontend's more than 130 assets, still with two native threads per principal and
-finite shared admission. Identity state is capped at 1,024 buckets per lane. Only fully replenished,
+these rates: 80/second per principal with an eight-second, 640-operation burst
+bucket. The frozen frontend's more than 130 assets can each require maintained
+identity refresh plus native permission checks. The burst does not increase the
+steady refill rate, two native threads per principal or finite shared admission.
+Identity state is capped at 1,024 buckets per lane. Only fully replenished,
 inactive buckets may be evicted; cardinality exhaustion rejects new keys rather
 than resetting a depleted or active principal's rate window. Dashboard cleanup
 polls retain the original deadline and fresh checks at a bounded 250 ms cadence.
@@ -178,11 +182,11 @@ restore state retain their existing reconciliation/incident procedures.
 ## Qualification and acceptance
 
 [Controlled local evidence](evidence/research/ss05-request-bounds-2027-01-02/local.json)
-binds all 69 final fault cases to exact source/test/schema/lock hashes on Python
+binds all 71 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-312 ms with event-loop heartbeat p95 6.3 ms; slow-sender maximum heartbeat was
-7.3 ms and real PostgreSQL heartbeat p95 was 8.0 ms. These are single synthetic
+307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+5.8 ms and real PostgreSQL heartbeat p95 was 7.8 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
