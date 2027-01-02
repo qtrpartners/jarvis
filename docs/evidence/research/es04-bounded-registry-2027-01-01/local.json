@@ -25,7 +25,7 @@
     "tests/test_dashboard/test_sync_projection.py": "55ccc2757b26d6ac0cb9226d612389a7ec46a863ec90bc75b96f4414c05e5d6d",
     "tests/test_host/test_registry_execution.py": "13e251d0193a341ad1eeca99ac9de53ddd9c660da4b5a473fefcf44c7fedbece",
     "tests/test_workspaces/conftest.py": "7f7fc7862e92162036660b4b9d0eb0db5c23d8c42526af0a447d48ff4905ca2a",
-    "tests/test_workspaces/test_execution.py": "6dae21b8c55d677c91c7b79b20b77a085ff7a5405fb9a225251036d216e71305",
+    "tests/test_workspaces/test_execution.py": "4de0168d8214cab4a3e682cfb9b8539f3257fb2d54effd265a449a7f31c1452b",
     "tests/test_workspaces/test_scopes.py": "b72f59a9cded62a2eff7fab6c12768385ef5fcde1c2d3e2aa67a114e9c61f07b",
     "uv.lock": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6"
   },
@@ -46,12 +46,12 @@
   "results": [
     {
       "observations": {
-        "event_loop_p95_seconds": 0.005739091098803328,
-        "native_pair_elapsed_seconds": 0.30220837500382913
+        "event_loop_p95_seconds": 0.0056913497966888825,
+        "native_pair_elapsed_seconds": 0.3055726250022417
       },
       "status": "passed",
       "test": "tests.test_host.test_registry_execution::test_slow_native_operations_overlap_while_the_event_loop_keeps_progressing",
-      "test_elapsed_seconds": 0.304
+      "test_elapsed_seconds": 0.308
     },
     {
       "observations": {},
@@ -63,13 +63,13 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_host.test_registry_execution::test_abandoned_request_holds_capacity_until_actual_worker_exit_and_discards_late_value[timeout]",
-      "test_elapsed_seconds": 0.088
+      "test_elapsed_seconds": 0.087
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_host.test_registry_execution::test_expired_queued_operation_never_starts_a_late_mutation",
-      "test_elapsed_seconds": 0.058
+      "test_elapsed_seconds": 0.057
     },
     {
       "observations": {},
@@ -98,59 +98,59 @@
     {
       "observations": {
         "connections_for_two_requests": 2.0,
-        "native_event_loop_p95_seconds": 0.0065244586494372925
+        "native_event_loop_p95_seconds": 0.006621708350940026
       },
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_native_handler_reads_overlap_and_own_every_connection_off_loop[postgresql]",
-      "test_elapsed_seconds": 0.959
+      "test_elapsed_seconds": 1.036
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_locked_authority_times_out_cleans_up_and_a_fresh_operation_recovers[postgresql]",
-      "test_elapsed_seconds": 0.813
+      "test_elapsed_seconds": 0.801
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_successful_intermediate_close_does_not_consume_the_finalization_reserve[postgresql]",
-      "test_elapsed_seconds": 1.653
+      "test_elapsed_seconds": 1.662
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_registry_guard_rejects_cross_thread_use_before_touching_or_closing_connection[postgresql]",
-      "test_elapsed_seconds": 0.558
+      "test_elapsed_seconds": 0.574
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_control_lane_can_revoke_during_slow_authority_and_new_reads_deny[postgresql]",
-      "test_elapsed_seconds": 0.88
+      "test_elapsed_seconds": 0.858
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_workspaces.test_execution::test_stop_does_not_retire_a_replacement_admitted_during_the_hub_await[postgresql]",
-      "test_elapsed_seconds": 0.54
+      "test_elapsed_seconds": 0.539
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_collaboration.test_execution::test_revoked_owner_cannot_complete_after_an_await_and_recovery_rechecks_native_state[postgresql]",
-      "test_elapsed_seconds": 0.74
+      "test_elapsed_seconds": 0.741
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_collaboration.test_execution::test_stale_completion_cannot_overwrite_a_newer_native_restore_generation[postgresql]",
-      "test_elapsed_seconds": 0.803
+      "test_elapsed_seconds": 0.806
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_collaboration.test_execution::test_cancelled_restore_keeps_capacity_and_native_generation_unready_until_recovery[postgresql]",
-      "test_elapsed_seconds": 0.74
+      "test_elapsed_seconds": 0.739
     },
     {
       "observations": {
@@ -159,13 +159,13 @@
       },
       "status": "passed",
       "test": "tests.test_collaboration.test_hub_execution::test_native_records_are_off_loop_but_hub_orm_projection_owns_its_thread_and_batches",
-      "test_elapsed_seconds": 0.245
+      "test_elapsed_seconds": 0.24
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_execution::test_status_rechecks_release_revision_after_readiness_await[False]",
-      "test_elapsed_seconds": 0.001
+      "test_elapsed_seconds": 0.002
     },
     {
       "observations": {},
@@ -177,7 +177,7 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_execution::test_viewer_rechecks_hub_scopes_on_the_loop_after_native_authority_returns",
-      "test_elapsed_seconds": 0.007
+      "test_elapsed_seconds": 0.006
     },
     {
       "observations": {},
@@ -189,37 +189,37 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_sync_projection::test_repeated_projection_retains_scoped_roles_and_applies_only_current_membership",
-      "test_elapsed_seconds": 0.095
+      "test_elapsed_seconds": 0.103
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[admin]",
-      "test_elapsed_seconds": 0.077
-    },
-    {
-      "observations": {},
-      "status": "passed",
-      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[group]",
       "test_elapsed_seconds": 0.074
     },
     {
       "observations": {},
       "status": "passed",
+      "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[group]",
+      "test_elapsed_seconds": 0.085
+    },
+    {
+      "observations": {},
+      "status": "passed",
       "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[role]",
-      "test_elapsed_seconds": 0.075
+      "test_elapsed_seconds": 0.072
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_sync_projection::test_projection_rejects_privilege_drift_without_committing_partial_revocation[group_role]",
-      "test_elapsed_seconds": 0.155
+      "test_elapsed_seconds": 0.074
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_dashboard.test_sync_projection::test_projection_restricts_widened_access_role_and_handles_missing_human",
-      "test_elapsed_seconds": 0.082
+      "test_elapsed_seconds": 0.168
     },
     {
       "observations": {},

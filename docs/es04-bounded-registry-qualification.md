@@ -119,8 +119,8 @@ existing Hub handler bodies. No production host/source account was accessed.
 [Controlled local observations](evidence/research/es04-bounded-registry-2027-01-01/local.json)
 retain exact runtime/test/lock hashes and all 36 passed final fault cases on
 PostgreSQL 16.16, with no skipped cells. In this run, two 300 ms worker operations
-completed together in 302 ms while heartbeat p95 was 5.7 ms. Real PostgreSQL
-authority stalls retained heartbeat p95 of 6.5 ms and used exactly two native
+completed together in 306 ms while heartbeat p95 was 5.7 ms. Real PostgreSQL
+authority stalls retained heartbeat p95 of 6.6 ms and used exactly two native
 connections for two status requests, each created/used/closed on its own thread.
 The warm real-ORM projection used 14 SELECTs for both 20 and 40 rooms, including
 maintained ORM health/eager-loading work; it did not grow per room. These are

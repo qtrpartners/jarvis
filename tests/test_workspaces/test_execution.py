@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from jobs.common.data_access import deadline
-from jobs.common.workspaces import execution, hub, operations
+from jobs.common.workspaces import execution, operations
 from jobs.common.workspaces.broker import Broker
 from jobs.common.workspaces.models import WorkspaceError
 from jobs.common.workspaces.store import Registry
@@ -24,9 +24,18 @@ def service(f):
     return value
 
 
+def hub_runtime():
+    pytest.importorskip("dockerspawner")
+    pytest.importorskip("oauthenticator")
+    from jobs.common.workspaces import hub
+
+    return hub
+
+
 def test_native_handler_reads_overlap_and_own_every_connection_off_loop(
     workspace, monkeypatch, record_property
 ):
+    hub = hub_runtime()
     f, records = workspace, []
     main = threading.get_ident()
     original_user, original_close = Registry.user, Registry.__exit__
@@ -201,6 +210,7 @@ def test_control_lane_can_revoke_during_slow_authority_and_new_reads_deny(worksp
 
 
 def test_stop_does_not_retire_a_replacement_admitted_during_the_hub_await(workspace, monkeypatch):
+    hub = hub_runtime()
     native = service(workspace)
     with native.registry() as registry:
         old = registry.claim("alice")
