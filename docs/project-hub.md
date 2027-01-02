@@ -1,13 +1,14 @@
-# Project discovery, workspaces, dashboards and reviewed reports: TEAM-001
+# Project discovery and exact native references: TEAM-001
 
 This opt-in Hub feature lists the current user's registered project, searches
-authorized dataset, personal workspace/checkpoint, dashboard and reviewed run/report references,
+authorized dataset, personal workspace/checkpoint, dashboard, shared notebook,
+retained source commit and reviewed run/report references,
 and opens exact metadata versions and immutable report HTML/PDF. It uses the
 existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-cross-Hub aggregation, general run history and document/repository
-adapters and production qualification remain planned.
+cross-Hub aggregation, general run history, installed setup context and production
+qualification remain planned.
 
 ## Researcher use
 
@@ -24,6 +25,16 @@ Select the dashboard kind to find currently authorized active releases. Details
 show the exact release ID/digest, deployment generation, recorded viewer state
 and approved data disclosure. **Open exact dashboard** rechecks current access
 and opens the existing viewer; its explicit POST retains native startup controls.
+Choose **document** to find the latest recorded shared-notebook source snapshot.
+Details show the exact snapshot/digest, restore epoch and current view/edit mode.
+**Open exact source snapshot** opens inert notebook JSON text with outputs removed;
+it needs only current view rights and starts no editor or kernel. A notebook
+without a snapshot is absent from this slice. The recorded snapshot remains
+discoverable after its payload is purged, but inspection/open returns unavailable.
+Choose **repository** to find retained research source commits. Inspection verifies
+the retained report/source closure and shows its exact commit/tree hash plus the
+matching run/report references. The approved project repository name is metadata;
+this slice makes no external Git request and grants no Git hosting access.
 Use the existing governed data client or workspace recovery workflow to read
 datasets or recover source. A project grant supplies no dataset, peer checkpoint
 or publication access.
@@ -55,6 +66,11 @@ ctl projects open-workspace example_research YOUR_USERNAME APPROVED_BINDING_VERS
 ctl projects search example_research demo --kind dashboard
 ctl projects inspect example_research dashboard RELEASE_ID EXACT_REFERENCE_VERSION
 ctl projects open-dashboard example_research RELEASE_ID EXACT_REFERENCE_VERSION --no-browser
+ctl projects search example_research study --kind document
+ctl projects inspect example_research document SNAPSHOT_ID EXACT_REFERENCE_VERSION
+ctl projects open-document example_research SNAPSHOT_ID EXACT_REFERENCE_VERSION --no-browser
+ctl projects search example_research COMMIT --kind repository
+ctl projects inspect example_research repository PUBLICATION_ID EXACT_BUNDLE_VERSION
 ctl projects search example_research COMPLETED_RUN_ID
 ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
 ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
@@ -75,10 +91,12 @@ published [OpenAPI 3.1 contract](../config/projects/api.v1.json):
 | Exact verified report bytes | `GET /hub/api/projects/{project}/reports/{identifier}/{format}?version=DIGEST`, format `html` or `pdf` |
 | Guarded owned notebook handoff | `GET /hub/api/projects/{project}/workspaces/{username}/open?version=DIGEST` |
 | Guarded exact dashboard handoff | `GET /hub/api/projects/{project}/dashboards/{release}/open?version=DIGEST` |
+| Exact inert shared notebook source | `GET /hub/api/projects/{project}/documents/{snapshot}/source?version=DIGEST` |
 
-The contract revision is 1.3.0; kinds are `dataset`, `checkpoint`, `workspace`,
-`run`, `report` and `dashboard`. Object responses include current authorized `related`
-references and optional `workspace` or `dashboard` metadata. Use a
+The contract revision is 1.4.0; kinds are `dataset`, `checkpoint`, `workspace`,
+`run`, `report`, `dashboard`, `document` and `repository`. Object responses include
+current authorized `related` references and optional `workspace`, `dashboard`,
+`document` or `repository` metadata. Use a
 matching Jarvis client/schema for these additions. Browser report URLs use the
 same path under `/hub/projects` and authenticate through the existing Hub session.
 `open-report` authorizes the exact reference before printing/opening its
@@ -117,6 +135,27 @@ a replaced session cannot serve the old viewer's paths. Session IDs are context,
 not bearer capabilities, and are omitted from project discovery. Existing per-request
 and socket authorization remains required. Viewer state is recorded native state,
 not a readiness probe; project reads start no backend. Delivered copies cannot be recalled.
+
+Document discovery requires enabled native collaboration support, current native
+actor/owner/grants, a ready document and the current restore epoch. Versions bind
+the native document/policy, snapshot identity and source digest. Exact older
+snapshots are looked up directly, independently of the recent search window.
+Restoring disables discovery/opening; a completed restore changes the epoch and
+invalidates previous context links. The current native grant is rechecked after
+source integrity/canonicalization and before response. Missing/corrupt source has
+no newer-snapshot fallback. Preview uses private plain text, `nosniff` and a sandbox
+policy; scripts, outputs and metadata do not execute. `open-document` validates
+the exact metadata response and opens the guarded project source URL, where the
+browser authenticates and rechecks current rights.
+
+Repository reference IDs are retained report publication IDs and their versions
+are exact bundle digests. The individually authorized publication metadata supplies
+commit/tree identities; opening verifies them against the complete retained source
+closure and manifest. There is no source archive download or external repository
+opening in this slice. Publication/source-disclosure revoke, expiry or purge hides
+these references and denies old links. Search scans at most 101 matching retained
+commits and 101 authorized latest notebook snapshots; native view authority supplies
+no right to read another user's private notebook home or execution outputs.
 
 Workspace references cover the current user's single private managed workspace
 in this Hub/project. Project membership, operator status and shared-source grants
@@ -222,6 +261,10 @@ The dashboard extension also adds no migration/grant. It requires enabled native
 dashboard authority and **matched Hub and dashboard runtime artifacts** containing
 the session-prefix routing changes. Roll them out together under the existing
 dashboard qualification procedure; do not mix an updated Hub with an older runtime.
+Shared notebook references use existing collaboration controller reads/functions
+and forced row security; retained commits reuse the individual publication role.
+These adapters add no migrations or grants. Document-only queries remain independent
+of publication credentials and do not require collaboration edit permission.
 
 After provisioning, set `"project_hub": true` in the existing approved `HubConfig`
 and restart the Hub through its normal rollout procedure. The flag defaults to
@@ -235,6 +278,7 @@ The [foundation verification record](team001-project-hub-verification.md) and
 [run/report verification record](team001-run-report-verification.md)
 and [workspace verification record](team001-workspace-verification.md)
 and [dashboard verification record](team001-dashboard-verification.md)
+and [document/source verification record](team001-document-source-verification.md)
 state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.

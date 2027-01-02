@@ -296,3 +296,40 @@ def test_cli_rejects_dashboard_handoff_substitution(monkeypatch, field, value):
         projects.app, ["open-dashboard", "test_project", "a" * 32, "b" * 64]
     )
     assert result.exit_code != 0 and not calls and "https://" not in result.stdout
+
+
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_cli_document_opens_only_a_matching_guarded_source_link(monkeypatch, mismatch):
+    from jobs.common.projects.models import DocumentSnapshot, ObjectPage
+
+    calls = []
+    reference = Reference(
+        kind="document", id="a" * 32, version="b" * 64, title="study.ipynb", state="registered"
+    )
+    response = ObjectPage(
+        project=example(),
+        object=reference,
+        document=DocumentSnapshot(
+            document="study",
+            snapshot=("c" if mismatch else "a") * 32,
+            sha256="d" * 64,
+            epoch=1,
+            filename="study.ipynb",
+            mode="view",
+        ),
+    ).model_dump(mode="json")
+    monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
+    monkeypatch.setattr(projects, "request", lambda *args: calls.append(args) or response)
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
+    result = CliRunner().invoke(projects.app, ["open-document", "test_project", "a" * 32, "b" * 64])
+    if mismatch:
+        assert result.exit_code != 0 and len(calls) == 1
+    else:
+        assert result.exit_code == 0
+        url = (
+            "https://hub.example.com/hub/projects/test_project/documents/"
+            + "a" * 32
+            + "/source?version="
+            + "b" * 64
+        )
+        assert calls[1] == url and json.loads(result.stdout) == {"url": url}

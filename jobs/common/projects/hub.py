@@ -132,6 +132,17 @@ def dashboard_location(project, reference):
     )
 
 
+def document_location(project, reference):
+    return (
+        "/hub/projects/"
+        + quote(project.id, safe="")
+        + "/documents/"
+        + quote(reference.id, safe="")
+        + "/source?"
+        + urlencode({"version": reference.version})
+    )
+
+
 def page_html(value, nonce, query="", kind=None):
     escape = html.escape
     body = '<header><a href="/hub/projects">Jarvis projects</a></header>'
@@ -176,7 +187,7 @@ def page_html(value, nonce, query="", kind=None):
                 '<form method="get" action="'
                 + escape(location(project), quote=True)
                 + '"><label for="q">Find datasets, workspaces, checkpoints, runs, reports'
-                + " or dashboards</label>"
+                + ", dashboards, documents or source commits</label>"
                 + '<div><input id="q" name="q" maxlength="200" value="'
                 + escape(query, quote=True)
                 + '"><label for="kind">Type</label><select id="kind" name="kind">'
@@ -194,6 +205,8 @@ def page_html(value, nonce, query="", kind=None):
                         "run",
                         "report",
                         "dashboard",
+                        "document",
+                        "repository",
                     )
                 )
                 + '</select><button type="submit">Search</button></div></form>'
@@ -266,6 +279,37 @@ def page_html(value, nonce, query="", kind=None):
                     + '<p><a href="'
                     + escape(dashboard_location(project, reference), quote=True)
                     + '">Open exact dashboard</a></p></section>'
+                )
+            if value.document is not None:
+                document = value.document
+                body += (
+                    "<section><h2>Shared notebook</h2><p>Document: "
+                    + escape(document.document)
+                    + " · Snapshot: "
+                    + escape(document.snapshot)
+                    + " · Epoch: "
+                    + str(document.epoch)
+                    + " · Current access: "
+                    + escape(document.mode)
+                    + "</p><p>Source SHA-256: <code>"
+                    + escape(document.sha256)
+                    + '</code></p><p><a href="'
+                    + escape(document_location(project, reference), quote=True)
+                    + '">Open exact source snapshot</a></p>'
+                    + "<p>Source opens as inert text; no editor or kernel starts.</p></section>"
+                )
+            if value.repository is not None:
+                source = value.repository
+                body += (
+                    "<section><h2>Retained research source</h2><p>Commit: <code>"
+                    + escape(source.commit)
+                    + "</code></p><p>Code tree hash: <code>"
+                    + escape(source.code_tree_hash)
+                    + "</code></p>"
+                    + "<p>Verified against the retained report and source closure. "
+                    + "The project repository name is operator metadata; "
+                    + "Git hosting access and remote commit availability "
+                    + "are not checked.</p></section>"
                 )
             if value.workspace is not None:
                 snapshot = value.workspace
@@ -489,14 +533,46 @@ class DashboardOpenPage(ProjectPage):
         self.redirect(value.url, status=302)
 
 
+async def document_source(handler, identifier, snapshot):
+    value = await read(
+        service().document_source,
+        actor(handler),
+        identifier,
+        snapshot,
+        handler.get_query_argument("version"),
+    )
+    handler.set_header("Content-Type", value.media_type)
+    handler.set_header(
+        "Content-Security-Policy", "sandbox; default-src 'none'; frame-ancestors 'none'"
+    )
+    handler.set_header("Content-Disposition", 'inline; filename="' + value.filename + '.txt"')
+    handler.set_header("X-Jarvis-Document-Version", value.version)
+    handler.set_header("X-Jarvis-Document-SHA256", value.sha256)
+    handler.finish(value.body)
+
+
+class DocumentSourceAPI(ProjectAPI):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier, snapshot):
+        await document_source(self, identifier, snapshot)
+
+
+class DocumentSourcePage(ProjectPage):
+    @web.authenticated
+    async def get(self, identifier, snapshot):
+        await document_source(self, identifier, snapshot)
+
+
 def routes():
     project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
     reference = (
-        r"/(dataset|checkpoint|run|report|workspace|dashboard)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+        r"/(dataset|checkpoint|run|report|workspace|dashboard|document|repository)"
+        r"/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
     )
     report = r"/reports/([0-9a-f]{32})/(html|pdf)"
     workspace = r"/workspaces/([a-z][a-z0-9_]{0,62})/open"
     dashboard = r"/dashboards/([0-9a-f]{32})/open"
+    document = r"/documents/([0-9a-f]{32})/source"
     return [
         (r"/api/projects", ProjectAPI),
         (r"/api/projects/" + project, ProjectAPI),
@@ -510,4 +586,6 @@ def routes():
         (r"/projects/" + project + workspace, WorkspaceOpenPage),
         (r"/api/projects/" + project + dashboard, DashboardOpenAPI),
         (r"/projects/" + project + dashboard, DashboardOpenPage),
+        (r"/api/projects/" + project + document, DocumentSourceAPI),
+        (r"/projects/" + project + document, DocumentSourcePage),
     ]

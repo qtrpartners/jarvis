@@ -258,4 +258,4 @@ def test_hub_adds_project_routes_only_when_enabled(workspace, monkeypatch):
     hub.configure(
         c, workspace["config"].model_copy(update={"project_hub": True}), workspace["controller_env"]
     )
-    assert sum("projects" in route for route, _ in c.JupyterHub.extra_handlers) == 12
+    assert sum("projects" in route for route, _ in c.JupyterHub.extra_handlers) == 14

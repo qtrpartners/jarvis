@@ -41,7 +41,16 @@ def contract() -> dict[str, Any]:
             "query",
             {
                 "type": "string",
-                "enum": ["dataset", "checkpoint", "workspace", "run", "report", "dashboard"],
+                "enum": [
+                    "dataset",
+                    "checkpoint",
+                    "workspace",
+                    "run",
+                    "report",
+                    "dashboard",
+                    "document",
+                    "repository",
+                ],
             },
             False,
         ),
@@ -67,6 +76,8 @@ def contract() -> dict[str, Any]:
                             "report",
                             "workspace",
                             "dashboard",
+                            "document",
+                            "repository",
                         ],
                     },
                 ),
@@ -159,9 +170,30 @@ def contract() -> dict[str, Any]:
             },
         }
     }
+    paths["/hub/api/projects/{project}/documents/{snapshot}/source"] = {
+        "get": {
+            "parameters": [
+                project,
+                parameter("snapshot", "path", {"type": "string", "pattern": "^[0-9a-f]{32}$"}),
+                parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
+            ],
+            "security": [{"hubToken": []}, {"hubCookie": []}, {"hubHostCookie": []}],
+            "responses": {
+                **{
+                    code: value
+                    for code, value in paths["/hub/api/projects"]["get"]["responses"].items()
+                    if code != "200"
+                },
+                "200": {
+                    "description": "Exact sanitized shared notebook source; inert private text",
+                    "content": {"text/plain": {"schema": {"type": "string"}}},
+                },
+            },
+        }
+    }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.3.0"},
+        "info": {"title": "Jarvis project discovery", "version": "1.4.0"},
         "paths": paths,
         "components": {
             "schemas": components,

@@ -18,6 +18,7 @@ from jobs.common.projects.models import (
     Digest,
     Kind,
     ObjectID,
+    ObjectPage,
     ProjectError,
     ReportFormat,
     Search,
@@ -162,6 +163,37 @@ def open_report(
         + "/"
         + format
         + "?"
+        + urlencode({"version": version})
+    )
+    if not no_browser:
+        webbrowser.open(url)
+    typer.echo(json.dumps({"url": url}, sort_keys=True))
+
+
+@app.command("open-document")
+def open_document(project: str, snapshot: str, version: str, no_browser: bool = False):
+    TypeAdapter(ObjectID).validate_python(snapshot)
+    TypeAdapter(Digest).validate_python(version)
+    endpoint = path(project) + "/objects/document/" + quote(snapshot, safe="")
+    value = ObjectPage.model_validate(
+        request("GET", endpoint + "?" + urlencode({"version": version}))
+    )
+    if (
+        value.project.id != project
+        or value.object.kind != "document"
+        or value.object.id != snapshot
+        or value.object.version != version
+        or value.document is None
+        or value.document.snapshot != snapshot
+    ):
+        raise ProjectError("Document snapshot unavailable")
+    url = (
+        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        + "/hub/"
+        + path(project)
+        + "/documents/"
+        + quote(snapshot, safe="")
+        + "/source?"
         + urlencode({"version": version})
     )
     if not no_browser:

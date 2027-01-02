@@ -11,6 +11,7 @@ from pydantic import TypeAdapter
 from jobs.common.data_access.models import Name
 from jobs.common.projects.admin import TABLES
 from jobs.common.projects.dashboards import Dashboards, viewer_path
+from jobs.common.projects.documents import Documents
 from jobs.common.projects.models import (
     DashboardHandoff,
     Digest,
@@ -180,9 +181,15 @@ class Service:
                     if selected.kind:
                         references = [r for r in references if r.kind == selected.kind]
                 published = []
-                if selected.kind is None or selected.kind in {"run", "report"}:
+                sources = []
+                if selected.kind in {None, "run", "report", "repository"}:
                     with Publications(self.config, user, self.env) as publications:
-                        published = publications.candidates(selected.q)
+                        if selected.kind in {None, "run", "report"}:
+                            published = publications.candidates(selected.q)
+                        if selected.kind in {None, "repository"}:
+                            sources = publications.sources(
+                                selected.q, repository=project.repository
+                            )
                 seen = set()
                 for record in published:
                     for reference in (record.run, record.report):
@@ -195,6 +202,10 @@ class Service:
                 if self.config.dashboards and selected.kind in {None, "dashboard"}:
                     with Dashboards(self.config, self.env, actor) as dashboards:
                         references.extend(d.reference for d in dashboards.candidates(selected.q))
+                if self.config.collaboration and selected.kind in {None, "document"}:
+                    with Documents(self.config, self.env, actor) as documents:
+                        references.extend(d.reference for d in documents.candidates(selected.q))
+                references.extend(s.reference for s in sources)
                 self._project(registry, actor, identifier)
                 return Page(
                     project=project,
@@ -215,6 +226,42 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
+                if kind == "document":
+                    if not self.config.collaboration:
+                        raise ProjectUnavailable("Document unavailable")
+                    with Documents(self.config, self.env, actor) as documents:
+                        records = documents.candidates(identifier=object_id)
+                        if not records or records[0].reference.version != version:
+                            raise ProjectUnavailable("Document snapshot unavailable")
+                        selected = records[0]
+                        documents.verified(selected)
+                        self._project(registry, actor, identifier)
+                        documents.check(selected)
+                    return ObjectPage(
+                        project=project, object=selected.reference, document=selected.snapshot
+                    )
+                if kind == "repository":
+                    with Publications(self.config, user, self.env) as publications:
+                        sources = publications.sources(
+                            identifier=object_id, version=version, repository=project.repository
+                        )
+                        if not sources:
+                            raise ProjectUnavailable("Retained source unavailable")
+                        source = sources[0]
+                        publications.verified_source(source)
+                        related = publications.candidates(
+                            kind="report", identifier=object_id, version=version
+                        )
+                        if not related:
+                            raise ProjectUnavailable("Retained source unavailable")
+                        self._project(registry, actor, identifier)
+                        publications.check(object_id, version)
+                    return ObjectPage(
+                        project=project,
+                        object=source.reference,
+                        repository=source.snapshot,
+                        related=(related[0].run, related[0].report),
+                    )
                 if kind == "dashboard":
                     if not self.config.dashboards:
                         raise ProjectUnavailable("Dashboard unavailable")
@@ -321,6 +368,27 @@ class Service:
                     self._project(registry, actor, identifier)
                     publications.check(report_id, version)
                 return artifact
+        except ProjectUnavailable:
+            raise
+        except Exception:
+            raise ProjectError("project registry unavailable") from None
+
+    def document_source(self, actor: str, identifier: str, snapshot: str, version: str):
+        TypeAdapter(ObjectID).validate_python(snapshot)
+        TypeAdapter(Digest).validate_python(version)
+        try:
+            with Registry(self.config, self.env) as registry:
+                self._project(registry, actor, identifier)
+                if not self.config.collaboration:
+                    raise ProjectUnavailable("Document unavailable")
+                with Documents(self.config, self.env, actor) as documents:
+                    records = documents.candidates(identifier=snapshot)
+                    if not records or records[0].reference.version != version:
+                        raise ProjectUnavailable("Document snapshot unavailable")
+                    artifact = documents.verified(records[0])
+                    self._project(registry, actor, identifier)
+                    documents.check(records[0])
+                    return artifact
         except ProjectUnavailable:
             raise
         except Exception:

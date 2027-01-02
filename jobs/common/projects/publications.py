@@ -9,7 +9,13 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from jobs.common.cloud import fetch_secret
-from jobs.common.projects.models import ProjectError, ProjectUnavailable, Reference, ReportFormat
+from jobs.common.projects.models import (
+    ProjectError,
+    ProjectUnavailable,
+    Reference,
+    ReportFormat,
+    RepositorySnapshot,
+)
 from jobs.common.research.publication_store import PublicationStore
 from jobs.common.research.report_renderer import verify_bundle
 from jobs.common.research.source_archive import decode
@@ -28,6 +34,12 @@ class Artifact:
 class Published:
     report: Reference
     run: Reference
+
+
+@dataclass(frozen=True)
+class Source:
+    reference: Reference
+    snapshot: RepositorySnapshot
 
 
 class Publications:
@@ -136,6 +148,61 @@ class Publications:
         )
         if row is None:
             raise ProjectUnavailable("project reference unavailable")
+
+    def sources(self, query="", identifier=None, version=None, repository=None):
+        self.store.controls.check_identity()
+        rows = self.store.connection.execute(
+            "SELECT id,sha256,left(metadata#>>'{manifest,code,code_commit}',65),"
+            "left(metadata#>>'{manifest,code,code_tree_hash}',65),"
+            "left(metadata#>>'{manifest,request,run_id}',33) "
+            "FROM publication_record WHERE kind='report' AND payload IS NOT NULL "
+            "AND environment=%s AND project=%s "
+            "AND (expires_at IS NULL OR expires_at>clock_timestamp()) "
+            "AND (%s::text IS NULL OR id=%s) AND (%s::text IS NULL OR sha256=%s) "
+            "AND strpos(lower(coalesce(metadata#>>'{manifest,code,code_commit}','')||' '||"
+            "coalesce(metadata#>>'{spec,title}','')||' '||%s),lower(%s))>0 "
+            "ORDER BY created_at DESC,id LIMIT 101",
+            (
+                self.config.environment,
+                self.config.project,
+                identifier,
+                identifier,
+                version,
+                version,
+                repository or "",
+                query,
+            ),
+        ).fetchall()
+        self.store.connection.commit()
+        results = []
+        for report, digest, commit, tree, run in rows:
+            snapshot = RepositorySnapshot(
+                commit=commit, code_tree_hash=tree, report=report, run=run, repository=repository
+            )
+            results.append(
+                Source(
+                    Reference(
+                        kind="repository",
+                        id=report,
+                        version=digest,
+                        title="Retained source commit " + snapshot.commit[:12],
+                        description=(repository + " · " if repository else "") + snapshot.commit,
+                        state="retained",
+                    ),
+                    snapshot,
+                )
+            )
+        return results
+
+    def verified_source(self, selected):
+        draft, _ = self.verified(selected.reference.id, selected.reference.version)
+        if (
+            draft.manifest.code.code_commit != selected.snapshot.commit
+            or draft.manifest.code.code_tree_hash != selected.snapshot.code_tree_hash
+            or draft.manifest.request.run_id != selected.snapshot.run
+        ):
+            raise ProjectError("Retained source metadata unavailable")
+        self.check(selected.reference.id, selected.reference.version)
 
     def verified(self, identifier, version):
         row = self.store._call(

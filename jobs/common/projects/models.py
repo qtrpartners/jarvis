@@ -10,7 +10,9 @@ from jobs.common.data_access.models import Model, Name
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=1, le=9007199254740991)]
-Kind = Literal["dataset", "checkpoint", "run", "report", "workspace", "dashboard"]
+Kind = Literal[
+    "dataset", "checkpoint", "run", "report", "workspace", "dashboard", "document", "repository"
+]
 ReportFormat = Literal["html", "pdf"]
 ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
 Username = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")]
@@ -111,6 +113,25 @@ class Projects(Model):
     items: tuple[Project, ...] = Field(max_length=100)
 
 
+class DocumentSnapshot(Model):
+    document: str = Field(pattern=r"^[a-z][a-z0-9_]{0,47}$")
+    snapshot: str = Field(pattern=r"^[0-9a-f]{32}$")
+    sha256: Digest
+    epoch: Version
+    filename: str = Field(pattern=r"^[a-z][a-z0-9_]{0,47}\.ipynb$")
+    mode: Literal["view", "edit"]
+
+
+class RepositorySnapshot(Model):
+    commit: str = Field(pattern=r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+    code_tree_hash: Digest
+    report: str = Field(pattern=r"^[0-9a-f]{32}$")
+    run: str = Field(pattern=r"^[0-9a-f]{32}$")
+    repository: str | None = Field(
+        default=None, pattern=r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+    )
+
+
 class Page(Model):
     schema_version: Literal[1] = 1
     project: Project
@@ -125,6 +146,8 @@ class ObjectPage(Model):
     related: tuple[Reference, ...] = Field(default=(), max_length=100)
     workspace: WorkspaceSnapshot | None = None
     dashboard: DashboardSnapshot | None = None
+    document: DocumentSnapshot | None = None
+    repository: RepositorySnapshot | None = None
 
 
 class WorkspaceHandoff(Model):
