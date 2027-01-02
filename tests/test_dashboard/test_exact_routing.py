@@ -20,6 +20,17 @@ def test_native_browser_wait_observes_exact_session_routes_and_rejects_invalid_v
         assert not dashboard_or_consent(origin + suffix)
 
 
+def test_native_load_timings_match_exact_session_widget_requests():
+    from tests.test_dashboard.load_browser import widget_request
+
+    base = "/user/owned_viewer/dashboard/"
+    endpoint = "api/kernel/set_ui_element_value"
+    assert widget_request(base + endpoint)
+    assert widget_request(base + "sessions/" + "a" * 32 + "/" + endpoint)
+    assert not widget_request(base + "sessions/invalid/" + endpoint)
+    assert not widget_request(base + "sessions/" + "a" * 32 + "/api/query")
+
+
 def test_release_pin_requires_a_complete_bounded_tuple():
     values = {"release": "a" * 32, "generation": "1", "sha256": "b" * 64}
     request = SimpleNamespace(get_query_argument=lambda key, default=None: values.get(key, default))
