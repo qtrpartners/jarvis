@@ -146,3 +146,32 @@ def test_capacity_retry_never_renews_the_original_permission_deadline(monkeypatc
     ):
         runtime.permission("query_started", "c" * 32, client=client, deadline_at=10.05)
     assert len(calls) == 1 and calls[0] <= 0.051
+
+
+def test_query_authority_io_uses_the_existing_total_budget_not_a_shorter_transport_cutoff(
+    monkeypatch,
+):
+    from jobs.common.dashboard import runtime
+
+    binding = {"app": "demo"}
+    monkeypatch.setattr(
+        runtime,
+        "settings",
+        lambda: ({"binding": binding, "account": "app_alice"}, {"session_id": "b" * 32}, None),
+    )
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://owned-hub.test/hub/api")
+    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "synthetic-only")
+    reads = []
+
+    def response(request):
+        reads.append(request.extensions["timeout"]["read"])
+        return httpx.Response(200, json=binding | {"account": "app_alice"})
+
+    with httpx.Client(transport=httpx.MockTransport(response)) as client:
+        runtime.permission(
+            "query_finished", "c" * 32, client=client, deadline_at=time.monotonic() + 20
+        )
+        runtime.permission(
+            "query_finished", "d" * 32, client=client, deadline_at=time.monotonic() + 0.05
+        )
+    assert reads[0] == 5 and 0 < reads[1] <= 0.05
