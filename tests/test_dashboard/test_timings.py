@@ -6,6 +6,23 @@ from jobs.common.dashboard import timings
 from tests.test_dashboard.load_diagnostics import server_timing
 
 
+def test_failure_diagnostics_are_bounded_classifications_without_error_or_query_text(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "failures.json"
+    monkeypatch.setattr(timings, "FAILURE_FILE", path)
+    log = timings.TimingLog()
+    for index in range(100):
+        log.failure(f"{index:032x}", "start_authority", "ReadTimeout", 0.5)
+    values = json.loads(path.read_bytes())
+    assert len(values) == 64 and path.stat().st_mode & 0o077 == 0
+    assert all(set(v) == {"id", "phase", "kind", "seconds"} for v in values)
+    before = path.read_bytes()
+    log.failure("a" * 32, "private_query_canary", "ReadTimeout", 0.1)
+    log.failure("a" * 32, "evaluation", "private_exception_canary", 0.1)
+    assert path.read_bytes() == before
+
+
 def test_diagnostic_samples_are_bounded_and_reject_values_or_invalid_identity(
     tmp_path, monkeypatch
 ):
