@@ -781,7 +781,8 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
                     sources.update(
                         ":".join(match)
                         for match in re.findall(
-                            r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+) at=([\w-]+\.py):(\d+)",
+                            r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+) "
+                            r"at=([\w-]+\.py):(\d+)",
                             text,
                         )
                     )
