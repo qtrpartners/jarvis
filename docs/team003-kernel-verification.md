@@ -77,3 +77,10 @@ root Linux driver and the declared four-container/4 GB budget. No model, cloud o
 GitHub effect was used. Every kernel specimen was removed in test finalization;
 the driver/databases still require cleanup at task completion. These tests do
 not qualify deployed authentication/proxy behavior or full environment restore.
+
+Hosted follow-up: the standalone UID test cannot execute a Python installed below
+the CI runner's private home. Keep that directory private and run the same
+time/output-bound cases inside the immutable runtime Docker fixture instead.
+The editing job retains its actual ext4 tests; kernel execution, cancellation and
+output suppression use the dedicated runtime job. No assertion or bound is
+relaxed, and the private host Python path is never made public.

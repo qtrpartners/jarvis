@@ -43,9 +43,17 @@ while True:time.sleep(1)
 
 
 @pytest.mark.parametrize(
-    "agents", [{"code": "import time\ntime.sleep(0.8)\nanswer = 42\n"}], indirect=True
+    "agents,case",
+    [
+        ({"code": "import time\ntime.sleep(0.8)\nanswer = 42\n"}, case)
+        for case in ("success", "changed_source", "lost_reply", "revoked")
+    ]
+    + [
+        ({"code": "while True:\n    pass\n"}, "timeout"),
+        ({"code": "print('PRIVATE_KERNEL_OUTPUT_CANARY' * 10000)\n"}, "output_bound"),
+    ],
+    indirect=["agents"],
 )
-@pytest.mark.parametrize("case", ["success", "changed_source", "lost_reply", "revoked"])
 def test_real_docker_execution_and_uncertain_cleanup(agents, monkeypatch, case):
     from docker.client import DockerClient
     from docker.errors import NotFound
@@ -179,9 +187,15 @@ def test_real_docker_execution_and_uncertain_cleanup(agents, monkeypatch, case):
         else:
             with suppress(ProjectError):
                 actions.perform(token, receipt.id)
+            retained = actions.human("alice", "test_project", receipt.id)
+            assert "PRIVATE_KERNEL_OUTPUT_CANARY" not in retained.receipt.model_dump_json()
+            if case in {"timeout", "output_bound"} and retained.receipt.state == "failed":
+                assert retained.receipt.result["code"] == "cancelled"
+                assert actions.perform(token, receipt.id) == retained.receipt
+                assert effect.calls == 1
+                return
             with pytest.raises(NotFound):
                 client.containers.get(container.id)
-            retained = actions.human("alice", "test_project", receipt.id)
             assert retained.receipt.state == "uncertain"
             with pytest.raises(ProjectError):
                 actions.perform(token, receipt.id)

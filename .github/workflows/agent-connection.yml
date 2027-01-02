@@ -77,7 +77,6 @@ jobs:
           JARVIS_TEST_AGENT_WHEEL_DIRECTORY="$PWD/.runtime/agent-wheel"
           "$PWD/.venv/bin/python" -m pytest -q --tb=short
           tests/test_agents/test_edit_linux.py tests/test_agents/test_files.py
-          tests/test_agents/test_kernel_worker_linux.py
           --junitxml=.runtime/agent-linux/native-tests.xml
       - name: Retain synthetic Linux qualification counts
         if: always()
