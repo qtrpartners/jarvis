@@ -1482,7 +1482,8 @@ one successful Linux build cannot close this mandatory full-completion gate.
 
 ### Phase 11 — Required integrated team research platform
 
-Status: required; TEAM-001 started 2027-01-01; remaining items planned.
+Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending source
+review and deployed qualification (2027-01-02); TEAM-003–008 planned.
 The opt-in [project hub](docs/project-hub.md) adds native dataset/personal checkpoint
 discovery, own workspace state/checkpoint/notebook handoff and completed runs
 through reviewed publications with exact authorized HTML/PDF opening, plus exact
@@ -1494,6 +1495,12 @@ history without a published report and links exact matching reports. The remaini
 [deployed qualification](docs/team001-staging-qualification.md) target is
 the user's existing development/staging Hub; URL/test access are pending.
 Source review and deployed qualification remain.
+TEAM-002 now supplies [optional versioned research records](docs/research-records.md)
+through Hub/API/installed CLI, immutable revisions and template versions, current
+project/record/source checks, explicit sharing, conflict/idempotency protection,
+approved retention and complete study backup/restore. See its
+[verification record](docs/team002-verification.md); source review and matching
+staging/client/full-environment qualification remain required.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept

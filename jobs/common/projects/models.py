@@ -11,7 +11,15 @@ from jobs.common.data_access.models import Model, Name
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=1, le=9007199254740991)]
 Kind = Literal[
-    "dataset", "checkpoint", "run", "report", "workspace", "dashboard", "document", "repository"
+    "dataset",
+    "checkpoint",
+    "run",
+    "report",
+    "workspace",
+    "dashboard",
+    "document",
+    "repository",
+    "study",
 ]
 ReportFormat = Literal["html", "pdf"]
 ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
@@ -22,6 +30,10 @@ CheckpointState = Literal["none", "retained", "unavailable"]
 
 class ProjectError(RuntimeError):
     """Safe registry failure; do not expose native exceptions or private metadata."""
+
+
+class ProjectCapacity(ProjectError):
+    """The approved resource or admission bound is currently full."""
 
 
 class ProjectUnavailable(ProjectError):

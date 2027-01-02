@@ -11,6 +11,7 @@ import typer
 from pydantic import TypeAdapter
 
 from ctl.project_context import Selection, search_hubs
+from ctl.records import app as record_commands
 from ctl.startup.context import StartupError
 from jobs.common.data_access.models import Name
 from jobs.common.projects.dashboards import viewer_path
@@ -29,6 +30,8 @@ from jobs.common.projects.models import (
 from jobs.common.projects.workspaces import notebook_path
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
+
+app.add_typer(record_commands, name="records")
 CONTEXT: ContextVar[Selection | None] = ContextVar("jarvis_project_context", default=None)
 
 

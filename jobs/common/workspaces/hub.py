@@ -535,6 +535,12 @@ def configure(c, config: HubConfig, env=None):
 
         project_hub.configure(Service(config, values))
         c.JupyterHub.extra_handlers += project_hub.routes()
+        if config.research_records:
+            from jobs.common.studies import hub as studies_hub
+            from jobs.common.studies.service import Service as Studies
+
+            studies_hub.configure(Studies(project_hub.PROJECTS))
+            c.JupyterHub.extra_handlers += studies_hub.routes()
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 

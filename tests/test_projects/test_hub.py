@@ -198,6 +198,7 @@ def test_http_auth_cache_csp_input_and_actor_binding():
         return ObjectPage(project=example(), object=reference)
 
     service = SimpleNamespace(
+        config=SimpleNamespace(research_records=False),
         list=lambda actor: Projects(items=(example(),)) if actor == "alice" else Projects(items=()),
         page=page,
         object=inspect,

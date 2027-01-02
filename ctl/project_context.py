@@ -103,6 +103,21 @@ class Selection:
             return str(self.remote.target.origin)
         return os.environ["RP_WORKSPACE_URL"].rstrip("/")
 
+    def mutate_record(self, endpoint, payload):
+        match = re.fullmatch(
+            r"projects/([A-Za-z_][A-Za-z0-9_]{0,62})/records/"
+            r"(?:[0-9a-f]{32}(?:/grants)?|templates/[A-Za-z_][A-Za-z0-9_]{0,62})",
+            endpoint,
+        )
+        if match is None:
+            raise ValueError("only research-record mutations are supported")
+        # Resolve/validate the selected realm before transmitting product content.
+        self.request("GET", "projects/" + match[1] + "/records/options")
+        if self.remote is None:
+            return workspace.request("POST", endpoint, payload)
+        value = self.remote.request("POST", endpoint, payload)
+        return check_response(value, self.remote.target, endpoint)
+
 
 def search_hubs(project, search: Search, environment=None):
     TypeAdapter(Name).validate_python(project)

@@ -1,6 +1,7 @@
 # Integrated team research delivery plan
 
-Status: required; TEAM-001 started 2027-01-01, TEAM-002–008 remain planned.
+Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending
+source review and deployed qualification (2027-01-02); TEAM-003–008 planned.
 The [first project-hub slice](project-hub.md) adds an opt-in persisted project
 registry, authenticated read-only Hub/API, native dataset/personal checkpoint
 search and CLI. The [run/report extension](team001-run-report-verification.md)
@@ -23,6 +24,13 @@ without requiring report publication. [Deployed qualification](team001-staging-q
 is next on the selected existing development/staging Hub; URL/test access are pending.
 TEAM-001 remains in progress; source review and deployed
 qualification are still required. The original plan was added 2026-12-29.
+The [versioned research records](research-records.md) implement TEAM-002's optional
+Hub/API/CLI lifecycle: immutable revisions and schema versions, optimistic edits,
+private/selective/project sharing, native current permissions, exact guarded
+evidence links and publication-compatible retention/complete study recovery.
+See the [local verification record](team002-verification.md). Review/merge and
+matching staging/client/full-environment recovery checks remain operating gates;
+TEAM-001 qualification is not a prerequisite for local TEAM-002 development.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -128,7 +136,7 @@ they are not observed durations or committed dates.
 | ID / technical prerequisites | Accountable owner and deliverable | Hours |
 |---|---|---:|
 | TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff, exact dashboard releases/native viewer, shared-notebook snapshots/inert source opening, retained source commits, reviewed runs/reports with exact HTML/PDF, explicitly registered completed-run manifests, installed setup context and bounded cross-Hub discovery. Remaining: source review and deployed login/proxy/supported-client/full backup-restore qualification on the user's existing development/staging Hub (URL/access pending). | 100–160 |
-| TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
+| TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Implemented locally: [optional versioned research records](research-records.md), configurable fields/templates/statuses, exact evidence, current permissions, conflict/idempotency protection and complete study restore. Source review/deployed acceptance pending; estimate is original scope, not remaining hours. | 60–100 |
 | TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
 | TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | 80–140 |

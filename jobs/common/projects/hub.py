@@ -6,6 +6,7 @@ import asyncio
 import html
 import secrets
 import threading
+from typing import Any, cast
 from urllib.parse import quote, urlencode
 
 from jupyterhub.apihandlers.base import APIHandler
@@ -14,8 +15,10 @@ from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from pydantic import ValidationError
 from tornado import web
+from tornado.httputil import HTTPServerRequest
 
 from jobs.common.projects.models import (
+    ProjectCapacity,
     ProjectConflict,
     ProjectError,
     ProjectForbidden,
@@ -60,14 +63,16 @@ async def read(operation, *args):
             lambda result: result.exception() if not result.cancelled() else None
         )
         return await asyncio.shield(task)
-    except ValidationError:
+    except (ValidationError, ValueError):
         raise web.HTTPError(400, "Invalid project request") from None
     except ProjectUnavailable:
         raise web.HTTPError(404, "Project or reference unavailable") from None
+    except ProjectCapacity:
+        raise web.HTTPError(429, "Approved research capacity is full") from None
     except ProjectForbidden:
-        raise web.HTTPError(403, "Workspace opening is unavailable in this context") from None
+        raise web.HTTPError(403, "This operation is unavailable in this context") from None
     except ProjectConflict:
-        raise web.HTTPError(409, "Workspace state is unavailable; refresh before opening") from None
+        raise web.HTTPError(409, "The resource changed; refresh before retrying") from None
     except ProjectError:
         raise web.HTTPError(503, "Project registry unavailable") from None
 
@@ -143,7 +148,7 @@ def document_location(project, reference):
     )
 
 
-def page_html(value, nonce, query="", kind=None):
+def page_html(value, nonce, query="", kind=None, records=False):
     escape = html.escape
     body = '<header><a href="/hub/projects">Jarvis projects</a></header>'
     if hasattr(value, "items"):
@@ -182,6 +187,12 @@ def page_html(value, nonce, query="", kind=None):
         if project.repository:
             body += "<p>Repository: " + escape(project.repository) + "</p>"
         body += "<main>"
+        if records:
+            body += (
+                '<p><a href="'
+                + escape(location(project), quote=True)
+                + '/records">Research records</a></p>'
+            )
         if hasattr(value, "objects"):
             body += (
                 '<form method="get" action="'
@@ -207,7 +218,9 @@ def page_html(value, nonce, query="", kind=None):
                         "dashboard",
                         "document",
                         "repository",
+                        "study",
                     )
+                    if name != "study" or records
                 )
                 + '</select><button type="submit">Search</button></div></form>'
             )
@@ -257,6 +270,16 @@ def page_html(value, nonce, query="", kind=None):
                         + format.upper()
                         + " report</a></p>"
                     )
+            if reference.kind == "study":
+                body += (
+                    '<p><a href="'
+                    + escape(location(project).split("/objects/")[0], quote=True)
+                    + "/records/"
+                    + escape(reference.id, quote=True)
+                    + "?"
+                    + escape(urlencode({"version": reference.version}), quote=True)
+                    + '">Open exact research record</a></p>'
+                )
             if value.dashboard is not None:
                 dashboard = value.dashboard
                 body += (
@@ -412,7 +435,30 @@ def private_headers(handler: web.RequestHandler):
     handler.set_header("X-Content-Type-Options", "nosniff")
 
 
-class ProjectAPI(APIHandler):
+class PrivateProjectLog:
+    request: HTTPServerRequest
+
+    def _request_summary(self):
+        return self.request.method + " " + self.request.path
+
+    def log_exception(self, typ, value, tb):
+        original = self.request.uri
+        self.request.uri = self.request.path
+        try:
+            cast(Any, super()).log_exception(typ, value, tb)
+        finally:
+            self.request.uri = original
+
+    def _log(self):
+        original = self.request.uri
+        self.request.uri = self.request.path
+        try:
+            cast(Any, super())._log()
+        finally:
+            self.request.uri = original
+
+
+class ProjectAPI(PrivateProjectLog, APIHandler):
     def set_default_headers(self):
         super().set_default_headers()
         private_headers(self)
@@ -437,7 +483,7 @@ class ProjectAPI(APIHandler):
         self.finish(json_value(value))
 
 
-class ProjectPage(BaseHandler):
+class ProjectPage(PrivateProjectLog, BaseHandler):
     def set_default_headers(self):
         super().set_default_headers()
         private_headers(self)
@@ -467,7 +513,11 @@ class ProjectPage(BaseHandler):
             "default-src 'none'; style-src 'nonce-" + nonce + "'; form-action 'self'; "
             "frame-ancestors 'none'; base-uri 'none'",
         )
-        self.finish(page_html(value, nonce, selection.q, selection.kind))
+        self.finish(
+            page_html(
+                value, nonce, selection.q, selection.kind, records=native.config.research_records
+            )
+        )
 
 
 async def send_report(handler, identifier, report_id, format):
@@ -583,7 +633,7 @@ class DocumentSourcePage(ProjectPage):
 def routes():
     project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
     reference = (
-        r"/(dataset|checkpoint|run|report|workspace|dashboard|document|repository)"
+        r"/(dataset|checkpoint|run|report|workspace|dashboard|document|repository|study)"
         r"/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
     )
     report = r"/reports/([0-9a-f]{32})/(html|pdf)"

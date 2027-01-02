@@ -211,6 +211,10 @@ class Service:
                         references.extend(d.reference for d in documents.candidates(selected.q))
                 references.extend(s.reference for s in sources)
                 references.extend(r.reference for r in completed)
+                if self.config.research_records and selected.kind in {None, "study"}:
+                    from jobs.common.studies.service import Service as Studies
+
+                    references.extend(Studies(self).references(actor, identifier, selected.q))
                 self._project(registry, actor, identifier)
                 return Page(
                     project=project,
@@ -231,6 +235,10 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
+                if kind == "study":
+                    from jobs.common.studies.service import Service as Studies
+
+                    return Studies(self).object(actor, identifier, object_id, version)
                 if kind == "document":
                     if not self.config.collaboration:
                         raise ProjectUnavailable("Document unavailable")

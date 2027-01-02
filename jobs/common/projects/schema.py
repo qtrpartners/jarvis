@@ -12,11 +12,41 @@ from jobs.common.projects.models import (
     Projects,
     WorkspaceHandoff,
 )
+from jobs.common.studies.models import (
+    Access,
+    History,
+    Options,
+    Receipt,
+    Record,
+    Records,
+    Save,
+    Sharing,
+    TemplateChange,
+    TemplatePage,
+    TemplateReceipt,
+)
 
 
 def contract() -> dict[str, Any]:
     components = {}
-    for model in (Projects, Page, ObjectPage, WorkspaceHandoff, DashboardHandoff):
+    for model in (
+        Projects,
+        Page,
+        ObjectPage,
+        WorkspaceHandoff,
+        DashboardHandoff,
+        Access,
+        History,
+        Options,
+        Receipt,
+        Record,
+        Records,
+        Save,
+        Sharing,
+        TemplateChange,
+        TemplatePage,
+        TemplateReceipt,
+    ):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         components.update(schema.pop("$defs", {}))
         components[model.__name__] = schema
@@ -50,6 +80,7 @@ def contract() -> dict[str, Any]:
                     "dashboard",
                     "document",
                     "repository",
+                    "study",
                 ],
             },
             False,
@@ -78,6 +109,7 @@ def contract() -> dict[str, Any]:
                             "dashboard",
                             "document",
                             "repository",
+                            "study",
                         ],
                     },
                 ),
@@ -191,9 +223,106 @@ def contract() -> dict[str, Any]:
             },
         }
     }
+    study_prefix = "/hub/api/projects/{project}/records"
+    identifier = parameter("identifier", "path", {"type": "string", "pattern": "^[0-9a-f]{32}$"})
+    errors = {
+        code: value
+        for code, value in paths["/hub/api/projects"]["get"]["responses"].items()
+        if code != "200"
+    } | {"409": {"description": "Observed revision/edit token or operation changed"}}
+    security: list[dict[str, list[str]]] = [
+        {"hubToken": []},
+        {"hubCookie": []},
+        {"hubHostCookie": []},
+    ]
+    for path, model_name, params in [
+        (study_prefix, "Records", [project, *search[:2]]),
+        (study_prefix + "/options", "Options", [project]),
+        (
+            study_prefix + "/{identifier}",
+            "Record",
+            [
+                project,
+                identifier,
+                parameter(
+                    "version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}, False
+                ),
+            ],
+        ),
+        (
+            study_prefix + "/{identifier}/revisions/{revision}",
+            "Record",
+            [
+                project,
+                identifier,
+                parameter("revision", "path", {"type": "integer", "minimum": 1}),
+                parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
+            ],
+        ),
+        (
+            study_prefix + "/{identifier}/history",
+            "History",
+            [
+                project,
+                identifier,
+                parameter("before", "query", {"type": "integer", "minimum": 1}, False),
+                parameter(
+                    "limit", "query", {"type": "integer", "minimum": 1, "maximum": 50}, False
+                ),
+            ],
+        ),
+        (study_prefix + "/{identifier}/grants", "Sharing", [project, identifier]),
+        (
+            study_prefix + "/templates/{family}",
+            "TemplatePage",
+            [
+                project,
+                parameter("family", "path", {"type": "string", "maxLength": 63}),
+                parameter("revision", "query", {"type": "integer", "minimum": 1}, False),
+                parameter(
+                    "version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}, False
+                ),
+            ],
+        ),
+    ]:
+        paths[path] = {
+            "get": {
+                "parameters": params,
+                "security": security,
+                "description": (
+                    "Current own read:users scope and native project/record/evidence authority"
+                ),
+                "responses": {"200": response(model_name), **errors},
+            }
+        }
+    for path, request_model, reply in [
+        (study_prefix + "/{identifier}", "Save", "Receipt"),
+        (study_prefix + "/{identifier}/grants", "Access", "Receipt"),
+        (study_prefix + "/templates/{family}", "TemplateChange", "TemplateReceipt"),
+    ]:
+        paths[path]["post"] = {
+            "parameters": [p for p in paths[path]["get"]["parameters"] if p["in"] == "path"],
+            "security": security,
+            "description": (
+                "Own servers scope plus current native edit/owner authority; XSRF for cookies"
+            ),
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/" + request_model}
+                    }
+                },
+            },
+            "responses": {
+                "200": response(reply),
+                **errors,
+                "413": {"description": "Bounded product-content payload exceeded"},
+            },
+        }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.5.0"},
+        "info": {"title": "Jarvis project discovery and research records", "version": "1.6.0"},
         "paths": paths,
         "components": {
             "schemas": components,

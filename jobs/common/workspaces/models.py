@@ -139,9 +139,12 @@ class HubConfig(Model):
     collaboration: bool = False
     dashboards: bool = False
     project_hub: bool = False
+    research_records: bool = False
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:
+        if self.research_records and not self.project_hub:
+            raise ValueError("research records require the project hub")
         if self.authority.plugin != "postgresql" or not self.admission.managed:
             raise ValueError("hub needs PostgreSQL authority and managed admission")
         if not self.root.is_absolute() or self.root == Path("/"):

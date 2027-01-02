@@ -1,5 +1,11 @@
 # Project discovery and exact native references: TEAM-001
 
+Optional [versioned research records](research-records.md) extend this hub with
+the `study` kind and guarded create/revise/history/sharing pages. Enabling them
+requires separate owner provisioning and `research_records: true`; ordinary
+project discovery keeps its read-only API contract. Record mutations use the
+explicit records endpoints and current native permissions.
+
 This opt-in Hub feature lists the current user's registered project, searches
 authorized dataset, personal workspace/checkpoint, dashboard, shared notebook,
 retained source commit and reviewed run/report references,
