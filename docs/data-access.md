@@ -1,9 +1,13 @@
 # Cloud and local data-access plugins
 
 Planning amendment 2027-01-01: required
-[P13 / CONN-001–008](connectors-ingestion-project-plan.md) expands the target
+[P13 / CONN-001–012](connectors-ingestion-project-plan.md) expands the target
 architecture with reusable SaaS connectors, direct market-data vendor ingestion
 and Snowflake/BigQuery/Redshift/Databricks SQL query and materialized ingestion.
+CONN-009–012 adds [local/shared-file ingestion](file-ingestion-project-plan.md),
+including CSV/TSV, Parquet, JSON/JSONL and Excel data through approved capture,
+schema mapping and governed publication. These are planned source paths; direct
+notebook filesystem reads do not become a supported bypass of current controls.
 The database-only rules below describe the current P5 implementation; new source
 paths remain planned and unavailable until independently qualified. P13 supersedes
 the earlier database-only scope exclusion, not existing runtime enforcement.

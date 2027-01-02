@@ -12,10 +12,15 @@ document reconciles earlier versions and specifies P9 delivery. Plans describe
 requirements; code presence, offline tests and native acceptance remain distinct.
 
 Scope amendment 2027-01-01: required
-[P13 / CONN-001–008](connectors-ingestion-project-plan.md) adds a reusable SaaS
+[P13 / CONN-001–012](connectors-ingestion-project-plan.md) adds a reusable SaaS
 layer, direct vendor market-data ingestion and warehouse ingestion. It supersedes
 the database-only target boundary and general-SaaS exclusion in the historical
 survey below; existing implementation and acceptance keep their original scope.
+Its [local/shared-file extension](file-ingestion-project-plan.md), CONN-009–012,
+adds client upload and approved share/root ingestion through common file-selection,
+preview/mapping and dataset APIs. A desktop path needs explicit upload or a
+qualified source connection before remote jobs can use it; Excel/VBA execution
+and full workbook editing are separate capabilities.
 
 ## Versions surveyed
 

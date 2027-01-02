@@ -33,11 +33,16 @@
 > approved synthetic environment. P7.3 AWS operations, releases and recovery are
 > next; AWS remains experimental. Phase 6 live acceptance remains open. See the
 > [provider capability matrix](docs/provider-capabilities.md) and current production plan.
-> Connector and ingestion scope update (2027-01-01): required P13 / CONN-001–008
+> Connector and ingestion scope update (2027-01-01): required P13 / CONN-001–012
 > adds a reusable SaaS connection/runtime layer, direct market-data vendor API/SDK,
 > bulk and streaming ingestion, and Snowflake, BigQuery, Redshift and Databricks SQL
 > query and materialized ingestion. See the
 > [connector and ingestion plan](docs/connectors-ingestion-project-plan.md).
+> CONN-009–012 adds required [local/shared-file ingestion](docs/file-ingestion-project-plan.md)
+> for CSV/TSV, Parquet, JSON/JSONL and Excel worksheet/table data, with upload,
+> approved filesystem/share roots, bounded previews/mapping, immutable originals
+> and scheduled reconciliation. Excel rendering/editing and VBA execution are
+> separate integration proposals; an imported workbook does not execute macros.
 > This supersedes the 2026-12-20 database-only target boundary: Jarvis may acquire
 > and publish vendor data without an upstream database. Existing runtime support
 > and acceptance remain database-only until new paths pass their own source,
