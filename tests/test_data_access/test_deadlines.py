@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import select
+import shutil
 import socket
+import subprocess
+import sys
 import threading
 import time
 from contextlib import contextmanager, suppress
@@ -115,6 +118,80 @@ def test_stalled_authentication_or_tls_is_bounded_before_a_stream_exists(tls, re
         record_property("read_elapsed_seconds", elapsed)
         assert elapsed < 0.7
         assert reads and reads[0]["completed"] is False
+
+
+def test_encrypted_client_key_cannot_prompt_on_open_stdin(tmp_path):
+    import os
+
+    executable = shutil.which("openssl")
+    assert executable, "native TLS fault qualification requires OpenSSL fixture generation"
+    key, certificate = tmp_path / "client.key", tmp_path / "client.crt"
+    subprocess.run(
+        [
+            executable,
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-keyout",
+            str(key),
+            "-out",
+            str(certificate),
+            "-days",
+            "1",
+            "-passout",
+            "pass:jarvis-test-only",
+            "-subj",
+            "/CN=deadline-fixture",
+        ],
+        check=True,
+        timeout=10,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    entered = threading.Event()
+
+    def tls(peer, stopped):
+        peer.recv(8)
+        entered.set()
+        peer.sendall(b"S")
+        stopped.wait(3)
+
+    with server(tls) as port:
+        script = """import sys
+from jobs.common.data_access import DataAccessError, Query
+from tests.test_data_access.test_deadlines import config
+from jobs.common.data_access import DataClient
+reader=DataClient(config({'plugin':'postgresql','host':'127.0.0.1',
+    'port':int(sys.argv[1]),'database':'jarvis_test','user':'postgres',
+    'credential_env':'AUTH','sslmode':'verify-full','sslrootcert':'system'}),
+    env={'RP_ENV':'dev','AUTH':'{\"password\":\"synthetic\"}'})
+try:
+    reader.read(Query(dataset='fixture',timeout_seconds=0.2))
+except DataAccessError:
+    print('bounded')
+else:
+    raise AssertionError('unexpected TLS success')
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", script, str(port)],
+            env=dict(os.environ, PGSSLCERT=str(certificate), PGSSLKEY=str(key)),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            # wait(), unlike communicate(), deliberately leaves stdin open.
+            # A native passphrase prompt must not be able to consume it forever.
+            process.wait(timeout=3)
+            output, errors = process.communicate(timeout=1)
+            assert process.returncode == 0 and output.strip() == b"bounded"
+            assert b"Enter PEM pass phrase" not in errors
+            assert entered.is_set(), "fault must reach actual libpq TLS setup"
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.communicate(timeout=1)
 
 
 def test_delayed_connect_reproduces_the_old_probe_without_accepting_a_late_result(

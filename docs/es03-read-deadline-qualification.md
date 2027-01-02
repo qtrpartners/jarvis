@@ -92,10 +92,23 @@ PostgreSQL bounded reads require libpq 17+ nonblocking cancellation APIs; the
 frozen Psycopg binary 3.3.5 uses libpq 18.6. Older externally supplied libpq fails
 before credentials/source work. GSS/SSPI negotiation is disabled rather than
 allowing synchronous negotiation in an ostensibly nonblocking poll. Supported
-paths are the existing password, workload-token, certificate and local fixture
+paths are the existing password, workload-token, unencrypted certificate and local fixture
 trust mechanisms. TLS verification and current source-role permissions are not
 relaxed. Native driver integration is covered by the frozen-lock tests; upgrading
 Psycopg/libpq requires repeating them.
+
+OpenSSL client-key passphrase prompts are synchronous even inside libpq connect
+polling. Bounded reads supply a fixed nonempty non-secret `sslpassword` sentinel
+to suppress prompting; unencrypted keys ignore it. Encrypted/engine-backed client
+keys require a separately qualified noninteractive profile, rather than falling
+back to stdin or hardware-engine callbacks. Server certificate/hostname checking
+and database credential/grant checks remain unchanged. The native fault test
+generates an encrypted synthetic client key, reaches real TLS setup, and keeps
+the child interpreter's stdin pipe open while requiring bounded exit without a
+passphrase prompt. It needs the local OpenSSL CLI solely for fixture generation.
+[Final driver/helper observations](evidence/research/es03-read-deadlines-2027-01-01/driver-noninteractive-regression.json)
+retain this test and the 13 process-ownership regressions with their exact file
+hashes; final candidate CI repeats the affected source paths.
 
 ## Evidence and reproduction
 

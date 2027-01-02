@@ -132,6 +132,10 @@ def open_connection(parameters: dict[str, Any]):
                 hostaddr=address,
                 gssencmode="disable",
                 require_auth="password,md5,scram-sha-256,none",
+                # A nonempty value suppresses OpenSSL's synchronous stdin
+                # prompt. Encrypted/engine-backed client keys need a separately
+                # qualified noninteractive profile; unencrypted keys ignore it.
+                sslpassword="jarvis-noninteractive-no-key-passphrase",
             )
             milliseconds = max(1, math.ceil(budget.remaining() * 1000))
             values["options"] += f" -c statement_timeout={milliseconds}"

@@ -183,7 +183,9 @@ remaining-time statement timeout; bounded reads require libpq 17+ (included in
 the frozen Psycopg binary installation). The original hostname remains the TLS
 verification/SNI identity after bounded DNS resolution. GSS/SSPI negotiation is
 excluded; supported authentication uses the existing password/workload-token,
-certificate or local test trust paths. Opaque SDK/DNS work runs in an owned fresh
+unencrypted certificate or local test trust paths. Interactive client-key prompts
+are suppressed; encrypted/engine-backed keys need a separately qualified
+noninteractive profile. Opaque SDK/DNS work runs in an owned fresh
 process, with bounded private IPC and verified kill/reap on every result or error.
 There are eight helper slots per process; overload fails immediately.
 
