@@ -148,3 +148,18 @@ The native event test repeats the exact event and then revokes the same viewer;
 that retry is denied. The runtime/operations/timing subset passed 31 checks;
 Ruff and targeted mypy passed. Full hosted current-head load qualification remains
 required before merge. No branch protection or load threshold was changed.
+
+The following current-head pass completed 50 checks but exposed three remaining
+gates: macOS 26 descendant state and Chrome/Firefox native viewers. Firefox's
+bounded worker diagnostic classified a finish-authority `ReadTimeout`; its client
+cutoff was two seconds while the native Hub authority lane allows five. Query
+permission I/O now uses at most five seconds **within the same original query
+deadline**; default standalone permission work keeps its original two-second total.
+No test or release-query budget changes. Chrome's separate cold widget timeout
+remains subject to full hosted qualification; it is not declared solved.
+
+The Darwin fixture now verifies the actual state of its exact owned child PID,
+using the same absent-or-zombie criterion already used on Linux. A zombie cannot
+execute; a live/unverifiable descendant still fails. The real local Darwin
+runtime/deadline subset passed 22 checks, including native process-group teardown,
+without changing its time bounds. Hosted current-head checks must rerun.
