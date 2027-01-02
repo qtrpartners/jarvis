@@ -46,6 +46,7 @@ COPY docker/jupyter/jupyter_server_config.py /etc/jupyter/jupyter_server_config.
 COPY docker/workspace/jupyter_server_config.py /etc/jarvis/workspace_jupyter.py
 COPY docker/workspace/collaboration_jupyter.py /etc/jarvis/collaboration_jupyter.py
 COPY docker/workspace/dashboard_jupyter.py /etc/jarvis/dashboard_jupyter.py
+COPY --chmod=0555 jobs/common/agents/kernel_worker.py /usr/local/libexec/jarvis-agent-kernel.py
 COPY docker/workspace/collaboration-settings/ /etc/jarvis/collaboration-settings/
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY config/trust/ /etc/jarvis/trust/

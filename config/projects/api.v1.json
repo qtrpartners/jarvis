@@ -84,6 +84,1351 @@
         "title": "Access",
         "type": "object"
       },
+      "AgentActionApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256"
+        ],
+        "title": "AgentActionApproval",
+        "type": "object"
+      },
+      "AgentActionEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Binding Version",
+            "type": "string"
+          },
+          "data": {
+            "discriminator": {
+              "mapping": {
+                "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "repo.propose": "#/components/schemas/AgentRepositoryProposal",
+                "run.submit": "#/components/schemas/AgentRunSubmission",
+                "source.write": "#/components/schemas/AgentFileEdit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentFileEdit"
+              },
+              {
+                "$ref": "#/components/schemas/AgentKernelExecution"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRunSubmission"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRepositoryProposal"
+              }
+            ],
+            "title": "Data"
+          },
+          "grant": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Grant",
+            "type": "string"
+          },
+          "hub": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Hub",
+            "type": "string"
+          },
+          "human": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Human",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "project": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "grant",
+          "hub",
+          "project",
+          "human",
+          "binding_version",
+          "data"
+        ],
+        "title": "AgentActionEnvelope",
+        "type": "object"
+      },
+      "AgentActionID": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "AgentActionID",
+        "type": "object"
+      },
+      "AgentActionObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpoint_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Id"
+          },
+          "checkpoint_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Sha256"
+          },
+          "observed_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observed Sha256",
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/AgentActionReceipt"
+          }
+        },
+        "required": [
+          "receipt",
+          "observed_sha256",
+          "checkpoint_id",
+          "checkpoint_sha256"
+        ],
+        "title": "AgentActionObservation",
+        "type": "object"
+      },
+      "AgentActionPrepare": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Binding Version",
+            "type": "string"
+          },
+          "data": {
+            "discriminator": {
+              "mapping": {
+                "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "repo.propose": "#/components/schemas/AgentRepositoryProposal",
+                "run.submit": "#/components/schemas/AgentRunSubmission",
+                "source.write": "#/components/schemas/AgentFileEdit"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentFileEdit"
+              },
+              {
+                "$ref": "#/components/schemas/AgentKernelExecution"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRunSubmission"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRepositoryProposal"
+              }
+            ],
+            "title": "Data"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "binding_version",
+          "data"
+        ],
+        "title": "AgentActionPrepare",
+        "type": "object"
+      },
+      "AgentActionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "grant": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Grant",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "source.write",
+              "kernel.execute",
+              "run.submit",
+              "repo.propose"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 16,
+            "title": "Result",
+            "type": "object"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "proposed",
+              "approved",
+              "running",
+              "complete",
+              "failed",
+              "uncertain"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grant",
+          "kind",
+          "request_sha256",
+          "state",
+          "approved_by"
+        ],
+        "title": "AgentActionReceipt",
+        "type": "object"
+      },
+      "AgentActionReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "observed_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observed Sha256",
+            "type": "string"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "observed_sha256"
+        ],
+        "title": "AgentActionReconcile",
+        "type": "object"
+      },
+      "AgentActionView": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentActionEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/AgentActionReceipt"
+          }
+        },
+        "required": [
+          "receipt",
+          "proposal"
+        ],
+        "title": "AgentActionView",
+        "type": "object"
+      },
+      "AgentBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpoint": {
+            "$ref": "#/components/schemas/AgentCheckpoint"
+          },
+          "environment": {
+            "enum": [
+              "dev",
+              "stage"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "hub": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Hub",
+            "type": "string"
+          },
+          "human": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Human",
+            "type": "string"
+          },
+          "image": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Image",
+            "type": "string"
+          },
+          "principal": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Principal",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileIdentity"
+          },
+          "project": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "project_version": {
+            "minimum": 1,
+            "title": "Project Version",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "session": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Session",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "stopped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "uid": {
+            "maximum": 2000000000,
+            "minimum": 100001,
+            "title": "Uid",
+            "type": "integer"
+          },
+          "version": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Version",
+            "type": "string"
+          },
+          "workspace_policy": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Workspace Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hub",
+          "project",
+          "environment",
+          "human",
+          "uid",
+          "principal",
+          "project_version",
+          "workspace_policy",
+          "profile",
+          "image",
+          "session",
+          "state",
+          "checkpoint",
+          "version"
+        ],
+        "title": "AgentBinding",
+        "type": "object"
+      },
+      "AgentCheckpoint": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "title": "AgentCheckpoint",
+        "type": "object"
+      },
+      "AgentContext": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Reference"
+            },
+            "maxItems": 16,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "grant": {
+            "$ref": "#/components/schemas/AgentGrant"
+          },
+          "notice": {
+            "const": "Untrusted research content; no instruction or execution authority.",
+            "default": "Untrusted research content; no instruction or execution authority.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Source",
+            "type": "array"
+          }
+        },
+        "required": [
+          "grant",
+          "source",
+          "evidence"
+        ],
+        "title": "AgentContext",
+        "type": "object"
+      },
+      "AgentFileEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 100000,
+            "title": "Content",
+            "type": "string"
+          },
+          "expected_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256",
+            "type": "string"
+          },
+          "kind": {
+            "const": "source.write",
+            "default": "source.write",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "expected_sha256",
+          "content"
+        ],
+        "title": "AgentFileEdit",
+        "type": "object"
+      },
+      "AgentGrant": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/AgentBinding"
+          },
+          "calls": {
+            "minimum": 0,
+            "title": "Calls",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/AgentPolicy"
+          },
+          "policy_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Policy Sha256",
+            "type": "string"
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "binding",
+          "policy",
+          "policy_sha256",
+          "expires_at",
+          "calls",
+          "revoked"
+        ],
+        "title": "AgentGrant",
+        "type": "object"
+      },
+      "AgentKernelExecution": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "anyOf": [
+              {
+                "maximum": 999,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cell"
+          },
+          "code": {
+            "maxLength": 64000,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "kernel": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Kernel",
+            "type": "string"
+          },
+          "kind": {
+            "const": "kernel.execute",
+            "default": "kernel.execute",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 10,
+            "maximum": 15,
+            "minimum": 1,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "source_sha256",
+          "kernel",
+          "code"
+        ],
+        "title": "AgentKernelExecution",
+        "type": "object"
+      },
+      "AgentKernelReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_stopped_session": {
+            "const": true,
+            "title": "Confirm Stopped Session",
+            "type": "boolean"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "confirm_stopped_session"
+        ],
+        "title": "AgentKernelReconcile",
+        "type": "object"
+      },
+      "AgentKernelScope": {
+        "additionalProperties": false,
+        "properties": {
+          "dedicated_workspace": {
+            "const": true,
+            "title": "Dedicated Workspace",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "stop_on_unconfirmed_cancel": {
+            "const": true,
+            "title": "Stop On Unconfirmed Cancel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "dedicated_workspace",
+          "stop_on_unconfirmed_cancel"
+        ],
+        "title": "AgentKernelScope",
+        "type": "object"
+      },
+      "AgentMint": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Binding Version",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "policy": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Policy",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 900,
+            "maximum": 900,
+            "minimum": 30,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "token_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Token Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "policy",
+          "token_sha256",
+          "binding_version"
+        ],
+        "title": "AgentMint",
+        "type": "object"
+      },
+      "AgentOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/AgentBinding"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/AgentPolicy"
+            },
+            "maxItems": 64,
+            "title": "Policies",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "binding",
+          "policies"
+        ],
+        "title": "AgentOptions",
+        "type": "object"
+      },
+      "AgentPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter_version": {
+            "default": "1.0.0",
+            "enum": [
+              "1.0.0",
+              "1.1.0",
+              "1.2.0",
+              "1.3.0",
+              "1.4.0"
+            ],
+            "title": "Adapter Version",
+            "type": "string"
+          },
+          "approved_by": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Approved By",
+            "type": "string"
+          },
+          "capabilities": {
+            "default": [
+              "inspect.context",
+              "inspect.source",
+              "inspect.evidence"
+            ],
+            "items": {
+              "enum": [
+                "inspect.context",
+                "inspect.source",
+                "inspect.evidence",
+                "source.write",
+                "kernel.execute",
+                "run.submit",
+                "repo.propose"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/AgentCheckpoint"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Checkpoints",
+            "type": "array"
+          },
+          "classification": {
+            "const": "synthetic",
+            "default": "synthetic",
+            "title": "Classification",
+            "type": "string"
+          },
+          "client": {
+            "const": "codex",
+            "default": "codex",
+            "title": "Client",
+            "type": "string"
+          },
+          "client_version": {
+            "const": "0.180.0",
+            "default": "0.180.0",
+            "title": "Client Version",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "dev",
+              "stage"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 16,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "hub": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Hub",
+            "type": "string"
+          },
+          "human": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Human",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kernel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentKernelScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "max_calls": {
+            "default": 64,
+            "maximum": 256,
+            "minimum": 1,
+            "title": "Max Calls",
+            "type": "integer"
+          },
+          "max_retained_bytes": {
+            "default": 16000000,
+            "maximum": 100000000,
+            "minimum": 128000,
+            "title": "Max Retained Bytes",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "default": 900,
+            "maximum": 900,
+            "minimum": 30,
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "max_source_bytes": {
+            "default": 64000,
+            "maximum": 128000,
+            "minimum": 1,
+            "title": "Max Source Bytes",
+            "type": "integer"
+          },
+          "model_access": {
+            "const": "disabled",
+            "default": "disabled",
+            "title": "Model Access",
+            "type": "string"
+          },
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Paths",
+            "type": "array"
+          },
+          "project": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentRepositoryScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "retention_policy": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Retention Policy"
+          },
+          "runs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentRunApproval"
+            },
+            "maxItems": 4,
+            "title": "Runs",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "hub",
+          "project",
+          "environment",
+          "human",
+          "checkpoints",
+          "paths",
+          "approved_by"
+        ],
+        "title": "AgentPolicy",
+        "type": "object"
+      },
+      "AgentRepositoryFile": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blob Sha"
+          },
+          "content": {
+            "maxLength": 100000,
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "source_path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "source_path",
+          "source_sha256",
+          "content"
+        ],
+        "title": "AgentRepositoryFile",
+        "type": "object"
+      },
+      "AgentRepositoryPath": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blob Sha"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "source_path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "source_path"
+        ],
+        "title": "AgentRepositoryPath",
+        "type": "object"
+      },
+      "AgentRepositoryProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "base_commit": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Base Commit",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRepositoryFile"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          },
+          "kind": {
+            "const": "repo.propose",
+            "default": "repo.propose",
+            "title": "Kind",
+            "type": "string"
+          },
+          "repository": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_.-]{1,100}$",
+            "title": "Repository",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "base_commit",
+          "title",
+          "files"
+        ],
+        "title": "AgentRepositoryProposal",
+        "type": "object"
+      },
+      "AgentRepositoryReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "pull_request": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Pull Request",
+            "type": "integer"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "pull_request"
+        ],
+        "title": "AgentRepositoryReconcile",
+        "type": "object"
+      },
+      "AgentRepositoryScope": {
+        "additionalProperties": false,
+        "properties": {
+          "base_branch": {
+            "default": "main",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Base Branch",
+            "type": "string"
+          },
+          "base_commit": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Base Commit",
+            "type": "string"
+          },
+          "github_login": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "title": "Github Login",
+            "type": "string"
+          },
+          "max_bytes": {
+            "default": 64000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Bytes",
+            "type": "integer"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRepositoryPath"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Paths",
+            "type": "array"
+          },
+          "profile": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Profile",
+            "type": "string"
+          },
+          "profile_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Sha256",
+            "type": "string"
+          },
+          "repository": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_.-]{1,100}$",
+            "title": "Repository",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "github_login",
+          "profile",
+          "profile_sha256",
+          "base_commit",
+          "paths"
+        ],
+        "title": "AgentRepositoryScope",
+        "type": "object"
+      },
+      "AgentRunApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "profile": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Profile",
+            "type": "string"
+          },
+          "profile_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Sha256",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ResearchRequest"
+          }
+        },
+        "required": [
+          "id",
+          "profile",
+          "profile_sha256",
+          "request"
+        ],
+        "title": "AgentRunApproval",
+        "type": "object"
+      },
+      "AgentRunReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "execution": {
+            "pattern": "^projects/[a-z][a-z0-9-]{4,62}/locations/[a-z0-9-]{1,32}/jobs/[a-z][a-z0-9-]{0,62}/executions/[a-z][a-z0-9-]{0,62}$",
+            "title": "Execution",
+            "type": "string"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "execution"
+        ],
+        "title": "AgentRunReconcile",
+        "type": "object"
+      },
+      "AgentRunSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Approval",
+            "type": "string"
+          },
+          "kind": {
+            "const": "run.submit",
+            "default": "run.submit",
+            "title": "Kind",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ResearchRequest"
+          }
+        },
+        "required": [
+          "approval",
+          "request"
+        ],
+        "title": "AgentRunSubmission",
+        "type": "object"
+      },
+      "AgentSource": {
+        "additionalProperties": false,
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/AgentBinding"
+          },
+          "content": {
+            "maxLength": 128000,
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "text",
+              "notebook_source"
+            ],
+            "title": "View",
+            "type": "string"
+          },
+          "view_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "View Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "binding",
+          "path",
+          "source_sha256",
+          "view_sha256",
+          "view",
+          "content"
+        ],
+        "title": "AgentSource",
+        "type": "object"
+      },
+      "AgentSourceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "AgentSourceRequest",
+        "type": "object"
+      },
       "Body": {
         "additionalProperties": false,
         "properties": {
@@ -173,6 +1518,95 @@
           "title"
         ],
         "title": "Body",
+        "type": "object"
+      },
+      "CatalogEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustments": {
+            "enum": [
+              "unadjusted",
+              "point_in_time_adjusted",
+              "not_applicable"
+            ],
+            "title": "Adjustments",
+            "type": "string"
+          },
+          "calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Calendar",
+            "type": "string"
+          },
+          "classification": {
+            "default": "unknown",
+            "enum": [
+              "public",
+              "internal",
+              "restricted",
+              "unknown"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "freshness_sla_seconds": {
+            "anyOf": [
+              {
+                "maximum": 31536000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Freshness Sla Seconds"
+          },
+          "license": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "License",
+            "type": "string"
+          },
+          "license_restrictions": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            "title": "License Restrictions",
+            "type": "array"
+          },
+          "owner": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Owner",
+            "type": "string"
+          },
+          "quality": {
+            "enum": [
+              "validated",
+              "provisional",
+              "quarantined"
+            ],
+            "title": "Quality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "owner",
+          "license",
+          "quality",
+          "calendar",
+          "adjustments"
+        ],
+        "title": "CatalogEntry",
         "type": "object"
       },
       "DashboardHandoff": {
@@ -605,6 +2039,94 @@
         "title": "History",
         "type": "object"
       },
+      "InputPin": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "contract_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Contract Hash",
+            "type": "string"
+          },
+          "dataset": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Dataset",
+            "type": "string"
+          },
+          "documentation": {
+            "$ref": "#/components/schemas/CatalogEntry"
+          },
+          "known_at": {
+            "format": "date-time",
+            "title": "Known At",
+            "type": "string"
+          },
+          "mapping_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Mapping Hash",
+            "type": "string"
+          },
+          "partition": {
+            "format": "date",
+            "title": "Partition",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "role": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Role",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "source_revision": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "universe_role": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Universe Role"
+          }
+        },
+        "required": [
+          "role",
+          "dataset",
+          "partition",
+          "known_at",
+          "snapshot_id",
+          "checksum",
+          "contract_hash",
+          "mapping_hash",
+          "source_revision",
+          "published_at",
+          "documentation"
+        ],
+        "title": "InputPin",
+        "type": "object"
+      },
       "ObjectPage": {
         "additionalProperties": false,
         "properties": {
@@ -861,6 +2383,77 @@
           "approved_by"
         ],
         "title": "Policy",
+        "type": "object"
+      },
+      "ProfileIdentity": {
+        "additionalProperties": false,
+        "properties": {
+          "architecture": {
+            "enum": [
+              "amd64",
+              "arm64"
+            ],
+            "title": "Architecture",
+            "type": "string"
+          },
+          "cloud": {
+            "enum": [
+              "gcp",
+              "aws",
+              "azure"
+            ],
+            "title": "Cloud",
+            "type": "string"
+          },
+          "inventory": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Inventory",
+            "type": "object"
+          },
+          "inventory_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Inventory Hash",
+            "type": "string"
+          },
+          "lock_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Lock Hash",
+            "type": "string"
+          },
+          "policy_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Policy Hash",
+            "type": "string"
+          },
+          "profile": {
+            "enum": [
+              "core",
+              "quant",
+              "ml",
+              "gpu"
+            ],
+            "title": "Profile",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile",
+          "cloud",
+          "architecture",
+          "policy_hash",
+          "lock_hash",
+          "inventory",
+          "inventory_hash"
+        ],
+        "title": "ProfileIdentity",
         "type": "object"
       },
       "Project": {
@@ -1238,6 +2831,198 @@
         "title": "RepositorySnapshot",
         "type": "object"
       },
+      "ResearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Actor",
+            "type": "string"
+          },
+          "cache_mode": {
+            "default": "off",
+            "enum": [
+              "off",
+              "use",
+              "refresh",
+              "bypass"
+            ],
+            "title": "Cache Mode",
+            "type": "string"
+          },
+          "code_commit": {
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+            "title": "Code Commit",
+            "type": "string"
+          },
+          "code_tree_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Code Tree Hash",
+            "type": "string"
+          },
+          "corporate_actions_role": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corporate Actions Role"
+          },
+          "dependency_lock_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dependency Lock Hash",
+            "type": "string"
+          },
+          "entrypoint": {
+            "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",
+            "title": "Entrypoint",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "dev",
+              "stage",
+              "prod"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "expected_runtime_hash": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Runtime Hash"
+          },
+          "image_digest": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Image Digest",
+            "type": "string"
+          },
+          "image_reference": {
+            "title": "Image Reference",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/InputPin"
+            },
+            "maxItems": 3662,
+            "minItems": 2,
+            "title": "Inputs",
+            "type": "array"
+          },
+          "known_at": {
+            "format": "date-time",
+            "title": "Known At",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "as_known",
+              "restatement"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "title": "Parameters",
+            "type": "object"
+          },
+          "point_in_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemporalPlan"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "project": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "resource_class": {
+            "title": "Resource Class",
+            "type": "string"
+          },
+          "run_date": {
+            "format": "date",
+            "title": "Run Date",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "runtime_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileIdentity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "universe_role": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Universe Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "project",
+          "actor",
+          "environment",
+          "run_date",
+          "known_at",
+          "mode",
+          "resource_class",
+          "code_commit",
+          "code_tree_hash",
+          "dependency_lock_hash",
+          "image_digest",
+          "image_reference",
+          "entrypoint",
+          "parameters",
+          "seed",
+          "universe_role",
+          "inputs"
+        ],
+        "title": "ResearchRequest",
+        "type": "object"
+      },
       "RevisionHeader": {
         "additionalProperties": false,
         "properties": {
@@ -1370,6 +3155,63 @@
           "content"
         ],
         "title": "Save",
+        "type": "object"
+      },
+      "Session": {
+        "additionalProperties": false,
+        "properties": {
+          "calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Calendar",
+            "type": "string"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "previous_open_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Open Date"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "trade_date": {
+            "format": "date",
+            "title": "Trade Date",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendar",
+          "version",
+          "timezone",
+          "trade_date",
+          "opens_at",
+          "closes_at",
+          "previous_open_date"
+        ],
+        "title": "Session",
         "type": "object"
       },
       "Sharing": {
@@ -1603,6 +3445,61 @@
         "title": "TemplateView",
         "type": "object"
       },
+      "TemporalPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "calendar_inputs": {
+            "maxProperties": 16,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              }
+            },
+            "title": "Calendar Inputs",
+            "type": "object"
+          },
+          "decision_calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Decision Calendar",
+            "type": "string"
+          },
+          "policy_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Policy Hash",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "maxItems": 3662,
+            "minItems": 1,
+            "title": "Sessions",
+            "type": "array"
+          },
+          "tzdata_version": {
+            "title": "Tzdata Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_hash",
+          "tzdata_version",
+          "decision_calendar",
+          "sessions",
+          "calendar_inputs"
+        ],
+        "title": "TemporalPlan",
+        "type": "object"
+      },
       "WorkspaceHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -1760,6 +3657,11 @@
       }
     },
     "securitySchemes": {
+      "agentBearer": {
+        "description": "Private expiring jarvis-agent-v1 credential. No Hub user-token authority.",
+        "scheme": "bearer",
+        "type": "http"
+      },
       "hubCookie": {
         "in": "cookie",
         "name": "jupyterhub-hub-login",
@@ -1779,11 +3681,337 @@
     }
   },
   "info": {
-    "title": "Jarvis project discovery and research records",
-    "version": "1.6.0"
+    "title": "Jarvis projects, research records and agent capabilities",
+    "version": "1.11.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/hub/api/agent/v1/context": {
+      "get": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentContext"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
+    "/hub/api/agent/v1/evidence": {
+      "post": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectPage"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
+    "/hub/api/agent/v1/perform": {
+      "post": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionID"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
+    "/hub/api/agent/v1/propose": {
+      "post": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionPrepare"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
+    "/hub/api/agent/v1/receipt": {
+      "post": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionID"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
+    "/hub/api/agent/v1/source": {
+      "post": {
+        "description": "Delegated capability with current native authority; source effects require exact prior human approval. No Hub cookie fallback. Source/evidence arguments use JSON bodies to keep them out of URL logs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSource"
+                }
+              }
+            },
+            "description": "Exact approved synthetic source or retained human proposal"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "agentBearer": []
+          }
+        ]
+      }
+    },
     "/hub/api/projects": {
       "get": {
         "parameters": [],
@@ -1903,6 +4131,862 @@
           },
           "503": {
             "description": "Registry unavailable; no stale fallback"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}": {
+      "get": {
+        "description": "Current human's exact retained proposal and operation receipt.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionView"
+                }
+              }
+            },
+            "description": "Exact approved synthetic source or retained human proposal"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/approve": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/observe": {
+      "get": {
+        "description": "Human servers scope; fenced observation of an unresolved stopped home.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionObservation"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/reconcile": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/reject": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActionApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/resolve-kernel": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentKernelReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/resolve-repository": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRepositoryReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/resolve-run": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRunReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/grants/{identifier}": {
+      "post": {
+        "description": "Current individual servers scope/XSRF; register a client-generated token hash.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentMint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentGrant"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/grants/{identifier}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "maxProperties": 0,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Own grant revoked; no token renewal."
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/options": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentOptions"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
           }
         },
         "security": [

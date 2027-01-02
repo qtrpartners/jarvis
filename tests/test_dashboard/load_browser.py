@@ -22,7 +22,7 @@ def dashboard_path(path):
 
 def widget_request(path):
     suffix = "/api/kernel/set_ui_element_value"
-    return path.endswith(suffix) and dashboard_path(path[:-len(suffix)] + "/")
+    return path.endswith(suffix) and dashboard_path(path[: -len(suffix)] + "/")
 
 
 def dashboard_or_consent(url):
@@ -45,9 +45,52 @@ async def current(page):
     )
 
 
+def observe_transport(page):
+    """Bounded response/socket counts only; retain no URL, values or messages."""
+    counts = {
+        "widget_http_status_counts": {},
+        "widget_request_failures": 0,
+        "sockets_opened": 0,
+        "sockets_closed": 0,
+    }
+    page._jarvis_transport_counts = counts
+
+    def bump(name):
+        counts[name] = min(9999, counts[name] + 1)
+
+    def response(reply):
+        if widget_request(urlsplit(reply.url).path):
+            code = (
+                str(reply.status)
+                if reply.status in {200, 401, 403, 404, 409, 429, 500, 502, 503, 504}
+                else "other"
+            )
+            statuses = counts["widget_http_status_counts"]
+            statuses[code] = min(9999, statuses.get(code, 0) + 1)
+
+    def failed(request):
+        if widget_request(urlsplit(request.url).path):
+            bump("widget_request_failures")
+
+    def socket_opened(socket):
+        path = urlsplit(socket.url).path
+        if path.endswith("/ws") and dashboard_path(path[:-3] + "/"):
+            bump("sockets_opened")
+            socket.on("close", lambda: bump("sockets_closed"))
+
+    page.on("response", response)
+    page.on("requestfailed", failed)
+    page.on("websocket", socket_opened)
+
+
 async def activity_diagnostic(page, requested, expected):
     """Failure-only booleans/counts; no URL queries, widget values or payloads."""
     state = {"closed": page.is_closed()}
+    counts = getattr(page, "_jarvis_transport_counts", None)
+    if counts is not None:
+        state.update(
+            counts | {"widget_http_status_counts": dict(counts["widget_http_status_counts"])}
+        )
     if state["closed"]:
         return state
     try:
@@ -72,7 +115,6 @@ async def activity_diagnostic(page, requested, expected):
 
 async def step(page, scale, f, dom=None):
     old = await current(page)
-    await page.get_by_role("slider").focus()
     expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * scale:.4f}"
     if dom is not None:
         # Diagnostic only: compare actual visible DOM arrival with locator
@@ -111,7 +153,7 @@ async def step(page, scale, f, dom=None):
         )
     started = time.monotonic()
     try:
-        await page.keyboard.press("ArrowRight" if scale > old else "ArrowLeft")
+        await page.get_by_role("slider").press("ArrowRight" if scale > old else "ArrowLeft")
         await page.get_by_text(expected, exact=True).wait_for(timeout=30000)
         return time.monotonic() - started
     finally:
@@ -133,11 +175,15 @@ async def step(page, scale, f, dom=None):
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
+    for page in first_pages:
+        observe_transport(page)
+
     async def open_viewer(index):
         actor = "load_" + str(index)
         context = await browser.new_context()
         contexts.append(context)
         page = await context.new_page()
+        observe_transport(page)
         await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
         await page.locator('input[name="username"]').fill(f["workspace_users"][actor].username)
         await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")

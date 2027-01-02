@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
@@ -16,7 +17,7 @@ from jupyter_server_proxy.config import ServerProcess
 from jupyter_server_proxy.handlers import SuperviseAndProxyHandler
 from jupyterhub.singleuser.extension import JupyterHubAuthorizer, JupyterHubIdentityProvider
 from tornado import web
-from tornado.httpclient import AsyncHTTPClient, HTTPRequest
+from tornado.httpclient import AsyncHTTPClient, HTTPClientError, HTTPRequest
 from tornado.ioloop import PeriodicCallback
 
 from jobs.common.dashboard.descriptor import SOURCE, settings
@@ -111,21 +112,34 @@ async def authorize(token, *, person=None):
     binding = body["binding"]
     if person is not None and person != binding["viewer"]:
         raise web.HTTPError(403)
-    request = HTTPRequest(
-        os.environ["JUPYTERHUB_API_URL"].rstrip("/")
-        + f"/dashboards/{binding['app']}/authorize?session={claims['session_id']}",
-        headers={"Authorization": "token " + token},
-        request_timeout=2,
-        connect_timeout=1,
-        follow_redirects=False,
-    )
-    try:
-        result = json.loads((await AsyncHTTPClient().fetch(request)).body)
-        if result != binding | {"account": body["account"]}:
-            raise ValueError
-        return result
-    except Exception:
-        raise web.HTTPError(403, "Dashboard permission unavailable") from None
+    # Match the existing native authority lane's five-second budget. Capacity
+    # rejection is not a negative grant: retry only that read-only 503, always
+    # through fresh native checks, and never renew this original deadline.
+    expires = time.monotonic() + 5
+    for attempt in range(6):
+        remaining = expires - time.monotonic()
+        if remaining <= 0:
+            break
+        request = HTTPRequest(
+            os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+            + f"/dashboards/{binding['app']}/authorize?session={claims['session_id']}",
+            headers={"Authorization": "token " + token},
+            request_timeout=remaining,
+            connect_timeout=min(1, remaining),
+            follow_redirects=False,
+        )
+        try:
+            result = json.loads((await AsyncHTTPClient().fetch(request)).body)
+            if result != binding | {"account": body["account"]}:
+                raise ValueError
+            return result
+        except HTTPClientError as error:
+            if error.code != 503 or attempt == 5:
+                break
+            await asyncio.sleep(min(0.1 * (attempt + 1), max(0, expires - time.monotonic())))
+        except Exception:
+            break
+    raise web.HTTPError(403, "Dashboard permission unavailable") from None
 
 
 async def permit(handler):
@@ -135,6 +149,44 @@ async def permit(handler):
     if not token:
         raise web.HTTPError(403)
     return await authorize(token, person=handler.current_user.username)
+
+
+async def record_activity(body, claims):
+    # A rejected admission is the only response proving this native operation
+    # never ran. A timeout or generic 503 is uncertain and must not be retried.
+    expires = time.monotonic() + 5
+    for attempt in range(6):
+        remaining = expires - time.monotonic()
+        if remaining <= 0:
+            break
+        request = HTTPRequest(
+            os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+            + f"/dashboards/{body['binding']['app']}/authorize?session={claims['session_id']}",
+            method="POST",
+            body=b'{"event":"widget"}',
+            headers={
+                "Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"],
+                "Content-Type": "application/json",
+            },
+            request_timeout=remaining,
+            connect_timeout=min(1, remaining),
+            follow_redirects=False,
+        )
+        try:
+            result = json.loads((await AsyncHTTPClient().fetch(request)).body)
+            if result != body["binding"] | {"account": body["account"]}:
+                raise ValueError("Dashboard activity binding unavailable")
+            return
+        except HTTPClientError as error:
+            if (
+                error.code != 503
+                or error.response is None
+                or error.response.headers.get("X-Jarvis-Registry-Admission") != "rejected"
+                or attempt == 5
+            ):
+                raise
+            await asyncio.sleep(min(0.1 * (attempt + 1), max(0, expires - time.monotonic())))
+    raise HTTPClientError(599, "Dashboard activity admission deadline exceeded")
 
 
 async def authorize_request(handler):
@@ -229,23 +281,11 @@ class GuardedProxy(SuperviseAndProxyHandler):
             body, claims, _ = settings()
             # Only the trusted root controller touches the read-only marker;
             # the app UID cannot manufacture watchdog activity directly.
-            request = HTTPRequest(
-                os.environ["JUPYTERHUB_API_URL"].rstrip("/")
-                + f"/dashboards/{body['binding']['app']}/authorize?session={claims['session_id']}",
-                method="POST",
-                body=b'{"event":"widget"}',
-                headers={
-                    "Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"],
-                    "Content-Type": "application/json",
-                },
-                request_timeout=2,
-                connect_timeout=1,
-                follow_redirects=False,
-            )
             activity_started = time.monotonic()
             try:
-                await AsyncHTTPClient().fetch(request)
-            except Exception:
+                await record_activity(body, claims)
+            except Exception as error:
+                rejected(self, "widget_activity", error)
                 raise web.HTTPError(403, "Dashboard permission unavailable") from None
             self.request._dashboard_proxy_timing = (
                 f"dashboard_viewer_auth;dur={self._dashboard_authority_seconds * 1000:.3f}, "
@@ -288,7 +328,8 @@ class GuardedProxy(SuperviseAndProxyHandler):
         async def recheck():
             try:
                 await permit(self)
-            except Exception:
+            except Exception as error:
+                rejected(self, "socket_authority", error)
                 self.close(code=1008, reason="Dashboard permission unavailable")
 
         self._authority_timer = PeriodicCallback(recheck, 1000)
@@ -299,6 +340,7 @@ class GuardedProxy(SuperviseAndProxyHandler):
         # the separately bounded HTTP route. Do not forward browser commands.
         await permit(self)
         if message not in {"ping", "pong"}:
+            rejected(self, "socket_input", web.HTTPError(403))
             self.close(code=1008, reason="Unsupported dashboard message")
             return
         super().on_message(message)

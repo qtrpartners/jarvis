@@ -154,6 +154,13 @@ class Registry:
             True,
         ):
             raise WorkspaceError("workspace identity revoked")
+        installed = self.db.execute(
+            "SELECT to_regprocedure('public.agent_workspace_quiescent(text,text)')"
+        ).fetchone()[0]
+        if installed and self.db.execute(
+            "SELECT agent_workspace_quiescent(%s,%s)", (policy.hub, username)
+        ).fetchone() != (True,):
+            raise WorkspaceError("agent source reconciliation required before workspace restart")
         self.before_claim(user, policy)
         active = self.db.execute(
             "SELECT username,policy_id FROM workspace_session WHERE hub=%s AND status=ANY(%s)",

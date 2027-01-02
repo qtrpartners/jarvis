@@ -350,6 +350,89 @@ def test_native_checkpoint_and_stop_share_one_session_lock(workspace):
         service.checkpoint(username, session["id"])
 
 
+@pytest.mark.parametrize("stopped_while_waiting", [False, True])
+def test_checkpoint_joins_periodic_lock_and_rechecks_session(workspace, stopped_while_waiting):
+    import time
+
+    from jobs.common.workspaces.broker import Broker
+
+    f = workspace
+    username = f["workspace_users"]["alice"].username
+    with registry(f) as store:
+        session = store.claim(username)
+        store.update(session["id"], status="running")
+    effects = []
+
+    class Service(Broker):
+        def _checkpoint_owned(self, actor, sid):
+            effects.append((actor, sid))
+            return "joined-checkpoint"
+
+    service = Service.__new__(Service)
+    service.config, service.env = f["config"], f["controller_env"]
+    with ThreadPoolExecutor(max_workers=1) as pool, registry(f) as holder:
+        holder.db.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            ("workspace_finish/" + service.config.hub + "/" + session["id"],),
+        )
+        saving = pool.submit(service.checkpoint, username, session["id"])
+        end = time.monotonic() + 3
+        while time.monotonic() < end:
+            waiting = f["owner"].execute(
+                "SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' "
+                "AND NOT granted AND database=(SELECT oid FROM pg_database "
+                "WHERE datname=current_database()))"
+            ).fetchone()[0]
+            f["owner"].commit()
+            if waiting:
+                break
+            time.sleep(0.01)
+        assert waiting and not saving.done() and effects == []
+        if stopped_while_waiting:
+            holder.update(session["id"], status="stopped")
+        else:
+            holder.db.commit()
+        if stopped_while_waiting:
+            with pytest.raises(WorkspaceError, match="not running"):
+                saving.result(timeout=5)
+            assert effects == []
+        else:
+            assert saving.result(timeout=5) == "joined-checkpoint"
+            assert effects == [(username, session["id"])]
+
+
+def test_checkpoint_lock_wait_stays_bounded(workspace):
+    from contextlib import contextmanager
+
+    from jobs.common.workspaces.broker import Broker
+
+    f = workspace
+    username = f["workspace_users"]["alice"].username
+    with registry(f) as store:
+        session = store.claim(username)
+        store.update(session["id"], status="running")
+
+    class Service(Broker):
+        @contextmanager
+        def registry(self):
+            with registry(f) as store:
+                store.db.execute("SET lock_timeout='100ms'")
+                yield store
+
+        def _checkpoint_owned(self, *_):
+            pytest.fail("contended checkpoint must not touch the filesystem")
+
+    service = Service.__new__(Service)
+    service.config, service.env = f["config"], f["controller_env"]
+    with registry(f) as holder:
+        holder.db.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            ("workspace_finish/" + service.config.hub + "/" + session["id"],),
+        )
+        with pytest.raises(WorkspaceError, match="checkpoint is busy"):
+            service.checkpoint(username, session["id"])
+
+
 def test_revocation_between_reconcile_checks_preserves_healthy_peer(workspace):
     from types import SimpleNamespace
 

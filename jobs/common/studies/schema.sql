@@ -2,7 +2,7 @@
 BEGIN;
 ALTER TABLE publication_record DROP CONSTRAINT publication_record_kind_check;
 ALTER TABLE publication_record ADD CONSTRAINT publication_record_kind_check
- CHECK(kind IN ('cache','draft','report','scratch','run','study'));
+ CHECK(kind IN ('cache','draft','report','scratch','run','study','agent'));
 CREATE TABLE study_control (
  hub TEXT NOT NULL, project TEXT NOT NULL, epoch TEXT NOT NULL CHECK(epoch~'^[0-9a-f]{32}$'),
  enabled BOOLEAN NOT NULL DEFAULT TRUE, PRIMARY KEY(hub,project),

@@ -1,7 +1,7 @@
 -- Additive owner-only migration after publication-schema.sql, in one transaction.
 ALTER TABLE public.publication_record DROP CONSTRAINT publication_record_kind_check;
 ALTER TABLE public.publication_record ADD CONSTRAINT publication_record_kind_check
- CHECK(kind IN ('cache','draft','report','scratch','run','study'));
+ CHECK(kind IN ('cache','draft','report','scratch','run','study','agent'));
 CREATE UNIQUE INDEX publication_completed_run_identity
  ON public.publication_record(environment,project,login,logical_key) WHERE kind='run';
 

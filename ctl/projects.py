@@ -10,6 +10,7 @@ from urllib.parse import quote, urlencode
 import typer
 from pydantic import TypeAdapter
 
+from ctl.agents import app as agent_commands
 from ctl.project_context import Selection, search_hubs
 from ctl.records import app as record_commands
 from ctl.startup.context import StartupError
@@ -32,6 +33,7 @@ from jobs.common.projects.workspaces import notebook_path
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
 app.add_typer(record_commands, name="records")
+app.add_typer(agent_commands, name="agents")
 CONTEXT: ContextVar[Selection | None] = ContextVar("jarvis_project_context", default=None)
 
 

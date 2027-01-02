@@ -26,8 +26,19 @@ class Busy(WorkspaceError):
     """The bounded lane cannot admit another operation."""
 
 
+class _AdmissionRejected(Busy):
+    """Raised only by the lane before submitting native work."""
+
+
 class Unavailable(WorkspaceError):
     """The operation did not finish within its native deadline."""
+
+
+class NotAdmitted(web.HTTPError):
+    """HTTP capacity rejection proving no native operation was submitted."""
+
+    def __init__(self):
+        super().__init__(503, "Registry operation not admitted")
 
 
 class Workers:
@@ -63,7 +74,7 @@ class Workers:
         with self.lock:
             if self.closed or not self.slots.acquire(blocking=False):
                 self.rejected += 1
-                raise Busy("registry operation capacity exhausted")
+                raise _AdmissionRejected("registry operation capacity exhausted")
             self.events.add(cancel)
         context = copy_context()
 
@@ -154,6 +165,8 @@ async def run(function, *args, lane="authority", timeout=None, **kwargs):
         pool = POOLS[lane]
     try:
         return await pool.run(partial(function, *args, **kwargs), timeout=timeout)
+    except _AdmissionRejected:
+        raise NotAdmitted() from None
     except (Busy, Unavailable):
         raise web.HTTPError(503, "Registry operation busy or unresolved") from None
 

@@ -376,6 +376,11 @@
       "title": "Research Records",
       "type": "boolean"
     },
+    "agent_bridge": {
+      "default": false,
+      "title": "Agent Bridge",
+      "type": "boolean"
+    },
     "registry_workers": {
       "default": 4,
       "maximum": 16,

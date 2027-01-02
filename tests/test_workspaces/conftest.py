@@ -64,6 +64,8 @@ def workspace(publication, tmp_path, request):
         ),
     )
     inventory = {"numpy": "fixture", "polars": "fixture", "pyarrow": "fixture"}
+    if getattr(request, "param", None) == "full_inventory":
+        inventory.update({f"synthetic_package_{i:04d}": "0.0.0" for i in range(500)})
     policy = WorkspacePolicy.model_validate(
         {
             "id": "workspace_v1",
@@ -96,6 +98,12 @@ def workspace(publication, tmp_path, request):
             "egress": [],
         }
     )
+    if getattr(request, "param", None) == "agent_kernel":
+        spec = json.loads(Path(os.environ["JARVIS_TEST_AGENT_KERNEL_SPEC"]).read_text())
+        policy = WorkspacePolicy.model_validate(
+            policy.model_dump(mode="json")
+            | {"image": spec["image"], "image_digest": spec["image"], "profile": spec["profile"]}
+        )
     if native:
         import docker
 
