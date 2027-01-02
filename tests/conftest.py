@@ -16,7 +16,14 @@ def isolated_registry_workers(monkeypatch):
     if find_spec("tornado") is None:
         yield
         return
+    from tornado.httpserver import HTTPServer
+
     from jobs.common.workspaces import execution, work_limits
+
+    # A native Hub start installs its process-wide transport policy. Synthetic
+    # Hubs share this test process, so restore the listener factory as well as
+    # their worker/rate state before the next independent server fixture.
+    transport = HTTPServer._save_configuration()
 
     monkeypatch.setattr(execution, "POOLS", {})
     monkeypatch.setattr(execution, "LIMITS", dict(execution.LIMITS))
@@ -40,6 +47,7 @@ def isolated_registry_workers(monkeypatch):
     if projects is not None:
         projects.close()
     work_limits.ACTIVE.reset(token)
+    HTTPServer._restore_configuration(transport)
 
 
 @pytest.fixture(autouse=True)

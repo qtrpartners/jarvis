@@ -204,8 +204,8 @@ restore state retain their existing reconciliation/incident procedures.
 binds all 78 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-8.1 ms and real PostgreSQL heartbeat p95 was 7.9 ms. These are single synthetic
+303 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+5.7 ms and real PostgreSQL heartbeat p95 was 7.4 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
