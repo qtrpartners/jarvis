@@ -54,6 +54,9 @@ async def activity_diagnostic(page, requested, expected):
             state["slider_count"] = await page.get_by_role("slider").count()
             if state["slider_count"] == 1:
                 state["at_requested_slider_value"] = await current(page) == requested
+            state["data_unavailable_visible"] = await page.get_by_text(
+                "Data unavailable. Retry after access and service are restored.", exact=True
+            ).is_visible()
             state["expected_result_visible"] = await page.get_by_text(
                 expected, exact=True
             ).is_visible()
@@ -298,12 +301,16 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
     finally:
         primary = sys.exc_info()[0]
         with Registry(config, f["dashboard_env"]) as registry:
+            sessions = registry.sessions()
             evidence["load_terminal_state_counts"] = dict(
                 registry.db.execute(
                     "SELECT status,count(*) FROM workspace_session WHERE hub=%s GROUP BY status",
                     (config.hub,),
                 ).fetchall()
             )
+        from tests.test_dashboard import load_diagnostics
+
+        evidence["load_worker_failure_counts"] = load_diagnostics.worker_failures(sessions, f)
         stopped.set()
         if not heartbeat.done():
             heartbeat.cancel()
