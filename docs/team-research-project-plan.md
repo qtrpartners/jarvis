@@ -1,7 +1,10 @@
 # Integrated team research delivery plan
 
-Status: required, planned; added 2026-12-29. This plan adds requirements, not an
-implemented portal, agent connection, identity integration or production service.
+Status: required; TEAM-001 started 2027-01-01, TEAM-002–008 remain planned.
+The [first project-hub slice](project-hub.md) adds an opt-in persisted project
+registry, authenticated read-only Hub/API, native dataset/personal checkpoint
+search and CLI. TEAM-001 remains in progress; wider adapters and production
+qualification are still required. The original plan was added 2026-12-29.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -98,13 +101,15 @@ they cannot grant permissions, change governance or authorize tool execution.
 
 ## Planned capabilities and dependencies
 
-All statuses below are **planned**. Estimates are incremental person-hours for
+TEAM-001 is **in progress**; all other statuses below are **planned**.
+The [verification record](team001-project-hub-verification.md) bounds the first
+slice and its evidence. Estimates are incremental person-hours for
 implementation, technical verification and documentation;
 they are not observed durations or committed dates.
 
 | ID / technical prerequisites | Accountable owner and deliverable | Hours |
 |---|---|---:|
-| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | Platform/product: project registry, permission-aware project hub and cross-object search; published API schemas and supported client contract | 100–160 |
+| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: project registry, permission-aware project hub and cross-object search; published API schemas and supported client contract. First slice: native dataset/personal checkpoint references; broader adapters and rollout remain. | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
 | TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |

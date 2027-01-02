@@ -1,0 +1,85 @@
+"""Version-one project metadata and reference contracts; no credentials or data rows."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator
+
+from jobs.common.data_access.models import Model, Name
+
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+Version = Annotated[int, Field(ge=1, le=9007199254740991)]
+Kind = Literal["dataset", "checkpoint"]
+ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
+
+
+class ProjectError(RuntimeError):
+    """Safe registry failure; do not expose native exceptions or private metadata."""
+
+
+class ProjectUnavailable(ProjectError):
+    """Absent, changed and denied resources have one public outcome."""
+
+
+class ProjectConflict(ProjectError):
+    """An owner must inspect the current version before retrying a change."""
+
+
+class Definition(Model):
+    schema_version: Literal[1] = 1
+    id: Name
+    hub: Name
+    environment: Literal["dev", "stage", "prod"]
+    title: str = Field(min_length=1, max_length=160)
+    description: str = Field(default="", max_length=2000)
+    team: Name
+    owner: Name
+    backup_owner: Name | None = None
+    repository: str | None = Field(
+        default=None, pattern=r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+    )
+    enabled: bool = True
+
+
+class Project(Definition):
+    version: Version
+
+
+class Reference(Model):
+    kind: Kind
+    id: ObjectID
+    version: Digest
+    title: str = Field(min_length=1, max_length=160)
+    description: str = Field(default="", max_length=2000)
+    state: Literal["registered", "retained"]
+
+
+class Projects(Model):
+    schema_version: Literal[1] = 1
+    items: tuple[Project, ...] = Field(max_length=100)
+
+
+class Page(Model):
+    schema_version: Literal[1] = 1
+    project: Project
+    objects: tuple[Reference, ...] = Field(max_length=100)
+    truncated: bool = False
+
+
+class ObjectPage(Model):
+    schema_version: Literal[1] = 1
+    project: Project
+    object: Reference
+
+
+class Search(Model):
+    q: str = Field(default="", max_length=200)
+    limit: int = Field(default=50, ge=1, le=100)
+
+    @field_validator("q")
+    @classmethod
+    def single_line(cls, value: str) -> str:
+        if any(ord(character) < 32 for character in value):
+            raise ValueError("search must be a bounded single-line string")
+        return value.strip()

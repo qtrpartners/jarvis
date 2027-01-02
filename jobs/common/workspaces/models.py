@@ -138,6 +138,7 @@ class HubConfig(Model):
     oauth_client_id: str | None = None
     collaboration: bool = False
     dashboards: bool = False
+    project_hub: bool = False
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:

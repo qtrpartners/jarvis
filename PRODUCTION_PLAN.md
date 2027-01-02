@@ -1482,13 +1482,16 @@ one successful Linux build cannot close this mandatory full-completion gate.
 
 ### Phase 11 — Required integrated team research platform
 
-Status: required; planned, added 2026-12-29. The platform/product maintainer
+Status: required; TEAM-001 started 2027-01-01; remaining items planned.
+The opt-in [first project-hub slice](docs/project-hub.md) adds native dataset and
+personal checkpoint discovery; wider adapters and production qualification remain.
+Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept
 authority/disclosure; operations accepts lifecycle, capacity and recovery. Name
 assignees before implementation. Reuse P8 runtime, identity, provenance and
 publications, P9 environment/editor/run contracts and P10 client qualification.
-No implementation, deployment or operating acceptance is claimed by this addition.
+No deployment or operating acceptance is claimed by this implementation slice.
 Support individual, segregated and joint work through independently usable
 capabilities and configurable fields, templates, statuses and review policies.
 Study records, protocols and method reviews are optional; notebooks, IDEs, runs

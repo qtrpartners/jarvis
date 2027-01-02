@@ -1,0 +1,270 @@
+"""Read-only authenticated Hub pages/API with bounded off-loop native operations."""
+
+from __future__ import annotations
+
+import asyncio
+import html
+import secrets
+import threading
+from urllib.parse import quote, urlencode
+
+from jupyterhub.apihandlers.base import APIHandler
+from jupyterhub.handlers.base import BaseHandler
+from jupyterhub.scopes import has_scope, needs_scope
+from jupyterhub.user import User
+from pydantic import ValidationError
+from tornado import web
+
+from jobs.common.projects.models import ProjectError, ProjectUnavailable, Search
+from jobs.common.projects.service import Service, json_value
+
+PROJECTS: Service | None = None
+GATE = threading.BoundedSemaphore(8)
+
+
+def configure(service: Service):
+    global PROJECTS
+    PROJECTS = service
+
+
+def actor(handler):
+    current = handler.current_user
+    if not isinstance(current, User) or not has_scope(
+        f"read:users!user={current.name}", handler.parsed_scopes, db=handler.db
+    ):
+        raise web.HTTPError(403)
+    return current.name
+
+
+async def read(operation, *args):
+    if not GATE.acquire(blocking=False):
+        raise web.HTTPError(429, "Project discovery capacity is busy")
+
+    def work():
+        try:
+            return operation(*args)
+        finally:
+            # Cancellation of the awaiting HTTP request does not release the
+            # admission slot while a blocking driver is still using the worker.
+            GATE.release()
+
+    try:
+        task = asyncio.create_task(asyncio.to_thread(work))
+        task.add_done_callback(
+            lambda result: result.exception() if not result.cancelled() else None
+        )
+        return await asyncio.shield(task)
+    except ValidationError:
+        raise web.HTTPError(400, "Invalid project request") from None
+    except ProjectUnavailable:
+        raise web.HTTPError(404, "Project or reference unavailable") from None
+    except ProjectError:
+        raise web.HTTPError(503, "Project registry unavailable") from None
+
+
+def service():
+    if PROJECTS is None:
+        raise web.HTTPError(503, "Project registry unavailable")
+    return PROJECTS
+
+
+def search(handler):
+    try:
+        return Search(
+            q=handler.get_query_argument("q", ""),
+            limit=int(handler.get_query_argument("limit", "50")),
+        )
+    except (ValidationError, ValueError):
+        raise web.HTTPError(400, "Invalid project search") from None
+
+
+def location(project, reference=None):
+    url = "/hub/projects/" + quote(project.id, safe="")
+    if reference is not None:
+        url += "/objects/" + reference.kind + "/" + quote(reference.id, safe="")
+        url += "?" + urlencode({"version": reference.version})
+    return url
+
+
+def page_html(value, nonce, query=""):
+    escape = html.escape
+    body = '<header><a href="/hub/projects">Jarvis projects</a></header>'
+    if hasattr(value, "items"):
+        body += "<h1>Your projects</h1><main>"
+        for project in value.items:
+            body += (
+                '<article><span class="tag">'
+                + escape(project.environment)
+                + '</span><h2><a href="'
+                + escape(location(project), quote=True)
+                + '">'
+                + escape(project.title)
+                + "</a></h2><p>"
+                + escape(project.description)
+                + "</p></article>"
+            )
+        if not value.items:
+            body += "<p>No projects are available in this Hub context.</p>"
+    else:
+        project = value.project
+        body += (
+            '<span class="tag">'
+            + escape(project.environment)
+            + "</span><h1>"
+            + escape(project.title)
+            + "</h1><p>"
+            + escape(project.description)
+            + "</p><p>Team: "
+            + escape(project.team)
+            + " · Owner: "
+            + escape(project.owner)
+            + " · Registry version: "
+            + str(project.version)
+            + "</p>"
+        )
+        if project.repository:
+            body += "<p>Repository: " + escape(project.repository) + "</p>"
+        body += "<main>"
+        if hasattr(value, "objects"):
+            body += (
+                '<form method="get" action="'
+                + escape(location(project), quote=True)
+                + '"><label for="q">Find a dataset or source checkpoint</label>'
+                + '<div><input id="q" name="q" maxlength="200" value="'
+                + escape(query, quote=True)
+                + '"><button type="submit">Search</button></div></form>'
+            )
+            for reference in value.objects:
+                body += (
+                    '<article><span class="tag">'
+                    + escape(reference.kind)
+                    + '</span><h2><a href="'
+                    + escape(location(project, reference), quote=True)
+                    + '">'
+                    + escape(reference.title)
+                    + "</a></h2><p>"
+                    + escape(reference.description)
+                    + "</p><small>"
+                    + escape(reference.state)
+                    + "</small></article>"
+                )
+            if not value.objects:
+                body += "<p>No available references match this search.</p>"
+            if value.truncated:
+                body += "<p>Showing a bounded result set; refine your search.</p>"
+        else:
+            reference = value.object
+            body += (
+                "<article><h2>"
+                + escape(reference.title)
+                + "</h2><p>"
+                + escape(reference.description)
+                + "</p><dl><dt>Kind</dt><dd>"
+                + escape(reference.kind)
+                + "</dd><dt>Identity</dt><dd>"
+                + escape(reference.id)
+                + "</dd><dt>Exact version</dt><dd><code>"
+                + escape(reference.version)
+                + "</code></dd><dt>State</dt><dd>"
+                + escape(reference.state)
+                + "</dd></dl></article>"
+                + "<p>This reference grants no data read, download or workspace execution.</p>"
+            )
+    style = (
+        "body{font:16px system-ui;background:#f4f6f9;color:#172133;"
+        "max-width:900px;margin:40px auto;"
+        "padding:0 24px}a{color:#165da8}header{margin-bottom:28px}h1{font-size:32px}"
+        "article,form{background:white;border:1px solid #d7dfe8;border-radius:10px;padding:20px;"
+        "margin:18px 0}h2{font-size:20px;margin:10px 0}.tag,small{color:#526176}"
+        "input,button{font:inherit;padding:10px;margin:10px 8px 0 0}input{max-width:70%}"
+        "code{overflow-wrap:anywhere}dt{font-weight:600;margin-top:12px}dd{margin:4px 0}"
+    )
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Jarvis projects</title><style nonce="'
+        + escape(nonce, quote=True)
+        + '">'
+        + style
+        + "</style></head><body>"
+        + body
+        + "</main></body></html>"
+    )
+
+
+def private_headers(handler: web.RequestHandler):
+    handler.set_header("Cache-Control", "no-store")
+    handler.set_header("Vary", "Cookie, Authorization")
+    handler.set_header("Referrer-Policy", "no-referrer")
+    handler.set_header("X-Content-Type-Options", "nosniff")
+
+
+class ProjectAPI(APIHandler):
+    def set_default_headers(self):
+        super().set_default_headers()
+        private_headers(self)
+
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier=None, kind=None, object_id=None):
+        person = actor(self)
+        native = service()
+        if object_id is not None:
+            value = await read(
+                native.object,
+                person,
+                identifier,
+                kind,
+                object_id,
+                self.get_query_argument("version"),
+            )
+        elif identifier is not None:
+            value = await read(native.page, person, identifier, search(self))
+        else:
+            value = await read(native.list, person)
+        self.finish(json_value(value))
+
+
+class ProjectPage(BaseHandler):
+    def set_default_headers(self):
+        super().set_default_headers()
+        private_headers(self)
+
+    @web.authenticated
+    async def get(self, identifier=None, kind=None, object_id=None):
+        person = actor(self)
+        native = service()
+        selection = search(self)
+        if object_id is not None:
+            value = await read(
+                native.object,
+                person,
+                identifier,
+                kind,
+                object_id,
+                self.get_query_argument("version"),
+            )
+        elif identifier is not None:
+            value = await read(native.page, person, identifier, selection)
+        else:
+            value = await read(native.list, person)
+        nonce = secrets.token_urlsafe(24)
+        self.set_header("Content-Type", "text/html; charset=UTF-8")
+        self.set_header(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'nonce-" + nonce + "'; form-action 'self'; "
+            "frame-ancestors 'none'; base-uri 'none'",
+        )
+        self.finish(page_html(value, nonce, selection.q))
+
+
+def routes():
+    project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
+    reference = r"/(dataset|checkpoint)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    return [
+        (r"/api/projects", ProjectAPI),
+        (r"/api/projects/" + project, ProjectAPI),
+        (r"/api/projects/" + project + r"/objects" + reference, ProjectAPI),
+        (r"/projects", ProjectPage),
+        (r"/projects/" + project, ProjectPage),
+        (r"/projects/" + project + r"/objects" + reference, ProjectPage),
+    ]

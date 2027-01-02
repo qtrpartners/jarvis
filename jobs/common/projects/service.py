@@ -1,0 +1,189 @@
+"""Bounded project/reference reads with fresh native checks and no authority cache."""
+
+from __future__ import annotations
+
+import hashlib
+from typing import Any
+
+from psycopg.types.json import Jsonb
+from pydantic import TypeAdapter
+
+from jobs.common.data_access.models import Name
+from jobs.common.projects.admin import TABLES
+from jobs.common.projects.models import (
+    Digest,
+    Kind,
+    ObjectID,
+    ObjectPage,
+    Page,
+    Project,
+    ProjectError,
+    Projects,
+    ProjectUnavailable,
+    Reference,
+    Search,
+)
+from jobs.common.research.governance import Rule
+from jobs.common.workspaces.models import HubConfig
+from jobs.common.workspaces.store import Registry as WorkspaceRegistry
+
+
+class Registry(WorkspaceRegistry):
+    def __enter__(self):
+        super().__enter__()
+        try:
+            self.db.execute("SET statement_timeout='5s'; SET lock_timeout='1s'", prepare=False)
+            safe = self.db.execute(
+                "SELECT count(*)=%s AND coalesce(bool_and(c.relrowsecurity "
+                "AND c.relforcerowsecurity AND NOT pg_has_role(session_user,c.relowner,'MEMBER') "
+                "AND NOT has_table_privilege(session_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE') "
+                "AND NOT has_any_column_privilege(session_user,c.oid,"
+                "'INSERT,UPDATE,REFERENCES')),false) "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname='public' AND c.relname=ANY(%s)",
+                (len(TABLES), list(TABLES)),
+            ).fetchone()
+            if safe != (True,):
+                raise ProjectError("project registry unavailable")
+            self.db.commit()
+            return self
+        except Exception:
+            self.state.close()
+            raise
+
+
+class Service:
+    def __init__(self, config: HubConfig, env: dict[str, str]):
+        self.config, self.env = config, dict(env)
+
+    def _project(self, registry: Registry, actor: str, identifier: str):
+        TypeAdapter(Name).validate_python(actor)
+        TypeAdapter(Name).validate_python(identifier)
+        user, _ = registry.user(actor)
+        if user.issuer != self.config.auth_issuer or identifier != self.config.project:
+            raise ProjectUnavailable("project unavailable")
+        row = registry.db.execute(
+            "SELECT team_project_read(%s,%s,%s)", (self.config.hub, actor, identifier)
+        ).fetchone()
+        if not row or row[0] is None:
+            raise ProjectUnavailable("project unavailable")
+        return Project.model_validate(row[0]), user
+
+    def list(self, actor: str) -> Projects:
+        try:
+            with Registry(self.config, self.env) as registry:
+                try:
+                    project, _ = self._project(registry, actor, self.config.project)
+                except ProjectUnavailable:
+                    return Projects(items=())
+                return Projects(items=(project,))
+        except ProjectUnavailable:
+            raise
+        except Exception:
+            raise ProjectError("project registry unavailable") from None
+
+    def _objects(self, registry: Registry, actor: str, project: str, user, search: Search):
+        if len(user.analysis.data.datasets) > 256:
+            raise ProjectError("project dataset discovery exceeds its supported bound")
+        candidates = sorted(set(user.analysis.data.datasets) & set(user.analysis.grants))
+        allowed = {}
+        for name, authority in registry.db.execute(
+            "SELECT x.name,team_project_dataset(%s,%s,%s,x.name) "
+            "FROM jsonb_array_elements_text(%s::jsonb) AS x(name)",
+            (self.config.hub, actor, project, Jsonb(candidates)),
+        ).fetchall():
+            if authority is None:
+                continue
+            # Reuse native governance's strict Rule contract. Discovery requires
+            # a full-mapping metadata grant and never requests a data query.
+            rule = Rule.model_validate(authority["rule"])
+            mapping = user.analysis.data.datasets[name]
+            digest = hashlib.sha256(mapping.model_dump_json().encode()).hexdigest()
+            classifications = {rule.classification, *rule.fields.values()}
+            if (
+                authority["purpose"] == "operations"
+                or digest != rule.mapping_hash
+                or set(rule.fields) != set(mapping.columns)
+                or "unknown" in classifications
+                or ("restricted" in classifications and authority["purpose"] != "restricted")
+                or "query" not in rule.operations
+                or set(rule.columns) != set(mapping.columns)
+            ):
+                continue
+            allowed[name] = hashlib.sha256((digest + "/" + rule.digest).encode()).hexdigest()
+        references = []
+        for name in sorted(allowed):
+            documented = user.analysis.catalog.get(name, {})
+            description = documented.get("description", "Registered dataset mapping")
+            if not isinstance(description, str):
+                raise ProjectError("project catalog metadata unavailable")
+            description = description[:2000]
+            reference = Reference(
+                kind="dataset",
+                id=name,
+                version=allowed[name],
+                title=name,
+                description=description,
+                state="registered",
+            )
+            if search.q.casefold() in (name + " " + description).casefold():
+                references.append(reference)
+        for identifier, digest in registry.db.execute(
+            "SELECT id,sha256 FROM team_project_checkpoints(%s,%s,%s,%s)",
+            (self.config.hub, actor, project, search.q),
+        ).fetchall():
+            references.append(
+                Reference(
+                    kind="checkpoint",
+                    id=identifier,
+                    version=digest,
+                    title="Source checkpoint " + identifier,
+                    description="Your retained immutable workspace source",
+                    state="retained",
+                )
+            )
+        return references
+
+    def page(self, actor: str, identifier: str, search: Search | None = None) -> Page:
+        selected = search or Search()
+        try:
+            with Registry(self.config, self.env) as registry:
+                project, user = self._project(registry, actor, identifier)
+                references = self._objects(registry, actor, identifier, user, selected)
+                return Page(
+                    project=project,
+                    objects=tuple(references[: selected.limit]),
+                    truncated=len(references) > selected.limit,
+                )
+        except ProjectUnavailable:
+            raise
+        except Exception:
+            raise ProjectError("project registry unavailable") from None
+
+    def object(self, actor: str, identifier: str, kind: Kind, object_id: str, version: str):
+        TypeAdapter(Kind).validate_python(kind)
+        TypeAdapter(ObjectID).validate_python(object_id)
+        TypeAdapter(Digest).validate_python(version)
+        # Exact identifier searches can find an older retained checkpoint even
+        # when it is outside the default recent result window.
+        try:
+            with Registry(self.config, self.env) as registry:
+                project, user = self._project(registry, actor, identifier)
+                for reference in self._objects(
+                    registry, actor, identifier, user, Search(q=object_id, limit=100)
+                ):
+                    if (reference.kind, reference.id, reference.version) == (
+                        kind,
+                        object_id,
+                        version,
+                    ):
+                        return ObjectPage(project=project, object=reference)
+                raise ProjectUnavailable("project reference unavailable")
+        except ProjectUnavailable:
+            raise
+        except Exception:
+            raise ProjectError("project registry unavailable") from None
+
+
+def json_value(value) -> dict[str, Any]:
+    return value.model_dump(mode="json")

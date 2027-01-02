@@ -365,6 +365,11 @@
       "default": false,
       "title": "Dashboards",
       "type": "boolean"
+    },
+    "project_hub": {
+      "default": false,
+      "title": "Project Hub",
+      "type": "boolean"
     }
   },
   "required": [
