@@ -67,6 +67,7 @@ def test_activity_diagnostic_excludes_urls_and_widget_payloads():
         "slider_count": 1,
         "at_requested_slider_value": False,
         "expected_result_visible": False,
+        "data_unavailable_visible": False,
     }
     assert "private" not in str(result) and "8" not in str(result) and "9" not in str(result)
 
