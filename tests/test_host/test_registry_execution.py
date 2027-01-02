@@ -274,3 +274,64 @@ def test_saturated_authority_lane_does_not_queue_or_block_control_work(monkeypat
             control.close()
 
     asyncio.run(run())
+
+
+def test_orderly_shutdown_drains_healthy_reconciliation_before_signalling(monkeypatch):
+    async def run():
+        pool = execution.Workers(1, 2, "shutdown-drain-test")
+        monkeypatch.setattr(execution, "POOLS", {"authority": pool})
+        entered = threading.Event()
+        removals = []
+
+        def reconcile():
+            entered.set()
+            try:
+                deadline.current().sleep(0.1)
+                return "existing-session-preserved"
+            except Exception:
+                # Native brokers remove owned containers on authority failure.
+                removals.append("fail-closed-removal")
+                raise
+
+        task = asyncio.create_task(execution.run(reconcile))
+        try:
+            await until(entered.is_set)
+            await execution.drain(timeout=0.5)
+            with pytest.raises(HTTPError) as error:
+                await execution.run(lambda: "new admission")
+            assert error.value.status_code == 503
+            execution.close()
+            assert await task == "existing-session-preserved"
+            assert removals == [] and pool.snapshot()["admitted"] == 0
+        finally:
+            pool.close()
+
+    asyncio.run(run())
+
+
+def test_shutdown_grace_is_bounded_and_unresponsive_work_is_still_cancelled(monkeypatch):
+    async def run():
+        pool = execution.Workers(1, 2, "shutdown-bound-test")
+        monkeypatch.setattr(execution, "POOLS", {"authority": pool})
+        entered = threading.Event()
+
+        def stalled():
+            entered.set()
+            deadline.current().sleep(1)
+
+        task = asyncio.create_task(execution.run(stalled))
+        try:
+            await until(entered.is_set)
+            started = time.monotonic()
+            await execution.drain(timeout=0.03)
+            assert time.monotonic() - started < 0.3
+            assert pool.snapshot()["admitted"] == 1
+            execution.close()
+            with pytest.raises(HTTPError) as error:
+                await task
+            assert error.value.status_code == 503
+            await until(lambda: pool.snapshot()["admitted"] == 0)
+        finally:
+            pool.close()
+
+    asyncio.run(run())

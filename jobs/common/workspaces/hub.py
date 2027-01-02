@@ -510,6 +510,10 @@ async def stop_reconciled_user(proxy, user, spawner):
 class WorkspaceHub(JupyterHub):
     async def cleanup(self):
         try:
+            callback = self._periodic_callbacks.get("workspace")
+            if callback is not None:
+                callback.stop()
+            await execution.drain()
             await super().cleanup()
         finally:
             execution.close()

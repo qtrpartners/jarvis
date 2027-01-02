@@ -9,6 +9,9 @@ from tornado.web import HTTPError
 
 from jobs.common.collaboration import operations
 from jobs.common.collaboration.broker import CollaborationBroker
+from jobs.common.collaboration.store import CollaborationRegistry
+from jobs.common.data_access import deadline
+from jobs.common.workspaces import execution
 from jobs.common.workspaces.execution import Workers
 from jobs.common.workspaces.models import WorkspaceError
 from tests.test_host.test_registry_execution import until
@@ -141,3 +144,47 @@ def test_cancelled_restore_keeps_capacity_and_native_generation_unready_until_re
     finally:
         release.set()
         pool.close()
+
+
+@pytest.mark.parametrize("graceful", [False, True])
+def test_shutdown_grace_preserves_real_reconciliation_fail_closed_behavior(
+    collaboration, tmp_path, monkeypatch, graceful
+):
+    native, _ = service(collaboration, tmp_path)
+    entered, removals = threading.Event(), []
+    container = SimpleNamespace(
+        labels={"jarvis.workspace.collaboration": "true"},
+        remove=lambda **_: removals.append("removed"),
+    )
+    native.client = SimpleNamespace(containers=SimpleNamespace(list=lambda **_: [container]))
+    original = CollaborationRegistry.__enter__
+
+    def delayed(registry):
+        entered.set()
+        deadline.current().sleep(0.1)
+        return original(registry)
+
+    monkeypatch.setattr(CollaborationRegistry, "__enter__", delayed)
+    pool = Workers(1, 2, "native-shutdown-test")
+    monkeypatch.setattr(execution, "POOLS", {"authority": pool})
+
+    async def run():
+        task = asyncio.create_task(execution.run(native.reconcile))
+        try:
+            await until(entered.is_set)
+            if graceful:
+                await execution.drain(timeout=0.5)
+            execution.close()
+            if graceful:
+                await task
+                assert removals == []
+            else:
+                with pytest.raises(HTTPError) as error:
+                    await task
+                assert error.value.status_code == 503
+                assert removals == ["removed"]
+            assert pool.snapshot()["admitted"] == 0
+        finally:
+            pool.close()
+
+    asyncio.run(run())

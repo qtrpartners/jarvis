@@ -70,7 +70,12 @@ response. Admission remains occupied until the real worker exits. The awaiting
 request cannot release capacity while a driver still owns a connection. Unknown
 native cleanup quarantines the slot rather than reporting it idle; snapshots
 distinguish admitted, running, queued, rejected and unresolved counts. Shutdown
-stops admission and signals active work. Reconfiguration requires a drained pool;
+stops reconciliation callbacks and admission, then gives already admitted work a
+fixed five-second drain grace before signalling remaining work. This preserves
+healthy native reconciliation across Hub restart: cancelling it immediately can
+trigger its fail-closed container removal. Stalled work still receives native
+cancellation after the grace; unknown cleanup remains quarantined.
+Reconfiguration requires a drained pool;
 unresolved slots require investigation and worker restart.
 
 Python threads are not forcibly killed. Qualified native DB/credential calls use
@@ -121,10 +126,10 @@ TEAM-001 PRs were surveyed; their route-wiring changes are independent of these
 existing Hub handler bodies. No production host/source account was accessed.
 
 [Controlled local observations](evidence/research/es04-bounded-registry-2027-01-01/local.json)
-retain exact runtime/test/lock hashes and all 39 passed final fault cases on
+retain exact runtime/test/lock hashes and all 43 passed final fault cases on
 PostgreSQL 16.16, with no skipped cells. In this run, two 300 ms worker operations
-completed together in 306 ms while heartbeat p95 was 5.7 ms. Real PostgreSQL
-authority stalls retained heartbeat p95 of 7.2 ms and used exactly two native
+completed together in 311 ms while heartbeat p95 was 6.3 ms. Real PostgreSQL
+authority stalls retained heartbeat p95 of 6.4 ms and used exactly two native
 connections for two status requests, each created/used/closed on its own thread.
 The warm real-ORM projection used 14 SELECTs for both 20 and 40 rooms, including
 maintained ORM health/eager-loading work; it did not grow per room. These are
@@ -137,6 +142,10 @@ synthetic observations, not production speedup or latency-distribution claims.
   A twenty-request authorization burst uses four threads and sixteen queue slots;
   the twenty-first request is rejected. Both cancelled and expired queued work
   retain their slot until drained and cannot start a late mutation.
+  Shutdown tests cover healthy reconciliation draining before cancellation and a
+  stalled operation receiving cancellation after a finite grace.
+  The actual collaboration reconciler also proves immediate cancellation enters
+  its fail-closed removal path while orderly draining preserves existing servers.
   Existing host CI repeats this on both Linux architectures, both macOS hosts and
   Windows. A 300 ms native stall must leave heartbeat p95 below 150 ms and maximum
   below 250 ms; these are synthetic regression ceilings, not production targets.

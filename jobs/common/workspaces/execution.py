@@ -162,3 +162,23 @@ def close():
     with POOL_LOCK:
         for pool in POOLS.values():
             pool.close()
+
+
+async def drain(timeout=5.0):
+    """Stop admission and let healthy native work finish before shutdown signals.
+
+    Cancelling a healthy reconciliation immediately would enter its native
+    fail-closed container removal path, defeating Hub's resume-on-restart policy.
+    Unresponsive work still receives cancellation after this bounded grace.
+    """
+    with POOL_LOCK:
+        pools = list(POOLS.values())
+        for pool in pools:
+            with pool.lock:
+                pool.closed = True
+    expires = asyncio.get_running_loop().time() + timeout
+    while any(pool.snapshot()["admitted"] for pool in pools):
+        remaining = expires - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            break
+        await asyncio.sleep(min(0.01, remaining))
