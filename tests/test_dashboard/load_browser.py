@@ -19,9 +19,10 @@ from tests.test_collaboration.test_linux import token
 from tests.test_dashboard.navigation_probe import network_failure_code, route_kind
 
 
-def readiness_network(page):
+def readiness_network(page, capture=None):
     """Bounded native-load counters; never retain URLs, bodies or error text."""
     counts = {}
+    capture_started = False
 
     def note(key):
         if key in counts or len(counts) < 128:
@@ -38,8 +39,16 @@ def readiness_network(page):
         return route_kind(url)
 
     async def response(value):
+        nonlocal capture_started
         note(f"response:{kind(value.url)}:{value.status}")
         if value.status == 403:
+            if capture is not None and not capture_started and kind(value.url) == "asset":
+                capture_started = True
+
+                async def snapshot():
+                    counts["native_denial_sources"] = await capture()
+
+                asyncio.create_task(snapshot())
             server = value.headers.get("server", "").lower()
             server = (
                 "tornado" if "tornado" in server else "uvicorn" if "uvicorn" in server else "other"
@@ -244,12 +253,22 @@ async def step(page, scale, f, dom=None):
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
+    capture_task = None
+
+    async def capture():
+        nonlocal capture_task
+        from tests.test_dashboard.load_diagnostics import denied_boundary
+
+        if capture_task is None:
+            capture_task = asyncio.create_task(denied_boundary(config.hub))
+        return await asyncio.shield(capture_task)
+
     async def open_viewer(index):
         actor = "load_" + str(index)
         context = await browser.new_context()
         contexts.append(context)
         page = await context.new_page()
-        network = readiness_network(page)
+        network = readiness_network(page, capture)
         await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
         await page.locator('input[name="username"]').fill(f["workspace_users"][actor].username)
         await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")

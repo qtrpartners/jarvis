@@ -27,6 +27,12 @@ from jobs.common.workspaces.ingress import json_body
 TOKEN = Path("/tmp/jarvis-dashboard-token")
 
 
+class PermissionUnavailable(web.HTTPError):
+    def __init__(self, authority_status):
+        super().__init__(403, "Dashboard permission unavailable")
+        self.authority_status = authority_status
+
+
 class BoundaryLogFilter(logging.Filter):
     def filter(self, record):
         error = record.exc_info[0].__name__ if record.exc_info else "event"
@@ -39,12 +45,31 @@ class BoundaryLogFilter(logging.Filter):
 
 
 def rejected(handler, stage, error):
+    status = getattr(error, "status_code", getattr(error, "code", 0))
+    if isinstance(error, PermissionUnavailable):
+        stage += "_authority"
+        status = error.authority_status
+    else:
+        trace = error.__traceback__
+        sites = set()
+        while trace is not None:
+            sites.add(trace.tb_frame.f_code.co_name)
+            trace = trace.tb_next
+        for name, category in (
+            ("raise_on_redirect", "scope"),
+            ("fixed_arguments", "arguments"),
+            ("trusted_origin", "origin"),
+            ("check_xsrf_cookie", "xsrf"),
+        ):
+            if name in sites:
+                stage += "_" + category
+                break
     handler.log.warning(
         "dashboard_boundary",
         exc_info=(type(error), error, error.__traceback__),
         extra={
             "dashboard_stage": stage,
-            "dashboard_status": getattr(error, "status_code", getattr(error, "code", 0)),
+            "dashboard_status": status,
         },
     )
 
@@ -121,13 +146,17 @@ async def authorize(token, *, person=None):
         connect_timeout=1,
         follow_redirects=False,
     )
+    status = 0
     try:
-        result = json.loads((await AsyncHTTPClient().fetch(request)).body)
+        response = await AsyncHTTPClient().fetch(request)
+        status = response.code
+        result = json.loads(response.body)
         if result != binding | {"account": body["account"]}:
             raise ValueError
         return result
-    except Exception:
-        raise web.HTTPError(403, "Dashboard permission unavailable") from None
+    except Exception as error:
+        status = getattr(error, "code", status)
+        raise PermissionUnavailable(status if type(status) is int else 0) from None
 
 
 async def permit(handler):
@@ -189,6 +218,13 @@ class DashboardAuthorizer(JupyterHubAuthorizer):
 
 class GuardedProxy(SuperviseAndProxyHandler):
     async def prepare(self, *args, **kwargs):
+        try:
+            return await self._prepare(*args, **kwargs)
+        except Exception as error:
+            rejected(self, "prepare", error)
+            raise
+
+    async def _prepare(self, *args, **kwargs):
         await super().prepare(*args, **kwargs)
         if self._finished:
             return
@@ -268,6 +304,19 @@ class GuardedProxy(SuperviseAndProxyHandler):
         headers["Authorization"] = "Bearer " + TOKEN.read_text()
         headers["Host"] = "127.0.0.1:" + str(self.port)
         return headers
+
+    async def proxy(self, port, path):
+        try:
+            result = await super().proxy(port, path)
+        except Exception as error:
+            rejected(self, "proxy", error)
+            raise
+        if self.get_status() >= 400:
+            self.log.warning(
+                "dashboard_boundary",
+                extra={"dashboard_stage": "upstream_http", "dashboard_status": self.get_status()},
+            )
+        return result
 
     def proxy_request_options(self):
         return {"follow_redirects": False, "connect_timeout": 2, "request_timeout": 32}

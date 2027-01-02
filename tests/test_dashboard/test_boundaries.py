@@ -10,6 +10,42 @@ from jobs.common.dashboard.parameters import schema, validate
 from jobs.common.dashboard.server import route_allowed, trusted_origin
 
 
+@pytest.mark.parametrize("status", [403, 503, 599])
+def test_permission_failures_keep_the_original_bounds_and_redact_native_causes(
+    monkeypatch, status
+):
+    import io
+    import logging
+
+    from tornado.httpclient import HTTPClientError
+
+    from jobs.common.dashboard import server
+
+    monkeypatch.setenv("JUPYTERHUB_API_URL", "http://127.0.0.1/hub/api")
+    monkeypatch.setattr(
+        server, "settings", lambda: ({"binding": {"app": "demo"}}, {"session_id": "a" * 32}, None)
+    )
+
+    async def fetch(request):
+        assert request.request_timeout == 2 and request.connect_timeout == 1
+        assert request.follow_redirects is False
+        raise HTTPClientError(status, "SENTINEL_PRIVATE_TOKEN_AND_URL")
+
+    monkeypatch.setattr(server, "AsyncHTTPClient", lambda: SimpleNamespace(fetch=fetch))
+    with pytest.raises(server.PermissionUnavailable) as failure:
+        asyncio.run(server.authorize("SENTINEL_PRIVATE_TOKEN_AND_URL"))
+    assert failure.value.status_code == 403 and failure.value.authority_status == status
+    stream = io.StringIO()
+    logger = logging.Logger("controlled-boundary")
+    handler = logging.StreamHandler(stream)
+    handler.addFilter(server.BoundaryLogFilter())
+    logger.addHandler(handler)
+    server.rejected(SimpleNamespace(log=logger), "prepare", failure.value)
+    text = stream.getvalue()
+    assert "prepare_authority" in text and f"status={status}" in text
+    assert "SENTINEL" not in text
+
+
 def test_native_request_check_is_shared_only_within_one_http_handler(monkeypatch):
     from jobs.common.dashboard import server
 
