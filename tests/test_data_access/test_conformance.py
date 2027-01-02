@@ -411,8 +411,19 @@ def test_deadline_interrupts_database_work(client):
 
         class SlowAdapter(SQLiteAdapter):
             def connect(self, profile, env):
+                from jobs.common.data_access.deadline import current
+
                 connection = super().connect(profile, env)
-                connection.create_function("pause", 1, lambda value: time.sleep(0.1) or value)
+
+                def pause(value):
+                    budget = current()
+                    if budget is not None:
+                        budget.sleep(0.1)
+                    else:
+                        time.sleep(0.1)
+                    return value
+
+                connection.create_function("pause", 1, pause)
                 return connection
 
             def expression(self, physical, column):

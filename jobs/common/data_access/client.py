@@ -5,10 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from datetime import UTC, date, datetime, timedelta
 from datetime import time as daytime
 from typing import Any
@@ -16,6 +17,7 @@ from typing import Any
 import pyarrow as pa
 from pydantic import ValidationError
 
+from jobs.common.data_access import deadline
 from jobs.common.data_access.adapters import Adapter, PostgreSQLAdapter, SQLiteAdapter
 from jobs.common.data_access.contracts import (
     ContractError,
@@ -36,6 +38,7 @@ from jobs.common.data_access.models import (
     QueryCancelled,
     QueryError,
     QueryTimeout,
+    ReadCleanupError,
     ResultError,
     Source,
 )
@@ -176,7 +179,6 @@ class BatchStream:
         self._fetched = fetched
         self._closed = False
         self._cancelled = False
-        self._expired = False
         self._rows = 0
         self.validator = (
             ContractValidator(dataset.contract, query, datetime.now(UTC))
@@ -186,45 +188,36 @@ class BatchStream:
         self._on_failure = on_failure
         self._failed = False
         self._last_key: tuple[Any, ...] | None = None
-        self._lock = threading.Lock()
         self._started = time.monotonic()
-        self._timer = threading.Timer(query.timeout_seconds, self._expire)
-        self._timer.daemon = True
-        self._timer.start()
-
-    def _expire(self) -> None:
-        with self._lock:
-            if not self._closed:
-                self._expired = True
-                with suppress(Exception):
-                    self._adapter.cancel(self._connection)
+        self._deadline = deadline.current() or deadline.Deadline(query.timeout_seconds)
+        self._observed_deadline = False
 
     def cancel(self) -> None:
-        with self._lock:
-            if not self._closed:
-                self._cancelled = True
-                with suppress(Exception):
-                    self._adapter.cancel(self._connection)
+        self._cancelled = True
+        self._observed_deadline = True
+        self._deadline.cancelled.set()
 
     def check(self) -> None:
         if self._closed or self._failed:
             raise QueryError("database scan is closed or rejected")
-        if self._expired or time.monotonic() - self._started >= self._query.timeout_seconds:
-            raise QueryTimeout("database scan exceeded its deadline")
+        try:
+            self._deadline.check()
+        except (QueryTimeout, QueryCancelled):
+            self._observed_deadline = True
+            self.metadata["completed"] = False
+            raise
         if self._cancelled:
             raise QueryCancelled("database scan was cancelled")
 
     def close(self) -> None:
-        with self._lock:
-            self._closed = True
-            self._timer.cancel()
+        self._closed = True
         # Even a consumer that exits early or raises releases its read transaction.
-        with suppress(Exception):
-            self._cursor.close()
-        with suppress(Exception):
-            self._connection.rollback()
-        with suppress(Exception):
-            self._connection.close()
+        with self._deadline.cleanup():
+            with suppress(Exception):
+                self._cursor.close()
+            with suppress(Exception):
+                self._connection.rollback()
+            deadline.close(self._connection)
         self.metadata["rows"] = self._rows
         self.metadata["elapsed_seconds"] = round(time.monotonic() - self._started, 6)
 
@@ -249,7 +242,8 @@ class BatchStream:
         while True:
             self.check()
             try:
-                rows = self._cursor.fetchmany(self._query.batch_size)
+                with self._deadline.operation("fetch"):
+                    rows = self._cursor.fetchmany(self._query.batch_size)
             except Exception as error:
                 self.check()
                 if self.validator and self._adapter.data_error(error):
@@ -272,6 +266,7 @@ class BatchStream:
             normalized = []
             order = tuple(dict.fromkeys((*self._query.order_by, *self._dataset.order_by)))
             for row in rows:
+                self.check()
                 if len(row) != len(self._fetched):
                     raise ResultError("result width does not match the requested schema")
                 record = {
@@ -386,6 +381,8 @@ class DataClient:
             raise ConfigurationError("data-access plugin is not registered") from None
         if adapter.api_version != 1:
             raise CapabilityError("data-access plugin API version is unsupported")
+        if deadline.current() is not None and "end_to_end_deadline" not in adapter.capabilities:
+            raise CapabilityError("data-access plugin has not qualified end-to-end read deadlines")
         return adapter
 
     def capabilities(self, name: str) -> frozenset[str]:
@@ -398,28 +395,79 @@ class DataClient:
         )
 
     def _connect(self, adapter: Adapter, source: Source) -> Any:
+        deadline.check()
         if self._governance is not None:
             self._governance.approve_source(source)
         for attempt in range(source.connect_attempts):
             try:
+                deadline.check()
                 connection = adapter.connect(source, self._env)
                 try:
+                    deadline.check()
                     if self._governance is not None:
                         self._governance.verify_source(source, connection)
                 except Exception:
-                    connection.close()
+                    deadline.close(connection)
                     raise
                 return connection
-            except ConfigurationError:
+            except (ConfigurationError, QueryTimeout, QueryCancelled, ReadCleanupError):
                 raise
             except Exception as exc:
                 if attempt + 1 == source.connect_attempts or not adapter.retryable(exc):
                     break
-                time.sleep(0.1 * (attempt + 1))
+                if (budget := deadline.current()) is not None:
+                    with budget.operation("retry"):
+                        budget.sleep(0.1 * (attempt + 1))
+                else:
+                    time.sleep(0.1 * (attempt + 1))
         raise ConnectionError("database connection failed; check the approved profile") from None
 
     @contextmanager
     def scan(
+        self,
+        query: Query,
+        *,
+        export_scope: dict[str, str] | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> Iterator[BatchStream]:
+        with deadline.scope(query.timeout_seconds, cancel_event) as budget:
+            stack = ExitStack()
+            stream = None
+            try:
+                try:
+                    stream = stack.enter_context(
+                        self._authorized_scan(query, export_scope=export_scope)
+                    )
+                    yield stream
+                    if stream._observed_deadline:
+                        # An explicit scan caller may catch the error or cancel
+                        # and leave its context. Preserve abandoned semantics;
+                        # read() still propagates iterator failures to callers.
+                        budget.acknowledged = True
+                        stream.metadata["completed"] = False
+                    else:
+                        budget.check()
+                except BaseException:
+                    if stream is not None:
+                        stream.metadata["completed"] = False
+                    with budget.cleanup():
+                        stack.__exit__(*sys.exc_info())
+                    raise
+                else:
+                    with budget.cleanup():
+                        stack.close()
+                if not budget.acknowledged:
+                    budget.check(final=True)
+            except BaseException:
+                if stream is not None:
+                    stream.metadata["completed"] = False
+                raise
+            finally:
+                if stream is not None:
+                    stream.metadata.update(budget.metrics())
+
+    @contextmanager
+    def _authorized_scan(
         self, query: Query, *, export_scope: dict[str, str] | None = None
     ) -> Iterator[BatchStream]:
         if self._governance is None:
@@ -540,23 +588,26 @@ class DataClient:
                 connection, cursor, adapter, query, dataset, selected, fetched, metadata, reject
             )
             try:
-                adapter.begin(connection, query.timeout_seconds)
-                if query.partition is not None and stream.validator:
-                    assert dataset.contract is not None
-                    try:
-                        publication = self._publication(connection, adapter, query, dataset)
-                        bound = stream.validator.bind(publication)
-                        sql, parameters, _, _ = compile_query(
-                            query, dataset, adapter, bound.snapshot_id
-                        )
-                        metadata["manifest_mapping_revision"] = self.config.datasets[
-                            dataset.contract.manifest_dataset
-                        ].revision
-                    except ContractError as error:
-                        stream._failed = True
-                        reject(error)
-                        raise
-                cursor.execute(sql, parameters)
+                budget = deadline.current()
+                assert budget is not None
+                with budget.operation("query"):
+                    adapter.begin(connection, budget.remaining())
+                    if query.partition is not None and stream.validator:
+                        assert dataset.contract is not None
+                        try:
+                            publication = self._publication(connection, adapter, query, dataset)
+                            bound = stream.validator.bind(publication)
+                            sql, parameters, _, _ = compile_query(
+                                query, dataset, adapter, bound.snapshot_id
+                            )
+                            metadata["manifest_mapping_revision"] = self.config.datasets[
+                                dataset.contract.manifest_dataset
+                            ].revision
+                        except ContractError as error:
+                            stream._failed = True
+                            reject(error)
+                            raise
+                    cursor.execute(sql, parameters)
             except Exception as exc:
                 if isinstance(exc, ContractError):
                     raise
@@ -572,20 +623,28 @@ class DataClient:
             stream.check()
             yield stream
         finally:
-            if stream:
-                stream.close()
-            else:
-                if cursor:
-                    with suppress(Exception):
-                        cursor.close()
-                if connection:
-                    with suppress(Exception):
-                        connection.close()
-            self._slots.release()
+            try:
+                if stream:
+                    stream.close()
+                else:
+                    with deadline.cleanup():
+                        if cursor:
+                            with suppress(Exception):
+                                cursor.close()
+                        if connection:
+                            deadline.close(connection)
+            finally:
+                budget = deadline.current()
+                if budget is not None:
+                    attempt.update(budget.metrics())
+                if budget is None or not budget.cleanup_unresolved:
+                    self._slots.release()
 
-    def read(self, query: Query) -> tuple[pa.Table, dict[str, Any]]:
+    def read(
+        self, query: Query, *, cancel_event: threading.Event | None = None
+    ) -> tuple[pa.Table, dict[str, Any]]:
         """Bounded convenience read; large consumers should iterate ``scan``."""
-        with self.scan(query) as stream:
+        with self.scan(query, cancel_event=cancel_event) as stream:
             batches = list(stream)
             table = pa.Table.from_batches(batches, schema=stream.schema)
             metadata = stream.metadata
@@ -650,6 +709,44 @@ class DataClient:
         as_of: datetime | None = None,
         max_rows: int | None = None,
         timeout_seconds: float | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[pa.Table, dict[str, Any]]:
+        timeout = self._read_timeout(
+            dataset, timeout_seconds if timeout_seconds is not None else 30
+        )
+        with deadline.scope(timeout, cancel_event) as budget:
+            table, metadata = self._read_partition(
+                dataset,
+                partition,
+                snapshot=snapshot,
+                columns=columns,
+                as_of=as_of,
+                max_rows=max_rows,
+                timeout_seconds=timeout_seconds,
+            )
+            budget.check(final=True)
+            metrics = budget.metrics()
+            metrics["cleanup_elapsed_seconds"] += metadata.get("cleanup_elapsed_seconds", 0)
+            metrics["query_elapsed_seconds"] = metadata.get("query_elapsed_seconds", 0)
+            metrics["phase_elapsed_seconds"] = metadata.get("phase_elapsed_seconds", {})
+            metadata.update(metrics)
+            return table, metadata
+
+    def _read_timeout(self, dataset: str, timeout: float) -> float:
+        if self._governance and dataset in self._governance.policy.grants:
+            return min(timeout, self._governance.policy.grants[dataset].timeout_seconds)
+        return timeout
+
+    def _read_partition(
+        self,
+        dataset: str,
+        partition: date,
+        *,
+        snapshot: str | None = None,
+        columns: tuple[str, ...] = (),
+        as_of: datetime | None = None,
+        max_rows: int | None = None,
+        timeout_seconds: float | None = None,
     ) -> tuple[pa.Table, dict[str, Any]]:
         if self._governance and dataset not in self._governance.policy.grants:
             # Route denied read requests through the same audit boundary.
@@ -677,7 +774,22 @@ class DataClient:
             )
         )
 
-    def publications(self, dataset: str, start: date, end: date) -> list[dict[str, Any]]:
+    def publications(
+        self,
+        dataset: str,
+        start: date,
+        end: date,
+        *,
+        timeout_seconds: float = 30,
+        cancel_event: threading.Event | None = None,
+    ) -> list[dict[str, Any]]:
+        timeout = self._read_timeout(dataset, timeout_seconds)
+        with deadline.scope(timeout, cancel_event):
+            return self._publications(dataset, start, end, timeout)
+
+    def _publications(
+        self, dataset: str, start: date, end: date, timeout: float
+    ) -> list[dict[str, Any]]:
         """Bounded metadata discovery for a granted dataset; never returns market rows."""
         mapping = self.describe(dataset)
         if not mapping.contract or not 1 <= (end - start).days <= 3660:
@@ -685,7 +797,7 @@ class DataClient:
         manifest = self.config.datasets[mapping.contract.manifest_dataset]
         source = self.config.sources[mapping.source]
         adapter = self._adapter(source)
-        limit, timeout = 1000, 30.0
+        limit = 1000
         if self._governance:
             grant = self._governance.policy.grants[dataset]
             limit, timeout = min(limit, grant.max_rows), min(timeout, grant.timeout_seconds)
@@ -714,29 +826,61 @@ class DataClient:
                 rows = cursor.fetchmany(limit + 1)
                 if len(rows) > limit:
                     raise QueryError("snapshot catalog exceeds the discovery ceiling")
-                return [
-                    {
-                        name: normalize(value, manifest.columns[name])
-                        for name, value in zip(fetched, row, strict=True)
-                    }
-                    for row in rows
-                ]
+                result = []
+                for row in rows:
+                    deadline.check()
+                    result.append(
+                        {
+                            name: normalize(value, manifest.columns[name])
+                            for name, value in zip(fetched, row, strict=True)
+                        }
+                    )
+                deadline.check()
+                return result
             finally:
-                if cursor:
-                    cursor.close()
-                connection.rollback()
-                connection.close()
+                with deadline.cleanup():
+                    if cursor:
+                        with suppress(Exception):
+                            cursor.close()
+                    with suppress(Exception):
+                        connection.rollback()
+                    deadline.close(connection)
 
         if not self._governance:
             return collect()
-        with self._governance.query(
-            Query(dataset=dataset, max_rows=limit, timeout_seconds=timeout), metadata=True
+        with deadline.finalizing(
+            self._governance.query(
+                Query(dataset=dataset, max_rows=limit, timeout_seconds=timeout), metadata=True
+            )
         ) as evidence:
             rows = collect()
             evidence.update(completed=True, rows=len(rows))
             return rows
 
     def read_window(
+        self,
+        dataset: str,
+        start: date,
+        end: date,
+        *,
+        max_rows: int = 1_000_000,
+        timeout_seconds: float = 30,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[pa.Table, dict[str, Any]]:
+        with deadline.scope(self._read_timeout(dataset, timeout_seconds), cancel_event) as budget:
+            table, metadata = self._read_window(dataset, start, end, max_rows=max_rows)
+            budget.check(final=True)
+            metrics = budget.metrics()
+            phases = metrics["phase_elapsed_seconds"]
+            for partition in metadata["partitions"]:
+                for key in ("query_elapsed_seconds", "cleanup_elapsed_seconds"):
+                    metrics[key] += partition[key]
+                for phase, elapsed in partition["phase_elapsed_seconds"].items():
+                    phases[phase] = phases.get(phase, 0) + elapsed
+            metadata.update(metrics)
+            return table, metadata
+
+    def _read_window(
         self, dataset: str, start: date, end: date, *, max_rows: int = 1_000_000
     ) -> tuple[pa.Table, dict[str, Any]]:
         attempt = {
@@ -754,12 +898,15 @@ class DataClient:
         tables, evidence = [], []
         count = 0
         for offset in range(days):
+            deadline.check()
             table, metadata = self.read_partition(dataset, start + timedelta(days=offset))
             count += table.num_rows
             if count > max_rows:
                 raise QueryError("window exceeds its aggregate row limit")
             tables.append(table)
             evidence.append(metadata)
+        table = pa.concat_tables(tables)
+        deadline.check()
         attempt.update(
             {
                 "rows": count,
@@ -768,4 +915,4 @@ class DataClient:
                 "contract_validation": {"verified": True, "scope": "window"},
             }
         )
-        return pa.concat_tables(tables), {**attempt, "partitions": evidence}
+        return table, {**attempt, "partitions": evidence}

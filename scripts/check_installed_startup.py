@@ -206,6 +206,21 @@ def main() -> None:
         run(
             [
                 str(python),
+                "-I",
+                "-c",
+                """from jobs.common.data_access.deadline import scope
+from jobs.common.data_access.opaque import call,UNRESOLVED
+with scope(5) as budget:
+    assert call('dns', {'host':'localhost','port':5432}, budget)
+assert not UNRESOLVED
+""",
+            ],
+            cwd=work,
+            env=env,
+        )
+        run(
+            [
+                str(python),
                 "-c",
                 "import importlib.metadata as m; "
                 "blocked={'apache-airflow','marimo','jupyterlab'}; "
