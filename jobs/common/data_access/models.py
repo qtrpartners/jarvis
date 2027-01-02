@@ -46,6 +46,10 @@ class QueryCancelled(DataAccessError):
     pass
 
 
+class ReadCleanupError(QueryError):
+    """Read cleanup could not be verified; never disguise it as a clean timeout."""
+
+
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 

@@ -67,11 +67,56 @@ def observed_post(original):
     return post
 
 
+def observed_get(original):
+    previous = None
+
+    async def get(handler, identifier):
+        nonlocal previous
+        finish = handler.finish
+
+        def observed_finish(result=None):
+            nonlocal previous
+            if isinstance(result, dict) and "mode" in result:
+                account = "rtc_" + identifier
+                bot = handler.users.get(account)
+                spawner = bot.spawner if bot is not None else None
+                state = (
+                    result.get("mode") in {"edit"},
+                    bool(result.get("url")),
+                    bot is not None,
+                    bool(spawner and spawner.ready),
+                    bool(spawner and spawner.pending),
+                    bool(spawner and spawner.server),
+                    bool(spawner and spawner.workspace_session),
+                    bool(spawner and spawner.collaboration_account),
+                    bool(spawner and spawner._check_pending),
+                )
+                if state != previous:
+                    print("WARNING native_collaboration_readiness=" + repr(state), flush=True)
+                    previous = state
+            return finish(result)
+
+        handler.finish = observed_finish
+        try:
+            return await original(handler, identifier)
+        except web.HTTPError as error:
+            state = ("http", error.status_code)
+            if state != previous:
+                print("WARNING native_collaboration_readiness=" + repr(state), flush=True)
+                previous = state
+            raise
+
+    return get
+
+
 def main():
     from jobs.common.collaboration.hub import CollaborationHandler
     from jobs.common.workspaces import hub
 
-    with patch.object(CollaborationHandler, "post", observed_post(CollaborationHandler.post)):
+    with (
+        patch.object(CollaborationHandler, "post", observed_post(CollaborationHandler.post)),
+        patch.object(CollaborationHandler, "get", observed_get(CollaborationHandler.get)),
+    ):
         hub.main()
 
 

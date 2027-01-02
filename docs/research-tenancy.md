@@ -49,6 +49,14 @@ work. This component must not be advertised as qualified cloud IAM isolation.
 
 ## Resource and lifetime contract
 
+Hub registry work uses separate bounded authority, control and lifecycle worker
+lanes. `HubConfig` defaults are 4/2/4 admitted workers with 5/30/120-second
+operation budgets. Overload fails immediately; cancelled requests retain their
+slot until actual completion, and unresolved cleanup quarantines capacity.
+Hub ORM objects remain on the Hub thread. See [ES-04 qualification and operating
+response](es04-bounded-registry-qualification.md) for configuration ceilings,
+generation checks, measurements, recovery and rollback.
+
 Policies pin the image/profile, resource class, home/scratch/PID ceilings,
 aggregate concurrency/CPU/memory quotas, idle and absolute lifetime, checkpoint
 interval and approved retention policy. Home is a dedicated ext4 filesystem with

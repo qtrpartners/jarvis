@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
 
+from jobs.common.data_access import deadline
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.data_access.models import Model, Name, Query, Source
 
@@ -413,15 +414,16 @@ class Controls:
             if final.digest != rule.digest:
                 reject("policy_changed_during_operation")
         except Exception as error:
-            self.append(
-                attempt,
-                query,
-                operation,
-                "failed",
-                rule_hash=rule.digest,
-                reason="quality" if isinstance(error, ContractError) else "operation",
-                **scope,
-            )
+            with deadline.cleanup():
+                self.append(
+                    attempt,
+                    query,
+                    operation,
+                    "failed",
+                    rule_hash=rule.digest,
+                    reason="quality" if isinstance(error, ContractError) else "operation",
+                    **scope,
+                )
             raise
         else:
             self.append(
