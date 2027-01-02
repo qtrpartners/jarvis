@@ -104,6 +104,14 @@ were active. Their cleanup remains mandatory before closing this work.
 
 ## Remaining delivery
 
+Hosted CI follow-up: the dashboard quota test double now models the optional
+agent admission-function lookup. A requested checkpoint joins an already active
+periodic checkpoint using the existing five-second registry lock timeout and
+the original operation deadline, then rechecks current session state. Native
+tests verify joining, stopping during the wait, bounded contention and no file
+effect when denied. The repaired dashboard/workspace subset passed 66 tests on
+PostgreSQL 16 and 17. Hosted Linux qualification must rerun on this final head.
+
 Source/security/data/operations owners retain approval roles. Stage the matching
 schema/controller/client artifacts, keep current permissions and synthetic-only
 policies explicit, and qualify deployed identity/proxy/client behavior and full

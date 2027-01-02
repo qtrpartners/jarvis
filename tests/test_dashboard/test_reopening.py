@@ -837,7 +837,9 @@ def test_native_claim_keeps_quota_predicate_and_identifies_busy_scope(same_accou
 
     active = [("app", "policy")] if same_account else [("other", "policy")] * 2
 
-    def execute(sql, parameters):
+    def execute(sql, parameters=()):
+        if "to_regprocedure" in sql:
+            return SimpleNamespace(fetchone=lambda: (None,))
         if "workspace_live" in sql:
             return SimpleNamespace(fetchone=lambda: (True,))
         if "SELECT username,policy_id" in sql:
