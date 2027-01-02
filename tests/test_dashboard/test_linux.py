@@ -766,6 +766,7 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
                 )
                 print(safe_diagnostics(text))
             boundaries = collections.Counter()
+            sources = collections.Counter()
             for container in client.containers.list(
                 all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
             ):
@@ -777,8 +778,16 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
                             r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+)", text
                         )
                     )
+                    sources.update(
+                        ":".join(match)
+                        for match in re.findall(
+                            r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+) at=([\w-]+\.py):(\d+)",
+                            text,
+                        )
+                    )
                     print(safe_diagnostics(text))
             evidence["native_boundary_failure_counts"] = dict(boundaries)
+            evidence["native_boundary_source_counts"] = dict(sources)
         if process is not None:
             with suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGTERM)

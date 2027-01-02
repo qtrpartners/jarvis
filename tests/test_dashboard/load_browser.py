@@ -5,6 +5,7 @@ import math
 import re
 import sys
 import time
+import zlib
 from contextlib import suppress
 from urllib.parse import urlsplit
 
@@ -53,6 +54,12 @@ def readiness_network(page):
             )
             if "x-mitmproxy-blocked-reason" in value.headers:
                 note("denial_proxy_block:present")
+            note("denial_hub:" + str("x-jupyterhub-version" in value.headers))
+            encoding = value.headers.get("content-encoding", "identity").lower()
+            note(
+                "denial_encoding:"
+                + (encoding if encoding in {"identity", "gzip", "br"} else "other")
+            )
             request = value.request
             delay = request.timing.get("responseStart", -1)
             wait = "over_1_5s" if delay >= 1500 else "under_1_5s" if delay >= 0 else "unknown"
@@ -72,6 +79,9 @@ def readiness_network(page):
                     return
                 raw = await value.body()
                 note("denial_body:" + ("empty" if not raw else "present"))
+                if raw.startswith(b"\x1f\x8b"):
+                    note("denial_wire_body:gzip")
+                    raw = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw, 4096)
                 markers = {
                     "permission": b"Dashboard permission",
                     "route": b"Dashboard route denied",
@@ -86,8 +96,15 @@ def readiness_network(page):
                     "authorization": b"authorization",
                     "cross_origin": b"Cross Origin",
                     "unknown_origin": b"unknown origin",
+                    "hub_page": b"JupyterHub",
+                    "jupyter_page": b"Jupyter",
+                    "access_scope": b"not allowed",
+                    "denied": b"denied",
                 }
-                reason = next((key for key, marker in markers.items() if marker in raw), "other")
+                reason = next(
+                    (key for key, marker in markers.items() if marker.lower() in raw.lower()),
+                    "other",
+                )
                 note("denial_reason:" + reason)
             except Exception:
                 note("denial_reason:unavailable")
