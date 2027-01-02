@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import re
 import sys
 import time
 from contextlib import suppress
@@ -15,9 +16,13 @@ from jobs.common.resources import Admission, ResourceError, cost_labels
 from tests.test_collaboration.test_linux import token
 
 
+def dashboard_path(path):
+    return re.search(r"/dashboard/(?:sessions/[0-9a-f]{32}/)?$", path) is not None
+
+
 def dashboard_or_consent(url):
     path = urlsplit(str(url)).path
-    return path.endswith("/dashboard/") or path == "/hub/api/oauth2/authorize"
+    return dashboard_path(path) or path == "/hub/api/oauth2/authorize"
 
 
 async def wait_for_dashboard_route(page):
@@ -44,7 +49,7 @@ async def activity_diagnostic(page, requested, expected):
         async with asyncio.timeout(2):
             path = urlsplit(page.url).path
             state["at_oauth"] = path == "/hub/api/oauth2/authorize"
-            state["at_dashboard"] = path.endswith("/dashboard/")
+            state["at_dashboard"] = dashboard_path(path)
             state["document_has_focus"] = await page.evaluate("document.hasFocus()")
             state["slider_count"] = await page.get_by_role("slider").count()
             if state["slider_count"] == 1:
