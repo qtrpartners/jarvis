@@ -35,7 +35,7 @@ jobs:
         with: {version: '0.13.4', python-version: '3.12'}
       - run: uv sync --frozen --extra dev --extra gcp --extra workspace --extra qualification --no-install-package ray
       - run: .venv/bin/playwright install --with-deps chromium
-      - run: uv build --frozen --wheel --out-dir .runtime/study-wheel
+      - run: uv build --wheel --out-dir .runtime/study-wheel
       - name: Qualify native authority, HTTP, CLI, browser conflicts and complete record restore
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}

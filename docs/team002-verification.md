@@ -112,6 +112,11 @@ Final local verification:
 
 ## Remaining acceptance
 
+The first hosted record jobs stopped before tests because `uv build` does not
+support `--frozen`. The workflow now builds with `uv build --wheel`; the exact
+corrected build command passed locally. Dependency installation retains its
+existing `uv sync --frozen` gate. Hosted record checks must rerun before merge.
+
 TEAM-001 PRs #194/#196/#197 currently have 51 successful checks each. PRs
 #198/#199/#200/#202 have 48 successful and three failed managed-dashboard native/
 Chrome/Firefox checks (candidate proxy probe failures). No review approval is

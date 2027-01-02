@@ -127,7 +127,8 @@ they cannot grant permissions, change governance or authorize tool execution.
 
 ## Planned capabilities and dependencies
 
-TEAM-001 is **in progress**; all other statuses below are **planned**.
+TEAM-001 is **in progress**. TEAM-002 is **implemented locally**, with source
+review, CI and deployed acceptance pending. TEAM-003–008 remain **planned**.
 The [verification record](team001-project-hub-verification.md) bounds the first
 slice and its evidence. Estimates are incremental person-hours for
 implementation, technical verification and documentation;
