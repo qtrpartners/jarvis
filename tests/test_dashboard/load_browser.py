@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import re
 import sys
 import time
 from contextlib import suppress
@@ -12,6 +13,7 @@ import pytest
 
 from jobs.common.dashboard.store import Registry
 from jobs.common.resources import Admission, ResourceError, cost_labels
+from jobs.common.workspaces.ingress import policy_path
 from tests.test_collaboration.test_linux import token
 from tests.test_dashboard.navigation_probe import network_failure_code, route_kind
 
@@ -25,11 +27,13 @@ def readiness_network(page):
             counts[key] = counts.get(key, 0) + 1
 
     def kind(url):
-        path = urlsplit(url).path
+        path = policy_path(url)
         if path.endswith("/dashboard/ws"):
             return "stream"
         if "/dashboard/assets/" in path or "/dashboard/public/" in path:
             return "asset"
+        if path.endswith("/dashboard/"):
+            return "dashboard"
         return route_kind(url)
 
     async def response(value):
@@ -86,9 +90,18 @@ def readiness_network(page):
     return counts
 
 
+def dashboard_path(path):
+    return re.search(r"/dashboard/(?:sessions/[0-9a-f]{32}/)?$", path) is not None
+
+
+def widget_request(path):
+    suffix = "/api/kernel/set_ui_element_value"
+    return path.endswith(suffix) and dashboard_path(path[: -len(suffix)] + "/")
+
+
 def dashboard_or_consent(url):
     path = urlsplit(str(url)).path
-    return path.endswith("/dashboard/") or path == "/hub/api/oauth2/authorize"
+    return dashboard_path(path) or path == "/hub/api/oauth2/authorize"
 
 
 async def wait_for_dashboard_route(page):
@@ -115,11 +128,14 @@ async def activity_diagnostic(page, requested, expected):
         async with asyncio.timeout(2):
             path = urlsplit(page.url).path
             state["at_oauth"] = path == "/hub/api/oauth2/authorize"
-            state["at_dashboard"] = path.endswith("/dashboard/")
+            state["at_dashboard"] = dashboard_path(path)
             state["document_has_focus"] = await page.evaluate("document.hasFocus()")
             state["slider_count"] = await page.get_by_role("slider").count()
             if state["slider_count"] == 1:
                 state["at_requested_slider_value"] = await current(page) == requested
+            state["data_unavailable_visible"] = await page.get_by_text(
+                "Data unavailable. Retry after access and service are restored.", exact=True
+            ).is_visible()
             state["expected_result_visible"] = await page.get_by_text(
                 expected, exact=True
             ).is_visible()
@@ -299,9 +315,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
                 proxy_timings.append(server_timing(await reply.header_value("server-timing")))
 
         def finished(request):
-            if request.method == "POST" and urlsplit(request.url).path.endswith(
-                "/dashboard/api/kernel/set_ui_element_value"
-            ):
+            if request.method == "POST" and widget_request(urlsplit(request.url).path):
                 widget_network.append(round(request.timing["responseEnd"] / 1000, 4))
                 responses.append(asyncio.create_task(response_timings(request)))
 
@@ -366,12 +380,16 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
     finally:
         primary = sys.exc_info()[0]
         with Registry(config, f["dashboard_env"]) as registry:
+            sessions = registry.sessions()
             evidence["load_terminal_state_counts"] = dict(
                 registry.db.execute(
                     "SELECT status,count(*) FROM workspace_session WHERE hub=%s GROUP BY status",
                     (config.hub,),
                 ).fetchall()
             )
+        from tests.test_dashboard import load_diagnostics
+
+        evidence["load_worker_failure_counts"] = load_diagnostics.worker_failures(sessions, f)
         stopped.set()
         if not heartbeat.done():
             heartbeat.cancel()

@@ -24,6 +24,7 @@ from ctl.commands import (
 )
 from ctl.dashboard import app as dashboard_app
 from ctl.notebook_deploy import deployment_status
+from ctl.projects import app as projects_app
 from ctl.research.cli import app as research_app
 from ctl.startup import cli as startup
 from ctl.workspace import app as workspace_app
@@ -60,6 +61,7 @@ app.command("stop")(startup.stop)
 app.command("run")(run.run)
 app.add_typer(research_app, name="research")
 app.add_typer(workspace_app, name="workspace")
+app.add_typer(projects_app, name="projects")
 app.add_typer(collaboration_app, name="collaboration")
 app.add_typer(dashboard_app, name="dashboard")
 app.add_typer(azure.app, name="azure")

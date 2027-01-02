@@ -68,7 +68,7 @@ class Workers:
                 "unresolved": self.unresolved,
             }
 
-    async def run(self, function, *args, timeout=None, identity=None, **kwargs):
+    async def run(self, function, *args, timeout=None, identity=None, _on_released=None, **kwargs):
         limit = min(self.timeout, timeout if timeout is not None else self.timeout)
         if not 0 < limit <= 3600:
             raise ValueError("invalid registry operation timeout")
@@ -103,6 +103,8 @@ class Workers:
                         gate.release()
                     if not self.quotas.active[keys[0]]:
                         self.principal_slots.pop(keys[0], None)
+            if _on_released is not None:
+                _on_released()
 
         def work():
             unresolved = False
@@ -135,6 +137,8 @@ class Workers:
                             gate.release()
                             if not self.quotas.active[keys[0]]:
                                 self.principal_slots.pop(keys[0], None)
+                if not unresolved and _on_released is not None:
+                    _on_released()
 
         dispatch_started = False
 

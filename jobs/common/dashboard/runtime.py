@@ -22,7 +22,7 @@ from jobs.common.dashboard.parameters import validate
 from jobs.common.research.models import ResearchError
 
 
-def permission(event=None, query=None, *, client=None):
+def permission(event=None, query=None, *, client=None, deadline_at=None):
     body, claims, _ = settings()
     if "candidate" in body:
         # Only the root-written, read-only candidate descriptor selects this
@@ -47,17 +47,33 @@ def permission(event=None, query=None, *, client=None):
         if client is None
         else nullcontext(client)
     )
+    expires = deadline_at if deadline_at is not None else time.monotonic() + 2
     with transport as active_client:
-        reply = active_client.request(
-            "POST" if event else "GET",
-            os.environ["JUPYTERHUB_API_URL"].rstrip("/")
-            + f"/dashboards/{binding['app']}/authorize",
-            params={"session": claims["session_id"]},
-            headers={"Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"]},
-            json={"event": event, "query": query} if event else None,
-        )
-        if reply.status_code != 200 or reply.json() != binding | {"account": body["account"]}:
-            raise ResearchError("dashboard permission unavailable")
+        for attempt in range(3):
+            remaining = expires - time.monotonic()
+            if remaining <= 0:
+                raise ResearchError("dashboard permission deadline exceeded")
+            reply = active_client.request(
+                "POST" if event else "GET",
+                os.environ["JUPYTERHUB_API_URL"].rstrip("/")
+                + f"/dashboards/{binding['app']}/authorize",
+                params={"session": claims["session_id"]},
+                headers={"Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"]},
+                json={"event": event, "query": query} if event else None,
+                timeout=min(5, remaining),
+            )
+            # Admission can reject a burst before authority runs. Retry only
+            # that unavailable status, with the same idempotent event identity
+            # and original total deadline. Every attempt checks fresh SQL rights.
+            if reply.status_code == 503 and attempt < 2:
+                remaining = expires - time.monotonic()
+                if remaining <= 0:
+                    raise ResearchError("dashboard permission deadline exceeded")
+                time.sleep(min(0.05 * (attempt + 1), remaining))
+                continue
+            if reply.status_code != 200 or reply.json() != binding | {"account": body["account"]}:
+                raise ResearchError("dashboard permission unavailable")
+            break
     return body, claims
 
 
@@ -172,7 +188,7 @@ def _query_worker(client):
     def expired(*_):
         raise TimeoutError
 
-    from jobs.common.dashboard.timings import TimingLog
+    from jobs.common.dashboard.timings import FAILURE_KINDS, TimingLog
 
     timings = TimingLog() if os.environ.get("RP_DASHBOARD_PROFILE") == "1" else None
     signal.signal(signal.SIGALRM, expired)
@@ -181,13 +197,17 @@ def _query_worker(client):
             return 1
         message = json.loads(raw)
         started, cpu, started_unix = time.monotonic(), time.process_time(), time.time()
+        phase = "validation"
         try:
             validate(message["parameters"], release.parameter_schema)
             remaining = message["deadline"] - time.monotonic()
             if not 0 < remaining <= release.limits.query_seconds:
                 raise TimeoutError
             signal.setitimer(signal.ITIMER_REAL, remaining)
-            permission("query_started", message["id"], client=client)
+            phase = "start_authority"
+            permission(
+                "query_started", message["id"], client=client, deadline_at=message["deadline"]
+            )
             authorized = time.monotonic()
             request = release.manifest.request.model_copy(
                 update={
@@ -196,6 +216,7 @@ def _query_worker(client):
                     "cache_mode": "bypass",
                 }
             )
+            phase = "evaluation"
             with (
                 connections(),
                 Path(os.devnull).open("w") as sink,
@@ -204,7 +225,10 @@ def _query_worker(client):
             ):
                 metrics = evaluate(request, SOURCE, release.manifest.code, cache_mode="bypass")
             evaluated = time.monotonic()
-            permission("query_finished", message["id"], client=client)
+            phase = "finish_authority"
+            permission(
+                "query_finished", message["id"], client=client, deadline_at=message["deadline"]
+            )
             finished = time.monotonic()
             if timings is not None:
                 timings.record(
@@ -220,7 +244,15 @@ def _query_worker(client):
                     },
                 )
             result = {"id": message["id"], "metrics": metrics}
-        except Exception:
+        except Exception as error:
+            if timings is not None:
+                kind = type(error).__name__
+                timings.failure(
+                    message.get("id"),
+                    phase,
+                    kind if kind in FAILURE_KINDS else "Unavailable",
+                    time.monotonic() - started,
+                )
             result = {"id": message.get("id"), "unavailable": True}
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)

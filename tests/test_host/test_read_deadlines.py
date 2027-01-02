@@ -6,6 +6,8 @@ import json
 import os
 import socket
 import struct
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -70,14 +72,14 @@ def faulty_worker(monkeypatch, tmp_path):
         return child
 
     monkeypatch.setattr(opaque.subprocess, "Popen", create)
-    return processes, marker
+    return processes, marker, launch
 
 
 @pytest.mark.parametrize("mode", ["dns", "credentials", "partial", "descendant"])
 def test_stalled_private_calls_are_killed_reaped_and_never_return_late_values(
     faulty_worker, monkeypatch, mode, record_property
 ):
-    processes, marker = faulty_worker
+    processes, marker, launch = faulty_worker
     monkeypatch.setenv("JARVIS_TEST_READ_FAULT", mode)
     threads = {thread.ident for thread in threading.enumerate()}
     started = time.monotonic()
@@ -115,13 +117,27 @@ def test_stalled_private_calls_are_killed_reaped_and_never_return_late_values(
                 proc = Path(f"/proc/{observed['child']}/stat")
                 if proc.exists():
                     assert proc.read_text().split()[2] == "Z"
+                elif sys.platform == "darwin":
+                    # Darwin has no /proc. A killed orphan may remain a zombie
+                    # until launchd reaps it, just as Linux permits above. Check
+                    # its actual state; a live or uncontained child still fails.
+                    with launch(
+                        ["/bin/ps", "-p", str(observed["child"]), "-o", "stat="],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    ) as status:
+                        output, _ = status.communicate(timeout=0.25)
+                        assert (status.returncode == 1 and not output.strip()) or (
+                            status.returncode == 0 and output.strip().startswith("Z")
+                        ), "private helper descendant remains live or unverifiable"
                 else:
                     with pytest.raises(ProcessLookupError):
                         os.kill(observed["child"], 0)
 
 
 def test_cancellation_before_private_credential_reply_reaps_the_worker(faulty_worker, monkeypatch):
-    processes, _ = faulty_worker
+    processes, _, _ = faulty_worker
     monkeypatch.setenv("JARVIS_TEST_READ_FAULT", "credentials")
     cancelled = threading.Event()
     trigger = threading.Thread(target=lambda: (time.sleep(0.15), cancelled.set()))

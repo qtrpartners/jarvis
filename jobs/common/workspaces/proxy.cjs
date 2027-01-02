@@ -13,7 +13,9 @@ const MAX_HEADERS = 16384;
 const MAX_URI = 8192;
 
 function policy(method, uri) {
-  const path = decodeURIComponent(new URL(uri, "http://proxy.invalid").pathname);
+  const path = decodeURIComponent(new URL(uri, "http://proxy.invalid").pathname)
+    .replace(/\/dashboard\/sessions\/[0-9a-f]{32}\//, "/dashboard/");
+  const projects = path.startsWith("/hub/api/projects") || path.startsWith("/hub/projects/");
   let bytes = MAX_BODY;
   if (path.startsWith("/hub/")) bytes = 4100000;
   if (path.startsWith("/hub/api/collaboration/")) {
@@ -25,13 +27,15 @@ function policy(method, uri) {
     bytes = 8192;
   }
   if (path.includes("/api/collaboration/session/")) bytes = 512;
+  if (projects) bytes = 128000;
   if (path.endsWith("/dashboard/api/kernel/set_ui_element_value")) bytes = 32768;
   const json = ["POST", "PUT", "PATCH"].includes(method) && (
-    ["/hub/api/workspaces", "/hub/api/collaboration/", "/hub/api/dashboards/", "/api/routes"].some(p => path.startsWith(p)) ||
+    ["/hub/api/workspaces", "/hub/api/collaboration/", "/hub/api/dashboards/", "/hub/api/projects", "/api/routes"].some(p => path.startsWith(p)) ||
     path.includes("/api/collaboration/session/") ||
     path.endsWith("/dashboard/api/kernel/set_ui_element_value"));
   return { bytes, json, hub: path.startsWith("/hub/"),
-    session: method === "PUT" && path.includes("/api/collaboration/session/") };
+    session: method === "PUT" && path.includes("/api/collaboration/session/"),
+    formBytes: projects ? 128000 : 8192 };
 }
 
 function preflight(req) {
@@ -55,7 +59,7 @@ function preflight(req) {
   if ((req.headers["transfer-encoding"] || Number(req.headers["content-length"]) > 0) &&
       limit.hub && !["application/json", "application/json;charset=utf-8"].includes(mime)) {
     if (!["application/x-www-form-urlencoded", "application/x-www-form-urlencoded;charset=utf-8"].includes(mime)) return 415;
-    limit.bytes = Math.min(limit.bytes, 8192);
+    limit.bytes = Math.min(limit.bytes, limit.formBytes);
   }
   if (req.headers["content-length"] && Number(req.headers["content-length"]) > limit.bytes) return 413;
   return limit;

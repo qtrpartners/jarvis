@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from dataclasses import replace
 from functools import wraps
 from urllib.parse import unquote, urlsplit
@@ -36,8 +37,21 @@ BUFFER_BYTES = {
 }
 
 
-def body_limit(uri: str, role: str) -> int:
+def policy_path(uri):
     path = unquote(urlsplit(uri).path)
+    return re.sub(r"/dashboard/sessions/[0-9a-f]{32}/", "/dashboard/", path, count=1)
+
+
+def body_limit(uri: str, role: str) -> int:
+    return min(route_limit(uri, role), ROLE_BYTES[role])
+
+
+def route_limit(uri: str, role: str) -> int:
+    path = policy_path(uri)
+    if path.startswith(("/hub/api/projects", "/hub/projects/")):
+        return 128_000
+    if path.endswith("/dashboard/api/kernel/set_ui_element_value"):
+        return 32_768
     if path.startswith("/hub/api/collaboration/"):
         return 128 if path.endswith("/authorize") else 4_100_000
     if path.startswith("/hub/api/dashboards/"):
@@ -82,9 +96,16 @@ def check_headers(headers, uri: str):
 
 
 def requires_json(method, uri):
-    path = unquote(urlsplit(uri).path)
+    path = policy_path(uri)
     return method in {"POST", "PUT", "PATCH"} and (
-        path.startswith(("/hub/api/workspaces", "/hub/api/collaboration/", "/hub/api/dashboards/"))
+        path.startswith(
+            (
+                "/hub/api/workspaces",
+                "/hub/api/collaboration/",
+                "/hub/api/dashboards/",
+                "/hub/api/projects",
+            )
+        )
         or "/api/collaboration/session/" in path
         or path.endswith("/dashboard/api/kernel/set_ui_element_value")
     )
@@ -133,7 +154,10 @@ class Message(httputil.HTTPMessageDelegate):
                     "application/x-www-form-urlencoded;charset=utf-8",
                 }:
                     raise ValueError("unsupported Hub body type")
-                limit = min(limit, 8192)
+                form_limit = (
+                    128_000 if policy_path(start_line.path).startswith("/hub/projects/") else 8192
+                )
+                limit = min(limit, form_limit)
                 if headers.get("Transfer-Encoding"):
                     size = limit
             if size > limit or self.server.buffered + size > BUFFER_BYTES[self.server.role]:

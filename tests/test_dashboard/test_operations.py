@@ -198,13 +198,14 @@ def test_backend_event_checks_bound_account_and_current_viewer_before_any_audit(
             hub.backend_event("demo", session["id"], caller, body)
     binding = hub.backend_event("demo", session["id"], account, body)
     assert binding["viewer"] == f["workspace_users"]["alice"].username
+    assert hub.backend_event("demo", session["id"], account, body) == binding
     f["owner"].execute(
         "UPDATE workspace_user SET enabled=FALSE WHERE username=%s",
         (binding["viewer"],),
     )
     f["owner"].commit()
     with pytest.raises(WorkspaceError):
-        hub.backend_event("demo", session["id"], account, body | {"query": "b" * 32})
+        hub.backend_event("demo", session["id"], account, body)
     rows = (
         f["owner"]
         .execute(

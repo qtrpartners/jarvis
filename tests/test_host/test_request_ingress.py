@@ -292,6 +292,21 @@ async def fault_suite(address, events):
         )
         assert code in {400, 413, 415}
     assert events == before, "header rejection delivered a body to the backend"
+    pinned = b"/user/viewer/dashboard/sessions/" + b"a" * 32 + b"/api/kernel/set_ui_element_value"
+    assert status(await exchange(address, request(path=pinned))) == 200
+    before = events.copy()
+    for raw in (
+        request(path=pinned).replace(b"application/json", b"text/plain"),
+        request(b"", path=pinned).replace(b"Content-Length: 0", b"Content-Length: 32769"),
+        request(b"", path=b"/hub/api/projects/example/records/record").replace(
+            b"Content-Length: 0", b"Content-Length: 128001"
+        ),
+        request(path=b"/hub/api/projects/example/records/record").replace(
+            b"application/json", b"application/x-www-form-urlencoded"
+        ),
+    ):
+        assert status(await exchange(address, raw)) in {400, 413, 415}
+    assert events == before, "pinned/project ingress rejection reached decoding"
 
 
 def test_real_direct_backend_faults_and_permission_recovery():
@@ -405,6 +420,14 @@ def test_role_transport_rejects_declared_body_over_its_ceiling_before_receiving_
                 b"Content-Length: 0", b"Content-Length: " + str(limit + 1).encode()
             )
             assert status(await exchange(address, raw)) == 400
+            for path in (
+                b"/hub/api/collaboration/study",
+                b"/hub/api/projects/example/records/record",
+            ):
+                raw = request(b"", path=path, extra=b"Expect: 100-continue\r\n").replace(
+                    b"Content-Length: 0", b"Content-Length: " + str(limit + 1).encode()
+                )
+                assert status(await exchange(address, raw)) == 400
             assert events["decoded"] == events["mutated"] == 0
 
     asyncio.run(run())

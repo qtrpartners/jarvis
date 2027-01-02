@@ -168,6 +168,9 @@ def test_owned_proxy_adapter_is_packaged_and_body_policy_matches_backend():
         "/hub/api/dashboards/demo/authorize",
         "/hub/dashboards/demo",
         "/api/routes",
+        "/hub/api/projects/example/records/record",
+        "/hub/projects/example/records/record/edit",
+        "/user/viewer/dashboard/sessions/" + "a" * 32 + "/api/kernel/set_ui_element_value",
     ]
     command = (
         "const p=require(process.argv[1]);"

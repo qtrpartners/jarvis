@@ -138,6 +138,8 @@ class HubConfig(Model):
     oauth_client_id: str | None = None
     collaboration: bool = False
     dashboards: bool = False
+    project_hub: bool = False
+    research_records: bool = False
     registry_workers: int = Field(default=4, ge=1, le=16)
     registry_queue_limit: int = Field(default=16, ge=0, le=64)
     registry_principal_limit: int = Field(default=2, ge=1, le=8)
@@ -154,6 +156,8 @@ class HubConfig(Model):
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:
+        if self.research_records and not self.project_hub:
+            raise ValueError("research records require the project hub")
         if self.authority.plugin != "postgresql" or not self.admission.managed:
             raise ValueError("hub needs PostgreSQL authority and managed admission")
         if not self.root.is_absolute() or self.root == Path("/"):

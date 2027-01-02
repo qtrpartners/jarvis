@@ -56,7 +56,8 @@ individual/grant, release and generation checks remain required.
 
 | Body class | Per-request ceiling | Aggregate buffered backend receipts |
 |---|---:|---:|
-| Hub workspace/share controls and HTML forms | 8,192 bytes | 16 MiB per Hub |
+| Hub workspace/share controls and login/dashboard HTML forms | 8,192 bytes | 16 MiB per Hub |
+| Project/research-record API and record forms | 128,000 bytes, matching the native record contract | same Hub budget |
 | Collaboration management/approved notebook initialization | 4,100,000 bytes | same Hub budget |
 | Collaboration connection audit | 128 bytes | same Hub budget |
 | Dashboard start/stop and backend events | 256 bytes at JSON decoder; transport never exceeds 1,024 bytes | same Hub budget |
@@ -84,6 +85,9 @@ Managed WebSocket message ceilings are explicit: 16 MiB for private notebook
 channels, 4,100,000 bytes for collaboration and 32,768 bytes for dashboard viewers.
 Existing route/message validation and active native permission timers remain in
 place; HTTP receipt timers do not expire an upgraded stream's normal lifetime.
+Session-pinned dashboard paths receive the same widget byte/type limits as their
+logical routes. Route-specific limits are always capped by the listener's role
+ceiling, including requests addressed to another role's management path.
 
 ## Authority admission and ownership
 
@@ -109,6 +113,17 @@ be occupied by ordinary lifecycle/read work. Bulk initialize/share/publish work
 does not use control capacity. A validated cleanup action routes its prerequisite
 native reads to control as well; it cannot be blocked behind ordinary reads.
 Internal reconciliation uses its own lane.
+
+When the optional project/record surfaces are enabled, their adapter has eight
+dedicated native threads, eight admitted operations and no additional queue.
+Each principal can admit two operations, leaving six slots for peers. The
+30-second absolute operation budget and native cancellation/cleanup ownership
+use the same worker implementation. A compatibility gate releases only when an
+unsubmitted operation is known not to have run or a real worker exits cleanly;
+unknown cleanup quarantines it. Record revocation/private-visibility changes use
+the separate control lane. With this optional adapter, the physical total is
+23 native threads and 71 admitted operations. Native grants, exact revisions and
+the existing project/record validation remain unchanged.
 
 Authority/revalidation defaults permit two native operations per principal.
 Authority allows six additional waiters; revalidation reserves sixteen for the
@@ -182,11 +197,11 @@ restore state retain their existing reconciliation/incident procedures.
 ## Qualification and acceptance
 
 [Controlled local evidence](evidence/research/ss05-request-bounds-2027-01-02/local.json)
-binds all 71 final fault cases to exact source/test/schema/lock hashes on Python
+binds all 77 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-5.8 ms and real PostgreSQL heartbeat p95 was 7.8 ms. These are single synthetic
+301 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+5.7 ms and real PostgreSQL heartbeat p95 was 7.3 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
@@ -238,7 +253,7 @@ lane snapshots, 429/503 rates, unresolved capacity and revocation/recovery timin
 Investigate sustained overload; increasing threads can worsen DB/SDK pressure.
 
 Rollback through reviewed source/release controls to
-`c15a2fd057466b5f1b52e9d0443dfec2bda324ac`, using matching controller and root-owned
+`99504e872abd06371d8b6fad6cb7e7e9b608012f`, using matching controller and root-owned
 single-user configuration/runtime files. Remove the six SS-05-specific optional
 settings before using that revision's strict parser; retain ES-04 settings.
 There is no native database/grant migration. Drain or investigate unknown work

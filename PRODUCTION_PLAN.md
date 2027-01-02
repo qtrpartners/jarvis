@@ -1482,13 +1482,32 @@ one successful Linux build cannot close this mandatory full-completion gate.
 
 ### Phase 11 — Required integrated team research platform
 
-Status: required; planned, added 2026-12-29. The platform/product maintainer
+Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending source
+review and deployed qualification (2027-01-02); TEAM-003–008 planned.
+The opt-in [project hub](docs/project-hub.md) adds native dataset/personal checkpoint
+discovery, own workspace state/checkpoint/notebook handoff and completed runs
+through reviewed publications with exact authorized HTML/PDF opening, plus exact
+active dashboard releases and guarded native viewer opening, shared-notebook
+snapshots/inert source opening and retained source commit references. Installed
+setup targets/saved logins now support project commands and bounded cross-Hub
+discovery. Explicit verified manifest registration now supports completed-run
+history without a published report and links exact matching reports. The remaining
+[deployed qualification](docs/team001-staging-qualification.md) target is
+the user's existing development/staging Hub; URL/test access are pending.
+Source review and deployed qualification remain.
+TEAM-002 now supplies [optional versioned research records](docs/research-records.md)
+through Hub/API/installed CLI, immutable revisions and template versions, current
+project/record/source checks, explicit sharing, conflict/idempotency protection,
+approved retention and complete study backup/restore. See its
+[verification record](docs/team002-verification.md); source review and matching
+staging/client/full-environment qualification remain required.
+Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept
 authority/disclosure; operations accepts lifecycle, capacity and recovery. Name
 assignees before implementation. Reuse P8 runtime, identity, provenance and
 publications, P9 environment/editor/run contracts and P10 client qualification.
-No implementation, deployment or operating acceptance is claimed by this addition.
+No deployment or operating acceptance is claimed by this implementation slice.
 Support individual, segregated and joint work through independently usable
 capabilities and configurable fields, templates, statuses and review policies.
 Study records, protocols and method reviews are optional; notebooks, IDEs, runs

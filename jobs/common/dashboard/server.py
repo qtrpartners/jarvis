@@ -21,6 +21,7 @@ from tornado.httpclient import AsyncHTTPClient, HTTPRequest
 from tornado.ioloop import PeriodicCallback
 
 from jobs.common.dashboard.descriptor import SOURCE, settings
+from jobs.common.dashboard.pins import runtime_relative, session_prefix
 from jobs.common.workspaces.ingress import json_body
 
 TOKEN = Path("/tmp/jarvis-dashboard-token")
@@ -50,7 +51,13 @@ def rejected(handler, stage, error):
 
 def relative(handler):
     prefix = os.environ["JUPYTERHUB_SERVICE_PREFIX"].rstrip("/")
-    return handler.request.path.removeprefix(prefix)
+    path = handler.request.path.removeprefix(prefix)
+    if path.startswith("/dashboard/sessions/"):
+        try:
+            return runtime_relative(path, settings()[1]["session_id"])
+        except ValueError:
+            raise web.HTTPError(404, "Dashboard exact session unavailable") from None
+    return path
 
 
 def control(handler):
@@ -196,6 +203,10 @@ class GuardedProxy(SuperviseAndProxyHandler):
         # Only the exact sealed entrypoint is accepted, never another file.
         fixed_arguments(self.request.arguments, release.entrypoint)
         await authorize_request(self)
+        prefix = os.environ["JUPYTERHUB_SERVICE_PREFIX"].rstrip("/")
+        if self.request.path == prefix + "/dashboard/":
+            self.redirect(prefix + session_prefix(settings()[1]["session_id"]) + "/")
+            return
         if self.request.method == "POST":
             try:
                 body = json_body(self, release.limits.widget_bytes)
@@ -260,6 +271,14 @@ class GuardedProxy(SuperviseAndProxyHandler):
 
     def proxy_request_options(self):
         return {"follow_redirects": False, "connect_timeout": 2, "request_timeout": 32}
+
+    def get_client_uri(self, protocol, host, port, proxied_path):
+        # The maintained backend emits this session-specific base into all
+        # frontend asset/API/socket URLs. Legacy diagnostic routes are aliases.
+        if not proxied_path.lstrip("/").startswith("sessions/"):
+            sid = settings()[1]["session_id"]
+            proxied_path = "sessions/" + sid + "/" + proxied_path.lstrip("/")
+        return super().get_client_uri(protocol, host, port, proxied_path)
 
     async def open(self, path):
         try:

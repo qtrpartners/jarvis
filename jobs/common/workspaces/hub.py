@@ -555,6 +555,18 @@ def configure(c, config: HubConfig, env=None):
             (r"/api/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardHandler),
             (r"/dashboards/([a-z][a-z0-9_]{0,31})", apps.DashboardPage),
         ]
+    if config.project_hub:
+        from jobs.common.projects import hub as project_hub
+        from jobs.common.projects.service import Service
+
+        project_hub.configure(Service(config, values))
+        c.JupyterHub.extra_handlers += project_hub.routes()
+        if config.research_records:
+            from jobs.common.studies import hub as studies_hub
+            from jobs.common.studies.service import Service as Studies
+
+            studies_hub.configure(Studies(project_hub.PROJECTS))
+            c.JupyterHub.extra_handlers += studies_hub.routes()
     c.JupyterHub.tornado_settings = {"cookie_options": {"secure": config.environment != "dev"}}
 
 
@@ -579,6 +591,10 @@ class WorkspaceHub(JupyterHub):
             await super().cleanup()
         finally:
             execution.close()
+            if broker().config.project_hub:
+                from jobs.common.projects import hub as projects
+
+                projects.close()
             if isinstance(getattr(self, "authenticator", None), IndividualPAM):
                 self.authenticator.executor.shutdown(wait=False)
 

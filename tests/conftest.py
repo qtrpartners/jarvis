@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import sys
 from importlib.util import find_spec
 from pathlib import Path
+from threading import BoundedSemaphore
 
 import pytest
 
@@ -26,9 +28,17 @@ def isolated_registry_workers(monkeypatch):
     monkeypatch.setattr(work_limits, "PROJECT", work_limits.PROJECT)
     monkeypatch.setattr(work_limits, "HUB", work_limits.HUB)
     monkeypatch.setattr(work_limits, "INPUT", {})
+    projects = sys.modules.get("jobs.common.projects.hub")
+    if projects is not None:
+        monkeypatch.setattr(projects, "POOL", None)
+        monkeypatch.setattr(projects, "CLOSED", False)
+        monkeypatch.setattr(projects, "GATE", BoundedSemaphore(8))
     token = work_limits.ACTIVE.set(None)
     yield
     execution.close()
+    projects = sys.modules.get("jobs.common.projects.hub")
+    if projects is not None:
+        projects.close()
     work_limits.ACTIVE.reset(token)
 
 

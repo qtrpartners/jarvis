@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "example_research",
+  "hub": "research_hub",
+  "environment": "dev",
+  "title": "Example research",
+  "description": "Replace these example IDs with existing approved native bindings.",
+  "team": "research",
+  "owner": "research_owner",
+  "backup_owner": null,
+  "repository": "qtrpartners/jarvis",
+  "enabled": true
+}

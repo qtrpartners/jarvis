@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import re
-from urllib.parse import urlsplit
+import uuid
+from urllib.parse import quote, urlsplit
 
 import psycopg
 from jupyterhub.apihandlers.base import APIHandler
@@ -14,6 +15,7 @@ from jupyterhub.user import User
 from tornado import web
 
 from jobs.common.dashboard.broker import DashboardBroker
+from jobs.common.dashboard.pins import ReleasePin
 from jobs.common.resources import ResourceError
 from jobs.common.workspaces.execution import run
 from jobs.common.workspaces.ingress import json_body, request_scope
@@ -116,6 +118,56 @@ async def viewer(handler, identifier):
         return account
     except (WorkspaceError, psycopg.Error):
         raise web.HTTPError(403, "Dashboard unavailable") from None
+
+
+def release_pin(handler):
+    values = {
+        key: handler.get_query_argument(key, None) for key in ("release", "generation", "sha256")
+    }
+    if all(value is None for value in values.values()):
+        return None
+    try:
+        return ReleasePin.model_validate(values)
+    except ValueError:
+        raise web.HTTPError(400, "Invalid dashboard release pin") from None
+
+
+def native_pin(identifier, person, pin):
+    service = dashboards()
+    if not service.individual_allowed(person):
+        raise WorkspaceError("dashboard unavailable")
+    with service.registry() as registry:
+        account = registry.viewer_account(person, identifier)
+        record = registry.account(account)
+        row = registry.db.execute(
+            "SELECT sha256 FROM dashboard_release WHERE id=%s AND app_id=%s",
+            (record["release"], identifier),
+        ).fetchone()
+        if not row or (record["release"], record["version"], row[0]) != (
+            pin.release,
+            pin.generation,
+            pin.sha256,
+        ):
+            raise WorkspaceError("dashboard exact release unavailable")
+
+
+async def check_release_pin(handler, identifier):
+    pin = getattr(handler, "expected_release", None)
+    if pin is None:
+        return
+    person = actor(handler)
+    try:
+        await run(native_pin, identifier, person, pin)
+    except WorkspaceError:
+        raise web.HTTPError(404, "Dashboard exact release unavailable") from None
+    except psycopg.Error:
+        raise web.HTTPError(503, "Dashboard authority unavailable") from None
+
+
+def viewer_url(bot, sid):
+    if not isinstance(sid, str) or not sid:
+        raise web.HTTPError(503, "Dashboard session unavailable")
+    return bot.url + "dashboard/sessions/" + quote(sid, safe="") + "/"
 
 
 def account_details(account):
@@ -222,6 +274,7 @@ class StartingAccount(BaseHandler):
         return user
 
     async def start_viewer(self, identifier):
+        await check_release_pin(self, identifier)
         account = await viewer(self, identifier)
         await synchronize(self.db, self.users)
         bot = self.users[account]
@@ -234,6 +287,7 @@ class StartingAccount(BaseHandler):
             # background cleanup, using one deadline for cleanup and startup.
             async with asyncio.timeout_at(deadline):
                 while True:
+                    await check_release_pin(self, identifier)
                     if await viewer(self, identifier) != account:
                         raise web.HTTPError(403)
                     if bot.spawner.pending == "stop":
@@ -323,13 +377,21 @@ class StartingAccount(BaseHandler):
             raise web.HTTPError(503, "Dashboard startup unavailable") from None
         finally:
             self._starting_account = None
-        return bot.url + "dashboard/"
+        sid = bot.spawner.workspace_session
+        # Recheck after an asynchronous cold start. Revocation during startup
+        # never yields an authorized route from an earlier decision.
+        if await viewer(self, identifier) != account:
+            raise web.HTTPError(403)
+        await check_release_pin(self, identifier)
+        return viewer_url(bot, sid)
 
 
 class DashboardPage(StartingAccount):
     @web.authenticated
     @request_scope("dashboard")
     async def get(self, identifier):
+        self.expected_release = release_pin(self)
+        await check_release_pin(self, identifier)
         account = await viewer(self, identifier)
         await synchronize(self.db, self.users)
         if await viewer(self, identifier) != account:
@@ -343,9 +405,9 @@ class DashboardPage(StartingAccount):
             "default-src 'none'; form-action 'self' " + origin + "; frame-ancestors 'none'",
         )
         if await current_viewer_ready(bot, identifier, account):
-            if await viewer(self, identifier) != account:
-                raise web.HTTPError(403)
-            self.redirect(bot.url + "dashboard/")
+            sid = bot.spawner.workspace_session
+            await check_release_pin(self, identifier)
+            self.redirect(viewer_url(bot, sid))
             return
         self.set_header("Content-Type", "text/html; charset=utf-8")
         self.finish(
@@ -359,6 +421,8 @@ class DashboardPage(StartingAccount):
     @web.authenticated
     @request_scope("dashboard")
     async def post(self, identifier):
+        self.expected_release = release_pin(self)
+        await check_release_pin(self, identifier)
         if len(self.request.body) > 8192:
             raise web.HTTPError(400)
         self.redirect(await self.start_viewer(identifier))
@@ -538,12 +602,12 @@ def backend_event(identifier, sid, caller, body):
         digest = registry.db.execute(
             "SELECT sha256 FROM dashboard_release WHERE id=%s", (binding["release"],)
         ).fetchone()[0]
-        registry.event(
-            binding["viewer"],
-            identifier,
-            "dashboard_" + body["event"] + ":" + body["query"],
-            sid,
-            digest,
+        operation = "dashboard_" + body["event"] + ":" + body["query"]
+        event_id = uuid.uuid5(uuid.NAMESPACE_OID, f"{service.config.hub}/{sid}/{operation}").hex
+        registry.db.execute(
+            "INSERT INTO workspace_event VALUES(%s,%s,%s,%s,%s,%s,%s,clock_timestamp()) "
+            "ON CONFLICT(id) DO NOTHING",
+            (event_id, service.config.hub, binding["viewer"], identifier, operation, sid, digest),
         )
         registry.db.commit()
         return binding
