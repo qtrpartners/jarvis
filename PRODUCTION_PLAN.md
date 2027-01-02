@@ -1554,6 +1554,13 @@ passes implementation and affected native qualification. These ES slices extend
 the required PERF-001–009 plan integrated alongside them; shared work is counted
 once and opt-in warm capacity remains bounded and measurement-dependent.
 
+ES-01 source/local qualification is complete through explicit native NULLS LAST
+and matching-index tests on SQLite and PostgreSQL 16/17; see the
+[qualification and rollback](docs/es01-ordering-qualification.md). It retains
+null/duplicate/checksum/permission contracts and older/custom-adapter fallback.
+The evidence covers synthetic query-stage behavior, not production deployment
+or completion of broader PERF-003/009, ES-02–07 or P12.
+
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
   The first bounded installed startup slice implements those entry points,

@@ -77,6 +77,24 @@ adapter, including filtering and ordering. PostgreSQL timestamp columns must be
 `timestamptz`, dates must be `date`, and other physical types must match their
 canonical declarations. Strings use binary/C collation on the respective engines.
 
+## Ordering and physical indexes
+
+Queries preserve NULLS LAST in both directions and append the mapped stable key.
+PostgreSQL and SQLite 3.30+ use native `ASC/DESC NULLS LAST`; older SQLite and
+custom adapters without `native_nulls_last` keep the portable boolean expression.
+This does not trust logical non-null declarations to omit null ordering. Existing
+null/schema validation and duplicate-key rejection still run across batches.
+
+Source owners can qualify indexes matching the actual compiled ordering,
+collation and normalization expressions. PostgreSQL descending order generally
+needs the corresponding `DESC NULLS LAST` index; an ordinary ascending index's
+reverse scan has different null positioning. SQLite ascending nullable composite
+keys can still need a tie sort. Date/time normalization and binary/C string
+collations must match any expression index. Existing expression indexes for the
+old boolean order may need a different owner-reviewed plan; native syntax alone
+is not a promise of improvement on every workload. Readers create no indexes.
+See [measured scope, index costs and rollback](es01-ordering-qualification.md).
+
 ## Credentials and transport
 
 PostgreSQL requires host, database, reader user and an explicit credential

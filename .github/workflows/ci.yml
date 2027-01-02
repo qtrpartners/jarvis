@@ -123,3 +123,16 @@ jobs:
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
         run: uv run --frozen pytest -q tests/test_data_access tests/test_jobs/test_derived.py tests/test_jobs/test_resources.py tests/test_research tests/test_point_in_time
+      - name: Retain synthetic ordering plans and latency observations
+        env:
+          JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          uv run --frozen python -m scripts.benchmark_data_ordering --engine sqlite --output .runtime/es01-ordering/sqlite.json
+          uv run --frozen python -m scripts.benchmark_data_ordering --engine postgresql --output .runtime/es01-ordering/postgresql.json
+      - name: Upload controlled synthetic ordering evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: es01-ordering
+          path: .runtime/es01-ordering/*.json
+          if-no-files-found: error
+          retention-days: 14

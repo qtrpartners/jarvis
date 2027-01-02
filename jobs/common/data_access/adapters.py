@@ -100,7 +100,13 @@ def _credentials(source: Source, env: Mapping[str, str]) -> dict[str, str]:
 
 class SQLiteAdapter:
     api_version = 1
-    capabilities = CAPABILITIES
+    # Native NULLS LAST needs SQLite 3.30+. Older embedded runtimes retain the
+    # portable boolean ordering; never silently use SQLite's default null order.
+    capabilities = CAPABILITIES | (
+        frozenset({"native_nulls_last"})
+        if sqlite3.sqlite_version_info >= (3, 30, 0)
+        else frozenset()
+    )
     placeholder = "?"
 
     def expression(self, physical: str, column: Column) -> str:
@@ -161,7 +167,7 @@ class SQLiteAdapter:
 
 class PostgreSQLAdapter:
     api_version = 1
-    capabilities = CAPABILITIES
+    capabilities = CAPABILITIES | {"native_nulls_last"}
     placeholder = "%s"
 
     def expression(self, physical: str, column: Column) -> str:
