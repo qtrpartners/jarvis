@@ -1,0 +1,260 @@
+"""Retained proposals with exact human approval, claim-once effects and safe receipts."""
+
+import hashlib
+import json
+
+from psycopg.types.json import Jsonb
+
+from jobs.common.agents.action_models import (
+    AgentActionApproval,
+    AgentActionEnvelope,
+    AgentActionPrepare,
+    AgentActionReceipt,
+    AgentActionView,
+    AgentFileEdit,
+)
+from jobs.common.agents.models import Policy, credential, source_path
+from jobs.common.agents.service import checked, policy_hash
+from jobs.common.data_access.contracts import canonical_json
+from jobs.common.projects.models import (
+    ProjectConflict,
+    ProjectError,
+    ProjectForbidden,
+    ProjectUnavailable,
+)
+
+
+class Actions:
+    def __init__(self, service, executor=None):
+        self.service = service
+        self.executor = executor
+        self.config, self.env = service.config, service.env
+
+    def validate(self, native, grant, user, data):
+        binding, policy = grant.binding, grant.policy
+        self.service._evidence(binding.human, binding.project, policy, user)
+        files = self.service._files(native, binding.human, binding, policy)
+        if not isinstance(data, AgentFileEdit) or data.kind != "source.write":
+            raise ValueError("unsupported source proposal")
+        source_path(data.path)
+        if data.path not in files:
+            raise ProjectUnavailable("approved source unavailable")
+        if hashlib.sha256(files[data.path]).hexdigest() != data.expected_sha256:
+            raise ProjectConflict("observed source changed")
+        if binding.state != "stopped":
+            raise ProjectConflict("stop the owned workspace before proposing source edits")
+        if len(data.content.encode()) > policy.max_source_bytes:
+            raise ValueError("source edit exceeds its approved bound")
+        if data.path.lower().endswith(".ipynb"):
+            from jobs.common.collaboration.models import notebook
+
+            normalized = notebook(data.content.encode())
+            # The exact approved bytes are the bytes applied. Source-only notebook
+            # proposals cannot smuggle outputs/trust flags through normalization.
+            if json.loads(normalized) != json.loads(data.content):
+                raise ValueError("propose a source-only notebook without outputs or trust flags")
+
+    def prepare(self, token, request):
+        request = AgentActionPrepare.model_validate(request)
+        digest = hashlib.sha256(credential(token).encode()).hexdigest()
+        with self.service.registry() as native:
+            grant, user = self.service._guard(native, digest, request.data.kind, enter=True)
+            if grant.binding.version != request.binding_version:
+                raise ProjectConflict("agent binding changed")
+            self.validate(native, grant, user, request.data)
+            proposal = AgentActionEnvelope(
+                id=request.id,
+                grant=grant.id,
+                hub=grant.binding.hub,
+                project=grant.binding.project,
+                human=grant.binding.human,
+                binding_version=grant.binding.version,
+                data=request.data,
+            )
+            raw = canonical_json(proposal.model_dump(mode="json"))
+            if len(raw) > 128000:
+                raise ValueError("retained proposal byte bound")
+            row = native.call(
+                "SELECT agent_action_prepare(%s,%s,%s,%s,%s)",
+                (self.config.hub, digest, request.id, request.data.kind, raw),
+            )
+            return checked(AgentActionReceipt, row)
+
+    def human(self, actor, project, identifier):
+        from pydantic import TypeAdapter
+
+        from jobs.common.agents.models import ID
+
+        TypeAdapter(ID).validate_python(identifier)
+        with self.service.registry() as native:
+            _, user = self.service.projects._project(native, actor, project)
+            row = native.call(
+                "SELECT jsonb_build_object('receipt',receipt,'payload',encode(payload,'hex'),"
+                "'policy',policy,'policy_sha256',policy_sha256) "
+                "FROM agent_action_human(%s,%s,%s,%s)",
+                (self.config.hub, actor, project, identifier),
+            )
+            policy = checked(Policy, row["policy"])
+            if policy_hash(policy) != row["policy_sha256"]:
+                raise ProjectError("action policy integrity unavailable")
+            permitted = True
+            try:
+                self.service._evidence(actor, project, policy, user)
+            except ProjectError:
+                permitted = False
+            receipt = checked(AgentActionReceipt, row["receipt"])
+            proposal = None
+            if permitted and row["payload"] is not None:
+                raw = bytes.fromhex(row["payload"])
+                if len(raw) > 128000 or hashlib.sha256(raw).hexdigest() != receipt.request_sha256:
+                    raise ProjectError("action proposal integrity unavailable")
+                proposal = checked(AgentActionEnvelope, json.loads(raw))
+                if (proposal.id, proposal.human, proposal.project, proposal.hub) != (
+                    identifier,
+                    actor,
+                    project,
+                    self.config.hub,
+                ):
+                    raise ProjectError("action context integrity unavailable")
+            if proposal is not None:
+                try:
+                    self.service._evidence(actor, project, policy, user)
+                except ProjectError:
+                    proposal = None
+            self.service.projects._project(native, actor, project)
+            return AgentActionView(receipt=receipt, proposal=proposal)
+
+    def approve(self, actor, project, identifier, request):
+        request = AgentActionApproval.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if viewed.proposal is None or viewed.receipt.request_sha256 != request.request_sha256:
+            raise ProjectConflict("review the exact current retained proposal before approval")
+        with self.service.registry() as native:
+            self.service.projects._project(native, actor, project)
+            return checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_action_approve(%s,%s,%s,%s,%s)",
+                    (self.config.hub, actor, project, identifier, request.request_sha256),
+                ),
+            )
+
+    def perform(self, token, identifier):
+        from pydantic import TypeAdapter
+
+        from jobs.common.agents.executor import Executor
+        from jobs.common.agents.models import ID
+
+        TypeAdapter(ID).validate_python(identifier)
+        digest = hashlib.sha256(credential(token).encode()).hexdigest()
+        executor = self.executor or Executor(self.service)
+        with self.service.registry() as native:
+            grant, user = self.service._guard(native, digest)
+            observed = checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_action_inspect(%s,%s,%s)",
+                    (self.config.hub, digest, identifier),
+                ),
+            )
+            grant, user = self.service._guard(native, digest, observed.kind, enter=True)
+            if observed.state in {"running", "complete", "failed", "uncertain"}:
+                return observed
+            if observed.state != "approved":
+                raise ProjectForbidden("current human approval required")
+            # An unconfigured backend cannot consume a claim or prompt a broad
+            # credential/environment fallback. Concrete side effects remain scoped.
+            executor.preflight(grant, observed.kind)
+            row = native.call(
+                "SELECT jsonb_build_object('receipt',receipt,'payload',encode(payload,'hex'),"
+                "'started',started) FROM agent_action_begin(%s,%s,%s)",
+                (self.config.hub, digest, identifier),
+            )
+            receipt = checked(AgentActionReceipt, row["receipt"])
+            if not row["started"]:
+                return receipt
+            raw = bytes.fromhex(row["payload"])
+            if hashlib.sha256(raw).hexdigest() != receipt.request_sha256:
+                raise ProjectError("action proposal integrity unavailable")
+            proposal = checked(AgentActionEnvelope, json.loads(raw))
+            try:
+                grant, user = self.service._guard(native, digest, proposal.data.kind)
+                self.validate(native, grant, user, proposal.data)
+            except Exception:
+                state, result = "failed", {"code": "precondition_changed"}
+            else:
+                from jobs.common.agents.executor import EffectNotStarted
+
+                try:
+                    result = executor.perform(
+                        grant,
+                        user,
+                        proposal,
+                        lambda: self.service._guard(native, digest, proposal.data.kind),
+                        digest=digest,
+                    )
+                    state = "complete"
+                except EffectNotStarted:
+                    state, result = "failed", {"code": "precondition_changed"}
+                except Exception:
+                    state, result = "uncertain", {"code": "effect_unconfirmed"}
+            row = native.call(
+                "SELECT agent_action_finish(%s,%s,%s,%s,%s)",
+                (self.config.hub, digest, identifier, state, Jsonb(result)),
+            )
+            self.service.projects._project(native, grant.binding.human, grant.binding.project)
+            return checked(AgentActionReceipt, row)
+
+    def inspect(self, token, identifier):
+        from pydantic import TypeAdapter
+
+        from jobs.common.agents.models import ID
+
+        TypeAdapter(ID).validate_python(identifier)
+        digest = hashlib.sha256(credential(token).encode()).hexdigest()
+        with self.service.registry() as native:
+            self.service._guard(native, digest, "source.write", enter=True)
+            result = checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_action_inspect(%s,%s,%s)",
+                    (self.config.hub, digest, identifier),
+                ),
+            )
+            self.service._guard(native, digest, "source.write")
+            return result
+
+    def reject(self, actor, project, identifier, request):
+        request = AgentActionApproval.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if viewed.receipt.request_sha256 != request.request_sha256:
+            raise ProjectConflict("source proposal changed")
+        with self.service.registry() as native:
+            self.service.projects._project(native, actor, project)
+            return checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_action_reject(%s,%s,%s,%s,%s)",
+                    (self.config.hub, actor, project, identifier, request.request_sha256),
+                ),
+            )
+
+    def observe(self, actor, project, identifier):
+        from jobs.common.agents.executor import Executor
+
+        viewed = self.human(actor, project, identifier)
+        executor = self.executor or Executor(self.service)
+        return executor.recover(actor, project, identifier, viewed.receipt.request_sha256)
+
+    def reconcile(self, actor, project, identifier, request):
+        from jobs.common.agents.action_models import AgentActionReconcile
+        from jobs.common.agents.executor import Executor
+
+        request = AgentActionReconcile.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if viewed.receipt.request_sha256 != request.request_sha256:
+            raise ProjectConflict("source proposal changed")
+        executor = self.executor or Executor(self.service)
+        return executor.recover(
+            actor, project, identifier, request.request_sha256, observed=request.observed_sha256
+        )

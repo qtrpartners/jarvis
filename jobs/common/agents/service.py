@@ -17,11 +17,18 @@ from jobs.common.agents.models import (
     Policy,
     Source,
     credential,
+    policy_value,
     source_path,
 )
 from jobs.common.agents.store import Registry
 from jobs.common.data_access.contracts import canonical_json
-from jobs.common.projects.models import ProjectCapacity, ProjectError, ProjectUnavailable
+from jobs.common.projects.models import (
+    ProjectCapacity,
+    ProjectConflict,
+    ProjectError,
+    ProjectForbidden,
+    ProjectUnavailable,
+)
 from jobs.common.studies.models import Evidence
 from jobs.common.studies.service import Service as EvidenceService
 from jobs.common.workspaces import archive
@@ -36,7 +43,7 @@ def checked(model, value):
 
 
 def policy_hash(value):
-    return hashlib.sha256(canonical_json(value.model_dump(mode="json"))).hexdigest()
+    return hashlib.sha256(canonical_json(policy_value(value))).hexdigest()
 
 
 class Service:
@@ -51,7 +58,15 @@ class Service:
         try:
             with Registry(self.config, self.env) as native:
                 yield native
-        except (psycopg.Error, WorkspaceError):
+        except psycopg.Error as error:
+            if error.sqlstate == "40001":
+                raise ProjectConflict("agent context changed") from None
+            if error.sqlstate == "P0002":
+                raise ProjectUnavailable("agent context unavailable") from None
+            if error.sqlstate == "42501":
+                raise ProjectForbidden("current human approval required") from None
+            raise ProjectError("agent authority unavailable") from None
+        except WorkspaceError:
             raise ProjectError("agent authority unavailable") from None
 
     def options(self, actor, project):

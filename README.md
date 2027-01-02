@@ -163,6 +163,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Dashboard owner publication and release management](docs/dashboard-release-management.md) (native publication, load and registry/controller recovery qualified)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001 in progress; TEAM-002 local implementation; TEAM-003–008 planned)
+- [Approved revision-checked agent source editing and recovery](docs/agent-editing.md) (TEAM-003 second slice; review and deployed qualification pending)
 - [Approved synthetic agent inspection and Codex adapter](docs/agent-connection.md) (TEAM-003 first slice; later actions and deployed qualification pending)
 - [Versioned research records, templates and exact evidence](docs/research-records.md) (TEAM-002; review and deployed qualification pending)
 - [Opt-in project hub, owned workspaces and exact reviewed reports](docs/project-hub.md) (TEAM-001 in progress)

@@ -40,6 +40,7 @@ def grant_controller(db, login):
         "workspace_revoke",
         "workspace_share_put",
         "workspace_share_get",
+        "agent_workspace_quiescent",
     ):
         for (signature,) in db.execute(
             (

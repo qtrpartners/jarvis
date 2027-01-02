@@ -7,6 +7,13 @@ import psycopg
 from jupyterhub.scopes import needs_scope
 from tornado import web
 
+from jobs.common.agents.action_models import (
+    AgentActionApproval,
+    AgentActionID,
+    AgentActionPrepare,
+    AgentActionReconcile,
+)
+from jobs.common.agents.actions import Actions
 from jobs.common.agents.models import AgentSourceRequest, Mint, credential
 from jobs.common.data_access.models import Model
 from jobs.common.projects.hub import PrivateProjectLog, ProjectAPI, private_headers
@@ -14,6 +21,7 @@ from jobs.common.projects.models import (
     ProjectCapacity,
     ProjectConflict,
     ProjectError,
+    ProjectForbidden,
     ProjectUnavailable,
 )
 from jobs.common.studies.hub import actor
@@ -36,11 +44,13 @@ def service():
     return AGENTS
 
 
-async def operation(function, *args):
+async def operation(function, *args, lane="authority"):
     try:
-        return await run(function, *args)
+        return await run(function, *args, lane=lane, timeout=30 if lane == "lifecycle" else None)
     except (ProjectUnavailable, ValueError, TypeError):
         raise web.HTTPError(404, "Agent context unavailable") from None
+    except ProjectForbidden:
+        raise web.HTTPError(403, "Current human approval required") from None
     except ProjectConflict:
         raise web.HTTPError(409, "Agent context changed") from None
     except ProjectCapacity:
@@ -74,6 +84,48 @@ class HumanAPI(ProjectAPI):
         else:
             raise web.HTTPError(405)
         self.finish(result)
+
+
+class HumanActions(ProjectAPI):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, project, identifier, action=None):
+        if self.request.query_arguments:
+            raise web.HTTPError(400)
+        actions = Actions(service())
+        person = actor(self)
+        if action == "observe":
+            # Recovery observation reads a stopped private home through the
+            # trusted controller; require the same individual server scope.
+            from jupyterhub.scopes import has_scope
+
+            if not has_scope(f"servers!user={person}", self.parsed_scopes, db=self.db):
+                raise web.HTTPError(403)
+            value = await operation(actions.observe, person, project, identifier, lane="lifecycle")
+        elif action is None:
+            value = await operation(actions.human, person, project, identifier)
+        else:
+            raise web.HTTPError(405)
+        self.finish(value.model_dump(mode="json"))
+
+    @needs_scope("servers", post_filter=True)
+    async def post(self, project, identifier, action=None):
+        if self.request.query_arguments:
+            raise web.HTTPError(400)
+        actions = Actions(service())
+        person = actor(self)
+        if action == "reconcile":
+            request = json_body(self, AgentActionReconcile)
+            value = await operation(
+                actions.reconcile, person, project, identifier, request, lane="lifecycle"
+            )
+        elif action in {"approve", "reject"}:
+            request = json_body(self, AgentActionApproval)
+            value = await operation(
+                getattr(actions, action), person, project, identifier, request, lane="control"
+            )
+        else:
+            raise web.HTTPError(405)
+        self.finish(value.model_dump(mode="json"))
 
 
 class Empty(Model):
@@ -112,7 +164,7 @@ class AgentAPI(PrivateProjectLog, web.RequestHandler):
         await self.read_action(action)
 
     async def post(self, action):
-        if action not in {"source", "evidence"}:
+        if action not in {"source", "evidence", "propose", "perform", "receipt"}:
             raise web.HTTPError(405)
         await self.read_action(action)
 
@@ -125,6 +177,19 @@ class AgentAPI(PrivateProjectLog, web.RequestHandler):
         elif action == "source":
             request = json_body(self, AgentSourceRequest)
             result = await operation(native.source, token, request.path)
+        elif action in {"propose", "perform", "receipt"}:
+            actions = Actions(native)
+            if action == "propose":
+                request = json_body(self, AgentActionPrepare)
+                result = await operation(actions.prepare, token, request)
+            else:
+                identifier = json_body(self, AgentActionID)
+                result = await operation(
+                    actions.perform if action == "perform" else actions.inspect,
+                    token,
+                    identifier.id,
+                    lane="lifecycle" if action == "perform" else "authority",
+                )
         else:
             try:
                 reference = json_body(self, Evidence)
@@ -147,5 +212,14 @@ def routes():
             "/api/projects/" + project + "/agents/grants/" + identifier + r"/(?P<action>revoke)",
             HumanAPI,
         ),
-        (r"/api/agent/v1/(?P<action>context|source|evidence)", AgentAPI),
+        ("/api/projects/" + project + "/agents/actions/" + identifier, HumanActions),
+        (
+            "/api/projects/"
+            + project
+            + "/agents/actions/"
+            + identifier
+            + r"/(?P<action>approve|reject|observe|reconcile)",
+            HumanActions,
+        ),
+        (r"/api/agent/v1/(?P<action>context|source|evidence|propose|perform|receipt)", AgentAPI),
     ]

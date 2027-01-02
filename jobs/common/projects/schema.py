@@ -5,6 +5,15 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from jobs.common.agents.action_models import (
+    AgentActionApproval,
+    AgentActionID,
+    AgentActionObservation,
+    AgentActionPrepare,
+    AgentActionReceipt,
+    AgentActionReconcile,
+    AgentActionView,
+)
 from jobs.common.agents.models import (
     AgentContext,
     AgentGrant,
@@ -60,6 +69,13 @@ def contract() -> dict[str, Any]:
         AgentOptions,
         AgentSource,
         AgentSourceRequest,
+        AgentActionApproval,
+        AgentActionID,
+        AgentActionPrepare,
+        AgentActionReceipt,
+        AgentActionView,
+        AgentActionObservation,
+        AgentActionReconcile,
     ):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         for name, definition in schema.pop("$defs", {}).items():
@@ -73,8 +89,8 @@ def contract() -> dict[str, Any]:
     def response(name):
         return {
             "description": (
-                "Exact approved synthetic source view"
-                if name == "AgentSource"
+                "Exact approved synthetic source or retained human proposal"
+                if name in {"AgentSource", "AgentActionView"}
                 else "Current authorized metadata; no data-read or execution capability"
             ),
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/" + name}}},
@@ -415,10 +431,14 @@ def contract() -> dict[str, Any]:
         ("context", "get", "AgentContext", None),
         ("source", "post", "AgentSource", "AgentSourceRequest"),
         ("evidence", "post", "ObjectPage", "Evidence"),
+        ("propose", "post", "AgentActionReceipt", "AgentActionPrepare"),
+        ("perform", "post", "AgentActionReceipt", "AgentActionID"),
+        ("receipt", "post", "AgentActionReceipt", "AgentActionID"),
     ):
         endpoint: dict[str, Any] = {
             "security": [{"agentBearer": []}],
-            "description": "Stateless delegated read with current native authority. "
+            "description": "Delegated capability with current native authority; "
+            "source effects require exact prior human approval. "
             "No Hub cookie fallback. "
             "Source/evidence arguments use JSON bodies to keep them out of URL logs.",
             "responses": {"200": response(model_name), **agent_errors},
@@ -433,11 +453,50 @@ def contract() -> dict[str, Any]:
                 },
             }
         paths["/hub/api/agent/v1/" + suffix] = {method: endpoint}
+    human_action = agent_root + "/actions/{identifier}"
+    paths[human_action] = {
+        "get": {
+            "parameters": [project, grant_id],
+            "security": human_security,
+            "description": "Current human's exact retained proposal and operation receipt.",
+            "responses": {"200": response("AgentActionView"), **agent_errors},
+        }
+    }
+    paths[human_action + "/observe"] = {
+        "get": {
+            "parameters": [project, grant_id],
+            "security": human_security,
+            "description": "Human servers scope; fenced observation of an unresolved stopped home.",
+            "responses": {"200": response("AgentActionObservation"), **agent_errors},
+        }
+    }
+    for action, body_name in (
+        ("approve", "AgentActionApproval"),
+        ("reject", "AgentActionApproval"),
+        ("reconcile", "AgentActionReconcile"),
+    ):
+        paths[human_action + "/" + action] = {
+            "post": {
+                "parameters": [project, grant_id],
+                "security": human_security,
+                "description": "Human servers scope/XSRF, current native rights and exact digest. "
+                "Reconciliation retains observed state and never replays an edit.",
+                "requestBody": {
+                    "required": True,
+                    "content": {
+                        "application/json": {
+                            "schema": {"$ref": "#/components/schemas/" + body_name}
+                        }
+                    },
+                },
+                "responses": {"200": response("AgentActionReceipt"), **agent_errors},
+            }
+        }
     return {
         "openapi": "3.1.0",
         "info": {
             "title": "Jarvis projects, research records and agent capabilities",
-            "version": "1.7.0",
+            "version": "1.8.0",
         },
         "paths": paths,
         "components": {

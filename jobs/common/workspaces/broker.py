@@ -236,15 +236,19 @@ class Broker:
         # A filesystem freeze must finish before stop can pause that container.
         # Freezing a cgroup with tasks waiting on a frozen filesystem can stall
         # the runtime. Share the native lock with finish across controllers.
-        from psycopg import sql
+        from psycopg import errors, sql
 
         with self.registry() as registry:
-            locked = registry.db.execute(
-                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
-                ("workspace_finish/" + self.config.hub + "/" + session_id,),
-            ).fetchone()[0]
-            if not locked:
-                raise WorkspaceError("workspace checkpoint is busy")
+            # A periodic checkpoint may already own this lock. Join it within
+            # the registry's five-second lock timeout and the caller's original
+            # deadline, then recheck the current session before touching files.
+            try:
+                registry.db.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                    ("workspace_finish/" + self.config.hub + "/" + session_id,),
+                )
+            except errors.LockNotAvailable:
+                raise WorkspaceError("workspace checkpoint is busy") from None
             row = registry.db.execute(
                 sql.SQL("SELECT username,status FROM {} WHERE id=%s AND hub=%s").format(
                     sql.Identifier(self.session_table)

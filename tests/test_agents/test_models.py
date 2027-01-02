@@ -97,4 +97,25 @@ def test_published_agent_policy_does_not_overwrite_research_record_policy():
         "inspect.context",
         "inspect.source",
         "inspect.evidence",
+        "source.write",
     ]
+
+
+def test_inspection_serialization_preserves_existing_immutable_policy_shape():
+    from jobs.common.agents.models import policy_value
+
+    value = Policy(
+        id="legacy",
+        hub="hub",
+        project="project",
+        environment="dev",
+        human="alice",
+        checkpoints=[{"id": "a" * 32, "version": "b" * 64}],
+        paths=["study.py"],
+        approved_by="owner",
+    )
+    body = value.model_dump(mode="json")
+    assert "retention_policy" not in body and "max_retained_bytes" not in body
+    assert body == policy_value(value)
+    assert body["adapter_version"] == "1.0.0"
+    assert body["capabilities"] == ["inspect.context", "inspect.source", "inspect.evidence"]
