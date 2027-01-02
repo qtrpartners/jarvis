@@ -84,3 +84,6 @@ time/output-bound cases inside the immutable runtime Docker fixture instead.
 The editing job retains its actual ext4 tests; kernel execution, cancellation and
 output suppression use the dedicated runtime job. No assertion or bound is
 relaxed, and the private host Python path is never made public.
+The expanded real-runtime regression passed **six cases** locally, including
+time/output cancellation alongside approval, source conflict, lost response and
+revocation. Hosted checks must rerun on this head before source merge.
