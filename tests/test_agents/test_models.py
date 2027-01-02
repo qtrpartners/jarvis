@@ -100,6 +100,7 @@ def test_published_agent_policy_does_not_overwrite_research_record_policy():
         "source.write",
         "kernel.execute",
         "run.submit",
+        "repo.propose",
     ]
 
 

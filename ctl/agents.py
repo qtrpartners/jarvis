@@ -487,3 +487,85 @@ def resolve_run(
             request.model_dump(mode="json"),
         )
     )
+
+
+@app.command("prepare-repository")
+def prepare_repository(connection: Path, metadata: Path, destination: Path):
+    """Prepare exact retained source exports for one approved repository/path set."""
+    from jobs.common.agents.action_models import (
+        AgentActionPrepare,
+        AgentRepositoryFile,
+        AgentRepositoryMetadata,
+        AgentRepositoryProposal,
+    )
+
+    client = Client(connection)
+    scope = client.connection.grant.policy.repository
+    if "repo.propose" not in client.connection.grant.policy.capabilities or scope is None:
+        raise ValueError("choose an explicitly approved synthetic repository connection")
+    draft = load(metadata, AgentRepositoryMetadata)
+    pins = {p.path: p for p in scope.paths}
+    files = []
+    for path in draft.paths:
+        pin = pins.get(path)
+        if pin is None:
+            raise ValueError("repository path is outside its approved scope")
+        source = client.source(pin.source_path)
+        files.append(
+            AgentRepositoryFile.model_validate(
+                pin.model_dump(mode="json")
+                | {
+                    "source_sha256": source["source_sha256"],
+                    "content": source["content"],
+                }
+            )
+        )
+    request = AgentActionPrepare(
+        id=uuid.uuid4().hex,
+        binding_version=client.connection.grant.binding.version,
+        data=AgentRepositoryProposal(
+            repository=scope.repository,
+            base_commit=scope.base_commit,
+            title=draft.title,
+            description=draft.description,
+            files=tuple(files),
+        ),
+    )
+    saved = write_private(destination, request)
+    emit({"state": "prepared", "id": request.id, "path": str(saved)})
+
+
+@app.command("propose-repository")
+def propose_repository(connection: Path, intent: Path):
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentRepositoryProposal
+
+    request = load(intent, AgentActionPrepare)
+    if not isinstance(request.data, AgentRepositoryProposal):
+        raise ValueError("choose an exact scoped repository intent")
+    emit(Client(connection).propose(request))
+
+
+@app.command("perform-repository")
+def perform_repository(connection: Path, identifier: str):
+    emit(Client(connection).perform(identifier))
+
+
+@app.command("resolve-repository")
+def resolve_repository(
+    project: str,
+    identifier: str,
+    request_sha256: Annotated[str, typer.Option()],
+    pull_request: Annotated[int, typer.Option()],
+):
+    """Human-only readback of one existing exact draft; no retry or compensating writes."""
+    from jobs.common.agents.action_models import AgentRepositoryReconcile
+
+    request = AgentRepositoryReconcile(request_sha256=request_sha256, pull_request=pull_request)
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "resolve-repository"),
+            request.model_dump(mode="json"),
+        )
+    )

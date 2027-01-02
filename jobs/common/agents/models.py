@@ -9,7 +9,11 @@ from urllib.parse import urlsplit
 
 from pydantic import AwareDatetime, Field, field_validator, model_serializer, model_validator
 
-from jobs.common.agents.action_models import AgentKernelScope, AgentRunApproval
+from jobs.common.agents.action_models import (
+    AgentKernelScope,
+    AgentRepositoryScope,
+    AgentRunApproval,
+)
 from jobs.common.data_access.models import Model, Name
 from jobs.common.profiles import ProfileIdentity
 from jobs.common.projects.models import Digest, Reference
@@ -25,6 +29,7 @@ Capability = Literal[
     "source.write",
     "kernel.execute",
     "run.submit",
+    "repo.propose",
 ]
 MAX_BYTES = 128000
 
@@ -77,7 +82,7 @@ class AgentPolicy(Model):
     human: Name
     client: Literal["codex"] = "codex"
     client_version: Literal["0.180.0"] = "0.180.0"
-    adapter_version: Literal["1.0.0", "1.1.0", "1.2.0", "1.3.0"] = "1.0.0"
+    adapter_version: Literal["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0"] = "1.0.0"
     classification: Literal["synthetic"] = "synthetic"
     model_access: Literal["disabled"] = "disabled"
     checkpoints: tuple[AgentCheckpoint, ...] = Field(min_length=1, max_length=16)
@@ -86,10 +91,11 @@ class AgentPolicy(Model):
     capabilities: tuple[Capability, ...] = Field(
         default=("inspect.context", "inspect.source", "inspect.evidence"),
         min_length=1,
-        max_length=6,
+        max_length=7,
     )
     kernel: AgentKernelScope | None = None
     runs: tuple[AgentRunApproval, ...] = Field(default=(), max_length=4)
+    repository: AgentRepositoryScope | None = None
     retention_policy: Name | None = None
     max_retained_bytes: int = Field(default=16000000, ge=128000, le=100000000)
     max_seconds: int = Field(default=900, ge=30, le=900)
@@ -100,9 +106,11 @@ class AgentPolicy(Model):
     @model_serializer(mode="wrap")
     def compatible_inspection(self, handler):
         body = handler(self)
-        if self.adapter_version != "1.3.0":
+        if self.adapter_version != "1.4.0":
+            body.pop("repository", None)
+        if self.adapter_version not in {"1.3.0", "1.4.0"}:
             body.pop("runs", None)
-        if self.adapter_version not in {"1.2.0", "1.3.0"}:
+        if self.adapter_version not in {"1.2.0", "1.3.0", "1.4.0"}:
             body.pop("kernel", None)
         if self.adapter_version == "1.0.0":
             body.pop("retention_policy", None)
@@ -122,13 +130,14 @@ class AgentPolicy(Model):
         if len({(e.kind, e.id, e.version) for e in self.evidence}) != len(self.evidence):
             raise ValueError("duplicate agent evidence")
         if "source.write" in self.capabilities and (
-            self.retention_policy is None or self.adapter_version not in {"1.1.0", "1.2.0", "1.3.0"}
+            self.retention_policy is None
+            or self.adapter_version not in {"1.1.0", "1.2.0", "1.3.0", "1.4.0"}
         ):
             raise ValueError("editing requires retained proposals and adapter 1.1.0")
         if "kernel.execute" in self.capabilities and (
             self.retention_policy is None
             or self.kernel is None
-            or self.adapter_version not in {"1.2.0", "1.3.0"}
+            or self.adapter_version not in {"1.2.0", "1.3.0", "1.4.0"}
         ):
             raise ValueError(
                 "kernel execution requires adapter 1.2.0 and a dedicated approved workspace"
@@ -136,11 +145,26 @@ class AgentPolicy(Model):
         if self.kernel is not None and "kernel.execute" not in self.capabilities:
             raise ValueError("kernel scope requires its explicit capability")
         if "run.submit" in self.capabilities and (
-            not self.runs or self.retention_policy is None or self.adapter_version != "1.3.0"
+            not self.runs
+            or self.retention_policy is None
+            or self.adapter_version not in {"1.3.0", "1.4.0"}
         ):
             raise ValueError("durable runs require explicit retained approvals and adapter 1.3.0")
         if self.runs and "run.submit" not in self.capabilities:
             raise ValueError("run approvals require their capability")
+        if "repo.propose" in self.capabilities and (
+            self.repository is None
+            or self.retention_policy is None
+            or self.adapter_version != "1.4.0"
+        ):
+            raise ValueError("repository proposals require retained scope and adapter 1.4.0")
+        if self.repository is not None:
+            if "repo.propose" not in self.capabilities:
+                raise ValueError("repository scope requires its capability")
+            if len({p.path for p in self.repository.paths}) != len(self.repository.paths):
+                raise ValueError("duplicate repository paths")
+            if any(p.source_path not in self.paths for p in self.repository.paths):
+                raise ValueError("repository export needs an exact approved source path")
         if len({r.id for r in self.runs}) != len(self.runs):
             raise ValueError("duplicate run approvals")
         if len({r.request.run_id for r in self.runs}) != len(self.runs):

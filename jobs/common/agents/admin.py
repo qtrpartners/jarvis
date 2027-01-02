@@ -40,6 +40,8 @@ FUNCTIONS = (
     "agent_action_reject",
     "agent_kernel_resolve",
     "agent_run_resolve",
+    "agent_repository_recovery",
+    "agent_repository_resolve",
 )
 
 
@@ -49,6 +51,7 @@ def install(db):
     editing(db)
     kernel(db)
     runs(db)
+    repository(db)
 
 
 def editing(db):
@@ -72,6 +75,11 @@ def runs(db):
     db.execute(Path(__file__).with_name("runs.sql").read_text())
 
 
+def repository(db):
+    require_owner(db)
+    db.execute(Path(__file__).with_name("repository.sql").read_text())
+
+
 def controller(db, login):
     require_owner(db)
     if not db.execute(
@@ -84,7 +92,16 @@ def controller(db, login):
             "AND proname=%s",
             (name,),
         ).fetchall()
-        if name in {"agent_kernel_resolve", "agent_run_resolve"} and not rows:
+        if (
+            name
+            in {
+                "agent_kernel_resolve",
+                "agent_run_resolve",
+                "agent_repository_recovery",
+                "agent_repository_resolve",
+            }
+            and not rows
+        ):
             continue  # Older inspection/editing installations remain supported.
         if len(rows) != 1:
             raise ProjectError("agent function unavailable")
@@ -125,6 +142,14 @@ def policy(db, value):
         ).fetchone()[0]
     ):
         raise ProjectError("owner run migration required")
+    if (
+        "repo.propose" in value.capabilities
+        and not db.execute(
+            "SELECT to_regprocedure("
+            "'public.agent_repository_resolve(text,text,text,text,text,jsonb)')"
+        ).fetchone()[0]
+    ):
+        raise ProjectError("owner repository migration required")
     if len(raw) > 64000:
         raise ProjectError("agent policy exceeds its byte bound")
     existing = db.execute(
@@ -199,6 +224,7 @@ def main(argv=None):
     commands.add_parser("editing")
     commands.add_parser("kernel")
     commands.add_parser("runs")
+    commands.add_parser("repository")
     commands.add_parser("controller").add_argument("login")
     initialize_parser = commands.add_parser("initialize")
     initialize_parser.add_argument("--hub", required=True)
@@ -227,6 +253,8 @@ def main(argv=None):
             kernel(db)
         elif args.action == "runs":
             runs(db)
+        elif args.action == "repository":
+            repository(db)
         elif args.action == "controller":
             controller(db, args.login)
         elif args.action == "initialize":

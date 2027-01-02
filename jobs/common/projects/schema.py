@@ -14,6 +14,7 @@ from jobs.common.agents.action_models import (
     AgentActionReconcile,
     AgentActionView,
     AgentKernelReconcile,
+    AgentRepositoryReconcile,
     AgentRunReconcile,
 )
 from jobs.common.agents.models import (
@@ -80,6 +81,7 @@ def contract() -> dict[str, Any]:
         AgentActionReconcile,
         AgentKernelReconcile,
         AgentRunReconcile,
+        AgentRepositoryReconcile,
     ):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         for name, definition in schema.pop("$defs", {}).items():
@@ -480,6 +482,7 @@ def contract() -> dict[str, Any]:
         ("reconcile", "AgentActionReconcile"),
         ("resolve-kernel", "AgentKernelReconcile"),
         ("resolve-run", "AgentRunReconcile"),
+        ("resolve-repository", "AgentRepositoryReconcile"),
     ):
         paths[human_action + "/" + action] = {
             "post": {
@@ -502,7 +505,7 @@ def contract() -> dict[str, Any]:
         "openapi": "3.1.0",
         "info": {
             "title": "Jarvis projects, research records and agent capabilities",
-            "version": "1.10.0",
+            "version": "1.11.0",
         },
         "paths": paths,
         "components": {

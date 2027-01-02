@@ -44,7 +44,11 @@ current source/authority checks, output-free receipts and scoped cancellation.
 [Durable-run submission](agent-runs.md) adds exact approved requests, native
 input/disclosure checks, pinned explicit GCP profiles, non-replaying provider
 submission and human-only exact execution readback. Its provider qualification is
-synthetic only. The Git/GitHub broker remains the next TEAM-003 milestone.
+synthetic only. The [scoped repository broker](agent-repository.md) adds exact
+source-only exports, protected App/repository/path scope, separate human approval,
+new operation branches and draft PRs, with no replay of uncertain effects.
+The reference capability sequence is implemented locally; live provider,
+supported-client and deployed operating qualification remain.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -153,7 +157,7 @@ they are not observed durations or committed dates.
 |---|---|---:|
 | TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff, exact dashboard releases/native viewer, shared-notebook snapshots/inert source opening, retained source commits, reviewed runs/reports with exact HTML/PDF, explicitly registered completed-run manifests, installed setup context and bounded cross-Hub discovery. Remaining: source review and deployed login/proxy/supported-client/full backup-restore qualification on the user's existing development/staging Hub (URL/access pending). | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Implemented locally: [optional versioned research records](research-records.md), configurable fields/templates/statuses, exact evidence, current permissions, conflict/idempotency protection and complete study restore. Source review/deployed acceptance pending; estimate is original scope, not remaining hours. | 60–100 |
-| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | In progress — agent/workspace + security: [synthetic inspection](agent-connection.md), [revision-checked editing](agent-editing.md) and [bounded designated-kernel execution](agent-kernel.md) implemented locally; [durable-run submission](agent-runs.md) also implemented against synthetic provider fixtures; scoped Git/GitHub broker and deployed qualification remain; study records are optional context | 120–200 |
+| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | In progress — agent/workspace + security: [inspection](agent-connection.md), [revision-checked editing](agent-editing.md), [bounded kernel execution](agent-kernel.md), [durable submission](agent-runs.md) and [scoped repository/draft-PR broker](agent-repository.md) implemented locally with synthetic-only reference policies; source CI/review and live/deployed qualification remain; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
 | TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | 80–140 |
 | TEAM-006 / TEAM-001; REX-004/005 data/disclosure/retention controls | Research knowledge + data/security: authorized document/paper/note library, versioned extraction, search and citations, usable independently of studies or reviews | 80–140 |

@@ -1513,8 +1513,12 @@ current source/authority checks, metadata-only receipts and owned cancellation.
 [Durable-run submission](docs/agent-runs.md) adds exact approved requests, current
 input/disclosure checks, pinned explicit GCP profiles, non-replaying submission
 and human-only execution readback, qualified with synthetic provider fixtures.
-The Git/GitHub broker remains subsequent work; live model access and deployed
-acceptance are pending. TEAM-001/002 scoped source merged in PR #203 on 2027-01-02;
+[The scoped repository broker](docs/agent-repository.md) adds separately approved
+exact source exports, current native/GitHub rights, fixed operation branches and
+draft PRs, with non-replaying uncertainty and human-only readback. The reference
+sequence is implemented locally with synthetic fixtures; current source CI/review,
+live provider and deployed acceptance remain. Real research/model access stays
+disabled. TEAM-001/002 scoped source merged in PR #203 on 2027-01-02;
 their matching staging/client/full-environment qualification remains required.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).

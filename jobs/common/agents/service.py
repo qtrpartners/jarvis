@@ -46,6 +46,45 @@ def policy_hash(value):
     return hashlib.sha256(canonical_json(policy_value(value))).hexdigest()
 
 
+def source_view(data, path):
+    content = data.decode("utf-8")
+    view: Literal["text", "notebook_source"] = "text"
+    if path.lower().endswith(".ipynb"):
+        value = json.loads(content)
+        if (
+            not isinstance(value, dict)
+            or value.get("nbformat") != 4
+            or not isinstance(value.get("cells"), list)
+            or len(value["cells"]) > 1000
+        ):
+            raise ValueError
+        # Expose source only, never arbitrary outputs, attachments,
+        # notebook metadata, kernelspec, credentials or UI trust flags.
+        value = {
+            "nbformat": 4,
+            "nbformat_minor": 5,
+            "metadata": {},
+            "cells": [
+                {
+                    "cell_type": cell["cell_type"],
+                    "id": "source_" + str(index),
+                    "source": "".join(cell["source"]),
+                    "metadata": {},
+                    **(
+                        {"outputs": [], "execution_count": None}
+                        if cell["cell_type"] == "code"
+                        else {}
+                    ),
+                }
+                for index, cell in enumerate(value["cells"])
+                if cell["cell_type"] in {"code", "markdown", "raw"}
+            ],
+        }
+        data = canonical_json(value)
+        content, view = data.decode("utf-8"), "notebook_source"
+    return data, view
+
+
 class Service:
     def __init__(self, projects):
         self.projects = projects
@@ -193,41 +232,8 @@ class Service:
                 if len(data) > policy.max_source_bytes:
                     raise ProjectCapacity("agent source byte bound")
                 source_digest = hashlib.sha256(data).hexdigest()
+                data, view = source_view(data, path)
                 content = data.decode("utf-8")
-                view: Literal["text", "notebook_source"] = "text"
-                if path.lower().endswith(".ipynb"):
-                    value = json.loads(content)
-                    if (
-                        not isinstance(value, dict)
-                        or value.get("nbformat") != 4
-                        or not isinstance(value.get("cells"), list)
-                        or len(value["cells"]) > 1000
-                    ):
-                        raise ValueError
-                    # Expose source only, never arbitrary outputs, attachments,
-                    # notebook metadata, kernelspec, credentials or UI trust flags.
-                    value = {
-                        "nbformat": 4,
-                        "nbformat_minor": 5,
-                        "metadata": {},
-                        "cells": [
-                            {
-                                "cell_type": cell["cell_type"],
-                                "id": "source_" + str(index),
-                                "source": "".join(cell["source"]),
-                                "metadata": {},
-                                **(
-                                    {"outputs": [], "execution_count": None}
-                                    if cell["cell_type"] == "code"
-                                    else {}
-                                ),
-                            }
-                            for index, cell in enumerate(value["cells"])
-                            if cell["cell_type"] in {"code", "markdown", "raw"}
-                        ],
-                    }
-                    data = canonical_json(value)
-                    content, view = data.decode("utf-8"), "notebook_source"
                 if len(data) > policy.max_source_bytes:
                     raise ProjectCapacity("agent source view bound")
             except (ValueError, TypeError, KeyError, WorkspaceError, UnicodeError):

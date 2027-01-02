@@ -17,12 +17,18 @@ from tests.test_agents.test_actions import prepared
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
 
 
-@pytest.mark.parametrize("mode", ["edit", "kernel", "run"])
+@pytest.mark.parametrize("mode", ["edit", "kernel", "run", "repository"])
 def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
     agents, monkeypatch, tmp_path, mode
 ):
     f = agents
-    if mode == "run":
+    if mode == "repository":
+        from tests.test_agents.test_repository import prepared_repository
+
+        token, _, _, actions, effect, _ = prepared_repository(
+            f, monkeypatch, tmp_path, retain=False
+        )
+    elif mode == "run":
         from tests.test_agents.test_runs import prepared_run
 
         token, _, _, actions, effect, _, _ = prepared_run(f, monkeypatch, tmp_path, retain=False)
@@ -41,6 +47,17 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
     content.write_text("# Synthetic notebook source edit.\nanswer = 44\n")
     content.chmod(0o600)
     connection, draft = tmp_path / "connection.json", tmp_path / "edit-intent.json"
+    metadata = tmp_path / "repository-metadata.json"
+    metadata.write_text(
+        json.dumps(
+            {
+                "title": "Retain synthetic source",
+                "description": "Synthetic only.",
+                "paths": ["study.py"],
+            }
+        )
+    )
+    metadata.chmod(0o600)
     runner = CliRunner()
 
     async def cli(*args):
@@ -58,7 +75,9 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
             monkeypatch.setenv("RP_WORKSPACE_URL", origin)
             monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(human))
             arguments = (
-                [str(connection), "synthetic_approval", str(draft)]
+                [str(connection), str(metadata), str(draft)]
+                if mode == "repository"
+                else [str(connection), "synthetic_approval", str(draft)]
                 if mode == "run"
                 else [str(connection), "study.py", str(draft)]
                 if mode == "kernel"
@@ -101,7 +120,13 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
                     },
                 )
                 assert initialized["result"]["serverInfo"]["version"] == (
-                    "1.3.0" if mode == "run" else "1.2.0" if mode == "kernel" else "1.1.0"
+                    "1.4.0"
+                    if mode == "repository"
+                    else "1.3.0"
+                    if mode == "run"
+                    else "1.2.0"
+                    if mode == "kernel"
+                    else "1.1.0"
                 )
                 await message(None, "notifications/initialized", {})
                 tools = await message(2, "tools/list", {})
@@ -141,9 +166,14 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
                     assert review["proposal"]["data"]["content"] == content.read_text()
                 elif mode == "kernel":
                     assert review["proposal"]["data"]["code"] == request.data.code
-                else:
+                elif mode == "run":
                     assert review["proposal"]["data"]["request"] == request.data.request.model_dump(
                         mode="json"
+                    )
+                else:
+                    assert (
+                        review["proposal"]["data"]["files"][0]["content"]
+                        == request.data.files[0].content
                     )
                 await cli(
                     "approve-action",
@@ -157,7 +187,9 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
                     "tools/call",
                     {"name": "jarvis_perform_" + mode, "arguments": {"id": request.id}},
                 )
-                assert not complete["result"]["isError"] and effect.calls == 1
+                assert not complete["result"]["isError"] and effect.calls == (
+                    4 if mode == "repository" else 1
+                )
                 assert json.loads(complete["result"]["content"][0]["text"])["state"] == "complete"
                 retained = await cli("review-action", "test_project", request.id)
                 assert retained["receipt"]["state"] == "complete"

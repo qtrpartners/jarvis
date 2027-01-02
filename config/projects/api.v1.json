@@ -111,6 +111,7 @@
             "discriminator": {
               "mapping": {
                 "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "repo.propose": "#/components/schemas/AgentRepositoryProposal",
                 "run.submit": "#/components/schemas/AgentRunSubmission",
                 "source.write": "#/components/schemas/AgentFileEdit"
               },
@@ -125,6 +126,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentRunSubmission"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRepositoryProposal"
               }
             ],
             "title": "Data"
@@ -245,6 +249,7 @@
             "discriminator": {
               "mapping": {
                 "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "repo.propose": "#/components/schemas/AgentRepositoryProposal",
                 "run.submit": "#/components/schemas/AgentRunSubmission",
                 "source.write": "#/components/schemas/AgentFileEdit"
               },
@@ -259,6 +264,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentRunSubmission"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRepositoryProposal"
               }
             ],
             "title": "Data"
@@ -306,7 +314,8 @@
             "enum": [
               "source.write",
               "kernel.execute",
-              "run.submit"
+              "run.submit",
+              "repo.propose"
             ],
             "title": "Kind",
             "type": "string"
@@ -853,7 +862,8 @@
               "1.0.0",
               "1.1.0",
               "1.2.0",
-              "1.3.0"
+              "1.3.0",
+              "1.4.0"
             ],
             "title": "Adapter Version",
             "type": "string"
@@ -876,11 +886,12 @@
                 "inspect.evidence",
                 "source.write",
                 "kernel.execute",
-                "run.submit"
+                "run.submit",
+                "repo.propose"
               ],
               "type": "string"
             },
-            "maxItems": 6,
+            "maxItems": 7,
             "minItems": 1,
             "title": "Capabilities",
             "type": "array"
@@ -1003,6 +1014,17 @@
             "title": "Project",
             "type": "string"
           },
+          "repository": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentRepositoryScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "retention_policy": {
             "anyOf": [
               {
@@ -1043,6 +1065,224 @@
           "approved_by"
         ],
         "title": "AgentPolicy",
+        "type": "object"
+      },
+      "AgentRepositoryFile": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blob Sha"
+          },
+          "content": {
+            "maxLength": 100000,
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "source_path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "source_path",
+          "source_sha256",
+          "content"
+        ],
+        "title": "AgentRepositoryFile",
+        "type": "object"
+      },
+      "AgentRepositoryPath": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blob Sha"
+          },
+          "path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "source_path": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "source_path"
+        ],
+        "title": "AgentRepositoryPath",
+        "type": "object"
+      },
+      "AgentRepositoryProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "base_commit": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Base Commit",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRepositoryFile"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          },
+          "kind": {
+            "const": "repo.propose",
+            "default": "repo.propose",
+            "title": "Kind",
+            "type": "string"
+          },
+          "repository": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_.-]{1,100}$",
+            "title": "Repository",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "base_commit",
+          "title",
+          "files"
+        ],
+        "title": "AgentRepositoryProposal",
+        "type": "object"
+      },
+      "AgentRepositoryReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "pull_request": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "title": "Pull Request",
+            "type": "integer"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "pull_request"
+        ],
+        "title": "AgentRepositoryReconcile",
+        "type": "object"
+      },
+      "AgentRepositoryScope": {
+        "additionalProperties": false,
+        "properties": {
+          "base_branch": {
+            "default": "main",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Base Branch",
+            "type": "string"
+          },
+          "base_commit": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Base Commit",
+            "type": "string"
+          },
+          "github_login": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "title": "Github Login",
+            "type": "string"
+          },
+          "max_bytes": {
+            "default": 64000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Bytes",
+            "type": "integer"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRepositoryPath"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Paths",
+            "type": "array"
+          },
+          "profile": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Profile",
+            "type": "string"
+          },
+          "profile_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Sha256",
+            "type": "string"
+          },
+          "repository": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_.-]{1,100}$",
+            "title": "Repository",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "github_login",
+          "profile",
+          "profile_sha256",
+          "base_commit",
+          "paths"
+        ],
+        "title": "AgentRepositoryScope",
         "type": "object"
       },
       "AgentRunApproval": {
@@ -3442,7 +3682,7 @@
   },
   "info": {
     "title": "Jarvis projects, research records and agent capabilities",
-    "version": "1.10.0"
+    "version": "1.11.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4324,6 +4564,88 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentKernelReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/resolve-repository": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRepositoryReconcile"
               }
             }
           },

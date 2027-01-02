@@ -13,6 +13,7 @@ from jobs.common.agents.action_models import (
     AgentActionView,
     AgentFileEdit,
     AgentKernelExecution,
+    AgentRepositoryProposal,
     AgentRunSubmission,
 )
 from jobs.common.agents.models import Policy, credential, source_path
@@ -35,6 +36,11 @@ class Actions:
     def validate(self, native, grant, user, data):
         binding, policy = grant.binding, grant.policy
         self.service._evidence(binding.human, binding.project, policy, user)
+        if isinstance(data, AgentRepositoryProposal):
+            from jobs.common.agents.repository import validate as validate_repository
+
+            validate_repository(self.service, native, grant, user, data)
+            return
         if isinstance(data, AgentRunSubmission):
             from jobs.common.agents.runs import validate
 
@@ -350,6 +356,50 @@ class Actions:
                 AgentActionReceipt,
                 native.call(
                     "SELECT agent_run_resolve(%s,%s,%s,%s,%s,%s)",
+                    (
+                        self.config.hub,
+                        actor,
+                        project,
+                        identifier,
+                        request.request_sha256,
+                        Jsonb(details),
+                    ),
+                ),
+            )
+
+    def resolve_repository(self, actor, project, identifier, request):
+        from types import SimpleNamespace
+
+        from jobs.common.agents.action_models import AgentRepositoryReconcile
+        from jobs.common.agents.models import Binding
+        from jobs.common.agents.repository import readback, validate
+
+        request = AgentRepositoryReconcile.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if (
+            viewed.proposal is None
+            or viewed.receipt.kind != "repo.propose"
+            or viewed.receipt.request_sha256 != request.request_sha256
+        ):
+            raise ProjectConflict("exact retained repository proposal unavailable")
+        with self.service.registry() as native:
+            _, user = self.service.projects._project(native, actor, project)
+            row = native.call(
+                "SELECT agent_repository_recovery(%s,%s,%s,%s,%s)",
+                (self.config.hub, actor, project, identifier, request.request_sha256),
+            )
+            policy = checked(Policy, row["policy"])
+            if policy_hash(policy) != row["policy_sha256"]:
+                raise ProjectError("retained repository policy integrity unavailable")
+            scope = SimpleNamespace(policy=policy, binding=checked(Binding, row["binding"]))
+            validate(self.service, native, scope, user, viewed.proposal.data)
+            details = readback(self.service, scope, user, viewed.proposal, request.pull_request)
+            self.service._evidence(actor, project, policy, user)
+            self.service.projects._project(native, actor, project)
+            return checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_repository_resolve(%s,%s,%s,%s,%s,%s)",
                     (
                         self.config.hub,
                         actor,

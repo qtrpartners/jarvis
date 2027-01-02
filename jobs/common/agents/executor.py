@@ -39,6 +39,11 @@ class Executor:
         self.config, self.env = service.config, service.env
 
     def preflight(self, grant, kind):
+        if kind == "repo.propose":
+            from jobs.common.agents.repository import configuration
+
+            configuration(self.env)
+            return
         if kind == "run.submit":
             from jobs.common.agents.runs import configuration
 
@@ -87,6 +92,10 @@ class Executor:
             from jobs.common.agents.runs import submit
 
             return submit(self.service, grant, user, proposal, guard)
+        if proposal.data.kind == "repo.propose":
+            from jobs.common.agents.repository import propose
+
+            return propose(self.service, grant, user, proposal, guard)
         started = False
         try:
             with self.service.registry() as native:
