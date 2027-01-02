@@ -1,0 +1,10 @@
+{
+  "focused_source_tests": 46,
+  "actual_operator_packet_tests": 61,
+  "combined_focused_tests": 107,
+  "cloud_phase_started": false,
+  "cloud_phase_approved": false,
+  "native_package_install_claimed": false,
+  "prior_native_failure_regression": "docker-ce requires nftables",
+  "old_wrapper_remains_unqualified": true
+}

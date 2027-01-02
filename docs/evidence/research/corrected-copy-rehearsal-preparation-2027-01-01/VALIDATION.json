@@ -1,0 +1,9 @@
+{
+  "new_source_tests": 37,
+  "operator_packet_tests": 60,
+  "existing_recovery_regressions": 288,
+  "socket_tests_outside_sandbox": 2,
+  "frozen_runtime_modules": 21,
+  "cloud_phase_started": false,
+  "live_rehearsal_qualified": false
+}

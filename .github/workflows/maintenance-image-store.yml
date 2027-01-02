@@ -1,0 +1,39 @@
+name: maintenance image store
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native-image-store:
+    name: Docker29 strict image-store recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      JARVIS_TEST_DAEMON: docker.io/library/docker@sha256:d4d8c35cb1c8c6a6ca8e6d964ae88b30e6b47046eb433f2a86397702e056850c
+      JARVIS_TEST_FIXTURE: docker.io/library/postgres@sha256:73e58c1416f6a41db12def341b6ae0b2da6f279e7a8474c866ea7f81c5634986
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch only the two immutable public native fixtures
+        run: |
+          docker pull --platform linux/amd64 "$JARVIS_TEST_DAEMON"
+          docker pull --platform linux/amd64 "$JARVIS_TEST_FIXTURE"
+      - name: Exercise isolated Docker29 config-ID and archive recovery
+        run: python3 -m scripts.qualify_maintenance_image_store --evidence .runtime/maintenance-image-store
+      - name: Retain only controlled native identity and cleanup evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maintenance-image-store
+          path: |
+            .runtime/maintenance-image-store/NATIVE-RESULT.json
+            .runtime/maintenance-image-store/CLEANUP.json
+            .runtime/maintenance-image-store/QUALIFIED.json
+          if-no-files-found: error
+          retention-days: 14

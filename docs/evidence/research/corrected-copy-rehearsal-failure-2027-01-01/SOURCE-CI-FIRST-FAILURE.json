@@ -1,0 +1,14 @@
+{
+  "run": 53176747048,
+  "attempt": 1,
+  "job": 164671009866,
+  "name": "Linux real-time collaboration and recovery",
+  "head": "0f3a217c15f8fd9a6272d3a5c5b97269a04596c1",
+  "failure": "Existing native collaboration snapshot returned HTTP409 after reconnect",
+  "diagnostic": "snapshot/workspace_error/none",
+  "relevant_runtime_and_test_sources_changed": false,
+  "root_cause": "unresolved",
+  "initial_attempt_remains_failed": true,
+  "replay_limit": 1,
+  "new_GCP_phase_consumed": false
+}

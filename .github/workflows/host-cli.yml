@@ -61,4 +61,26 @@ jobs:
         env:
           JARVIS_TEST_REQUIRE_COSIGN: '1'
         run: uv run --frozen pytest -q tests/test_scripts/test_maintenance_bundle.py tests/test_scripts/test_maintenance_subject.py tests/test_scripts/test_maintenance_publisher_provenance.py
+      - name: Qualify forward-only cloud contracts and independent process containment
+        if: matrix.os == 'ubuntu-24.04'
+        run: >-
+          uv run --frozen pytest -q
+          tests/test_scripts/test_maintenance_cloud_adapter.py
+          tests/test_scripts/test_maintenance_cloud_io.py
+          tests/test_scripts/test_maintenance_read_timeouts.py
+          tests/test_scripts/test_maintenance_cancelled_execution.py
+          tests/test_scripts/test_maintenance_heartbeat.py
+          tests/test_scripts/test_maintenance_cloud_supervisor.py
+          tests/test_scripts/test_maintenance_host_agent.py
+          tests/test_scripts/test_maintenance_native_hosts.py
+          tests/test_scripts/test_maintenance_host_keys.py
+          tests/test_scripts/test_maintenance_forward_repair.py
+          tests/test_scripts/test_maintenance_copy_contract.py
+          tests/test_scripts/test_maintenance_copy_application.py
+          tests/test_scripts/test_maintenance_copy_boot.py
+          tests/test_scripts/test_maintenance_copy_network.py
+          tests/test_scripts/test_maintenance_copy_offline.py
+          tests/test_scripts/test_maintenance_copy_runtime.py
+          tests/test_scripts/test_maintenance_original_copy_runner.py
+          tests/test_scripts/test_maintenance_guest_readiness.py
       - run: uv run --frozen pytest -q tests/test_host tests/test_workspaces/test_cli.py

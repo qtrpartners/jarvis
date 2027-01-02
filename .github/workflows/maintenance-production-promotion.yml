@@ -154,6 +154,9 @@ jobs:
           set -euo pipefail
           uv sync --frozen --extra gcp
           PYTHONPATH="$PWD" uv run --frozen python "$MAINTENANCE_HARNESS/scripts/maintenance_runner.py" check-source --source "$PWD"
+      - name: Hold cold-contained deploy until its forward-only adapter is qualified
+        if: inputs.phase == 'deploy'
+        run: python -m scripts.maintenance_forward_repair
       - name: Recheck current main and approval immediately before cloud credentials
         run: python -m scripts.maintenance_subject guard --workflow maintenance-production-promotion --environment production
       - name: Exchange the protected production OIDC credential
