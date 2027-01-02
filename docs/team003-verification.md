@@ -157,3 +157,10 @@ now 64 KB; the same bounded test passes. Private credential files and HTTP repli
 keep their independent existing limits. Existing installations receive the same
 constraint upgrade with the separately delivered editing migration; no real
 research or model endpoint was accessed by this metadata-size check.
+
+A case-variant notebook filename could previously take the generic text path,
+bypassing source-only output/metadata removal. A synthetic `study.IPYNB` regression
+reproduced that boundary failure. Notebook recognition now follows the same
+case-insensitive extension contract as approved source paths; both that negative
+case and the full-profile regression pass. This review correction changes no
+capability or disclosure policy and accesses no real research/model data.

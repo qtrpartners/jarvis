@@ -191,3 +191,33 @@ def test_inspection_accepts_bounded_full_runtime_profile_inventory(agents):
     assert len(grant.binding.model_dump_json().encode()) > 8000
     assert grant.binding.profile == f["workspace_policy"].profile
     assert f["service"].context(token).grant.binding == grant.binding
+
+
+def test_case_variant_notebooks_are_also_source_only(agents):
+    import json
+
+    from jobs.common.agents.models import Checkpoint
+    from jobs.common.data_access.contracts import canonical_json
+    from jobs.common.workspaces.store import Registry as WorkspaceRegistry
+
+    f = agents
+    value = json.loads(f["source"])
+    value["files"]["study.IPYNB"] = value["files"].pop("study.ipynb")
+    raw = canonical_json(value)
+    with WorkspaceRegistry(f["config"], f["controller_env"]) as native:
+        checkpoint = native.checkpoint("alice", f["session"]["id"], raw)
+    policy = f["policy"].model_copy(
+        update={
+            "id": "synthetic_case_notebook",
+            "checkpoints": (Checkpoint(id=checkpoint, version=hashlib.sha256(raw).hexdigest()),),
+            "paths": ("study.py", "study.IPYNB"),
+        }
+    )
+    admin.policy(f["owner"], policy)
+    f["owner"].commit()
+    token, _, _ = connect(f, policy=policy)
+    source = f["service"].source(token, "study.IPYNB")
+    assert source.view == "notebook_source"
+    assert "private_output_canary" not in source.content
+    assert "private_metadata_canary" not in source.content
+    assert "private_cell_canary" not in source.content
