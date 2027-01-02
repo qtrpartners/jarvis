@@ -1,0 +1,244 @@
+"""Explicit human issuance and a credential-limited local agent connection."""
+
+import hashlib
+import json
+import os
+import secrets
+import sys
+import uuid
+from contextlib import ExitStack
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from ctl.agent_client import Client, Intent, load, private_directory
+from ctl.agent_mcp import serve as mcp_serve
+from ctl.startup.context import StartupError
+from jobs.common.agents.models import Connection, Grant, Mint, Options, source_path
+from jobs.common.private_files import secure_file
+
+app = typer.Typer(no_args_is_help=True, help=__doc__)
+
+
+def emit(value):
+    typer.echo(json.dumps(value, sort_keys=True))
+
+
+def selected(project):
+    from ctl.projects import context_error, path, selection
+
+    client = selection()
+    try:
+        client.request("GET", path(project))
+    except StartupError as error:
+        context_error(error)
+    return client
+
+
+def human_request(client, method, endpoint, body=None):
+    from ctl import workspace
+    from ctl.projects import context_error
+
+    try:
+        if client.remote:
+            return client.remote.request(method, endpoint, body)
+        return workspace.request(method, endpoint, body)
+    except StartupError as error:
+        context_error(error)
+
+
+def options_for(client, project):
+    from ctl.projects import path
+
+    value = Options.model_validate(human_request(client, "GET", path(project) + "/agents/options"))
+    if value.binding.project != project:
+        raise ValueError("agent project differs from selected context")
+    if client.remote:
+        target = client.remote.target
+        if (
+            value.binding.project,
+            value.binding.environment,
+            value.binding.hub,
+            value.binding.profile.profile,
+            value.binding.image,
+        ) != (
+            target.project,
+            target.environment,
+            target.hub,
+            target.profile,
+            target.image,
+        ):
+            raise ValueError("agent binding differs from installed target")
+    return value
+
+
+def write_private(path, value):
+    path = path.expanduser().absolute()
+    if any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("use an unlinked private agent file")
+    raw = value.model_dump_json(indent=2).encode() + b"\n"
+    if len(raw) > 128000:
+        raise ValueError("agent credential exceeds its bound")
+    with ExitStack() as stack:
+        directory = private_directory(path, stack) if os.name == "posix" else None
+        descriptor = os.open(
+            path.name if directory is not None else path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+            dir_fd=directory,
+        )
+        try:
+            if directory is not None:
+                os.fchmod(descriptor, 0o600)
+            else:
+                secure_file(path)
+            with os.fdopen(descriptor, "wb") as stream:
+                descriptor = -1
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if directory is not None:
+                os.fsync(directory)
+        except Exception:
+            if descriptor >= 0:
+                os.close(descriptor)
+            os.unlink(path.name if directory is not None else path, dir_fd=directory)
+            raise
+    return path
+
+
+@app.command("options")
+def options(project: str):
+    emit(options_for(selected(project), project).model_dump(mode="json"))
+
+
+@app.command("prepare")
+def prepare(project: str, destination: Path, policy: Annotated[str, typer.Option()]):
+    """Prepare a private, retryable issuance intent after current human authorization."""
+    client = selected(project)
+    current = options_for(client, project)
+    approved = next((p for p in current.policies if p.id == policy), None)
+    if approved is None:
+        raise ValueError("choose a current approved synthetic agent policy")
+    identifier = uuid.uuid4().hex
+    token = "jarvis-agent-v1." + identifier + "." + secrets.token_urlsafe(32)
+    request = Mint(
+        id=identifier,
+        policy=approved.id,
+        token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+        binding_version=current.binding.version,
+        seconds=approved.max_seconds,
+    )
+    intent = Intent(
+        origin=client.origin(),
+        token=token,
+        binding=current.binding,
+        policy=approved,
+        request=request,
+    )
+    path = write_private(destination, intent)
+    emit({"state": "prepared", "id": identifier, "path": str(path)})
+
+
+@app.command("connect")
+def connect(project: str, intent: Path, destination: Path):
+    """Issue one exact capability, preserving the original intent for uncertain retries."""
+    from ctl.projects import path
+
+    prepared = load(intent, Intent)
+    client = selected(project)
+    current = options_for(client, project)
+    if (
+        current.binding != prepared.binding
+        or client.origin() != prepared.origin
+        or prepared.binding.project != project
+    ):
+        raise ValueError("agent intent is stale or belongs to another approved context")
+    if destination.expanduser().absolute().exists():
+        raise ValueError("agent connection destination already exists")
+    value = Grant.model_validate(
+        human_request(
+            client,
+            "POST",
+            path(project) + "/agents/grants/" + prepared.request.id,
+            prepared.request.model_dump(mode="json"),
+        )
+    )
+    if (
+        value.id != prepared.request.id
+        or value.binding != prepared.binding
+        or value.policy != prepared.policy
+    ):
+        raise ValueError("agent issuance receipt differs from its exact intent")
+    saved = write_private(
+        destination,
+        Connection(origin=prepared.origin, token=prepared.token, grant=value),
+    )
+    emit(
+        {
+            "state": "connected",
+            "id": value.id,
+            "expires_at": str(value.expires_at),
+            "path": str(saved),
+        }
+    )
+
+
+@app.command("status")
+def status(connection: Path):
+    emit(Client(connection).context())
+
+
+@app.command("source")
+def source(connection: Path, path: str):
+    emit(Client(connection).source(source_path(path)))
+
+
+@app.command("revoke")
+def revoke(project: str, connection: Path):
+    from ctl.projects import path
+
+    value = load(connection)
+    client = selected(project)
+    if (
+        value.origin != client.origin()
+        or value.grant.binding.project != project
+        or (client.remote and value.grant.binding.hub != client.remote.target.hub)
+    ):
+        raise ValueError("agent connection differs from selected human context")
+    emit(
+        human_request(
+            client,
+            "POST",
+            path(project) + "/agents/grants/" + value.grant.id + "/revoke",
+            {},
+        )
+    )
+
+
+@app.command("serve")
+def serve(connection: Path):
+    """Run bounded stdio MCP using only the delegated private credential file."""
+    mcp_serve(connection)
+
+
+@app.command("config")
+def config(connection: Path):
+    """Print a Codex MCP configuration fragment; never change global user settings."""
+    load(connection)
+    arguments = [
+        "-m",
+        "ctl.main",
+        "projects",
+        "agents",
+        "serve",
+        str(connection.expanduser().absolute()),
+    ]
+    typer.echo(
+        "[mcp_servers.jarvis_agent]\ncommand = "
+        + json.dumps(sys.executable)
+        + "\nargs = "
+        + json.dumps(arguments)
+        + "\nenv_vars = []"
+    )

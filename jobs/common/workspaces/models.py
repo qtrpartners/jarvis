@@ -140,6 +140,7 @@ class HubConfig(Model):
     dashboards: bool = False
     project_hub: bool = False
     research_records: bool = False
+    agent_bridge: bool = False
     registry_workers: int = Field(default=4, ge=1, le=16)
     registry_queue_limit: int = Field(default=16, ge=0, le=64)
     registry_control_workers: int = Field(default=2, ge=1, le=4)
@@ -150,6 +151,8 @@ class HubConfig(Model):
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:
+        if self.agent_bridge and not self.project_hub:
+            raise ValueError("agent connections require the project hub")
         if self.research_records and not self.project_hub:
             raise ValueError("research records require the project hub")
         if self.authority.plugin != "postgresql" or not self.admission.managed:
