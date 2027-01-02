@@ -13,6 +13,44 @@ import pytest
 from jobs.common.dashboard.store import Registry
 from jobs.common.resources import Admission, ResourceError, cost_labels
 from tests.test_collaboration.test_linux import token
+from tests.test_dashboard.navigation_probe import network_failure_code, route_kind
+
+
+def readiness_network(page):
+    """Bounded native-load counters; never retain URLs, bodies or error text."""
+    counts = {}
+
+    def note(key):
+        if key in counts or len(counts) < 128:
+            counts[key] = counts.get(key, 0) + 1
+
+    def kind(url):
+        path = urlsplit(url).path
+        if path.endswith("/dashboard/ws"):
+            return "stream"
+        if "/dashboard/assets/" in path or "/dashboard/public/" in path:
+            return "asset"
+        return route_kind(url)
+
+    def response(value):
+        note(f"response:{kind(value.url)}:{value.status}")
+
+    def failed(request):
+        note(f"failed:{kind(request.url)}:{network_failure_code(request.failure)}")
+
+    def socket(value):
+        category = kind(value.url)
+        note("socket:" + category)
+        value.on("framereceived", lambda _: note("received:" + category))
+        value.on("framesent", lambda _: note("sent:" + category))
+        value.on("socketerror", lambda _: note("socket_error:" + category))
+        value.on("close", lambda: note("socket_closed:" + category))
+
+    page.on("response", response)
+    page.on("requestfailed", failed)
+    page.on("websocket", socket)
+    page.on("pageerror", lambda _: note("page_error"))
+    return counts
 
 
 def dashboard_or_consent(url):
@@ -125,6 +163,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
         context = await browser.new_context()
         contexts.append(context)
         page = await context.new_page()
+        network = readiness_network(page)
         await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
         await page.locator('input[name="username"]').fill(f["workspace_users"][actor].username)
         await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
@@ -146,6 +185,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
             state = await activity_diagnostic(page, 2, expected)
             state["stage"] = stage
+            state["network"] = dict(network)
             evidence.setdefault("load_readiness_failure", {})[str(index)] = state
             raise
         await page.get_by_text(
