@@ -1,5 +1,16 @@
 # TEAM-001: exact dashboard references and native viewer handoff
 
+Integration update 2027-01-02: merged current main's bounded registry/deadline
+controls while retaining exact release pins and per-session runtime paths. The
+candidate launcher used that new path but the probe still requested the retired
+`/candidate/dashboard/` route, so candidates waited until lease expiry. The probe
+now derives the exact session path with the same helper, retains anonymous denial
+and authenticated readiness checks, and rechecks native authority after execution.
+The route/authority regression subset passed 11 checks; merged dashboard/project
+native suites passed 357 with four explicit fixture skips. Foundation/project and
+registry merge checks passed 57. Hosted Linux/browser checks must rerun before
+merge; this correction does not widen routes, credentials or egress.
+
 Status: locally implemented and verified; base `8f07233` / PR #197.
 Guide: production-project-template `c5b331b`, its brief/threat/verification templates.
 Implementation: Codex at Josh's request. Source review and deployed qualification
