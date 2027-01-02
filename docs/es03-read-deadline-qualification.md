@@ -92,12 +92,13 @@ verify cleanup/backend state; they are not production p99 claims.
 
 [Controlled local observations](evidence/research/es03-read-deadlines-2027-01-01/local.json)
 bind the frozen lock and exact runtime/test file hashes to 36 passed fault tests
+plus 59 contract/timing regressions (95 passed in total)
 and four SQLite parameter cells skipped because they exercise PostgreSQL-only
 behavior (the corresponding PostgreSQL cells passed). In that isolated 16.16
-run, the delayed legacy connect took 159 ms, the 20 ms total read rejected it in
-16 ms, 200 ms TLS/authentication budgets rejected stalls in 150–151 ms, and a 200 ms
+run, the delayed legacy connect took 171 ms, the 20 ms total read rejected it in
+15 ms, 200 ms TLS/authentication budgets rejected stalls in 150–152 ms, and a 200 ms
 active-query budget cancelled/recovered in 154 ms. Four 600 ms helper faults
-returned after verified termination in 452–453 ms. A one-second read with stalled
+returned after verified termination in 452–456 ms. A one-second read with stalled
 cleanup rejected completion in 261 ms, using its 250 ms reserve. These are single
 synthetic observations, not distributions or speedup claims. Native conformance
 plus faults on 16.16 separately passed 79 tests with six unsupported parameter
@@ -136,7 +137,8 @@ tests. No protected check or validation assertion is removed.
 Metadata keeps legacy `elapsed_seconds` (stream lifetime) and separately reports
 `total_elapsed_seconds`, `query_elapsed_seconds` (execute/fetch waits), allowlisted
 `phase_elapsed_seconds`, effective timeout, reserve, cleanup time/verification and
-failure stage. Timings may overlap (connect includes DNS/credential acquisition);
+failure stage. Window metadata accumulates actual partition query/cleanup timings
+under the single outer total. Timings may overlap (connect includes DNS/credential acquisition);
 do not sum phases as disjoint service time. They contain no SQL, endpoint, token,
 secret value or credential/provider exception. Timeout metrics and successful
 audit completion are distinct from a denied/failed attempt.

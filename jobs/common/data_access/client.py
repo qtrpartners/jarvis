@@ -870,7 +870,14 @@ class DataClient:
         with deadline.scope(self._read_timeout(dataset, timeout_seconds), cancel_event) as budget:
             table, metadata = self._read_window(dataset, start, end, max_rows=max_rows)
             budget.check(final=True)
-            metadata.update(budget.metrics())
+            metrics = budget.metrics()
+            phases = metrics["phase_elapsed_seconds"]
+            for partition in metadata["partitions"]:
+                for key in ("query_elapsed_seconds", "cleanup_elapsed_seconds"):
+                    metrics[key] += partition[key]
+                for phase, elapsed in partition["phase_elapsed_seconds"].items():
+                    phases[phase] = phases.get(phase, 0) + elapsed
+            metadata.update(metrics)
             return table, metadata
 
     def _read_window(
