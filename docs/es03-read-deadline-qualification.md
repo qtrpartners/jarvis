@@ -91,25 +91,25 @@ are outside this exercise. Fault assertions include scheduling tolerance and
 verify cleanup/backend state; they are not production p99 claims.
 
 [Controlled local observations](evidence/research/es03-read-deadlines-2027-01-01/local.json)
-bind the frozen lock and exact runtime/test file hashes to 33 passed fault tests
+bind the frozen lock and exact runtime/test file hashes to 36 passed fault tests
 and four SQLite parameter cells skipped because they exercise PostgreSQL-only
 behavior (the corresponding PostgreSQL cells passed). In that isolated 16.16
-run, the delayed legacy connect took 167 ms, the 20 ms total read rejected it in
-16 ms, 200 ms TLS/authentication budgets rejected stalls in 151 ms, and a 200 ms
-active-query budget cancelled/recovered in 163 ms. Four 600 ms helper faults
+run, the delayed legacy connect took 159 ms, the 20 ms total read rejected it in
+16 ms, 200 ms TLS/authentication budgets rejected stalls in 150–151 ms, and a 200 ms
+active-query budget cancelled/recovered in 154 ms. Four 600 ms helper faults
 returned after verified termination in 452–453 ms. A one-second read with stalled
-cleanup rejected completion in 276 ms, using its 250 ms reserve. These are single
+cleanup rejected completion in 261 ms, using its 250 ms reserve. These are single
 synthetic observations, not distributions or speedup claims. Native conformance
 plus faults on 16.16 separately passed 79 tests with six unsupported parameter
 cells skipped. The full local regression passed 2,160 tests with 39 skips before
-the final aggregate-window regression was added; final affected and committed CI
+the final aggregate-window/finalization regressions were added; final affected and committed CI
 results supply the remaining candidate evidence.
 
 | Evidence | Actual boundary / expected result |
 |---|---|
 | `tests/test_data_access/test_deadlines.py` | Real TLS/auth stall; delayed startup comparison; retry budget; active PostgreSQL SQL/server-cursor cancellation with no active owned backend query; long SQLite SQL and exclusive lock; cancellation before authority; aggregate partition budget; distinct total/query timing; fresh credentials under connection reuse; reserved cleanup; unverified close; unsupported plugin rejection. |
 | `tests/test_governance/test_deadlines.py` | Native PostgreSQL locks on authority and audit tables; bounded failure before source connection, no completed governance event, successful fresh read after lock release. Existing governance suite retains revocation/current-grant tests. |
-| `tests/test_host/test_read_deadlines.py` | Real stalled subprocess DNS/credentials, partial IPC frame, SDK-like descendant, event cancellation, late-value rejection, reaping/capacity recovery, no new background threads, and simulated missing reap readback failing closed. Fixed reserve/nested deadline checks. |
+| `tests/test_host/test_read_deadlines.py` | Real stalled subprocess DNS/credentials, partial IPC frame, SDK-like descendant, event cancellation, late-value rejection, reaping/capacity recovery, no new background threads, and simulated missing reap readback failing closed. Fixed reserve/nested deadline checks, including new helper/driver connections after the work cutoff using only the original finalization reserve. |
 | `tests/test_data_access/test_secret_deadlines.py` | SDK boundary doubles verify remaining timeouts, retry settings and close on success/failure. These are SDK contract tests, not live GCP/AWS/Azure qualification. |
 | `scripts/check_installed_startup.py` | Built wheel installed into an isolated environment; helper DNS invoked outside checkout, including a Unicode directory, without checkout `PYTHONPATH` or user-main imports. |
 

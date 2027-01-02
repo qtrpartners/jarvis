@@ -111,7 +111,7 @@ def open_connection(parameters: dict[str, Any]):
     if pq.version() < 170000:
         raise CapabilityError("bounded PostgreSQL reads require libpq 17+ cancellation support")
     host = parameters["host"]
-    cap = min(budget.work_end, time.monotonic() + parameters["connect_timeout"])
+    cap = min(budget.expires, time.monotonic() + parameters["connect_timeout"])
     with budget.operation("dns"):
         try:
             addresses = [str(ipaddress.ip_address(host))]

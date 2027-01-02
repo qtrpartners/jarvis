@@ -224,7 +224,7 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
             **payload,
             "action": action,
             "expires": min(
-                deadline.work_end, expires_at if expires_at is not None else deadline.work_end
+                deadline.expires, expires_at if expires_at is not None else deadline.expires
             ),
         }
         with deadline.operation("dns" if action == "dns" else "credentials"):
@@ -237,7 +237,10 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
         parent.close()
         if process is not None:
             expires = min(
-                deadline.finish, time.monotonic() + deadline.reserve, time.monotonic() + 0.25
+                deadline.finish,
+                deadline.cleanup_end if deadline.cleanup_end is not None else deadline.finish,
+                time.monotonic() + deadline.reserve,
+                time.monotonic() + 0.25,
             )
             job_stopped = True
             if job is not None:

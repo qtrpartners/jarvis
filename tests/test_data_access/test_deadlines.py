@@ -293,6 +293,25 @@ def test_total_and_query_timing_are_distinct_and_cleanup_is_recorded(client):
     assert metadata["completed"]
 
 
+def test_finalization_connection_uses_the_reserve_after_the_work_cutoff(client):
+    from jobs.common.data_access import deadline
+
+    source = client.config.sources["primary"]
+    adapter = PostgreSQLAdapter() if source.plugin == "postgresql" else SQLiteAdapter()
+    connected = False
+    with pytest.raises(QueryTimeout), deadline.scope(2) as budget:
+        budget.work_end = time.monotonic() - 1
+        budget.fail("timeout")
+        with budget.cleanup():
+            connection = adapter.connect(source, client._env)
+            try:
+                assert connection.execute("SELECT 1").fetchone() == (1,)
+                connected = True
+            finally:
+                deadline.close(connection)
+    assert connected
+
+
 def test_credential_resolution_is_not_skipped_when_a_connection_is_reused(client, monkeypatch):
     from jobs.common.data_access import adapters
     from jobs.common.data_access.connection_scope import connections

@@ -155,6 +155,20 @@ def test_private_helpers_use_the_same_deadline_and_recover_all_capacity():
     assert not opaque.UNRESOLVED
 
 
+def test_finalization_helper_can_use_only_the_original_cleanup_reserve():
+    resolved = False
+    with pytest.raises(QueryTimeout), deadline.scope(2) as budget:
+        # Simulate entering finalization after the work cutoff, without a
+        # scheduling-sensitive sleep. The public and reserved ends stay fixed.
+        budget.work_end = time.monotonic() - 1
+        budget.fail("timeout")
+        with budget.cleanup():
+            assert budget.expires == budget.cleanup_end <= budget.finish
+            resolved = bool(opaque.call("dns", {"host": "localhost", "port": 5432}, budget))
+    assert resolved
+    assert not opaque.UNRESOLVED
+
+
 def test_unverified_worker_reap_is_not_reported_as_a_clean_timeout(monkeypatch):
     import subprocess
 

@@ -68,16 +68,20 @@ class Deadline:
 
     def remaining(self, limit: float | None = None) -> float:
         self.check()
-        end = (
-            self.cleanup_end
-            if self.closing and self.cleanup_end is not None
-            else (self.finish if self.closing else self.work_end)
-        )
-        value = end - time.monotonic()
+        value = self.expires - time.monotonic()
         if value <= 0:
             self.check()
             raise QueryTimeout("database read exceeded its deadline")
         return min(value, limit) if limit is not None else value
+
+    @property
+    def expires(self) -> float:
+        """The current absolute work/finalization boundary, never a new budget."""
+        return (
+            self.cleanup_end
+            if self.closing and self.cleanup_end is not None
+            else (self.finish if self.closing else self.work_end)
+        )
 
     def sleep(self, seconds: float) -> None:
         self.cancelled.wait(min(seconds, self.remaining()))

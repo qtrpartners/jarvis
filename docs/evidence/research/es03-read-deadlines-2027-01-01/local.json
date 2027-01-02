@@ -7,13 +7,13 @@
     "jobs/common/data_access/client.py": "6e62ee6a255b0b1baefbe177c00e0dff7c46fbeb83372900603b68630bb95448",
     "jobs/common/data_access/connection_scope.py": "d8703f336864e359370a7c8d19c4b470cd5bc3f0e6bdcc3629cca8aa039dcffe",
     "jobs/common/data_access/contracts.py": "8dc9f106281455f17f8b80353784b75be9080e41124d55529c20cf7b29b147ad",
-    "jobs/common/data_access/deadline.py": "9cea349ab3a5f8bb10a3c0b696836e48d3ed77efb93f78863d3a82b77604a257",
+    "jobs/common/data_access/deadline.py": "e2aa109c801a23b241e16d6f5c77bd96b2b2198f6a0422cef2ea79d5d7f13f5b",
     "jobs/common/data_access/demo.py": "e8bb535a8767d972338109db8495330c48b2c26548fa29245790bdf10c2b1771",
     "jobs/common/data_access/fixture.py": "927288b8e637fac768a42d43495023f0c41e8e8179d48f2a680f117138915001",
     "jobs/common/data_access/incremental.py": "94b58a7330de425d24314fc88b72b93e197295e3753a9598ba0c48e6cac2aa9a",
     "jobs/common/data_access/models.py": "8e989cca8b447a985d96d6afc92d9b60f3b97be7c4e4ab01f414153e73e20060",
-    "jobs/common/data_access/opaque.py": "8ce5ce6f8c938c63f7b842e4813de9315a5f0d099a37cb9a689e29d7c3c68b24",
-    "jobs/common/data_access/postgres_deadline.py": "ba2307f986a8e326e43fffc0151cf46f16e2d53fd297f8abef2bb01135880489",
+    "jobs/common/data_access/opaque.py": "45a603307c7b1972b4468cc1ad3e8f6a309b2f1dbadcf747541a9bcac970da91",
+    "jobs/common/data_access/postgres_deadline.py": "91f77d24bbd0924b010479a1b8338b6ba37e8a5d1b7fce16e5c0c9140be557b5",
     "jobs/common/data_access/sqlite_deadline.py": "e91a3561a511fedef91ff51aedb49608e429e43c13369d124f99adb689d7d1c3",
     "jobs/common/data_access/templates.py": "2f9c520415eda1bf2f802db4c674d11b1a7a9b4f535e65a05bfa9c1d20b25547",
     "jobs/common/data_access/values.py": "050ad799e3067425726fed9a48fca4d642b664650185ec58f8407e92f8ad74a7",
@@ -21,16 +21,17 @@
     "jobs/common/research/governance.py": "6ede5b2fc55d22e7d5b8c79f2bc6f726e8cbbfcb7504a4e4397a9b476492109b",
     "scripts/check_installed_startup.py": "29906870f0b1d50b5150f64e0d57e1d1b3ff1d6ee24b736d17b82236f4a3a8b1",
     "tests/fixtures/read_deadline_worker.py": "1fc7d47609f034a03336193c200e9fc96d629fc2bf3a80a4b238901d817ddcf4",
-    "tests/test_data_access/test_deadlines.py": "49e9f4bb8ef6feaaa163301e95115a35984ea8d77d1717864be3ef7809c38e92",
+    "tests/test_data_access/test_deadlines.py": "b9054d5090b05c857a8cbc277ebf66d50084321d1f673fe7b0c644e44bf5d7c1",
     "tests/test_data_access/test_secret_deadlines.py": "c5f12c28848a44a7ae4828cb2deba64d0a45ea1f1efc0076429024910e8e050e",
     "tests/test_governance/test_deadlines.py": "77cc8a844ca47c3565aa8e93d13a4f83a1f87cfeac8a4083612ae34ca0d1f18c",
-    "tests/test_host/test_read_deadlines.py": "d1678d5b6f816c5f57c68d512faa44e02aec1f49ae7aeab91ef8ae7ae6b8bd1c",
+    "tests/test_host/test_read_deadlines.py": "1f25b0786ac504a3d1f7fbcf59e2ccb29d12f36007eac1a6bd4c7f26a4278864",
     "uv.lock": "183dfdbc02ce84485cca652cec5612e74ddf9db2e28fadfe05431093094e1be6"
   },
   "command": "JARVIS_TEST_POSTGRES_PORT=<task-owned-port> AWS_EC2_METADATA_DISABLED=true .venv/bin/python -m pytest -q tests/test_data_access/test_deadlines.py tests/test_data_access/test_secret_deadlines.py tests/test_governance/test_deadlines.py tests/test_host/test_read_deadlines.py -o junit_family=legacy --junitxml=<local-artifact>",
   "fixture": {
     "image": "postgres@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa",
-    "scope": "disposable loopback PostgreSQL, synthetic data only"
+    "scope": "disposable loopback PostgreSQL, synthetic data only",
+    "server_version": "16.16"
   },
   "integration_parent": "56a9c105750daab190c6bc39761252bd20744c64",
   "kind": "local_native_read_deadline_fault_qualification",
@@ -43,34 +44,34 @@
   "results": [
     {
       "observations": {
-        "read_elapsed_seconds": 0.15094062500065775
+        "read_elapsed_seconds": 0.1501603750002687
       },
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_stalled_authentication_or_tls_is_bounded_before_a_stream_exists[False]",
-      "test_elapsed_seconds": 0.171
+      "test_elapsed_seconds": 0.17
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.15080804199897102
+        "read_elapsed_seconds": 0.15075016599803348
       },
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_stalled_authentication_or_tls_is_bounded_before_a_stream_exists[True]",
-      "test_elapsed_seconds": 0.169
+      "test_elapsed_seconds": 0.168
     },
     {
       "observations": {},
       "status": "skipped",
       "test": "tests.test_data_access.test_deadlines::test_delayed_connect_reproduces_the_old_probe_without_accepting_a_late_result[sqlite]",
-      "test_elapsed_seconds": 0.002
+      "test_elapsed_seconds": 0.003
     },
     {
       "observations": {
-        "legacy_connect_elapsed_seconds": 0.16715825000210316,
-        "read_elapsed_seconds": 0.015567375001410255
+        "legacy_connect_elapsed_seconds": 0.1587197919980099,
+        "read_elapsed_seconds": 0.01555170799838379
       },
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_delayed_connect_reproduces_the_old_probe_without_accepting_a_late_result[postgresql]",
-      "test_elapsed_seconds": 0.206
+      "test_elapsed_seconds": 0.195
     },
     {
       "observations": {},
@@ -88,27 +89,27 @@
       "observations": {},
       "status": "skipped",
       "test": "tests.test_data_access.test_deadlines::test_query_and_fetch_interrupts_leave_no_active_postgres_work[sqlite]",
-      "test_elapsed_seconds": 0.004
+      "test_elapsed_seconds": 0.002
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.16299499999877298
+        "read_elapsed_seconds": 0.1542901669999992
       },
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_query_and_fetch_interrupts_leave_no_active_postgres_work[postgresql]",
-      "test_elapsed_seconds": 0.218
+      "test_elapsed_seconds": 0.189
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_native_sqlite_work_is_interrupted_without_a_timer_thread",
-      "test_elapsed_seconds": 0.04
+      "test_elapsed_seconds": 0.039
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_sqlite_lock_wait_uses_the_remaining_budget",
-      "test_elapsed_seconds": 0.077
+      "test_elapsed_seconds": 0.078
     },
     {
       "observations": {},
@@ -120,7 +121,7 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_cancelled_before_authority_does_not_connect[postgresql]",
-      "test_elapsed_seconds": 0.018
+      "test_elapsed_seconds": 0.015
     },
     {
       "observations": {},
@@ -132,7 +133,19 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_total_and_query_timing_are_distinct_and_cleanup_is_recorded[postgresql]",
-      "test_elapsed_seconds": 0.027
+      "test_elapsed_seconds": 0.023
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_data_access.test_deadlines::test_finalization_connection_uses_the_reserve_after_the_work_cutoff[sqlite]",
+      "test_elapsed_seconds": 0.002
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_data_access.test_deadlines::test_finalization_connection_uses_the_reserve_after_the_work_cutoff[postgresql]",
+      "test_elapsed_seconds": 0.018
     },
     {
       "observations": {},
@@ -144,7 +157,7 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_credential_resolution_is_not_skipped_when_a_connection_is_reused[postgresql]",
-      "test_elapsed_seconds": 0.034
+      "test_elapsed_seconds": 0.031
     },
     {
       "observations": {},
@@ -154,11 +167,11 @@
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.27634929200212355
+        "read_elapsed_seconds": 0.26056579100259114
       },
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_native_cleanup_wait_is_limited_to_the_reserved_budget[postgresql]",
-      "test_elapsed_seconds": 0.292
+      "test_elapsed_seconds": 0.272
     },
     {
       "observations": {},
@@ -170,7 +183,7 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_deadlines::test_unverified_close_holds_capacity_and_cannot_look_successful[postgresql]",
-      "test_elapsed_seconds": 0.028
+      "test_elapsed_seconds": 0.026
     },
     {
       "observations": {},
@@ -182,7 +195,7 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_secret_deadlines::test_gcp_rpc_gets_only_remaining_time_and_disables_implicit_retries",
-      "test_elapsed_seconds": 0.141
+      "test_elapsed_seconds": 0.146
     },
     {
       "observations": {},
@@ -200,63 +213,63 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_data_access.test_secret_deadlines::test_sdk_transport_is_closed_on_failure_without_renewing_the_deadline",
-      "test_elapsed_seconds": 0.0
+      "test_elapsed_seconds": 0.001
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_governance.test_deadlines::test_locked_authority_or_audit_cannot_outlive_the_read_budget[research_identity-postgresql]",
-      "test_elapsed_seconds": 0.672
+      "test_elapsed_seconds": 0.726
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_governance.test_deadlines::test_locked_authority_or_audit_cannot_outlive_the_read_budget[analysis_query_event-postgresql]",
-      "test_elapsed_seconds": 0.667
+      "test_elapsed_seconds": 0.712
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.4524946249985078
+        "read_elapsed_seconds": 0.45182470799773
       },
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[dns]",
-      "test_elapsed_seconds": 0.454
+      "test_elapsed_seconds": 0.453
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.45307074999800534
+        "read_elapsed_seconds": 0.452044208002917
       },
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[credentials]",
-      "test_elapsed_seconds": 0.455
+      "test_elapsed_seconds": 0.454
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.45288204200187465
+        "read_elapsed_seconds": 0.45284654200077057
       },
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[partial]",
-      "test_elapsed_seconds": 0.455
+      "test_elapsed_seconds": 0.454
     },
     {
       "observations": {
-        "read_elapsed_seconds": 0.45195850000163773
+        "read_elapsed_seconds": 0.4529579169975477
       },
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_stalled_private_calls_are_killed_reaped_and_never_return_late_values[descendant]",
-      "test_elapsed_seconds": 0.454
+      "test_elapsed_seconds": 0.455
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_cancellation_before_private_credential_reply_reaps_the_worker",
-      "test_elapsed_seconds": 0.171
+      "test_elapsed_seconds": 0.155
     },
     {
       "observations": {},
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_partial_frame_does_not_turn_readability_into_an_unbounded_receive",
-      "test_elapsed_seconds": 0.04
+      "test_elapsed_seconds": 0.039
     },
     {
       "observations": {},
@@ -274,7 +287,13 @@
       "observations": {},
       "status": "passed",
       "test": "tests.test_host.test_read_deadlines::test_private_helpers_use_the_same_deadline_and_recover_all_capacity",
-      "test_elapsed_seconds": 0.288
+      "test_elapsed_seconds": 0.297
+    },
+    {
+      "observations": {},
+      "status": "passed",
+      "test": "tests.test_host.test_read_deadlines::test_finalization_helper_can_use_only_the_original_cleanup_reserve",
+      "test_elapsed_seconds": 0.03
     },
     {
       "observations": {},
