@@ -12,7 +12,17 @@ from pydantic import TypeAdapter
 
 from ctl.workspace import request
 from jobs.common.data_access.models import Name
-from jobs.common.projects.models import Digest, Kind, ObjectID, ReportFormat, Search
+from jobs.common.projects.models import (
+    Digest,
+    Kind,
+    ObjectID,
+    ProjectError,
+    ReportFormat,
+    Search,
+    Username,
+    WorkspaceHandoff,
+)
+from jobs.common.projects.workspaces import notebook_path
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
@@ -54,6 +64,41 @@ def open_project(project: str, no_browser: bool = False):
     # an internal credential-free URL. Opening a page never starts a workspace.
     request("GET", path(project))
     url = os.environ["RP_WORKSPACE_URL"].rstrip("/") + "/hub/" + path(project)
+    if not no_browser:
+        webbrowser.open(url)
+    typer.echo(json.dumps({"url": url}, sort_keys=True))
+
+
+@app.command("open-workspace")
+def open_workspace(project: str, username: str, version: str, no_browser: bool = False):
+    TypeAdapter(Username).validate_python(username)
+    TypeAdapter(Digest).validate_python(version)
+    endpoint = path(project) + "/workspaces/" + quote(username, safe="") + "/open?"
+    value = WorkspaceHandoff.model_validate(
+        request("GET", endpoint + urlencode({"version": version}))
+    )
+    if (
+        value.project.id != project
+        or value.object.kind != "workspace"
+        or value.object.id != username
+        or value.object.version != version
+        or value.workspace.username != username
+        or not value.workspace.can_open
+        or value.project.environment == "prod"
+        or value.url != notebook_path(username)
+    ):
+        raise ProjectError("Workspace handoff unavailable")
+    # The browser rechecks the project/workspace binding independently before
+    # handing off to the maintained notebook entrypoint.
+    url = (
+        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        + "/hub/"
+        + path(project)
+        + "/workspaces/"
+        + quote(username, safe="")
+        + "/open?"
+        + urlencode({"version": version})
+    )
     if not no_browser:
         webbrowser.open(url)
     typer.echo(json.dumps({"url": url}, sort_keys=True))

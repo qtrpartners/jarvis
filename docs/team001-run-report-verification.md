@@ -1,5 +1,8 @@
 # TEAM-001: completed runs and exact reviewed reports
 
+This record covers the run/report milestone. Subsequent owned-workspace delivery
+and its evidence are in [the workspace record](team001-workspace-verification.md).
+
 Status: extension implemented and locally verified; TEAM-001 remains in progress.
 Base: first-slice commit `d3c6b4e` / PR #194, still a separate review dependency.
 Implementer: Codex at Josh's request. Guide: production-project-template `c5b331b`,

@@ -4,15 +4,18 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import AwareDatetime, Field, field_validator
 
 from jobs.common.data_access.models import Model, Name
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=1, le=9007199254740991)]
-Kind = Literal["dataset", "checkpoint", "run", "report"]
+Kind = Literal["dataset", "checkpoint", "run", "report", "workspace"]
 ReportFormat = Literal["html", "pdf"]
 ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
+Username = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")]
+WorkspaceState = Literal["starting", "running", "stopping", "stopped", "unavailable"]
+CheckpointState = Literal["none", "retained", "unavailable"]
 
 
 class ProjectError(RuntimeError):
@@ -24,7 +27,11 @@ class ProjectUnavailable(ProjectError):
 
 
 class ProjectConflict(ProjectError):
-    """An owner must inspect the current version before retrying a change."""
+    """A current-state or expected-version conflict requires refresh."""
+
+
+class ProjectForbidden(ProjectError):
+    """The current context permits inspection but not the requested handoff."""
 
 
 class Definition(Model):
@@ -53,7 +60,38 @@ class Reference(Model):
     version: Digest
     title: str = Field(min_length=1, max_length=160)
     description: str = Field(default="", max_length=2000)
-    state: Literal["registered", "retained", "completed", "published"]
+    state: Literal[
+        "registered",
+        "retained",
+        "completed",
+        "published",
+        "starting",
+        "running",
+        "stopping",
+        "stopped",
+        "unavailable",
+    ]
+
+
+class WorkspaceSession(Model):
+    id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+    policy_id: Name
+    status: Literal[
+        "starting", "running", "stopping", "stopped", "revoked", "failed", "ttl", "idle"
+    ]
+    created_at: AwareDatetime
+    deadline: AwareDatetime
+
+
+class WorkspaceSnapshot(Model):
+    username: Username
+    policy_id: Name
+    profile: Name
+    resource: Literal["small", "medium", "large-memory"]
+    session: WorkspaceSession | None = None
+    latest_checkpoint: Reference | None = None
+    checkpoint_state: CheckpointState
+    can_open: bool
 
 
 class Projects(Model):
@@ -73,6 +111,15 @@ class ObjectPage(Model):
     project: Project
     object: Reference
     related: tuple[Reference, ...] = Field(default=(), max_length=100)
+    workspace: WorkspaceSnapshot | None = None
+
+
+class WorkspaceHandoff(Model):
+    schema_version: Literal[1] = 1
+    project: Project
+    object: Reference
+    workspace: WorkspaceSnapshot
+    url: str = Field(pattern=r"^/hub/user/[a-z][a-z0-9_]{0,62}/lab$")
 
 
 class Search(Model):

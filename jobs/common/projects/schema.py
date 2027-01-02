@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from jobs.common.projects.models import ObjectPage, Page, Projects
+from jobs.common.projects.models import ObjectPage, Page, Projects, WorkspaceHandoff
 
 
 def contract() -> dict[str, Any]:
     components = {}
-    for model in (Projects, Page, ObjectPage):
+    for model in (Projects, Page, ObjectPage, WorkspaceHandoff):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         components.update(schema.pop("$defs", {}))
         components[model.__name__] = schema
@@ -45,7 +45,7 @@ def contract() -> dict[str, Any]:
                     "path",
                     {
                         "type": "string",
-                        "enum": ["dataset", "checkpoint", "run", "report"],
+                        "enum": ["dataset", "checkpoint", "run", "report", "workspace"],
                     },
                 ),
                 parameter("identifier", "path", {"type": "string", "maxLength": 128}),
@@ -98,9 +98,30 @@ def contract() -> dict[str, Any]:
             },
         }
     }
+    paths["/hub/api/projects/{project}/workspaces/{username}/open"] = {
+        "get": {
+            "parameters": [
+                project,
+                parameter(
+                    "username", "path", {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,62}$"}
+                ),
+                parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
+            ],
+            "security": [{"hubToken": []}, {"hubCookie": []}, {"hubHostCookie": []}],
+            "responses": {
+                **{
+                    code: value
+                    for code, value in paths["/hub/api/projects"]["get"]["responses"].items()
+                    if code != "200"
+                },
+                "200": response("WorkspaceHandoff"),
+                "409": {"description": "Native workspace state requires refresh/reconciliation"},
+            },
+        }
+    }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.1.0"},
+        "info": {"title": "Jarvis project discovery", "version": "1.2.0"},
         "paths": paths,
         "components": {
             "schemas": components,

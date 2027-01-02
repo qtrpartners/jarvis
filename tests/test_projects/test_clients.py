@@ -158,3 +158,71 @@ def test_cli_denied_report_never_opens_or_prints_a_url(monkeypatch):
     monkeypatch.setattr(projects.webbrowser, "open", lambda url: seen.append(url))
     result = CliRunner().invoke(projects.app, ["open-report", "test_project", "a" * 32, "b" * 64])
     assert result.exit_code != 0 and not seen and "https://" not in result.stdout
+
+
+def workspace_handoff():
+    from jobs.common.projects.models import WorkspaceHandoff, WorkspaceSnapshot
+
+    return WorkspaceHandoff(
+        project=example(),
+        object=Reference(
+            kind="workspace",
+            id="alice",
+            version="a" * 64,
+            title="alice workspace",
+            state="stopped",
+        ),
+        workspace=WorkspaceSnapshot(
+            username="alice",
+            policy_id="workspace_v1",
+            profile="core",
+            resource="small",
+            checkpoint_state="none",
+            can_open=True,
+        ),
+        url="/hub/user/alice/lab",
+    ).model_dump(mode="json")
+
+
+def test_cli_workspace_handoff_authorizes_then_uses_a_guarded_credential_free_link(monkeypatch):
+    calls = []
+    monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
+    monkeypatch.setattr(
+        projects, "request", lambda *args: calls.append(args) or workspace_handoff()
+    )
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
+    result = CliRunner().invoke(projects.app, ["open-workspace", "test_project", "alice", "a" * 64])
+    assert result.exit_code == 0
+    endpoint = "projects/test_project/workspaces/alice/open?version=" + "a" * 64
+    assert calls == [("GET", endpoint), "https://hub.example.com/hub/" + endpoint]
+    assert json.loads(result.stdout) == {"url": calls[1]}
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("url", "https://unrelated.example/token=bad"),
+        ("url", "/hub/user/bob/lab"),
+        ("url", "/hub/user/alice/lab?token=bad"),
+        ("object.id", "bob"),
+        ("object.kind", "dataset"),
+        ("object.version", "b" * 64),
+        ("workspace.username", "bob"),
+        ("workspace.can_open", False),
+        ("project.id", "other"),
+        ("project.environment", "prod"),
+    ],
+)
+def test_cli_rejects_mismatched_workspace_targets_without_opening(monkeypatch, field, value):
+    response = workspace_handoff()
+    target = response
+    parts = field.split(".")
+    for part in parts[:-1]:
+        target = target[part]
+    target[parts[-1]] = value
+    calls = []
+    monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
+    monkeypatch.setattr(projects, "request", lambda *_: response)
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: calls.append(url))
+    result = CliRunner().invoke(projects.app, ["open-workspace", "test_project", "alice", "a" * 64])
+    assert result.exit_code != 0 and not calls and "https://" not in result.stdout

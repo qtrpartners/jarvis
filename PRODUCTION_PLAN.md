@@ -1484,8 +1484,9 @@ one successful Linux build cannot close this mandatory full-completion gate.
 
 Status: required; TEAM-001 started 2027-01-01; remaining items planned.
 The opt-in [project hub](docs/project-hub.md) adds native dataset/personal checkpoint
-discovery and completed runs through reviewed publications, with exact authorized
-HTML/PDF opening. Wider adapters and production qualification remain.
+discovery, own workspace state/checkpoint/notebook handoff and completed runs
+through reviewed publications with exact authorized HTML/PDF opening. Wider
+adapters and production qualification remain.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept

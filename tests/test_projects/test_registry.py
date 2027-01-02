@@ -57,7 +57,8 @@ def test_membership_revoke_and_native_dataset_revoke_are_independent(project):
     reference = dataset(f)
     f["owner"].execute("DELETE FROM research_dataset_grant WHERE login=%s", (f["roles"]["bob"],))
     f["owner"].commit()
-    assert service.page("bob", "test_project").objects == ()
+    remaining = service.page("bob", "test_project").objects
+    assert [r.kind for r in remaining] == ["workspace"] and remaining[0].id == "bob"
     with pytest.raises(ProjectUnavailable):
         service.object("bob", "test_project", "dataset", reference.id, reference.version)
     assert dataset(f) == reference
@@ -257,4 +258,4 @@ def test_hub_adds_project_routes_only_when_enabled(workspace, monkeypatch):
     hub.configure(
         c, workspace["config"].model_copy(update={"project_hub": True}), workspace["controller_env"]
     )
-    assert sum("projects" in route for route, _ in c.JupyterHub.extra_handlers) == 8
+    assert sum("projects" in route for route, _ in c.JupyterHub.extra_handlers) == 10

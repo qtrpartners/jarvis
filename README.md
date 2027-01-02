@@ -163,7 +163,7 @@ status CLI; staging/provider/production evidence boundaries remain explicit.
 - [Dashboard owner publication and release management](docs/dashboard-release-management.md) (native publication, load and registry/controller recovery qualified)
 - [Mandatory research delivery matrix](docs/required-research-delivery-plan.md)
 - [Integrated team research delivery plan](docs/team-research-project-plan.md) (P11 / TEAM-001 in progress; TEAM-002–008 planned)
-- [Opt-in project hub, native references and exact reviewed reports](docs/project-hub.md) (TEAM-001 in progress)
+- [Opt-in project hub, owned workspaces and exact reviewed reports](docs/project-hub.md) (TEAM-001 in progress)
 - [Desktop/browser IDE version survey and required delivery plan](docs/ide-integration-project-plan.md)
 - [Terminal-first environment startup plan](docs/terminal-start-project-plan.md) (planned; one-command start/resume and client opening)
 - [Optional Tailscale access backend plan](docs/tailscale-access-project-plan.md) (TS-001–006; planned, qualification pending)

@@ -1,12 +1,12 @@
-# Project discovery and reviewed reports: TEAM-001
+# Project discovery, workspaces and reviewed reports: TEAM-001
 
 This opt-in Hub feature lists the current user's registered project, searches
-authorized dataset, personal source-checkpoint and reviewed run/report references,
+authorized dataset, personal workspace/checkpoint and reviewed run/report references,
 and opens exact metadata versions and immutable report HTML/PDF. It uses the
 existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-cross-Hub aggregation, general run history, workspace/dashboard/document/repository
+cross-Hub aggregation, general run history and dashboard/document/repository
 adapters and production qualification remain planned.
 
 ## Researcher use
@@ -16,6 +16,10 @@ Once an operator enables the feature, sign in to the existing Hub and open
 reference to see its identity, exact version and state. Search a completed run ID
 or report title, open the run and follow its related exact report. The report page
 provides **Open HTML report** and **Open PDF report** links.
+Search `workspace` to find your managed workspace. Its detail page shows the
+recorded running/stopped or transitional state, last session/deadline, and the
+latest checkpoint's availability. **Open notebook** performs a fresh guarded
+handoff to the existing owned notebook entrypoint.
 Use the existing governed data client or workspace recovery workflow to read
 datasets or recover source. A project grant supplies no dataset, peer checkpoint
 or publication access.
@@ -41,6 +45,9 @@ ctl projects show example_research
 ctl projects search example_research prices --limit 20
 ctl projects inspect example_research dataset prices EXACT_VERSION_FROM_SEARCH
 ctl projects open example_research --no-browser
+ctl projects search example_research workspace
+ctl projects inspect example_research workspace YOUR_USERNAME APPROVED_BINDING_VERSION
+ctl projects open-workspace example_research YOUR_USERNAME APPROVED_BINDING_VERSION --no-browser
 ctl projects search example_research COMPLETED_RUN_ID
 ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
 ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
@@ -59,13 +66,20 @@ published [OpenAPI 3.1 contract](../config/projects/api.v1.json):
 | Project and bounded reference search | `GET /hub/api/projects/{project}?q=QUERY&limit=50` |
 | Exact authorized reference | `GET /hub/api/projects/{project}/objects/{kind}/{identifier}?version=DIGEST` |
 | Exact verified report bytes | `GET /hub/api/projects/{project}/reports/{identifier}/{format}?version=DIGEST`, format `html` or `pdf` |
+| Guarded owned notebook handoff | `GET /hub/api/projects/{project}/workspaces/{username}/open?version=DIGEST` |
 
-The contract revision is 1.1.0; kinds are `dataset`, `checkpoint`, `run` and
-`report`. Object responses include current authorized `related` references. Use a
+The contract revision is 1.2.0; kinds are `dataset`, `checkpoint`, `workspace`,
+`run` and `report`. Object responses include current authorized `related`
+references and optional `workspace` metadata. Use a
 matching Jarvis client/schema for these additions. Browser report URLs use the
 same path under `/hub/projects` and authenticate through the existing Hub session.
 `open-report` authorizes the exact reference before printing/opening its
 credential-free URL; the browser request rechecks access independently.
+`open-workspace` validates the authorized handoff response, then opens/prints the
+guarded project URL. The browser independently rechecks native workspace/project
+access and redirects to `/hub/user/YOUR_USERNAME/lab`. API handoff responses return
+that fixed relative native entrypoint, with no bearer capability or arbitrary
+origin. Query parameters cannot select a peer, context, client path or redirect.
 
 Search uses a literal case-insensitive substring, at most 200 characters and
 1–100 results. A truncated response asks the user to refine the search; no total
@@ -77,6 +91,32 @@ Report search matches title or completed run ID. Exact checkpoint/run/report loo
 filters by identifier and requested version before its result window. Invalid requests
 return 400, scope denial 403, absent/denied/changed references 404, worker
 overload 429 and unavailable authority 503. No stale permission fallback is used.
+
+Workspace references cover the current user's single private managed workspace
+in this Hub/project. Project membership, operator status and shared-source grants
+do not expose peer homes/kernels. Search adds at most one own-workspace reference.
+Its version binds the exact approved workspace identity/binding and immutable
+policy; session transitions and checkpoint updates refresh independently of that
+version. A changed approved binding/policy invalidates an older link.
+
+The `workspace` response includes the profile/resource, newest active session or
+most recent terminal session and the latest checkpoint's availability. It omits
+container/attempt IDs, local paths, credential references/material and source bytes.
+The latest checkpoint is the newest native record: if its payload is unavailable,
+`checkpoint_state` is `unavailable` and no older checkpoint is presented as latest.
+Its `latest_checkpoint` reference is populated only when currently retained and
+authorized; `none` means no checkpoint is recorded.
+
+These are recorded native lifecycle facts, not a live process/readiness probe.
+Terminal session reasons map to `stopped`; native starting/running/stopping states
+remain visible. An expired active session, or one still using an older policy, is
+`unavailable`, with handoff returning 409 until native reconciliation.
+Production workspace metadata remains inspectable
+but the new editor handoff returns 403 and the page omits its launch link.
+Browsing, inspection and API handoff allocate no compute, write no lifecycle state
+and restore no files. An explicit browser open follows the existing notebook
+workflow, which retains authentication, admission, readiness and recovery controls
+and may start an authorized stopped workspace through that workflow.
 
 Dataset reference versions bind the registered mapping hash and the current
 native governance Rule digest, including owner approval revision and grants.
@@ -149,6 +189,9 @@ publication-policy change. A missing/revoked credential or unavailable authority
 returns 503 rather than a partial or cached discovery response. Existing dataset
 and checkpoint exact-reference operations remain independent of publication
 credential resolution.
+Workspace inspection and handoff also remain independent of publication credential
+resolution. The workspace adapter needs only existing native controller reads and
+checkpoint-reference functions; it adds no schema or controller grants.
 
 After provisioning, set `"project_hub": true` in the existing approved `HubConfig`
 and restart the Hub through its normal rollout procedure. The flag defaults to
@@ -160,6 +203,7 @@ origin; this feature follows its existing `/hub` route contract.
 
 The [foundation verification record](team001-project-hub-verification.md) and
 [run/report verification record](team001-run-report-verification.md)
+and [workspace verification record](team001-workspace-verification.md)
 state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.

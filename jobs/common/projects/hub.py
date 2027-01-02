@@ -15,7 +15,13 @@ from jupyterhub.user import User
 from pydantic import ValidationError
 from tornado import web
 
-from jobs.common.projects.models import ProjectError, ProjectUnavailable, Search
+from jobs.common.projects.models import (
+    ProjectConflict,
+    ProjectError,
+    ProjectForbidden,
+    ProjectUnavailable,
+    Search,
+)
 from jobs.common.projects.service import Service, json_value
 
 PROJECTS: Service | None = None
@@ -58,6 +64,10 @@ async def read(operation, *args):
         raise web.HTTPError(400, "Invalid project request") from None
     except ProjectUnavailable:
         raise web.HTTPError(404, "Project or reference unavailable") from None
+    except ProjectForbidden:
+        raise web.HTTPError(403, "Workspace opening is unavailable in this context") from None
+    except ProjectConflict:
+        raise web.HTTPError(409, "Workspace state is unavailable; refresh before opening") from None
     except ProjectError:
         raise web.HTTPError(503, "Project registry unavailable") from None
 
@@ -95,6 +105,17 @@ def report_location(project, reference, format):
         + "/"
         + format
         + "?"
+        + urlencode({"version": reference.version})
+    )
+
+
+def workspace_location(project, reference):
+    return (
+        "/hub/projects/"
+        + quote(project.id, safe="")
+        + "/workspaces/"
+        + quote(reference.id, safe="")
+        + "/open?"
         + urlencode({"version": reference.version})
     )
 
@@ -142,7 +163,7 @@ def page_html(value, nonce, query=""):
             body += (
                 '<form method="get" action="'
                 + escape(location(project), quote=True)
-                + '"><label for="q">Find datasets, checkpoints, runs or reports</label>'
+                + '"><label for="q">Find datasets, checkpoints, workspaces, runs or reports</label>'
                 + '<div><input id="q" name="q" maxlength="200" value="'
                 + escape(query, quote=True)
                 + '"><button type="submit">Search</button></div></form>'
@@ -193,7 +214,50 @@ def page_html(value, nonce, query=""):
                         + format.upper()
                         + " report</a></p>"
                     )
-            for related in value.related:
+            if value.workspace is not None:
+                snapshot = value.workspace
+                body += (
+                    "<section><h2>Workspace</h2><p>Profile: "
+                    + escape(snapshot.profile)
+                    + " · Resource: "
+                    + escape(snapshot.resource)
+                    + "</p>"
+                )
+                if snapshot.session is not None:
+                    body += (
+                        "<p>Recorded session state: "
+                        + escape(snapshot.session.status)
+                        + " · Deadline: "
+                        + escape(snapshot.session.deadline.isoformat())
+                        + "</p>"
+                    )
+                else:
+                    body += "<p>No previous session is recorded.</p>"
+                if snapshot.latest_checkpoint is not None:
+                    body += (
+                        '<p>Latest checkpoint: <a href="'
+                        + escape(location(project, snapshot.latest_checkpoint), quote=True)
+                        + '">'
+                        + escape(snapshot.latest_checkpoint.id)
+                        + "</a></p>"
+                    )
+                else:
+                    body += "<p>Latest checkpoint: " + escape(snapshot.checkpoint_state) + "</p>"
+                if snapshot.can_open:
+                    body += (
+                        '<p><a href="'
+                        + escape(workspace_location(project, reference), quote=True)
+                        + '">Open notebook</a></p>'
+                    )
+                else:
+                    body += "<p>Notebook opening is unavailable in this context.</p>"
+                    if reference.state == "unavailable":
+                        body += (
+                            "<p>This session is expired or uses an older workspace policy. "
+                            "Refresh after the managed workspace updates.</p>"
+                        )
+                body += "</section>"
+            for related in () if value.workspace is not None else value.related:
                 body += (
                     '<p><a href="'
                     + escape(location(project, related), quote=True)
@@ -326,10 +390,34 @@ class ReportPage(ProjectPage):
         await send_report(self, identifier, report_id, format)
 
 
+async def workspace_handoff(handler, identifier, username):
+    return await read(
+        service().workspace_open,
+        actor(handler),
+        identifier,
+        username,
+        handler.get_query_argument("version"),
+    )
+
+
+class WorkspaceOpenAPI(ProjectAPI):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier, username):
+        self.finish(json_value(await workspace_handoff(self, identifier, username)))
+
+
+class WorkspaceOpenPage(ProjectPage):
+    @web.authenticated
+    async def get(self, identifier, username):
+        value = await workspace_handoff(self, identifier, username)
+        self.redirect(value.url, status=302)
+
+
 def routes():
     project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
-    reference = r"/(dataset|checkpoint|run|report)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    reference = r"/(dataset|checkpoint|run|report|workspace)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
     report = r"/reports/([0-9a-f]{32})/(html|pdf)"
+    workspace = r"/workspaces/([a-z][a-z0-9_]{0,62})/open"
     return [
         (r"/api/projects", ProjectAPI),
         (r"/api/projects/" + project, ProjectAPI),
@@ -339,4 +427,6 @@ def routes():
         (r"/projects/" + project + r"/objects" + reference, ProjectPage),
         (r"/api/projects/" + project + report, ReportAPI),
         (r"/projects/" + project + report, ReportPage),
+        (r"/api/projects/" + project + workspace, WorkspaceOpenAPI),
+        (r"/projects/" + project + workspace, WorkspaceOpenPage),
     ]

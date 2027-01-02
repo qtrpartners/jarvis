@@ -17,14 +17,24 @@ from jobs.common.projects.models import (
     ObjectPage,
     Page,
     Project,
+    ProjectConflict,
     ProjectError,
+    ProjectForbidden,
     Projects,
     ProjectUnavailable,
     Reference,
     ReportFormat,
     Search,
+    WorkspaceHandoff,
 )
 from jobs.common.projects.publications import Publications
+from jobs.common.projects.workspaces import (
+    notebook_path,
+    read_workspace,
+)
+from jobs.common.projects.workspaces import (
+    version as workspace_version,
+)
 from jobs.common.research.governance import Rule
 from jobs.common.workspaces.models import HubConfig
 from jobs.common.workspaces.store import Registry as WorkspaceRegistry
@@ -146,6 +156,13 @@ class Service:
                     state="retained",
                 )
             )
+        workspace = read_workspace(registry, actor, project)
+        reference = workspace.reference
+        if (
+            search.q.casefold()
+            in (reference.id + " " + reference.title + " " + reference.description).casefold()
+        ):
+            references.append(reference)
         return references
 
     def page(self, actor: str, identifier: str, search: Search | None = None) -> Page:
@@ -183,6 +200,25 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
+                if kind == "workspace":
+                    if object_id != actor:
+                        raise ProjectUnavailable("project reference unavailable")
+                    workspace = read_workspace(registry, actor, identifier)
+                    project, _ = self._project(registry, actor, identifier)
+                    current_user, current_policy = registry.user(actor)
+                    if (
+                        workspace.reference.version != version
+                        or workspace_version(current_user, current_policy) != version
+                    ):
+                        raise ProjectUnavailable("project reference unavailable")
+                    return ObjectPage(
+                        project=project,
+                        object=workspace.reference,
+                        workspace=workspace.snapshot,
+                        related=(workspace.snapshot.latest_checkpoint,)
+                        if workspace.snapshot.latest_checkpoint
+                        else (),
+                    )
                 if kind in {"run", "report"}:
                     with Publications(self.config, user, self.env) as publications:
                         records = publications.candidates(
@@ -217,6 +253,19 @@ class Service:
             raise
         except Exception:
             raise ProjectError("project registry unavailable") from None
+
+    def workspace_open(self, actor: str, identifier: str, workspace_id: str, version: str):
+        value = self.object(actor, identifier, "workspace", workspace_id, version)
+        if self.config.environment == "prod":
+            raise ProjectForbidden("Notebook opening is unavailable in production")
+        if value.workspace is None or not value.workspace.can_open:
+            raise ProjectConflict("Workspace state is unavailable; refresh before opening")
+        return WorkspaceHandoff(
+            project=value.project,
+            object=value.object,
+            workspace=value.workspace,
+            url=notebook_path(actor),
+        )
 
     def report(
         self, actor: str, identifier: str, report_id: str, version: str, format: ReportFormat

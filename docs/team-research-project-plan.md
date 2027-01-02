@@ -6,6 +6,9 @@ registry, authenticated read-only Hub/API, native dataset/personal checkpoint
 search and CLI. The [run/report extension](team001-run-report-verification.md)
 adds completed runs represented by retained published reports, exact related
 references and verified HTML/PDF opening with native publication rights.
+The [workspace extension](team001-workspace-verification.md) adds the current
+user's private workspace, recorded session state, latest checkpoint availability
+and guarded handoff to the existing notebook entrypoint.
 TEAM-001 remains in progress; wider adapters and production
 qualification are still required. The original plan was added 2026-12-29.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
@@ -112,7 +115,7 @@ they are not observed durations or committed dates.
 
 | ID / technical prerequisites | Accountable owner and deliverable | Hours |
 |---|---|---:|
-| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: project registry, permission-aware hub/API/CLI, dataset/personal checkpoint references and completed runs through reviewed publications with exact HTML/PDF opening. Remaining: general run history, workspace/dashboard/document/repository adapters, cross-Hub/setup integration and rollout/restore qualification. | 100–160 |
+| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff and reviewed run/report references with exact HTML/PDF opening. Remaining: dashboard/document/repository adapters, setup integration, general run history/cross-Hub discovery and rollout/restore qualification. | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
 | TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
@@ -135,6 +138,14 @@ The first three capabilities are the initial product priority, not an exemption
 for the remaining five. P11 foundations may start alongside P8–P10; final release
 cannot claim full team-platform completion before their dependencies pass.
 Preserve JPR, REX, DASH, IDE and XPL IDs and their historical evidence scope.
+
+The next TEAM-001 slices, after the owned-workspace milestone, are:
+
+1. Dashboard release references with current viewer and data-disclosure checks.
+2. Document and repository references.
+3. Installed `jarvis setup` context integration.
+4. Broader run history and cross-Hub discovery.
+5. Deployed login/proxy, supported-client and backup/restore qualification.
 
 ## Agent connection boundary
 

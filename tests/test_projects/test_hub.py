@@ -16,7 +16,9 @@ from jobs.common.projects import hub
 from jobs.common.projects.models import (
     ObjectPage,
     Page,
+    ProjectConflict,
     ProjectError,
+    ProjectForbidden,
     Projects,
     ProjectUnavailable,
     Reference,
@@ -87,6 +89,8 @@ def test_cancelled_request_keeps_worker_slot_until_driver_finishes(monkeypatch):
     [
         (ProjectUnavailable("private name"), 404),
         (ProjectError("native secret"), 503),
+        (ProjectForbidden("private context"), 403),
+        (ProjectConflict("private state"), 409),
     ],
 )
 def test_native_error_details_are_not_disclosed(error, status):
