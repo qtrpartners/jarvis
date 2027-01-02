@@ -100,6 +100,11 @@ cloud resource, production grant or external repository action was exercised.
   the offline wheel build passed. Schema assembly rejects conflicting shared
   model names, preserving the existing research-record policy contract.
 
+After merging the final TEAM-001/002 parent (`c532993`), the affected generated
+contract, exact-route, diagnostic-safety and timing subset passed **60 checks**;
+Ruff and mypy (183 files) passed again. Both labelled task-owned PostgreSQL
+containers were removed and the task-label container query returned no entries.
+
 ## Existing stack and remaining gates
 
 Current main's bounded registry/deadline settings were merged through TEAM-001/002
@@ -112,7 +117,9 @@ with four explicit runtime-only skips. Failure-only native diagnostics retain
 bounded phase/class counts, not exception text or query/results.
 
 All delivery gates must apply to the current PR heads. At preparation, hosted
-checks were still running; a macOS Intel synthetic deadline fault failed before
+checks were still running. PR #203 is the normal protected merge point for all
+eight included TEAM-001/002 source heads, whose commits were verified as ancestors;
+dependency PRs now target main. A macOS Intel synthetic deadline fault failed before
 its marker was entered and was rerun once with unchanged deadline/assertions.
 Do not claim a passing source head or merge from an earlier receipt. No branch
 protection or test bound was weakened. Source/security and operating acceptance
