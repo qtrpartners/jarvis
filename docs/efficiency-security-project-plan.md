@@ -44,8 +44,8 @@ enablement choices, not implemented services. Count shared work once.
 
 ## Required efficiency deliverables
 
-All rows are required. ES-01 has a completed source/local database qualification
-slice described below; ES-02–07 remain planned. P12 remains the owning phase;
+All rows are required. ES-01, ES-03 and ES-04 have completed source/local qualification
+slices described below; ES-02 and ES-05–07 remain planned. P12 remains the owning phase;
 preserve the survey's ES identifiers so completion maps directly.
 
 | ID / priority / dependencies | Accountable owner and deliverable | Technical acceptance |
@@ -74,6 +74,41 @@ This completes ES-01's source and synthetic real-engine scope, subject to the
 PR's protected checks. It contributes query-specific PERF-003/009 evidence;
 production index changes, workload tuning and broader PERF acceptance remain
 separate owned work. No runtime reader receives DDL or broader grants.
+
+## ES-03 implementation and qualification — 2027-01-01
+
+ES-03 uses one absolute monotonic deadline before authority, audit and credentials,
+through DNS/TLS/connect/retries, SQL/fetch and validation. Nested reads share the
+outer budget. Native nonblocking PostgreSQL waits and killable SDK/DNS processes
+replace the post-connect watchdog. Cleanup receives one fixed reserved budget;
+unverified cleanup fails separately and retains capacity.
+
+[Qualification, limits and rollback](es03-read-deadline-qualification.md) identifies
+the supported driver/authentication contract, native stalled-stage tests, SDK
+boundary tests and cross-platform process ownership checks. Existing validation,
+checksums, current grants and final audit remain acceptance gates. This completes
+the bounded source/local ES-03 scope, subject to protected candidate CI; live cloud
+identity/endpoint qualification and production rollout retain their existing
+gates. ES-05 can now build scoped SDK reuse on this deadline/lifecycle foundation;
+it remains planned, including measured transport reuse and identity rotation.
+
+## ES-04 implementation and qualification — 2027-01-01
+
+Existing workspace/dashboard/collaboration Hub paths now submit native registry
+operations to bounded authority/control/lifecycle workers, using the ES-03 native
+deadlines. Connections remain in the creating worker, Hub ORM/spawners stay on
+the event-loop thread, and synchronization applies batched ORM projections.
+Admission covers queued/running work; cancellation retains its slot until actual
+exit, and unknown cleanup quarantines capacity. No permission cache is introduced.
+
+[Qualification, limits and rollback](es04-bounded-registry-qualification.md) records
+real PostgreSQL slow/locked-authority faults, loop lag and connection ownership,
+bounded queue/cancellation behavior, current-grant/revision checks after awaits,
+replacement-session safety and native restore/recovery generation barriers.
+Protected OS/native browser checks remain the source integration gate. This
+completes the existing source/local ES-04 slice and supplies SS-05's execution
+foundation; per-principal admission, ingress/body limits, new source surfaces and
+production enablement remain independently qualified work.
 
 ## Required security deliverables
 

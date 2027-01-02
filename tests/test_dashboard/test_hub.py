@@ -129,7 +129,7 @@ def test_slow_spawn_waits_for_supervised_future_and_rechecks_current_grant(monke
         monkeypatch.setattr(hub, "current_viewer_ready", ready)
         checks = []
 
-        def viewer(*_):
+        async def viewer(*_):
             checks.append(bot.spawner.ready)
             if revoke and bot.spawner.ready:
                 raise web.HTTPError(403)

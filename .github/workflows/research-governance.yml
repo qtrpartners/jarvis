@@ -39,7 +39,15 @@ jobs:
         env:
           JARVIS_TEST_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
           AWS_EC2_METADATA_DISABLED: 'true'
-        run: uv run --frozen pytest -q tests/test_governance
+        run: uv run --frozen pytest -q tests/test_governance --junitxml=.runtime/es03-read-deadlines/governance-tests.xml
+      - name: Retain native authority and audit deadline evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: es03-governance-postgresql-${{ matrix.version }}
+          path: .runtime/es03-read-deadlines/*.xml
+          if-no-files-found: error
+          retention-days: 14
       - name: Reproduce retained native cost gate at the unchanged ten percent limit
         run: |
           uv run --frozen python -m jobs.common.research.cost_evidence \

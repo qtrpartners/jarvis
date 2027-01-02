@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from jobs.common.cloud import fetch_secret
+from jobs.common.data_access import deadline
 from jobs.common.data_access.models import (
     CapabilityError,
     Column,
@@ -50,7 +51,17 @@ class Adapter(Protocol):
 
 
 def _credentials(source: Source, env: Mapping[str, str]) -> dict[str, str]:
+    budget = deadline.current()
     if source.azure_identity:
+        if budget is not None:
+            from jobs.common.data_access.opaque import call
+
+            token = call(
+                "azure_identity", {"client_id": source.azure_managed_identity_client_id}, budget
+            )
+            if not isinstance(token, str) or not token:
+                raise ConfigurationError("Azure database workload identity unavailable")
+            return {"password": token}
         try:
             from azure.identity import ManagedIdentityCredential
 
@@ -75,7 +86,30 @@ def _credentials(source: Source, env: Mapping[str, str]) -> dict[str, str]:
         ):
             if field:
                 secret_env[key] = field
-        raw = fetch_secret(source.secret_provider or "", source.secret_id, secret_env)
+        if budget is None:
+            raw = fetch_secret(source.secret_provider or "", source.secret_id, secret_env)
+        else:
+            from jobs.common.data_access.opaque import call
+
+            raw = call(
+                "secret",
+                {
+                    "provider": source.secret_provider,
+                    "reference": source.secret_id,
+                    "env": {
+                        key: value
+                        for key, value in secret_env.items()
+                        if key
+                        in {
+                            "RP_REGION",
+                            "RP_PROJECT_ID",
+                            "RP_AZURE_KEY_VAULT_URI",
+                            "RP_AZURE_MANAGED_IDENTITY_CLIENT_ID",
+                        }
+                    },
+                },
+                budget,
+            )
     elif source.credential_env:
         raw = env.get(source.credential_env, "")
         if env.get("RP_ENV") == "prod":
@@ -102,10 +136,14 @@ class SQLiteAdapter:
     api_version = 1
     # Native NULLS LAST needs SQLite 3.30+. Older embedded runtimes retain the
     # portable boolean ordering; never silently use SQLite's default null order.
-    capabilities = CAPABILITIES | (
-        frozenset({"native_nulls_last"})
-        if sqlite3.sqlite_version_info >= (3, 30, 0)
-        else frozenset()
+    capabilities = (
+        CAPABILITIES
+        | {"end_to_end_deadline"}
+        | (
+            frozenset({"native_nulls_last"})
+            if sqlite3.sqlite_version_info >= (3, 30, 0)
+            else frozenset()
+        )
     )
     placeholder = "?"
 
@@ -120,6 +158,10 @@ class SQLiteAdapter:
         return f'"{dataset.table}"'
 
     def connect(self, source: Source, env: Mapping[str, str]) -> sqlite3.Connection:
+        from jobs.common.data_access.sqlite_deadline import Connection as ReadConnection
+
+        budget = deadline.current()
+        deadline.check()
         if not source.path or any(
             (source.host, source.database, source.user, source.credential_env, source.secret_id)
         ):
@@ -132,21 +174,31 @@ class SQLiteAdapter:
         connection = sqlite3.connect(
             path.as_uri() + "?mode=ro",
             uri=True,
-            timeout=source.connect_timeout_seconds,
+            timeout=budget.remaining(min(0.01, source.connect_timeout_seconds))
+            if budget
+            else source.connect_timeout_seconds,
             check_same_thread=False,
+            factory=ReadConnection,
         )
-        connection.execute("PRAGMA query_only = ON")
-        for kind in ("date", "timestamp"):
-            column = Column(physical="value", dtype=kind, nullable=True)
-            connection.create_function(
-                f"jarvis_{kind}",
-                1,
-                lambda value, c=column: wire_value(normalize(value, c)),
-                deterministic=True,
-            )
-        return connection
+        try:
+            connection.execute("PRAGMA query_only = ON")
+            deadline.configure_sqlite(connection, source.connect_timeout_seconds)
+            for kind in ("date", "timestamp"):
+                column = Column(physical="value", dtype=kind, nullable=True)
+                connection.create_function(
+                    f"jarvis_{kind}",
+                    1,
+                    lambda value, c=column: wire_value(normalize(value, c)),
+                    deterministic=True,
+                )
+            deadline.check()
+            return connection
+        except BaseException:
+            deadline.close(connection)
+            raise
 
     def begin(self, connection: Any, timeout: float) -> None:
+        deadline.configure_sqlite(connection, timeout)
         connection.execute("BEGIN")
 
     def cursor(self, connection: Any) -> Any:
@@ -167,7 +219,7 @@ class SQLiteAdapter:
 
 class PostgreSQLAdapter:
     api_version = 1
-    capabilities = CAPABILITIES | {"native_nulls_last"}
+    capabilities = CAPABILITIES | {"native_nulls_last", "end_to_end_deadline"}
     placeholder = "%s"
 
     def expression(self, physical: str, column: Column) -> str:
@@ -180,6 +232,8 @@ class PostgreSQLAdapter:
     def connect(self, source: Source, env: Mapping[str, str]) -> Any:
         import psycopg
 
+        if deadline.current() is not None and psycopg.pq.version() < 170000:
+            raise CapabilityError("bounded PostgreSQL reads require libpq 17+ cancellation support")
         if source.path or not all((source.host, source.database, source.user)):
             raise ConfigurationError("PostgreSQL requires host, database and user, without a path")
         if source.sslmode != "verify-full" and (
@@ -199,9 +253,10 @@ class PostgreSQLAdapter:
             "options": "-c default_transaction_read_only=on",
         }
         from jobs.common.data_access.connection_scope import connect
+        from jobs.common.data_access.postgres_deadline import open_connection
 
         key = hashlib.sha256(json.dumps(parameters, sort_keys=True).encode()).digest()
-        connection = connect(key, lambda: psycopg.connect(**parameters))
+        connection = connect(key, lambda: open_connection(parameters))
         connection.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
         connection.read_only = True
         return connection

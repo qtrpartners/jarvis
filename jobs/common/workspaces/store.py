@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import uuid
 from datetime import timedelta
+from threading import get_ident
 
+from jobs.common.data_access import deadline
 from jobs.common.data_access.contracts import canonical_json
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.workspaces.models import (
@@ -35,8 +37,9 @@ class Registry:
         self.config, self.env = config, env
 
     def __enter__(self):
+        self._owner_thread = get_ident()
         self.state = StateStore(self.config.authority, self.env)
-        self.db = self.state.connection
+        self._db = self.state.connection
         try:
             self.db.execute(
                 "SET search_path=pg_catalog,public; SET statement_timeout='30s'; "
@@ -61,8 +64,27 @@ class Registry:
             raise WorkspaceError("workspace controller unavailable or unsafe") from None
 
     def __exit__(self, *args):
-        self.db.rollback()
-        self.state.close()
+        connection = self.db
+        budget = deadline.current()
+        if budget is not None and budget.interrupted():
+            with deadline.cleanup():
+                try:
+                    connection.rollback()
+                finally:
+                    self.state.close()
+        else:
+            # An intermediate successful registry close is ordinary work. It
+            # must not start the operation's fixed finalization reserve early.
+            try:
+                connection.rollback()
+            finally:
+                self.state.close()
+
+    @property
+    def db(self):
+        if get_ident() != self._owner_thread:
+            raise WorkspaceError("registry connections cannot cross threads")
+        return self._db
 
     def user(
         self, username: str, *, require_live: bool = True, commit: bool = True

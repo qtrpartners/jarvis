@@ -125,6 +125,7 @@ def test_query_connection_capacity_and_exception_close_every_physical_connection
 def test_scoped_governed_evaluation_keeps_metrics_and_closes_all_connections(
     dashboard, monkeypatch
 ):
+    from jobs.common.data_access import postgres_deadline
     from jobs.common.data_access.connection_scope import connections
     from jobs.common.research.runner import evaluate
 
@@ -133,14 +134,14 @@ def test_scoped_governed_evaluation_keeps_metrics_and_closes_all_connections(
     request = manifest.request.model_copy(update={"actor": "dashboard_demo"})
     env = f["data_environments"]["alice"]
     opened = []
-    real_connect = psycopg.connect
+    real_connect = postgres_deadline.open_connection
 
     def tracked(*args, **kwargs):
         connection = real_connect(*args, **kwargs)
         opened.append(connection)
         return connection
 
-    monkeypatch.setattr(psycopg, "connect", tracked)
+    monkeypatch.setattr(postgres_deadline, "open_connection", tracked)
     started = time.monotonic()
     baseline = evaluate(request, f["project"], manifest.code, env=env, cache_mode="bypass")
     baseline_seconds = time.monotonic() - started
