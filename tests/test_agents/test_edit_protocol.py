@@ -17,9 +17,17 @@ from tests.test_agents.test_actions import prepared
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
 
 
-def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(agents, monkeypatch, tmp_path):
+@pytest.mark.parametrize("mode", ["edit", "kernel"])
+def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
+    agents, monkeypatch, tmp_path, mode
+):
     f = agents
-    token, _, _, effect, actions = prepared(f)
+    if mode == "kernel":
+        from tests.test_agents.test_kernel import prepared_kernel
+
+        token, _, _, effect, actions = prepared_kernel(f)
+    else:
+        token, _, _, effect, actions = prepared(f)
     monkeypatch.setattr(hub, "Actions", lambda _: actions)
     grant = f["service"].context(token).grant
     human = tmp_path / "human-token"
@@ -45,9 +53,12 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(agents, monk
             connection.chmod(0o600)
             monkeypatch.setenv("RP_WORKSPACE_URL", origin)
             monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(human))
-            intent = await cli(
-                "prepare-edit", str(connection), "study.py", str(content), str(draft)
+            arguments = (
+                [str(connection), "study.py", str(draft)]
+                if mode == "kernel"
+                else [str(connection), "study.py", str(content), str(draft)]
             )
+            intent = await cli("prepare-" + mode, *arguments)
             from jobs.common.agents.action_models import AgentActionPrepare
 
             request = load(draft, AgentActionPrepare)
@@ -83,25 +94,30 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(agents, monk
                         "clientInfo": {"name": "codex", "version": "0.180.0"},
                     },
                 )
-                assert initialized["result"]["serverInfo"]["version"] == "1.1.0"
+                assert initialized["result"]["serverInfo"]["version"] == (
+                    "1.2.0" if mode == "kernel" else "1.1.0"
+                )
                 await message(None, "notifications/initialized", {})
                 tools = await message(2, "tools/list", {})
                 names = {t["name"] for t in tools["result"]["tools"]}
                 assert names == {
                     "jarvis_context",
                     "jarvis_source",
-                    "jarvis_propose_edit",
-                    "jarvis_perform_edit",
-                    "jarvis_edit_receipt",
+                    "jarvis_propose_" + mode,
+                    "jarvis_perform_" + mode,
+                    "jarvis_" + mode + "_receipt",
                 }
                 reply = await message(
                     3,
                     "tools/call",
-                    {"name": "jarvis_propose_edit", "arguments": request.model_dump(mode="json")},
+                    {
+                        "name": "jarvis_propose_" + mode,
+                        "arguments": request.model_dump(mode="json"),
+                    },
                 )
                 assert not reply["result"]["isError"]
                 receipt = json.loads(reply["result"]["content"][0]["text"])
-                replay = await cli("propose-edit", str(connection), str(draft))
+                replay = await cli("propose-" + mode, str(connection), str(draft))
                 assert (
                     replay["id"] == receipt["id"]
                     and replay["request_sha256"] == receipt["request_sha256"]
@@ -109,13 +125,16 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(agents, monk
                 denied = await message(
                     4,
                     "tools/call",
-                    {"name": "jarvis_perform_edit", "arguments": {"id": request.id}},
+                    {"name": "jarvis_perform_" + mode, "arguments": {"id": request.id}},
                 )
                 assert denied["result"]["isError"] and effect.calls == 0
-                review = await cli("review-edit", "test_project", request.id)
-                assert review["proposal"]["data"]["content"] == content.read_text()
+                review = await cli("review-action", "test_project", request.id)
+                if mode == "edit":
+                    assert review["proposal"]["data"]["content"] == content.read_text()
+                else:
+                    assert review["proposal"]["data"]["code"] == request.data.code
                 await cli(
-                    "approve-edit",
+                    "approve-action",
                     "test_project",
                     request.id,
                     "--request-sha256",
@@ -124,11 +143,11 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(agents, monk
                 complete = await message(
                     5,
                     "tools/call",
-                    {"name": "jarvis_perform_edit", "arguments": {"id": request.id}},
+                    {"name": "jarvis_perform_" + mode, "arguments": {"id": request.id}},
                 )
                 assert not complete["result"]["isError"] and effect.calls == 1
                 assert json.loads(complete["result"]["content"][0]["text"])["state"] == "complete"
-                retained = await cli("review-edit", "test_project", request.id)
+                retained = await cli("review-action", "test_project", request.id)
                 assert retained["receipt"]["state"] == "complete"
             finally:
                 process.stdin.close()

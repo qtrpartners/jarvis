@@ -37,8 +37,10 @@ Codex 0.180.0 / stdio adapter 1.0.0 connection with exact retained source/eviden
 expiring grants and current native permission/disclosure checks. Its [verification
 record](team003-verification.md) bounds inspection results. The [editing slice](agent-editing.md)
 adds exact human approval, conditional source saves, retained checkpoints/receipts
-and non-replaying recovery. Kernel execution, durable runs and the Git/GitHub
-broker remain subsequent TEAM-003 milestones.
+and non-replaying recovery. [Bounded kernel execution](agent-kernel.md) adds
+separate exact human approval for one designated dedicated synthetic kernel,
+current source/authority checks, output-free receipts and scoped cancellation.
+Durable runs and the Git/GitHub broker remain subsequent TEAM-003 milestones.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
 [research delivery matrix](required-research-delivery-plan.md).
@@ -147,7 +149,7 @@ they are not observed durations or committed dates.
 |---|---|---:|
 | TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: registry, guarded hub/API/CLI, dataset/personal checkpoint references, own workspace state/checkpoint/notebook handoff, exact dashboard releases/native viewer, shared-notebook snapshots/inert source opening, retained source commits, reviewed runs/reports with exact HTML/PDF, explicitly registered completed-run manifests, installed setup context and bounded cross-Hub discovery. Remaining: source review and deployed login/proxy/supported-client/full backup-restore qualification on the user's existing development/staging Hub (URL/access pending). | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Implemented locally: [optional versioned research records](research-records.md), configurable fields/templates/statuses, exact evidence, current permissions, conflict/idempotency protection and complete study restore. Source review/deployed acceptance pending; estimate is original scope, not remaining hours. | 60–100 |
-| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | In progress — agent/workspace + security: [synthetic inspection](agent-connection.md) and [revision-checked editing](agent-editing.md) implemented locally; subsequent slices deliver kernel execution, durable-run submission, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
+| TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | In progress — agent/workspace + security: [synthetic inspection](agent-connection.md), [revision-checked editing](agent-editing.md) and [bounded designated-kernel execution](agent-kernel.md) implemented locally; subsequent slices deliver durable-run submission, scoped Git/GitHub broker and deployed qualification; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |
 | TEAM-005 / TEAM-001; REX-006 and P9 identity/resource controls | Identity/security + operations: controlled project onboarding, access-request routing, approved directory/group synchronization, offboarding and ownership transfer | 80–140 |
 | TEAM-006 / TEAM-001; REX-004/005 data/disclosure/retention controls | Research knowledge + data/security: authorized document/paper/note library, versioned extraction, search and citations, usable independently of studies or reviews | 80–140 |

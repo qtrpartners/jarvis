@@ -35,6 +35,10 @@ extends retained-publication kinds and upgrades the grant binding limit to 64 KB
 for complete runtime inventories. Existing inspection policy shapes and hashes
 remain unchanged. The adapter flag still defaults off.
 
+Newer runtime artifacts also include the separately opt-in
+[designated-kernel capability](agent-kernel.md). Existing editing policies and
+upgrade flows remain supported without enabling that capability.
+
 A native workspace-session admission trigger prevents starting/resuming a workspace
 with a running or uncertain source action, including through an older client or
 with adapter routes disabled. Registered controllers receive only the scoped

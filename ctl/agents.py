@@ -351,3 +351,83 @@ def reconcile_edit(
             request.model_dump(mode="json"),
         )
     )
+
+
+@app.command("prepare-kernel")
+def prepare_kernel(
+    connection: Path,
+    path: str,
+    destination: Path,
+    cell: Annotated[int | None, typer.Option()] = None,
+    seconds: Annotated[int, typer.Option()] = 10,
+):
+    """Prepare exact code for one owner-designated dedicated kernel; no execution."""
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentKernelExecution
+    from jobs.common.agents.kernel import approved_code
+
+    client = Client(connection)
+    policy = client.connection.grant.policy
+    if "kernel.execute" not in policy.capabilities or policy.kernel is None:
+        raise ValueError("this connection has no designated kernel capability")
+    source = client.source(source_path(path))
+    code = approved_code(source["content"].encode(), path, cell)
+    request = AgentActionPrepare(
+        id=uuid.uuid4().hex,
+        binding_version=client.connection.grant.binding.version,
+        data=AgentKernelExecution(
+            path=path,
+            source_sha256=source["source_sha256"],
+            cell=cell,
+            kernel=policy.kernel.id,
+            code=code,
+            seconds=seconds,
+        ),
+    )
+    saved = write_private(destination, request)
+    emit({"state": "prepared", "id": request.id, "path": str(saved)})
+
+
+@app.command("propose-kernel")
+def propose_kernel(connection: Path, intent: Path):
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentKernelExecution
+
+    request = load(intent, AgentActionPrepare)
+    if not isinstance(request.data, AgentKernelExecution):
+        raise ValueError("choose an exact designated kernel intent")
+    emit(Client(connection).propose(request))
+
+
+@app.command("perform-kernel")
+def perform_kernel(connection: Path, identifier: str):
+    emit(Client(connection).perform(identifier))
+
+
+@app.command("resolve-kernel")
+def resolve_kernel(
+    project: str,
+    identifier: str,
+    request_sha256: Annotated[str, typer.Option()],
+    confirm_stopped_session: Annotated[bool, typer.Option()] = False,
+):
+    """Human-only resolution after the dedicated workspace is natively stopped."""
+    from jobs.common.agents.action_models import AgentKernelReconcile
+
+    request = AgentKernelReconcile.model_validate(
+        {
+            "request_sha256": request_sha256,
+            "confirm_stopped_session": confirm_stopped_session,
+        }
+    )
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "resolve-kernel"),
+            request.model_dump(mode="json"),
+        )
+    )
+
+
+app.command("review-action")(review_edit)
+app.command("approve-action")(approve_edit)
+app.command("reject-action")(reject_edit)

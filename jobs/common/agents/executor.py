@@ -5,6 +5,7 @@ import json
 import os
 import platform
 from contextlib import contextmanager
+from dataclasses import dataclass
 
 from psycopg.types.json import Jsonb
 
@@ -22,6 +23,12 @@ from jobs.common.workspaces.storage import Homes
 from jobs.common.workspaces.store import policy_hash
 
 
+@dataclass(frozen=True)
+class EffectResult:
+    state: str
+    result: dict
+
+
 class EffectNotStarted(ProjectConflict):
     """A known precondition failure before any source mutation."""
 
@@ -32,7 +39,7 @@ class Executor:
         self.config, self.env = service.config, service.env
 
     def preflight(self, grant, kind):
-        if kind != "source.write":
+        if kind not in {"source.write", "kernel.execute"}:
             raise ValueError("unsupported source action")
         self.qualified()
 
@@ -67,6 +74,10 @@ class Executor:
 
     def perform(self, grant, user, proposal, guard, *, digest):
         self.preflight(grant, proposal.data.kind)
+        if proposal.data.kind == "kernel.execute":
+            from jobs.common.agents.kernel import execute
+
+            return execute(self.service, grant, user, proposal, guard, digest)
         started = False
         try:
             with self.service.registry() as native:

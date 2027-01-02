@@ -98,6 +98,7 @@ def test_published_agent_policy_does_not_overwrite_research_record_policy():
         "inspect.source",
         "inspect.evidence",
         "source.write",
+        "kernel.execute",
     ]
 
 

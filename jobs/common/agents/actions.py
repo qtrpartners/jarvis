@@ -12,6 +12,7 @@ from jobs.common.agents.action_models import (
     AgentActionReceipt,
     AgentActionView,
     AgentFileEdit,
+    AgentKernelExecution,
 )
 from jobs.common.agents.models import Policy, credential, source_path
 from jobs.common.agents.service import checked, policy_hash
@@ -34,6 +35,20 @@ class Actions:
         binding, policy = grant.binding, grant.policy
         self.service._evidence(binding.human, binding.project, policy, user)
         files = self.service._files(native, binding.human, binding, policy)
+        if isinstance(data, AgentKernelExecution):
+            from jobs.common.agents.kernel import approved_code
+
+            scope = policy.kernel
+            if binding.state != "running" or scope is None or data.kernel != scope.id:
+                raise ProjectUnavailable("approved dedicated kernel unavailable")
+            if (
+                data.path not in files
+                or hashlib.sha256(files[data.path]).hexdigest() != data.source_sha256
+            ):
+                raise ProjectConflict("approved kernel source changed")
+            if approved_code(files[data.path], data.path, data.cell) != data.code:
+                raise ProjectConflict("proposed code differs from the exact approved source")
+            return
         if not isinstance(data, AgentFileEdit) or data.kind != "source.write":
             raise ValueError("unsupported source proposal")
         source_path(data.path)
@@ -183,7 +198,7 @@ class Actions:
             except Exception:
                 state, result = "failed", {"code": "precondition_changed"}
             else:
-                from jobs.common.agents.executor import EffectNotStarted
+                from jobs.common.agents.executor import EffectNotStarted, EffectResult
 
                 try:
                     result = executor.perform(
@@ -193,7 +208,12 @@ class Actions:
                         lambda: self.service._guard(native, digest, proposal.data.kind),
                         digest=digest,
                     )
-                    state = "complete"
+                    if isinstance(result, EffectResult):
+                        state, result = result.state, result.result
+                        if state not in {"complete", "failed", "uncertain"}:
+                            raise ProjectError("invalid execution outcome")
+                    else:
+                        state = "complete"
                 except EffectNotStarted:
                     state, result = "failed", {"code": "precondition_changed"}
                 except Exception:
@@ -213,7 +233,7 @@ class Actions:
         TypeAdapter(ID).validate_python(identifier)
         digest = hashlib.sha256(credential(token).encode()).hexdigest()
         with self.service.registry() as native:
-            self.service._guard(native, digest, "source.write", enter=True)
+            self.service._guard(native, digest)
             result = checked(
                 AgentActionReceipt,
                 native.call(
@@ -221,7 +241,7 @@ class Actions:
                     (self.config.hub, digest, identifier),
                 ),
             )
-            self.service._guard(native, digest, "source.write")
+            self.service._guard(native, digest, result.kind, enter=True)
             return result
 
     def reject(self, actor, project, identifier, request):
@@ -243,6 +263,8 @@ class Actions:
         from jobs.common.agents.executor import Executor
 
         viewed = self.human(actor, project, identifier)
+        if viewed.receipt.kind != "source.write":
+            raise ProjectConflict("kernel recovery requires a confirmed stopped session")
         executor = self.executor or Executor(self.service)
         return executor.recover(actor, project, identifier, viewed.receipt.request_sha256)
 
@@ -252,9 +274,32 @@ class Actions:
 
         request = AgentActionReconcile.model_validate(request)
         viewed = self.human(actor, project, identifier)
-        if viewed.receipt.request_sha256 != request.request_sha256:
+        if (
+            viewed.receipt.kind != "source.write"
+            or viewed.receipt.request_sha256 != request.request_sha256
+        ):
             raise ProjectConflict("source proposal changed")
         executor = self.executor or Executor(self.service)
         return executor.recover(
             actor, project, identifier, request.request_sha256, observed=request.observed_sha256
         )
+
+    def resolve_kernel(self, actor, project, identifier, request):
+        from jobs.common.agents.action_models import AgentKernelReconcile
+
+        request = AgentKernelReconcile.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if (
+            viewed.receipt.kind != "kernel.execute"
+            or viewed.receipt.request_sha256 != request.request_sha256
+        ):
+            raise ProjectConflict("kernel operation changed")
+        with self.service.registry() as native:
+            self.service.projects._project(native, actor, project)
+            return checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_kernel_resolve(%s,%s,%s,%s,%s)",
+                    (self.config.hub, actor, project, identifier, request.request_sha256),
+                ),
+            )
