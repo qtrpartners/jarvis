@@ -17,16 +17,55 @@ from jobs.common.data_access import QueryCancelled, QueryTimeout, deadline, opaq
 FAULT = Path(__file__).resolve().parents[1] / "fixtures" / "read_deadline_worker.py"
 
 
+def windows_process(pid, job=None):
+    """Read actual worker/descendant state, including venv launcher children."""
+    import ctypes
+    from ctypes import wintypes
+    from typing import Any, cast
+
+    api = cast(Any, ctypes).WinDLL("kernel32", use_last_error=True)
+    api.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    api.OpenProcess.restype = wintypes.HANDLE
+    api.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
+    api.IsProcessInJob.argtypes = [wintypes.HANDLE, wintypes.HANDLE, ctypes.c_void_p]
+    api.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = api.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return False, False
+    try:
+        code, member = wintypes.DWORD(), wintypes.BOOL()
+        assert api.GetExitCodeProcess(handle, ctypes.byref(code))
+        if job is not None:
+            assert api.IsProcessInJob(handle, job, ctypes.byref(member))
+        return code.value == 259, bool(member.value)  # STILL_ACTIVE
+    finally:
+        api.CloseHandle(handle)
+
+
 @pytest.fixture
 def faulty_worker(monkeypatch, tmp_path):
     processes = []
     launch = opaque.subprocess.Popen
     marker = tmp_path / "worker.json"
     monkeypatch.setenv("JARVIS_TEST_READ_MARKER", str(marker))
+    if os.name == "nt":
+        stop = opaque.WindowsJob.stop
+
+        def contained_stop(job, expires):
+            if marker.exists():
+                observed = json.loads(marker.read_text())
+                for key in ("pid", "child"):
+                    if key in observed:
+                        running, member = windows_process(observed[key], job.handle)
+                        processes[-1]._jarvis_test_containment[observed[key]] = running and member
+            return stop(job, expires)
+
+        monkeypatch.setattr(opaque.WindowsJob, "stop", contained_stop)
 
     def create(command, **kwargs):
         assert command[1] == "-I" and command[2].endswith("read_worker.py")
         child = launch([*command[:2], str(FAULT), *command[3:]], **kwargs)
+        child._jarvis_test_containment = {}
         processes.append(child)
         return child
 
@@ -63,28 +102,15 @@ def test_stalled_private_calls_are_killed_reaped_and_never_return_late_values(
     assert marker.exists(), "fault must enter the real child before its deadline"
     if marker.exists():
         observed = json.loads(marker.read_text())
-        assert observed["pid"] == processes[0].pid
+        if os.name == "nt":
+            assert processes[0]._jarvis_test_containment[observed["pid"]]
+            assert not windows_process(observed["pid"])[0]
+        else:
+            assert observed["pid"] == processes[0].pid
         if "child" in observed:
             if os.name == "nt":
-                # A new process with this PID must be absent or terminal after
-                # the Job Object closes, rather than just its worker parent.
-                import ctypes
-                from ctypes import wintypes
-                from typing import Any, cast
-
-                api = cast(Any, ctypes).WinDLL("kernel32", use_last_error=True)
-                api.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-                api.OpenProcess.restype = wintypes.HANDLE
-                api.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
-                api.CloseHandle.argtypes = [wintypes.HANDLE]
-                handle = api.OpenProcess(0x1000, False, observed["child"])
-                if handle:
-                    try:
-                        code = wintypes.DWORD()
-                        assert api.GetExitCodeProcess(handle, ctypes.byref(code))
-                        assert code.value != 259  # STILL_ACTIVE
-                    finally:
-                        api.CloseHandle(handle)
+                assert processes[0]._jarvis_test_containment[observed["child"]]
+                assert not windows_process(observed["child"])[0]
             else:
                 proc = Path(f"/proc/{observed['child']}/stat")
                 if proc.exists():
@@ -167,6 +193,47 @@ def test_finalization_helper_can_use_only_the_original_cleanup_reserve():
             resolved = bool(opaque.call("dns", {"host": "localhost", "port": 5432}, budget))
     assert resolved
     assert not opaque.UNRESOLVED
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX process-group signal semantics")
+@pytest.mark.parametrize("unknown_group", [False, True])
+def test_rejected_group_signal_requires_reap_and_verified_group_absence(monkeypatch, unknown_group):
+    import signal
+    from contextlib import nullcontext
+
+    from jobs.common.data_access import ReadCleanupError
+
+    launch, kill = opaque.subprocess.Popen, os.killpg
+    opened = []
+
+    def create(*args, **kwargs):
+        process = launch(*args, **kwargs)
+        opened.append(process)
+        return process
+
+    def rejected(pid, sig):
+        if sig == signal.SIGKILL or unknown_group:
+            raise PermissionError("synthetic signal refusal")
+        return kill(pid, sig)
+
+    monkeypatch.setattr(opaque.subprocess, "Popen", create)
+    monkeypatch.setattr(opaque.os, "killpg", rejected)
+    try:
+        expectation = pytest.raises(ReadCleanupError) if unknown_group else nullcontext()
+        with expectation, deadline.scope(2) as budget:
+            # Real DNS helper sends a result, then exits naturally. A refused
+            # signal is safe only if the subsequent group readback proves gone.
+            assert opaque.call("dns", {"host": "localhost", "port": 5432}, budget)
+        assert opened[0].poll() is not None
+        assert (opened[0].pid in opaque.UNRESOLVED) is unknown_group
+        assert budget.metrics()["cleanup_verified"] is (not unknown_group)
+    finally:
+        for process in opened:
+            process.wait(timeout=1)
+            with pytest.raises(ProcessLookupError):
+                kill(process.pid, 0)
+            if opaque.UNRESOLVED.pop(process.pid, None) is not None:
+                opaque.SLOTS.release()
 
 
 def test_unverified_worker_reap_is_not_reported_as_a_clean_timeout(monkeypatch):

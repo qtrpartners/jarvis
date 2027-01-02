@@ -62,6 +62,16 @@ and/or scan capacity, and prevents successful completion. Capacity is released
 only after verified closure. Drain/restart the affected worker after collecting
 sanitized stage/cleanup metadata; do not automatically recycle an unresolved slot.
 
+Darwin can reject a signal to an exited process-group leader. Such a refusal is
+accepted only after bounded reaping and a separate group-absence readback; a live
+or unreadable group remains an unresolved cleanup error. Windows virtualenvs may
+launch the real interpreter beneath a redirector PID. Native host tests verify
+the actual worker and its descendant belong to the assigned Job Object before
+termination, then verify both are terminal, rather than assuming launcher PID
+equals worker PID. [Post-correction native helper evidence](evidence/research/es03-read-deadlines-2027-01-01/host-signal-regression.json)
+records 13 passed POSIX tests and the exact changed helper/test hashes; native
+Windows/macOS candidate CI supplies the affected host acceptance.
+
 There is no new result-size or memory guarantee: existing row/batch/materialized
 API bounds apply, and ES-02 still owns streaming byte/RSS improvements. Helper
 startup cost is charged to T and secrets are deliberately not cached; ES-05 owns

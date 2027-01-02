@@ -243,14 +243,22 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
                 time.monotonic() + 0.25,
             )
             job_stopped = True
+            group_unverified = False
             if job is not None:
                 try:
                     job.stop(expires)
                 except (OSError, subprocess.TimeoutExpired):
                     job_stopped = False
             elif os.name != "nt":
-                with suppress(ProcessLookupError):
+                try:
                     os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                except PermissionError:
+                    # Darwin may reject a signal to an already exited group
+                    # leader. Reap it, then require absence of the whole group;
+                    # a real permission/containment failure stays unresolved.
+                    group_unverified = True
             else:
                 with suppress(OSError):
                     process.kill()
@@ -260,6 +268,14 @@ def call(action: str, payload: dict, deadline: Deadline, *, expires_at: float | 
             try:
                 process.wait(timeout=budget)
                 reaped = job_stopped
+                if group_unverified:
+                    reaped = False
+                    try:
+                        os.killpg(process.pid, 0)
+                    except ProcessLookupError:
+                        reaped = True
+                    except OSError:
+                        pass
             except subprocess.TimeoutExpired:
                 pass
             if not reaped:
