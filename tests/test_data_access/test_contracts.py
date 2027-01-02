@@ -219,6 +219,16 @@ def test_complete_partition_projection_checksum_and_lineage(contracted):
     assert {"snapshot", "partition_validation"} <= client.capabilities("prices")
 
 
+def test_window_reports_total_and_actual_partition_query_timings(contracted):
+    client, *_ = contracted
+    table, evidence = client.read_window("prices", DAY, date(2026, 12, 21))
+    assert table.num_rows == 2 and evidence["completed"]
+    assert 0 < evidence["query_elapsed_seconds"] <= evidence["total_elapsed_seconds"]
+    assert evidence["phase_elapsed_seconds"]["query"] > 0
+    assert evidence["phase_elapsed_seconds"]["fetch"] > 0
+    assert 0 < evidence["cleanup_elapsed_seconds"] < evidence["cleanup_reserve_seconds"]
+
+
 @pytest.mark.parametrize(
     ("sql", "code"),
     [

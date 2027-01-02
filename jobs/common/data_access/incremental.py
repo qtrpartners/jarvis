@@ -8,12 +8,14 @@ import os
 import sqlite3
 import time
 from collections.abc import Mapping
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from pydantic import Field, ValidationError, model_validator
 
+from jobs.common.data_access import deadline
 from jobs.common.data_access.adapters import PostgreSQLAdapter
 from jobs.common.data_access.client import DataClient
 from jobs.common.data_access.models import (
@@ -111,6 +113,7 @@ class StateStore:
     """
 
     def __init__(self, source: Source, env: Mapping[str, str] | None = None) -> None:
+        deadline.check()
         self.source = source
         self.postgres = source.plugin == "postgresql"
         try:
@@ -155,21 +158,36 @@ class StateStore:
                     os.close(descriptor)
                     if path.stat().st_mode & 0o077:
                         raise StateError("state database requires private file permissions")
-                self.connection = sqlite3.connect(path, timeout=5, isolation_level=None)
+                budget = deadline.current()
+                self.connection = sqlite3.connect(
+                    path, timeout=budget.remaining(5) if budget else 5, isolation_level=None
+                )
+                deadline.configure_sqlite(self.connection)
                 self.connection.execute("PRAGMA journal_mode=WAL")
                 self.connection.execute("PRAGMA synchronous=FULL")
                 self.connection.execute("PRAGMA busy_timeout=5000")
+                deadline.configure_sqlite(self.connection)
             else:
                 raise StateError("state requires an approved SQLite/PostgreSQL profile")
+            deadline.check()
         except DataAccessError:
+            with deadline.cleanup(), suppress(Exception):
+                if hasattr(self, "connection"):
+                    deadline.close(self.connection)
             raise
         except Exception:
+            with deadline.cleanup(), suppress(Exception):
+                if hasattr(self, "connection"):
+                    deadline.close(self.connection)
             raise StateError("could not open consumer state database") from None
 
     def close(self) -> None:
-        self.connection.close()
+        deadline.close(self.connection)
 
     def execute(self, sql: str, parameters: tuple[Any, ...] = ()) -> Any:
+        deadline.check()
+        if not self.postgres:
+            deadline.configure_sqlite(self.connection)
         return self.connection.execute(sql.replace("?", "%s") if self.postgres else sql, parameters)
 
     def _begin(self) -> None:

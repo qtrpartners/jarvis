@@ -168,11 +168,42 @@ two attempts, five-second timeout each, at most three attempts). Only transient
 connection failures retry, before any rows are delivered. Queries and partial
 streams never automatically retry or switch sources.
 
-The scan deadline starts after connection acquisition and covers query execution,
-fetching and consumer pauses. A watchdog cancels in-flight work; `stream.cancel()`
-allows explicit cancellation. Both paths clean up on context exit. PostgreSQL
-also enforces a statement timeout. Database/driver cancellation is cooperative;
-a stalled network or SQLite user function can delay interruption. Queries exceeding
+`Query.timeout_seconds` is one end-to-end monotonic budget starting before
+authorization and audit acquisition. Credentials, DNS, TLS/connect attempts,
+retry delays, queries, fetching, validation and consumer pauses share it. Nested
+publication/partition/window reads cannot renew it. Work stops early enough to
+reserve `min(1 second, 25% of the budget)` for final authority/audit checks and
+cleanup. Cleanup has one fixed deadline; entering another cleanup does not reset
+it. `read_window` and `publications` also accept `timeout_seconds`.
+
+`stream.cancel()` or a `threading.Event` passed as `cancel_event` signals
+cancellation. Native waits poll that event without an abandoned watchdog or SDK
+thread. PostgreSQL uses nonblocking libpq connect/query/cancellation and a
+remaining-time statement timeout; bounded reads require libpq 17+ (included in
+the frozen Psycopg binary installation). The original hostname remains the TLS
+verification/SNI identity after bounded DNS resolution. GSS/SSPI negotiation is
+excluded; supported authentication uses the existing password/workload-token,
+unencrypted certificate or local test trust paths. Interactive client-key prompts
+are suppressed; encrypted/engine-backed keys need a separately qualified
+noninteractive profile. Opaque SDK/DNS work runs in an owned fresh
+process, with bounded private IPC and verified kill/reap on every result or error.
+There are eight helper slots per process; overload fails immediately.
+
+SQLite uses short lock waits and an owning-thread progress handler. It is
+qualified for reliable local filesystems and the built-in bounded normalization
+functions. Arbitrary blocking Python UDFs, remote filesystem/kernel hangs, and
+custom adapters that ignore cancellation are outside that contract. Registered
+read plugins must advertise and implement `end_to_end_deadline`; unsupported
+plugins fail before source I/O. Caller code must return control to the scan to
+observe cancellation; a consumer's own blocking work cannot be preempted.
+
+Timeout/cancellation never yields a completed result. A `ReadCleanupError` means
+cleanup could not be verified; the associated capacity remains held and the
+worker must be drained/restarted rather than admitted as idle. Metadata reports
+`total_elapsed_seconds`, `query_elapsed_seconds`, phase and cleanup timings,
+`cleanup_verified`, and the failing stage. Legacy `elapsed_seconds` remains the
+stream/query-lifecycle duration. See the [qualification and operating limits](es03-read-deadline-qualification.md).
+Queries exceeding
 `max_rows` fail rather than silently returning a truncated result. A streaming
 consumer may already have processed batches when a later error occurs: publish
 artifacts/markers only after the complete scan succeeds.
