@@ -9,6 +9,17 @@ from jobs.common.dashboard import hub, server
 from jobs.common.dashboard.pins import ReleasePin, runtime_relative, session_prefix
 
 
+def test_native_browser_wait_observes_exact_session_routes_and_rejects_invalid_versions():
+    from tests.test_dashboard.load_browser import dashboard_or_consent
+
+    origin = "https://owned-fixture.invalid/user/viewer/dashboard/"
+    assert dashboard_or_consent(origin)
+    assert dashboard_or_consent(origin + "sessions/" + "a" * 32 + "/")
+    assert dashboard_or_consent("https://owned-fixture.invalid/hub/api/oauth2/authorize")
+    for suffix in ("sessions/invalid/", "sessions/" + "a" * 31 + "/", "sessions/../", "api/query"):
+        assert not dashboard_or_consent(origin + suffix)
+
+
 def test_release_pin_requires_a_complete_bounded_tuple():
     values = {"release": "a" * 32, "generation": "1", "sha256": "b" * 64}
     request = SimpleNamespace(get_query_argument=lambda key, default=None: values.get(key, default))
