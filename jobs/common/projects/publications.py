@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from psycopg.types.json import Jsonb
+
 from jobs.common.cloud import fetch_secret
 from jobs.common.projects.models import (
     ProjectError,
@@ -75,7 +77,7 @@ class Publications:
     def __exit__(self, *args):
         self.store.__exit__(*args)
 
-    def candidates(self, query="", *, kind=None, identifier=None, version=None):
+    def candidates(self, query="", *, kind=None, identifier=None, version=None, manifest=None):
         self.store.controls.check_identity()
         rows = self.store.connection.execute(
             "SELECT id,sha256,left(metadata#>>'{spec,title}',201),"
@@ -90,6 +92,7 @@ class Publications:
             "AND (%s::text IS NULL OR sha256=%s) "
             "AND (%s::text IS NULL OR CASE WHEN %s='report' THEN id=%s "
             "ELSE metadata#>>'{manifest,request,run_id}'=%s END) "
+            "AND (%s::jsonb IS NULL OR metadata->'manifest'=%s) "
             "ORDER BY created_at DESC,id LIMIT 101",
             (
                 self.config.environment,
@@ -101,6 +104,8 @@ class Publications:
                 kind,
                 identifier,
                 identifier,
+                Jsonb(manifest) if manifest is not None else None,
+                Jsonb(manifest) if manifest is not None else None,
             ),
         ).fetchall()
         self.store.connection.commit()

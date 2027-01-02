@@ -132,6 +132,16 @@ class RepositorySnapshot(Model):
     )
 
 
+class RunSnapshot(Model):
+    record: str = Field(pattern=r"^[0-9a-f]{32}$")
+    origin: Literal["retained_manifest"] = "retained_manifest"
+    started_at: AwareDatetime
+    completed_at: AwareDatetime
+    commit: str = Field(pattern=r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+    code_tree_hash: Digest
+    runtime_hash: Digest
+
+
 class Page(Model):
     schema_version: Literal[1] = 1
     project: Project
@@ -148,6 +158,7 @@ class ObjectPage(Model):
     dashboard: DashboardSnapshot | None = None
     document: DocumentSnapshot | None = None
     repository: RepositorySnapshot | None = None
+    run: RunSnapshot | None = None
 
 
 class WorkspaceHandoff(Model):

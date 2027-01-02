@@ -1489,9 +1489,11 @@ through reviewed publications with exact authorized HTML/PDF opening, plus exact
 active dashboard releases and guarded native viewer opening, shared-notebook
 snapshots/inert source opening and retained source commit references. Installed
 setup targets/saved logins now support project commands and bounded cross-Hub
-discovery. General completed-run history is next. The selected deployed qualification target is
-the user's existing development/staging Hub; URL/test access are pending. Wider
-adapters and production qualification remain.
+discovery. Explicit verified manifest registration now supports completed-run
+history without a published report and links exact matching reports. The remaining
+[deployed qualification](docs/team001-staging-qualification.md) target is
+the user's existing development/staging Hub; URL/test access are pending.
+Source review and deployed qualification remain.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept

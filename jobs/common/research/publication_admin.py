@@ -68,6 +68,21 @@ def install(connection) -> None:
     connection.execute(Path(__file__).with_name("publication-schema.sql").read_text())
 
 
+def install_completed_runs(connection) -> None:
+    with connection.transaction():
+        connection.execute(Path(__file__).with_name("publication-run-schema.sql").read_text())
+
+
+def grant_completed_runs(connection, login: str, *, enabled: bool = True) -> None:
+    connection.execute(
+        sql.SQL(
+            ("GRANT EXECUTE ON FUNCTION public.publication_run_put(TEXT,BYTEA) TO {}")
+            if enabled
+            else ("REVOKE EXECUTE ON FUNCTION public.publication_run_put(TEXT,BYTEA) FROM {}")
+        ).format(sql.Identifier(login))
+    )
+
+
 def grant_runtime(connection, login: str) -> None:
     who = sql.Identifier(login)
     connection.execute(sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(who))
@@ -366,6 +381,11 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     setup = sub.add_parser("install")
     setup.add_argument("--login", action="append", default=[])
+    runs = sub.add_parser("install-runs")
+    runs.add_argument("--login", action="append", default=[])
+    writer = sub.add_parser("run-writer")
+    writer.add_argument("login")
+    writer.add_argument("--revoke", action="store_true")
     policy = sub.add_parser("policy")
     policy.add_argument("path", type=Path)
     capability = sub.add_parser("capability")
@@ -398,6 +418,14 @@ def main(argv: list[str] | None = None) -> int:
             state.connection.commit()
         finally:
             state.close()
+    elif args.command == "install-runs":
+        with owner(source, env) as connection:
+            install_completed_runs(connection)
+            for login in args.login:
+                grant_completed_runs(connection, login)
+    elif args.command == "run-writer":
+        with owner(source, env) as connection:
+            grant_completed_runs(connection, args.login, enabled=not args.revoke)
     elif args.command in {"policy", "capability", "dataset"}:
         with owner(source, env) as connection:
             if args.command == "policy":

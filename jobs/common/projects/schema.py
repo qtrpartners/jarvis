@@ -193,7 +193,7 @@ def contract() -> dict[str, Any]:
     }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.4.0"},
+        "info": {"title": "Jarvis project discovery", "version": "1.5.0"},
         "paths": paths,
         "components": {
             "schemas": components,

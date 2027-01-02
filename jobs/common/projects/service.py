@@ -31,6 +31,7 @@ from jobs.common.projects.models import (
     WorkspaceHandoff,
 )
 from jobs.common.projects.publications import Publications
+from jobs.common.projects.runs import Runs
 from jobs.common.projects.workspaces import (
     notebook_path,
     read_workspace,
@@ -182,10 +183,13 @@ class Service:
                         references = [r for r in references if r.kind == selected.kind]
                 published = []
                 sources = []
+                completed = []
                 if selected.kind in {None, "run", "report", "repository"}:
                     with Publications(self.config, user, self.env) as publications:
                         if selected.kind in {None, "run", "report"}:
                             published = publications.candidates(selected.q)
+                        if selected.kind in {None, "run"}:
+                            completed = Runs(publications).candidates(selected.q)
                         if selected.kind in {None, "repository"}:
                             sources = publications.sources(
                                 selected.q, repository=project.repository
@@ -206,6 +210,7 @@ class Service:
                     with Documents(self.config, self.env, actor) as documents:
                         references.extend(d.reference for d in documents.candidates(selected.q))
                 references.extend(s.reference for s in sources)
+                references.extend(r.reference for r in completed)
                 self._project(registry, actor, identifier)
                 return Page(
                     project=project,
@@ -303,6 +308,23 @@ class Service:
                             version=version,
                         )
                         if not records:
+                            if kind == "run":
+                                runs = Runs(publications)
+                                completed = runs.candidates(identifier=object_id, version=version)
+                                if completed:
+                                    retained = completed[0]
+                                    manifest = runs.verified(retained)
+                                    related = runs.reports(manifest)
+                                    self._project(registry, actor, identifier)
+                                    runs.check(retained)
+                                    for report in related:
+                                        publications.check(report.id, report.version)
+                                    return ObjectPage(
+                                        project=project,
+                                        object=retained.reference,
+                                        run=retained.snapshot,
+                                        related=related,
+                                    )
                             raise ProjectUnavailable("project reference unavailable")
                         record = records[0]
                         draft, _ = publications.verified(record.report.id, version)

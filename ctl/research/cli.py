@@ -30,6 +30,14 @@ app.add_typer(report_commands, name="report")
 app.add_typer(retention_commands, name="retention")
 
 
+@app.command("record-run")
+def record_run(manifest: str, policy: str = typer.Option(...)) -> None:
+    """Retain a verified completed manifest for native project history."""
+    from jobs.common.research.run_history import record
+
+    typer.echo(json.dumps(record(manifest, policy, dict(os.environ) | config()), sort_keys=True))
+
+
 @app.command("observe")
 def observe(
     start: str = typer.Option(...),

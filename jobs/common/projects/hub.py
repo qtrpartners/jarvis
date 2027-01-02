@@ -311,6 +311,23 @@ def page_html(value, nonce, query="", kind=None):
                     + "Git hosting access and remote commit availability "
                     + "are not checked.</p></section>"
                 )
+            if value.run is not None:
+                run = value.run
+                body += (
+                    "<section><h2>Retained completed run</h2><p>Started: "
+                    + escape(run.started_at.isoformat())
+                    + " · Completed: "
+                    + escape(run.completed_at.isoformat())
+                    + "</p><p>Source commit: <code>"
+                    + escape(run.commit)
+                    + "</code></p><p>Runtime hash: <code>"
+                    + escape(run.runtime_hash)
+                    + "</code></p></section>"
+                )
+                if not value.related:
+                    body += (
+                        "<p>No authorized reviewed report is retained for this exact manifest.</p>"
+                    )
             if value.workspace is not None:
                 snapshot = value.workspace
                 body += (

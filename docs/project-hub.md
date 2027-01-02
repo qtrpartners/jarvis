@@ -7,7 +7,8 @@ and opens exact metadata versions and immutable report HTML/PDF. It uses the
 existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-general run history and production qualification remain planned. The installed
+deployed qualification remains pending. Completed-run history also supports
+explicitly retained complete manifests without a published report. The installed
 CLI also supports approved setup context and bounded cross-Hub discovery.
 
 ## Researcher use
@@ -39,8 +40,9 @@ Use the existing governed data client or workspace recovery workflow to read
 datasets or recover source. A project grant supplies no dataset, peer checkpoint
 or publication access.
 
-This adapter discovers completed runs through their retained published reports.
-It excludes unpublished runs, report drafts and arbitrary run-manifest URLs.
+Run discovery includes completed runs represented by retained published reports
+and explicitly registered complete manifests. It excludes unregistered storage
+runs, report drafts, caches and arbitrary manifest URLs supplied to the Hub.
 Search/open uses the individual's existing native publication read rights. Native
 `read_published`/operator capabilities retain their approved disclosure semantics;
 project membership does not replace them or grant raw dataset access.
@@ -87,6 +89,7 @@ ctl projects search example_research COMMIT --kind repository
 ctl projects inspect example_research repository PUBLICATION_ID EXACT_BUNDLE_VERSION
 ctl projects search-hubs example_research prices --kind dataset --limit 20
 ctl projects --env stage search-hubs example_research demo --kind dashboard
+ctl research record-run VERIFIED_RUN_MANIFEST_URI --policy APPROVED_ACTIVE_POLICY
 ctl projects search example_research COMPLETED_RUN_ID
 ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
 ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
@@ -109,10 +112,10 @@ published [OpenAPI 3.1 contract](../config/projects/api.v1.json):
 | Guarded exact dashboard handoff | `GET /hub/api/projects/{project}/dashboards/{release}/open?version=DIGEST` |
 | Exact inert shared notebook source | `GET /hub/api/projects/{project}/documents/{snapshot}/source?version=DIGEST` |
 
-The contract revision is 1.4.0; kinds are `dataset`, `checkpoint`, `workspace`,
+The contract revision is 1.5.0; kinds are `dataset`, `checkpoint`, `workspace`,
 `run`, `report`, `dashboard`, `document` and `repository`. Object responses include
 current authorized `related` references and optional `workspace`, `dashboard`,
-`document` or `repository` metadata. Use a
+`document`, `repository` or retained-manifest `run` metadata. Use a
 matching Jarvis client/schema for these additions. Browser report URLs use the
 same path under `/hub/projects` and authenticate through the existing Hub session.
 `open-report` authorizes the exact reference before printing/opening its
@@ -223,6 +226,33 @@ the native publication bundle SHA-256: the run reference identifies the complete
 manifest inside that specific reviewed report. Multiple reports for one run have
 distinct bundle versions; old links never select a newer report.
 
+Standalone completed-run registration is explicit and uses the research CLI's
+existing individual configuration. `record-run` verifies the native `_SUCCESS`
+marker, immutable run prefix, request/artifact inventory and bounded output sizes/
+digests before retaining a full validated manifest. The individual needs current
+report-disclosure permissions for every input and an owner-approved active
+retention policy. The Hub reads the native record through that individual's
+publication role and never scans cloud/local storage. Other project members and
+`read_published` holders gain no standalone run access; native operator capabilities
+retain their existing scope.
+
+The reference ID is the logical run UUID; its version is the exact canonical
+manifest digest. This differs from a report-backed run's bundle version. Both can
+coexist without substitution. Inspection verifies payload/manifest/index scope and
+shows completion times, commit/tree and runtime hash, omitting metrics, parameters,
+source paths, output URIs and source bytes. It links at most four currently
+authorized reports verified to contain that exact complete manifest. No report
+is invented when none is retained. Search scans at most 101 matching authorized
+manifests; exact lookup filters ID/version before its result window.
+
+Registration is idempotent for the same individual/run/manifest/policy. A different
+manifest or policy cannot replace it; expiry or purge does not permit resurrecting
+the same run ID. Current native identity/data-disclosure/project revoke denies
+discovery and opening. History records the producer's completion protocol; opening
+does not probe mutable output storage or independently attest research methodology.
+Native retention/holds/recovery apply. Future runs need explicit registration or
+an approved pipeline step invoking it; no automatic historical bucket scan is added.
+
 Discovery returns metadata without metrics, source archives or report bytes.
 Report opening verifies the bundle/artifact digests, complete manifest, source
 closure and native scope, and rechecks project/publication access before returning
@@ -297,6 +327,25 @@ and forced row security; retained commits reuse the individual publication role.
 These adapters add no migrations or grants. Document-only queries remain independent
 of publication credentials and do not require collaboration edit permission.
 
+Standalone completed runs need an **explicit additive owner migration** after the
+publication bootstrap, using its existing protected owner profile in
+`RP_RESEARCH_PUBLICATION_OWNER_CONFIG`:
+
+```bash
+python -m jobs.common.research.publication_admin install-runs --login EXISTING_INDIVIDUAL_AUTHORITY_LOGIN
+python -m jobs.common.research.publication_admin run-writer EXISTING_INDIVIDUAL_AUTHORITY_LOGIN
+python -m jobs.common.research.publication_admin run-writer EXISTING_INDIVIDUAL_AUTHORITY_LOGIN --revoke
+```
+
+This extends the native publication kind constraint, adds an immutable run identity
+index and a protected registration function. Grant execute only to approved existing
+individual publication roles; grant no table-write/owner privilege to researchers
+or the Hub. Operations-only identities cannot register runs even with execute.
+Base bootstrap/report discovery remain compatible without the migration;
+registration then fails safely. Restore destinations containing run records need
+the same additive migration. Roll back artifacts or revoke registration execute
+while retaining schema/records; do not drop a kind constraint containing live rows.
+
 After provisioning, set `"project_hub": true` in the existing approved `HubConfig`
 and restart the Hub through its normal rollout procedure. The flag defaults to
 false and adds no routes when false. A true flag without the migration/controller
@@ -311,6 +360,7 @@ and [workspace verification record](team001-workspace-verification.md)
 and [dashboard verification record](team001-dashboard-verification.md)
 and [document/source verification record](team001-document-source-verification.md)
 and [installed-context verification record](team001-context-verification.md)
+and [completed-run verification record](team001-run-history-verification.md)
 state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.
@@ -339,3 +389,5 @@ backup must not reinstate a revoked grant. Re-run distinct-user discovery,
 revocation and exact-version checks before enabling the flag. Search needs no
 index rebuild; it reads authorized native records afresh. Actual operational
 backup/restore qualification remains required before production enablement.
+The [existing staging Hub qualification runbook](team001-staging-qualification.md)
+records the selected path, pending target/access information and concrete checks.

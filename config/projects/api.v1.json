@@ -199,6 +199,17 @@
             ],
             "default": null
           },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "schema_version": {
             "const": 1,
             "default": 1,
@@ -493,6 +504,57 @@
         "title": "RepositorySnapshot",
         "type": "object"
       },
+      "RunSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "code_tree_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Code Tree Hash",
+            "type": "string"
+          },
+          "commit": {
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+            "title": "Commit",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "origin": {
+            "const": "retained_manifest",
+            "default": "retained_manifest",
+            "title": "Origin",
+            "type": "string"
+          },
+          "record": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Record",
+            "type": "string"
+          },
+          "runtime_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Runtime Hash",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record",
+          "started_at",
+          "completed_at",
+          "commit",
+          "code_tree_hash",
+          "runtime_hash"
+        ],
+        "title": "RunSnapshot",
+        "type": "object"
+      },
       "WorkspaceHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -670,7 +732,7 @@
   },
   "info": {
     "title": "Jarvis project discovery",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
