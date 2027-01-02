@@ -39,6 +39,20 @@ def readiness_network(page):
     async def response(value):
         note(f"response:{kind(value.url)}:{value.status}")
         if value.status == 403:
+            server = value.headers.get("server", "").lower()
+            server = (
+                "tornado" if "tornado" in server else "uvicorn" if "uvicorn" in server else "other"
+            )
+            note("denial_server:" + server)
+            mime = value.headers.get("content-type", "").split(";", 1)[0].lower()
+            note(
+                "denial_type:"
+                + {"text/html": "html", "application/json": "json", "text/plain": "text"}.get(
+                    mime, "other"
+                )
+            )
+            if "x-mitmproxy-blocked-reason" in value.headers:
+                note("denial_proxy_block:present")
             request = value.request
             delay = request.timing.get("responseStart", -1)
             wait = "over_1_5s" if delay >= 1500 else "under_1_5s" if delay >= 0 else "unknown"
@@ -57,6 +71,7 @@ def readiness_network(page):
                     note("denial_reason:unbounded_body")
                     return
                 raw = await value.body()
+                note("denial_body:" + ("empty" if not raw else "present"))
                 markers = {
                     "permission": b"Dashboard permission",
                     "route": b"Dashboard route denied",
@@ -66,6 +81,11 @@ def readiness_network(page):
                     "host_allowlist": b"is not allowed",
                     "unauthenticated": b"requires authentication",
                     "forbidden": b"Forbidden",
+                    "https_only": b"Only HTTPS requests are allowed",
+                    "public_access": b"Access denied",
+                    "authorization": b"authorization",
+                    "cross_origin": b"Cross Origin",
+                    "unknown_origin": b"unknown origin",
                 }
                 reason = next((key for key, marker in markers.items() if marker in raw), "other")
                 note("denial_reason:" + reason)

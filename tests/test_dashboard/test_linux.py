@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import collections
 import json
 import os
 import platform
 import pwd
+import re
 import signal
 import subprocess
 import sys
@@ -753,12 +755,30 @@ def test_native_managed_dashboard_viewers(dashboard, tmp_path, load):
             with suppress(Exception), Registry(config, env) as registry:
                 evidence["failure_session_states"] = [s["status"] for s in registry.sessions()]
             if log.exists():
-                print(safe_diagnostics(log.read_text()))
+                text = log.read_text()
+                evidence["authority_admission_failure_counts"] = dict(
+                    collections.Counter(
+                        ":".join(match)
+                        for match in re.findall(
+                            r"authority_admission lane=(\w[\w-]*) kind=(\w+) cause=(\w+)", text
+                        )
+                    )
+                )
+                print(safe_diagnostics(text))
+            boundaries = collections.Counter()
             for container in client.containers.list(
                 all=True, filters={"label": "jarvis.workspace.hub=" + config.hub}
             ):
                 with suppress(Exception):
-                    print(safe_diagnostics(container.logs(tail=120).decode(errors="replace")))
+                    text = container.logs(tail=4096).decode(errors="replace")
+                    boundaries.update(
+                        ":".join(match)
+                        for match in re.findall(
+                            r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+)", text
+                        )
+                    )
+                    print(safe_diagnostics(text))
+            evidence["native_boundary_failure_counts"] = dict(boundaries)
         if process is not None:
             with suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGTERM)
