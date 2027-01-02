@@ -8,6 +8,32 @@ from urllib.parse import urlsplit
 import httpx
 
 
+def denied_headers(root, headers, body_length, mime, extra):
+    """Prove transport rejection before delivering a declared request body."""
+    target = urlsplit(root)
+    values = {
+        "Host": target.netloc,
+        **headers,
+        "Content-Type": mime,
+        "Content-Length": str(body_length),
+        "Expect": "100-continue",
+        "Connection": "close",
+        **extra,
+    }
+    raw = "POST /hub/api/workspaces HTTP/1.1\r\n"
+    raw += "".join(f"{key}: {value}\r\n" for key, value in values.items()) + "\r\n"
+    with socket.create_connection((target.hostname, target.port), timeout=5) as connection:
+        connection.sendall(raw.encode())
+        reply = b""
+        while b"\r\n\r\n" not in reply:
+            part = connection.recv(1024)
+            assert part and len(reply) + len(part) <= 16384
+            reply += part
+    code = int(reply.split(b" ", 2)[1])
+    assert code in {400, 413, 415}, code
+    return code
+
+
 def qualify(fixture, config, token, *, backend_host):
     username = fixture["workspace_users"]["alice"].username
     roots = {
@@ -29,9 +55,14 @@ def qualify(fixture, config, token, *, backend_host):
             }
             statuses = {}
             for name, (body, mime, extra) in cases.items():
-                reply = client.post(endpoint, content=body, headers={"Content-Type": mime} | extra)
-                assert reply.status_code in {400, 413, 415}, (label, name, reply.status_code)
-                statuses[name] = reply.status_code
+                if name in {"oversized", "wrong_media", "compressed"}:
+                    statuses[name] = denied_headers(root, headers, len(body), mime, extra)
+                else:
+                    reply = client.post(
+                        endpoint, content=body, headers={"Content-Type": mime} | extra
+                    )
+                    assert reply.status_code == 400, (label, name, reply.status_code)
+                    statuses[name] = reply.status_code
             assert client.get(endpoint).status_code == 200
             results[label] = statuses
 

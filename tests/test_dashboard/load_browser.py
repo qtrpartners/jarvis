@@ -32,8 +32,38 @@ def readiness_network(page):
             return "asset"
         return route_kind(url)
 
-    def response(value):
+    async def response(value):
         note(f"response:{kind(value.url)}:{value.status}")
+        if value.status == 403:
+            request = value.request
+            mode = request.headers.get("sec-fetch-mode", "unspecified")
+            mode = mode if mode in {"cors", "no-cors", "navigate", "websocket"} else "other"
+            site = request.headers.get("sec-fetch-site", "unspecified")
+            site = site if site in {"same-origin", "same-site", "cross-site", "none"} else "other"
+            origin = urlsplit(value.url)
+            current = urlsplit(page.url)
+            same = (origin.scheme, origin.netloc) == (current.scheme, current.netloc)
+            note(f"denial_request:{mode}:{site}:same_origin={same}")
+            try:
+                length = value.headers.get("content-length", "")
+                if not length.isdecimal() or int(length) > 4096:
+                    note("denial_reason:unbounded_body")
+                    return
+                raw = await value.body()
+                markers = {
+                    "permission": b"Dashboard permission",
+                    "route": b"Dashboard route denied",
+                    "host": b"Dashboard host denied",
+                    "origin": b"Dashboard origin denied",
+                    "xsrf": b"_xsrf",
+                    "host_allowlist": b"is not allowed",
+                    "unauthenticated": b"requires authentication",
+                    "forbidden": b"Forbidden",
+                }
+                reason = next((key for key, marker in markers.items() if marker in raw), "other")
+                note("denial_reason:" + reason)
+            except Exception:
+                note("denial_reason:unavailable")
 
     def failed(request):
         note(f"failed:{kind(request.url)}:{network_failure_code(request.failure)}")

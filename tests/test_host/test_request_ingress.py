@@ -274,6 +274,24 @@ async def fault_suite(address, events):
     assert events["mutated"] == before["mutated"]
     events["allowed"] = True
     assert status(await exchange(address, request())) == 200
+    from tests.test_workspaces.ingress_qualification import denied_headers
+
+    before = events.copy()
+    for size, mime, extra in (
+        (8193, "application/json", {}),
+        (2, "application/x-www-form-urlencoded", {}),
+        (2, "application/json", {"Content-Encoding": "gzip"}),
+    ):
+        code = await asyncio.to_thread(
+            denied_headers,
+            f"http://{address[0]}:{address[1]}",
+            {"Authorization": "Bearer synthetic-owned-fixture"},
+            size,
+            mime,
+            extra,
+        )
+        assert code in {400, 413, 415}
+    assert events == before, "header rejection delivered a body to the backend"
 
 
 def test_real_direct_backend_faults_and_permission_recovery():
