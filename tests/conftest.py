@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,11 @@ import pytest
 @pytest.fixture(autouse=True)
 def isolated_registry_workers(monkeypatch):
     """Each synthetic Hub owns fresh worker, identity and rate-limit state."""
+    # Independently frozen services (such as tracking) do not install the Hub's
+    # optional Tornado dependency and never use its worker state.
+    if find_spec("tornado") is None:
+        yield
+        return
     from jobs.common.workspaces import execution, work_limits
 
     monkeypatch.setattr(execution, "POOLS", {})

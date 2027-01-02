@@ -42,8 +42,11 @@ def free_port():
         return sock.getsockname()[1]
 
 
-@pytest.mark.parametrize("fault", ["invalid", "slow", "tls"])
+@pytest.mark.parametrize("fault", ["invalid", "slow", "tls", "client"])
 def test_actual_maintained_proxy_bounds_before_an_unrestricted_backend(tmp_path, fault):
+    if fault == "client":
+        pytest.importorskip("dockerspawner")
+        pytest.importorskip("oauthenticator")
     node, cli = dependencies()
     adapter = Path("jobs/common/workspaces/proxy.cjs").resolve()
     port, api = free_port(), free_port()
@@ -106,6 +109,34 @@ def test_actual_maintained_proxy_bounds_before_an_unrestricted_backend(tmp_path,
                         await fault_suite(address, events)
                     elif fault == "slow":
                         await slow_suite(address, events)
+                    elif fault == "client":
+                        from jupyterhub.httpclient import JupyterHubHTTPClient
+
+                        from jobs.common.workspaces.hub import JSONHTTPProxy
+
+                        proxy = JSONHTTPProxy(
+                            api_url=f"http://127.0.0.1:{api}",
+                            auth_token="synthetic-owned-proxy-token",
+                        )
+                        try:
+                            await proxy.add_route(
+                                "/bounded-test/",
+                                f"http://{backend[0]}:{backend[1]}",
+                                {"user": "alice"},
+                            )
+                            routes = await proxy.get_all_routes()
+                            assert routes["/bounded-test/"]["data"]["user"] == "alice"
+                            await proxy.delete_route("/bounded-test/")
+                            assert "/bounded-test/" not in await proxy.get_all_routes()
+                            # The same endpoint still rejects an undeclared type
+                            # before its maintained JSON parser.
+                            raw = request().replace(
+                                b"/hub/api/workspaces", b"/api/routes/type-test"
+                            )
+                            raw = raw.replace(b"Content-Type: application/json\r\n", b"")
+                            assert status(await exchange(("127.0.0.1", api), raw)) == 415
+                        finally:
+                            await JupyterHubHTTPClient.loop_instance().close()
                     else:
                         await stalled_tls(address)
                         raw = request(b"").replace(b"Content-Length: 0", b"Content-Length: 8193")

@@ -10,11 +10,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+from aiohttp.payload import JsonPayload, StringPayload
 from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
 from jupyterhub.handlers.base import PrefixRedirectHandler
+from jupyterhub.proxy import ConfigurableHTTPProxy
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
@@ -30,6 +32,17 @@ from jobs.common.workspaces.models import HubConfig, WorkspaceError
 from jobs.common.workspaces.store import policy_hash
 
 BROKER: Broker | None = None
+
+
+class JSONHTTPProxy(ConfigurableHTTPProxy):
+    """Declare the maintained client's JSON before strict proxy receipt checks."""
+
+    async def api_request(self, path, method="GET", body=None):
+        if isinstance(body, dict):
+            body = JsonPayload(body)
+        elif isinstance(body, str):
+            body = StringPayload(body, content_type="application/json")
+        return await super().api_request(path, method=method, body=body)
 
 
 def broker() -> Broker:
@@ -465,6 +478,7 @@ def configure(c, config: HubConfig, env=None):
     c.JupyterHub.allow_named_servers = False
     c.JupyterHub.cleanup_servers = False
     c.JupyterHub.cookie_secret_file = str(config.root / "hub-cookie-secret")
+    c.JupyterHub.proxy_class = JSONHTTPProxy
     c.ConfigurableHTTPProxy.pid_file = str(config.root / "proxy.pid")
     c.ConfigurableHTTPProxy.command = [
         "node",

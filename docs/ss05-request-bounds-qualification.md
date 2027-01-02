@@ -24,7 +24,9 @@ including chunked senders whose length is unknown at admission.
 The owned Node adapter wraps the lockfile-pinned configurable-http-proxy 5.4.0
 CLI. It retains maintained routing, Host, TLS, authenticated route API and
 WebSocket handling. Both public and administrative HTTP servers receive parser,
-connection and receipt limits. Byte counting does not start the request stream
+connection and receipt limits. The owned Hub proxy client supplies an explicit
+JSON payload type while retaining maintained API authentication, semaphore,
+retry and route operations. Byte counting does not start the request stream
 before the maintained async router is ready, and does not forward an over-limit
 chunk. Header count is rejected explicitly rather than silently truncated.
 
@@ -167,18 +169,20 @@ restore state retain their existing reconciliation/incident procedures.
 ## Qualification and acceptance
 
 [Controlled local evidence](evidence/research/ss05-request-bounds-2027-01-02/local.json)
-binds all 66 final fault cases to exact source/test/schema/lock hashes on Python
+binds all 67 final fault cases to exact source/test/schema/lock hashes on Python
 3.12.14, Tornado 6.6.1, JupyterHub 6.3.0, Node 24.11.0, CHP 5.4.0 and disposable
 PostgreSQL 16.16, with no skipped cells. In that run the 300 ms native pair took
-307 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
-6.3 ms and real PostgreSQL heartbeat p95 was 7.0 ms. These are single synthetic
+306 ms with event-loop heartbeat p95 5.7 ms; slow-sender maximum heartbeat was
+5.7 ms and real PostgreSQL heartbeat p95 was 7.9 ms. These are single synthetic
 observations, not production tail-latency claims. Native authority projection
 retained two owned connections for two concurrent status requests.
 
 The local gate exercises real HTTP/HTTPS sockets, the actual maintained proxy
 against an independently unrestricted backend, real PostgreSQL native authority,
 real threads and the maintained PAM callback contract with a controlled service
-double. It covers exact byte boundaries, Unicode/chunked overflow, malformed and
+double. The maintained Hub client creates, reads and deletes a route against the
+strict proxy API; undeclared payload types remain denied. It covers exact byte
+boundaries, Unicode/chunked overflow, malformed and
 non-object JSON, wrong media/compression, oversized/duplicate headers, URI bounds,
 stalled and slow-drip receipts, TLS handshake stalls, buffer exhaustion/recovery,
 scoped admission/rate/cardinality bounds, fair bursts, cancellation/quarantine,
