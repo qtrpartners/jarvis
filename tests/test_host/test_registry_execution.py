@@ -105,23 +105,72 @@ def test_abandoned_request_holds_capacity_until_actual_worker_exit_and_discards_
     asyncio.run(run())
 
 
-def test_expired_queued_operation_never_starts_a_late_mutation():
+@pytest.mark.parametrize("mode", ["cancel", "timeout"])
+def test_expired_queued_operation_never_starts_a_late_mutation(mode):
     async def run():
-        pool = execution.Workers(1, 0.05, "queued-test")
+        pool = execution.Workers(1, 2, "queued-test", queue=1)
         release = threading.Event()
-        # Delay the executor thread itself before its admitted task starts.
-        blocker = pool.executor.submit(release.wait, 1)
+        entered = threading.Event()
+
+        def slow():
+            entered.set()
+            assert release.wait(1)
+
+        blocker = asyncio.create_task(pool.run(slow))
         calls = []
         try:
-            with pytest.raises(execution.Unavailable):
-                await pool.run(lambda: calls.append("mutation"))
-            assert pool.snapshot()["admitted"] == pool.snapshot()["queued"] == 1
+            await until(entered.is_set)
+            task = asyncio.create_task(pool.run(lambda: calls.append("mutation"), timeout=0.05))
+            await until(lambda: pool.snapshot()["queued"] == 1)
+            if mode == "cancel":
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            else:
+                with pytest.raises(execution.Unavailable):
+                    await task
+            assert pool.snapshot()["admitted"] == 2
+            assert pool.snapshot()["queued"] == 1
+            with pytest.raises(execution.Busy):
+                await pool.run(lambda: calls.append("overflow"))
             release.set()
             await until(lambda: pool.snapshot()["admitted"] == 0)
             assert calls == []
+            assert await pool.run(lambda: "recovered") == "recovered"
         finally:
             release.set()
-            blocker.result(timeout=1)
+            await blocker
+            pool.close()
+
+    asyncio.run(run())
+
+
+def test_browser_authorization_burst_has_a_finite_queue_and_fixed_threads():
+    async def run():
+        pool = execution.Workers(4, 2, "browser-burst-test", queue=16)
+        release = threading.Event()
+        owners = set()
+
+        def native():
+            with pool.lock:
+                owners.add(threading.get_ident())
+            assert release.wait(1)
+            return "authorized"
+
+        tasks = [asyncio.create_task(pool.run(native)) for _ in range(20)]
+        try:
+            await until(lambda: pool.snapshot()["admitted"] == 20)
+            await until(lambda: pool.snapshot()["running"] == 4)
+            assert pool.snapshot()["queued"] == 16
+            with pytest.raises(execution.Busy):
+                await pool.run(lambda: "overflow")
+            release.set()
+            assert await asyncio.gather(*tasks) == ["authorized"] * 20
+            assert len(owners) == 4
+            assert pool.snapshot()["admitted"] == 0
+        finally:
+            release.set()
+            await asyncio.gather(*tasks, return_exceptions=True)
             pool.close()
 
     asyncio.run(run())

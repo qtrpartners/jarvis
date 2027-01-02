@@ -139,6 +139,7 @@ class HubConfig(Model):
     collaboration: bool = False
     dashboards: bool = False
     registry_workers: int = Field(default=4, ge=1, le=16)
+    registry_queue_limit: int = Field(default=16, ge=0, le=64)
     registry_control_workers: int = Field(default=2, ge=1, le=4)
     registry_lifecycle_workers: int = Field(default=4, ge=1, le=8)
     registry_timeout_seconds: float = Field(default=5, ge=0.1, le=30)

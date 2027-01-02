@@ -32,6 +32,30 @@ def hub_runtime():
     return hub
 
 
+def test_disabled_controller_denies_workspace_handler_and_recovers(workspace, monkeypatch):
+    from tornado.web import HTTPError
+
+    hub = hub_runtime()
+    f = workspace
+    monkeypatch.setattr(hub, "BROKER", service(f))
+    outputs = []
+    handler = SimpleNamespace(
+        actor=lambda: "alice", get_argument=lambda *_: "0", finish=outputs.append
+    )
+    f["owner"].execute("UPDATE workspace_controller SET enabled=FALSE")
+    f["owner"].commit()
+    try:
+        with pytest.raises(HTTPError) as error:
+            asyncio.run(hub.WorkspaceHandler.get.__wrapped__(handler))
+        assert error.value.status_code == 403
+        assert outputs == []
+    finally:
+        f["owner"].execute("UPDATE workspace_controller SET enabled=TRUE")
+        f["owner"].commit()
+    asyncio.run(hub.WorkspaceHandler.get.__wrapped__(handler))
+    assert outputs[0]["username"] == "alice"
+
+
 def test_native_handler_reads_overlap_and_own_every_connection_off_loop(
     workspace, monkeypatch, record_property
 ):

@@ -262,7 +262,10 @@ class WorkspaceHandler(APIHandler):
     @needs_scope("read:users", post_filter=True)
     async def get(self):
         actor = self.actor()
-        user, p, sessions, latest = await run(operations.workspace_details, broker(), actor)
+        try:
+            user, p, sessions, latest = await run(operations.workspace_details, broker(), actor)
+        except (WorkspaceError, psycopg.Error):
+            raise web.HTTPError(403) from None
         if self.actor() != actor:
             raise web.HTTPError(403)
         result = {

@@ -46,17 +46,21 @@ continue to apply, including supported libpq and noninteractive authentication.
 
 | Lane | Default admitted operations / threads | Default caller/native budget | Configuration ceilings |
 |---|---:|---:|---|
-| Authority reads and authentication | 4 | 5 seconds | `registry_workers`: 1–16; `registry_timeout_seconds`: 0.1–30 |
+| Authority reads and authentication | 20 / 4 | 5 seconds | `registry_workers`: 1–16; `registry_queue_limit`: 0–64; `registry_timeout_seconds`: 0.1–30 |
 | Control: revoke, cancellation, stop/cleanup | 2 | 30 seconds | `registry_control_workers`: 1–4; `registry_mutation_timeout_seconds`: 1–120 |
 | Lifecycle: preparation, checkpoint, restore, release work | 4 | 120 seconds | `registry_lifecycle_workers`: 1–8; `registry_lifecycle_timeout_seconds`: 5–3600 |
 
 All fields are optional in `HubConfig`; old configurations retain these bounded
 defaults. The published [Hub schema](../schemas/workspace-hub.v1.json) matches the
-strict runtime model. Limits apply per Hub process. There are at most ten admitted
-operations by default and 28 at the configuration ceilings. The underlying
-executor can momentarily hold admitted work while a thread is scheduled, but its
-total queued/running work cannot exceed the lane's admission count. Saturation
-fails immediately with 503; there is no unbounded waiter/submission queue.
+strict runtime model. Limits apply per Hub process. There are at most ten worker
+threads and 26 admitted operations by default, and 28 threads / 92 admitted
+operations at the configuration ceilings. Authority permits sixteen waiting
+operations to absorb browser authorization bursts. Control and lifecycle have no
+additional waiting capacity. The absolute deadline starts at admission, including
+queue time; cancelled or expired queued operations never execute their callback.
+The executor's total queued/running work cannot exceed its lane's admission count.
+Admission overflow fails immediately with 503; there is no unbounded waiter or
+submission queue. Setting `registry_queue_limit` to zero disables burst waiting.
 Control admission remains separate from slow authority reads. Actual database
 locks, upstream SDK capacity and transport health can still reject or delay a
 control operation within its bound; this is not a per-principal fairness claim.
@@ -117,10 +121,10 @@ TEAM-001 PRs were surveyed; their route-wiring changes are independent of these
 existing Hub handler bodies. No production host/source account was accessed.
 
 [Controlled local observations](evidence/research/es04-bounded-registry-2027-01-01/local.json)
-retain exact runtime/test/lock hashes and all 36 passed final fault cases on
+retain exact runtime/test/lock hashes and all 39 passed final fault cases on
 PostgreSQL 16.16, with no skipped cells. In this run, two 300 ms worker operations
 completed together in 306 ms while heartbeat p95 was 5.7 ms. Real PostgreSQL
-authority stalls retained heartbeat p95 of 6.6 ms and used exactly two native
+authority stalls retained heartbeat p95 of 7.2 ms and used exactly two native
 connections for two status requests, each created/used/closed on its own thread.
 The warm real-ORM projection used 14 SELECTs for both 20 and 40 rooms, including
 maintained ORM health/eager-loading work; it did not grow per room. These are
@@ -130,6 +134,9 @@ synthetic observations, not production speedup or latency-distribution claims.
   heartbeat measurements; fixed admission/queue bounds; cancellation and late
   values; queued-expiry mutation rejection; native cancellation; unresolved
   cleanup quarantine; context/pool isolation and independent control admission.
+  A twenty-request authorization burst uses four threads and sixteen queue slots;
+  the twenty-first request is rejected. Both cancelled and expired queued work
+  retain their slot until drained and cannot start a late mutation.
   Existing host CI repeats this on both Linux architectures, both macOS hosts and
   Windows. A 300 ms native stall must leave heartbeat p95 below 150 ms and maximum
   below 250 ms; these are synthetic regression ceilings, not production targets.

@@ -373,6 +373,13 @@
       "title": "Registry Workers",
       "type": "integer"
     },
+    "registry_queue_limit": {
+      "default": 16,
+      "maximum": 64,
+      "minimum": 0,
+      "title": "Registry Queue Limit",
+      "type": "integer"
+    },
     "registry_control_workers": {
       "default": 2,
       "maximum": 4,
