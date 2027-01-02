@@ -182,3 +182,12 @@ def test_concurrent_human_issuance_cannot_exceed_the_active_grant_bound(agents):
     assert f["owner"].execute(
         "SELECT count(*) FROM agent_grant WHERE NOT revoked AND expires_at>clock_timestamp()"
     ).fetchone() == (4,)
+
+
+@pytest.mark.parametrize("workspace", ["full_inventory"], indirect=True)
+def test_inspection_accepts_bounded_full_runtime_profile_inventory(agents):
+    f = agents
+    token, _, grant = connect(f)
+    assert len(grant.binding.model_dump_json().encode()) > 8000
+    assert grant.binding.profile == f["workspace_policy"].profile
+    assert f["service"].context(token).grant.binding == grant.binding

@@ -64,6 +64,8 @@ def workspace(publication, tmp_path, request):
         ),
     )
     inventory = {"numpy": "fixture", "polars": "fixture", "pyarrow": "fixture"}
+    if getattr(request, "param", None) == "full_inventory":
+        inventory.update({f"synthetic_package_{i:04d}": "0.0.0" for i in range(500)})
     policy = WorkspacePolicy.model_validate(
         {
             "id": "workspace_v1",

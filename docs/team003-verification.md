@@ -148,3 +148,12 @@ capabilities remain the original three; later editing code is in a separate bran
 Current-head hosted checks must rerun. A prior Chromium prototype timed out before
 its slider appeared; other prototype browsers passed, and no timeout was changed.
 No review or operating acceptance is inferred from these component results.
+
+The review also measured 10,427 serialized bytes in the cached runtime profile
+inventory (376 entries), already larger than the original 8 KB grant binding
+limit. A freshly provisioned synthetic full-inventory test reproduced issuance
+failure without changing an immutable user binding. The native binding ceiling is
+now 64 KB; the same bounded test passes. Private credential files and HTTP replies
+keep their independent existing limits. Existing installations receive the same
+constraint upgrade with the separately delivered editing migration; no real
+research or model endpoint was accessed by this metadata-size check.
