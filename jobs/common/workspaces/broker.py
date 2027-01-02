@@ -53,8 +53,10 @@ class Broker:
                 (self.config.hub, self.config.auth_issuer, subject),
             ).fetchone()
             registry.db.commit()
-        if row and self.allowed(row[0]):
-            return row[0]
+            if row:
+                user, _ = registry.user(row[0])
+                if (user.subject, user.issuer) == (subject, self.config.auth_issuer):
+                    return row[0]
         raise WorkspaceError("unregistered authentication subject")
 
     def image(self, policy):

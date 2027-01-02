@@ -45,7 +45,11 @@ def reopening(monkeypatch):
         return {"account": "app"}
 
     monkeypatch.setattr(hub, "synchronize", synchronize)
-    monkeypatch.setattr(hub, "viewer", lambda *_: "app")
+
+    async def viewer(*_):
+        return "app"
+
+    monkeypatch.setattr(hub, "viewer", viewer)
     monkeypatch.setattr(hub, "authorize_native", native)
 
     class Handler:
@@ -208,7 +212,7 @@ def test_foreign_session_binding_cannot_route_or_stop_another_account(reopening,
 def test_revocation_during_cleanup_prevents_replacement(reopening, monkeypatch):
     handler, bot, calls, _ = reopening
 
-    def viewer(*_):
+    async def viewer(*_):
         if bot.spawner.workspace_session is None:
             raise web.HTTPError(403)
         return "app"
@@ -337,7 +341,7 @@ def test_revocation_while_waiting_for_background_stop_cannot_start_viewer(reopen
     bot.spawner.pending = "stop"
     checks = []
 
-    def viewer(*_):
+    async def viewer(*_):
         checks.append(True)
         if len(checks) > 1:
             raise web.HTTPError(403)
@@ -601,7 +605,7 @@ def test_revocation_during_native_cleanup_wait_prevents_spawn(reopening, monkeyp
     native_claim(reopening)
     revoked = False
 
-    def viewer(*_):
+    async def viewer(*_):
         if revoked:
             raise web.HTTPError(403)
         return "app"

@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import Field, ValidationError, model_validator
 
+from jobs.common.data_access import deadline
 from jobs.common.data_access.incremental import StateStore
 from jobs.common.data_access.models import (
     AccessConfig,
@@ -300,7 +301,8 @@ class Governance:
             try:
                 yield evidence
             except Exception:
-                audit.append(self.policy, attempt, query, "failed", evidence)
+                with deadline.cleanup():
+                    audit.append(self.policy, attempt, query, "failed", evidence)
                 raise
             else:
                 audit.append(
@@ -311,7 +313,8 @@ class Governance:
                     evidence,
                 )
         finally:
-            audit.close()
+            with deadline.cleanup():
+                audit.close()
 
 
 def client(env: Mapping[str, str] | None = None):
