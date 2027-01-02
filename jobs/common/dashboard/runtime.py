@@ -60,7 +60,7 @@ def permission(event=None, query=None, *, client=None, deadline_at=None):
                 params={"session": claims["session_id"]},
                 headers={"Authorization": "token " + os.environ["JUPYTERHUB_API_TOKEN"]},
                 json={"event": event, "query": query} if event else None,
-                timeout=min(2, remaining),
+                timeout=min(5, remaining),
             )
             # Admission can reject a burst before authority runs. Retry only
             # that unavailable status, with the same idempotent event identity
