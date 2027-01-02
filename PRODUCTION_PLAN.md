@@ -1559,7 +1559,15 @@ and matching-index tests on SQLite and PostgreSQL 16/17; see the
 [qualification and rollback](docs/es01-ordering-qualification.md). It retains
 null/duplicate/checksum/permission contracts and older/custom-adapter fallback.
 The evidence covers synthetic query-stage behavior, not production deployment
-or completion of broader PERF-003/009, ES-02–07 or P12.
+or completion of broader PERF-003/009, ES-02 or ES-04–07 or P12.
+
+ES-03 source/local qualification implements one end-to-end database read deadline,
+including authority/credentials/connect/retries, query/fetch and bounded cleanup;
+see [qualification and rollback](docs/es03-read-deadline-qualification.md). Native
+driver waits and contained SDK/DNS workers preserve current grants and validation,
+with explicit unsupported driver/plugin limits and unresolved-cleanup failures.
+It supplies ES-05's deadline foundation; scoped SDK reuse, live provider
+qualification and production deployment retain their independent gates.
 
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
