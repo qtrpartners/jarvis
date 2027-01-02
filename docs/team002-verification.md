@@ -129,3 +129,22 @@ the TEAM-001 login/proxy/supported-client/full backup-restore qualification, and
 records/templates/sharing, copied exact revisions, permission/disclosure revocation
 between steps, uncertain-save retries and isolated study restore reconciliation.
 Named research, security/data and operations owners retain their acceptance roles.
+
+## Protected merge integration follow-up (2027-01-02)
+
+PR #203 is the combined TEAM-001/002 merge point; its dependency commits remain
+in history. Current-head managed load qualification exposed one
+`start_authority:ResearchError` with the fixture's data-unavailable indicator and
+Hub registry-busy errors. Cleanup completed; the failing viewer remained running.
+The previous route/timing corrections did not eliminate this admission burst.
+
+The runtime now retries only HTTP 503, at most three attempts within the original
+query/permission deadline, checking native permissions on every attempt. A denial,
+changed binding or expired budget still fails closed. Query-start/finish events use
+stable per-Hub/session/query/event identities and an atomic primary-key conflict
+check, so uncertain authorization responses cannot duplicate the logical audit
+event. This does not replay evaluation, cache permission or increase test budgets.
+The native event test repeats the exact event and then revokes the same viewer;
+that retry is denied. The runtime/operations/timing subset passed 31 checks;
+Ruff and targeted mypy passed. Full hosted current-head load qualification remains
+required before merge. No branch protection or load threshold was changed.
