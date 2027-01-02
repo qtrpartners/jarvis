@@ -1482,8 +1482,8 @@ one successful Linux build cannot close this mandatory full-completion gate.
 
 ### Phase 11 — Required integrated team research platform
 
-Status: required; TEAM-001 in progress; TEAM-002 implemented locally pending source
-review and deployed qualification (2027-01-02); TEAM-003 in progress;
+Status: required; TEAM-001/002 scoped source merged in PR #203 (2027-01-02),
+with deployed qualification pending; TEAM-003 in progress;
 TEAM-004–008 planned.
 The opt-in [project hub](docs/project-hub.md) adds native dataset/personal checkpoint
 discovery, own workspace state/checkpoint/notebook handoff and completed runs
@@ -1510,8 +1510,12 @@ approval, native version/permission checks, retained checkpoints/receipts and
 fenced recovery of uncertain writes. [Bounded kernel execution](docs/agent-kernel.md)
 adds separately approved exact code in one designated dedicated synthetic kernel,
 current source/authority checks, metadata-only receipts and owned cancellation.
-Durable-run submission and the Git/GitHub broker remain subsequent milestones;
-live model access and deployed acceptance are pending.
+[Durable-run submission](docs/agent-runs.md) adds exact approved requests, current
+input/disclosure checks, pinned explicit GCP profiles, non-replaying submission
+and human-only execution readback, qualified with synthetic provider fixtures.
+The Git/GitHub broker remains subsequent work; live model access and deployed
+acceptance are pending. TEAM-001/002 scoped source merged in PR #203 on 2027-01-02;
+their matching staging/client/full-environment qualification remains required.
 Originally added 2026-12-29. The platform/product maintainer
 coordinates the [team research delivery plan](docs/team-research-project-plan.md).
 Research owns findings/methodology; identity/security and data owners accept

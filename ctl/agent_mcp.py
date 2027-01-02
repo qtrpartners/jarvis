@@ -61,12 +61,27 @@ KERNEL_TOOLS = {
     ),
     "jarvis_kernel_receipt": ("Inspect a bounded kernel operation receipt.", AgentActionID),
 }
+RUN_TOOLS = {
+    "jarvis_propose_run": (
+        "Retain one exact owner-allowlisted durable research request for human approval.",
+        AgentActionPrepare,
+    ),
+    "jarvis_perform_run": (
+        "Submit one exactly human-approved durable run once; never retry an unknown submission.",
+        AgentActionID,
+    ),
+    "jarvis_run_receipt": (
+        "Inspect one durable submission receipt without provider replay.",
+        AgentActionID,
+    ),
+}
 CAPABILITIES = {
     "jarvis_context": "inspect.context",
     "jarvis_source": "inspect.source",
     "jarvis_evidence": "inspect.evidence",
     **{name: "source.write" for name in EDIT_TOOLS},
     **{name: "kernel.execute" for name in KERNEL_TOOLS},
+    **{name: "run.submit" for name in RUN_TOOLS},
 }
 
 
@@ -76,7 +91,7 @@ class Server:
         self.connection = self.client.connection
         self.tools = {
             name: spec
-            for name, spec in (TOOLS | EDIT_TOOLS | KERNEL_TOOLS).items()
+            for name, spec in (TOOLS | EDIT_TOOLS | KERNEL_TOOLS | RUN_TOOLS).items()
             if CAPABILITIES[name] in self.connection.grant.policy.capabilities
         }
         self.initialized = False
@@ -135,11 +150,17 @@ class Server:
                                 "jarvis_perform_edit",
                                 "jarvis_propose_kernel",
                                 "jarvis_perform_kernel",
+                                "jarvis_propose_run",
+                                "jarvis_perform_run",
                             },
                             "destructiveHint": name
-                            in {"jarvis_perform_edit", "jarvis_perform_kernel"},
+                            in {
+                                "jarvis_perform_edit",
+                                "jarvis_perform_kernel",
+                                "jarvis_perform_run",
+                            },
                             "idempotentHint": True,
-                            "openWorldHint": False,
+                            "openWorldHint": name in RUN_TOOLS,
                         },
                     }
                     for name, (description, model) in self.tools.items()
@@ -156,6 +177,7 @@ class Server:
                 expected_kind = {
                     "jarvis_propose_edit": "source.write",
                     "jarvis_propose_kernel": "kernel.execute",
+                    "jarvis_propose_run": "run.submit",
                 }.get(name)
                 if expected_kind is not None and arguments.data.kind != expected_kind:
                     raise ValueError("proposal differs from the selected capability")
@@ -165,11 +187,14 @@ class Server:
                     else self.client.source(source_path(arguments.path))
                     if name == "jarvis_source"
                     else self.client.propose(arguments)
-                    if name in {"jarvis_propose_edit", "jarvis_propose_kernel"}
+                    if name
+                    in {"jarvis_propose_edit", "jarvis_propose_kernel", "jarvis_propose_run"}
                     else self.client.perform(arguments.id)
-                    if name in {"jarvis_perform_edit", "jarvis_perform_kernel"}
+                    if name
+                    in {"jarvis_perform_edit", "jarvis_perform_kernel", "jarvis_perform_run"}
                     else self.client.receipt(arguments.id)
-                    if name in {"jarvis_edit_receipt", "jarvis_kernel_receipt"}
+                    if name
+                    in {"jarvis_edit_receipt", "jarvis_kernel_receipt", "jarvis_run_receipt"}
                     else self.client.evidence(arguments)
                 )
                 return {

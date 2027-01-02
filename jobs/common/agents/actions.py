@@ -13,6 +13,7 @@ from jobs.common.agents.action_models import (
     AgentActionView,
     AgentFileEdit,
     AgentKernelExecution,
+    AgentRunSubmission,
 )
 from jobs.common.agents.models import Policy, credential, source_path
 from jobs.common.agents.service import checked, policy_hash
@@ -34,6 +35,11 @@ class Actions:
     def validate(self, native, grant, user, data):
         binding, policy = grant.binding, grant.policy
         self.service._evidence(binding.human, binding.project, policy, user)
+        if isinstance(data, AgentRunSubmission):
+            from jobs.common.agents.runs import validate
+
+            validate(self.service, grant, user, data)
+            return
         files = self.service._files(native, binding.human, binding, policy)
         if isinstance(data, AgentKernelExecution):
             from jobs.common.agents.kernel import approved_code
@@ -301,5 +307,56 @@ class Actions:
                 native.call(
                     "SELECT agent_kernel_resolve(%s,%s,%s,%s,%s)",
                     (self.config.hub, actor, project, identifier, request.request_sha256),
+                ),
+            )
+
+    def resolve_run(self, actor, project, identifier, request):
+        from types import SimpleNamespace
+
+        from jobs.common.agents.action_models import AgentRunReconcile
+        from jobs.common.agents.runs import readback
+
+        request = AgentRunReconcile.model_validate(request)
+        viewed = self.human(actor, project, identifier)
+        if (
+            viewed.proposal is None
+            or viewed.receipt.kind != "run.submit"
+            or viewed.receipt.request_sha256 != request.request_sha256
+        ):
+            raise ProjectConflict("exact retained run proposal unavailable")
+        with self.service.registry() as native:
+            _, user = self.service.projects._project(native, actor, project)
+            row = native.call(
+                "SELECT jsonb_build_object('policy',policy,'sha256',policy_sha256) "
+                "FROM agent_action_human(%s,%s,%s,%s)",
+                (self.config.hub, actor, project, identifier),
+            )
+            policy = checked(Policy, row["policy"])
+            if policy_hash(policy) != row["sha256"]:
+                raise ProjectError("retained run policy integrity unavailable")
+            # Human reconciliation survives expiry/workspace replacement. It
+            # uses current native human rights, never an old agent credential.
+            scope = SimpleNamespace(
+                policy=policy,
+                binding=SimpleNamespace(
+                    environment=policy.environment,
+                    project=policy.project,
+                ),
+            )
+            details = readback(self.service, scope, user, viewed.proposal, request.execution)
+            self.service._evidence(actor, project, policy, user)
+            self.service.projects._project(native, actor, project)
+            return checked(
+                AgentActionReceipt,
+                native.call(
+                    "SELECT agent_run_resolve(%s,%s,%s,%s,%s,%s)",
+                    (
+                        self.config.hub,
+                        actor,
+                        project,
+                        identifier,
+                        request.request_sha256,
+                        Jsonb(details),
+                    ),
                 ),
             )

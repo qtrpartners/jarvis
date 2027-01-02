@@ -17,12 +17,16 @@ from tests.test_agents.test_actions import prepared
 pytestmark = pytest.mark.parametrize("derived_database", ["postgresql"], indirect=True)
 
 
-@pytest.mark.parametrize("mode", ["edit", "kernel"])
+@pytest.mark.parametrize("mode", ["edit", "kernel", "run"])
 def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
     agents, monkeypatch, tmp_path, mode
 ):
     f = agents
-    if mode == "kernel":
+    if mode == "run":
+        from tests.test_agents.test_runs import prepared_run
+
+        token, _, _, actions, effect, _, _ = prepared_run(f, monkeypatch, tmp_path, retain=False)
+    elif mode == "kernel":
         from tests.test_agents.test_kernel import prepared_kernel
 
         token, _, _, effect, actions = prepared_kernel(f)
@@ -54,7 +58,9 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
             monkeypatch.setenv("RP_WORKSPACE_URL", origin)
             monkeypatch.setenv("RP_WORKSPACE_TOKEN_FILE", str(human))
             arguments = (
-                [str(connection), "study.py", str(draft)]
+                [str(connection), "synthetic_approval", str(draft)]
+                if mode == "run"
+                else [str(connection), "study.py", str(draft)]
                 if mode == "kernel"
                 else [str(connection), "study.py", str(content), str(draft)]
             )
@@ -95,18 +101,20 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
                     },
                 )
                 assert initialized["result"]["serverInfo"]["version"] == (
-                    "1.2.0" if mode == "kernel" else "1.1.0"
+                    "1.3.0" if mode == "run" else "1.2.0" if mode == "kernel" else "1.1.0"
                 )
                 await message(None, "notifications/initialized", {})
                 tools = await message(2, "tools/list", {})
                 names = {t["name"] for t in tools["result"]["tools"]}
-                assert names == {
-                    "jarvis_context",
-                    "jarvis_source",
-                    "jarvis_propose_" + mode,
-                    "jarvis_perform_" + mode,
-                    "jarvis_" + mode + "_receipt",
-                }
+                assert names == (
+                    {
+                        "jarvis_context",
+                        "jarvis_propose_" + mode,
+                        "jarvis_perform_" + mode,
+                        "jarvis_" + mode + "_receipt",
+                    }
+                    | ({"jarvis_source"} if mode != "run" else set())
+                )
                 reply = await message(
                     3,
                     "tools/call",
@@ -131,8 +139,12 @@ def test_cli_and_stdio_share_stable_intent_but_agent_cannot_approve(
                 review = await cli("review-action", "test_project", request.id)
                 if mode == "edit":
                     assert review["proposal"]["data"]["content"] == content.read_text()
-                else:
+                elif mode == "kernel":
                     assert review["proposal"]["data"]["code"] == request.data.code
+                else:
+                    assert review["proposal"]["data"]["request"] == request.data.request.model_dump(
+                        mode="json"
+                    )
                 await cli(
                     "approve-action",
                     "test_project",

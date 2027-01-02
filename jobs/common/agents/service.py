@@ -59,7 +59,7 @@ class Service:
             with Registry(self.config, self.env) as native:
                 yield native
         except psycopg.Error as error:
-            if error.sqlstate == "40001":
+            if error.sqlstate in {"40001", "23505"}:
                 raise ProjectConflict("agent context changed") from None
             if error.sqlstate == "P0002":
                 raise ProjectUnavailable("agent context unavailable") from None
@@ -141,7 +141,13 @@ class Service:
         return grant, user
 
     def _evidence(self, actor, project, policy, user):
-        return EvidenceService(self.projects).evidence(actor, project, policy.evidence, user)
+        evidence = EvidenceService(self.projects).evidence(actor, project, policy.evidence, user)
+        if policy.runs:
+            from jobs.common.agents.runs import require_inputs
+
+            for approval in policy.runs:
+                require_inputs(self, user, approval.request)
+        return evidence
 
     @staticmethod
     def _files(native, actor, binding, policy):

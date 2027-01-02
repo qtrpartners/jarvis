@@ -39,6 +39,11 @@ class Executor:
         self.config, self.env = service.config, service.env
 
     def preflight(self, grant, kind):
+        if kind == "run.submit":
+            from jobs.common.agents.runs import configuration
+
+            configuration(self.env)
+            return
         if kind not in {"source.write", "kernel.execute"}:
             raise ValueError("unsupported source action")
         self.qualified()
@@ -78,6 +83,10 @@ class Executor:
             from jobs.common.agents.kernel import execute
 
             return execute(self.service, grant, user, proposal, guard, digest)
+        if proposal.data.kind == "run.submit":
+            from jobs.common.agents.runs import submit
+
+            return submit(self.service, grant, user, proposal, guard)
         started = False
         try:
             with self.service.registry() as native:

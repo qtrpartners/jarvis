@@ -6,9 +6,10 @@ from pydantic import Field, field_validator
 
 from jobs.common.data_access.models import Model, Name
 from jobs.common.projects.models import Digest
+from jobs.common.research.models import ResearchRequest
 
 ID = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
-ActionKind = Literal["source.write", "kernel.execute"]
+ActionKind = Literal["source.write", "kernel.execute", "run.submit"]
 
 
 class AgentFileEdit(Model):
@@ -41,7 +42,22 @@ class AgentKernelExecution(Model):
     seconds: int = Field(default=10, ge=1, le=15)
 
 
-ActionData = Annotated[AgentFileEdit | AgentKernelExecution, Field(discriminator="kind")]
+class AgentRunApproval(Model):
+    id: Name
+    profile: Name
+    profile_sha256: Digest
+    request: ResearchRequest
+
+
+class AgentRunSubmission(Model):
+    kind: Literal["run.submit"] = "run.submit"
+    approval: Name
+    request: ResearchRequest
+
+
+ActionData = Annotated[
+    AgentFileEdit | AgentKernelExecution | AgentRunSubmission, Field(discriminator="kind")
+]
 
 
 class AgentActionPrepare(Model):
@@ -98,3 +114,9 @@ class AgentActionReconcile(AgentActionApproval):
 
 class AgentKernelReconcile(AgentActionApproval):
     confirm_stopped_session: Literal[True]
+
+
+class AgentRunReconcile(AgentActionApproval):
+    execution: str = Field(
+        pattern=r"^projects/[a-z][a-z0-9-]{4,62}/locations/[a-z0-9-]{1,32}/jobs/[a-z][a-z0-9-]{0,62}/executions/[a-z][a-z0-9-]{0,62}$"
+    )

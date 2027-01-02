@@ -39,6 +39,7 @@ FUNCTIONS = (
     "agent_action_resolve",
     "agent_action_reject",
     "agent_kernel_resolve",
+    "agent_run_resolve",
 )
 
 
@@ -47,6 +48,7 @@ def install(db):
     db.execute(Path(__file__).with_name("schema.sql").read_text())
     editing(db)
     kernel(db)
+    runs(db)
 
 
 def editing(db):
@@ -65,6 +67,11 @@ def kernel(db):
     db.execute(Path(__file__).with_name("kernel.sql").read_text())
 
 
+def runs(db):
+    require_owner(db)
+    db.execute(Path(__file__).with_name("runs.sql").read_text())
+
+
 def controller(db, login):
     require_owner(db)
     if not db.execute(
@@ -77,7 +84,7 @@ def controller(db, login):
             "AND proname=%s",
             (name,),
         ).fetchall()
-        if name == "agent_kernel_resolve" and not rows:
+        if name in {"agent_kernel_resolve", "agent_run_resolve"} and not rows:
             continue  # Older inspection/editing installations remain supported.
         if len(rows) != 1:
             raise ProjectError("agent function unavailable")
@@ -104,10 +111,20 @@ def policy(db, value):
         value.model_dump(mode="json") if isinstance(value, Policy) else value
     )
     raw = canonical_json(policy_value(value))
-    if "kernel.execute" in value.capabilities and not db.execute(
-        "SELECT to_regprocedure('public.agent_kernel_resolve(text,text,text,text,text)')"
-    ).fetchone()[0]:
+    if (
+        "kernel.execute" in value.capabilities
+        and not db.execute(
+            "SELECT to_regprocedure('public.agent_kernel_resolve(text,text,text,text,text)')"
+        ).fetchone()[0]
+    ):
         raise ProjectError("owner kernel migration required")
+    if (
+        "run.submit" in value.capabilities
+        and not db.execute(
+            "SELECT to_regprocedure('public.agent_run_resolve(text,text,text,text,text,jsonb)')"
+        ).fetchone()[0]
+    ):
+        raise ProjectError("owner run migration required")
     if len(raw) > 64000:
         raise ProjectError("agent policy exceeds its byte bound")
     existing = db.execute(
@@ -181,6 +198,7 @@ def main(argv=None):
     commands.add_parser("install")
     commands.add_parser("editing")
     commands.add_parser("kernel")
+    commands.add_parser("runs")
     commands.add_parser("controller").add_argument("login")
     initialize_parser = commands.add_parser("initialize")
     initialize_parser.add_argument("--hub", required=True)
@@ -207,6 +225,8 @@ def main(argv=None):
             editing(db)
         elif args.action == "kernel":
             kernel(db)
+        elif args.action == "runs":
+            runs(db)
         elif args.action == "controller":
             controller(db, args.login)
         elif args.action == "initialize":
