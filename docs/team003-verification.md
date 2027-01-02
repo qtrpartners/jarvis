@@ -137,3 +137,14 @@ The next coding slice is revision-checked notebook/file editing with exact retai
 human approval and reconciliation of uncertain effects. Kernel execution, bounded
 durable-run submission and the scoped repository/draft-PR broker follow, each with
 native permissions, retention, operation identity and concrete backend qualification.
+
+
+## Current-parent integration follow-up (2027-01-02)
+
+The inspection branch now includes TEAM-001/002 parent `f54b0b0`, which bounds
+fresh dashboard authority retries on HTTP 503 and gives query-audit events stable
+identities. Its native runtime/operations/timing subset passed 31 checks. Inspection
+capabilities remain the original three; later editing code is in a separate branch.
+Current-head hosted checks must rerun. A prior Chromium prototype timed out before
+its slider appeared; other prototype browsers passed, and no timeout was changed.
+No review or operating acceptance is inferred from these component results.
