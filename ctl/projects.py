@@ -12,7 +12,7 @@ from pydantic import TypeAdapter
 
 from ctl.workspace import request
 from jobs.common.data_access.models import Name
-from jobs.common.projects.models import Digest, Kind, ObjectID, Search
+from jobs.common.projects.models import Digest, Kind, ObjectID, ReportFormat, Search
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
@@ -64,3 +64,31 @@ def schema():
     from jobs.common.projects.schema import contract
 
     typer.echo(json.dumps(contract(), sort_keys=True))
+
+
+@app.command("open-report")
+def open_report(
+    project: str,
+    identifier: str,
+    version: str,
+    format: ReportFormat = "html",
+    no_browser: bool = False,
+):
+    TypeAdapter(ObjectID).validate_python(identifier)
+    TypeAdapter(Digest).validate_python(version)
+    endpoint = path(project) + "/objects/report/" + quote(identifier, safe="")
+    request("GET", endpoint + "?" + urlencode({"version": version}))
+    url = (
+        os.environ["RP_WORKSPACE_URL"].rstrip("/")
+        + "/hub/"
+        + path(project)
+        + "/reports/"
+        + quote(identifier, safe="")
+        + "/"
+        + format
+        + "?"
+        + urlencode({"version": version})
+    )
+    if not no_browser:
+        webbrowser.open(url)
+    typer.echo(json.dumps({"url": url}, sort_keys=True))

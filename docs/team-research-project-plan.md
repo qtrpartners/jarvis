@@ -3,7 +3,10 @@
 Status: required; TEAM-001 started 2027-01-01, TEAM-002–008 remain planned.
 The [first project-hub slice](project-hub.md) adds an opt-in persisted project
 registry, authenticated read-only Hub/API, native dataset/personal checkpoint
-search and CLI. TEAM-001 remains in progress; wider adapters and production
+search and CLI. The [run/report extension](team001-run-report-verification.md)
+adds completed runs represented by retained published reports, exact related
+references and verified HTML/PDF opening with native publication rights.
+TEAM-001 remains in progress; wider adapters and production
 qualification are still required. The original plan was added 2026-12-29.
 Authority: P11 / TEAM-001–008 and section 12 items 20–27 of the
 [production plan](../PRODUCTION_PLAN.md), mapped in the
@@ -109,7 +112,7 @@ they are not observed durations or committed dates.
 
 | ID / technical prerequisites | Accountable owner and deliverable | Hours |
 |---|---|---:|
-| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: project registry, permission-aware project hub and cross-object search; published API schemas and supported client contract. First slice: native dataset/personal checkpoint references; broader adapters and rollout remain. | 100–160 |
+| TEAM-001 / existing P8 object/identity APIs; P9 environment/run contract for editor launch | In progress — platform/product: project registry, permission-aware hub/API/CLI, dataset/personal checkpoint references and completed runs through reviewed publications with exact HTML/PDF opening. Remaining: general run history, workspace/dashboard/document/repository adapters, cross-Hub/setup integration and rollout/restore qualification. | 100–160 |
 | TEAM-002 / TEAM-001 project/reference contract, REX-005 provenance/retention | Research/platform: versioned question/hypothesis/protocol/findings/decision records, configurable fields and lifecycle templates for optional use | 60–100 |
 | TEAM-003 / TEAM-001 context; REX-006 identity, P9 run/editor contracts | Agent/workspace + security: supported harness connection, notebook/file/execution adapters, scoped Git/GitHub broker and one qualified reference harness; study records are optional context | 120–200 |
 | TEAM-004 / TEAM-001 object references and existing artifact APIs | Research/product: optional version-bound comments, annotations, mentions, review requests and resolution on artifacts; no study record required | 60–100 |

@@ -1,20 +1,30 @@
-# Project discovery: TEAM-001 first slice
+# Project discovery and reviewed reports: TEAM-001
 
 This opt-in Hub feature lists the current user's registered project, searches
-authorized dataset and personal source-checkpoint references, and opens their
-exact metadata versions. It uses the existing individually authenticated Hub and
+authorized dataset, personal source-checkpoint and reviewed run/report references,
+and opens exact metadata versions and immutable report HTML/PDF. It uses the
+existing individually authenticated Hub and
 governed PostgreSQL authority. No separate service or search index is needed.
 The first implementation serves the Hub's existing project/environment scope;
-cross-Hub aggregation and run/report/dashboard/document adapters remain planned.
+cross-Hub aggregation, general run history, workspace/dashboard/document/repository
+adapters and production qualification remain planned.
 
 ## Researcher use
 
 Once an operator enables the feature, sign in to the existing Hub and open
 `/hub/projects`. Select a project, search its available references and select a
-reference to see its identity, exact version and retained/registered state.
-This page inspects metadata; use the existing governed data client or workspace
-recovery workflow to read data or recover source. A project grant does not grant
-access to another user's checkpoints or to datasets.
+reference to see its identity, exact version and state. Search a completed run ID
+or report title, open the run and follow its related exact report. The report page
+provides **Open HTML report** and **Open PDF report** links.
+Use the existing governed data client or workspace recovery workflow to read
+datasets or recover source. A project grant supplies no dataset, peer checkpoint
+or publication access.
+
+This adapter discovers completed runs through their retained published reports.
+It excludes unpublished runs, report drafts and arbitrary run-manifest URLs.
+Search/open uses the individual's existing native publication read rights. Native
+`read_published`/operator capabilities retain their approved disclosure semantics;
+project membership does not replace them or grant raw dataset access.
 
 The portable installed CLI exposes the same read-only contract. Configure its
 existing explicit `RP_WORKSPACE_URL` origin and private
@@ -31,6 +41,11 @@ ctl projects show example_research
 ctl projects search example_research prices --limit 20
 ctl projects inspect example_research dataset prices EXACT_VERSION_FROM_SEARCH
 ctl projects open example_research --no-browser
+ctl projects search example_research COMPLETED_RUN_ID
+ctl projects inspect example_research run COMPLETED_RUN_ID EXACT_BUNDLE_VERSION
+ctl projects inspect example_research report PUBLICATION_ID EXACT_BUNDLE_VERSION
+ctl projects open-report example_research PUBLICATION_ID EXACT_BUNDLE_VERSION --format html
+ctl projects open-report example_research PUBLICATION_ID EXACT_BUNDLE_VERSION --format pdf --no-browser
 ctl projects schema
 ```
 
@@ -43,12 +58,23 @@ published [OpenAPI 3.1 contract](../config/projects/api.v1.json):
 | Current project's visible metadata | `GET /hub/api/projects` |
 | Project and bounded reference search | `GET /hub/api/projects/{project}?q=QUERY&limit=50` |
 | Exact authorized reference | `GET /hub/api/projects/{project}/objects/{kind}/{identifier}?version=DIGEST` |
+| Exact verified report bytes | `GET /hub/api/projects/{project}/reports/{identifier}/{format}?version=DIGEST`, format `html` or `pdf` |
+
+The contract revision is 1.1.0; kinds are `dataset`, `checkpoint`, `run` and
+`report`. Object responses include current authorized `related` references. Use a
+matching Jarvis client/schema for these additions. Browser report URLs use the
+same path under `/hub/projects` and authenticate through the existing Hub session.
+`open-report` authorizes the exact reference before printing/opening its
+credential-free URL; the browser request rechecks access independently.
 
 Search uses a literal case-insensitive substring, at most 200 characters and
 1–100 results. A truncated response asks the user to refine the search; no total
 count of hidden objects is returned. Discovery supports at most 256 configured
-datasets and scans at most 101 matching personal checkpoint references. Exact
-checkpoint lookup filters by identifier before this window. Invalid requests
+datasets and scans at most 101 matching personal checkpoint references and 101
+authorized report publications. Each publication supplies its report and the run
+represented by that exact bundle; duplicate identical run references are combined.
+Report search matches title or completed run ID. Exact checkpoint/run/report lookup
+filters by identifier and requested version before its result window. Invalid requests
 return 400, scope denial 403, absent/denied/changed references 404, worker
 overload 429 and unavailable authority 503. No stale permission fallback is used.
 
@@ -56,8 +82,18 @@ Dataset reference versions bind the registered mapping hash and the current
 native governance Rule digest, including owner approval revision and grants.
 Full-mapping query metadata rights and valid classification/purpose are required.
 A changed mapping, approval or grant can invalidate an old link. Checkpoint
-versions are the retained immutable payload SHA-256. Checkpoint payloads, dataset
-rows, credentials and source endpoints are never returned by these endpoints.
+versions are the retained immutable payload SHA-256. Run and report versions are
+the native publication bundle SHA-256: the run reference identifies the completed
+manifest inside that specific reviewed report. Multiple reports for one run have
+distinct bundle versions; old links never select a newer report.
+
+Discovery returns metadata without metrics, source archives or report bytes.
+Report opening verifies the bundle/artifact digests, complete manifest, source
+closure and native scope, and rechecks project/publication access before returning
+only the selected HTML/PDF. It uses neither report-supplied URLs nor filesystem
+paths. Expired or purged report payloads are unavailable. Native publication and
+source-disclosure revocation takes effect on the next request; delivered browser
+copies cannot be recalled.
 
 ## Owner provisioning and enablement
 
@@ -99,6 +135,21 @@ The existing trusted controller can act for users within its Hub, just as the
 workspace broker can. Native identity, schema owner and Hub host remain trusted
 boundaries. No new authentication system is introduced.
 
+The run/report extension requires the existing individual publication SELECT and
+function grants and the registered governance-authority secret reference in each
+`WorkspaceUser`. It opens PublicationStore as that individual and uses its existing
+native row security. Resolve only that approved authority secret through the
+configured provider; source/audit/controller credentials and ambient password
+overrides are not projected into this connection. The Hub already uses these
+individual secret references for workspace provisioning. Keep the same approved
+authority endpoint, TLS and secret-store access boundaries.
+
+This extension adds no database migration, controller privilege or native
+publication-policy change. A missing/revoked credential or unavailable authority
+returns 503 rather than a partial or cached discovery response. Existing dataset
+and checkpoint exact-reference operations remain independent of publication
+credential resolution.
+
 After provisioning, set `"project_hub": true` in the existing approved `HubConfig`
 and restart the Hub through its normal rollout procedure. The flag defaults to
 false and adds no routes when false. A true flag without the migration/controller
@@ -107,14 +158,21 @@ origin; this feature follows its existing `/hub` route contract.
 
 ## Verification, rollback and recovery
 
-The [template-guided verification record](team001-project-hub-verification.md)
-states the tested scope and remaining qualification. Local HTTP tests inject a
+The [foundation verification record](team001-project-hub-verification.md) and
+[run/report verification record](team001-run-report-verification.md)
+state the tested scope and remaining qualification. Local HTTP tests inject a
 synthetic authentication result into the actual Hub handlers; deployed login,
 proxy routing and client/platform acceptance still require their release gates.
 Database calls run outside the Hub event loop with eight worker admissions,
 bounded statements and no permission cache. Cancelling a request retains its
 admission until its actual database worker exits. Pages escape metadata and use
 a nonce-based stylesheet policy; API/pages and error responses use `no-store`.
+Report bytes use a separate sandboxed response with scripts, same-origin
+authority, forms, remote resources and framing blocked; inline report styles are
+allowed. Content hashes and exact bundle versions accompany the response.
+An opt-in Chromium replay verifies static HTML rendering and sandbox behavior;
+see the extension record for its command. Supported deployed browsers, PDF clients
+and native provider login/proxy behavior retain their qualification gates.
 
 Rollback by setting the flag false, restarting the Hub and restoring the prior
 qualified runtime artifact. Keep the additive registry, grants and audit events

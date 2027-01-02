@@ -31,7 +31,7 @@ def contract() -> dict[str, Any]:
         parameter("q", "query", {"type": "string", "maxLength": 200}, False),
         parameter("limit", "query", {"type": "integer", "minimum": 1, "maximum": 100}, False),
     ]
-    paths = {}
+    paths: dict[str, Any] = {}
     for path, name, parameters in [
         ("/hub/api/projects", "Projects", []),
         ("/hub/api/projects/{project}", "Page", [project, *search]),
@@ -40,7 +40,14 @@ def contract() -> dict[str, Any]:
             "ObjectPage",
             [
                 project,
-                parameter("kind", "path", {"type": "string", "enum": ["dataset", "checkpoint"]}),
+                parameter(
+                    "kind",
+                    "path",
+                    {
+                        "type": "string",
+                        "enum": ["dataset", "checkpoint", "run", "report"],
+                    },
+                ),
                 parameter("identifier", "path", {"type": "string", "maxLength": 128}),
                 parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
             ],
@@ -65,9 +72,35 @@ def contract() -> dict[str, Any]:
                 },
             }
         }
+    binary = "/hub/api/projects/{project}/reports/{identifier}/{format}"
+    paths[binary] = {
+        "get": {
+            "parameters": [
+                project,
+                parameter("identifier", "path", {"type": "string", "pattern": "^[0-9a-f]{32}$"}),
+                parameter("format", "path", {"type": "string", "enum": ["html", "pdf"]}),
+                parameter("version", "query", {"type": "string", "pattern": "^[0-9a-f]{64}$"}),
+            ],
+            "security": [{"hubToken": []}, {"hubCookie": []}, {"hubHostCookie": []}],
+            "responses": {
+                **{
+                    code: value
+                    for code, value in paths["/hub/api/projects"]["get"]["responses"].items()
+                    if code != "200"
+                },
+                "200": {
+                    "description": "Exact verified reviewed report; private sandboxed response",
+                    "content": {
+                        media: {"schema": {"type": "string", "format": "binary"}}
+                        for media in ("text/html", "application/pdf")
+                    },
+                },
+            },
+        }
+    }
     return {
         "openapi": "3.1.0",
-        "info": {"title": "Jarvis project discovery", "version": "1.0.0"},
+        "info": {"title": "Jarvis project discovery", "version": "1.1.0"},
         "paths": paths,
         "components": {
             "schemas": components,

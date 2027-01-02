@@ -10,7 +10,8 @@ from jobs.common.data_access.models import Model, Name
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Version = Annotated[int, Field(ge=1, le=9007199254740991)]
-Kind = Literal["dataset", "checkpoint"]
+Kind = Literal["dataset", "checkpoint", "run", "report"]
+ReportFormat = Literal["html", "pdf"]
 ObjectID = Annotated[str, Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,127}$")]
 
 
@@ -52,7 +53,7 @@ class Reference(Model):
     version: Digest
     title: str = Field(min_length=1, max_length=160)
     description: str = Field(default="", max_length=2000)
-    state: Literal["registered", "retained"]
+    state: Literal["registered", "retained", "completed", "published"]
 
 
 class Projects(Model):
@@ -71,6 +72,7 @@ class ObjectPage(Model):
     schema_version: Literal[1] = 1
     project: Project
     object: Reference
+    related: tuple[Reference, ...] = Field(default=(), max_length=100)
 
 
 class Search(Model):

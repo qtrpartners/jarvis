@@ -1,5 +1,8 @@
 # TEAM-001 first slice: project registry and native-reference hub
 
+This record covers the original foundation. Subsequent run/report delivery and
+its evidence are recorded in [the extension record](team001-run-report-verification.md).
+
 Status: first slice implemented and locally verified; TEAM-001 in progress.
 Implementation baseline: main `56a9c10`; implementer: Codex at Josh's request.
 Source review is through the repository PR; production acceptance stays with the

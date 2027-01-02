@@ -109,3 +109,52 @@ def test_metadata_and_query_are_escaped_with_exact_internal_links():
     assert "&lt;script&gt;" in rendered and "&quot;&gt;" in rendered
     assert "/hub/projects/test_project/objects/dataset/prices?version=" + "a" * 64 in rendered
     assert '<style nonce="synthetic_nonce">' in rendered
+
+
+@pytest.mark.parametrize("format", ["html", "pdf"])
+def test_cli_report_link_is_exact_authorized_and_credential_free(monkeypatch, format):
+    seen = []
+    monkeypatch.setattr(projects, "request", lambda *args: seen.append(args) or {})
+    monkeypatch.setenv("RP_WORKSPACE_URL", "https://hub.example.com")
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: seen.append(url))
+    identifier, version = "a" * 32, "b" * 64
+    result = CliRunner().invoke(
+        projects.app,
+        [
+            "open-report",
+            "test_project",
+            identifier,
+            version,
+            "--format",
+            format,
+        ],
+    )
+    assert result.exit_code == 0
+    assert seen[0] == (
+        "GET",
+        "projects/test_project/objects/report/" + identifier + "?version=" + version,
+    )
+    url = json.loads(result.stdout)["url"]
+    assert seen[1] == url
+    assert url == (
+        "https://hub.example.com/hub/projects/test_project/reports/"
+        + identifier
+        + "/"
+        + format
+        + "?version="
+        + version
+    )
+
+
+def test_cli_denied_report_never_opens_or_prints_a_url(monkeypatch):
+    from jobs.common.workspaces.models import WorkspaceError
+
+    seen = []
+
+    def denied(*args):
+        raise WorkspaceError("request denied")
+
+    monkeypatch.setattr(projects, "request", denied)
+    monkeypatch.setattr(projects.webbrowser, "open", lambda url: seen.append(url))
+    result = CliRunner().invoke(projects.app, ["open-report", "test_project", "a" * 32, "b" * 64])
+    assert result.exit_code != 0 and not seen and "https://" not in result.stdout

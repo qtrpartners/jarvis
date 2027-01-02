@@ -21,8 +21,10 @@ from jobs.common.projects.models import (
     Projects,
     ProjectUnavailable,
     Reference,
+    ReportFormat,
     Search,
 )
+from jobs.common.projects.publications import Publications
 from jobs.common.research.governance import Rule
 from jobs.common.workspaces.models import HubConfig
 from jobs.common.workspaces.store import Registry as WorkspaceRegistry
@@ -82,7 +84,9 @@ class Service:
         except Exception:
             raise ProjectError("project registry unavailable") from None
 
-    def _objects(self, registry: Registry, actor: str, project: str, user, search: Search):
+    def _workspace_objects(
+        self, registry: Registry, actor: str, project: str, user, search: Search
+    ):
         if len(user.analysis.data.datasets) > 256:
             raise ProjectError("project dataset discovery exceeds its supported bound")
         candidates = sorted(set(user.analysis.data.datasets) & set(user.analysis.grants))
@@ -149,7 +153,17 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
-                references = self._objects(registry, actor, identifier, user, selected)
+                references = self._workspace_objects(registry, actor, identifier, user, selected)
+                with Publications(self.config, user, self.env) as publications:
+                    published = publications.candidates(selected.q)
+                seen = set()
+                for record in published:
+                    for reference in (record.run, record.report):
+                        key = (reference.kind, reference.id, reference.version)
+                        if key not in seen:
+                            references.append(reference)
+                            seen.add(key)
+                self._project(registry, actor, identifier)
                 return Page(
                     project=project,
                     objects=tuple(references[: selected.limit]),
@@ -169,7 +183,27 @@ class Service:
         try:
             with Registry(self.config, self.env) as registry:
                 project, user = self._project(registry, actor, identifier)
-                for reference in self._objects(
+                if kind in {"run", "report"}:
+                    with Publications(self.config, user, self.env) as publications:
+                        records = publications.candidates(
+                            kind=kind,
+                            identifier=object_id,
+                            version=version,
+                        )
+                        if not records:
+                            raise ProjectUnavailable("project reference unavailable")
+                        record = records[0]
+                        draft, _ = publications.verified(record.report.id, version)
+                        if kind == "run" and draft.manifest.request.run_id != object_id:
+                            raise ProjectUnavailable("project reference unavailable")
+                        self._project(registry, actor, identifier)
+                        publications.check(record.report.id, version)
+                    return ObjectPage(
+                        project=project,
+                        object=record.run if kind == "run" else record.report,
+                        related=(record.report if kind == "run" else record.run,),
+                    )
+                for reference in self._workspace_objects(
                     registry, actor, identifier, user, Search(q=object_id, limit=100)
                 ):
                     if (reference.kind, reference.id, reference.version) == (
@@ -179,6 +213,25 @@ class Service:
                     ):
                         return ObjectPage(project=project, object=reference)
                 raise ProjectUnavailable("project reference unavailable")
+        except ProjectUnavailable:
+            raise
+        except Exception:
+            raise ProjectError("project registry unavailable") from None
+
+    def report(
+        self, actor: str, identifier: str, report_id: str, version: str, format: ReportFormat
+    ):
+        TypeAdapter(ObjectID).validate_python(report_id)
+        TypeAdapter(Digest).validate_python(version)
+        TypeAdapter(ReportFormat).validate_python(format)
+        try:
+            with Registry(self.config, self.env) as registry:
+                _, user = self._project(registry, actor, identifier)
+                with Publications(self.config, user, self.env) as publications:
+                    artifact = publications.artifact(report_id, version, format)
+                    self._project(registry, actor, identifier)
+                    publications.check(report_id, version)
+                return artifact
         except ProjectUnavailable:
             raise
         except Exception:

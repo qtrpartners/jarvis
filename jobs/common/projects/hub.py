@@ -86,6 +86,19 @@ def location(project, reference=None):
     return url
 
 
+def report_location(project, reference, format):
+    return (
+        "/hub/projects/"
+        + quote(project.id, safe="")
+        + "/reports/"
+        + quote(reference.id, safe="")
+        + "/"
+        + format
+        + "?"
+        + urlencode({"version": reference.version})
+    )
+
+
 def page_html(value, nonce, query=""):
     escape = html.escape
     body = '<header><a href="/hub/projects">Jarvis projects</a></header>'
@@ -129,7 +142,7 @@ def page_html(value, nonce, query=""):
             body += (
                 '<form method="get" action="'
                 + escape(location(project), quote=True)
-                + '"><label for="q">Find a dataset or source checkpoint</label>'
+                + '"><label for="q">Find datasets, checkpoints, runs or reports</label>'
                 + '<div><input id="q" name="q" maxlength="200" value="'
                 + escape(query, quote=True)
                 + '"><button type="submit">Search</button></div></form>'
@@ -146,6 +159,8 @@ def page_html(value, nonce, query=""):
                     + escape(reference.description)
                     + "</p><small>"
                     + escape(reference.state)
+                    + " · Version "
+                    + escape(reference.version[:12])
                     + "</small></article>"
                 )
             if not value.objects:
@@ -168,8 +183,28 @@ def page_html(value, nonce, query=""):
                 + "</code></dd><dt>State</dt><dd>"
                 + escape(reference.state)
                 + "</dd></dl></article>"
-                + "<p>This reference grants no data read, download or workspace execution.</p>"
             )
+            if reference.kind == "report":
+                for format in ("html", "pdf"):
+                    body += (
+                        '<p><a href="'
+                        + escape(report_location(project, reference, format), quote=True)
+                        + '">Open '
+                        + format.upper()
+                        + " report</a></p>"
+                    )
+            for related in value.related:
+                body += (
+                    '<p><a href="'
+                    + escape(location(project, related), quote=True)
+                    + '">'
+                    + escape(related.title)
+                    + "</a></p>"
+                )
+            if reference.kind in {"dataset", "checkpoint"}:
+                body += (
+                    "<p>This reference grants no data read, download or workspace execution.</p>"
+                )
     style = (
         "body{font:16px system-ui;background:#f4f6f9;color:#172133;"
         "max-width:900px;margin:40px auto;"
@@ -257,9 +292,44 @@ class ProjectPage(BaseHandler):
         self.finish(page_html(value, nonce, selection.q))
 
 
+async def send_report(handler, identifier, report_id, format):
+    artifact = await read(
+        service().report,
+        actor(handler),
+        identifier,
+        report_id,
+        handler.get_query_argument("version"),
+        format,
+    )
+    handler.set_header("Content-Type", artifact.media_type)
+    handler.set_header("Content-Disposition", 'inline; filename="' + artifact.filename + '"')
+    handler.set_header("X-Jarvis-Report-Version", artifact.version)
+    handler.set_header("X-Content-SHA256", artifact.sha256)
+    handler.set_header("Cross-Origin-Resource-Policy", "same-origin")
+    handler.set_header(
+        "Content-Security-Policy",
+        "sandbox; default-src 'none'; style-src 'unsafe-inline'; "
+        "form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+    )
+    handler.finish(artifact.body)
+
+
+class ReportAPI(ProjectAPI):
+    @needs_scope("read:users", post_filter=True)
+    async def get(self, identifier, report_id, format):
+        await send_report(self, identifier, report_id, format)
+
+
+class ReportPage(ProjectPage):
+    @web.authenticated
+    async def get(self, identifier, report_id, format):
+        await send_report(self, identifier, report_id, format)
+
+
 def routes():
     project = r"([A-Za-z_][A-Za-z0-9_]{0,62})"
-    reference = r"/(dataset|checkpoint)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    reference = r"/(dataset|checkpoint|run|report)/([A-Za-z0-9_][A-Za-z0-9_-]{0,127})"
+    report = r"/reports/([0-9a-f]{32})/(html|pdf)"
     return [
         (r"/api/projects", ProjectAPI),
         (r"/api/projects/" + project, ProjectAPI),
@@ -267,4 +337,6 @@ def routes():
         (r"/projects", ProjectPage),
         (r"/projects/" + project, ProjectPage),
         (r"/projects/" + project + r"/objects" + reference, ProjectPage),
+        (r"/api/projects/" + project + report, ReportAPI),
+        (r"/projects/" + project + report, ReportPage),
     ]
