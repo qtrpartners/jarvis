@@ -431,3 +431,59 @@ def resolve_kernel(
 app.command("review-action")(review_edit)
 app.command("approve-action")(approve_edit)
 app.command("reject-action")(reject_edit)
+app.command("action-receipt")(edit_receipt)
+
+
+@app.command("prepare-run")
+def prepare_run(connection: Path, approval: str, destination: Path):
+    """Retain a stable local intent for one exact owner-allowlisted research request."""
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentRunSubmission
+
+    client = Client(connection)
+    policy = client.connection.grant.policy
+    selected_approval = next((a for a in policy.runs if a.id == approval), None)
+    if "run.submit" not in policy.capabilities or selected_approval is None:
+        raise ValueError("choose one exact approved synthetic run")
+    request = AgentActionPrepare(
+        id=uuid.uuid4().hex,
+        binding_version=client.connection.grant.binding.version,
+        data=AgentRunSubmission(approval=approval, request=selected_approval.request),
+    )
+    saved = write_private(destination, request)
+    emit({"state": "prepared", "id": request.id, "path": str(saved)})
+
+
+@app.command("propose-run")
+def propose_run(connection: Path, intent: Path):
+    from jobs.common.agents.action_models import AgentActionPrepare, AgentRunSubmission
+
+    request = load(intent, AgentActionPrepare)
+    if not isinstance(request.data, AgentRunSubmission):
+        raise ValueError("choose an exact durable run intent")
+    emit(Client(connection).propose(request))
+
+
+@app.command("perform-run")
+def perform_run(connection: Path, identifier: str):
+    emit(Client(connection).perform(identifier))
+
+
+@app.command("resolve-run")
+def resolve_run(
+    project: str,
+    identifier: str,
+    request_sha256: Annotated[str, typer.Option()],
+    execution: Annotated[str, typer.Option()],
+):
+    """Human-only exact provider readback; never retry or cancel a submission."""
+    from jobs.common.agents.action_models import AgentRunReconcile
+
+    request = AgentRunReconcile(request_sha256=request_sha256, execution=execution)
+    emit(
+        human_request(
+            selected(project),
+            "POST",
+            action_path(project, identifier, "resolve-run"),
+            request.model_dump(mode="json"),
+        )
+    )

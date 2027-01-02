@@ -58,7 +58,7 @@ class Registry(Projects):
                 self.db.rollback()
             if error.sqlstate == "P0002":
                 raise ProjectUnavailable("agent unavailable") from None
-            if error.sqlstate == "40001":
+            if error.sqlstate in {"40001", "23505"}:
                 raise ProjectConflict("agent context changed") from None
             if error.sqlstate == "54000":
                 raise ProjectCapacity("agent capacity exceeded") from None

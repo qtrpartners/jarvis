@@ -111,6 +111,7 @@
             "discriminator": {
               "mapping": {
                 "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "run.submit": "#/components/schemas/AgentRunSubmission",
                 "source.write": "#/components/schemas/AgentFileEdit"
               },
               "propertyName": "kind"
@@ -121,6 +122,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentKernelExecution"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRunSubmission"
               }
             ],
             "title": "Data"
@@ -241,6 +245,7 @@
             "discriminator": {
               "mapping": {
                 "kernel.execute": "#/components/schemas/AgentKernelExecution",
+                "run.submit": "#/components/schemas/AgentRunSubmission",
                 "source.write": "#/components/schemas/AgentFileEdit"
               },
               "propertyName": "kind"
@@ -251,6 +256,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentKernelExecution"
+              },
+              {
+                "$ref": "#/components/schemas/AgentRunSubmission"
               }
             ],
             "title": "Data"
@@ -297,7 +305,8 @@
           "kind": {
             "enum": [
               "source.write",
-              "kernel.execute"
+              "kernel.execute",
+              "run.submit"
             ],
             "title": "Kind",
             "type": "string"
@@ -843,7 +852,8 @@
             "enum": [
               "1.0.0",
               "1.1.0",
-              "1.2.0"
+              "1.2.0",
+              "1.3.0"
             ],
             "title": "Adapter Version",
             "type": "string"
@@ -865,11 +875,12 @@
                 "inspect.source",
                 "inspect.evidence",
                 "source.write",
-                "kernel.execute"
+                "kernel.execute",
+                "run.submit"
               ],
               "type": "string"
             },
-            "maxItems": 5,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Capabilities",
             "type": "array"
@@ -1005,6 +1016,15 @@
             "default": null,
             "title": "Retention Policy"
           },
+          "runs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentRunApproval"
+            },
+            "maxItems": 4,
+            "title": "Runs",
+            "type": "array"
+          },
           "schema_version": {
             "const": 1,
             "default": 1,
@@ -1023,6 +1043,83 @@
           "approved_by"
         ],
         "title": "AgentPolicy",
+        "type": "object"
+      },
+      "AgentRunApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "profile": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Profile",
+            "type": "string"
+          },
+          "profile_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Profile Sha256",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ResearchRequest"
+          }
+        },
+        "required": [
+          "id",
+          "profile",
+          "profile_sha256",
+          "request"
+        ],
+        "title": "AgentRunApproval",
+        "type": "object"
+      },
+      "AgentRunReconcile": {
+        "additionalProperties": false,
+        "properties": {
+          "execution": {
+            "pattern": "^projects/[a-z][a-z0-9-]{4,62}/locations/[a-z0-9-]{1,32}/jobs/[a-z][a-z0-9-]{0,62}/executions/[a-z][a-z0-9-]{0,62}$",
+            "title": "Execution",
+            "type": "string"
+          },
+          "request_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Request Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_sha256",
+          "execution"
+        ],
+        "title": "AgentRunReconcile",
+        "type": "object"
+      },
+      "AgentRunSubmission": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Approval",
+            "type": "string"
+          },
+          "kind": {
+            "const": "run.submit",
+            "default": "run.submit",
+            "title": "Kind",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ResearchRequest"
+          }
+        },
+        "required": [
+          "approval",
+          "request"
+        ],
+        "title": "AgentRunSubmission",
         "type": "object"
       },
       "AgentSource": {
@@ -1181,6 +1278,95 @@
           "title"
         ],
         "title": "Body",
+        "type": "object"
+      },
+      "CatalogEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustments": {
+            "enum": [
+              "unadjusted",
+              "point_in_time_adjusted",
+              "not_applicable"
+            ],
+            "title": "Adjustments",
+            "type": "string"
+          },
+          "calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Calendar",
+            "type": "string"
+          },
+          "classification": {
+            "default": "unknown",
+            "enum": [
+              "public",
+              "internal",
+              "restricted",
+              "unknown"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "freshness_sla_seconds": {
+            "anyOf": [
+              {
+                "maximum": 31536000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Freshness Sla Seconds"
+          },
+          "license": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "License",
+            "type": "string"
+          },
+          "license_restrictions": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            },
+            "title": "License Restrictions",
+            "type": "array"
+          },
+          "owner": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Owner",
+            "type": "string"
+          },
+          "quality": {
+            "enum": [
+              "validated",
+              "provisional",
+              "quarantined"
+            ],
+            "title": "Quality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "owner",
+          "license",
+          "quality",
+          "calendar",
+          "adjustments"
+        ],
+        "title": "CatalogEntry",
         "type": "object"
       },
       "DashboardHandoff": {
@@ -1611,6 +1797,94 @@
           "revisions"
         ],
         "title": "History",
+        "type": "object"
+      },
+      "InputPin": {
+        "additionalProperties": false,
+        "properties": {
+          "checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Checksum",
+            "type": "string"
+          },
+          "contract_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Contract Hash",
+            "type": "string"
+          },
+          "dataset": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Dataset",
+            "type": "string"
+          },
+          "documentation": {
+            "$ref": "#/components/schemas/CatalogEntry"
+          },
+          "known_at": {
+            "format": "date-time",
+            "title": "Known At",
+            "type": "string"
+          },
+          "mapping_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Mapping Hash",
+            "type": "string"
+          },
+          "partition": {
+            "format": "date",
+            "title": "Partition",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "role": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Role",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "source_revision": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "universe_role": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Universe Role"
+          }
+        },
+        "required": [
+          "role",
+          "dataset",
+          "partition",
+          "known_at",
+          "snapshot_id",
+          "checksum",
+          "contract_hash",
+          "mapping_hash",
+          "source_revision",
+          "published_at",
+          "documentation"
+        ],
+        "title": "InputPin",
         "type": "object"
       },
       "ObjectPage": {
@@ -2317,6 +2591,198 @@
         "title": "RepositorySnapshot",
         "type": "object"
       },
+      "ResearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Actor",
+            "type": "string"
+          },
+          "cache_mode": {
+            "default": "off",
+            "enum": [
+              "off",
+              "use",
+              "refresh",
+              "bypass"
+            ],
+            "title": "Cache Mode",
+            "type": "string"
+          },
+          "code_commit": {
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+            "title": "Code Commit",
+            "type": "string"
+          },
+          "code_tree_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Code Tree Hash",
+            "type": "string"
+          },
+          "corporate_actions_role": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corporate Actions Role"
+          },
+          "dependency_lock_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dependency Lock Hash",
+            "type": "string"
+          },
+          "entrypoint": {
+            "pattern": "^rp_[a-z0-9_]+\\.[a-zA-Z_][a-zA-Z0-9_.]*:[a-zA-Z_][a-zA-Z0-9_]*$",
+            "title": "Entrypoint",
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "dev",
+              "stage",
+              "prod"
+            ],
+            "title": "Environment",
+            "type": "string"
+          },
+          "expected_runtime_hash": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Runtime Hash"
+          },
+          "image_digest": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "title": "Image Digest",
+            "type": "string"
+          },
+          "image_reference": {
+            "title": "Image Reference",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/InputPin"
+            },
+            "maxItems": 3662,
+            "minItems": 2,
+            "title": "Inputs",
+            "type": "array"
+          },
+          "known_at": {
+            "format": "date-time",
+            "title": "Known At",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "as_known",
+              "restatement"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "title": "Parameters",
+            "type": "object"
+          },
+          "point_in_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemporalPlan"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "project": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "resource_class": {
+            "title": "Resource Class",
+            "type": "string"
+          },
+          "run_date": {
+            "format": "date",
+            "title": "Run Date",
+            "type": "string"
+          },
+          "run_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "runtime_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileIdentity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seed": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "universe_role": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Universe Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "project",
+          "actor",
+          "environment",
+          "run_date",
+          "known_at",
+          "mode",
+          "resource_class",
+          "code_commit",
+          "code_tree_hash",
+          "dependency_lock_hash",
+          "image_digest",
+          "image_reference",
+          "entrypoint",
+          "parameters",
+          "seed",
+          "universe_role",
+          "inputs"
+        ],
+        "title": "ResearchRequest",
+        "type": "object"
+      },
       "RevisionHeader": {
         "additionalProperties": false,
         "properties": {
@@ -2449,6 +2915,63 @@
           "content"
         ],
         "title": "Save",
+        "type": "object"
+      },
+      "Session": {
+        "additionalProperties": false,
+        "properties": {
+          "calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Calendar",
+            "type": "string"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "previous_open_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Open Date"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "trade_date": {
+            "format": "date",
+            "title": "Trade Date",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendar",
+          "version",
+          "timezone",
+          "trade_date",
+          "opens_at",
+          "closes_at",
+          "previous_open_date"
+        ],
+        "title": "Session",
         "type": "object"
       },
       "Sharing": {
@@ -2682,6 +3205,61 @@
         "title": "TemplateView",
         "type": "object"
       },
+      "TemporalPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "calendar_inputs": {
+            "maxProperties": 16,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,62}$": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+                "type": "string"
+              }
+            },
+            "title": "Calendar Inputs",
+            "type": "object"
+          },
+          "decision_calendar": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+            "title": "Decision Calendar",
+            "type": "string"
+          },
+          "policy_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Policy Hash",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "maxItems": 3662,
+            "minItems": 1,
+            "title": "Sessions",
+            "type": "array"
+          },
+          "tzdata_version": {
+            "title": "Tzdata Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy_hash",
+          "tzdata_version",
+          "decision_calendar",
+          "sessions",
+          "calendar_inputs"
+        ],
+        "title": "TemporalPlan",
+        "type": "object"
+      },
       "WorkspaceHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -2864,7 +3442,7 @@
   },
   "info": {
     "title": "Jarvis projects, research records and agent capabilities",
-    "version": "1.9.0"
+    "version": "1.10.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3746,6 +4324,88 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentKernelReconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActionReceipt"
+                }
+              }
+            },
+            "description": "Current authorized metadata; no data-read or execution capability"
+          },
+          "400": {
+            "description": "Invalid bounded request"
+          },
+          "401": {
+            "description": "Delegated bearer required"
+          },
+          "403": {
+            "description": "Current human scope/XSRF denied"
+          },
+          "404": {
+            "description": "Current exact agent context unavailable"
+          },
+          "409": {
+            "description": "Binding or issuance operation changed"
+          },
+          "413": {
+            "description": "Bounded payload/reply exceeded"
+          },
+          "429": {
+            "description": "Approved grant/call bound exhausted"
+          },
+          "503": {
+            "description": "Native authority unavailable"
+          }
+        },
+        "security": [
+          {
+            "hubToken": []
+          },
+          {
+            "hubCookie": []
+          },
+          {
+            "hubHostCookie": []
+          }
+        ]
+      }
+    },
+    "/hub/api/projects/{project}/agents/actions/{identifier}/resolve-run": {
+      "post": {
+        "description": "Human servers scope/XSRF, current native rights and exact digest. Reconciliation retains observed state and never replays an edit.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRunReconcile"
               }
             }
           },
