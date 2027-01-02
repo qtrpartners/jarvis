@@ -18,6 +18,7 @@ from jobs.common.dashboard.broker import DashboardBroker
 from jobs.common.dashboard.pins import ReleasePin
 from jobs.common.resources import ResourceError
 from jobs.common.workspaces.execution import run
+from jobs.common.workspaces.ingress import json_body, request_scope
 from jobs.common.workspaces.models import WorkspaceConcurrencyError, WorkspaceError
 
 DASHBOARDS: DashboardBroker | None = None
@@ -212,7 +213,7 @@ async def current_viewer_ready(bot, identifier, account, *, stable=False):
     if not sid:
         return False
     try:
-        binding = await run(authorize_native, identifier, sid)
+        binding = await run(authorize_native, identifier, sid, lane="revalidate")
     except WorkspaceError:
         binding = None
     except psycopg.Error:
@@ -290,7 +291,7 @@ class StartingAccount(BaseHandler):
                     if await viewer(self, identifier) != account:
                         raise web.HTTPError(403)
                     if bot.spawner.pending == "stop":
-                        await asyncio.sleep(0.05)
+                        await asyncio.sleep(0.25)
                         if await viewer(self, identifier) != account:
                             raise web.HTTPError(403)
                         continue
@@ -324,7 +325,7 @@ class StartingAccount(BaseHandler):
                             raise web.HTTPError(503, "Dashboard cleanup unavailable")
                         continue
                     if native_pending:
-                        await asyncio.sleep(0.05)
+                        await asyncio.sleep(0.25)
                         continue
                     if not await run(cold_capacity, identifier):
                         raise web.HTTPError(
@@ -348,7 +349,7 @@ class StartingAccount(BaseHandler):
                         # Admission can race cleanup after the preceding read.
                         # Recheck fresh native state inside the same deadline;
                         # a current replacement is rejected by the next read.
-                        await asyncio.sleep(0.05)
+                        await asyncio.sleep(0.25)
                         continue
                     if not await current_viewer_ready(bot, identifier, account, stable=True):
                         raise web.HTTPError(503, "Dashboard readiness unavailable")
@@ -387,6 +388,7 @@ class StartingAccount(BaseHandler):
 
 class DashboardPage(StartingAccount):
     @web.authenticated
+    @request_scope("dashboard")
     async def get(self, identifier):
         self.expected_release = release_pin(self)
         await check_release_pin(self, identifier)
@@ -417,6 +419,7 @@ class DashboardPage(StartingAccount):
         )
 
     @web.authenticated
+    @request_scope("dashboard")
     async def post(self, identifier):
         self.expected_release = release_pin(self)
         await check_release_pin(self, identifier)
@@ -427,6 +430,7 @@ class DashboardPage(StartingAccount):
 
 class DashboardHandler(StartingAccount, APIHandler):
     @needs_scope("read:users", post_filter=True)
+    @request_scope("dashboard")
     async def get(self, identifier):
         account = await viewer(self, identifier)
         record, release = await run(account_details, account)
@@ -451,8 +455,9 @@ class DashboardHandler(StartingAccount, APIHandler):
         )
 
     @needs_scope("servers", post_filter=True)
+    @request_scope("dashboard")
     async def post(self, identifier):
-        body = self.get_json_body()
+        body = json_body(self, 256)
         if len(self.request.body) > 256 or body not in ({"action": "start"}, {"action": "stop"}):
             raise web.HTTPError(400)
         if body["action"] == "start":
@@ -477,6 +482,7 @@ class ReleaseHandler(APIHandler):
     """Owner management is distinct from a dashboard's view grant."""
 
     @needs_scope("read:users", post_filter=True)
+    @request_scope("dashboard")
     async def get(self, identifier):
         from jobs.common.dashboard.lifecycle import Lifecycle
 
@@ -489,13 +495,14 @@ class ReleaseHandler(APIHandler):
         self.finish(result)
 
     @needs_scope("servers", post_filter=True)
+    @request_scope("dashboard")
     async def post(self, identifier):
         from jobs.common.dashboard.lifecycle import Lifecycle
 
         person = actor(self)
         if len(self.request.body) > 1024:
             raise web.HTTPError(400)
-        body = self.get_json_body()
+        body = json_body(self, 1024)
         service = Lifecycle(dashboards())
         try:
             if not isinstance(body, dict):
@@ -542,7 +549,7 @@ class ReleaseHandler(APIHandler):
                         identifier,
                         body["expected_version"],
                         body["request"],
-                        lane="lifecycle",
+                        lane="control",
                     )
                 )
             else:
@@ -630,11 +637,13 @@ class AuthorizationHandler(APIHandler):
             raise web.HTTPError(403, "Dashboard permission unavailable") from None
 
     @needs_scope("access:servers", post_filter=True)
+    @request_scope("dashboard", lane="revalidate")
     async def get(self, identifier):
         self.set_header("Cache-Control", "no-store")
         self.finish(await self.authorize(identifier))
 
     @needs_scope("access:servers", post_filter=True)
+    @request_scope("dashboard", lane="revalidate")
     async def post(self, identifier):
         # Only the bound backend's private API credential may report platform
         # query/activity events. A human browser token cannot forge query audit.
@@ -650,7 +659,7 @@ class AuthorizationHandler(APIHandler):
         ):
             raise web.HTTPError(403)
         caller = person.name
-        body = self.get_json_body()
+        body = json_body(self, 256)
         if body != {"event": "widget"} and not (
             isinstance(body, dict)
             and set(body) == {"event", "query"}

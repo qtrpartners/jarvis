@@ -5,6 +5,7 @@ import math
 import re
 import sys
 import time
+import zlib
 from contextlib import suppress
 from urllib.parse import urlsplit
 
@@ -13,7 +14,126 @@ import pytest
 
 from jobs.common.dashboard.store import Registry
 from jobs.common.resources import Admission, ResourceError, cost_labels
+from jobs.common.workspaces.ingress import policy_path
 from tests.test_collaboration.test_linux import token
+from tests.test_dashboard.navigation_probe import network_failure_code, route_kind
+
+
+def readiness_network(page, capture=None):
+    """Bounded native-load counters; never retain URLs, bodies or error text."""
+    counts = {}
+    capture_started = False
+
+    def note(key):
+        if key in counts or len(counts) < 128:
+            counts[key] = counts.get(key, 0) + 1
+
+    def kind(url):
+        path = policy_path(url)
+        if path.endswith("/dashboard/ws"):
+            return "stream"
+        if "/dashboard/assets/" in path or "/dashboard/public/" in path:
+            return "asset"
+        if path.endswith("/dashboard/"):
+            return "dashboard"
+        return route_kind(url)
+
+    async def response(value):
+        nonlocal capture_started
+        note(f"response:{kind(value.url)}:{value.status}")
+        if value.status == 403:
+            if capture is not None and not capture_started and kind(value.url) == "asset":
+                capture_started = True
+
+                async def snapshot():
+                    counts["native_denial_sources"] = await capture()
+
+                asyncio.create_task(snapshot())
+            server = value.headers.get("server", "").lower()
+            server = (
+                "tornado" if "tornado" in server else "uvicorn" if "uvicorn" in server else "other"
+            )
+            note("denial_server:" + server)
+            mime = value.headers.get("content-type", "").split(";", 1)[0].lower()
+            note(
+                "denial_type:"
+                + {"text/html": "html", "application/json": "json", "text/plain": "text"}.get(
+                    mime, "other"
+                )
+            )
+            if "x-mitmproxy-blocked-reason" in value.headers:
+                note("denial_proxy_block:present")
+            note("denial_hub:" + str("x-jupyterhub-version" in value.headers))
+            encoding = value.headers.get("content-encoding", "identity").lower()
+            note(
+                "denial_encoding:"
+                + (encoding if encoding in {"identity", "gzip", "br"} else "other")
+            )
+            request = value.request
+            delay = request.timing.get("responseStart", -1)
+            wait = "over_1_5s" if delay >= 1500 else "under_1_5s" if delay >= 0 else "unknown"
+            note("denial_wait:" + wait)
+            mode = request.headers.get("sec-fetch-mode", "unspecified")
+            mode = mode if mode in {"cors", "no-cors", "navigate", "websocket"} else "other"
+            site = request.headers.get("sec-fetch-site", "unspecified")
+            site = site if site in {"same-origin", "same-site", "cross-site", "none"} else "other"
+            origin = urlsplit(value.url)
+            current = urlsplit(page.url)
+            same = (origin.scheme, origin.netloc) == (current.scheme, current.netloc)
+            note(f"denial_request:{mode}:{site}:same_origin={same}")
+            try:
+                length = value.headers.get("content-length", "")
+                if not length.isdecimal() or int(length) > 4096:
+                    note("denial_reason:unbounded_body")
+                    return
+                raw = await value.body()
+                note("denial_body:" + ("empty" if not raw else "present"))
+                if raw.startswith(b"\x1f\x8b"):
+                    note("denial_wire_body:gzip")
+                    raw = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw, 4096)
+                markers = {
+                    "permission": b"Dashboard permission",
+                    "route": b"Dashboard route denied",
+                    "host": b"Dashboard host denied",
+                    "origin": b"Dashboard origin denied",
+                    "xsrf": b"_xsrf",
+                    "host_allowlist": b"is not allowed",
+                    "unauthenticated": b"requires authentication",
+                    "forbidden": b"Forbidden",
+                    "https_only": b"Only HTTPS requests are allowed",
+                    "public_access": b"Access denied",
+                    "authorization": b"authorization",
+                    "cross_origin": b"Cross Origin",
+                    "unknown_origin": b"unknown origin",
+                    "hub_page": b"JupyterHub",
+                    "jupyter_page": b"Jupyter",
+                    "access_scope": b"not allowed",
+                    "denied": b"denied",
+                }
+                reason = next(
+                    (key for key, marker in markers.items() if marker.lower() in raw.lower()),
+                    "other",
+                )
+                note("denial_reason:" + reason)
+            except Exception:
+                note("denial_reason:unavailable")
+
+    def failed(request):
+        note(f"failed:{kind(request.url)}:{network_failure_code(request.failure)}")
+
+    def socket(value):
+        category = kind(value.url)
+        note("socket:" + category)
+        value.on("framereceived", lambda _: note("received:" + category))
+        value.on("framesent", lambda _: note("sent:" + category))
+        value.on("socketerror", lambda _: note("socket_error:" + category))
+        value.on("close", lambda: note("socket_closed:" + category))
+
+    page.on("response", response)
+    page.on("requestfailed", failed)
+    page.on("websocket", socket)
+    page.on("pageerror", lambda _: note("page_error"))
+    return counts
 
 
 def dashboard_path(path):
@@ -22,7 +142,7 @@ def dashboard_path(path):
 
 def widget_request(path):
     suffix = "/api/kernel/set_ui_element_value"
-    return path.endswith(suffix) and dashboard_path(path[:-len(suffix)] + "/")
+    return path.endswith(suffix) and dashboard_path(path[: -len(suffix)] + "/")
 
 
 def dashboard_or_consent(url):
@@ -133,11 +253,22 @@ async def step(page, scale, f, dom=None):
 
 
 async def qualify(browser, contexts, first_pages, f, config, evidence):
+    capture_task = None
+
+    async def capture():
+        nonlocal capture_task
+        from tests.test_dashboard.load_diagnostics import denied_boundary
+
+        if capture_task is None:
+            capture_task = asyncio.create_task(denied_boundary(config.hub))
+        return await asyncio.shield(capture_task)
+
     async def open_viewer(index):
         actor = "load_" + str(index)
         context = await browser.new_context()
         contexts.append(context)
         page = await context.new_page()
+        network = readiness_network(page, capture)
         await page.goto(config.public_url + "/hub/login?next=%2Fhub%2Fhome")
         await page.locator('input[name="username"]').fill(f["workspace_users"][actor].username)
         await page.locator('input[name="password"]').fill("fixture-" + actor + "-only")
@@ -159,6 +290,7 @@ async def qualify(browser, contexts, first_pages, f, config, evidence):
             expected = f"Mean close: {f['release'].manifest.metrics['mean_close'] * 2:.4f}"
             state = await activity_diagnostic(page, 2, expected)
             state["stage"] = stage
+            state["network"] = dict(network)
             evidence.setdefault("load_readiness_failure", {})[str(index)] = state
             raise
         await page.get_by_text(

@@ -1,5 +1,9 @@
 """Root-owned run-mode boundary for reviewed, individually isolated app viewers."""
 
+from jobs.common.workspaces.ingress import install
+
+install("dashboard")
+
 c = get_config()  # type: ignore[name-defined]  # noqa: F821
 c.ServerApp.ip = "0.0.0.0"
 c.ServerApp.port = 8888

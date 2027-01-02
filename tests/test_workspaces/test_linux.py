@@ -744,6 +744,15 @@ def test_two_real_users_private_kernels_native_quotas_revocation_and_home_recove
                 page.locator('input[type="submit"],button[type="submit"]').first.click()
                 page.wait_for_url("**/hub/home", timeout=30000)
                 tokens[actor] = mint_token("sqlite:///" + str(root / "hub.sqlite"), user.username)
+                if actor == "alice":
+                    from tests.test_workspaces.ingress_qualification import qualify
+
+                    evidence["request_ingress"] = qualify(
+                        f,
+                        config,
+                        tokens[actor],
+                        backend_host=Broker(config, env, client).networks.hub_address(),
+                    )
                 with httpx.Client(
                     trust_env=False, timeout=45, headers={"Authorization": "token " + tokens[actor]}
                 ) as api:

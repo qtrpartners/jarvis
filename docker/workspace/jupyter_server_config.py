@@ -2,6 +2,10 @@
 
 import os
 
+from jobs.common.workspaces.ingress import install
+
+install("workspace")
+
 c = get_config()  # type: ignore[name-defined]  # noqa: F821
 c.ServerApp.ip = "0.0.0.0"
 c.ServerApp.port = 8888
@@ -12,6 +16,8 @@ c.ServerApp.identity_provider_class = "jupyterhub.singleuser.extension.JupyterHu
 c.ServerApp.authorizer_class = "jupyterhub.singleuser.extension.JupyterHubAuthorizer"
 c.HubOAuth.cache_max_age = 0
 c.ServerApp.disable_check_xsrf = False
+c.ServerApp.max_body_size = 64 * 1024**2
+c.ServerApp.websocket_max_message_size = 16 * 1024**2
 c.MappingKernelManager.cull_idle_timeout = 0
 c.YDocExtension.disable_rtc = True
 c.ServerApp.jpserver_extensions = {"jupyter_server_ydoc": False}

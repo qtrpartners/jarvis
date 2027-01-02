@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import html
-import json
 import secrets
 import uuid
 from urllib.parse import urlencode
@@ -23,6 +22,8 @@ from jobs.common.studies.models import (
     TemplateChange,
     TemplatePin,
 )
+from jobs.common.workspaces import work_limits
+from jobs.common.workspaces.ingress import json_body
 
 STUDIES = None
 
@@ -54,7 +55,8 @@ def body(handler, model):
     try:
         # APIHandler.get_json_body logs malformed body text at debug level.
         # Product content never passes through that parser/logging path.
-        return model.model_validate(json.loads(handler.request.body.decode("utf-8")))
+        with work_limits.scope(actor(handler), "records"):
+            return model.model_validate(json_body(handler, MAX_BYTES))
     except (ValueError, TypeError, RecursionError):
         raise web.HTTPError(400, "Invalid research record request") from None
 

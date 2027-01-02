@@ -1,7 +1,9 @@
 """Controlled timing/resource aggregates; never query values, tokens or raw logs."""
 
 import asyncio
+import collections
 import os
+import re
 import time
 from contextlib import closing
 from pathlib import Path
@@ -10,6 +12,47 @@ import httpx
 
 from jobs.common.dashboard.store import Registry
 from tests.test_collaboration.test_linux import token
+
+
+async def denied_boundary(hub):
+    """Capture finite source counters before a failed cold viewer is removed."""
+
+    def collect():
+        import docker
+
+        counts = collections.Counter()
+        expires = time.monotonic() + 5
+        try:
+            with closing(docker.from_env(timeout=1)) as client:
+                containers = client.containers.list(
+                    all=True, filters={"label": "jarvis.workspace.hub=" + hub}
+                )
+                for container in containers[:16]:
+                    if time.monotonic() >= expires:
+                        break
+                    raw = bytearray()
+                    stream = container.logs(tail=1024, stream=True, follow=False)
+                    try:
+                        for chunk in stream:
+                            raw.extend(chunk[: 262144 - len(raw)])
+                            if len(raw) >= 262144 or time.monotonic() >= expires:
+                                break
+                    finally:
+                        stream.close()
+                    text = raw.decode(errors="replace")
+                    counts.update(
+                        ":".join(match)
+                        for match in re.findall(
+                            r"dashboard_boundary \w+ kind=(\w+) stage=(\w+) status=(\d+) "
+                            r"at=([\w-]+\.py):(\d+)",
+                            text,
+                        )
+                    )
+        except Exception:
+            counts["diagnostic_unavailable"] += 1
+        return dict(counts)
+
+    return await asyncio.to_thread(collect)
 
 
 def host():

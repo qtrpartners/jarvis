@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import html
 import secrets
 import threading
@@ -26,14 +25,32 @@ from jobs.common.projects.models import (
     Search,
 )
 from jobs.common.projects.service import Service, json_value
+from jobs.common.workspaces import execution, work_limits
 
 PROJECTS: Service | None = None
 GATE = threading.BoundedSemaphore(8)
+POOL: execution.Workers | None = None
+POOL_LOCK = threading.Lock()
+CLOSED = False
 
 
 def configure(service: Service):
-    global PROJECTS
+    global PROJECTS, POOL, CLOSED
+    if POOL is not None:
+        if POOL.snapshot()["admitted"]:
+            raise ProjectError("Project workers must drain before reconfiguration")
+        POOL.close()
+        POOL = None
+    CLOSED = False
     PROJECTS = service
+
+
+def close():
+    global CLOSED
+    with POOL_LOCK:
+        CLOSED = True
+        if POOL is not None:
+            POOL.close()
 
 
 def actor(handler):
@@ -46,23 +63,57 @@ def actor(handler):
 
 
 async def read(operation, *args):
-    if not GATE.acquire(blocking=False):
+    global POOL
+    # Every HTTP caller passes actor(handler), a maintained Hub identity, first.
+    # Internal helpers without an actor share a finite system principal.
+    principal = args[0] if args and isinstance(args[0], str) else "@system"
+    module = getattr(operation, "__module__", "") or ""
+    kind = "records" if module.startswith("jobs.common.studies") else "projects"
+    request = args[-1] if args else None
+    cleanup = (
+        getattr(request, "action", None) == "grant" and getattr(request, "mode", None) == "revoke"
+    ) or (
+        getattr(request, "action", None) == "visibility"
+        and getattr(request, "visibility", None) == "private"
+    )
+    pool = gate = None
+    with POOL_LOCK:
+        if CLOSED:
+            raise web.HTTPError(503, "Project admission closed")
+        if not cleanup:
+            if POOL is None:
+                POOL = execution.Workers(
+                    8, 30, "projects", quotas=work_limits.Quotas(2, 8, 8, 20), principal_workers=2
+                )
+            pool, gate = POOL, GATE
+    if gate is not None and not gate.acquire(blocking=False):
         raise web.HTTPError(429, "Project discovery capacity is busy")
+    released = False
 
-    def work():
-        try:
-            return operation(*args)
-        finally:
-            # Cancellation of the awaiting HTTP request does not release the
-            # admission slot while a blocking driver is still using the worker.
-            GATE.release()
+    def release():
+        nonlocal released
+        with POOL_LOCK:
+            if not released:
+                released = True
+                if gate is not None:
+                    gate.release()
 
     try:
-        task = asyncio.create_task(asyncio.to_thread(work))
-        task.add_done_callback(
-            lambda result: result.exception() if not result.cancelled() else None
+        if cleanup:
+            with work_limits.scope(principal, kind, lane="control"):
+                return await execution.run(operation, *args)
+        assert pool is not None
+        return await pool.run(
+            operation,
+            *args,
+            identity=work_limits.Identity(work_limits.PROJECT, work_limits.HUB, principal, kind),
+            _on_released=release,
         )
-        return await asyncio.shield(task)
+    except (work_limits.Limited, execution.Busy):
+        release()
+        raise web.HTTPError(429, "Project discovery capacity is busy") from None
+    except execution.Unavailable:
+        raise web.HTTPError(503, "Project registry unavailable") from None
     except (ValidationError, ValueError):
         raise web.HTTPError(400, "Invalid project request") from None
     except ProjectUnavailable:

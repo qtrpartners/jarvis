@@ -390,6 +390,48 @@
       "title": "Registry Queue Limit",
       "type": "integer"
     },
+    "registry_principal_limit": {
+      "default": 2,
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Registry Principal Limit",
+      "type": "integer"
+    },
+    "registry_principal_queue_limit": {
+      "default": 6,
+      "maximum": 16,
+      "minimum": 0,
+      "title": "Registry Principal Queue Limit",
+      "type": "integer"
+    },
+    "registry_project_limit": {
+      "default": 16,
+      "maximum": 64,
+      "minimum": 2,
+      "title": "Registry Project Limit",
+      "type": "integer"
+    },
+    "registry_service_limit": {
+      "default": 12,
+      "maximum": 32,
+      "minimum": 2,
+      "title": "Registry Service Limit",
+      "type": "integer"
+    },
+    "registry_principal_rate": {
+      "default": 20,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Registry Principal Rate",
+      "type": "number"
+    },
+    "registry_revalidation_workers": {
+      "default": 4,
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Registry Revalidation Workers",
+      "type": "integer"
+    },
     "registry_control_workers": {
       "default": 2,
       "maximum": 4,

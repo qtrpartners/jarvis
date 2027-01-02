@@ -1805,6 +1805,11 @@ Priority labels indicate engineering order, not a demonstrated vulnerability rat
   decode, compatible proxy/server body/header/time limits and bounded per-principal/
   project/service work queues. Test overload and slow/malformed requests without
   starving revoke/stop or weakening current-grant checks.
+  The source/local qualification slice now bounds owned HTTP/TLS ingress and
+  scoped native/login work with protected revalidation/control/maintenance capacity;
+  see [qualification and rollback](docs/ss05-request-bounds-qualification.md).
+  Protected native/browser candidate CI and existing production/provider gates
+  remain required; external ingress and distributed topology are separately accepted.
 - **P14.6 / SS-06 — Atomic firewall lifecycle.** Reconcile controller-owned egress
   rules with uninterrupted deny coverage. Inject command/restart/cleanup failures
   against running fixtures on each supported Docker/firewall backend; preserve

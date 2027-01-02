@@ -91,7 +91,27 @@ class Connection(psycopg.Connection):
             return super().wait(generator, interval=interval)
         try:
             return drive(generator, budget, self.pgconn.socket)
-        except BaseException:
+        except BaseException as error:
+            # A completed server error (for example a stale-revision conflict)
+            # leaves a known protocol state. Preserve it for bounded rollback
+            # and SQLSTATE handling. Interrupted/incomplete work still follows
+            # the native cancel-and-close path below.
+            if (
+                isinstance(error, psycopg.Error)
+                and error.sqlstate is not None
+                and budget.failure is None
+                and not budget.cancelled.is_set()
+                and not budget.interrupted()
+                and not self.closed
+                and self.pgconn.status == pq.ConnStatus.OK
+                and self.pgconn.transaction_status
+                in {
+                    pq.TransactionStatus.IDLE,
+                    pq.TransactionStatus.INTRANS,
+                    pq.TransactionStatus.INERROR,
+                }
+            ):
+                raise
             # Never use the legacy blocking cancel fallback, an executor, or
             # Psycopg's separate five-second KeyboardInterrupt recovery wait.
             with budget.cleanup(), suppress(Exception):

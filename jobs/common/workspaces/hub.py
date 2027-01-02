@@ -5,28 +5,44 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+import shutil
 from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
+from aiohttp.payload import JsonPayload, StringPayload
 from dockerspawner import DockerSpawner
 from jupyterhub.apihandlers.base import APIHandler
 from jupyterhub.app import JupyterHub
 from jupyterhub.auth import PAMAuthenticator
 from jupyterhub.handlers.base import PrefixRedirectHandler
+from jupyterhub.proxy import ConfigurableHTTPProxy
 from jupyterhub.scopes import has_scope, needs_scope
 from jupyterhub.user import User
 from oauthenticator.generic import GenericOAuthenticator
 from tornado import web
 from tornado.ioloop import PeriodicCallback
+from traitlets import default
 
 from jobs.common.workspaces import execution, operations
 from jobs.common.workspaces.broker import Broker
 from jobs.common.workspaces.execution import run
+from jobs.common.workspaces.ingress import account_scope, json_body, request_scope
 from jobs.common.workspaces.models import HubConfig, WorkspaceError
 from jobs.common.workspaces.store import policy_hash
 
 BROKER: Broker | None = None
+
+
+class JSONHTTPProxy(ConfigurableHTTPProxy):
+    """Declare the maintained client's JSON before strict proxy receipt checks."""
+
+    async def api_request(self, path, method="GET", body=None):
+        if isinstance(body, dict):
+            body = JsonPayload(body)
+        elif isinstance(body, str):
+            body = StringPayload(body, content_type="application/json")
+        return await super().api_request(path, method=method, body=body)
 
 
 def broker() -> Broker:
@@ -36,14 +52,42 @@ def broker() -> Broker:
 
 
 class IndividualPAM(PAMAuthenticator):
+    @default("executor")
+    def _default_executor(self):
+        from jobs.common.workspaces.authentication import PAMExecutor
+
+        return PAMExecutor()
+
+    async def authenticate(self, handler, data):
+        principal = data.get("username", "")
+        if not isinstance(principal, str) or len(principal) > 128:
+            raise web.HTTPError(403)
+        with execution.scope(principal, "authentication"):
+            parent_authenticate = super().authenticate
+            return await execution.authenticate(lambda: parent_authenticate(handler, data))
+
     async def check_allowed(self, username, authentication=None):
-        return await run(broker().allowed, username)
+        return await allowed(username)
 
     async def refresh_user(self, user, handler=None):
-        return await run(broker().allowed, user.name)
+        return await allowed(user.name)
+
+
+async def allowed(username):
+    if len(username) > 128:
+        return False
+    with execution.scope(username, "authentication", lane="revalidate"):
+        return await run(broker().allowed, username)
 
 
 class IndividualOAuth(GenericOAuthenticator):
+    async def authenticate(self, handler, data=None, **kwargs):
+        with execution.scope("@oauth", "authentication"):
+            parent_authenticate = super().authenticate
+            return await execution.authenticate(
+                lambda: parent_authenticate(handler, data, **kwargs)
+            )
+
     def user_info_to_username(self, user_info):
         subject = user_info.get("sub")
         if not isinstance(subject, str) or not subject:
@@ -52,16 +96,17 @@ class IndividualOAuth(GenericOAuthenticator):
 
     async def update_auth_model(self, auth_model):
         info = auth_model["auth_state"][self.user_auth_state_key]
-        username = await run(broker().subject, info["sub"])
+        with execution.scope("@oauth", "authentication", lane="revalidate"):
+            username = await run(broker().subject, info["sub"])
         auth_model["name"] = self.normalize_username(username)
         auth_model["admin"] = None
         return auth_model
 
     async def check_allowed(self, username, authentication=None):
-        return await run(broker().allowed, username)
+        return await allowed(username)
 
     async def refresh_user(self, user, handler=None):
-        return await run(broker().allowed, user.name)
+        return await allowed(user.name)
 
 
 class WorkspaceSpawner(DockerSpawner):
@@ -114,6 +159,7 @@ class WorkspaceSpawner(DockerSpawner):
         self.dashboard_account = state.get("dashboard_account", False)
         self.collaboration_account = state.get("collaboration_account", False)
 
+    @account_scope
     async def start(self):
         if self.user_options or self.name:
             raise web.HTTPError(400, "Workspace options and named servers are not permitted")
@@ -196,6 +242,7 @@ class WorkspaceSpawner(DockerSpawner):
             await run(service.finish, session, "failed", checkpoint=False, lane="control")
             raise
 
+    @account_scope
     async def stop(self, now=False):
         service = self.backend()
         sid = self.workspace_session
@@ -260,6 +307,7 @@ class WorkspaceHandler(APIHandler):
         return user.name
 
     @needs_scope("read:users", post_filter=True)
+    @request_scope("workspaces")
     async def get(self):
         actor = self.actor()
         try:
@@ -299,9 +347,10 @@ class WorkspaceHandler(APIHandler):
         self.finish(result)
 
     @needs_scope("servers", post_filter=True)
+    @request_scope("workspaces")
     async def post(self):
         actor = self.actor()
-        body = self.get_json_body()
+        body = json_body(self, 8192)
         if not isinstance(body, dict) or len(self.request.body) > 8192:
             raise web.HTTPError(400)
         action = body.get("action")
@@ -372,6 +421,7 @@ class WorkspaceHandler(APIHandler):
 
 class ShareHandler(APIHandler):
     @needs_scope("read:users", post_filter=True)
+    @request_scope("workspaces")
     async def get(self, identifier):
         actor = WorkspaceHandler.actor(self)
         with share_errors(403):
@@ -381,9 +431,10 @@ class ShareHandler(APIHandler):
         self.finish(body)
 
     @needs_scope("servers", post_filter=True)
+    @request_scope("workspaces")
     async def post(self, identifier):
         actor = WorkspaceHandler.actor(self)
-        body = self.get_json_body()
+        body = json_body(self, 8192)
         if (
             not isinstance(body, dict)
             or set(body) != {"checkpoint", "expected_version", "files"}
@@ -395,7 +446,7 @@ class ShareHandler(APIHandler):
             raise web.HTTPError(400)
         with share_errors(409):
             version = await run(
-                operations.share_put, broker(), actor, identifier, body, lane="control"
+                operations.share_put, broker(), actor, identifier, body, lane="lifecycle"
             )
         self.finish({"version": version})
 
@@ -427,7 +478,17 @@ def configure(c, config: HubConfig, env=None):
     c.JupyterHub.allow_named_servers = False
     c.JupyterHub.cleanup_servers = False
     c.JupyterHub.cookie_secret_file = str(config.root / "hub-cookie-secret")
+    c.JupyterHub.proxy_class = JSONHTTPProxy
     c.ConfigurableHTTPProxy.pid_file = str(config.root / "proxy.pid")
+    c.ConfigurableHTTPProxy.command = [
+        "node",
+        str(Path(__file__).with_name("proxy.cjs")),
+        shutil.which("configurable-http-proxy") or "configurable-http-proxy",
+        "--timeout",
+        "150000",
+        "--proxy-timeout",
+        "150000",
+    ]
     database = values.get("RP_WORKSPACE_HUB_DATABASE_URL")
     if not database:
         reference = values.get("RP_WORKSPACE_HUB_DATABASE_SECRET_ID")
@@ -462,6 +523,7 @@ def configure(c, config: HubConfig, env=None):
             config.public_url.rstrip("/") + "/hub/oauth_callback"
         )
         c.GenericOAuthenticator.validate_server_cert = True
+        c.GenericOAuthenticator.http_request_kwargs = {"request_timeout": 15, "connect_timeout": 5}
         c.GenericOAuthenticator.scope = ["openid"]
     c.JupyterHub.spawner_class = WorkspaceSpawner
     c.Spawner.default_url = "/lab"
@@ -529,6 +591,12 @@ class WorkspaceHub(JupyterHub):
             await super().cleanup()
         finally:
             execution.close()
+            if BROKER is not None and getattr(BROKER.config, "project_hub", None):
+                from jobs.common.projects import hub as projects
+
+                projects.close()
+            if isinstance(getattr(self, "authenticator", None), IndividualPAM):
+                self.authenticator.executor.shutdown(wait=False)
 
     def init_handlers(self):
         super().init_handlers()
@@ -552,24 +620,27 @@ class WorkspaceHub(JupyterHub):
                 raise WorkspaceError("dashboard fallback handler unavailable")
 
     async def start(self):
+        from jobs.common.workspaces.ingress import install
+
+        install("hub")
         await super().start()
 
-        async def reconcile():
+        async def reconcile_work():
             try:
                 services = [broker()]
-                await run(broker().reconcile, lane="control")
+                await run(broker().reconcile, lane="maintenance")
                 if broker().config.collaboration:
                     from jobs.common.collaboration.hub import collaboration, synchronize
 
                     services.append(collaboration())
-                    await run(collaboration().reconcile, lane="lifecycle")
+                    await run(collaboration().reconcile, lane="maintenance")
                     await synchronize(self.db, self.users)
                 if broker().config.dashboards:
                     from jobs.common.dashboard.hub import dashboards
                     from jobs.common.dashboard.hub import synchronize as sync_apps
 
                     services.append(dashboards())
-                    await run(dashboards().reconcile, lane="lifecycle")
+                    await run(dashboards().reconcile, lane="maintenance")
                     await sync_apps(self.db, self.users)
                 live = await run(operations.live_sessions, services)
                 # Keep each spawner/session generation paired with this native
@@ -591,6 +662,10 @@ class WorkspaceHub(JupyterHub):
                         await stop_reconciled_user(self.proxy, user, spawner)
             except (WorkspaceError, psycopg.Error, web.HTTPError):
                 self.log.error("workspace reconciliation failed closed")
+
+        async def reconcile():
+            with execution.scope("@system", "maintenance", lane="maintenance"):
+                await reconcile_work()
 
         callback = PeriodicCallback(reconcile, broker().config.reconcile_seconds * 1000)
         callback.start()

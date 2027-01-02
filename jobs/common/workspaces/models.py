@@ -142,6 +142,12 @@ class HubConfig(Model):
     research_records: bool = False
     registry_workers: int = Field(default=4, ge=1, le=16)
     registry_queue_limit: int = Field(default=16, ge=0, le=64)
+    registry_principal_limit: int = Field(default=2, ge=1, le=8)
+    registry_principal_queue_limit: int = Field(default=6, ge=0, le=16)
+    registry_project_limit: int = Field(default=16, ge=2, le=64)
+    registry_service_limit: int = Field(default=12, ge=2, le=32)
+    registry_principal_rate: float = Field(default=20, ge=1, le=100)
+    registry_revalidation_workers: int = Field(default=4, ge=1, le=4)
     registry_control_workers: int = Field(default=2, ge=1, le=4)
     registry_lifecycle_workers: int = Field(default=4, ge=1, le=8)
     registry_timeout_seconds: float = Field(default=5, ge=0.1, le=30)

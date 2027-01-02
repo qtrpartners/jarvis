@@ -1,6 +1,7 @@
 """Test-only Hub entrypoint: observe POST boundaries and call original handlers."""
 
 import inspect
+from collections import Counter
 from functools import wraps
 from urllib.parse import urlsplit
 
@@ -46,8 +47,43 @@ def observed(original, stage):
 
 def main():
     from jobs.common.dashboard.hub import DashboardPage
+    from jobs.common.workspaces import execution, work_limits
     from jobs.common.workspaces.hub import main as run
 
+    original = execution.Workers.run
+    counts = Counter()
+
+    @wraps(original)
+    async def authority(pool, *args, **kwargs):
+        try:
+            return await original(pool, *args, **kwargs)
+        except (work_limits.Limited, execution.Busy, execution.Unavailable) as error:
+            # Test-only bounded aggregates, without identities/inputs/error text.
+            lane = pool.executor._thread_name_prefix
+            key = lane, type(error).__name__
+            counts[key] += 1
+            if counts[key] <= 2:
+                state = " ".join(f"{k}={v}" for k, v in pool.snapshot().items())
+                cause = {
+                    "authority concurrency limit exceeded": "concurrency",
+                    "authority request rate exceeded": "rate",
+                    "authority identity budget exhausted": "identity",
+                }.get(str(error), "capacity_or_deadline")
+                identity = kwargs.get("identity")
+                with pool.lock:
+                    scoped = (
+                        [pool.quotas.active.get(k, 0) for k in pool.quotas.keys(identity)]
+                        if pool.quotas and identity
+                        else []
+                    )
+                print(
+                    f"WARNING authority_admission lane={lane} kind={key[1]} cause={cause} "
+                    f"scoped_counts={scoped} {state}",
+                    flush=True,
+                )
+            raise
+
+    execution.Workers.run = authority
     DashboardPage.prepare = observed(DashboardPage.prepare, "prepare")
     DashboardPage.post = observed(DashboardPage.post, "post")
     run()
