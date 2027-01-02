@@ -138,6 +138,12 @@ class HubConfig(Model):
     oauth_client_id: str | None = None
     collaboration: bool = False
     dashboards: bool = False
+    registry_workers: int = Field(default=4, ge=1, le=16)
+    registry_control_workers: int = Field(default=2, ge=1, le=4)
+    registry_lifecycle_workers: int = Field(default=4, ge=1, le=8)
+    registry_timeout_seconds: float = Field(default=5, ge=0.1, le=30)
+    registry_mutation_timeout_seconds: float = Field(default=30, ge=1, le=120)
+    registry_lifecycle_timeout_seconds: float = Field(default=120, ge=5, le=3600)
 
     @model_validator(mode="after")
     def authority_and_transport(self) -> HubConfig:

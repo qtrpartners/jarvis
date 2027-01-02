@@ -44,8 +44,8 @@ enablement choices, not implemented services. Count shared work once.
 
 ## Required efficiency deliverables
 
-All rows are required. ES-01 and ES-03 have completed source/local qualification
-slices described below; ES-02 and ES-04–07 remain planned. P12 remains the owning phase;
+All rows are required. ES-01, ES-03 and ES-04 have completed source/local qualification
+slices described below; ES-02 and ES-05–07 remain planned. P12 remains the owning phase;
 preserve the survey's ES identifiers so completion maps directly.
 
 | ID / priority / dependencies | Accountable owner and deliverable | Technical acceptance |
@@ -91,6 +91,24 @@ the bounded source/local ES-03 scope, subject to protected candidate CI; live cl
 identity/endpoint qualification and production rollout retain their existing
 gates. ES-05 can now build scoped SDK reuse on this deadline/lifecycle foundation;
 it remains planned, including measured transport reuse and identity rotation.
+
+## ES-04 implementation and qualification — 2027-01-01
+
+Existing workspace/dashboard/collaboration Hub paths now submit native registry
+operations to bounded authority/control/lifecycle workers, using the ES-03 native
+deadlines. Connections remain in the creating worker, Hub ORM/spawners stay on
+the event-loop thread, and synchronization applies batched ORM projections.
+Admission covers queued/running work; cancellation retains its slot until actual
+exit, and unknown cleanup quarantines capacity. No permission cache is introduced.
+
+[Qualification, limits and rollback](es04-bounded-registry-qualification.md) records
+real PostgreSQL slow/locked-authority faults, loop lag and connection ownership,
+bounded queue/cancellation behavior, current-grant/revision checks after awaits,
+replacement-session safety and native restore/recovery generation barriers.
+Protected OS/native browser checks remain the source integration gate. This
+completes the existing source/local ES-04 slice and supplies SS-05's execution
+foundation; per-principal admission, ingress/body limits, new source surfaces and
+production enablement remain independently qualified work.
 
 ## Required security deliverables
 

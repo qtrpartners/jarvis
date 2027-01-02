@@ -1569,6 +1569,14 @@ with explicit unsupported driver/plugin limits and unresolved-cleanup failures.
 It supplies ES-05's deadline foundation; scoped SDK reuse, live provider
 qualification and production deployment retain their independent gates.
 
+ES-04 source/local qualification removes native registry operations from existing
+Hub workspace/dashboard/collaboration request loops using bounded worker lanes,
+owned connections and batched Hub-thread ORM projection. Post-await authority,
+revision/generation, cancellation and recovery boundaries have native fault tests;
+see [qualification and rollback](docs/es04-bounded-registry-qualification.md).
+This supplies SS-05's execution foundation; per-principal/ingress limits and
+production enablement remain separate gates.
+
 - **P12.1 / UX-001 — Installed entry point.** Deliver production `jarvis`, explicit
   dev/stage/prod selection and the terminal plan's defaults/production boundaries.
   The first bounded installed startup slice implements those entry points,
