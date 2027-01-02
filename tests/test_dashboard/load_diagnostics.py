@@ -125,6 +125,61 @@ def server_timing(value):
     return result
 
 
+def worker_failures(sessions, f):
+    """Failure-only bounded counts; no exception strings, query values or bodies."""
+    import json
+    import math
+    import re
+
+    import docker
+    from jobs.common.dashboard.timings import FAILURE_KINDS, FAILURE_PHASES
+
+    counts = {}
+    with closing(docker.from_env()) as client:
+        for session in sessions:
+            try:
+                code, raw = client.containers.get(session["container_id"]).exec_run(
+                    [
+                        "python",
+                        "-c",
+                        "import os,stat,sys;"
+                        "f=os.open('/scratch/dashboard-failures.json',os.O_RDONLY|os.O_NOFOLLOW);"
+                        "s=os.fstat(f);assert stat.S_ISREG(s.st_mode) and s.st_nlink==1;"
+                        "sys.stdout.buffer.write(os.read(f,32769))",
+                    ],
+                    user=next(
+                        f"{u.uid}:{u.uid}"
+                        for u in f["accounts"].values()
+                        if u.username == session["username"]
+                    ),
+                )
+                if code != 0 or len(raw) > 32768:
+                    continue
+                records = json.loads(raw)
+                if not isinstance(records, list) or len(records) > 64:
+                    continue
+                for record in records:
+                    if (
+                        not isinstance(record, dict)
+                        or set(record) != {"id", "phase", "kind", "seconds"}
+                        or not isinstance(record["id"], str)
+                        or not re.fullmatch(r"[0-9a-f]{32}", record["id"])
+                        or record["phase"] not in FAILURE_PHASES
+                        or record["kind"] not in FAILURE_KINDS
+                        or type(record["seconds"]) not in {int, float}
+                        or not math.isfinite(record["seconds"])
+                        or not 0 <= record["seconds"] <= 120
+                    ):
+                        continue
+                    key = record["phase"] + ":" + record["kind"]
+                    counts[key] = counts.get(key, 0) + 1
+            except Exception:
+                # Diagnostics cannot mask the actual journey failure or retain
+                # errors from an unavailable/partially stopped native runtime.
+                counts["diagnostic_unavailable"] = counts.get("diagnostic_unavailable", 0) + 1
+    return counts
+
+
 def worker_timings(sessions, config, env, since, f, browser_clocks):
     import json
     import math
